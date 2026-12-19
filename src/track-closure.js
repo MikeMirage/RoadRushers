@@ -31,7 +31,7 @@ function routes(end,r){
 
 function modules(route,rise){
   const length=route.segments.reduce((n,s)=>n+(s.length??s.angle*route.r),0),pieces=[];
-  if(length<2||Math.abs(rise)*Math.PI/(2*length)>.34)return null;
+  if(length<2||Math.abs(rise)*Math.PI/(2*length)>.22)return null;
   for(const segment of route.segments){
     const distance=segment.length??segment.angle*route.r;
     if(distance<2)return null;
@@ -46,6 +46,44 @@ function modules(route,rise){
   return pieces;
 }
 
+// Check the actual sampled connector, including offsets and both seams.
+// Existing jumps or steep user-authored ramps are left to the normal editor warnings.
+function safeJoin(layout,first){
+  if(!layout.closed || layout.errors.length || Math.abs(layout.endWidth-10)>.01)return false;
+  const from=layout.sections[first].from;
+  if(layout.crossings.some(c=>c.clearance<5&&Math.max(c.upperProgress,c.lowerProgress)*layout.length>=from-.01))return false;
+  const points=layout.points;
+  for(let i=1;i<points.length;i++){
+    const p=points[i],q=points[i-1];
+    if(p.section<first)continue;
+    const ds=p.distance-q.distance;
+    const angle=Math.abs(Math.atan2(Math.sin(p.heading-q.heading),Math.cos(p.heading-q.heading)));
+    if(!Number.isFinite(ds+angle+p.grade)||Math.abs(p.grade)>.22||
+       angle*Math.max(16,p.width/2+10)>ds+1e-6 || Math.abs(p.width-q.width)>.35*ds)return false;
+  }
+  // Grid of samples at most 1.5 m apart. Keep a margin outside both road edges.
+  const cells=new Map();
+  let previous=-Infinity;
+  for(const p of points){
+    if(p.distance-previous<1 && p!==points.at(-1))continue;
+    previous=p.distance;
+    const x=Math.floor(p.x/24),z=Math.floor(p.z/24);
+    if(p.section>=first){
+      for(let a=x-1;a<=x+1;a++)for(let b=z-1;b<=z+1;b++){
+        for(const q of cells.get(a+','+b)||[]){
+          const delta=p.distance-q.distance,clearance=(p.width+q.width)/2+1;
+          if(Math.min(delta,layout.length-delta)<clearance*1.4)continue;
+          if(Math.abs(p.y-q.y)<5 && Math.hypot(p.x-q.x,p.z-q.z)<clearance)return false;
+        }
+      }
+    }
+    const key=x+','+z;
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push(p);
+  }
+  return true;
+}
+
 /** Fit a final straight connector for small alignment errors; otherwise append a route. */
 export function closeTrackLayout(pieces,startHeight=0){
   const compile=value=>compileLayout(value,10,startHeight),before=compile(pieces);
@@ -53,6 +91,7 @@ export function closeTrackLayout(pieces,startHeight=0){
   if(before.closed){
     const value=structuredClone(pieces);
     if(Math.abs(before.endWidth-10)>=.01)value[value.length-1]={...(typeof value.at(-1)==='string'?{id:value.at(-1)}:value.at(-1)),widthFactorTo:1};
+    if(Math.abs(before.endWidth-10)>=.01&&compile(value).errors.length)throw Error('No hay espacio para ajustar la anchura de forma segura.');
     return value;
   }
   const last=samplePiece(pieces.at(-1)).spec;
@@ -62,26 +101,19 @@ export function closeTrackLayout(pieces,startHeight=0){
     if(Math.abs(Math.atan2(Math.sin(end.heading),Math.cos(end.heading)))<1e-6&&z>=2&&z<=160&&Math.abs(x)<=12&&Math.abs(end.y-startHeight)<=24&&Math.abs(x)<=z*.25&&z*z>=6*Math.abs(x)*(Math.max(prefix.endWidth,10)/2+2)){
       const connector={id:x<0?'offset-right':'offset-left',length:z,amplitude:x,rise:startHeight-end.y,widthFactorTo:1,...(last.surface?{surface:last.surface}:{})};
       const fitted=[...structuredClone(pieces.slice(0,-1)),connector],data=compile(fitted);
-      if(data.closed&&data.maxGrade<=Math.max(.36,before.maxGrade)+1e-6)return fitted;
+      if(safeJoin(data,fitted.length-1))return fitted;
     }
   }
   if(pieces.length>=MAX_TRACK_PIECES)throw new Error(`No queda espacio para el cierre: el límite es de ${MAX_TRACK_PIECES} tramos.`);
   const end=before.points.at(-1),candidates=[];
-  for(const r of [12,16,24,32,48,64,96])for(const route of routes(end,r)){
+  for(const r of [16,20,24,32,40,48,64,96])for(const route of routes(end,r)){
     const added=modules(route,startHeight-end.y);
-    if(added&&pieces.length+added.length<=MAX_TRACK_PIECES)candidates.push({added,length:route.segments.reduce((n,s)=>n+(s.length??s.angle*r),0)});
+    if(added&&pieces.length+added.length<=MAX_TRACK_PIECES)candidates.push({added,length:Math.max(0,24-r)*12+route.segments.reduce((n,s)=>n+(s.length??s.angle*r),0)});
   }
   candidates.sort((a,b)=>a.length-b.length);
-  let best,score=Infinity;
-  for(const candidate of candidates.slice(0,24)){
-    const value=[...structuredClone(pieces),...candidate.added],data=compile(value);
-    if(!data.closed)continue;
-    const extraErrors=data.errors.filter(e=>!before.errors.includes(e)).length;
-    const extraCrossings=data.crossings.filter(p=>!before.crossings.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<2)).length;
-    const cost=extraErrors*10000+extraCrossings*1000+candidate.length;
-    if(cost<score){best=value;score=cost;}
-    if(!extraErrors&&!extraCrossings)return value;
+  for(const candidate of candidates){
+    const value=[...pieces,...candidate.added];
+    if(safeJoin(compile(value),pieces.length))return structuredClone(value);
   }
-  if(!best)throw new Error('No cabe un cierre con estos conectores. Libera tramos o acerca el extremo a la salida.');
-  return best;
+  throw new Error('No hay cierre seguro. Separa el último tramo de la pista, oriéntalo hacia la salida o reduce el desnivel.');
 }

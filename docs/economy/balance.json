@@ -1,0 +1,29 @@
+{
+  "status": "proposal-only",
+  "version": "2026-11-02-draft-1",
+  "startingCredits": 600,
+  "startingOwned": 2,
+  "freeRacePrizes": [140, 110, 90, 80],
+  "focusCardsPerFinish": 2,
+  "firstContractCards": 4,
+  "unlockCards": {"series": 10, "special": 20, "icon": 40},
+  "mastery": {"win": 12, "loss": 6},
+  "leagues": [
+    {"id":"club","owned":2,"previousMastery":0,"fee":100,"prize":200,"cap":2},
+    {"id":"forest","owned":4,"previousMastery":40,"fee":200,"prize":400,"cap":2},
+    {"id":"mediterranean","owned":6,"previousMastery":60,"fee":400,"prize":800,"cap":3},
+    {"id":"desert","owned":8,"previousMastery":80,"fee":700,"prize":1400,"cap":3},
+    {"id":"winter","owned":10,"previousMastery":100,"fee":1000,"prize":2000,"cap":3},
+    {"id":"pyrenees","owned":12,"previousMastery":120,"fee":1500,"prize":3000,"cap":4},
+    {"id":"reunion","owned":15,"previousMastery":140,"fee":2200,"prize":4400,"cap":4},
+    {"id":"tokyo","owned":18,"previousMastery":160,"fee":3200,"prize":6400,"cap":5},
+    {"id":"bund","owned":22,"previousMastery":180,"fee":4500,"prize":9000,"cap":5}
+  ],
+  "upgradeCards": [8,16,30,50],
+  "upgradeCredits": {"p1":[200,500,1200,2800],"p2":[600,1500,3600,8400],"p3":[1600,4000,9600,22400]},
+  "tournaments": [
+    {"id":"club-open","fee":300,"prizes":[1000,450,150,0]},
+    {"id":"pacific","fee":1200,"prizes":[4000,1800,600,0]},
+    {"id":"masters","fee":3000,"prizes":[10000,4500,1500,0]}
+  ]
+}

@@ -1,0 +1,382 @@
+/* Pocket Racing League · rally issue
+   Ink and warm stock carry the text. Amber belongs to the primary action.
+   A second colour belongs to the location, never to the price of a race. */
+#playground-hub, dialog.pilot-dialog, #result-content, #club-setup {
+  --r-ink: #14161b;
+  --r-panel: #23262e;
+  --r-text: #faf9f2;
+  --r-muted: #c7c9cc;
+  --r-line: #41444b;
+  --r-paper: #f6f5ed;
+  --r-amber: #ffbd27;
+  --r-flare: #f65835;
+  --r-local: #68e4de;
+  --r-ground: #124b51;
+  --r-cut: linear-gradient(109deg, transparent 30%,var(--r-local) 31% 43%,transparent 44% 48%,var(--r-local) 49% 70%,transparent 71%);
+}
+#playground-hub:has(>:is(.journey-home,.pit-hub)) {
+  background-color: var(--r-ink);
+  background-image: linear-gradient(130deg,#252934 0,#17191f 42%,#101216 75%);
+}
+#playground-form[data-world=forest]        { --r-local:#94e99c; --r-ground:#184631 }
+#playground-form[data-world=mediterranean] { --r-local:#60d3ff; --r-ground:#174379 }
+#playground-form[data-world=desert]        { --r-local:#ffc07f; --r-ground:#83381e }
+#playground-form[data-world=winter]        { --r-local:#b1e8ff; --r-ground:#305575 }
+#playground-form[data-world=pyrenees]      { --r-local:#b7bdff; --r-ground:#48366b }
+#playground-form[data-world=reunion]       { --r-local:#b5eb6c; --r-ground:#344f2a }
+#playground-form[data-world=tokyo]         { --r-local:#ff93bf; --r-ground:#6c2456 }
+#playground-form[data-world=bund]          { --r-local:#ffd885; --r-ground:#754121 }
+
+#playground-form:is(.pit-hub,.journey-home), #playground-form .pit-modes {
+  --lime: var(--r-amber);
+  --ice: var(--r-local);
+  --dim: var(--r-muted);
+  --tile: var(--r-panel);
+  --edge: var(--r-line);
+  --journey-pink: var(--r-amber);
+  --journey-cyan: var(--r-local);
+  --journey-line: var(--r-line);
+  --journey-muted: var(--r-muted);
+  color: var(--r-text);
+  font-variant-numeric:tabular-nums;
+}
+#playground-form :is(.journey-header,.pit-header) .club-wordmark>b {
+  color: #fff;
+  letter-spacing:-.04em;
+  text-shadow:0 2px 8px #0a0a0a70;
+}
+#playground-form :is(.journey-header,.pit-header) .club-wordmark>b>span {color:var(--r-amber)}
+#playground-form :is(.pilot-wallet,.pit-credit,.pilot-gift,.journey-settings,.pit-settings) {
+  color:#fff;
+  background:#13151ace;
+  border:1px solid #f8f8f839;
+  border-radius:8px;
+  box-shadow:0 2px 6px #130d0a24;
+}
+#playground-form .pilot-gift i {background:#ff5c3a;border-color:#261712}
+#playground-hub>.journey-navigation {
+  background:#14161afc;
+  border-color:#ffffff28;
+  box-shadow:0 -5px 18px #08090d38;
+}
+#playground-hub>.journey-navigation>button {color:#c7c9d1;font-weight:600}
+#playground-hub>.journey-navigation>button:not([aria-current=page]) .club-icon {opacity:.78}
+#playground-hub>.journey-navigation>button[aria-current=page] {
+  color:var(--r-amber);
+  box-shadow:inset 0 3px var(--r-amber);
+  background:linear-gradient(#ffbc2217,transparent);
+  font-weight:750;
+}
+#playground-hub>.journey-navigation>button[aria-current=page] .club-icon {
+  filter:brightness(0) saturate(100%) invert(75%) sepia(88%) saturate(839%) hue-rotate(335deg) brightness(108%);
+}
+#playground-hub>.journey-navigation sup {color:#151619;background:var(--r-amber)}
+
+/* A wide enamel button with the same chevron as the event flags. */
+#playground-form :is(.pit-go,.pilot-launch,.primary-button.journey-launch),
+#result-content .ta-result .primary-button, #result-content.session-result-modal .report-actions .primary-button,
+#club-setup .race-setup-footer .primary-button, dialog.pilot-dialog .pilot-launch {
+  --r-bolt:linear-gradient(109deg,transparent 20%,#df77003e 21% 26%,transparent 27% 31%,#df77003e 32% 40%,transparent 41%);
+  background:var(--r-bolt) right center / 85px 100% no-repeat,linear-gradient(105deg,#ffd046,#ffae15);
+  color:#1d1a12;
+  border:0;
+  border-radius:8px;
+  box-shadow:inset 0 1px #fff6ae,inset 0 -3px #ce720d,0 4px 9px #140c0625;
+  font-family:"Barlow Condensed",sans-serif;
+  font-style:italic;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.008em;
+}
+#playground-form :is(.pit-go,.pilot-launch,.primary-button.journey-launch) .club-icon,
+dialog.pilot-dialog .pilot-launch .club-icon,#club-setup .race-setup-footer .primary-button .club-icon {filter:none}
+#playground-hub :is(button,summary):focus-visible,dialog.pilot-dialog button:focus-visible {
+  outline:3px solid #fff;
+  outline-offset:1px;
+  box-shadow:0 0 0 6px #11686f;
+}
+
+/* On phones the landscape runs underneath the header. The car occupies the
+   space between the flag and title, even when either label wraps. */
+.pilot-home .pilot-mission {border:0;border-radius:14px;box-shadow:none;background:var(--r-ink)}
+.pilot-home .pilot-scene {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  align-items:stretch;
+  background:var(--r-ink);
+  padding-bottom:13px;
+}
+.pilot-home .pilot-scene>img {object-position:50% 60%;filter:saturate(1.13) brightness(1.12)}
+.pilot-home .pilot-mission[data-mission=school] .pilot-scene>img {object-position:50% 36%}
+.pilot-home .pilot-scene:after {
+  background:linear-gradient(180deg,#070910a8,transparent 30%,transparent 61%,#12131577 79%,#121315da 100%);
+}
+.pilot-home .pilot-scene>.pilot-mini {
+  grid-area:2/1;
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:100%;
+  min-height:0;
+  background:none;
+  z-index:0;
+  pointer-events:none;
+}
+.pilot-home .pilot-scene>.pilot-mini:before {
+  content:"";position:absolute;inset:69% 5% -4%;
+  background:radial-gradient(ellipse,#0a0705c9 0%,#150c0c75 43%,transparent 70%);
+  transform:rotate(-6deg);
+}
+.pilot-home .pilot-scene>.pilot-mini>img {
+  transform:scale(1.12);
+  filter:brightness(1.08) saturate(1.09) drop-shadow(1px 6px 4px #110e0b70);
+}
+.pilot-home .pilot-scene>.pilot-tag,.pit-modes .pit-ribbon {
+  position:relative;
+  z-index:1;
+  grid-area:1/1;
+  justify-self:start;
+  max-width:100%;
+  padding:5px 22px 5px 9px;
+  color:#15191b;
+  background:var(--r-local);
+  font-weight:800;
+  border:0;
+  border-radius:2px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);
+  letter-spacing:.08em;
+}
+.pilot-home .pilot-scene h1 {
+  grid-area:3/1;
+  color:white;
+  text-shadow:0 2px 6px #090906b5;
+  line-height:.98!important;
+}
+.pilot-home .pilot-brief {
+  position:relative;
+  background:var(--r-paper);
+  color:var(--r-ink);
+  border:0;
+  padding-block:16px 18px;
+}
+.pilot-home .pilot-brief:before {
+  content:"";position:absolute;top:0;left:0;
+  width:100%;height:4px;
+  background:linear-gradient(112deg,var(--r-flare) 0 12%,var(--r-paper) 12.3% 13%,var(--r-flare) 13.3% 15%,transparent 15.3% 100%);
+}
+.pilot-home .pilot-brief p {color:#242a34;font-weight:550}
+.pilot-home .pilot-brief .pilot-value {color:#11625d;font-weight:700;font-size:clamp(12px,3.3vw,14px);line-height:1.25}
+.pilot-home .pilot-mission[data-mission=school] .pilot-value {color:#98401e}
+.pilot-home .pilot-brief .pilot-progress progress,
+.pilot-home .pilot-brief .pilot-progress progress::-webkit-progress-bar {background:#d3d5cf;border-radius:3px}
+.pilot-home .pilot-brief .pilot-progress progress {accent-color:var(--r-ground)}
+.pilot-home .pilot-progress progress::-webkit-progress-value {background:var(--r-ground);border-radius:3px}
+.pilot-home .pilot-next {
+  position:relative;
+  background:linear-gradient(112deg,var(--r-ground) 0 24%,#272b31 24.3%);
+  border-color:#ffffff1c;
+  border-radius:10px;
+  padding:9px 12px;
+}
+.pilot-home .pilot-next .pilot-mini {background:none}
+.pilot-home .pilot-next .pilot-kicker {color:var(--r-local)}
+.pilot-home .pilot-follow small {color:#dcdee0}
+.pilot-home .pilot-invite {border-color:#ffc26873;border-radius:10px}
+.pilot-home .pilot-invite:after,.pilot-dialog .pilot-event:after {
+  background:linear-gradient(90deg,#371d30f5 3%,#452434da 46%,#130f1785);
+}
+.pilot-home .pilot-invite .pilot-kicker {color:#ffdb8c}
+
+@media (max-width:760px) and (orientation:portrait) {
+  #playground-form.pilot-home {
+    --p-side:max(clamp(14px,5.1vw,24px),env(safe-area-inset-left),env(safe-area-inset-right));
+    --p-head:calc(69px + env(safe-area-inset-top,0px));
+    --p-scene:clamp(205px,34dvh,360px);
+    padding-top:0;padding-inline:0;padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    position:relative;
+  }
+  #playground-form.pilot-home .journey-header {
+    position:absolute;inset:calc(10px + env(safe-area-inset-top)) var(--p-side) auto;
+    margin:0;z-index:2;
+  }
+  #playground-form.pilot-home>.pilot-hint {
+    padding:var(--p-head) var(--p-side) 8px;
+    background:var(--r-ink);
+  }
+  .pilot-home>.pilot-hint+.pilot-body {--p-head:12px}
+  .pilot-home .pilot-mission {border-radius:0}
+  .pilot-home .pilot-mission .pilot-scene {
+    padding:var(--p-head) var(--p-side) 14px;
+    height:calc(var(--p-head) + var(--p-scene));
+  }
+  .pilot-home .pilot-mission[data-mission=school] .pilot-scene {
+    height:calc(var(--p-head) + clamp(214px, 42dvh - env(safe-area-inset-top) * .75 - env(safe-area-inset-bottom) * .85,460px));
+  }
+  .pilot-home .pilot-mission .pilot-scene h1 {font-size:clamp(34px,11vw,54px)!important}
+  .pilot-home .pilot-mission[data-mission=school] .pilot-scene h1 {font-size:clamp(36px,12vw,65px)!important}
+  .pilot-home .pilot-mission .pilot-brief {padding-inline:var(--p-side)}
+  .pilot-home .pilot-body {display:grid;grid-template-columns:minmax(0,1fr)}
+  .pilot-home .pilot-follow {padding-inline:var(--p-side)}
+  .pilot-home .pilot-launch {font-size:clamp(21px,6.5vw,28px)}
+}
+@media (max-height:690px) and (orientation:portrait) {
+  #playground-form.pilot-home {--p-head:calc(58px + env(safe-area-inset-top))}
+  #playground-form.pilot-home .journey-header {top:calc(5px + env(safe-area-inset-top))}
+  .pilot-home .pilot-mission[data-mission=school] .pilot-scene {
+    height:calc(var(--p-head) + 33dvh);
+  }
+  .pilot-home .pilot-mission[data-mission=school] .pilot-scene h1 {font-size:clamp(29px,10.9vw,40px)!important}
+  .pilot-home .pilot-mission .pilot-scene>.pilot-mini>img {transform:scale(1.2)}
+  .pilot-home .pilot-mission .pilot-scene>.pilot-tag {font-size:10px;padding-block:3px}
+  .pilot-home .pilot-mission .pilot-brief p {font-size:13px;line-height:1.35}
+  .pilot-home .pilot-mission .pilot-value {font-size:12px;line-height:1.22;letter-spacing:-.01em}
+  .pilot-home .pilot-mission .pilot-launch {font-size:21px;min-height:47px}
+  .pilot-home .pilot-follow .pilot-next {padding:7px 10px;min-height:70px}
+  .pilot-home .pilot-follow .pilot-next strong {margin:2px 0;font-size:18px}
+  .pilot-home .pilot-follow .pilot-next .pilot-kicker {font-size:10px}
+  .pilot-home .pilot-follow .pilot-next .pilot-mini {height:51px}
+  .pilot-home .pilot-follow .pilot-next small {font-size:12px}
+  .pilot-home .pilot-mission .pilot-scene {height:calc(var(--p-head) + 32dvh)}
+  .pilot-home .pilot-mission .pilot-brief {padding-block:9px 11px;gap:6px}
+  .pilot-home .pilot-mission .pilot-scene h1 {font-size:clamp(31px,10.6vw,42px)!important}
+  .pilot-home .pilot-mission .pilot-scene {padding-bottom:8px}
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .pilot-home .pilot-mission .pilot-scene {padding-bottom:6px}
+  .pilot-home .pilot-scene>.pilot-mini {position:absolute;width:49%;left:47%;top:0}
+}
+
+
+/* League race posters. Badge, local light, ribbon and progress bar echo one
+   another. The numbered crest and text remain independent of colour. */
+#playground-form.pit-hub .pit-tabs {
+  padding:0;gap:0;
+  background:#0e0f137d;
+  border:0;border-radius:6px;
+  box-shadow:inset 0 -1px #ffffff21;
+}
+#playground-form.pit-hub .pit-tabs>button {border-radius:5px 5px 0 0}
+#playground-form .pit-tabs>button:is([aria-pressed=true],[aria-current=page]) {
+  background:#ffffff14;
+  color:var(--r-local)!important;
+  box-shadow:inset 0 -3px var(--r-local);
+}
+#playground-form.pit-hub :is(.pit-feature,.pit-block,.pit-box,.pit-settings-sheet,.pit-mastery,.pit-target,.pit-free,.pit-event,.pilot-gate),
+#playground-form .pilot-options {
+  background:var(--r-panel);
+  border-color:#ffffff1c;
+  border-radius:10px;
+  color:var(--r-text);
+}
+#playground-form.pit-hub .pit-feature {
+  background:var(--r-ground);
+  border:none;box-shadow:0 6px 16px #09090a48;
+}
+.pit-feature .pit-photo>img {object-position:50% 54%;filter:brightness(1.09) saturate(1.19)}
+.pit-feature .pit-photo:after {
+  background:linear-gradient(0deg,var(--r-ground),#0d0f12a6 19%,transparent 52%);
+}
+.pit-feature .pit-photo:before,.journey-hero .journey-hero-art:before {
+  content:"";position:absolute;top:0;right:10px;width:80px;height:24%;
+  background:var(--r-cut);opacity:.86;
+  pointer-events:none;
+}
+.pit-feature .pit-photo>div {bottom:6px}
+.pit-feature .pit-photo .pit-tag {letter-spacing:.08em}
+.pit-feature .pit-photo h1 {font-size:clamp(33px,9.5vw,46px);overflow-wrap:anywhere}
+.pit-feature .pit-copy {background:#0c111546}
+.pit-feature .pit-location {color:#f1f1ef}
+.pit-feature .pit-location b {color:#fffcf5}
+.pit-hub .pit-stakes {
+  border:1px solid #ffffff30;border-radius:6px;
+  background:#0b0c104f;
+}
+.pit-hub .pit-stakes small {color:#e1dfda}
+.pit-hub .pit-stakes b {font-variant-numeric:tabular-nums}
+.pit-hub .pit-stakes>div+div {border-color:#ffffff46}
+.pit-hub .pit-stakes>div:nth-child(2) b,.pit-hub .pit-net b:first-child {color:var(--r-local)}
+.pit-hub .pit-net b+b {color:#ffcbab}
+#playground-form .pit-copy .pit-link {color:#fff}
+#playground-form.pit-hub .pit-mastery {
+  background:var(--r-paper);
+  color:var(--r-ink);
+}
+#playground-form.pit-hub .pit-mastery .pit-tag {color:var(--r-ground)}
+#playground-form.pit-hub .pit-mastery small {color:#39454a}
+#playground-form.pit-hub .pit-mastery .club-icon {filter:none}
+#playground-form.pit-hub progress {border-radius:2px;background:#43464d;accent-color:var(--r-local)}
+#playground-form.pit-hub progress::-webkit-progress-value {border-radius:2px;background:var(--r-local)}
+#playground-form.pit-hub .pit-mastery progress {background:#cfd3d1;accent-color:var(--r-ground)}
+#playground-form.pit-hub .pit-mastery progress::-webkit-progress-value {background:var(--r-ground)}
+#playground-form.pit-hub .pit-rail>button[aria-pressed=true] {
+  border-color:var(--r-local);background:var(--r-ground);border-radius:8px;
+}
+#playground-form.pit-hub .pit-rail>button[aria-pressed=true] small {color:white}
+#playground-form.pit-hub .pit-road {border-top:3px solid var(--r-local)}
+#playground-form.pit-hub .pit-road-focus {border-color:var(--r-line)}
+#playground-form.pit-hub .pit-criterion.good {color:#a6ed96}
+#playground-form.pit-hub .pit-btn:not(.pit-go,.pit-detail .pit-btn) {
+  border-color:#ffffff2e;background:#ffffff0c;color:var(--r-text);border-radius:7px;
+}
+#playground-form.pit-hub :is(.pit-local,.pit-footnote) {color:#b7b9bd}
+#playground-form.pit-hub :is(input,select) {background:var(--r-ink);border-color:#595d64}
+#playground-form.pit-hub .pit-tile-art {border-radius:5px}
+#playground-form.pit-hub .pit-event:not(.is-locked) {border-left:3px solid var(--r-local)}
+#playground-form.pit-hub .pit-event.is-active {border-color:var(--r-amber)}
+#playground-form.pit-hub .pit-event.is-locked {background-color:#1a1b20}
+
+/* The workshop is warmer, like a collector's light table. The plate
+   identifies the vehicle; the 3D paint never has to carry body copy. */
+#playground-form.pit-hub[data-pit-page=collection] {--r-local:#ffb481;--r-ground:#813920}
+#playground-form.pit-hub[data-pit-page=collection]>.pit-heading h1,
+#playground-form .pit-modes>.pit-heading h1,
+#playground-form .journey-page-title h1 {
+  display:flex;align-items:center;gap:2px;
+  font:italic 800 clamp(36px,10vw,48px)/1 "Barlow Condensed",sans-serif;
+}
+#playground-form.pit-hub[data-pit-page=collection]>.pit-heading h1:after,
+#playground-form .pit-modes>.pit-heading h1:after,
+#playground-form .journey-page-title h1:after {
+  content:"";display:inline-block;flex:none;width:.94em;height:.7em;
+  background:var(--r-cut);
+}
+#playground-form.pit-hub .pit-garage .pit-target {
+  background:linear-gradient(105deg,#12100a60,#241d19e8 40%,#312823ef),
+    url('/assets/prl/club/collectors-workshop.webp') center 59% / cover;
+  border:1px solid #f2ccb459;
+}
+#playground-form.pit-hub .pit-garage .pit-target .pit-mini {
+  flex-basis:32%;background:radial-gradient(ellipse,#ffe3a852,transparent 73%);
+}
+#playground-form.pit-hub .pit-box {
+  background:transparent;border:1px solid #ffffff20;border-radius:8px;
+}
+#playground-form.pit-hub .pit-box-icon {border-radius:6px}
+#playground-form.pit-hub .pit-car {
+  border-radius:8px;border:1px solid #f7f4ea48;background:var(--r-paper);
+  color:#17191b;box-shadow:0 5px 8px #1111134a;
+  overflow-wrap:anywhere;
+}
+#playground-form.pit-hub .pit-car small {color:#4f5259}
+#playground-form.pit-hub .pit-car small img {filter:none}
+#playground-form.pit-hub .pit-car.is-ready {border-color:var(--r-amber);box-shadow:0 0 0 2px var(--r-amber)}
+#playground-form.pit-hub .pit-car.is-ready small {color:#245d34}
+#playground-form.pit-hub .pit-car progress {background:#d1d2cd;accent-color:#117a75}
+#playground-form.pit-hub .pit-car progress::-webkit-progress-value {background:#117a75}
+#playground-form.pit-hub .pit-car-art,#club-setup .race-car-card .race-card-art {
+  background:
+    radial-gradient(ellipse 45% 10% at 50% 85%,#30292157,transparent),
+    linear-gradient(118deg,#ffffff55 0 18%,transparent 18.5% 21%,#ffffff4d 21.5% 25%,transparent 25.5%),
+    linear-gradient(#a9afb2,#d9dbd7 61%,#edece8 64%,#dedcd5);
+}
+#playground-form.pit-hub .pit-car-art :is(span:not(.pit-shadow),b) {
+  background:#1b1e22;color:white;border-radius:3px;
+}
+#playground-form.pit-hub .pit-car-art span:not(.pit-shadow) {background:#f7f6ef;color:#161719}
+#playground-form.pit-hub .pit-car-art [data-league-thumbnail] {filter:drop-shadow(0 3px 3px #221d1a62)}
+#garage-overlay #garage-content {
+  --studio-bg:#19181a;--studio-ink:#fffcf8;--studio-muted:#d0cac5;--studio-line:#574e4a;
+  --studio-accent:#ffbd27;--studio-cyan:#ffb481;--studio-control:#342d2b;
+  background:linear-gradient(130deg,#312921,#181719 63%);
+}

@@ -4,6 +4,10 @@ Esta es la versión de desarrollo **C16**. Conduce en vertical con aceleración 
 
 **[Jugar en el navegador](https://mikemirage.github.io/RoadRushers/)** · [Cómo funciona la progresión](docs/production-week/CANDIDATE_16.md) · [Proyectos iOS y Android](mobile/README.md)
 
+**Editor de pistas** · Abre **Modos → Entrenar y crear → Editor de pistas** en la vista 3D. Si el trazado no admite un cierre seguro, el editor conserva el circuito y el historial de cambios.
+
+[Maquetas, coches y recorrido hasta la segunda liga](prototypes/README.md) · [Rally nocturno con caja grande](prototypes/rally-nocturno/PRL-Rally-caja-grande.jpg) · [Cómo probar el borrador C17](prototypes/c17/README.md)
+
 ## Ejecutar desde un clon limpio
 
 Usa Node.js 24 y npm. El juego abre en el navegador y se puede probar sin configurar cuentas de las tiendas.

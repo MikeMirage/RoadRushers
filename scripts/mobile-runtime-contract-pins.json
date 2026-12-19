@@ -1,7 +1,7 @@
 {
   "schema": "prl.mobile-runtime-contract.v1",
   "id": "two-entry-driver-journey-v1",
-  "review": "Focused driver home, local calendar and event claims, mastery cars, in-app invites, accessible motion with procedural trophy. Six additional static modules. No new HTML entries, external network fetches, vehicle loaders or physics changes.",
+  "review": "Focused driver home, local calendar and event claims, mastery cars, in-app invites, accessible motion with procedural trophy. Six additional static modules. No new HTML entries, external network fetches, vehicle loaders or physics changes. Track closure validates connector geometry and clearance without changing imports, UI entry points or asset loading.",
   "reviewedSourceFiles": 164,
   "entries": [
     "index.html",
@@ -154,7 +154,7 @@
     "src/time-attack.css": "151ad3325cd25abe50ee30affe6c58d82cb9759227b6f26d13401d29ea8284cd",
     "src/time-attack.js": "761d0e5e3b001651e37bf7950f101502db82b3f6c0ca08ed2acbf2ccf9fc429d",
     "src/timing.js": "9930e763751319479ddaaf74df5e942cba4a3a88ce5426bd966a7ca4117941ed",
-    "src/track-closure.js": "69e10fd8f848078cb1022638a9f72fbe5048ae7d2045bce0926ee2bede5c00ae",
+    "src/track-closure.js": "20b9592820adcac90d3b7a894b4f3542e60bd2bc286e418bdeb6d731f20ecfe8",
     "src/track-editor-state.js": "10272079aae58c17e5b765ac9fb200ec055602618e0f3484051d3c459f32aa2f",
     "src/track-editor-ui.js": "56a14588fd447fc4906594c8736cd181d4ff130a01fe3c80f790b3e5e407b129",
     "src/track-editor.css": "1dfe2caf4bc3d2a1a4e46a51c10553c293d2fc920fce254bdb155394d14e521c",

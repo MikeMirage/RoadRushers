@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRL · Noche en el puerto</title>
+<style>
+@font-face{font-family:Rally;src:url(sans.woff2);font-weight:700}
+*{box-sizing:border-box}html{background:#080e14;color:#fff;font:700 14px Rally,system-ui,sans-serif}body{margin:0}
+#board{display:flex;justify-content:center;gap:clamp(10px,2vw,32px);padding:0 14px;min-height:100svh;align-items:center}
+figure{margin:0;flex:none;width:var(--w)}
+.view{position:relative;overflow:hidden;width:100%;aspect-ratio:393/852;isolation:isolate;border-radius:calc(var(--w)*.107);outline:1px solid #3b4b5c;background:#0d1821;box-shadow:0 18px 32px #01040799}
+iframe{border:0;position:absolute;top:50%;left:50%;transform-origin:center;transform:translate(-50%,-50%) scale(var(--s));width:600px;height:1040px}
+figcaption{margin:0 4px 15px;display:flex;align-items:center;justify-content:space-between;color:#e3ebf1}
+a{color:inherit;text-decoration:none}figcaption a:last-child{font-size:12px;color:#a6bbc9;padding:6px}
+a:hover{color:#f3ff41}a:focus-visible{outline:2px solid #3de1ed}figcaption span{font-size:12px;letter-spacing:.08em;color:#37e4ec;margin-right:7px}
+#board.compare .view{border-radius:0;background-color:#060d15;outline:0}
+.reference{background-size:cover;background-repeat:no-repeat;background-position:center}
+@media(max-width:750px){#board:not(.compare){justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;padding:0;gap:0}#board:not(.compare) figure{width:100%;display:grid;place-items:center;scroll-snap-align:center}#board:not(.compare) .view,figcaption{width:var(--w)}}
+</style>
+</head>
+<body><main id="board"></main>
+<script>
+const shots=[
+ ['inicio','Última vuelta','B1-estudio.png','224.215% auto','4.874% center'],
+ ['premio','Colección','B2-coleccion.png','auto 100%','96.4% center'],
+ ['estudio','Desbloqueo','B1-estudio.png','224.215% auto','95.13% center']
+]
+const board=document.querySelector('#board')
+const ref=shots.find(t=>t[0]===new URLSearchParams(location.search).get('comparar'))
+function resize(){
+  const count=ref?2:innerWidth>750?3:1
+  const w=Math.floor(Math.min(393,(innerHeight-(ref?78:80))*393/852,(innerWidth-32-(count-1)*Math.min(32,innerWidth*.02))/count))
+  board.style.setProperty('--s',w/393);board.style.setProperty('--w',w+'px')
+}
+resize();addEventListener('resize',resize)
+function add(screen,id,isRef=false){
+ const [slug,name,img,size,pos]=screen
+ const f=document.createElement('figure'),cap=document.createElement('figcaption'),view=document.createElement('div')
+ const a=document.createElement('a'),b=document.createElement('a')
+ const demo='./?paso='+slug
+ a.href=isRef?img:demo
+ a.innerHTML='<span>0'+(id+1)+'</span>'+(isRef?'Original':name)
+ b.href=isRef||!ref?'?comparar='+slug:'lamina.html';b.textContent=isRef?'Comparar':ref?'Ver las tres':'Comparar'
+ if(isRef){b.href=img;b.textContent='Ver PNG'}
+ cap.append(a,b);view.className='view'
+ if(isRef){view.classList.add('reference');view.style.backgroundImage='url('+img+')';view.style.backgroundSize=size;view.style.backgroundPosition=pos}
+ else{const frame=document.createElement('iframe');frame.src=demo;frame.title=name;view.append(frame)}
+ f.append(cap,view);board.append(f)
+}
+if(ref){board.className='compare';add(ref,shots.indexOf(ref),true);add(ref,shots.indexOf(ref))}else shots.forEach((s,i)=>add(s,i))
+</script>
+</body></html>
