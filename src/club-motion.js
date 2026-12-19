@@ -66,7 +66,7 @@ export function emblem(kind,size=40){
 
 // Three builds the surfaces. A small, depth-tested software pass renders the
 // trophy on 2D-only devices too, without borrowing the race's WebGL context.
-function trophyMesh(){
+function prizeMesh(coin){
   const vertices=[], triangles=[];
   function append(geometry,material){
     const start=vertices.length/7;
@@ -79,6 +79,19 @@ function trophyMesh(){
     geometry.dispose();
   }
   const turn=(profile,material=0)=>append(new LatheGeometry(profile.map(([x,y])=>new Vector2(x,y)),40),material);
+  if(coin){
+    // Double-sided minted disc. Recess the field and raise both rims and the C.
+    const section=[[0,-5],[34,-5],[36,-8],[40,-8],[44,-5],[44,5],[40,8],[36,8],[34,5],[0,5]];
+    append(new LatheGeometry(section.map(([x,y])=>new Vector2(x,y)),32).rotateX(Math.PI/2),0);
+    for(const side of [-1,1]){
+      const arc=Array.from({length:16},(_,i)=>{
+        const a=.72+(Math.PI*2-1.44)*i/15;
+        return new Vector3((Math.cos(a)*19+1)*side,Math.sin(a)*19,side*6);
+      });
+      append(new TubeGeometry(new CatmullRomCurve3(arc),20,4.3,6,false),2);
+    }
+    return {vertices,triangles};
+  }
   // Polished foot, blue enamel plinth, stem, outer shell, rolled rim and inside.
   turn([[0,-44],[22,-44],[23,-43],[23,-41],[21,-40],[0,-40]]);
   turn([[21,-40],[20,-31],[18,-29],[0,-29]],1);
@@ -105,8 +118,8 @@ function trophyMesh(){
 }
 
 // Orthographic projection, interpolated studio reflections and z buffer.
-function trophyRenderer(context){
-  const {vertices,triangles}=trophyMesh();
+function prizeRenderer(context,coin=false){
+  const {vertices,triangles}=prizeMesh(coin);
   const edge=context.canvas.width, pixels=context.createImageData(edge,edge);
   const depth=new Float32Array(edge*edge), points=new Float32Array(vertices.length*6/7);
   return (angle,pitch)=>{
@@ -124,7 +137,7 @@ function trophyRenderer(context){
       const bevel=Math.pow(Math.abs(v),6);
       const highlight=Math.pow(Math.max(0,-.49*u+.02*v+.87*w),26)
         +Math.pow(Math.max(0,.79*u+.17*v+.59*w),38)+.35*bevel;
-      const light=.37+.7*diffuse+.14*Math.cos(9*u+3*v)+.17*bevel;
+      const light=(coin ? .56 : .37)+.7*diffuse+.14*Math.cos(9*u+3*v)+.17*bevel;
       const material=vertices[i+6];
       if(material===0){
         points[j+3]=325*light+230*highlight;
@@ -162,6 +175,95 @@ function trophyRenderer(context){
 }
 
 
+// Share the rotating mesh across flights. One low resolution disc per angle,
+// never a WebGL context per coin. Cut off the cache at one half turn.
+let mint;
+function coinFrame(doc,index){
+  if(!mint){
+    const work=doc.createElement('canvas');
+    work.width=work.height=88;
+    const context=work.getContext('2d');
+    if(!context)return null;
+    mint={work,draw:prizeRenderer(context,true),frames:[]};
+  }
+  const step=index%24;
+  if(!mint.frames[step]){
+    const face=doc.createElement('canvas');
+    face.width=face.height=88;
+    const paint=face.getContext('2d');
+    if(!paint)return null;
+    mint.draw(step*Math.PI/24,.19);
+    paint.drawImage(mint.work,0,0);
+    mint.frames[step]=face;
+  }
+  return mint.frames[step];
+}
+
+// The depth component moves the coin towards the camera, then back into the HUD.
+export function coinPath(t,i,start,end,width){
+  const arc=Math.sin(t*Math.PI),depth=arc*(.41+.045*(i%3));
+  const bend=Math.max(0,width-Math.max(start.x,end.x)-25);
+  return {
+    x:start.x+(end.x-start.x)*t+arc*bend*(.78+.085*(i%3)),
+    y:start.y+(end.y-start.y)*t*t*(2-t)-arc*(3+(i%4)*3),
+    scale:(.65+.32*arc)/(1-depth)
+  };
+}
+
+function coinBurst(lane,slot,target,count,lag,play,later,sound,showBalance){
+  const doc=lane.ownerDocument,win=doc.defaultView;
+  const box=lane.getBoundingClientRect(),from=slot.getBoundingClientRect(),to=target.getBoundingClientRect();
+  if(!box.width||!to.width||!from.width)return null;
+  const start={x:from.left+from.width/2-box.left,y:from.top+from.height*.52-box.top};
+  const end={x:to.left+16-box.left,y:to.top+to.height/2-box.top};
+  const layer=doc.createElement('canvas'),dpr=Math.min(2,win.devicePixelRatio||1);
+  layer.width=Math.ceil(box.width*dpr);layer.height=Math.ceil(box.height*dpr);
+  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none';
+  const ctx=layer.getContext('2d');
+  if(!ctx||!coinFrame(doc,0))return null;
+  ctx.scale(dpr,dpr);lane.append(layer);
+  const glow=ctx.createRadialGradient(0,0,2,0,0,34);
+  glow.addColorStop(0,'#fff7ad94');glow.addColorStop(.52,'#ffad2c40');glow.addColorStop(1,'#ff920000');
+  const duration=570,spacing=58,last=duration+(count-1)*spacing;
+  const point=(t,i)=>coinPath(t,i,start,end,box.width);
+  const deadline=win.performance.now()+lag;
+  let frame=0,awarded=0;
+  function step(now){
+    const elapsed=now-deadline;
+    ctx.clearRect(0,0,box.width,box.height);
+    for(let i=0;i<count;i++){
+      const t=(elapsed-spacing*i)/duration;
+      if(t<0||t>=1)continue;
+      const {x,y,scale}=point(t,i);
+      const trail=point(Math.max(0,t-.22),i);
+      const paint=ctx.createLinearGradient(trail.x,trail.y,x,y);
+      paint.addColorStop(0,'#ff812000');paint.addColorStop(1,'#ffe276de');
+      ctx.save();ctx.strokeStyle=paint;ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(trail.x,trail.y);ctx.lineTo(x,y);ctx.stroke();
+      ctx.translate(x,y);ctx.rotate(-.42+.64*t);ctx.scale(scale,scale);
+      ctx.fillStyle=glow;ctx.fillRect(-34,-34,68,68);
+      const coin=coinFrame(doc,Math.round(t*48)+i*13);
+      if(coin)ctx.drawImage(coin,-17,-17,34,34);
+      ctx.restore();
+    }
+    const hits=Math.min(count,1+Math.floor((elapsed-duration)/spacing));
+    if(hits>awarded){awarded=hits;showBalance(hits/count);}
+    if(elapsed<last)frame=win.requestAnimationFrame(step);
+  }
+  later(lag,()=>{frame=win.requestAnimationFrame(step);});
+  later(lag+duration,()=>sound('coins'));
+  const hit={scale:'1.12',backgroundColor:'#aa5a05',color:'#fff',boxShadow:'0 0 22px #ffbb28',offset:.32};
+  play(target,[{scale:'1'},hit,{scale:'1'}],300,lag+duration-45);
+  if(count>4)play(target,[{scale:'1'},hit,{scale:'1'}],245,lag+last-16);
+  for(let i=0;i<9;i++){
+    const a=2*Math.PI*i/9;
+    const glint=doc.createElement('i');glint.className='coin-glint';
+    glint.style.left=end.x+'px';glint.style.top=end.y+'px';lane.append(glint);
+    play(glint,[{opacity:1,transform:'scale(.5)'},{opacity:1,offset:.34},
+      {opacity:0,transform:'translate('+Math.cos(a)*38+'px,'+Math.sin(a)*27+'px) scale(1.4)'}],340,lag+last-30);
+  }
+  return ()=>win.cancelAnimationFrame(frame);
+}
+
 // Every animation is decorative. No timers resolve game state or confer prizes.
 const openings=new WeakMap();
 const rewardIcon=new Map([
@@ -169,7 +271,7 @@ const rewardIcon=new Map([
   ['invite','invite'],['car','flag'],['card','card']
 ]);
 
-export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false}={}){
+export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,end,won=false,special=false,sound=()=>{}}={}){
   if(!root?.querySelector)return ()=>{};
   openings.get(root)?.();
   const slot=root.querySelector('[data-prize-art]');
@@ -186,19 +288,41 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false}=
   // Keep the live thumbnail so a slow garage render can replace its fallback.
   const car=kind==='car'&&slot.querySelector('.pilot-mini');
   if(car)object.replaceChildren(car);
-  let raf=0,timer=0,done=false,render,layer;
-  const runs=new Set();
+  let raf=0,timer=0,done=false,render;
+  const runs=new Set(),delays=[];
+  const wallet=root.querySelector('[data-prize-wallet]');
+  const delivery=root.querySelector('.new-arrival');
+  const race=root.dataset.kind==='race';
+  const intro=race?(special?620:360):0;
+  const lane=doc.createElement('div');
+  lane.className='prl-fx-overlay';lane.setAttribute('aria-hidden','true');
+  const showEnd=()=>{if(wallet&&Number.isFinite(end))wallet.textContent=end+' CR';};
+  const later=(ms,fn)=>delays.push(win.setTimeout(()=>{if(!done&&root.isConnected)fn();},ms));
+  const skip=doc.createElement('button');
+  skip.type='button';skip.className='skip-prize';
+  skip.setAttribute('aria-label','Omitir animación y ver el premio');
+  const meters=[];
+  let cancelBurst;
+  // The transaction has already settled. Jumping to the last frame never runs an action.
+
   const stop=()=>{
     if(done)return;
     done=true;
+    for(const delay of delays)win.clearTimeout(delay);
+    cancelBurst?.();
+    meters.forEach(([bar,value])=>{bar.value=value;});
+    showEnd();
+    root.classList.remove('finish-beat','prize-playing');
+    lane.remove();skip.remove();
+
     stage.classList.remove('prl-fx-live');
     win.cancelAnimationFrame(raf);
     win.clearTimeout(timer);
     for(const item of runs)item.cancel();
     runs.clear();
     if(render){render(-.08,.21);render=null;}
-    layer?.remove();
-    root.removeEventListener('pointerdown',stop);
+
+
     root.removeEventListener('keydown',stop);
     doc.removeEventListener('visibilitychange',stop);
     media?.removeEventListener?.('change',stop);
@@ -219,7 +343,7 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false}=
       canvas.width=canvas.height=192;
       const context=canvas.getContext('2d');
       if(context){
-        const draw=trophyRenderer(context);
+        const draw=prizeRenderer(context);
         draw(-.08,.21);
         object.replaceChildren(canvas);
         render=draw;
@@ -228,9 +352,15 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false}=
   }
   if(reduced||media?.matches||doc.hidden||!object.animate||!win.requestAnimationFrame){
     render=null;
+    showEnd();
     return dispose;
   }
-  root.addEventListener('pointerdown',stop,{passive:true});
+  root.append(lane,skip);
+  root.classList.add('prize-playing');
+  skip.addEventListener('click',event=>{
+    event.stopPropagation();stop();
+    root.querySelector('.pilot-launch')?.focus({preventScroll:true});
+  });
   root.addEventListener('keydown',stop);
   doc.addEventListener('visibilitychange',stop);
   media?.addEventListener?.('change',stop);
@@ -243,7 +373,7 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false}=
     animation.onfinish=()=>runs.delete(animation);
   };
   if(render){
-    const start=win.performance.now();
+    const start=win.performance.now()+intro;
     let then=-Infinity;
     const drawFrame=now=>{
       if(done)return;
@@ -259,60 +389,132 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false}=
     };
     raf=win.requestAnimationFrame(drawFrame);
   }
+  const enter=(node,at,ms=280)=>{
+    if(node)play(node,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],ms,at);
+  };
+  const pulse=(node,at)=>play(node,[{scale:'1'},{scale:'1.12',offset:.4},{scale:'1'}],230,at);
+  if(race){
+    const banner=doc.createElement('div');
+    banner.className='finish-ribbon';
+    banner.textContent=won?'1.º  /  ¡Victoria!':root.querySelector('h2').textContent;
+    lane.append(banner);
+    play(banner,[{transform:'translateX(-105%) skew(-12deg)'},{transform:'translateX(0) skew(-12deg)',offset:.27},
+      {transform:'translateX(0) skew(-12deg)',offset:.77},{transform:'translateX(105%) skew(-12deg)'}],intro);
+    root.classList.add('finish-beat');
+    later(intro,()=>root.classList.remove('finish-beat'));
+    if(won)sound('podium');
+    enter(root.querySelector('.pilot-opening'),intro-20,235);
+  }
+  if(delivery){
+    // Fan the ten earned cards towards the centre of the turntable.
+    for(let i=0;i<10;i++){
+      const piece=doc.createElement('span');
+      piece.className='award-piece';
+      piece.innerHTML=emblem('card',42);
+      stage.append(piece);
+      const dx=(i-4.5)*27,tilt=(i-4.5)*7;
+      play(piece,[
+        {opacity:0,transform:'translate('+dx+'px,34px) rotate('+tilt+'deg) scale(.4)'},
+        {opacity:1,transform:'translate('+dx+'px,'+Math.abs(tilt)*.52+'px) rotate('+tilt+'deg)',offset:.26},
+        {opacity:1,transform:'translate(0,-6px) rotate(0) scale(1.22)',offset:.84},
+        {opacity:0,transform:'translate(0,-8px) scale(.3)'}
+      ],440,i*14,'ease-in-out');
+    }
+    later(420,()=>sound('ignition'));
+    const row=delivery.querySelector('.lineup'),bay=row.querySelector('.latest');
+    const glow=doc.createElement('div');glow.className='garage-lights';stage.append(glow);
+    play(glow,[{opacity:0},{opacity:1,offset:.24},{opacity:.24,offset:.5},{opacity:.95,offset:.66},{opacity:0}],600,760);
+    enter(row,1050);enter(delivery.querySelector('.added'),1700);
+    enter(delivery.querySelector('.club-ticket'),1840);
+    for(const b of delivery.querySelectorAll('button'))enter(b,2030);
+    // Move a copy of the awarded miniature into the actual empty bay.
+    const from=slot.getBoundingClientRect(),to=bay.getBoundingClientRect(),box=lane.getBoundingClientRect();
+    const parked=bay.querySelector('img');
+    const flying=parked.cloneNode();flying.hidden=false;flying.className='parking-car';
+    flying.style.cssText='width:'+from.width+'px;height:'+from.height+'px;left:'+(from.left-box.left)+'px;top:'+(from.top-box.top)+'px';
+    lane.append(flying);
+    later(1180,()=>{if(parked.src)flying.src=parked.src;});
+    const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2;
+    play(flying,[{transform:'scale(.94)',opacity:0},
+      {transform:'scale(.84)',opacity:1,offset:.14},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(to.width/from.width,to.height/from.height)+')',opacity:1}],485,1210,'cubic-bezier(.25,.8,.28,1)');
+    later(1695,()=>{flying.remove();sound('settled');});
+    enter(bay,1600,150);pulse(bay,1695);
+  }
   play(object,[
     {transform:'translateY(12px) scale(.58)',opacity:.32},
     {transform:'translateY(-2px) scale(1.09)',opacity:1,offset:.64},
     {transform:'translateY(0) scale(1)',opacity:1}
-  ],430);
+  ],delivery?655:430,delivery?460:intro);
 
   // Confetti breaks away from the object and slows as it reaches the edges.
-  for(let i=0;i<14;i++){
+  for(let i=0;i<(special?32:18);i++){
     const bit=doc.createElement('i');
     bit.className='prl-fx-bit';
     bit.style.backgroundColor=[cyan,gold,cream,lime][i%4];
-    stage.append(bit);
-    const dx=(i%2?1:-1)*(47+((i*29)%69)),dy=(i%7-3)*13;
+    lane.append(bit);
+    const dx=(i%2?1:-1)*(82+((i*29)%116)),dy=(i%7-3)*33;
+    bit.style.top='35%';bit.style.zIndex='1';
     play(bit,[
       {opacity:0,transform:'translate(0,0) scale(.45)'},
       {opacity:1,offset:.26},
       {opacity:.94,transform:`translate(${dx*.8}px,${dy-9}px) rotate(${i*52}deg)`,offset:.66},
       {opacity:0,transform:`translate(${dx}px,${dy+8}px) rotate(${i*60}deg) scale(.4)`}
-    ],490+(i%4)*47,100+(i%3)*34);
+    ],670+(i%4)*83,(delivery?460:intro)+85+(i%3)*34);
   }
 
-  function send(icon,target,count,lag){
+  const fly=(icon,target,count,lag)=>{
     if(!target)return;
-    const source=object.getBoundingClientRect(),dest=target.getBoundingClientRect();
-    if(!dest.width||!dest.height||!source.width)return;
-    const box=layer.getBoundingClientRect();
-    const x=source.left+source.width/2-box.left, y=source.top+source.height/2-box.top;
+    const source=slot.getBoundingClientRect(),dest=target.getBoundingClientRect(),box=lane.getBoundingClientRect();
+    if(!dest.width||!source.width||dest.top>=box.bottom)return;
+    const x=source.left+source.width/2-box.left,y=source.top+source.height*.56-box.top;
     const tx=dest.left+dest.width/2-box.left,ty=dest.top+dest.height/2-box.top;
-    const mid=(ty-y)*.34;
+    const side=icon==='coin'?box.width-24:24;
     for(let i=0;i<count;i++){
-      const pin=doc.createElement('span');
-      pin.className='prl-fx-token';
-      pin.innerHTML=emblem(icon,24);
-      layer.append(pin);
-      const bend=(i%2?1:-1)*(20+i*5);
-      play(pin,[
-        {opacity:0,transform:`translate(${x}px,${y}px) scale(.35)`},
-        {opacity:1,transform:`translate(${x+(tx-x)*.25+bend}px,${y+mid-12}px) scale(1.08) rotate(${bend/2}deg)`,offset:.4},
-        {opacity:1,offset:.84},
-        {opacity:0,transform:`translate(${tx}px,${ty}px) scale(.5)`}
-      ],430,lag+i*48,'cubic-bezier(.22,.36,.64,1)');
+      const pin=doc.createElement('span');pin.className='prl-fx-token';
+      pin.innerHTML=emblem(icon,24);lane.append(pin);
+      const via=side+(i%3-1)*7;
+      const frame=(a,b,k,r,o,offset)=>({opacity:o,offset,transform:'translate('+a+'px,'+b+'px) rotate('+r+'deg) scale('+k+')'});
+      play(pin,[frame(x,y,.35,-30,0,0),frame((x+via)/2,y-18-i*3,1.2,15,1,.22),
+        frame(via,y+(ty-y)*.29,1,30,1,.47),frame(via,y+(ty-y)*.84,.92,-10,1,.76),
+        frame(tx,ty,.55,0,0,1)],485,lag+52*i,'ease-in-out');
     }
-    play(target,[{scale:'1'},{scale:'1.08',offset:.42},{scale:'1'}],205,lag+380);
+    pulse(target,lag+400);
+  };
+  const cashAt=intro+(special?435:255);
+  const cardsAt=cashAt+(credits?840:30);
+  const complete=delivery?2310:cards?cardsAt+690:cashAt+1230;
+  if(credits&&wallet){
+    const count=Math.min(8,Math.max(3,Math.ceil(credits/20)));
+    const deposit=fraction=>{wallet.textContent=Math.round(end-credits*(1-fraction))+' CR';};
+    try{cancelBurst=coinBurst(lane,slot,wallet,count,cashAt,play,later,sound,deposit);}
+    catch{ /* Use the original SVG tokens when canvas is unavailable. */ }
+    if(!cancelBurst){
+      fly('coin',wallet,count,cashAt);
+      later(cashAt+485,()=>{sound('coins');showEnd();});
+    }
+  }else showEnd();
+  if(cards){
+    for(const note of root.querySelectorAll('.award-source'))enter(note,cardsAt+280,190);
+    const targets=root.querySelectorAll('.pit-award');
+    for(const row of targets){
+      const bar=row.querySelector('progress');
+      const amount=Number.parseInt(row.querySelector('.celebration-card-count')?.textContent,10);
+      if(!bar||!amount)continue;
+      const final=bar.value;
+      meters.push([bar,final]);bar.value=Math.max(0,final-amount);
+      const count=Math.min(amount,4);
+      for(let i=1;i<=count;i++)later(cardsAt+384+52*i,()=>{bar.value=Math.max(0,final-amount+Math.round(amount*i/count));});
+      enter(row,cardsAt-90,250);
+      play(row,[{scale:'1'},{scale:'1.025',borderColor:'#8af9ff',boxShadow:'0 0 18px #12ccff77',offset:.45},{scale:'1'}],320,cardsAt+360);
+    }
+    fly('card',targets[0]?.querySelector('b')||root.querySelector('[data-prize-cards]'),Math.min(cards,4),cardsAt);
+    later(cardsAt+430,()=>sound('settled'));
   }
-  timer=win.setTimeout(()=>{
-    if(!stage.isConnected){dispose();return;}
-    layer=doc.createElement('div');
-    layer.className='prl-fx-overlay';
-    layer.setAttribute('aria-hidden','true');
-    root.append(layer);
-    if(credits>0)send('coin',root.querySelector('[data-prize-wallet]'),Math.min(7,Math.ceil(credits/20)),0);
-    if(cards>0)send('card',root.querySelector('[data-prize-cards]'),Math.min(cards,4),credits>0?95:0);
-    timer=win.setTimeout(stop,1120);
-  },310);
+  if(race){
+    enter(root.querySelector('.pit-prize-stats'),cashAt-110);
+    for(const node of root.querySelectorAll('.pilot-opening>button,.pilot-motor,.pilot-upnext'))enter(node,complete-250,240);
+  }
+  timer=win.setTimeout(stop,complete);
   return dispose;
 }
-

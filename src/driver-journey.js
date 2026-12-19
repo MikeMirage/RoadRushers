@@ -1,13 +1,38 @@
 import { VEHICLES } from './config.js';
 import { LEAGUES, licenseTier, LICENSES } from './league.js';
 import { trophyPrize } from './club-calendar.js';
-import { acquisition, freeRacePrizes } from './economy-config.js';
+import { acquisition, freeRacePrizes, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass } from './vehicle-regulations.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
 export const modelName=id=>model(id)?.name||'Coche sorpresa';
 export const currentLevel=s=>LEAGUES.filter(l=>s.opened.includes(l.id)).at(-1)||LEAGUES[0];
 export const awardName=p=>p.gift?modelName(p.gift):p.credits?p.credits+' CR':'+'+p.cards+' cartas';
+
+// The learner uses the normal free-race contract. No alternate rewards or saves.
+export function freeGrid(vehicleId,trackId='puerto'){
+  return {vehicleId,trackId,mode:'race',count:4,laps:1,difficulty:'novice',
+    carCategory:'same-model',weather:'clear',surface:'track',pace:'normal',
+    width:'original',interaction:'ghost',fieldLevels:'uniform'};
+}
+
+export function nextLesson(step,{steer,brake}){
+  if(step==='turn'&&!brake&&Math.abs(steer)>.15)return 'brake';
+  if(step==='brake'&&brake)return 'release';
+  if(step==='release'&&!brake&&!steer)return 'done';
+  return step;
+}
+
+// Optional detour alongside the Club mission. Don't replace an active event
+// or a player's own card target, and never assume the fifth box's contents.
+export function starterMotor(league){
+  const s=league.state;
+  if(s.run||s.opened.length!==1||!league.owns('borough')||league.level('coda')!==1||
+     !['borough','coda'].includes(s.focus))return null;
+  const cards=s.cards.coda||0,need=UPGRADE_CARDS[0],cost=UPGRADE_COSTS[vehiclePowerClass(model('coda'))][0];
+  const kind=cards>=need?(s.credits>=cost?'upgrade':'fund'):s.focus==='coda'?'collect':'target';
+  return {kind,cards,need,cost};
+}
 
 function unlockCandidates(league){
   const s=league.state;
@@ -53,8 +78,8 @@ export function nextDrive(league,journey={}) {
   }
   if(!journey.completedCount&&!s.stats.races&&!s.xp&&s.owned.length===2){
     return {...board,kind:'school',title:'Tu primera vuelta',ref:journey.recommendedEventId,
-      badge:'Escuela · 1 vuelta',why:'El coche acelera solo. Da toques cortos para girar y cruza la meta.',
-      reward:'Pintura Coral',action:'Empezar a correr',then:'Gana tu primer coche'};
+      badge:'Gratis · 1 vuelta',why:'El coche acelera solo. Practica el giro y el freno antes de la salida.',
+      reward:'Truck Classic · Curvas del Puerto',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
   }
   // Never send a new driver into a paid duel by default.
   const firstCar=s.owned.length<3;

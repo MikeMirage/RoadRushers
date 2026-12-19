@@ -99,6 +99,28 @@ export class EngineAudio {
   ui(kind='confirm'){
     if(!this.context||!this.enabled||this.hidden||!this.options.uiVolume||!this.options.masterVolume)return;
     const c=this.context,t=c.currentTime;if(t-this.lastUI<.065&&(kind==='navigate'||kind===this.lastUIKind))return;
+    // Short stingers use the existing UI bus, including its mute and volume settings.
+    const notesByCue={podium:[392,494,587,784,988],coins:[1175,1568,1976],settled:[784,1175],ignition:[196,294,392,587,784]};
+    const cue=notesByCue[kind];
+    if(cue){
+      const fast=kind==='coins'||kind==='settled';
+      cue.forEach((hz,i)=>{
+        const o=c.createOscillator(),g=c.createGain(),at=t+i*(fast ? .054 : .082);
+        o.type=fast?'sine':'triangle';
+        o.frequency.setValueAtTime(hz*.967,at);o.frequency.linearRampToValueAtTime(hz,at+.025);
+        g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(fast ? .072 : .11,at+.009);
+        g.gain.exponentialRampToValueAtTime(.0001,at+(fast ? .21 : .52));
+        o.connect(g);g.connect(this.uiBus);o.onended=()=>{o.disconnect();g.disconnect();};o.start(at);o.stop(at+.53);
+      });
+      if(kind==='ignition'&&this.buffers.has('v8-steady')){
+        const motor=c.createBufferSource(),gain=c.createGain();motor.buffer=this.buffers.get('v8-steady');
+        motor.playbackRate.setValueAtTime(.72,t);motor.playbackRate.linearRampToValueAtTime(1.36,t+.48);
+        gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.21,t+.14);gain.gain.linearRampToValueAtTime(0,t+.74);
+        motor.connect(gain);gain.connect(this.uiBus);motor.onended=()=>{motor.disconnect();gain.disconnect();};
+        motor.start(t);motor.stop(t+.75);
+      }
+      return;
+    }
     // Interface samples use their own bus, independent of driving effects.
     if(UI_SAMPLES[kind]){
       const name=UI_SAMPLES[kind];if(!this.buffers.has(name))return;

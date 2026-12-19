@@ -228,3 +228,159 @@ body dialog.pilot-dialog{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inse
   .pit-modes .pilot-options{margin-top:7px}
   .pit-modes .pilot-options summary{min-height:46px;padding:9px 0}
 }
+
+/* Keep both steering zones available during the untimed rehearsal. */
+.grid-coach[hidden],body[data-lesson] :is(#countdown,#touch-guide,#race-hud,.timing,.minimap-wrap,.speedometer,.driving-actions){display:none!important}
+.grid-coach{
+  position:fixed;z-index:25;top:max(5dvh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  width:min(92vw,400px);padding:16px;text-align:center;color:white;
+  background:#0a1d33f5;border:1px solid #7097b4;border-radius:18px;
+  box-shadow:0 10px 35px #06132655;font:600 16px/1.3 'DM Sans',sans-serif
+}
+.grid-coach b{color:#c6fb43;font:italic 800 25px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.grid-coach p{margin:10px auto;max-width:30ch}
+.grid-coach button,.pilot-motor button{min-height:44px}
+.grid-coach button{padding:0 18px;font-weight:700;border-radius:12px;background:#294865;color:#fff}
+body[data-lesson=brake] #touch-steering button::before{border:2px solid #c6fb43}
+.pilot-motor{display:grid;gap:10px;text-align:left;background:#0c203a;padding:14px;border:1px solid #45628a;border-radius:16px}
+.pilot-motor p{margin:0;font-size:14px;color:#dbeaf9}
+@media(max-height:680px){
+  .pilot-home .pilot-scene{height:clamp(108px,23dvh,150px);padding:10px 14px 0}
+  .pilot-home .pilot-brief{gap:7px;padding:10px 14px 13px}
+  .pilot-home .pilot-brief p{margin:0;font-size:14px}
+  .pilot-home .journey-header{margin-bottom:8px}
+}
+@media(max-height:450px){
+  .grid-coach{top:max(6px,env(safe-area-inset-top));padding:8px 12px;width:min(90vw,530px);display:flex;gap:12px;align-items:center;justify-content:center}
+  .grid-coach p{margin:4px auto;font-size:14px}
+  .grid-coach b{font-size:20px}
+}
+
+#pause-overlay .pause-option[hidden]{display:none!important}
+
+/* Club pass and the collection podium share a single lime action. */
+.pilot-home button.pilot-alt,.pilot-dialog button.pilot-alt{
+  display:block;width:100%;min-height:46px;padding:10px 12px;font-size:14px;line-height:1.2;
+  border:1px solid #506989;border-radius:12px;background:#152e49;color:#ccedff;font-weight:750
+}
+.pilot-dialog .pilot-motor{border:none;background:none;padding:6px 0;gap:5px;text-align:center}
+.pilot-dialog .pilot-motor p,.pilot-dialog .pilot-motor button{margin:3px 0}
+.pilot-dialog .pilot-motor .pilot-progress{text-align:left}
+.pilot-dialog .club-ticket{
+ display:flex;gap:13px;align-items:center;text-align:left;position:relative;padding:12px 14px;margin-top:14px;
+ border:1px solid #5586a5;border-radius:13px;overflow:hidden;
+ background:linear-gradient(120deg,#183754 8%,#173c65 75%,#24587b)
+}
+.club-ticket::after{content:'';width:24px;position:absolute;inset:0 0 0 auto;opacity:.16;background:repeating-linear-gradient(110deg,white 0 4px,transparent 4px 8px)}
+.pilot-dialog .club-ticket b{display:block;font:italic 800 25px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-top:3px}
+.pilot-dialog .club-ticket p{margin:4px 0 0;line-height:1.23;color:#eef7ff}
+.pilot-dialog .club-ticket .pilot-mini{width:30%;height:78px}
+.club-banner{
+ background:linear-gradient(90deg,#07182def 5%,#07182d7d 70%),url('/assets/prl/meta/category-p2.jpg') center 62%/cover;
+ padding:21px 15px;text-align:left;box-shadow:inset 5px 0 #cbff42;border-radius:12px
+}
+.pilot-dialog .club-banner h2{text-align:left;color:white;margin:3px 0 8px;font-size:42px!important}
+.club-banner b{font-size:13px}
+.route-map,.club-terms{text-align:left;margin:17px 2px 0}
+.route-map .pilot-progress{margin:0}
+.route-steps{display:flex;justify-content:space-between;font-size:12px;font-weight:750;color:#cde6ff}
+.route-steps span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #92c3ea;margin-right:5px}
+.route-steps .reached{color:#cfff64}
+.route-steps .reached::before{background:#cfff64;border-color:#cfff64}
+.club-terms b,.added{color:#ffe292}
+.pilot-dialog .club-terms p{line-height:1.65;margin:4px 0}
+.pilot-dialog .club-pass .pilot-hint{margin-top:8px}
+.pilot-dialog .new-arrival .pilot-car-art{height:clamp(100px,19dvh,184px);margin:0 0 8px}
+.new-arrival .prl-fx-stage{border-radius:15px;background:radial-gradient(ellipse at 50% 90%,#619dc9,#16395a 52%,#0a203f 80%)}
+.new-arrival .prl-fx-object{z-index:1}
+.new-arrival .prl-fx-beams{opacity:.33}
+.garage-lights{position:absolute;inset:0;opacity:0;z-index:2;background:radial-gradient(ellipse at 21% 64%,#fff 0%,#fff5ca99 3%,transparent 23%),linear-gradient(115deg,transparent 25%,#e9fbff7d 45%,transparent 65%)}
+.parking-car{position:absolute;object-fit:contain;filter:drop-shadow(0 6px 7px #00162c)}
+.lineup{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.bay{position:relative;border:1px solid #3f607a;border-radius:10px;display:grid;place-items:center;height:clamp(53px,9vh,90px);background:linear-gradient(175deg,#0c1b2d 50%,#254262)}
+.bay img{position:absolute;width:96%;height:94%;object-fit:contain}
+.bay.latest{border-color:#c6f34f;background:linear-gradient(#162d3e,#54704c)}
+.bay.latest b{position:absolute;right:2px;top:-7px;color:#0a192c;background:#cfff65;padding:1px 5px;text-transform:uppercase;border-radius:4px;font-size:10px}
+.pilot-dialog .added{font-size:14px}
+.pilot-dialog button[data-prize-garage],.pilot-dialog button[data-prize-result]{background:transparent;border:none;color:#c6e0f6}
+body.settling-run #pause-overlay,body:has(dialog.pilot-dialog[open]) #result-overlay{visibility:hidden!important}
+body dialog.pilot-dialog.finish-beat{background:transparent;box-shadow:none;border-color:transparent}
+body dialog.pilot-dialog.finish-beat::backdrop{background:linear-gradient(#03112033,#020b1685);backdrop-filter:none}
+.finish-beat>header,.finish-beat>.pilot-scroll{visibility:hidden}
+.finish-ribbon{
+ position:absolute;top:29%;width:100%;padding:13px 0;opacity:1;text-align:center;background:#d5ff55;
+ color:#061c30;text-transform:uppercase;font:italic 800 clamp(29px,9vw,46px)/1.2 'Barlow Condensed',sans-serif;
+ box-shadow:0 5px 0 #fff,0 12px 0 #0c2543;transform:translateX(120%)
+}
+.finish-ribbon::before,.finish-ribbon::after{content:'';position:absolute;inset:0 auto 0 0;width:10%;background:repeating-conic-gradient(#0c2543 0 25%,transparent 25% 50%) 0 / 22px 22px}
+.finish-ribbon::after{right:0;left:auto}
+.pilot-dialog button.skip-prize{position:absolute;inset:0;z-index:20;background:transparent;border:0;cursor:pointer;width:100%;height:100%}
+.pilot-dialog [data-prize-wallet]{font-variant-numeric:tabular-nums}
+@media(max-height:700px){
+ .pilot-dialog .club-ticket{padding:8px 11px;margin-top:9px}
+ .pilot-dialog .club-banner{padding:11px 12px}
+ .pilot-dialog .route-map,.pilot-dialog .club-terms{margin-top:9px}
+ .pilot-dialog .club-ticket .pilot-mini{height:55px}
+ .pilot-dialog .new-arrival .pilot-car-art{height:90px}
+ .pilot-dialog .new-arrival h2{margin-bottom:4px}
+}
+.award-piece{position:absolute;inset:50% auto auto 50%;margin:-21px 0 0 -21px;opacity:0;z-index:3}
+.pilot-dialog .club-distance{font-weight:700;color:#a0dcff;font-size:12px;text-align:left}
+.pilot-dialog .club-distance+.club-terms{margin-top:8px}
+body dialog.pilot-dialog[data-kind=gift][open]::backdrop,body dialog.pilot-dialog[data-kind=gift][open]{animation:none!important}
+
+/* Driver pass. The XP scale measures experience only. The profile also lists cup requirements. */
+.pilot-home .driver-strip{
+ display:flex;align-items:center;gap:clamp(5px,2vw,14px);min-height:60px;padding:5px 6px;
+ background:linear-gradient(112deg,#d72e51 0 45px,#95285a 45px 50px,#202c54 51px,#132240 49%,#102039);
+ border-radius:17px;border:1px solid #526082;box-shadow:inset 0 1px #ffffff24
+}
+.pilot-home button.driver-pass{
+ display:flex;flex:1;align-items:center;gap:8px;text-align:left;padding:0;min-width:0;border:0;background:transparent
+}
+.driver-pass img{flex:none;border-radius:12px;object-fit:cover;border:1px solid #ffb9a8;box-sizing:border-box}
+.driver-pass span{display:grid;min-width:0;max-width:165px;gap:2px;flex:1}
+.driver-pass b,.driver-pass small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.driver-pass b{font:800 italic 20px/1 'Barlow Condensed',sans-serif;color:#fff}
+.driver-pass small{font:750 11px/1.3 'DM Sans',sans-serif;color:#a9f6ff;font-variant-numeric:tabular-nums}
+.pilot-home .driver-pass progress{display:block;height:4px;width:100%;margin:0;accent-color:#46e6ff}
+.driver-pass progress::-webkit-progress-value{background:linear-gradient(90deg,#108dff,#56f7ed)}
+.pilot-home .pilot-wallet,.pilot-dialog header [data-prize-wallet]{
+ display:flex;align-items:center;gap:4px;background:linear-gradient(#4e351d,#231e25);color:#ffe49c;
+ font:800 14px/1.2 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;
+ border:1px solid #af7741;border-radius:24px;padding:7px 9px;white-space:nowrap
+}
+.pilot-dialog header [data-prize-wallet]::before{
+ content:"";width:14px;height:14px;border-radius:50%;box-shadow:0 2px #b6650c,0 0 8px #ffb33a55;
+ background:radial-gradient(ellipse at 35% 25%,#fffed3,#ffbd16 48%,#eb7106 65%,#ffdd62 69%);
+ border:1px solid #ffe489
+}
+.pilot-home .driver-strip .pilot-gift{background:#402451;border-color:#a36bb1;justify-content:center;min-width:44px}
+@media(max-width:520px){.driver-strip .pilot-gift span{display:none}.pilot-home .driver-strip .pilot-gift{padding:0}}
+@media(max-width:375px){
+ .pilot-home .driver-strip{gap:4px;padding-inline:3px}
+ .pilot-home button.driver-pass{gap:5px}
+ .driver-pass img{width:34px;height:38px}
+ .pilot-home .pilot-wallet{padding:6px 4px;font-size:12px}
+ .driver-pass small{font-size:10px}
+}
+.pilot-home .pilot-next{
+ background:linear-gradient(111deg,#a63546 0 25%,#742343 25% 28%,#401c42 28.3%,#261936);
+ border-color:#b85b75
+}
+.pilot-home .pilot-next .pilot-kicker,.pilot-dialog .new-arrival .club-ticket .pilot-kicker{color:#ffde86}
+.pilot-home .pilot-next small{color:#ffe7ee}
+.pilot-dialog .new-arrival .club-ticket,.pilot-dialog .club-pass .club-ticket{
+ background:linear-gradient(115deg,#752a63,#422463 57%,#26204b);border-color:#cc80ba
+}
+.pilot-dialog .club-pass .club-ticket b{color:#ffe492}
+.pilot-dialog .club-terms p b.win-terms{color:#79f5c5}
+.pilot-dialog .club-terms p b.loss-terms{color:#ffb3a6}
+.pilot-dialog[data-kind=race][data-place="1"] .pilot-opening h2{color:#ffea80;text-shadow:0 2px #a34917,0 0 19px #f8a22d55}
+.pilot-dialog[data-place="1"] [data-prize-art]{background:radial-gradient(ellipse closest-side,#ffb44436,transparent)}
+.pilot-dialog .pit-award{background:linear-gradient(125deg,#25396a,#173451);border-color:#558ccc}
+:is(.pilot-home,.pilot-dialog) button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .pilot-home button:active,.pilot-dialog button.pilot-launch:active{transform:scale(.97);filter:brightness(1.13)}
+}
+.coin-glint{position:absolute;width:8px;height:11px;background:#fff6b0;z-index:4;opacity:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,36% 62%,0 50%,36% 38%)}
