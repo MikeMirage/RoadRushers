@@ -1,0 +1,121 @@
+/* Time trial instruments share a compact safe area. Touch hitboxes still span both halves. */
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=countdown],[data-state=running],[data-state=paused]){
+  --hud-left:max(10px,env(safe-area-inset-left,0px));
+  --hud-right:max(10px,env(safe-area-inset-right,0px));
+  --hud-top:calc(10px + env(safe-area-inset-top,0px));
+  --ta-panel:#071428e8;--ta-line:1px solid #bfddff44;--ta-lime:#d2ff51;
+  --ta-clock:clamp(146px,44vw,178px);--ta-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+}
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .timing{
+  background:var(--ta-panel);border:var(--ta-line);border-bottom:0;
+  border-radius:14px 14px 0 0;width:var(--ta-clock);height:72px;max-width:none;
+  padding:8px 12px 6px;display:flex;align-items:center;box-shadow:none;backdrop-filter:none;
+}
+body:is([data-time-attack=true],[data-club-drive=true]) .timing :is(.lap-counter,.tiny-label,.best-time),
+body:is([data-time-attack=true],[data-club-drive=true]) :is(.map-heading,.map-footer,#driving-status){display:none}
+body:is([data-time-attack=true],[data-club-drive=true]) .timing .current-time{padding:0;border:0;margin:0;text-align:left;align-items:flex-start}
+body:is([data-time-attack=true],[data-club-drive=true]) #lap-time{
+  font:italic 800 40px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
+  color:white;font-variant-numeric:tabular-nums;
+}
+body:is([data-time-attack=true],[data-club-drive=true]) #ghost-status:not([hidden]){
+  display:block;font:700 clamp(10px,2.9vw,12px)/1.2 'DM Sans',sans-serif;
+  margin-top:3px;color:#7ce8ff;white-space:nowrap;text-transform:none;letter-spacing:0;
+}
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-split{
+  top:calc(var(--hud-top) + 72px);left:var(--hud-left);right:auto;
+  width:var(--ta-clock);max-width:none;padding:3px 12px 9px;transform:none;
+  border:var(--ta-line);border-top:0;border-radius:0 0 14px 14px;background:var(--ta-panel);
+}
+.ta-bars{display:flex;gap:3px}
+.ta-bars i{flex:1;height:4px;background:#7d96b260;border-radius:1px}
+.ta-bars i[data-sector=done]{background:#80eaff}
+.ta-bars i[data-sector=gain]{background:var(--ta-lime)}
+.ta-bars i[data-sector=loss]{background:#ff906e}
+.ta-split-line{display:flex;justify-content:space-between;align-items:center;min-height:20px;gap:3px;margin-top:4px}
+.ta-split-line span{font:700 10px 'DM Sans',sans-serif;letter-spacing:.03em;color:#e0ecfc}
+.ta-split-line strong{font:700 16px/1 'Barlow Condensed',sans-serif}
+#time-attack-split[data-state=ahead] strong{color:var(--ta-lime)}
+#time-attack-split[data-state=behind] strong{color:#ff9b81}
+#time-attack-split[data-state=invalid] span{font-size:9px;color:#ffad89}
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
+  top:calc(var(--hud-top) + 52px);left:auto;right:var(--hud-right);width:clamp(100px,27vw,140px);padding:0;
+  background:#071428c7;border:var(--ta-line);border-radius:14px;box-shadow:none;backdrop-filter:none;
+}
+body:is([data-time-attack=true],[data-club-drive=true])[data-minimap=false] .minimap-wrap{display:none!important}
+body:is([data-time-attack=true],[data-club-drive=true]) .minimap-wrap canvas{width:100%;height:auto}
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions :is(#camera-btn,#pause-btn),
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{
+  width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:var(--ta-panel);color:white;
+  border:var(--ta-line);border-radius:13px;box-shadow:none;backdrop-filter:none;
+}
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{inset:var(--hud-top) calc(var(--hud-right) + 104px) auto auto}
+#time-attack-restart span{display:none}
+#time-attack-restart .club-icon{display:block;margin:auto;filter:brightness(0) invert(1)}
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart:active{background:#40738c}
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .speedometer{
+  inset:auto auto var(--ta-bottom) 50%;width:104px;min-width:0;transform:translateX(-50%);padding:5px 10px 10px;
+  background:var(--ta-panel);border:var(--ta-line);border-radius:16px;box-shadow:none;pointer-events:none;
+}
+body:is([data-time-attack=true],[data-club-drive=true]) .speed-row{display:flex;justify-content:center;gap:6px;align-items:center}
+body:is([data-time-attack=true],[data-club-drive=true]) #speed{font:italic 800 36px/1.05 'Barlow Condensed',sans-serif;letter-spacing:0;color:white}
+body:is([data-time-attack=true],[data-club-drive=true]) .speed-row span{font:700 10px/1.25 'Barlow Condensed',sans-serif;color:#c0d3e8}
+body:is([data-time-attack=true],[data-club-drive=true]) .speed-track{margin-top:4px;height:4px;border-radius:2px;background:#4c6378}
+body:is([data-time-attack=true],[data-club-drive=true]) #speed-fill{background:var(--ta-lime)}
+body:is([data-time-attack=true],[data-club-drive=true]) #drive-mode-label{color:var(--ta-lime)}
+body:is([data-time-attack=true],[data-club-drive=true]) #performance-stats{inset:calc(var(--hud-top) + 124px) auto auto var(--hud-left)}
+body:is([data-time-attack=true],[data-club-drive=true]) #ta-guidance:not([hidden]){
+  display:flex;justify-content:center;align-items:center;gap:11px;position:fixed;z-index:6;
+  left:50%;top:71%;transform:translateX(-50%);color:white;pointer-events:none;
+  font:italic 800 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap;
+  padding:7px 16px 9px;border-radius:20px;background:var(--ta-panel);border:var(--ta-line);
+}
+#ta-guidance[data-side=warning]{color:#ffb781!important}
+#ta-guidance[data-side=left]::before,#ta-guidance[data-side=right]::after{
+  content:'';width:10px;height:10px;border:solid var(--ta-lime);border-width:4px 4px 0 0;transform:rotate(45deg);margin-top:2px;
+}
+#ta-guidance[data-side=left]::before{transform:rotate(-135deg)}
+body:is([data-time-attack=true],[data-club-drive=true]) #countdown{color:var(--ta-lime);text-shadow:0 4px 0 #0a1937,0 10px 30px #061424bf}
+body:is([data-time-attack=true],[data-club-drive=true]) #resume-btn{background:#cefa54;color:#071428}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button{position:relative}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button::before,
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button::after{
+  content:'';pointer-events:none;position:absolute;bottom:var(--ta-bottom);left:30%;transform:translateX(-50%);
+  border-radius:22px;width:clamp(68px,20vw,96px);height:62px;border:1px solid #e5f4ff91;background:#071428ad;
+  box-shadow:inset 0 -4px #050c2244,0 4px 10px #052e4026;
+}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button::after{
+  width:18px;height:18px;bottom:calc(var(--ta-bottom) + 21px);border:solid white;border-width:5px 0 0 5px;
+  border-radius:3px;transform:translateX(-30%) rotate(-45deg);background:none;box-shadow:none;
+}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering #steer-right::before{left:70%}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering #steer-right::after{left:70%;transform:translateX(-70%) rotate(135deg)}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button.pressed::before{background:#14243dee;border:2px solid var(--ta-lime)}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button.pressed::after{border-color:var(--ta-lime)}
+body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(86px + var(--ta-bottom));text-transform:none;letter-spacing:0}
+body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide span{display:none}
+body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{justify-self:center;font:600 12px/1.3 'DM Sans',sans-serif;background:var(--ta-panel);padding:7px 12px;border-radius:16px;color:white}
+body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=trackpad] #touch-guide span{display:block;font-size:11px}
+@media(max-height:520px) and (orientation:landscape){
+  body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]){--ta-bottom:max(10px,env(safe-area-inset-bottom,0px));--ta-clock:154px}
+  body:is([data-time-attack=true],[data-club-drive=true]) #ta-guidance:not([hidden]){top:calc(var(--hud-top) + 12px);font-size:17px}
+  body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:calc(var(--hud-top) + 5px) 27% auto;font-size:10px}
+  body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{font-size:10px}
+}
+@media(min-width:1001px) and (pointer:fine){
+  body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .speedometer{inset:auto var(--hud-right) var(--ta-bottom) auto;transform:none}
+}
+
+body:is([data-time-attack=true],[data-club-drive=true]) .pause-overlay .pause-card{background:#0b192bed;border:var(--ta-line);border-top:3px solid var(--ta-lime);border-radius:19px}
+body:is([data-time-attack=true],[data-club-drive=true]) .pause-card button{border-radius:10px}
+body:is([data-time-attack=true],[data-club-drive=true]) .pause-card .eyebrow{color:#7ce8ff;text-align:left}
+
+/* Hybrid devices can report a mouse even at phone sizes. Avoid covering the speedometer. */
+@media(max-width:1000px),(pointer:coarse){
+  body:is([data-time-attack=true],[data-club-drive=true]) #game-input-prompts{display:none}
+}
+body:is([data-time-attack=true],[data-club-drive=true]) #test-pilot-status{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .ta-bars i[data-sector]{animation:ta-flag .36s ease-out}
+  @keyframes ta-flag{from{transform:scaleY(2);background:white}}
+}

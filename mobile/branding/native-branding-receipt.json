@@ -1,0 +1,995 @@
+{
+  "schema": "prl.native-branding.v1",
+  "generatedAt": "2026-11-30T16:44:36.298Z",
+  "generator": {
+    "path": "scripts/export-native-branding.mjs",
+    "bytes": 14038,
+    "sha256": "512e5422e78f97d1d4193b11d6c92f8cb5820d50db2fbe3d4cd9a851e5fdda5f",
+    "engine": "sips-316",
+    "profile": "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+  },
+  "background": "#15191e",
+  "nativeInsetPerSide": 0.12,
+  "adaptiveSafeRadiusFraction": 0.3055555555555556,
+  "significantAlphaThreshold": 8,
+  "limitation": "Masters are preserved. Low-alpha residual pixels remain; alpha is not claimed perfectly clean. No native build or device verification is represented by this receipt.",
+  "sources": [
+    {
+      "path": "mobile/branding/prl-app-icon-v1.master.png",
+      "bytes": 1502346,
+      "sha256": "38984facc3467f9b6da6ce0b681d90cd71df5dc1493cbbd81d11c27d1fb28ff9",
+      "width": 1254,
+      "height": 1254,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": false
+    },
+    {
+      "path": "mobile/branding/prl-adaptive-foreground-v1.master.png",
+      "bytes": 940576,
+      "sha256": "c4f3d7c0307757d7ecfe303d4b455f9f15dbc2d1e2e504b1bbd46731379d94bf",
+      "width": 1254,
+      "height": 1254,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": false,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 1047483,
+      "faintPixels": 12185,
+      "faintOutside44PercentRadius": 454,
+      "significantPixels": 512848,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.3707477947835002,
+      "significantRadiusAfterNativeInset": 0.28176832403546015
+    }
+  ],
+  "exports": [
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/PRLAppIcon.appiconset/prl-app-icon-1024.png",
+      "bytes": 1080568,
+      "sha256": "11a1c9ed5dd3771eaf7e574cc02682eaf936895d6ce0b805185f83f7f312bf84",
+      "width": 1024,
+      "height": 1024,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-mdpi/prl_launcher.png",
+      "bytes": 3803,
+      "sha256": "f6718a80a1462115f12e85ef11f7ae9b0eebf35f3bd158fd1535b116f9fa11c8",
+      "width": 48,
+      "height": 48,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-mdpi/prl_launcher_round.png",
+      "bytes": 3803,
+      "sha256": "f6718a80a1462115f12e85ef11f7ae9b0eebf35f3bd158fd1535b116f9fa11c8",
+      "width": 48,
+      "height": 48,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-mdpi/prl_launcher_foreground.png",
+      "bytes": 12446,
+      "sha256": "2884251f600fee927ec6bcc06f04f79ce3646b10fd89bd7f536bcffe9e584a6b",
+      "width": 108,
+      "height": 108,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 7738,
+      "faintPixels": 55,
+      "faintOutside44PercentRadius": 2,
+      "significantPixels": 3871,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.3715836608485392,
+      "significantRadiusAfterNativeInset": 0.2824035822448898,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-mdpi/prl_splash_foreground.png",
+      "bytes": 67022,
+      "sha256": "4990513386776388ef36e106bebee043ce0d81b7db454d76a52e379ca0451d58",
+      "width": 288,
+      "height": 288,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 55447,
+      "faintPixels": 313,
+      "faintOutside44PercentRadius": 10,
+      "significantPixels": 27184,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37070749269321346,
+      "significantRadiusAfterNativeInset": 0.2817376944468422,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-hdpi/prl_launcher.png",
+      "bytes": 7637,
+      "sha256": "84a4906e6c457978ee044cc0c8585b2a8bf70a50d9847bb8ee9ce511cab2dc25",
+      "width": 72,
+      "height": 72,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-hdpi/prl_launcher_round.png",
+      "bytes": 7637,
+      "sha256": "84a4906e6c457978ee044cc0c8585b2a8bf70a50d9847bb8ee9ce511cab2dc25",
+      "width": 72,
+      "height": 72,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-hdpi/prl_launcher_foreground.png",
+      "bytes": 24833,
+      "sha256": "bea57f959c519bb7e32a6044328af8f30d1ba0bcb9320b3ab20da677480f88c5",
+      "width": 162,
+      "height": 162,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 17475,
+      "faintPixels": 109,
+      "faintOutside44PercentRadius": 5,
+      "significantPixels": 8660,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.3714234001425451,
+      "significantRadiusAfterNativeInset": 0.28228178410833427,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-hdpi/prl_splash_foreground.png",
+      "bytes": 138422,
+      "sha256": "62cc7d29ddde7516123f88b2ff2542a9c73198f8f842e0d2d0b5e13fc499c91e",
+      "width": 432,
+      "height": 432,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 124812,
+      "faintPixels": 771,
+      "faintOutside44PercentRadius": 32,
+      "significantPixels": 61041,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37053309503995757,
+      "significantRadiusAfterNativeInset": 0.28160515223036775,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xhdpi/prl_launcher.png",
+      "bytes": 12838,
+      "sha256": "1bfb356d1e2898c312673f971028f18c67c246d57a3e7b163f6096b4aae439d0",
+      "width": 96,
+      "height": 96,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xhdpi/prl_launcher_round.png",
+      "bytes": 12838,
+      "sha256": "1bfb356d1e2898c312673f971028f18c67c246d57a3e7b163f6096b4aae439d0",
+      "width": 96,
+      "height": 96,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xhdpi/prl_launcher_foreground.png",
+      "bytes": 40667,
+      "sha256": "f8c61b233b7303cb6403957eaf13f3b5e699450df43bd7864df2064008d03b8e",
+      "width": 216,
+      "height": 216,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 31149,
+      "faintPixels": 163,
+      "faintOutside44PercentRadius": 7,
+      "significantPixels": 15344,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.3709630674254379,
+      "significantRadiusAfterNativeInset": 0.2819319312433328,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-xhdpi/prl_splash_foreground.png",
+      "bytes": 235127,
+      "sha256": "83e5166f69282e8e5eef320950c477605f6d3d6bdcd4c7dc7c91552ac19562ca",
+      "width": 576,
+      "height": 576,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 221865,
+      "faintPixels": 1528,
+      "faintOutside44PercentRadius": 57,
+      "significantPixels": 108383,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37078269330162406,
+      "significantRadiusAfterNativeInset": 0.2817948469092343,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxhdpi/prl_launcher.png",
+      "bytes": 27171,
+      "sha256": "8cd6db69ecac1685ec54c1a9d5dbcd61ad815d991eddd883bf112710b8e9fbe3",
+      "width": 144,
+      "height": 144,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxhdpi/prl_launcher_round.png",
+      "bytes": 27171,
+      "sha256": "8cd6db69ecac1685ec54c1a9d5dbcd61ad815d991eddd883bf112710b8e9fbe3",
+      "width": 144,
+      "height": 144,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxhdpi/prl_launcher_foreground.png",
+      "bytes": 82328,
+      "sha256": "eb0917bc0a711d93a0c7c1781e1c4dc2302fd43ff0e1eb60be48ed95802c19d2",
+      "width": 324,
+      "height": 324,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 70190,
+      "faintPixels": 387,
+      "faintOutside44PercentRadius": 13,
+      "significantPixels": 34399,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37089083800684686,
+      "significantRadiusAfterNativeInset": 0.2818770368852036,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-xxhdpi/prl_splash_foreground.png",
+      "bytes": 510223,
+      "sha256": "ac22dd6b3fe4e113099372bf2d7302c2f2164d3fc48212f75723bf15fe5ae570",
+      "width": 864,
+      "height": 864,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 497720,
+      "faintPixels": 5114,
+      "faintOutside44PercentRadius": 234,
+      "significantPixels": 243662,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37089896451864274,
+      "significantRadiusAfterNativeInset": 0.28188321303416847,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxxhdpi/prl_launcher.png",
+      "bytes": 47092,
+      "sha256": "737acc9767d56648682cdc83169a1e39fff5d1fc0b43974671b59104fa0fc8fa",
+      "width": 192,
+      "height": 192,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxxhdpi/prl_launcher_round.png",
+      "bytes": 47092,
+      "sha256": "737acc9767d56648682cdc83169a1e39fff5d1fc0b43974671b59104fa0fc8fa",
+      "width": 192,
+      "height": 192,
+      "depth": 8,
+      "colorType": 2,
+      "hasAlpha": false,
+      "hasColorProfile": true,
+      "source": "mobile/branding/prl-app-icon-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxxhdpi/prl_launcher_foreground.png",
+      "bytes": 138422,
+      "sha256": "62cc7d29ddde7516123f88b2ff2542a9c73198f8f842e0d2d0b5e13fc499c91e",
+      "width": 432,
+      "height": 432,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 124812,
+      "faintPixels": 771,
+      "faintOutside44PercentRadius": 32,
+      "significantPixels": 61041,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37053309503995757,
+      "significantRadiusAfterNativeInset": 0.28160515223036775,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-xxxhdpi/prl_splash_foreground.png",
+      "bytes": 878780,
+      "sha256": "b3ce86c2bd7a198c3cf93507fd3ccb03593cdbdffcf4d13070d8b26c427268d3",
+      "width": 1152,
+      "height": 1152,
+      "depth": 8,
+      "colorType": 6,
+      "hasAlpha": true,
+      "hasColorProfile": true,
+      "alphaMin": 0,
+      "alphaMax": 255,
+      "transparentPixels": 883749,
+      "faintPixels": 10245,
+      "faintOutside44PercentRadius": 398,
+      "significantPixels": 433110,
+      "significantAlphaThreshold": 8,
+      "significantRadiusFraction": 0.37093965083440417,
+      "significantRadiusAfterNativeInset": 0.28191413463414716,
+      "source": "mobile/branding/prl-adaptive-foreground-v1.master.png"
+    }
+  ],
+  "integration": [
+    {
+      "path": "mobile/capacitor.config.json",
+      "bytes": 142,
+      "sha256": "7dcef40449d51e23f10df6617a9e45b97bd8c60f418a31e35fd13d6d9bbfb592"
+    },
+    {
+      "path": "mobile/android/app/src/main/AndroidManifest.xml",
+      "bytes": 1527,
+      "sha256": "c5ebc6e637fa9a6a9f47b98d9494d6a36d106faeaf9fc01eaf317b5661769138"
+    },
+    {
+      "path": "mobile/android/app/src/main/java/dev/roadrushers/prototype/MainActivity.java",
+      "bytes": 606,
+      "sha256": "65cc5505468a3608e1d8fc3ad3d88ae5301063b12c8739a811f4cd82e05152cf"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/values/prl_branding.xml",
+      "bytes": 671,
+      "sha256": "11e586cc2dc0ce256c47fa45162ec99b4d6a02ac11b228b907004bdac0bcb59f"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-v26/prl_adaptive_foreground.xml",
+      "bytes": 350,
+      "sha256": "0f3cbd4dd5e4e10de609acd36b6467c94b46d8271fe4e261ca94fafd490a34ae"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable/prl_splash_icon.xml",
+      "bytes": 585,
+      "sha256": "ce1edc2adbfbfc8c6d0640d9d9bb609af8794e0c156c69af30be54bc569e2321"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-anydpi-v26/prl_launcher.xml",
+      "bytes": 270,
+      "sha256": "2106c7f99e557d215d05e66b7d88e570c9d14ace98a32849a4f6aa1173c5ddb4"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-anydpi-v26/prl_launcher_round.xml",
+      "bytes": 270,
+      "sha256": "2106c7f99e557d215d05e66b7d88e570c9d14ace98a32849a4f6aa1173c5ddb4"
+    },
+    {
+      "path": "mobile/ios/App/App/Info.plist",
+      "bytes": 2276,
+      "sha256": "382d6d6ce5d8603ecbfe3ab0598a68fd37c9ea6ebcc4d57b6986cb30fd945130"
+    },
+    {
+      "path": "mobile/ios/App/App/Base.lproj/PRLLaunchScreen.storyboard",
+      "bytes": 1612,
+      "sha256": "5e634fcb02315d157ae984bee486e5c116b0ba0f69506edd385c7efd733ab474"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/PRLAppIcon.appiconset/Contents.json",
+      "bytes": 213,
+      "sha256": "eae3d74762849d3bcfbc04efe5f52f840ff1b4f17418138a36534127f4f0b659"
+    },
+    {
+      "path": "mobile/ios/App/App.xcodeproj/project.pbxproj",
+      "bytes": 15673,
+      "sha256": "a376d8be0f20e9ef8414ad98a3bb66ccf81fb718ca36d30cc3088462ea367149"
+    }
+  ],
+  "preservedTemplates": [
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "bytes": 1869,
+      "sha256": "27ed3603010ebc278f64f8645741ab132ff517abb5308eb9df6c8e42a48956b2"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "bytes": 2725,
+      "sha256": "0166fc333074c373fbd0ce6b5defd71552166165ac778121ca9c9dff6b83f0fc"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+      "bytes": 2110,
+      "sha256": "58e78a618778926b1f6d9472a6468de878de8530970934e94aab5ba4ba08cc00"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "bytes": 2786,
+      "sha256": "72b71c3581ca3b5a23b1c168d69b9d855b3f184fa079902a01f088eb4f0607d5"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "bytes": 4341,
+      "sha256": "bfcc1b0fa931b14bb241372c76ab4f04374b67d02363c98d9cb12edfdacdf5f3"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+      "bytes": 3450,
+      "sha256": "32baa10d2632a4417454a579f992bd640e0a3cec79321423559b2c9940de58a9"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "bytes": 3981,
+      "sha256": "d35dbfff175b83c13ef59cf924abfc810f7b6a158595d7417c5498ea8c7c7ed1"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "bytes": 6593,
+      "sha256": "40911a00922868686854a4804b93fd6e56b503664696de03f450bff690affb6d"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+      "bytes": 5036,
+      "sha256": "6f88083b8166cc559102f7044688de7525287632ebe09ac45d001ac8bf4b3eae"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "bytes": 6644,
+      "sha256": "ed346eb1e3f0280f15709393705899b3ff55c20b88f4e0308006b3c33cf5fe14"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "bytes": 10455,
+      "sha256": "1ee4cd9ff371dcb2e3938097e434f6fb8731688ed7165e61fc63693ad5b2f455"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "bytes": 9793,
+      "sha256": "4a82bc1e9923576275869998925ce0ae021a79aa18b24a0dd87ad6b61ca85053"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "bytes": 9441,
+      "sha256": "87cb2f2ffe992652bb4fa768c73719a37b5852ab17fbf8e170e888f7a42b0761"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "bytes": 15916,
+      "sha256": "ab93096331e7cd8ec379f73f1e9adcaaa9ee1115c9f4ff10411a811fb9700174"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "bytes": 15529,
+      "sha256": "bd24fd383253bf8d43f0a81f11c071d76d1d555114376dd647cd9fb38fa0a9da"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable/splash.png",
+      "bytes": 4040,
+      "sha256": "5cf98b4451bd99b20df26f9e608a46946118be6b0ae90762f9ca1786a30c76ff"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-land-mdpi/splash.png",
+      "bytes": 4040,
+      "sha256": "5cf98b4451bd99b20df26f9e608a46946118be6b0ae90762f9ca1786a30c76ff"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-land-hdpi/splash.png",
+      "bytes": 7705,
+      "sha256": "08cc34ad7713fe7ed58bceaa37b2387b670c53cd60264b4bd6442db3098e75dc"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-land-xhdpi/splash.png",
+      "bytes": 9251,
+      "sha256": "22f87e1e3bc89aa01a7dbc39c9a4db058cd0bf4ad3fe9f55712bf69eb997f4bf"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-land-xxhdpi/splash.png",
+      "bytes": 13984,
+      "sha256": "42aa26392546fcdee1b8d3ac6d4b41bfcceb41dc6a4f3a3c30c24a8a8f4db862"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-land-xxxhdpi/splash.png",
+      "bytes": 17683,
+      "sha256": "60393ce8636fd263e4e1fea3fd4ab2de948c6295e898fda9b50ac4e5283be809"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-port-mdpi/splash.png",
+      "bytes": 4096,
+      "sha256": "07fa579e1c83e04ba7f9cbcbfcf41b68e15fe3638f2c44a04e58b809103e6b69"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-port-hdpi/splash.png",
+      "bytes": 7934,
+      "sha256": "c5015f4ba3628392b538386c5e210f0b94f352a3160adab934fd0311972137ca"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-port-xhdpi/splash.png",
+      "bytes": 9875,
+      "sha256": "b73049cb37fe76d6c11b87a796766bf6af0c85483b31eb6a921657b0d764a4b9"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-port-xxhdpi/splash.png",
+      "bytes": 13346,
+      "sha256": "0c7f1212f25b7b90e9a6e1d320013e4ff3d3e03e634cbb07b7b7981cac51627f"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-port-xxxhdpi/splash.png",
+      "bytes": 17489,
+      "sha256": "3db071a03b2f8ffe0dfd4170fc59842d53cd15bba5e88af59401d58efabf7827"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "bytes": 265,
+      "sha256": "9c3a7e0a6515c6e1a7ae834a9ae430311ebc3241f7b2e5e7f0460aa690709a7c"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "bytes": 265,
+      "sha256": "9c3a7e0a6515c6e1a7ae834a9ae430311ebc3241f7b2e5e7f0460aa690709a7c"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable/ic_launcher_background.xml",
+      "bytes": 5606,
+      "sha256": "718ba51adf166bb55c3e9936bb8199a0148457f7f0191aaa2f37a94f3159d6ec"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml",
+      "bytes": 1880,
+      "sha256": "a8514094f754b099d3e55ce1d6e0b2de79db418b2eeacb0fc2a6bb0bfadef221"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/values/ic_launcher_background.xml",
+      "bytes": 120,
+      "sha256": "cd40bafe618ff506f4088778b135cb4faa15f25e0c9b475e22d730c74b7be115"
+    },
+    {
+      "path": "mobile/android/app/src/main/res/values/styles.xml",
+      "bytes": 823,
+      "sha256": "18ebba36575e9461347ee67361b23caf095f158ee85dbefe1b83a4669ba5bd6c"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "bytes": 110522,
+      "sha256": "29e4777e319de3ee5a52c3a8004ec19d0568414004257e36d7c94a077d71c93b"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "bytes": 218,
+      "sha256": "5c09bec6eede599b14fa9e4c44b03e7febebc930615a0cd70f02981c09dfe48a"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png",
+      "bytes": 41273,
+      "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png",
+      "bytes": 41273,
+      "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png",
+      "bytes": 41273,
+      "sha256": "1b5002b74a5500e697298ced06ca2811ac33f2771f236f3c720ff23243890530"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/Splash.imageset/Contents.json",
+      "bytes": 403,
+      "sha256": "041481917eb249533ac6dd63d283bc6190b2d0642a93deda11b2ed0f6f7b605a"
+    },
+    {
+      "path": "mobile/ios/App/App/Assets.xcassets/Contents.json",
+      "bytes": 62,
+      "sha256": "972ec1fd42325872438eb085ac29e94f51c10788ec18ec5549439950866c541d"
+    },
+    {
+      "path": "mobile/ios/App/App/Base.lproj/LaunchScreen.storyboard",
+      "bytes": 1994,
+      "sha256": "87a42e842164d75f39cca56a2cf743652f4d8e858f2eba12ae21a8ddcd9a21c6"
+    }
+  ],
+  "commands": [
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "1024",
+        "1024",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/ios/App/App/Assets.xcassets/PRLAppIcon.appiconset/prl-app-icon-1024.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "48",
+        "48",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-mdpi/prl_launcher.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "48",
+        "48",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-mdpi/prl_launcher_round.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "108",
+        "108",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-mdpi/prl_launcher_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "288",
+        "288",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/drawable-mdpi/prl_splash_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "72",
+        "72",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-hdpi/prl_launcher.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "72",
+        "72",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-hdpi/prl_launcher_round.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "162",
+        "162",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-hdpi/prl_launcher_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "432",
+        "432",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/drawable-hdpi/prl_splash_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "96",
+        "96",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xhdpi/prl_launcher.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "96",
+        "96",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xhdpi/prl_launcher_round.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "216",
+        "216",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xhdpi/prl_launcher_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "576",
+        "576",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/drawable-xhdpi/prl_splash_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "144",
+        "144",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xxhdpi/prl_launcher.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "144",
+        "144",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xxhdpi/prl_launcher_round.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "324",
+        "324",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xxhdpi/prl_launcher_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "864",
+        "864",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/drawable-xxhdpi/prl_splash_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "192",
+        "192",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xxxhdpi/prl_launcher.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "192",
+        "192",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-app-icon-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xxxhdpi/prl_launcher_round.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "432",
+        "432",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/mipmap-xxxhdpi/prl_launcher_foreground.png"
+      ]
+    },
+    {
+      "executable": "/usr/bin/sips",
+      "args": [
+        "--setProperty",
+        "format",
+        "png",
+        "--resampleHeightWidth",
+        "1152",
+        "1152",
+        "--embedProfileIfNone",
+        "/System/Library/ColorSync/Profiles/sRGB Profile.icc",
+        "mobile/branding/prl-adaptive-foreground-v1.master.png",
+        "--out",
+        "mobile/android/app/src/main/res/drawable-xxxhdpi/prl_splash_foreground.png"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+/* A single brief on the home screen, the next milestone in a quieter strip. */
+.pilot-home,.pilot-dialog{color:#f7faff;font:500 15px/1.4 "DM Sans",sans-serif}
+.pilot-home .journey-header{gap:10px;margin-bottom:14px}
+.pilot-home .journey-header>.club-wordmark{margin-right:auto}
+.pilot-wallet,.pilot-gift,.pilot-tag,.pilot-value,.pilot-progress div,.pilot-next,.pilot-coral,.pilot-invite,.pilot-dialog>header,.pilot-award-car{
+  display:flex;align-items:center;gap:7px
+}
+.pilot-wallet{padding:5px 10px 5px 6px;background:#0b1b31;border:1px solid #45628a;border-radius:22px;font-weight:750;font-size:13px;white-space:nowrap}
+.pilot-home .pilot-gift{position:relative;padding:4px 9px 4px 7px;gap:6px;border:1px solid #a78a54;background:linear-gradient(#593c24,#2f2830);border-radius:14px;color:#ffe8b6;font-weight:800}
+.pilot-gift i{position:absolute;top:-4px;right:-4px;width:13px;height:13px;background:#ff5c63;border:2px solid #122039;border-radius:50%}
+.pilot-body,.pilot-follow,.pilot-brief{display:grid;gap:13px;min-width:0}
+.pilot-follow{align-content:start}
+.pilot-mission,.pilot-next,.pilot-invite,.pilot-gate,.pilot-options{border-radius:18px;background:linear-gradient(135deg,#1c3856,#10233e);border:1px solid #3e5878;overflow:hidden;min-width:0}
+.pilot-mission{background:linear-gradient(132deg,#193552,#0e2139);border-radius:24px;box-shadow:0 12px 40px #040a1530}
+.pilot-scene,.pilot-invite,.pilot-event{position:relative;isolation:isolate;overflow:hidden}
+.pilot-scene{height:clamp(174px,32dvh,325px);display:flex;flex-direction:column;align-items:start;justify-content:space-between;padding:16px 18px 0}
+.pilot-scene>img,.pilot-invite>img,.pilot-event>img,.pilot-scene:after,.pilot-invite:after,.pilot-event:after{content:"";position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 61%;z-index:-2}
+.pilot-scene:after{z-index:-1;background:linear-gradient(#06112160,transparent 28%,transparent 43%,#0e2139d9 92%,#10263f)}
+.pilot-scene>.pilot-mini{position:absolute;inset:6% 3% 12%;width:94%;height:82%;z-index:-1}
+.pilot-tag,.pilot-kicker,.pilot-dialog>header>span{font:800 11px/1.2 'DM Sans',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#93e9ff}
+.pilot-tag{background:#061630e8;border:1px solid #cbecff52;padding:5px 10px 5px 7px;border-radius:10px;color:white}
+.pilot-scene h1,.pilot-dialog h2,.pilot-dialog h3{font:italic 800 clamp(35px,10.7vw,54px)/.98 "Barlow Condensed",sans-serif!important;letter-spacing:-.012em;text-transform:uppercase;text-align:left;margin:0;text-wrap:balance;max-width:100%;text-shadow:0 2px 8px #06132988}
+.pilot-brief{padding:13px 18px 20px;gap:12px;background:linear-gradient(125deg,#10263f,#0f2138);text-align:left}
+.pilot-brief p{font:500 15px/1.42 'DM Sans',sans-serif;color:#dbeaf9;text-wrap:pretty}
+.pilot-value{font-weight:750;color:#94eaff;font-size:13px}
+.pilot-progress div{justify-content:space-between;font-size:13px}
+.pilot-progress progress{appearance:none;border:0;background:#050e1b;display:block;height:9px;margin-top:7px;width:100%;border-radius:7px;overflow:hidden;accent-color:#d4fa5e}
+.pilot-progress progress::-webkit-progress-bar{background:#050e1b}
+.pilot-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#83eaff,#d4fa5e);border-radius:9px}
+:is(.pilot-home,.pilot-dialog) button{cursor:pointer;color:inherit;min-height:44px;font-family:'DM Sans',sans-serif}
+:is(.pilot-home,.pilot-dialog) .pilot-launch{
+  display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:13px 17px;gap:10px;min-height:55px;
+  font:italic 800 clamp(21px,5.7vw,27px)/1 "Barlow Condensed",sans-serif;letter-spacing:0;text-transform:uppercase;color:#0a1d33;
+  border:0;border-radius:14px;background:linear-gradient(#ebff9c,#c6fb43);box-shadow:inset 0 -4px 0 #91b930,0 5px 14px #0715254d}
+.pilot-launch .club-icon{filter:none}
+.pilot-launch:disabled{opacity:.6}
+.pilot-next,.pilot-home .pilot-invite,.pit-hub .pilot-gate{gap:11px;width:100%;padding:14px;min-height:92px;text-align:left}
+.pilot-mini{display:grid;place-items:center;flex:0 0 auto;position:relative;width:clamp(70px,22vw,112px);height:73px;border-radius:12px;background:radial-gradient(ellipse,#76bbe641,transparent 70%)}
+.pilot-mini>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px #060a1466)}
+.pilot-mini>[hidden]{display:none!important}
+:is(.pilot-next,.pilot-invite,.pilot-gate) :is(strong,small,.pilot-kicker){display:block}
+:is(.pilot-next,.pilot-invite,.pilot-gate) strong,.pilot-award-car b{font:750 22px/1.06 "Barlow Condensed",sans-serif;letter-spacing:0;margin:4px 0;color:white}
+:is(.pilot-next,.pilot-invite,.pilot-gate) small,.pilot-coral,.pilot-hint{color:#bfd2e9;font:500 13px/1.35 "DM Sans",sans-serif}
+.pilot-coral{justify-content:center;margin-top:4px}
+.pilot-coral i{width:15px;height:15px;border-radius:50%;background:#ff7659;box-shadow:inset 2px 2px 4px #fff7}
+.pilot-home .pilot-invite,.pit-hub .pilot-gate{justify-content:space-between}
+.pilot-invite:after,.pilot-event:after{z-index:-1;background:linear-gradient(90deg,#0b1730 0,#0d1f3fd9 37%,#0a182b38),linear-gradient(0deg,#0a182e99,transparent)}
+.pilot-invite .pilot-kicker,.pilot-event .pilot-kicker{color:#ffe299}
+.pit-hub .pilot-gate{display:flex;align-items:center;min-height:68px;background:#122641}
+.pit-hub .pilot-gate strong{font:700 14px/1.3 'DM Sans',sans-serif}
+.pilot-options{margin-top:12px;padding:0 14px;background:#10233c}
+.pilot-options summary{font:700 16px/1.3 'DM Sans',sans-serif;padding:16px 0;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.pilot-options summary::-webkit-details-marker{display:none}
+.pilot-options summary:after{content:"+";color:#8ce8ff;font-size:21px}
+.pilot-options[open] summary:after{content:"−"}
+.pilot-options[open]{padding-bottom:12px}
+.pilot-options .pit-free{margin-bottom:12px}
+body dialog.pilot-dialog{
+  --rim:#486080;
+  position:fixed;inset:0;box-sizing:border-box;margin:auto;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(94vw,450px);max-width:94vw;
+  border:1px solid #617a9b;border-radius:22px;overflow:hidden;padding:0;pointer-events:auto;
+  background:radial-gradient(ellipse 95% 50% at 50% 0,#234565,#0a1a32);box-shadow:0 15px 60px #0206119c
+}
+body dialog.pilot-dialog[open]{display:flex;flex-direction:column}
+.pilot-dialog::backdrop{background:#020718c9;backdrop-filter:blur(5px)}
+.pilot-dialog>header{padding:9px 14px 9px 18px;border-bottom:1px solid #526884;flex:none;gap:14px}
+.pilot-dialog>header>span{margin-right:auto}
+.pilot-dialog>header>strong{color:#ffe192;font-size:15px;white-space:nowrap}
+.pilot-dialog button:not(.pilot-launch){background:#1c3553;border:1px solid var(--rim);border-radius:12px;font-weight:700}
+.pilot-dialog button[data-pilot-close]{width:44px;font-size:25px}
+.pilot-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;text-align:center;padding:17px 14px 16px}
+.pilot-dialog :is(h2,h3){text-align:center;font-size:clamp(32px,8vw,40px)!important;margin:5px auto 13px}
+.pilot-dialog p{font:500 13px/1.42 "DM Sans",sans-serif;color:#c6d8ea;margin:8px 0}
+.pilot-dialog .pilot-hint{font-size:12px;margin-bottom:0}
+.pilot-stamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));list-style:none;padding:0;margin:10px 0;gap:4px}
+.pilot-stamps li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11px;padding:7px 0;background:#07132788;border-radius:10px;border:1px solid #3c5677}
+.pilot-stamps li:last-child{background:#52391a;border-color:#d8a551}
+.pilot-stamps li.current{border-color:#dffc72;background:#314431;color:#e7ff93;box-shadow:0 0 0 1px #dffc72}
+.pilot-stamps li.done{background:#122f46}
+.pilot-dialog .pilot-launch{justify-content:center;margin-top:13px}
+.pilot-event{margin-top:18px;border:1px solid #ae8e60;border-radius:16px;padding:15px;background:#182337;text-align:left}
+.pilot-event:after{background:linear-gradient(90deg,#071328f0,#07132888),linear-gradient(0deg,#071328dc,transparent)}
+.pilot-event h3{text-align:left;font-size:28px!important;margin:6px 0}
+.pilot-event b{font-size:14px;color:#fff0c0}
+.pilot-dialog .pilot-event .pilot-launch:where(:not(:only-child)){font:700 15px/1.2 "DM Sans",sans-serif;text-transform:none;color:white;background:#183652;box-shadow:none;border:1px solid #6a91b7;min-height:46px}
+.pilot-opening>button{width:100%;margin:9px auto 0}
+.pilot-dialog .pilot-upnext{color:#8deaff;font-weight:700;margin:14px 0 0}
+.pilot-award-car{justify-content:center;text-align:left}
+.pilot-award-car .pilot-mini{width:120px;height:85px}
+.pilot-error:empty{display:none}
+.pilot-dialog .pilot-error{color:#ffb48e}
+.pilot-dialog .pit-prize-stats{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pilot-opening h2{color:#dbff72}
+.pilot-dialog [data-prize-art]{margin:-5px auto 9px}
+@media(min-width:761px){
+  .pilot-body{grid-template-columns:1.28fr 1fr;align-items:start;gap:20px}
+  .pilot-home .journey-header{margin-bottom:19px}
+  .pilot-next{min-height:115px}
+  .pilot-invite{min-height:135px!important}
+  .pilot-scene h1{font-size:clamp(38px,4.6vw,58px)!important}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .pilot-body{grid-template-columns:1.35fr 1fr;align-items:start}
+  .pilot-scene{height:108px;padding:8px 13px 0}
+  .pilot-scene h1{font-size:31px!important}
+  .pilot-brief{gap:5px;padding:7px 13px 10px}
+  .pilot-brief p,.pilot-value{font-size:12px}
+  .pilot-home .pilot-launch{min-height:44px;padding:10px 16px}
+  .pilot-home .journey-header{min-height:44px;margin-bottom:6px}
+  .pilot-dialog [data-prize-art]{height:72px}
+}
+@media(max-width:365px){
+  .pilot-home .journey-header{gap:5px}
+  .pilot-home .pilot-gift{padding:5px}
+  .pilot-wallet{padding-inline:5px;font-size:11px}
+  .pilot-brief{padding:10px 13px 14px;gap:9px}
+  .pilot-brief p{font-size:13px}
+  .pilot-next{padding:10px}
+  .pilot-scroll{padding:12px 9px}
+  .pilot-stamps{gap:2px}
+}
+
+
+.pilot-scene>.pilot-mini{inset:7% 4% 16%;height:77%;width:92%}
+.pilot-home .pilot-scene h1{position:relative;z-index:1}
+.pilot-scene>.pilot-mini img{object-fit:contain}
+.pilot-mission[data-mission=school] .pilot-scene{height:clamp(185px,36dvh,350px)}
+.pilot-mission[data-mission=school] .pilot-value{color:#ffb69e}
+.pilot-event .pilot-launch img{filter:invert(1)}
+@media(max-height:560px) and (orientation:landscape){
+  .pilot-mission[data-mission=school] .pilot-scene{height:104px}
+  .pilot-scene>.pilot-mini{left:32%;width:65%;top:0;height:100%}
+  .pilot-scene h1{text-shadow:0 0 6px #041428}
+}
+
+/* The next gate precedes unrelated license and account details on phones. */
+.pit-route-map{min-width:0}
+.pit-route-map>.pit-heading{margin-top:0}
+.pit-road-focus{padding-top:12px;border-top:1px solid #405974}
+.pit-road-focus strong{font:750 23px/1.1 "Barlow Condensed",sans-serif;display:block;margin:4px 0}
+.pit-driver-profile{scroll-margin-top:14px}
+.pit-driver-profile:focus{outline:none}
+.pilot-event>.prl-mark{float:right;margin:0 0 4px 6px}
+.pilot-opening .pilot-car-art{height:clamp(100px,20dvh,184px)}
+.pilot-car-art .pilot-mini{width:92%;height:100%;background:none}
+.pilot-award-car:has(>div:only-child){text-align:center}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) :is(.pilot-event,.pilot-invite) .prl-letter{animation:prl-letter .65s .25s ease-in-out}
+}
+
+/* Fit the mission and first action between the iOS cutout and the bottom tabs.
+   Keep secondary sections scrollable and all targets at least 44px high. */
+.pit-header .pit-detail{margin:0 auto 0 0}
+.pit-header .pit-detail .pit-btn{padding:0 12px 0 0;min-height:44px}
+.pit-header .pit-profile{min-width:44px;justify-content:center}
+.pilot-home .pilot-gift i{top:-2px;right:-2px}
+body dialog.pilot-dialog{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.pilot-dialog button[data-pilot-close],.journey-header .journey-settings,.pit-header .pit-settings{flex-shrink:0}
+.pit-route-map,.pit-road-title>div,.pit-road-focus,.pit-road,.pit-car-view+.pit-block,.pit-btn span{min-width:0;overflow-wrap:anywhere}
+@media (orientation:portrait) and (max-width:760px){
+  #playground-hub{
+    --usable-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    scroll-padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(72px + env(safe-area-inset-bottom,0px))
+  }
+  .pit-hub .pit-road{scroll-margin-bottom:0}
+  .pilot-home .pilot-scene{height:clamp(136px,calc(var(--usable-height) - 465px),min(32dvh,325px))}
+  .pilot-home .pilot-mission[data-mission=school] .pilot-scene{height:clamp(140px,calc(var(--usable-height) - 426px),min(36dvh,350px))}
+  .pilot-home .pilot-scene h1{overflow-wrap:anywhere;font-size:clamp(30px,10.4vw,49px)!important}
+  .pit-hub .pit-car-view{min-height:clamp(122px,calc(var(--usable-height) - 466px),min(30dvh,330px))}
+  .pit-hub .pit-car-view h1{font-size:clamp(25px,7.6vw,33px);overflow-wrap:anywhere}
+  .pit-car-view+.pit-block .pit-heading h2{font-size:clamp(20px,6.1vw,25px)}
+  .pit-route-map .pit-rail{scroll-padding-inline:10px}
+  .pit-hub .pit-road{gap:10px}
+  .pit-road-focus{padding-top:8px}
+  .pit-road-title .pit-crest{width:43px}
+  .pit-route-map .pit-heading .pit-tag{letter-spacing:.035em;text-align:right}
+  .pilot-home .pilot-progress b{min-width:0}
+  .pilot-home .pilot-progress span,.pit-criterion b{white-space:nowrap}
+  .pilot-home .pilot-progress div{gap:10px}
+  .pilot-home .pilot-mission[data-mission=collect] .pilot-value{font-size:14px}
+  .pilot-dialog .pilot-event .pilot-launch{margin-top:10px}
+  .pilot-dialog .pilot-stamps li{font-variant-numeric:tabular-nums}
+}
+@media (orientation:portrait) and (max-height:755px){
+  .pit-hub .pit-route-map{display:flex;flex-direction:column}
+  .pit-route-map .pit-rail{order:1;margin:6px 0 0;padding-block:3px}
+  .pit-route-map .pit-rail .pit-crest{width:30px}
+  .pit-route-map .pit-heading{margin-bottom:7px}
+  .pit-hub .pit-road{padding:11px 13px;gap:7px}
+  .pit-hub .pit-road-focus{padding-top:7px}
+  .pit-hub .pit-road-focus strong{font-size:21px;margin-block:2px}
+  .pit-hub .pit-road-title .pit-crest{width:36px}
+  .pit-hub .pit-criterion{font-size:13px}
+  .pit-hub .pit-car-view+.pit-block{gap:8px;padding:11px}
+  .pit-hub .pit-car-view+.pit-block .pit-btn{padding-inline:10px;font-size:20px}
+  .pilot-home .pilot-brief{gap:9px;padding-block:10px 14px}
+  .pilot-home .pilot-body,.pilot-home .pilot-follow{gap:10px}
+  .pilot-home .pilot-next{min-height:75px;padding:9px 12px}
+  .pilot-home .pilot-next .pilot-mini{height:60px}
+  .pilot-home .pilot-next strong{font-size:20px}
+  .pit-hub .pit-car-view{padding:10px}
+  .pit-hub .pit-car-view [data-league-thumbnail]{height:75%;top:7%}
+}
+@media (orientation:portrait) and (max-height:640px){
+  .pilot-home .pilot-next .pilot-mini{width:60px;height:54px}
+  .pilot-home .pilot-next{padding:7px 9px}
+  .pilot-home .pilot-next strong{font-size:19px}
+  .pilot-home .pilot-next small{font-size:12px}
+  .pilot-home .pilot-scene{padding:9px 12px 0}
+  .pilot-home .pilot-brief{gap:7px;padding-block:8px 11px}
+  .pilot-home .pilot-launch{min-height:48px;padding-block:10px 12px}
+  .pilot-home .pilot-tag{font-size:10px;padding-block:3px}
+  .pilot-home .pilot-scene>.pilot-mini{height:73%;top:10%;left:18%;width:75%}
+  .pilot-dialog>header{padding-block:4px}
+  .pilot-dialog .pilot-scroll{padding:10px}
+  .pilot-dialog :is(h2,h3){font-size:27px!important;margin:4px 0 9px}
+  .pilot-dialog .pilot-event{margin-top:12px;padding:10px}
+  .pilot-dialog .pilot-event h3{font-size:23px!important}
+  .pilot-dialog .pilot-event p{margin:5px 0}
+  .pilot-dialog .pilot-stamps li{gap:3px;padding-block:6px}
+  .pilot-dialog .pilot-launch{margin-top:9px;min-height:47px;padding:11px 10px 13px}
+  .pilot-dialog .pilot-opening [data-prize-art]:not(.pilot-car-art){height:86px}
+  .pilot-dialog .pit-award{padding:10px}
+  .pilot-dialog .pilot-upnext{margin-top:9px}
+  .pit-hub .pit-car-view+.pit-block .pit-stakes{padding:4px 0}
+  .pit-hub .pit-car-view+.pit-block .pit-btn{font-size:19px;min-height:46px;padding:10px}
+  .pit-hub .pit-car-view+.pit-block{gap:6px}
+  .pit-modes .pilot-options{margin-top:7px}
+  .pit-modes .pilot-options summary{min-height:46px;padding:9px 0}
+}

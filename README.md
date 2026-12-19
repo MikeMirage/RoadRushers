@@ -1,53 +1,50 @@
-# RoadRushers · prototipo 02
+# Pocket Racing League · RoadRushers
 
-Carreras 3D con aceleración automática y solo dos controles de dirección. Esta versión añade una primera carrera con medallas, desbloqueos y una colección de coches en 3D, partiendo de [Starter Kit Racing de mrdoob](https://github.com/mrdoob/Starter-Kit-Racing).
+Esta es la versión de desarrollo **C16**. Conduce en vertical con aceleración automática. Toca un lado para girar, suelta para enderezar y pulsa ambos lados para frenar.
 
-**[Jugar en GitHub Pages](https://mikemirage.github.io/RoadRushers/)** · [Repositorio](https://github.com/MikeMirage/RoadRushers)
+**[Jugar en el navegador](https://mikemirage.github.io/RoadRushers/)** · [Cómo funciona la progresión](docs/production-week/CANDIDATE_16.md) · [Proyectos iOS y Android](mobile/README.md)
 
-## Fase actual: pruebas de gameplay
+## Ejecutar desde un clon limpio
 
-La entrada del juego es un configurador libre: los 53 coches, todos los circuitos, superficie, clima, entorno, anchura, ritmo, cámara y carreras IA están disponibles desde el principio. Las copas y la progresión quedan fuera de este flujo. Ver [modo de pruebas y controles móviles](PLAYGROUND.md).
-
-## Ejecutar
-
-### Jugar desde el móvil
-
-Abre **[Pocket Racing League](https://mikemirage.github.io/RoadRushers/)** en Safari (iPhone/iPad) o Chrome (Android). No necesitas instalar Node.js en el teléfono ni mantener el ordenador encendido para jugar a la versión publicada.
-
-Para probar los cambios locales antes de publicarlos:
-
-1. Conecta el móvil y el ordenador al mismo Wi-Fi.
-2. En el Mac, abre **`Jugar en movil.command`** con doble clic.
-3. Abre en el navegador del teléfono la dirección que aparece en Terminal bajo **Móvil** (por ejemplo, `http://192.168.1.25:5174/`). Deja Terminal abierto mientras juegas.
-
-También puedes usar `npm run dev:mobile` o `./"Jugar RoadRushers.command" --mobile`. Si el lanzador cambia de puerto, usa la dirección exacta que muestra. Si no conecta, comprueba que ambos dispositivos comparten red, que no es una red de invitados con aislamiento y que el firewall permite la conexión a Node.js.
-
-El coche acelera solo: toca la mitad inferior izquierda o derecha para girar y ambas a la vez para frenar. En **Opciones → Controles** puedes elegir el trackpad analógico. El juego admite vertical y horizontal; los tiempos y ajustes se guardan en el navegador de cada dispositivo.
-
-### Ejecutar en el ordenador
-
-En macOS puedes hacer doble clic en los lanzadores de la carpeta principal:
-
-- **`Jugar RoadRushers.command`** abre en el navegador el código actual de esta carpeta, incluidos los cambios locales. Prepara las dependencias automáticamente; requiere Node.js (recomendado: 24 LTS) e Internet la primera vez. Deja la ventana de Terminal abierta mientras juegas y pulsa `Ctrl+C` para detenerlo. Si el puerto habitual está ocupado, utiliza otro disponible.
-- **`Descargar versiones.command`** consulta GitHub y permite elegir la última versión de `main`, una etiqueta o una revisión anterior por fecha y descripción. También acepta una rama, etiqueta o SHA escrito a mano. Guarda cada copia en `versiones/RoadRushers-fecha-SHA/`, con un registro `VERSION-DESCARGADA.json`. Al abrir el launcher desde una copia descargada, se redirige al juego actual de la carpeta principal, incluidos los cambios locales.
-
-La descarga conserva el código y los recursos de esa revisión para consultarlos. Las dependencias del juego actual se preparan al abrir el launcher principal. Para descargar directamente desde Terminal: `./"Descargar versiones.command" --ref main` (también admite etiquetas o SHA).
-
-También puedes ejecutarlo manualmente:
+Usa Node.js 24 y npm. El juego abre en el navegador y se puede probar sin configurar cuentas de las tiendas.
 
 ```sh
+git clone --depth 1 https://github.com/MikeMirage/RoadRushers.git
+cd RoadRushers
 npm ci
 npm run dev
 ```
 
-Abrir `http://127.0.0.1:5174/` en un navegador con WebGL. Los modelos, el humo y las tipografías se sirven localmente; no requiere claves ni servicios externos.
+Abre la dirección que imprime Vite. Para probarlo en tu teléfono, conecta ambos dispositivos a la misma red de confianza y usa `npm run dev:mobile`. Abre en el móvil la URL de red que muestra Vite.
+
+## Qué probar
+
+1. Completa el óvalo y vuelve a Inicio. Las mejoras del garaje se quedan fuera del contrarreloj.
+2. Termina tres carreras gratis para reunir las cartas del Borough Cooper y recógelo en el garaje.
+3. Compite en Club. Los duelos contra la IA dan 12 de dominio por victoria y 6 por derrota. Con 40 puedes reclamar el premio de liga. Con cuatro coches y el dominio requerido se abre Bosque.
+
+Las marcas, los fantasmas, las cartas y los premios se guardan en el dispositivo. El [servicio de competición para desarrollo](docs/production-week/ONLINE_LOCAL_SERVICE.md) es opcional. Quedan pendientes la clasificación pública y la publicación en las tiendas.
+
+## Verificar y preparar la versión móvil
 
 ```sh
-npm test          # Conducción, vueltas, cámaras y progresión
-npm run build    # Compilar a dist/
-npm run preview  # Probar la compilación
-npm run preview:mobile # Probar dist/ desde otro dispositivo del mismo Wi-Fi
+npm test
+npm run build
+node scripts/build-mobile-web.mjs
+node scripts/build-mobile-web.mjs --verify-only
 ```
+
+Para generar el proyecto de desarrollo de iPhone en un Mac con Xcode, ejecuta también estos comandos desde la raíz del clon.
+
+```sh
+npm ci --prefix mobile
+npm run sync:ios --prefix mobile
+npm run open:ios --prefix mobile
+```
+
+En un iPhone físico selecciona tu equipo de firma en Xcode. Para Android usa `sync:android` y `open:android` en los dos últimos comandos. Los certificados y los perfiles de firma se mantienen fuera del repositorio.
+
+El proyecto parte de [Starter Kit Racing de mrdoob](https://github.com/mrdoob/Starter-Kit-Racing). Consulta la [licencia](LICENSE) y los [avisos de terceros](public/THIRD_PARTY_NOTICES.txt).
 
 ## Publicación en GitHub Pages
 
@@ -81,7 +78,7 @@ Incluye **18 montajes cerrados**, desde Club técnico y Ocho elevado hasta Tokyo
 
 Los mismos presets se eligen al probar un montaje y en sus carreras IA. El estudio tiene panel lateral en escritorio y hoja inferior en móvil. Ver [implementación y presupuestos gráficos](WORLD_SYSTEM.md). La siguiente fase de meta y navegación móvil se propone en [dirección de juego](GAME_DIRECTION.md), con Golf Clash y Gran Turismo como referencias.
 
-## Copa de Iniciación (implementación reservada)
+## Copa de Iniciación
 
 Este sistema se conserva para una fase posterior y no limita el modo de pruebas actual.
 

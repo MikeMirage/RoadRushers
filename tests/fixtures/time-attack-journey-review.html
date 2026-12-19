@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>QA · Progresión móvil · Datos sintéticos</title>
+<style>.qa-controls{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:#fff;color:#111;font:11px sans-serif}.qa-controls button{font:inherit;min-height:28px;padding:3px 8px}.qa-controls strong{padding:7px}body[data-state=hub] #playground-hub{top:76px;height:calc(100dvh - 76px)}</style></head>
+<body data-state="hub">
+<aside class="qa-controls" aria-label="Escenarios sintéticos"><strong>QA · sin guardado</strong><button data-scenario="new">Nuevo</button><button data-scenario="first">Una pista</button><button data-scenario="school">Escuela</button><button data-scenario="tour">Seis pistas</button><button data-scenario="gold">Todo oro</button><button data-scenario="result">Resultado</button><button data-scenario="milestone">Nuevo rango</button><button data-scenario="save-failure">Sin guardar</button><button data-scenario="invalid">Inválido</button></aside>
+<main><section id="playground-hub" class="playground-hub" aria-label="Vista de prueba"></section></main>
+<section id="result-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Resultado sintético"><div id="result-content" class="result-modal glass session-result-modal"></div></section>
+<script type="module">
+import '@fontsource/barlow-condensed/500.css';import '@fontsource/barlow-condensed/600.css';import '@fontsource/barlow-condensed/700.css';import '@fontsource/barlow-condensed/800-italic.css';
+import '@fontsource/dm-sans/400.css';import '@fontsource/dm-sans/500.css';import '@fontsource/dm-sans/600.css';import '@fontsource/dm-sans/700.css';
+import '../../src/style.css';import '../../src/career.css';import '../../src/vehicle-collection.css';import '../../src/race.css';import '../../src/mobile-gameplay.css';import '../../src/results.css';import '../../src/preferences.css';import '../../src/prl-theme.css';import '../../src/club-ui.css';import '../../src/studio-ui.css';import '../../src/league.css';import '../../src/economy.css';import '../../src/time-attack.css';import '../../src/time-attack-journey.css';
+import {TIME_ATTACK_EVENTS} from '../../src/time-attack-catalog.js';
+import {deriveTimeAttackJourney,journeyTransition} from '../../src/time-attack-journey.js';
+import {renderJourneyHub,renderJourneyNavigation} from '../../src/time-attack-journey-ui.js';
+import {renderTimeAttackResult} from '../../src/time-attack-ui.js';
+import '../../src/time-attack-debrief.css';
+import {TIME_ATTACK_GATES} from '../../src/time-attack-splits.js';
+const events=TIME_ATTACK_EVENTS,root=document.getElementById('playground-hub');let scenario='new',view='career',selectedId=events[0].id;
+function recordsAt(count,gold=false){return Object.fromEntries(events.map((event,index)=>[event.id,index<count?{bestTime:gold?event.medals.gold:event.medals.bronze+8,medal:gold?3:0,completions:1}:{}]));}
+function render(){
+ const result=['result','milestone','save-failure','invalid'].includes(scenario);
+ document.body.dataset.state=result?'finished':'hub';document.getElementById('result-overlay').classList.toggle('hidden',!result);
+ if(result){
+  const index=scenario==='milestone'?2:0,event=events[index],time=event.medals.bronze+8,valid=scenario!=='invalid';
+  const before=deriveTimeAttackJourney({events,records:recordsAt(index)}),after=deriveTimeAttackJourney({events,records:recordsAt(valid?index+1:index)});
+  const transition=journeyTransition(before,after),nextEvent=events.find(e=>e.id===transition.nextObjective?.eventId)||null;
+  const lap=(duration,offsets)=>({version:1,contextKey:'fixture',gates:[...TIME_ATTACK_GATES],times:TIME_ATTACK_GATES.map((gate,i)=>gate*duration+offsets[i]),duration});
+  const result=document.getElementById('result-content');
+  result.innerHTML=renderTimeAttackResult({event,time,valid,saved:scenario!=='save-failure',
+    reason:'El coche se ha recolocado. Reintenta desde la salida.',journey:after,transition,nextEvent,
+    referenceKind:'bronze',reference:lap(event.medals.bronze,[1,1,0,0,0,0,0,0]),
+    splits:lap(time,[1,2,1.75,0,2,1,1.8,0]),unlockedPaints:[index===2?'turquoise':'coral'],
+    receipt:valid?{time,medal:0,bestTime:time,previousBest:null,newRecord:true,saved:scenario!=='save-failure',nextMedal:{medal:1,name:'Bronce',target:event.medals.bronze,remaining:8}}:null});
+  result.scrollTop=0;return;
+ }
+ const count={new:0,first:1,school:3,tour:6,gold:6}[scenario];
+ const records=recordsAt(count,scenario==='gold');
+ const journey=deriveTimeAttackJourney({events,records});root.innerHTML=renderJourneyHub({events,records,journey,view,selectedId,ready:true,touchMode:'buttons'})+renderJourneyNavigation({active:view});root.scrollTop=0;
+}
+document.querySelector('.qa-controls').addEventListener('click',e=>{if(e.target.dataset.scenario){scenario=e.target.dataset.scenario;render();}});
+root.addEventListener('click',e=>{const nav=e.target.closest('[data-journey-nav]')?.dataset.journeyNav;if(['career','tracks','modes'].includes(nav)){view=nav;render();return;}const selected=e.target.closest('[data-time-attack-select]')?.dataset.timeAttackSelect;if(selected){selectedId=selected;render();return;}if(e.target.closest('button')){const note=document.createElement('p');note.setAttribute('role','status');note.textContent='Fixture visual: prueba esta acción en el juego real.';root.append(note);}});
+render();
+</script></body></html>

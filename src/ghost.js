@@ -30,6 +30,16 @@ export class GhostRecords {
     }
     return this.entries.get(context.key);
   }
+  /** A standing-start PB and its replay can be saved separately. Ignore an
+   * orphaned replay in memory so it cannot block the next coherent PB. */
+  getForDuration(context, duration) {
+    const record = this.get(context);
+    if (!validTime(duration) || !record || Math.abs(record.duration - duration) > 1e-7) {
+      this.entries.set(context.key, null);
+      return null;
+    }
+    return record;
+  }
   recordLap(context, record) {
     if (!validGhost(record)) return false;
     const previous = this.get(context);

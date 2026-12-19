@@ -1,0 +1,519 @@
+/* Race preparation and settings share the club palette. Only the active sheet
+   owns the bottom edge. Inert tab bars still paint above a fixed dialog. */
+#playground-hub > .journey-navigation[inert] { display: none; }
+#playground-hub:has(> #club-setup:not(.hidden)) { overflow: hidden; }
+#club-setup, #preferences-content {
+  --panel: #142740;
+  --edge: #36516f;
+  --faded: #b7cbe2;
+  --ice: #81e9ff;
+  --go: #cefa54;
+  --studio-line: var(--edge);
+  --studio-muted: var(--faded);
+  --prl-blue: var(--ice);
+  --prl-pink: var(--go);
+  --ui-muted: var(--faded);
+  --ui-line: var(--edge);
+  color: #f5f9ff;
+  font: 500 14px/1.4 "DM Sans", sans-serif;
+  color-scheme: dark;
+}
+#club-setup.club-setup {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  background: radial-gradient(ellipse at 85% 0%, #18355a, transparent 60%), #071224;
+  padding-inline: env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);
+}
+#club-setup .race-setup-screen {
+  min-width: 0;
+  max-width: 1024px;
+  background: transparent;
+  padding-block: env(safe-area-inset-top,0px) 0;
+}
+#club-setup .race-setup-header {
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 14px;
+}
+#club-setup .race-setup-header h1 {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  font: italic 800 clamp(23px,6vw,30px)/1.05 "Barlow Condensed",sans-serif;
+  text-transform: uppercase;
+}
+#club-setup .race-setup-header .club-wordmark { display: none; }
+#club-setup .race-setup-header button,
+#club-setup .race-car-facts .icon-button,
+#preferences-content .preferences-heading > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 24px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: #0c1a2d99;
+}
+#club-setup .race-setup-progress {
+  margin: 4px 14px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+}
+#club-setup .race-setup-progress button {
+  background: #11233b;
+  border-color: var(--edge);
+  font: 700 14px/1.1 "DM Sans",sans-serif;
+  gap: 6px;
+}
+#club-setup .race-setup-progress button[aria-current] {
+  color: #102037;
+  background: var(--ice);
+}
+#club-setup .race-setup-progress button:disabled { opacity: 1; color: #9fb7d2; }
+#club-setup .race-setup-progress button::after,
+#club-setup .setup-preferences-link::after,
+#club-setup .setup-circuit-tools > summary::before,
+#club-setup .setup-advanced > summary::before { content: attr(aria-label); }
+#club-setup .race-setup-progress button > span { font-size: 12px; font-variant-numeric: tabular-nums; }
+#club-setup .race-setup-progress button > img:first-of-type,
+#club-setup .race-setup-progress button:has(> img + img) > span,
+#club-setup .setup-circuit-tools > summary > img:first-of-type,
+#club-setup .setup-advanced > summary > img:first-of-type { display: none; }
+#club-setup .race-setup-progress button:has(> img + img) { color: var(--go); }
+#club-setup .setup-recap {
+  margin: 3px 14px;
+  padding-block: 9px;
+  font-weight: 600;
+  font-size: 14px;
+}
+#club-setup .setup-recap-icons > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+#club-setup .setup-field {
+  grid-template-columns: minmax(0,1fr);
+  gap: 6px;
+}
+#club-setup .setup-field-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--faded);
+  font: 600 13px/1.3 "DM Sans",sans-serif;
+}
+#club-setup .setup-field-caption .club-icon { width: 16px; height: 16px; }
+#club-setup .setup-field-caption .sr-only {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+}
+#club-setup .setup-rules-grid { align-items: end; gap: 12px; }
+#club-setup .setup-category { padding-block: 8px 2px; }
+#club-setup .setup-rules .setup-help {
+  display: block;
+  margin: 0 14px;
+  color: var(--faded);
+}
+#club-setup .setup-editor-link,
+#club-setup .setup-circuit-tools > summary,
+#club-setup .setup-advanced > summary {
+  font-size: 14px;
+  color: var(--ice);
+}
+#club-setup .setup-preferences-link > img { margin: 0; }
+#club-setup .setup-map-panel {
+  position: relative;
+  background-color: #10223a;
+  background-image: radial-gradient(ellipse at 70% 10%,#20628766,transparent 80%),
+    linear-gradient(#85c5ff0b 1px,transparent 1px), linear-gradient(90deg,#85c5ff0b 1px,transparent 1px);
+  background-size: auto, 20px 20px, 20px 20px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  margin: 12px 14px;
+  min-height: 140px;
+  padding: 10px;
+}
+#club-setup .setup-map-svg { color: #e3f9ff; }
+#club-setup .setup-map-svg svg { filter: drop-shadow(0 3px 3px #02091daa); }
+#club-setup .setup-map-svg circle { stroke: #13233f; stroke-width: 1.5; }
+#club-setup .setup-track-facts { padding-block: 10px; gap: 8px; border-top: none; }
+
+/* A fixed-format race has no editable circuit or rules. Reuse the real path
+   produced by circuitPreview and leave the selectors out of the tab order. */
+#club-setup.is-briefing .race-setup-progress { display: none; }
+#club-setup.is-briefing .setup-circuit.hidden {
+  display: flex !important;
+  flex: 0 0 clamp(90px,22dvh,216px);
+  overflow: hidden;
+  min-height: 0;
+}
+#club-setup.is-briefing .setup-circuit > :not(.setup-map-panel) { display: none; }
+#club-setup.is-briefing .setup-map-panel { margin-block: 4px 8px; min-height: 0; padding: 6px; }
+#club-setup .setup-cars { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#club-setup .race-cars-heading { padding: 10px 14px; }
+#club-setup .race-cars-heading h2 { font-size: 23px; }
+#club-setup .race-car-grid {
+  overflow: visible;
+  flex-shrink: 0;
+  gap: 10px;
+  padding: 0 14px 12px;
+  grid-template-columns: repeat(auto-fit,minmax(min(136px,calc(50% - 5px)),1fr));
+}
+#club-setup .race-car-card {
+  min-height: 0;
+  max-width: 280px;
+  border-radius: 14px;
+  border-color: var(--edge);
+  background: var(--panel);
+}
+#club-setup .race-car-card:only-child { justify-self: center; width: min(78%,245px); }
+#club-setup .race-car-card[aria-pressed=true] {
+  border-color: var(--go);
+  background: #203444;
+  box-shadow: 0 4px 12px #020b1c66;
+}
+#club-setup .race-card-check { background: var(--go); }
+#club-setup .race-car-card > strong { font-size: 21px; }
+#club-setup .race-card-art { margin-bottom: 7px; }
+#club-setup .race-thumbnail-status { font-size: 12px; text-align: center; }
+
+/* Keep the fee, chosen vehicle and confirmation in the same safe area. */
+#club-setup .race-setup-footer {
+  display: grid;
+  position: static;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  margin: 0;
+  gap: 6px;
+  background: #0b192d;
+  border-top: 1px solid var(--edge);
+  padding: 10px 14px max(12px,env(safe-area-inset-bottom,0px));
+}
+#club-setup .race-setup-footer > p {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font: 600 13px/1.4 "DM Sans",sans-serif;
+  color: var(--ice);
+  overflow-wrap: anywhere;
+}
+#club-setup .race-setup-footer :is(.setup-error,.setup-warning) {
+  color: #ffd395;
+  overflow: auto;
+  max-height: 12dvh;
+}
+#club-setup .race-car-summary { float: none; margin: 0; max-width: none; width: auto; gap: 8px; }
+#club-setup .race-car-summary strong { margin: 0; font-size: 22px; }
+#club-setup [data-race-facts] {
+  width: auto;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 0 10px;
+  font-weight: 700;
+}
+#club-setup [data-race-facts]::after { content: "Ficha"; }
+#club-setup [data-race-facts] .club-icon { width: 18px; height: 18px; }
+#club-setup .primary-button,
+#preferences-content .preferences-footer .primary-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 50px;
+  max-width: none;
+  background: var(--go);
+  color: #081628;
+  border: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: inset 0 -3px 0 #15230042, 0 3px 9px #050c1f33;
+  font: italic 800 23px/1.08 "Barlow Condensed",sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .1px;
+}
+#club-setup .primary-button:disabled { background: #829795; color: #081628; opacity: 1; }
+#club-setup .primary-button:active:not(:disabled),
+#preferences-content .preferences-footer .primary-button:active { box-shadow: inset 0 3px #15230033; }
+#club-setup .race-car-facts {
+  position: fixed;
+  inset: max(18px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
+  max-width: 490px;
+  max-height: 580px;
+  margin: auto;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: #102139;
+  box-shadow: 0 0 0 100vmax #020917b8;
+  z-index: 20;
+}
+#club-setup .race-car-facts .studio-panel-body { color: var(--faded); }
+#club-setup .race-car-facts .primary-button { flex-shrink: 0; }
+
+/* Custom races keep all three sections in a single scrolling sheet. */
+#club-setup .test-setup-screen {
+  padding-block: 0;
+  scroll-padding-block: 72px 176px;
+  overscroll-behavior: contain;
+}
+#club-setup .test-setup-screen .race-setup-header {
+  padding-top: max(6px,env(safe-area-inset-top,0px));
+  background: #0b192d;
+}
+#club-setup .test-setup-screen :is(.setup-body,.setup-cars) { padding: 4px 0; }
+#club-setup .test-setup-screen .setup-map-panel { height: 156px; }
+#club-setup .test-setup-screen .race-setup-footer { position: sticky; bottom: 0; }
+
+/* Settings apply immediately. Keep the active tab and Listo visible when
+   reading a long help section or using the phone in landscape. */
+#preferences-overlay {
+  z-index: 76;
+  padding: max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px))
+    max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  background: #020918b8;
+}
+#preferences-content {
+  width: min(580px,100%);
+  max-height: 100%;
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: linear-gradient(155deg,#193352,#0b192d 35%);
+  box-shadow: 0 14px 48px #02071588;
+}
+#preferences-content .preferences-heading { padding: 12px 16px; }
+#preferences-content .preferences-heading h2 { margin: 0; font-size: 31px; }
+#preferences-content .preferences-tabs {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  gap: 4px;
+  padding: 0 14px;
+  border-color: var(--edge);
+}
+#preferences-content .preferences-tabs button {
+  min-height: 44px;
+  padding: 8px 3px;
+  color: var(--faded);
+  font: 600 clamp(12px,3.45vw,14px)/1.2 "DM Sans",sans-serif;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+}
+#preferences-content .preferences-tabs button[aria-pressed=true] {
+  color: var(--go);
+  background: #cefa540c;
+  border-color: var(--go);
+}
+#preferences-content .preferences-body { padding: 16px; overscroll-behavior: contain; }
+#preferences-content .preferences-section-label {
+  color: var(--ice);
+  font: 700 12px/1.4 "DM Sans",sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+#preferences-content .preferences-grid { gap: 14px 8px; align-items: end; }
+#preferences-content .preference-field {
+  color: #f0f5ff;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 6px;
+}
+#preferences-content .preferences-grid:has([data-preference=showMinimap]) {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+#preferences-content .preferences-grid:has([data-preference=showMinimap]) .preference-field {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) minmax(130px,45%);
+}
+#preferences-content .preference-sound { padding: 14px 0; }
+#preferences-content .preference-sound strong { color: #fff; font-size: 15px; font-weight: 700; }
+#preferences-content .preferences-footer {
+  gap: 12px;
+  padding: 12px 16px;
+  background: #0d1d33;
+  border-color: var(--edge);
+}
+#preferences-content .preferences-footer > span {
+  flex: 1;
+  max-width: none;
+  line-height: 1.4;
+}
+#preferences-content .preferences-footer .primary-button { width: 42%; max-width: 166px; }
+#preferences-content .graphics-presets { gap: 6px; margin: 0 0 16px; }
+#preferences-content .graphics-presets button {
+  font: 600 19px/1.2 "Barlow Condensed",sans-serif;
+  padding: 10px 0;
+  min-width: 0;
+}
+#preferences-content .graphics-presets small {
+  color: inherit;
+  font: 500 11px/1.1 "DM Sans",sans-serif;
+}
+#preferences-content .graphics-readout { margin: 0 0 10px; }
+#preferences-content .touch-mode-options {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#preferences-content .touch-mode-options button { padding: 12px; }
+#preferences-content .touch-mode-options strong { font: 600 22px/1.1 "Barlow Condensed",sans-serif; }
+#preferences-content .touch-mode-options span { font-size: 13px; line-height: 1.4; }
+#preferences-content .steering-guide {
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0b1729;
+  border: 1px solid var(--edge);
+  font-size: 13px;
+}
+#preferences-content .steering-guide > div {
+  display: flex;
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ice);
+}
+#preferences-content .steering-guide span {
+  flex: 1;
+  padding-block: 10px;
+  border-radius: 8px;
+  background: #1b3653;
+}
+#preferences-content .steering-guide[data-steering-mode=trackpad] > div {
+  border-radius: 8px;
+  background: linear-gradient(90deg,#265477,#101e33,#265477);
+}
+#preferences-content .steering-guide[data-steering-mode=trackpad] span { background: none; }
+#preferences-content .steering-guide p { margin: 10px 0 6px; }
+#preferences-content .preferences-help,
+#preferences-content .controller-guide p { color: var(--faded); font-size: 13px; line-height: 1.5; margin: 12px 0 0; }
+#preferences-content .controller-guide strong { display: block; color: #fff; }
+#preferences-content .preferences-body > details {
+  margin: 12px 0 0;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+#preferences-content .preferences-body > details > summary {
+  min-height: 46px;
+  color: var(--ice);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  padding: 13px 0;
+}
+#preferences-content .controller-guide[open] { padding-bottom: 12px; }
+#preferences-content .preferences-licenses-body { padding-inline: 0; }
+#preferences-content .audio-settings { padding: 0; gap: 6px; }
+#preferences-content .pause-music { padding: 0; }
+#preferences-content .pause-music-label { font-size: 12px; color: var(--ice); opacity: 1; }
+#preferences-content .pause-music small, #preferences-content .pause-music-test { font-size: 12px; opacity: 1; }
+#preferences-content .pause-music-test { min-height: 44px; cursor: pointer; margin: 0; }
+#preferences-content .pause-music-test input { width: 18px; height: 18px; }
+#preferences-content .audio-level { font-size: 13px; color: #f2f6ff; }
+#preferences-content .audio-level input { min-height: 44px; margin: 0; accent-color: var(--go); }
+#preferences-content .audio-level output { opacity: 1; color: var(--ice); }
+
+#club-setup .prl-select-trigger,
+#preferences-content :is(.prl-select-trigger,[data-sound-toggle],.graphics-presets button,.touch-mode-options button,#pause-next-music) {
+  min-height: 46px;
+  background: var(--panel);
+  color: #f5f9ff;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+#club-setup .prl-select-trigger,
+#preferences-content .prl-select-trigger { gap: 5px; padding-inline: 10px; }
+#preferences-content :is([data-sound-toggle],#pause-next-music) { padding: 9px 12px; }
+#club-setup .prl-select-trigger[aria-expanded=true],
+#preferences-content .preferences-body button:is([aria-pressed=true],[aria-expanded=true]) {
+  background: #213b46;
+  border-color: var(--go);
+  color: var(--go);
+}
+#club-setup .prl-select-trigger:disabled { cursor: default; color: var(--faded); }
+body:has(:is(#club-setup,#preferences-overlay):not(.hidden)) > .prl-select-menu {
+  border-color: #466583;
+  background: #10213b;
+  border-radius: 14px;
+}
+body:has(:is(#club-setup,#preferences-overlay):not(.hidden)) > .prl-select-menu [aria-selected=true] {
+  border-radius: 10px;
+  background: #284154;
+  color: #cefa54;
+}
+
+@media (min-width: 700px) {
+  #club-setup .race-setup-progress { max-width: 560px; width: calc(100% - 28px); align-self: center; }
+  #club-setup .race-car-grid { grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); }
+  #club-setup .race-setup-footer {
+    grid-template-columns: minmax(0,1fr) minmax(258px,36%);
+    column-gap: 16px;
+  }
+  #club-setup .race-setup-footer > :not(.primary-button) { grid-column: 1; }
+  #club-setup .race-setup-footer > .primary-button { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (min-width: 520px) and (orientation: landscape) {
+  #club-setup.is-briefing .race-setup-screen {
+    display: grid;
+    grid-template-rows: auto minmax(0,1fr) auto;
+    grid-template-columns: minmax(152px,36%) minmax(0,1fr);
+  }
+  #club-setup.is-briefing :is(.race-setup-header,.race-setup-footer) { grid-column: 1/-1; }
+  #club-setup.is-briefing .setup-map-panel { margin-right: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #club-setup .race-setup-header, #preferences-content .preferences-heading { min-height: 48px; padding-block: 2px; }
+  #club-setup .race-setup-header h1, #preferences-content .preferences-heading h2 { font-size: 25px; }
+  #club-setup .race-setup-progress { margin-block: 0 6px; }
+  #club-setup .setup-recap, #club-setup .race-cars-heading { padding-block: 5px; margin-block: 0; }
+  #club-setup .race-cars-heading h2 { font-size: 19px; }
+  #club-setup .race-card-art { max-height: 88px; }
+  #club-setup .race-car-grid { grid-template-columns: repeat(auto-fit,minmax(min(132px,calc(50% - 5px)),1fr)); }
+  #club-setup .race-car-card > strong { font-size: 18px; }
+  #club-setup .race-setup-footer {
+    grid-template-columns: minmax(0,1fr) minmax(180px,38%);
+    gap: 2px 12px;
+    padding-block: 6px max(8px,env(safe-area-inset-bottom,0px));
+  }
+  #club-setup .race-setup-footer > :not(.primary-button) { grid-column: 1; }
+  #club-setup .race-setup-footer > .primary-button { grid-column: 2; grid-row: 1 / span 2; font-size: 21px; }
+  #club-setup .race-setup-footer > p { font-size: 12px; }
+  #club-setup .race-car-summary strong { font-size: 19px; }
+  #preferences-content .preferences-tabs button { min-height: 44px; }
+  #preferences-content .preferences-footer { padding-block: 6px; }
+  #preferences-content .preferences-body { padding-block: 12px; }
+  #preferences-content .preferences-footer .primary-button { min-height: 44px; padding-block: 8px; }
+}
+@media (max-width: 360px), (orientation: portrait) and (max-height: 620px) {
+  #club-setup .race-setup-header { min-height: 50px; padding: 3px 12px; gap: 8px; }
+  #club-setup .race-setup-progress button { gap: 4px; font-size: 13px; }
+  #club-setup .setup-recap, #club-setup .race-cars-heading { padding-block: 7px; }
+  #club-setup .race-cars-heading h2 { font-size: 21px; }
+  #club-setup .primary-button { font-size: 21px; min-height: 48px; padding-inline: 10px; }
+  #club-setup .race-setup-footer { padding-top: 8px; gap: 4px; }
+  #club-setup .race-setup-footer > p { font-size: 12px; }
+  #club-setup .race-car-card > strong { font-size: 18px; }
+  #club-setup .prl-select-trigger, #preferences-content .prl-select-trigger { padding-inline: 8px; font-size: 13px; }
+  #preferences-content .preferences-tabs { padding-inline: 8px; gap: 0; }
+  #preferences-content .preferences-heading, #preferences-content .preferences-footer { padding: 8px 12px; }
+  #preferences-content .preferences-body { padding: 12px; }
+  #preferences-content .preferences-footer .primary-button { min-height: 44px; padding: 8px 10px; }
+  #preferences-content .touch-mode-options button { padding: 10px; }
+  #preferences-content .graphics-presets button { font-size: 17px; }
+  #preferences-content .graphics-presets small { font-size: 10px; }
+}
+

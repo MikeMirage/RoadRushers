@@ -1,0 +1,145 @@
+{
+  "schema": "prl.time-attack-ruleset.v1",
+  "contractId": "ta-drive-120hz-v3-legacy-speed-standing-stock-q1024-2",
+  "physicsVersion": "drive-120hz-v3-legacy-speed",
+  "rulesVersion": "standing-stock-q1024-2",
+  "reviewedAt": "2026-12-01",
+  "review": "Manually reviewed transitively from verifier and Attempt. Immutable entry: do not regenerate or amend hashes under these version IDs to approve a changed algorithm.",
+  "roots": [
+    "server/time-attack-verifier.mjs",
+    "src/time-attack-attempt.js"
+  ],
+  "sourceGraph": {
+    "server/time-attack-verifier.mjs": [
+      "../src/circuit.js",
+      "../src/physics.js",
+      "../src/timing.js",
+      "../src/ghost.js",
+      "../src/time-attack-splits.js",
+      "../src/time-attack.js",
+      "../src/time-attack-replay.js"
+    ],
+    "src/circuit.js": [
+      "three",
+      "./track-pieces.js"
+    ],
+    "src/config.js": [
+      "./vehicle-catalog.js",
+      "./vehicle-performance.js"
+    ],
+    "src/edge-contact.js": [],
+    "src/environment-config.js": [],
+    "src/ghost.js": [
+      "./results.js"
+    ],
+    "src/jump-pieces.js": [],
+    "src/physics.js": [
+      "./edge-contact.js",
+      "./config.js"
+    ],
+    "src/results.js": [],
+    "src/time-attack-attempt.js": [
+      "./time-attack-replay.js",
+      "./timing.js",
+      "./time-attack-splits.js"
+    ],
+    "src/time-attack-catalog.js": [
+      "./config.js",
+      "./time-attack-training-tracks.js"
+    ],
+    "src/time-attack-replay.js": [
+      "./results.js",
+      "./time-attack.js"
+    ],
+    "src/time-attack-splits.js": [],
+    "src/time-attack-training-tracks.js": [],
+    "src/time-attack.js": [
+      "./config.js",
+      "./results.js",
+      "./timing.js",
+      "./time-attack-splits.js",
+      "./time-attack-catalog.js"
+    ],
+    "src/timing.js": [],
+    "src/track-library.js": [],
+    "src/track-pieces.js": [
+      "./track-library.js",
+      "./track-presets.js",
+      "./environment-config.js",
+      "./jump-pieces.js"
+    ],
+    "src/track-presets.js": [],
+    "src/vehicle-catalog.js": [
+      "./vehicle-performance.js"
+    ],
+    "src/vehicle-performance.js": []
+  },
+  "dependencyGraph": {
+    "node_modules/three/build/three.module.js": [
+      "./three.core.js"
+    ],
+    "node_modules/three/build/three.core.js": []
+  },
+  "files": {
+    "node_modules/three/build/three.core.js": "9edde002b066a9a05676a6127f67735b62baf399bdea529f2f7e31657da769e6",
+    "node_modules/three/build/three.module.js": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea",
+    "node_modules/three/package.json": "f9c474a27c920b9435353a6235968f4453436bee0444fac7e5fd289c8fa463de",
+    "package-lock.json": "0f4a15ff7c7b2945cb1cae6fbed10cb481d525e8bffafc54afdd3b49f68011db",
+    "package.json": "3be508805e99dd68fdfe9a207d73ac30349e0f0f38a971d17fa15aeac7fbe316",
+    "server/time-attack-verifier.mjs": "ed103b9e8ffb18b1e8d03867502dff857d497c2f0828681ec88c536a5bf7e45a",
+    "src/circuit.js": "d8d64b9d3574dd1579be2d8d1b755aee46d609babf87736cd5eb3a59ed82f5bc",
+    "src/config.js": "c821a9c3d724bb3c4b3d4c1b074b6ce132f21ddbece36d677d9e021ee9297c7f",
+    "src/edge-contact.js": "2373c2bdc33957358554f2488a1d415dbb8853bdffa0cfbedfc1ec95cdddc6ba",
+    "src/environment-config.js": "70419133f443fd1cec5c2c5922547d304e64f7e6c9b89e09dcad5d2a8756041e",
+    "src/ghost.js": "82e9d184b5ef88832277b8b51c09c89c9fdc2cf321204d885820a8342aa75c33",
+    "src/jump-pieces.js": "56b4d891a9cf69219935c2810573b0bb3f8bf82cf66847f9cfe1e1aa61d2f563",
+    "src/physics.js": "0f64093937bdcd0ab01f4be29d909256e899a7af03e16e464d4fae29176c9c36",
+    "src/results.js": "6e985b15bc5b312cc4cf0cf6ec4cb9b36594fe6970155006a87bc204e9ece4fb",
+    "src/time-attack-attempt.js": "ea642d5d0bba5b00c48934327604b9668267471c72ca524d2af6abd13d7436d1",
+    "src/time-attack-catalog.js": "790237ef652061e9eb5ef3744664cd6752abd2b5d6fe2ee41a299e2f0bc905ab",
+    "src/time-attack-replay.js": "501beceba72eda8816114e579f4df3d37d3468322ad2fca72146ff9dae5fb5c5",
+    "src/time-attack-splits.js": "4e1862f41a7118203aa1a8d67fd0636d35e38d24b876d3af9b24e4d54b35e680",
+    "src/time-attack-training-tracks.js": "dfc886be171e69bea12dc4b7d414b0cd39622b34d4fde238801708eca26e0361",
+    "src/time-attack.js": "761d0e5e3b001651e37bf7950f101502db82b3f6c0ca08ed2acbf2ccf9fc429d",
+    "src/timing.js": "9930e763751319479ddaaf74df5e942cba4a3a88ce5426bd966a7ca4117941ed",
+    "src/track-library.js": "4df1fc155db01c3b2bca351d191e71da3454a9ce192d125e011cad2dd436bd6e",
+    "src/track-pieces.js": "7dec284fe20625324a0c6842dfa7e7b2a1f3513821205d67aa6ebf876b218f23",
+    "src/track-presets.js": "5253170a2a7ad9df726e1931d20c2423f0288fa83f585514cf0a364b5614f062",
+    "src/vehicle-catalog.js": "75c460d9ea6e0def139d8576949150ab8cec5e23e57267d65656dd5c1e045160",
+    "src/vehicle-performance.js": "b0aabf129d6296d3bdbe4a1099eb806ec14f65c4828745fd8b5e6b964d53bab9",
+    "vite.config.js": "66d39593e1846f4be77a35f6714ff5f61f899b1622204f45bf0821900a905efe"
+  },
+  "dependency": {
+    "name": "three",
+    "version": "0.186.1",
+    "declaredVersion": "0.186.1",
+    "packagePath": "node_modules/three/package.json",
+    "esmEntry": "node_modules/three/build/three.module.js",
+    "packageType": "module",
+    "packageExports": {
+      "import": "./build/three.module.js",
+      "require": "./build/three.cjs"
+    },
+    "module": "./build/three.module.js",
+    "lock": {
+      "version": "0.186.1",
+      "resolved": "https://registry.npmjs.org/three/-/three-0.186.1.tgz",
+      "integrity": "sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==",
+      "license": "MIT"
+    }
+  },
+  "resolution": {
+    "bareImports": [
+      {
+        "from": "src/circuit.js",
+        "specifier": "three"
+      }
+    ],
+    "absentPaths": [
+      "src/package.json",
+      "server/package.json",
+      "node_modules/three/build/package.json",
+      "src/node_modules/three"
+    ]
+  }
+}

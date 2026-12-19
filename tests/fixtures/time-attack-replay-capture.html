@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico sintético de replay</title>
+<style>body{font:16px system-ui;margin:24px;max-width:900px;background:#111923;color:#edf2f7}label{display:block;margin:16px 0}select,button{font:inherit;padding:12px}textarea{box-sizing:border-box;width:100%;min-height:260px}pre{white-space:pre-wrap}button{cursor:pointer}</style>
+<h1>Diagnóstico sintético de replay</h1>
+<p>Fixture de desarrollo. El piloto es automático: estos datos no son resultados humanos ni se envían a ninguna clasificación.</p>
+<label>Prueba <select id="event"></select></label>
+<label>Cadencia de render simulada <select id="rate"><option>30</option><option selected>60</option><option>144</option></select></label>
+<button id="capture">Capturar prueba sintética</button>
+<button id="capture-all">Capturar las seis pruebas</button>
+<a id="download" hidden download="time-attack-synthetic-captures.json">Descargar capturas JSON</a>
+<pre id="report" role="status">Preparado.</pre>
+<label>JSON de diagnóstico para el verificador local<textarea id="replay" readonly></textarea></label>
+<hr>
+<h2>Último intento local guardado</h2>
+<p>Esta captura procede de la aplicación en este mismo origen. Su presencia no demuestra conducción humana ni verificación de servidor.</p>
+<button id="load-local">Cargar último intento local</button>
+<a id="local-download" hidden download="time-attack-local-replay.json">Descargar último intento local</a>
+<pre id="local-report" role="status">No se ha consultado el almacenamiento.</pre>
+<label>Replay local individual<textarea id="local-replay" readonly></textarea></label>
+<script type="module">
+import { TIME_ATTACK_EVENTS } from '../../src/time-attack.js';
+import { TimeAttackCaptureStore } from '../../src/time-attack-capture-store.js';
+import { runTimeAttackCapture } from './time-attack-capture.js';
+const events=document.querySelector('#event'), report=document.querySelector('#report'), replay=document.querySelector('#replay');
+const buttons=[document.querySelector('#capture'),document.querySelector('#capture-all')], download=document.querySelector('#download');
+let downloadURL=null;
+for(const event of TIME_ATTACK_EVENTS){const option=document.createElement('option');option.value=event.id;option.textContent=event.title||event.name||event.id;events.append(option);}
+function capture(ids){
+  for(const button of buttons)button.disabled=true;
+  replay.value='';report.textContent='Capturando…';download.hidden=true;
+  if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL=null;}
+  requestAnimationFrame(()=>{
+    try{const results=ids.map(id=>runTimeAttackCapture(id,{frameRate:Number(document.querySelector('#rate').value),pauseFrames:90}));
+      const captures=results.map(({serialized,time,splits,eventId})=>({eventId,serialized,expectedTime:time,splits}));
+      report.textContent=JSON.stringify({source:'synthetic-fixture-not-for-ranking',userAgent:navigator.userAgent,
+        engineHint:/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium/.test(navigator.userAgent)?'WebKit probable':'consultar userAgent; no certificado',
+        cases:results.map(({serialized,...summary})=>({...summary,replayBytes:new TextEncoder().encode(serialized||'').byteLength}))},null,2);
+      replay.value=JSON.stringify(captures);
+      downloadURL=URL.createObjectURL(new Blob([replay.value],{type:'application/json'}));download.href=downloadURL;download.hidden=false;
+    }catch(error){report.textContent=String(error?.stack||error);}finally{for(const button of buttons)button.disabled=false;}
+  });
+}
+buttons[0].addEventListener('click',()=>capture([events.value]));
+buttons[1].addEventListener('click',()=>capture(TIME_ATTACK_EVENTS.map(event=>event.id)));
+let localURL=null;
+document.querySelector('#load-local').addEventListener('click',()=>{
+  let storage=null;try{storage=localStorage;}catch{}
+  const store=new TimeAttackCaptureStore(storage), serialized=store.load();
+  const localReport=document.querySelector('#local-report'), localReplay=document.querySelector('#local-replay'), localDownload=document.querySelector('#local-download');
+  if(localURL){URL.revokeObjectURL(localURL);localURL=null;}
+  localReplay.value=serialized||'';localDownload.hidden=true;
+  if(!serialized){localReport.textContent=`No hay captura válida disponible. Estado: ${store.readStatus}.`;return;}
+  const record=JSON.parse(serialized);
+  localReport.textContent=JSON.stringify({source:'latest-local-capture-not-yet-verified',eventId:record.eventId,rules:record.rules,input:record.input,
+    ticks:record.totalTicks,replayBytes:new TextEncoder().encode(serialized).byteLength,userAgent:navigator.userAgent},null,2);
+  localURL=URL.createObjectURL(new Blob([serialized],{type:'application/json'}));localDownload.href=localURL;localDownload.hidden=false;
+});
+</script>
+</html>

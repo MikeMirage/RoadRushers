@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Contrarreloj · fixture de resultados</title>
+<body data-state="finished"><section id="result-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Resultado de prueba visual"><div id="result-content" class="session-result-modal glass"></div></section>
+<script type="module">
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800-italic.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/600.css';
+import '@fontsource/dm-sans/700.css';
+import '../../src/style.css';
+import '../../src/career.css';
+import '../../src/results.css';
+import '../../src/prl-theme.css';
+import '../../src/mobile-gameplay.css';
+import '../../src/time-attack.css';
+import '../../src/time-attack-journey.css';
+import '../../src/time-attack-debrief.css';
+import {renderTimeAttackResult} from '../../src/time-attack-ui.js';
+import {TIME_ATTACK_EVENTS} from '../../src/time-attack.js';
+import {TIME_ATTACK_GATES} from '../../src/time-attack-splits.js';
+const lap=times=>({version:1,contextKey:'fixture',gates:[...TIME_ATTACK_GATES],times,duration:times.at(-1)});
+document.querySelector('#result-content').innerHTML=renderTimeAttackResult({
+  event:TIME_ATTACK_EVENTS.find(event=>event.id==='ta-puerto-v1'),time:39.25,
+  receipt:{medal:2,newRecord:true,previousBest:40.1,bestTime:39.25,nextMedal:{medal:3,name:'Oro',target:31}},
+  valid:true, referenceKind:'personal', reference:lap([6.1,10.5,15.1,20.5,24.9,30.1,35.7,40.1]),
+  splits:lap([5.8,10.32,14.69,20.65,24.65,29.55,35.35,39.25]), saved:false
+});
+document.addEventListener('click',event=>{const action=event.target.closest('[data-time-attack-result]')?.dataset.timeAttackResult;if(action){document.querySelector('.ta-result h2').textContent=`Acción comprobada: ${action}`;document.querySelector('.ta-result h2').scrollIntoView({block:'nearest'});}});
+</script></body></html>

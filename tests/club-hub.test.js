@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {League,LEAGUES} from '../src/league.js';
+import {clubOverview,renderLeague,finishPrize,freeRaceCards} from '../src/league-ui.js';
+import {VEHICLES} from '../src/config.js';
+
+const fresh=()=>new League({getItem(){return null;},setItem(){}});
+const copy=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+
+test('insufficient credit leads to a free race and never offers the paid start',()=>{
+  const league=fresh();
+  league.transaction(s=>{s.credits=15;});
+  for(const selection of [null,'duel-club']){
+    const html=renderLeague({league,selection});
+    assert.match(html,/Faltan 85 CR/);
+    assert.match(html,/data-league-quick/);
+    assert.doesNotMatch(html,/data-league-launch=/);
+  }
+  assert.equal(league.state.credits,15);
+});
+test('duel rotation is one race, and a paid return never quotes another entry',()=>{
+  const league=fresh();
+  league.transaction(s=>{s.stats.races=1;});
+  const attempt=league.begin('duel-club','coda');
+  const before=JSON.stringify(league.state), html=copy(renderLeague({league}));
+  assert.ok(html.includes(attempt.trackId));
+  assert.match(html,/En curso · Duelo · 1 contra 1/);
+  assert.match(html,/Entrada Pagada/);
+  assert.equal(clubOverview(league).fee,0);
+  assert.match(html,/Continuar competición/);
+  assert.doesNotMatch(renderLeague({league,selection:'sport'}),/data-league-launch=/);
+  assert.equal(JSON.stringify(league.state),before);
+});
+test('garage starts with owned cars, distinguishes obtainable models, and retains full browsing',()=>{
+  const league=fresh(), page='collection';
+  for(const [garageFilter,n] of [['owned',2],['goals',4],['all',VEHICLES.length]]){
+    const html=renderLeague({league,page,garageFilter});
+    assert.equal((html.match(/class="pit-car"/g)||[]).length,n);
+    assert.match(html,/Primera carrera gratis · \+6 cartas/);
+  }
+  const html=renderLeague({league,page,selection:'car:coda'});
+  assert.match(html,/data-league-inspect="coda"/);
+  assert.match(html,/data-pit-drive="coda"/);
+  assert.match(html,/Elegir como objetivo/);
+  league.transaction(s=>{s.cards.borough=10;});
+  assert.ok(clubOverview(league).available.some(v=>v.id==='borough'));
+  league.unlock('borough');
+  assert.ok(!clubOverview(league).available.some(v=>v.id==='borough'));
+});
+test('route and cup distinguish the two license goals from the one-time card award',()=>{
+  const league=fresh();
+  league.state.name='<img onerror=alert()>';
+  const route=renderLeague({league,page:'profile'});
+  assert.match(route,/0 \/ 240 XP/);
+  assert.match(route,/Sube al podio/);
+  assert.equal((route.match(/data-pit-road=/g)||[]).length,LEAGUES.length);
+  assert.match(route,/&lt;img/);
+  assert.doesNotMatch(route,/<img onerror/);
+  const cup=()=>copy(renderLeague({league,selection:'club'}));
+  assert.match(cup(),/Primer podio · Cartas para/);
+  assert.doesNotMatch(cup(),/te entrega|abre Sport/);
+  league.state.claims['contract-'+league.event('club').gift]=true;
+  assert.doesNotMatch(cup(),/Primer podio/);
+});
+
+test('first race merges welcome and target cards, then routes to the unlocked car with no debit',()=>{
+  const league=fresh();
+  const race=()=>{
+    const a=league.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode:'race'});
+    const r=league.settle(a.id,{complete:true,lapTimes:[28],position:1,racers:[]});
+    return finishPrize(league,r);
+  };
+  const one=race();
+  assert.match(one.body,/\+6 cartas/);
+  assert.match(one.body,/6 \/ 10/);
+  assert.match(one.body,/Faltan 4 cartas/);
+  assert.equal(one.action,'Otra carrera gratis');
+  assert.equal(one.next,null);
+  assert.match(race().body,/8 \/ 10/);
+  const three=race();
+  assert.equal(three.next,'borough');
+  assert.equal(three.action,'Ver desbloqueo');
+  assert.equal(league.state.credits,600+3*140);
+  assert.equal(league.owns('borough'),false);
+});
+test('a tied duel shows a refund and a new quoted entry instead of claiming victory',()=>{
+  const league=fresh();
+  const p=finishPrize(league,{eventId:'duel-club',net:0,credits:100,entry:100,position:1,finished:true,rank:null});
+  assert.equal(p.title,'Empate');
+  assert.match(p.action,/100 CR/);
+  assert.match(p.body,/Entrada −100 CR/);
+});
+
+test('the grid previews the total including the welcome bonus or the fifth finish box',()=>{
+  const league=fresh();
+  for(const total of [6,2,2,2,6,2]){
+    assert.equal(freeRaceCards(league.state),total);
+    assert.equal(clubOverview(league).cards,total);
+    const a=league.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode:'race'});
+    const r=league.settle(a.id,{complete:true,lapTimes:[28],position:2,racers:[]});
+    assert.equal(r.cards.reduce((n,c)=>n+c.count,0),total);
+  }
+});

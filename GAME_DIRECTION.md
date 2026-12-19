@@ -82,7 +82,7 @@ Esta dirección se aplicará al desarrollar las pantallas de pruebas, progresió
 
 ## Ritmo de conducción
 
-La punta de los tres coches iniciales a ritmo Ágil y asfalto seco es de aproximadamente **146, 149 y 158 km/h** (velocidad física, no un multiplicador del velocímetro). Tierra, grava, hielo y barro conservan sus diferencias de ritmo y agarre. Por encima de 108 km/h el giro máximo se hace progresivo, manteniendo la respuesta y el contravolante. La IA anticipa la distancia de frenada y puede mantener el giro durante ella. Las referencias de tiempos usan una versión nueva de física; los datos anteriores permanecen guardados.
+Por decisión del usuario (3 de noviembre de 2026), se restaura la punta anterior: los tres coches iniciales a ritmo Ágil y asfalto seco alcanzan aproximadamente **75, 76 y 81 km/h**. Se suspenden temporalmente los aumentos de punta por nivel. Tierra, grava, hielo y barro conservan sus diferencias de ritmo y agarre. Por encima de 108 km/h el giro máximo se hace progresivo, manteniendo la respuesta y el contravolante. La IA anticipa la distancia de frenada y puede mantener el giro durante ella. Las referencias de tiempos usan una versión nueva de física; los datos anteriores permanecen guardados.
 
 ## Orden de validación
 

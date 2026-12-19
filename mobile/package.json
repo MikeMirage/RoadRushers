@@ -1,0 +1,33 @@
+{
+  "name": "roadrushers-mobile-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development mobile shell; store identity and release signing remain pending.",
+  "scripts": {
+    "add:ios": "cap add ios",
+    "add:android": "cap add android",
+    "build:web": "node ../scripts/build-mobile-web.mjs",
+    "verify:web": "node ../scripts/build-mobile-web.mjs --verify-only",
+    "verify:native": "node ../scripts/verify-mobile-native.mjs",
+    "branding:export": "node ../scripts/export-native-branding.mjs",
+    "branding:verify": "node ../scripts/export-native-branding.mjs --verify",
+    "sync": "npm run branding:verify && npm run build:web && cap sync && npm run verify:native",
+    "sync:ios": "npm run branding:verify && npm run build:web && cap sync ios && npm run verify:native -- --platform ios",
+    "sync:android": "npm run branding:verify && npm run build:web && cap sync android && npm run verify:native -- --platform android",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android",
+    "doctor": "cap doctor"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

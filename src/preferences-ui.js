@@ -1,10 +1,91 @@
 import {renderAudioSettings} from './audio-settings-ui.js';
 import {GRAPHICS_PRESETS} from './preferences.js';
-export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false}={}){
+const escapeNotices=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+/** Render only the disclosure body so loading never replaces its focused summary.
+ * License text remains ordinary selectable text, not a large live announcement. */
+export function renderThirdPartyNoticesBody(notices={}){
+  if(notices?.status==='ready')return `<p class="preferences-licenses-caption">Licencias y avisos incluidos en esta aplicación.</p><pre class="preferences-licenses-text">${escapeNotices(typeof notices.text==='string'?notices.text:'')}</pre>`;
+  if(notices?.status==='loading')return '<p class="preferences-licenses-status" role="status">Cargando las licencias incluidas…</p>';
+  if(notices?.status==='error')return '<p class="preferences-licenses-status" role="status">No se han podido cargar las licencias incluidas. Puedes volver a intentarlo.</p><button type="button" class="preferences-licenses-retry" data-licenses-retry>Reintentar</button>';
+  return '<p class="preferences-licenses-caption">Abre este apartado para consultar las licencias incluidas en la aplicación.</p>';
+}
+
+function renderThirdPartyNotices(notices){
+  return `<details class="preferences-licenses" data-third-party-licenses${notices?.open===true?' open':''}><summary>Licencias de terceros</summary><div class="preferences-licenses-body" data-third-party-licenses-body>${renderThirdPartyNoticesBody(notices)}</div></details>`;
+}
+
+export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,notices={status:'idle',text:'',open:false}}={}){
   const select=(key,label,values)=>`<label class="preference-field">${label}<select data-preference="${key}">${values.map(([v,text])=>`<option value="${v}" ${p[key]===v?'selected':''}>${text}</option>`).join('')}</select></label>`;
   const toggle=(key,label)=>select(key,label,[[true,'Activado'],[false,'Desactivado']]);
-  const graphics=`<p class="preferences-section-label">OBJETIVO Y CALIDAD</p><div class="preferences-grid">${select('targetFPS','Objetivo de fluidez',[[120,'120 fps · 8,3 ms'],[60,'60 fps · 16,7 ms']])}${select('resolution','Resolución',[['auto','Automática'],['1','1× · Ligera'],['1.5','1,5×'],['2','2× · Nítida'],['native','Nativa · Máxima nitidez']])}</div><div class="graphics-presets" role="group" aria-label="Calidad gráfica">${Object.entries(GRAPHICS_PRESETS).map(([id,v])=>`<button data-graphics-preset="${id}" aria-pressed="${p.quality===id}">${v.name}${id==='performance'?'<small>Recomendado</small>':''}</button>`).join('')}</div><details class="preferences-advanced"><summary>Ajustes avanzados</summary><div class="preferences-grid">${select('samples','Suavizado de bordes',[[0,'Sin MSAA · Más ligero'],[2,'MSAA 2×'],[4,'MSAA 4×']])}${toggle('effects','Humo y marcas de derrape')}${select('shadows','Sombras',[['off','Desactivadas'],['medium','Suaves'],['high','Alta definición']])}${toggle('showStats','Contador de FPS')}${toggle('statsDetailed','Diagnóstico detallado')}</div></details><p class="preferences-help">En Automática, la resolución se ajusta al objetivo de fluidez. Las resoluciones fijas se mantienen. El perfil Fluidez conserva el humo, las marcas y las sombras suaves.</p><p class="preferences-help">120 fps requiere que la pantalla y el navegador permitan esa frecuencia. El contador discreto muestra los fps reales durante la conducción.</p><output id="graphics-readout" class="graphics-readout" aria-live="polite"></output>`;
-  const game=`<p class="preferences-section-label">EN PISTA</p><div class="preferences-grid">${toggle('showMinimap','Minimapa')}${toggle('showSpeed','Velocidad')}</div><div class="preference-sound"><div><strong>Sonido y música</strong><span>Ajusta música, motor, efectos y ambiente en Sonido.</span></div><button type="button" data-sound-toggle aria-pressed="${soundEnabled}">${soundEnabled?'Activado':'Desactivado'}</button></div><div class="preferences-basic"><strong>Tema básico</strong><p>Grid y carretera, con luz fija. Elige coche, circuito y reglas de carrera en el inicio.</p></div>`;
-  const controls=`<section class="controller-guide"><h3>PC y mando</h3><p>Teclado: ← → / A D para girar; ↓ / S para frenar. Aceleración automática.</p><p>Ratón: mantén clic izquierdo y mueve horizontalmente para girar; clic derecho para frenar.</p><p>Mando: stick izquierdo para girar, R2 / RT para acelerar y L2 / LT para frenar. Options / Menu para pausar.</p><p>Menús: cruceta / stick para navegar, ✕ / A para confirmar, ○ / B para volver. L1 / R1 cambian categoría. Stick derecho gira el coche en el garaje.</p><p class="controller-status">Conecta un mando estándar y pulsa uno de sus botones.</p></section><h3 class="touch-controls-title">Móvil</h3><div class="touch-mode-options" role="group" aria-label="Control táctil"><button data-touch-mode="buttons" aria-pressed="${p.touchMode==='buttons'}"><strong>Dos zonas</strong><span>Izquierda / derecha. Ambas para frenar.</span></button><button data-touch-mode="trackpad" aria-pressed="${p.touchMode==='trackpad'}"><strong>Trackpad analógico</strong><span>Toca cualquier punto. Giro según posición.</span></button></div>${p.touchMode==='trackpad'?`${select('sensitivity','Sensibilidad',[[.7,'Precisa · Centro más suave'],[1,'Equilibrada'],[1.4,'Rápida · Más respuesta']])}<div class="trackpad-explanation"><span>← &nbsp; TODO EL ANCHO &nbsp; →</span><p>Toca cualquier punto de la mitad inferior: el centro va recto y los extremos marcan el giro máximo. Toda la anchura controla el giro. Puedes pulsar directamente o deslizar para cambiar el objetivo; levanta el dedo para soltar.</p><p><strong>Segundo dedo: freno progresivo.</strong> Suéltalo para volver a acelerar.</p></div>`:'<p class="preferences-help">Toda la mitad inferior de la pantalla está dividida en dos zonas invisibles. Mantén ambas para frenar progresivamente.</p>'}<p class="preferences-help">Teclado: ← → o A D. Ambas direcciones para frenar.</p>`;
-  return `<div class="preferences-heading"><div><span class="eyebrow">POCKET RACING LEAGUE</span><h2>${profile?'Perfil de conducción':'Opciones.'}</h2></div><button data-preferences-close aria-label="Cerrar opciones">×</button></div><nav class="preferences-tabs" aria-label="Opciones de juego">${[['game','Juego'],['controls','Controles'],['audio','Sonido'],['graphics','Rendimiento']].map(([id,label])=>`<button data-preferences-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')}</nav><div class="preferences-body">${tab==='game'?game:tab==='controls'?controls:tab==='audio'?renderAudioSettings(p,'preferences-audio'):graphics}</div><footer class="preferences-footer"><span id="preferences-save-status">Se guarda en este navegador.</span><button class="primary-button" data-preferences-close>Listo <span>→</span></button></footer>`;
+  const graphics = `
+    <p class="preferences-section-label">Calidad gráfica</p>
+    <div class="graphics-presets" role="group" aria-label="Calidad gráfica">
+      ${Object.entries(GRAPHICS_PRESETS).map(([id,v])=>`<button type="button" data-graphics-preset="${id}" aria-pressed="${p.quality===id}">${v.name}${id==='performance'?'<small>Recomendado</small>':''}</button>`).join('')}
+    </div>
+    <div class="preferences-grid">
+      ${select('targetFPS','Fluidez objetivo',[[120,'120 fps'],[60,'60 fps']])}
+      ${select('resolution','Resolución',[['auto','Automática'],['1','1× · Ligera'],['1.5','1,5×'],['2','2× · Nítida'],['native','Nativa · Máxima nitidez']])}
+    </div>
+    <p class="preferences-help">La resolución automática se adapta al ritmo del juego. Las resoluciones fijas se mantienen. Los 120 fps requieren una pantalla y un sistema compatibles.</p>
+    <details class="preferences-advanced">
+      <summary>Ajustes avanzados</summary>
+      <div class="preferences-grid">
+        ${select('samples','Suavizado de bordes',[[0,'Sin MSAA'],[2,'MSAA 2×'],[4,'MSAA 4×']])}
+        ${toggle('effects','Humo y derrapes')}
+        ${select('shadows','Sombras',[['off','Desactivadas'],['medium','Suaves'],['high','Alta definición']])}
+        ${toggle('showStats','Contador de FPS')}
+        ${toggle('statsDetailed','Diagnóstico detallado')}
+      </div>
+      <output id="graphics-readout" class="graphics-readout" aria-live="polite"></output>
+    </details>`;
+  const game = `
+    <p class="preferences-section-label">En pista</p>
+    <div class="preferences-grid">
+      ${toggle('showMinimap','Minimapa')}
+      ${toggle('showSpeed','Velocidad')}
+      ${toggle('hapticsEnabled','Vibración')}
+    </div>
+    <p class="preferences-help">Avisos táctiles en dispositivos compatibles.</p>
+    <div class="preference-sound">
+      <div><strong>Sonido y música</strong><span>Ajusta los volúmenes en Sonido.</span></div>
+      <button type="button" data-sound-toggle aria-label="Sonido y música" aria-pressed="${soundEnabled}">${soundEnabled?'Activado':'Desactivado'}</button>
+    </div>`;
+  const analog = p.touchMode==='trackpad';
+  const controls = `
+    <p class="preferences-section-label">Dirección táctil</p>
+    <div class="touch-mode-options" role="group" aria-label="Control táctil">
+      <button type="button" data-touch-mode="buttons" aria-pressed="${!analog}"><strong>Dos zonas</strong><span>Gira con toques cortos.</span></button>
+      <button type="button" data-touch-mode="trackpad" aria-pressed="${analog}"><strong>Analógico</strong><span>Desliza para ajustar el giro.</span></button>
+    </div>
+    <div class="steering-guide" data-steering-mode="${analog?'trackpad':'buttons'}">
+      <div aria-hidden="true"><span>← Izquierda</span>${analog?'<span>Recto</span>':''}<span>Derecha →</span></div>
+      ${analog
+        ? '<p>Toca la mitad inferior de la pantalla. El coche va recto en el centro y gira más cerca de los bordes.</p><strong>Segundo dedo: freno progresivo.</strong>'
+        : '<p>Toca a un lado u otro de la mitad inferior. Mantén el dedo para cerrar la curva.</p><strong>Ambas para frenar. Suelta para acelerar.</strong>'}
+    </div>
+    ${analog?select('sensitivity','Sensibilidad',[[.7,'Precisa · Centro más suave'],[1,'Equilibrada'],[1.4,'Rápida · Más respuesta']]):''}
+    <details class="controller-guide">
+      <summary>Teclado, ratón y mando</summary>
+      <p class="controller-status">Pulsa un botón del mando para conectarlo.</p>
+      <p><strong>Teclado</strong> Usa ← y → o A y D para girar. Frena con ↓, S o ambas direcciones.</p>
+      <p><strong>Ratón</strong> Mantén el botón izquierdo y desplaza el ratón para girar. Frena con el derecho.</p>
+      <p><strong>Mando</strong> Gira con el stick izquierdo. Acelera con R2 o RT y frena con L2 o LT. Pausa con Options o Menu.</p>
+      <p><strong>Menús</strong> Usa la cruceta o el stick para moverte. Pulsa ✕ o A para confirmar y ○ o B para volver. Cambia de categoría con L1 o R1 y gira el coche con el stick derecho.</p>
+    </details>`;
+  const tabs=[['game','Juego'],['controls','Controles'],['audio','Sonido'],['graphics','Rendimiento']];
+  const body=tab==='game'?game+renderThirdPartyNotices(notices):tab==='controls'?controls:tab==='audio'?renderAudioSettings(p,'preferences-audio'):graphics;
+  return `
+    <div class="preferences-heading">
+      <div><h2>${profile?'Perfil de conducción':'Ajustes'}</h2></div>
+      <button type="button" data-preferences-close aria-label="Cerrar opciones">×</button>
+    </div>
+    <nav class="preferences-tabs" aria-label="Opciones de juego">
+      ${tabs.map(([id,label])=>`<button type="button" data-preferences-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')}
+    </nav>
+    <div class="preferences-body">${body}</div>
+    <footer class="preferences-footer">
+      <span id="preferences-save-status" role="status">Los cambios se aplican al instante.</span>
+      <button type="button" class="primary-button" data-preferences-close>Listo <span aria-hidden="true">✓</span></button>
+    </footer>`;
 }

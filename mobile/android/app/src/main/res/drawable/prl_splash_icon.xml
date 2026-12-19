@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 34.56dp = 12% of 288dp. Fixed insets support the API 24/25 fallback. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="288dp" android:height="288dp" android:gravity="center">
+        <inset android:insetLeft="34.56dp" android:insetTop="34.56dp"
+            android:insetRight="34.56dp" android:insetBottom="34.56dp">
+            <bitmap android:src="@drawable/prl_splash_foreground"
+                android:gravity="fill" android:filter="true" />
+        </inset>
+    </item>
+</layer-list>

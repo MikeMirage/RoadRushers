@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-11-30T16:39:22.218262+00:00",
+  "provider": "OpenAI image_gen built-in",
+  "purpose": "RoadRushers/Pocket Racing League native candidate identity",
+  "generationMode": "one original icon and one background-extraction edit of that original",
+  "externalReferenceImages": [],
+  "assets": [
+    {
+      "file": "prl-app-icon-v1.master.png",
+      "role": "opaque iOS and legacy Android source",
+      "sha256": "38984facc3467f9b6da6ce0b681d90cd71df5dc1493cbbd81d11c27d1fb28ff9",
+      "bytes": 1502346,
+      "prompt": "prl-app-icon-v1.prompt.txt",
+      "promptSha256": "fac7864289994c92537fe00b8fcc8ddd1acb594c146f88cd52c606e462faecaa"
+    },
+    {
+      "file": "prl-adaptive-foreground-v1.master.png",
+      "role": "transparent Android adaptive foreground source",
+      "sha256": "c4f3d7c0307757d7ecfe303d4b455f9f15dbc2d1e2e504b1bbd46731379d94bf",
+      "bytes": 940576,
+      "prompt": "prl-adaptive-foreground-v1.prompt.txt",
+      "promptSha256": "6347d8b10c4c50ba50a6bd49b6e599b36dce91221d38b029e7d5b53a0c483b51"
+    }
+  ],
+  "artisticEdits": "Image tool only; platform exports may resample masters without retouching.",
+  "approvalScope": "Created for the authorized game-production goal; final store identity remains provisional.",
+  "alphaNote": "Transparent master has very faint alpha1\u20137 residual pixels; alpha>=8 motif radius is 0.370748 canvas width. Native adaptive inset12% keeps that motif within the Android66dp safe circle. No claim of perfect zero-alpha outside the motif."
+}

@@ -1,0 +1,471 @@
+/* One workspace for the model, the factory ratings and the paint controls.
+   The panel takes the place of the lower controls, keeping the car interactive. */
+#garage-overlay #garage-content {
+  --studio-bg: #071224;
+  --studio-ink: #f5f9ff;
+  --studio-muted: #bacce0;
+  --studio-line: #334e6a;
+  --studio-accent: #cefa54;
+  --studio-cyan: #81e9ff;
+  --studio-pad: clamp(12px, 4vw, 22px);
+  --studio-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  --studio-control: #172c46;
+  --studio-stage: url('/assets/prl/club/studio-backdrop.webp');
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  background: radial-gradient(ellipse at 85% 5%, #18355a, transparent 62%), var(--studio-bg);
+  font: 500 14px/1.35 'DM Sans', sans-serif;
+}
+#garage-content :is(button, summary, input, a) {
+  touch-action: manipulation;
+}
+#garage-content :is(button, summary, input, a):focus-visible {
+  outline: 3px solid var(--studio-cyan);
+  outline-offset: -3px;
+}
+#garage-content .club-garage-topbar {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  gap: 12px;
+  min-height: 60px;
+  padding: 6px var(--studio-pad);
+  background: transparent;
+  border: 0;
+}
+#garage-content .club-wordmark > b > span { color: var(--studio-accent) }
+#garage-content .club-garage-topbar h1 {
+  border-left: 1px solid #47627f;
+  margin: 0;
+  padding-left: 12px;
+  font: italic 800 25px/1 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+#garage-content .studio-ownership {
+  margin-left: auto;
+  color: var(--studio-cyan);
+  font-size: 12px;
+  font-weight: 700;
+}
+#garage-content .club-garage-topbar > .icon-button,
+#garage-content .studio-panel .icon-button,
+#garage-content .studio-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #536d8b;
+  border-radius: 50%;
+  background: #10233ce8;
+}
+#garage-content .studio-category { grid-area: 2 / 1 / 3 / -1 }
+#garage-content .studio-body { display: contents; contain: none; animation: none }
+#garage-content .studio-showroom {
+  grid-row: 3;
+  grid-column: 1;
+  min-width: 0;
+  min-height: 0;
+  background:
+    linear-gradient(to top, #071224 0%, transparent 26%),
+    linear-gradient(to bottom, #07122488, transparent 26%),
+    radial-gradient(ellipse at 50% 45%, transparent 30%, #06204599),
+    #142a44 var(--studio-stage) center/cover no-repeat;
+}
+#garage-content #garage-stage {
+  inset: 0 -9% 32px;
+  min-height: 0;
+  width: auto;
+  height: auto;
+}
+#garage-content[data-flat] #garage-stage { inset-inline: 0 }
+#garage-content .studio-arrow {
+  top: calc(50% - 38px);
+  bottom: auto;
+  backdrop-filter: blur(8px);
+}
+#garage-content .studio-previous { left: var(--studio-pad) }
+#garage-content .studio-next { right: var(--studio-pad) }
+#garage-content .studio-arrow:disabled { opacity: .48 }
+#garage-content .studio-loading {
+  top: 8px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  background: #071224ed;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+#garage-content .studio-position {
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--studio-ink);
+  text-shadow: 0 1px 4px #030a1c;
+}
+#garage-content .studio-position > span {
+  font: 700 17px/1 'Barlow Condensed', sans-serif;
+  color: var(--studio-accent);
+}
+#garage-content .studio-position > .club-icon { margin: 0; opacity: 1 }
+#garage-content .studio-position > small {
+  color: inherit;
+  margin: 0;
+  font: 600 12px/1.3 'DM Sans', sans-serif;
+}
+#garage-content:not(:has(#garage-panel:not(.hidden))) .studio-single .studio-position,
+#garage-content .studio-single .studio-arrow,
+#garage-content:has(#garage-panel:not(.hidden)) :is(.studio-arrow, .studio-position > span, .studio-position > img, .studio-detail, .studio-actions) {
+  display: none;
+}
+
+/* The model can be swapped without replacing any of the meters. */
+#garage-content .studio-detail {
+  grid-row: 4;
+  grid-column: 1;
+  min-width: 0;
+  min-height: 0;
+  max-height: 39dvh;
+  overflow: auto;
+  padding: 14px var(--studio-pad);
+  border: 0;
+  color: var(--studio-ink);
+  background: var(--studio-bg);
+}
+#garage-content .studio-detail h2 {
+  margin: 0;
+  font: italic 800 clamp(31px, 9vw, 42px)/1 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+#garage-content .studio-detail > p {
+  color: var(--studio-cyan);
+  margin: 5px 0 14px;
+  font: 600 13px/1.3 'DM Sans', sans-serif;
+}
+#garage-content .studio-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+#garage-content .studio-stats > div {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 10px;
+  border-radius: 13px;
+  border: 1px solid #294460;
+  background: #0f2037;
+}
+#garage-content .studio-stats > div > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--studio-muted);
+}
+#garage-content .studio-stats .club-icon { width: 17px; height: 17px }
+#garage-content .studio-stat-value {
+  font: 700 24px/1 'Barlow Condensed', sans-serif;
+  color: var(--studio-ink);
+  text-align: left;
+}
+#garage-content .studio-stat-value small { font-size: 14px; margin-left: 3px }
+#garage-content .studio-stats meter {
+  order: 1;
+  height: 6px;
+  background: #2b4560;
+  border-radius: 6px;
+}
+#garage-content .studio-stats meter::-webkit-meter-bar { height: 6px; border-radius: 6px; background: #2b4560 }
+#garage-content .studio-stats meter::-webkit-meter-optimum-value { background: var(--studio-cyan); border-radius: 6px }
+#garage-content .studio-stats meter::-moz-meter-bar { background: var(--studio-cyan); border-radius: 6px }
+
+#garage-content .studio-actions {
+  grid-row: 5;
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: stretch;
+  gap: 10px;
+  padding: 0 var(--studio-pad) var(--studio-bottom);
+  border: 0;
+}
+#garage-content .studio-actions > [data-studio-panel] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid #435d7c;
+  background: var(--studio-control);
+  font: 700 14px/1.2 'DM Sans', sans-serif;
+  color: var(--studio-ink);
+}
+#garage-content .studio-actions .club-icon { width: 20px; height: 20px }
+#garage-content .studio-actions > .league-use-car,
+#garage-content .studio-panel > .primary-button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 13px;
+  padding: 10px 16px 13px;
+  background: var(--studio-accent);
+  color: #0a192c;
+  box-shadow: inset 0 -3px #92bf29;
+  font: italic 800 clamp(20px, 5.9vw, 26px)/1.1 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+#garage-content .studio-actions > .league-use-car::after { content: '→'; font: 500 24px/1 'DM Sans', sans-serif }
+#garage-content .studio-actions > .league-use-car:has(.club-icon)::after { content: none }
+#garage-content :is(.studio-panel > .primary-button, .league-use-car) .club-icon { filter: none }
+#garage-content :is(.studio-actions button, .studio-panel button):active { filter: brightness(.9) }
+
+/* Move the sheet into the grid so resizing it also reframes the live preview. */
+#garage-content #garage-panel {
+  position: relative;
+  inset: auto;
+  grid-area: 4 / 1 / 6 / 2;
+  width: 100%;
+  height: min(56dvh, calc(426px + var(--studio-bottom)));
+  min-width: 0;
+  padding: 14px var(--studio-pad) var(--studio-bottom);
+  border-radius: 20px 20px 0 0;
+  border: 1px solid var(--studio-line);
+  border-bottom: 0;
+  background: #0e2037;
+  box-shadow: 0 -9px 30px #030d211f;
+}
+#garage-content #garage-panel > header {
+  padding-bottom: 12px;
+  border-color: var(--studio-line);
+}
+#garage-content #garage-panel h2 {
+  color: white;
+  font: italic 800 29px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+}
+#garage-content #garage-panel > header small {
+  color: var(--studio-cyan);
+  font-weight: 700;
+  font-size: 13px;
+}
+#garage-content .studio-panel-body {
+  margin-bottom: 10px;
+  padding: 12px 0 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #54718d transparent;
+}
+#garage-content .studio-paint > div:first-child,
+#garage-content .studio-panel .workshop-fields label {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 4px;
+  color: #e6effc;
+  font: 600 13px/1.35 'DM Sans', sans-serif;
+}
+#garage-content .studio-paint [data-paint-name] { color: var(--studio-cyan) }
+#garage-content .studio-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  gap: 4px;
+  margin: 6px 0 14px;
+}
+#garage-content .studio-swatches button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 13px;
+}
+#garage-content .studio-swatches span {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 6px);
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, #ffffff61, transparent 43%, #0002 90%), var(--paint);
+  box-shadow: inset 0 0 0 1px #ffffff4d;
+}
+#garage-content .studio-swatches button[aria-pressed=true] { border-color: var(--studio-accent) }
+#garage-content .studio-swatches button[aria-pressed=true] span::after {
+  content: '✓';
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #071224e6;
+  color: #fff;
+  font: 700 15px/1 'DM Sans', sans-serif;
+}
+#garage-content .studio-panel .workshop-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+#garage-content .studio-panel .workshop-fields :is(.prl-select-trigger, input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 10px;
+  background-color: var(--studio-control);
+  border: 1px solid #486586;
+  color: white;
+}
+#garage-content .studio-panel .workshop-fields .prl-select-trigger { padding: 8px 10px; gap: 4px }
+#garage-content .studio-panel input[type=color] { cursor: pointer; padding: 4px }
+#garage-content .studio-panel input[type=color]::-webkit-color-swatch-wrapper { padding: 0 }
+#garage-content .studio-panel input[type=color]::-webkit-color-swatch { border: 0; border-radius: 6px }
+#garage-content .studio-panel .workshop-fields input[type=range] {
+  border: none;
+  background: transparent;
+  accent-color: var(--studio-accent);
+}
+#garage-content .studio-panel-body > .workshop-fields > label:last-child { grid-column: 1 / -1 }
+#garage-content #workshop-status {
+  display: block;
+  margin-top: 10px;
+  color: var(--studio-muted);
+  font: 500 12px/1.45 'DM Sans', sans-serif;
+}
+#garage-content .studio-files { margin-top: 12px; border-top: 1px solid var(--studio-line) }
+#garage-content .studio-files summary,
+#garage-content .studio-files .vehicle-download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 6px 0;
+  background: transparent;
+  border: 0;
+  color: var(--studio-cyan);
+  font: 600 14px/1.35 'DM Sans', sans-serif;
+}
+#garage-content .studio-files .wrap-upload {
+  border-color: #486586;
+  color: var(--studio-ink);
+  font-size: 14px;
+}
+#garage-content .studio-files .wrap-upload :is(span, input) { color: var(--studio-muted); font-size: 13px }
+#garage-content .studio-files input[type=file] { padding-top: 6px; min-height: 44px }
+#garage-content[data-flat] .studio-files { display: none }
+
+/* Shared with the read-only sheet opened from the race settings. */
+.studio-sheet { font: 500 14px/1.5 'DM Sans', sans-serif; color: #e8effa }
+.studio-sheet p { margin: 0 0 12px }
+.studio-sheet .studio-model-spec { color: #81e9ff; font-size: 13px; font-weight: 700 }
+.studio-sheet .studio-advice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #173652;
+  font-weight: 600;
+}
+.studio-sheet dl { margin: 0 }
+.studio-sheet dl > div {
+  display: grid;
+  grid-template-columns: 47% minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid #364f6b;
+}
+.studio-sheet dt { color: #c6d5ea }
+.studio-sheet dd { margin: 0; text-align: right; font-weight: 600 }
+
+@media (max-width: 375px), (max-height: 690px) {
+  #garage-overlay #garage-content { --studio-pad: 12px; --studio-bottom: max(9px, env(safe-area-inset-bottom, 0px)) }
+  #garage-content .club-garage-topbar { min-height: 50px; padding-block: 3px; gap: 10px }
+  #garage-content .studio-detail { padding-block: 9px }
+  #garage-content .studio-detail h2 { font-size: 29px }
+  #garage-content .studio-detail > p { margin: 4px 0 8px; font-size: 12px }
+  #garage-content .studio-stats { gap: 6px }
+  #garage-content .studio-stats > div { gap: 5px; padding: 8px }
+  #garage-content .studio-stats .club-icon { display: none }
+  #garage-content .studio-stat-value { font-size: 21px }
+  #garage-content .studio-actions { gap: 7px }
+  #garage-content .studio-actions > [data-studio-panel] { min-height: 44px; gap: 5px; font-size: 13px }
+  #garage-content .studio-actions > .league-use-car,
+  #garage-content .studio-panel > .primary-button {
+    min-height: 47px; padding: 8px 12px 10px; font-size: 19px;
+  }
+  #garage-content #garage-panel { padding-top: 9px }
+  #garage-content #garage-panel > header { padding-bottom: 8px }
+  #garage-content #garage-panel h2 { font-size: 23px }
+  #garage-content .studio-panel-body { padding-top: 8px; margin-bottom: 8px }
+  #garage-content .studio-swatches { gap: 3px; margin-block: 4px 9px }
+  #garage-content .studio-panel .workshop-fields { gap: 8px }
+}
+@media (orientation: landscape) and (min-width: 480px) {
+  #garage-overlay #garage-content {
+    --studio-rail: clamp(255px, 40vw, 480px);
+    grid-template-columns: minmax(0, 1fr) var(--studio-rail);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  #garage-content .studio-showroom { grid-area: 3 / 1 / 5 / 2; margin-bottom: env(safe-area-inset-bottom, 0px) }
+  #garage-content .studio-detail {
+    grid-area: 3 / 2 / 4 / 3;
+    align-content: center;
+    max-height: none;
+    background: transparent;
+  }
+  #garage-content .studio-actions { grid-area: 4 / 2 / 5 / 3; background: transparent }
+  #garage-content #garage-panel { grid-area: 3 / 2 / 5 / 3; height: 100%; border-radius: 16px 16px 0 0 }
+  #garage-content:has(#garage-panel:not(.hidden)) .studio-position { padding-inline: 8px }
+  #garage-content .studio-position > small { font-size: 11px }
+  #garage-content .studio-actions > .league-use-car { font-size: clamp(18px, 2.4vw, 26px) }
+}
+@media (orientation: landscape) and (max-width: 779px) {
+  #garage-content .studio-swatches { grid-template-columns: repeat(3, minmax(44px, 1fr)) }
+  #garage-content .studio-stats > div { padding: 6px 4px }
+  #garage-content .studio-stats > div > span { font-size: 11px }
+  #garage-content .studio-actions > [data-studio-panel] { padding-inline: 5px }
+  #garage-content .studio-actions > .league-use-car { justify-content: center; padding-inline: 6px }
+  #garage-content .studio-actions > .league-use-car::after,
+  #garage-content .studio-actions .club-icon,
+  #garage-content .studio-position > .club-icon { display: none }
+  #garage-content .studio-panel .workshop-fields { grid-template-columns: minmax(0, 1fr) }
+}
+@media (orientation: landscape) and (max-height: 359px) {
+  #garage-content .studio-detail h2 { font-size: 22px }
+  #garage-content .studio-detail > p { margin: 2px 0 7px; font-size: 11px }
+  #garage-content .studio-detail { padding-block: 6px }
+  #garage-content .studio-stats > div { padding-block: 5px; gap: 4px }
+  #garage-content .studio-stat-value { font-size: 18px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #garage-content .studio-actions button,
+  #garage-content .studio-swatches button { transition: border-color .16s, transform .16s }
+  #garage-content .studio-actions button:active,
+  #garage-content .studio-swatches button:active { transform: scale(.98) }
+}
+

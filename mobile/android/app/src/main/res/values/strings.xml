@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pocket Racing League</string>
+    <string name="title_activity_main">Pocket Racing League</string>
+    <string name="package_name">dev.roadrushers.prototype</string>
+    <string name="custom_url_scheme">dev.roadrushers.prototype</string>
+</resources>

@@ -12,6 +12,24 @@ test('graphics and touch preferences persist independently and reject corrupt ch
  assert.deepEqual(normalizePreferences({resolution:'broken',samples:100,touchMode:'bad',sensitivity:NaN}),DEFAULT_PREFERENCES);
  assert.deepEqual(loadPreferences({getItem(){throw Error();}}),DEFAULT_PREFERENCES);assert.equal(savePreferences({setItem(){throw Error();}},p),false);
 });
+test('haptics defaults preserve older preferences and only accept strict booleans',()=>{
+ assert.equal(DEFAULT_PREFERENCES.hapticsEnabled,true);
+ assert.equal(normalizePreferences({hapticsEnabled:false}).hapticsEnabled,false);
+ assert.equal(normalizePreferences({hapticsEnabled:true}).hapticsEnabled,true);
+ for(const value of ['false','true',0,1,null,undefined,[],{},new Boolean(false)])assert.equal(normalizePreferences({hapticsEnabled:value}).hapticsEnabled,true);
+ for(const version of [1,2,3]){
+  const storage=memory();storage.setItem('roadrushers.preferences.v1',JSON.stringify({version,options:{touchMode:'trackpad',sensitivity:.7}}));
+  const p=loadPreferences(storage);assert.equal(p.hapticsEnabled,true);assert.equal(p.touchMode,'trackpad');assert.equal(p.sensitivity,.7);
+ }
+});
+test('disabling haptics persists in version 3 and survives graphics preset changes',()=>{
+ const storage=memory(),p={...DEFAULT_PREFERENCES,hapticsEnabled:false,touchMode:'trackpad',musicVolume:.3};
+ assert.equal(savePreferences(storage,p),true);
+ const saved=JSON.parse(storage.getItem('roadrushers.preferences.v1'));
+ assert.equal(saved.version,3);assert.equal(saved.options.hapticsEnabled,false);assert.deepEqual(loadPreferences(storage),p);
+ for(const id of ['performance','balanced','high'])assert.equal(selectGraphicsPreset(loadPreferences(storage),id).hapticsEnabled,false);
+ assert.equal(savePreferences(storage,{...loadPreferences(storage),hapticsEnabled:true}),true);assert.equal(loadPreferences(storage).hapticsEnabled,true);
+});
 test('native and fixed resolutions never drop silently under sustained GPU load',()=>{
  for(const resolution of ['native','2','1.5','1']){const policy=graphicsPolicy({...DEFAULT_PREFERENCES,resolution},3),scaler=new AdaptiveResolution(3,policy),initial=scaler.ratio;for(let i=0;i<5000;i++)scaler.sample(1/15);assert.equal(scaler.ratio,initial);assert.equal(policy.minimum,policy.maximum);}
  assert.equal(graphicsPolicy({...DEFAULT_PREFERENCES,resolution:'native'},3).maximum,3);assert.equal(graphicsPolicy({...DEFAULT_PREFERENCES,resolution:'2'},1).maximum,1);
@@ -52,11 +70,21 @@ test('options group display and sound, controls and performance without environm
  assert.ok(game.includes('data-sound-toggle'));assert.ok(game.includes('data-preference="showMinimap"'));assert.ok(game.includes('data-preference="showSpeed"'));
  assert.ok(graphics.includes('data-preference="targetFPS"'));assert.ok(graphics.includes('data-preference="showStats"'));assert.ok(!graphics.includes('Detalle del entorno'));assert.ok(graphics.includes('data-preference="shadows"'));
 });
+test('game options label the haptics selector and expose its saved on or off state',()=>{
+ for(const hapticsEnabled of [true,false]){
+  const game=renderPreferences({...DEFAULT_PREFERENCES,hapticsEnabled},'game');
+  const selector=game.match(/<label class="preference-field">Vibración<select data-preference="hapticsEnabled">([\s\S]*?)<\/select><\/label>/);
+  assert.ok(selector,'Vibración must be an implicit accessible label for its select');
+  assert.match(selector[1],new RegExp(`<option value="${hapticsEnabled}" selected>`));
+  assert.equal((selector[1].match(/ selected/g)||[]).length,1);
+  assert.ok(game.includes('Avisos táctiles en dispositivos compatibles.'));
+ }
+});
 
-test('FPS, smoke, tyre marks and soft shadows are enabled for new and existing players',()=>{
+test('new players get effects and soft shadows without debug counters, legacy preferences migrate',()=>{
  for(const version of [null,2]){
   const storage=memory();if(version)storage.setItem('roadrushers.preferences.v1',JSON.stringify({version,options:{...DEFAULT_PREFERENCES,effects:false,showStats:false,touchMode:'trackpad'}}));
-  const p=loadPreferences(storage);assert.equal(p.effects,true);assert.equal(p.showStats,true);assert.equal(p.statsDetailed,false);assert.equal(p.shadows,'medium');
+  const p=loadPreferences(storage);assert.equal(p.effects,true);assert.equal(p.showStats,version===2);assert.equal(p.statsDetailed,false);assert.equal(p.shadows,'medium');
   if(version)assert.equal(p.touchMode,'trackpad');
  }
  for(const id of ['performance','balanced','high']){const p=selectGraphicsPreset(DEFAULT_PREFERENCES,id);assert.equal(p.effects,true);assert.ok(graphicsPolicy(p,3).shadowSize>=1024);}

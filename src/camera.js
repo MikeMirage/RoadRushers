@@ -3,10 +3,14 @@ import { cameraView } from './camera-views.js';
 
 const OVERHEAD_OFFSET=new Vector3(24,48,24),UP=new Vector3(0,1,0),ORIGIN=new Vector3();
 const CENTER_LIMIT=.16;
+const motionPreference=()=>typeof globalThis.matchMedia==='function'?globalThis.matchMedia('(prefers-reduced-motion: reduce)'):null;
 
 /** Velocity-led framing: rotating the car in a drift must not spin the view. */
 export class CameraRig {
-  constructor() {
+  constructor({reducedMotionQuery=motionPreference()}={}) {
+    // MediaQueryList.matches stays current without change listeners. Reading it
+    // on each camera update also handles a preference changed while suspended.
+    this.reducedMotionQuery=reducedMotionQuery;
     this.focus = new Vector3();
     this.position = new Vector3();
     this.look = new Vector3();
@@ -23,6 +27,9 @@ export class CameraRig {
 
   update(dt, drive, mode = 'topdown', reset = false, aspect = 16 / 9, circuit) {
     this.updateContact(dt,drive,reset);
+    if(this.timeAttack && mode==='chase-high' && circuit && !this.reducedMotionQuery?.matches) {
+      return this.updateTimeAttack(dt,drive,reset,aspect,circuit);
+    }
     if(mode!=='chase')return this.updateOverhead(dt,drive,mode,reset,aspect,circuit);
     const initialize = reset || !this.initialized;
     const velocity = this.velocity.set(drive.vx, 0, drive.vz);
@@ -58,9 +65,35 @@ export class CameraRig {
     return this;
   }
 
+  // Keep the next bend in shot even if a wall contact spins the car around.
+  // The vehicle stays low in the frame, leaving road visible above the thumbs.
+  updateTimeAttack(dt,drive,reset,aspect,circuit){
+    const initialize=reset||!this.initialized||this.mode!=='chase-high';
+    const speed=Math.hypot(drive.vx,drive.vz);
+    const pace=Math.min(1,speed/26);
+    const u=drive.progress??drive.road?.progress??0;
+    const road=circuit.at(u+(2+pace*3)/circuit.length);
+    const slip=Math.atan2(drive.vx,drive.vz)-road.heading;
+    const correction=MathUtils.clamp(Math.atan2(Math.sin(slip),Math.cos(slip)),-.75,.75);
+    const desired=road.heading+correction*.32*Math.min(1,speed/6);
+    const turn=desired-this.travelHeading;
+    this.travelHeading=initialize?desired:this.travelHeading+Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-6*dt));
+    const sin=Math.sin(this.travelHeading),cos=Math.cos(this.travelHeading);
+    const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52);
+    const lead=distance*(.133+.026*pace);
+    this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
+    this.look.copy(this.focus);
+    this.position.set(-.793*sin,.61,-.793*cos).multiplyScalar(distance).add(this.look);
+    this.fov=initialize?46+4*pace:MathUtils.damp(this.fov,46+4*pace,4,dt);
+    this.mode='chase-high';this.initialized=true;
+    return this;
+  }
+
   updateContact(dt,drive,reset){
     const event=drive.edgeHitId||0;
-    if(reset){this.contactOffset.set(0,0,0);this.contactVelocity.set(0,0,0);this.lastEdgeHitId=event;return;}
+    // Clear an impulse already in flight and consume impacts while reduced
+    // motion is active, so disabling it cannot replay an old collision.
+    if(reset||this.reducedMotionQuery?.matches===true){this.contactOffset.set(0,0,0);this.contactVelocity.set(0,0,0);this.lastEdgeHitId=event;return;}
     if(event>0&&event!==this.lastEdgeHitId){
       const strength=MathUtils.clamp(drive.edgeImpact||0,0,1);
       this.contactVelocity.x-=(drive.edgeNormalX||0)*strength*.85;this.contactVelocity.z-=(drive.edgeNormalZ||0)*strength*.85;this.contactVelocity.y+=strength*.16;

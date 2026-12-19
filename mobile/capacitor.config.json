@@ -1,0 +1,6 @@
+{
+  "appId": "dev.roadrushers.prototype",
+  "appName": "Pocket Racing League",
+  "webDir": "../dist-mobile",
+  "backgroundColor": "#15191e"
+}

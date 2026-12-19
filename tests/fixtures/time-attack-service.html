@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servicio local de desarrollo · Contrarreloj</title>
+<style>
+  :root{color-scheme:dark}body{font:16px/1.5 system-ui;margin:24px auto;padding:0 18px;max-width:900px;background:#111923;color:#edf2f7}
+  h1{font-size:1.8rem}section{margin:24px 0;padding:18px;border:1px solid #455260;border-radius:12px}label{display:block;margin:12px 0}
+  input,select,button{font:inherit;padding:10px;max-width:100%;box-sizing:border-box}input{width:100%}button{cursor:pointer;margin:4px 4px 4px 0}
+  button:disabled{cursor:default;opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1c2836;padding:12px;border-radius:6px}
+  table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #455260}.note{color:#b8c8d8}a{color:#80dfff}
+</style>
+<h1>Servicio local de desarrollo</h1>
+<p>Diagnóstico separado del juego. Esta página no habilita un ranking público ni demuestra autoría humana. No modifica medallas ni récords locales.</p>
+<p class="note">Abre el juego y esta página en el mismo origen para leer su última captura. El token de diagnóstico vive solo en memoria; recargar la página pierde esa identidad. No se generan rivales ni intentos sintéticos aquí.</p>
+<p class="note">El CLI local permite por defecto el origen http://127.0.0.1:5184. Si usas otro puerto u origen, configura su allowlist explícitamente; una conexión rechazada no cambia el juego offline.</p>
+<p><a href="/">Abrir el juego</a></p>
+<section aria-labelledby="connection-title">
+  <h2 id="connection-title">Conexión explícita</h2>
+  <label>Dirección del servicio <input id="endpoint" type="url" value="http://127.0.0.1:5187" autocomplete="off" spellcheck="false"></label>
+  <button id="connect">Conectar / recargar pruebas</button>
+  <button id="identity" disabled>Crear identidad de diagnóstico</button>
+  <button id="forget" disabled>Olvidar identidad de esta página</button>
+  <p id="identity-status">Sin identidad. No hay ninguna conexión automática.</p>
+</section>
+<section aria-labelledby="capture-title">
+  <h2 id="capture-title">Última captura local del juego</h2>
+  <p class="note">Se lee mediante TimeAttackCaptureStore. Una captura válida no acredita conducción humana ni aceptación del servidor. Si no existe, completa primero una contrarreloj elegible en el juego.</p>
+  <button id="load-capture">Cargar captura guardada</button>
+  <pre id="capture-status">No se ha consultado el almacenamiento.</pre>
+  <button id="submit" disabled>Enviar / reintentar esta captura</button>
+  <p class="note">El reintento manual conserva exactamente la captura y su clave. Cargar una captura distinta, cambiar de servicio o crear otra identidad prepara una clave nueva. No se reintenta automáticamente.</p>
+  <pre id="receipt-status">Todavía no se ha enviado una captura.</pre>
+</section>
+<section aria-labelledby="ranking-title">
+  <h2 id="ranking-title">Ranking del servicio conectado</h2>
+  <label>Prueba <select id="event" disabled><option value="">Conecta primero</option></select></label>
+  <button id="ranking" disabled>Consultar ranking</button>
+  <p id="ranking-status">Sin consultar. No se muestran resultados locales como si fueran remotos.</p>
+  <table><thead><tr><th>Puesto</th><th>Piloto</th><th>Tiempo</th></tr></thead><tbody id="ranking-body"></tbody></table>
+  <p id="self-status"></p>
+</section>
+<button id="cancel" disabled>Cancelar solicitud</button>
+<pre id="status" role="status" aria-live="polite">Preparado. Todas las solicitudes requieren una acción manual.</pre>
+<script type="module">
+import { TimeAttackServiceClient, TimeAttackServiceError, createTimeAttackSubmissionKey } from '../../src/time-attack-service-client.js';
+import { TimeAttackCaptureStore } from '../../src/time-attack-capture-store.js';
+
+const get = id => document.getElementById(id);
+let client = null, identity = null, events = [], connected = false, pending = null, capture = null;
+const localPage = location.hostname === 'localhost' || location.hostname === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(location.hostname);
+const buttons = ['connect', 'identity', 'forget', 'load-capture', 'submit', 'ranking'];
+
+function resetKey() {
+  if (capture) capture.key = createTimeAttackSubmissionKey();
+  get('receipt-status').textContent = 'Todavía no se ha enviado esta combinación de captura e identidad.';
+  renderCapture();
+}
+function renderCapture() {
+  if (!capture) return;
+  const remote = events.find(event => event.eventId === capture.eventId);
+  get('capture-status').textContent = JSON.stringify({ source: 'captura-local-no-certifica-autoria',
+    eventId: capture.eventId, ticks: capture.ticks, bytes: new TextEncoder().encode(capture.serialized).byteLength,
+    idempotencyKey: capture.key, eventAvailable: Boolean(remote?.open), rulesContextMatches: remote?.contextKey === capture.contextKey }, null, 2);
+}
+function controls() {
+  const busy = Boolean(pending);
+  for (const id of buttons) get(id).disabled = busy || !localPage;
+  get('endpoint').disabled = busy || !localPage;
+  get('cancel').disabled = !busy;
+  get('identity').disabled ||= !connected;
+  get('forget').disabled ||= !identity;
+  get('event').disabled = busy || !connected || !events.length;
+  get('ranking').disabled ||= !connected || !get('event').value;
+  const remote = capture && events.find(event => event.eventId === capture.eventId);
+  get('submit').disabled ||= !connected || !identity || !capture || !remote?.open || remote.contextKey !== capture.contextKey;
+}
+async function run(label, action) {
+  if (pending || !localPage) return;
+  const control = new AbortController(); pending = control;
+  get('status').textContent = label; controls();
+  try { await action(control.signal); }
+  catch (error) {
+    if (pending === control) get('status').textContent = error instanceof TimeAttackServiceError ? `${error.message} (${error.code})` : 'No se pudo completar el diagnóstico. No se enviarán reintentos automáticos.';
+  }
+  finally { if (pending === control) { pending = null; controls(); } }
+}
+function clearRanking() {
+  get('ranking-body').replaceChildren(); get('self-status').textContent = '';
+  get('ranking-status').textContent = 'Sin consultar para esta selección.';
+}
+function invalidateConnection(message, cancelPending = true) {
+  if (cancelPending) { pending?.abort(); pending = null; }
+  client = null; identity = null; connected = false; events = [];
+  get('event').replaceChildren(); clearRanking(); resetKey();
+  get('identity-status').textContent = 'Sin identidad. Conecta explícitamente antes de crear otra.';
+  get('status').textContent = message; controls();
+}
+get('endpoint').addEventListener('input', () => {
+  invalidateConnection('Destino editado. Se conserva la captura, pero debes reconectar y crear otra identidad antes de enviar.');
+});
+
+get('connect').addEventListener('click', () => run('Consultando pruebas del servicio…', async signal => {
+  connected = false;
+  let next;
+  try { next = new TimeAttackServiceClient({ baseURL: get('endpoint').value.trim() }); }
+  catch (error) { invalidateConnection('Dirección no válida. Corrige el destino y reconecta.', false); throw error; }
+  if (client?.baseURL !== next.baseURL) {
+    identity = null; get('identity-status').textContent = 'Sin identidad para este servicio.'; resetKey();
+  }
+  client = next; connected = false; events = []; get('event').replaceChildren(); clearRanking();
+  renderCapture();
+  const result = await client.listEvents({ signal });
+  if (signal.aborted) return;
+  events = result.events; connected = true;
+  for (const event of events) {
+    const option = document.createElement('option'); option.value = event.eventId;
+    option.textContent = `${event.name}${event.open ? '' : ' · cerrada'}`; get('event').append(option);
+  }
+  if (!events.length) { const option = document.createElement('option'); option.value = ''; option.textContent = 'No hay pruebas publicadas'; get('event').append(option); }
+  renderCapture(); get('status').textContent = `Conectado a ${client.baseURL}. ${events.length} pruebas reales recibidas.`;
+}));
+get('identity').addEventListener('click', () => run('Creando identidad de diagnóstico…', async signal => {
+  const result = await client.createIdentity({ signal });
+  if (signal.aborted) return;
+  identity = result; resetKey(); clearRanking();
+  get('identity-status').textContent = `${identity.displayName}. Caduca: ${new Date(identity.expiresAt).toLocaleString()}. El token no se muestra ni se guarda.`;
+  get('status').textContent = 'Identidad creada en memoria. El envío de la captura requiere otro clic.';
+}));
+get('forget').addEventListener('click', () => {
+  identity = null; resetKey(); clearRanking(); get('identity-status').textContent = 'Identidad olvidada en esta página; no se ha solicitado una revocación remota.';
+  get('status').textContent = 'No queda token en el estado de esta página.'; controls();
+});
+get('load-capture').addEventListener('click', () => {
+  try {
+    let storage = null; try { storage = localStorage; } catch {}
+    const serialized = new TimeAttackCaptureStore(storage).load();
+    if (!serialized) { capture = null; get('capture-status').textContent = 'No hay captura local válida disponible en este origen.'; controls(); return; }
+    if (capture?.serialized !== serialized) {
+      const record = JSON.parse(serialized);
+      capture = { serialized, eventId: record.eventId, contextKey: record.contextKey, ticks: record.totalTicks, key: createTimeAttackSubmissionKey() };
+      get('receipt-status').textContent = 'Captura distinta preparada. Se utilizará una clave nueva.';
+    }
+    renderCapture(); get('status').textContent = 'Captura local cargada. Todavía no se ha enviado.';
+  } catch { get('status').textContent = 'No se pudo preparar la captura local.'; }
+  controls();
+});
+get('submit').addEventListener('click', () => run('Enviando la captura seleccionada…', async signal => {
+  const result = await client.submitReplay({ eventId: capture.eventId, serialized: capture.serialized,
+    idempotencyKey: capture.key, token: identity.token, signal });
+  if (signal.aborted) return;
+  get('receipt-status').textContent = JSON.stringify(result.receipt, null, 2);
+  get('status').textContent = 'Recibo del servicio recibido. Puedes consultar el ranking o reintentar manualmente con la misma clave.';
+}));
+get('ranking').addEventListener('click', () => run('Consultando ranking remoto…', async signal => {
+  clearRanking();
+  const result = await client.leaderboard({ eventId: get('event').value, token: identity?.token, limit: 50, signal });
+  if (signal.aborted) return;
+  for (const entry of result.entries) {
+    const row = document.createElement('tr');
+    for (const value of [entry.rank, entry.displayName, `${(entry.timeMs / 1000).toFixed(3)} s`]) {
+      const cell = document.createElement('td'); cell.textContent = String(value); row.append(cell);
+    }
+    get('ranking-body').append(row);
+  }
+  get('ranking-status').textContent = result.entries.length ? `${result.entries.length} resultados verificados devueltos por el servicio local.` : 'Ranking remoto vacío. No hay tiempos verificados para esta prueba.';
+  get('self-status').textContent = result.self ? `Tu identidad: puesto ${result.self.rank}, ${(result.self.timeMs / 1000).toFixed(3)} s.` : identity ? 'Esta identidad no tiene resultado para la prueba.' : 'Sin identidad: consulta pública del servicio local.';
+  get('status').textContent = 'Ranking consultado. No se han añadido rivales ni tiempos de ejemplo.';
+}));
+get('event').addEventListener('change', () => { clearRanking(); controls(); });
+get('cancel').addEventListener('click', () => pending?.abort());
+addEventListener('pagehide', () => invalidateConnection('Sesión de diagnóstico cerrada al abandonar la página.'));
+addEventListener('pageshow', event => {
+  if (event.persisted) invalidateConnection('Página restaurada desde caché. La captura sigue preparada; reconecta y crea una identidad para enviar.');
+});
+if (!localPage) get('status').textContent = 'Esta fixture de desarrollo solo se habilita desde una página en loopback.';
+controls();
+</script>
+</html>

@@ -12,6 +12,53 @@ const project=(rig,point,aspect)=>{
 };
 const carOnScreen=(rig,pose,aspect)=>project(rig,new Vector3(pose.x,(pose.y||0)+.5,pose.z),aspect);
 
+test('the system reduced-motion preference suppresses contact impulses from the first frame without subscriptions',()=>{
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
+  let queries=0;
+  const preference={matches:true,addEventListener(){assert.fail('a camera must not retain a media listener');},addListener(){assert.fail('a camera must not retain a legacy media listener');}};
+  Object.defineProperty(globalThis,'matchMedia',{configurable:true,value:query=>{assert.equal(query,'(prefers-reduced-motion: reduce)');queries++;return preference;}});
+  try{
+    const rig=new CameraRig();
+    for(let event=1;event<=4;event++){
+      rig.updateContact(1/60,{edgeHitId:event,edgeImpact:1,edgeNormalX:1,edgeNormalZ:.5},false);
+      assert.equal(rig.contactOffset.length(),0);assert.equal(rig.contactVelocity.length(),0);
+    }
+    assert.equal(queries,1,'the same live query is reused');
+    preference.matches=false;
+    rig.updateContact(1/60,{edgeHitId:5,edgeImpact:1,edgeNormalX:1},false);
+    assert.ok(rig.contactOffset.length()>0,'a new collision follows the updated system preference');
+  }finally{
+    if(previous)Object.defineProperty(globalThis,'matchMedia',previous);else delete globalThis.matchMedia;
+  }
+});
+
+test('enabling reduced motion clears an active impulse and never replays contacts suppressed while enabled',()=>{
+  const preference={matches:false},rig=new CameraRig({reducedMotionQuery:preference});
+  const hit=id=>({edgeHitId:id,edgeImpact:1,edgeNormalX:1,edgeNormalZ:-.5});
+  rig.updateContact(1/60,hit(0),true);rig.updateContact(1/60,hit(1),false);
+  assert.ok(rig.contactOffset.length()>0);assert.ok(rig.contactVelocity.length()>0);
+  preference.matches=true;rig.updateContact(1/60,hit(1),false);
+  assert.equal(rig.contactOffset.length(),0);assert.equal(rig.contactVelocity.length(),0);
+  rig.updateContact(1/60,hit(2),false);assert.equal(rig.contactOffset.length(),0);
+  preference.matches=false;rig.updateContact(1/60,hit(2),false);
+  assert.equal(rig.contactOffset.length(),0);assert.equal(rig.contactVelocity.length(),0);
+  rig.updateContact(1/60,hit(3),false);assert.ok(rig.contactOffset.length()>0);
+});
+
+test('reduced motion preserves the essential tracking, framing and pose across every camera mode',()=>{
+  for(const mode of [...overheadModes,'chase','chase-high'])for(const aspect of [390/844,844/390]){
+    const plain=new CameraRig({reducedMotionQuery:null}),reduced=new CameraRig({reducedMotionQuery:{matches:true}});
+    for(let tick=0;tick<30;tick++){
+      const pose={...drive,x:tick*.2,y:Math.sin(tick*.1)*3,z:tick*.3,vx:12,vz:16,heading:tick*.01,
+        edgeHitId:tick<3?0:1,edgeImpact:1,edgeNormalX:1,edgeNormalZ:0};
+      const original={...pose};
+      plain.update(1/60,pose,mode,tick===0,aspect);reduced.update(1/60,pose,mode,tick===0,aspect);
+      assert.ok(plain.position.distanceTo(reduced.position)<1e-9);assert.ok(plain.look.distanceTo(reduced.look)<1e-9);
+      assert.equal(plain.fov,reduced.fov);assert.equal(reduced.contactOffset.length(),0);assert.deepEqual(pose,original);
+    }
+  }
+});
+
 test('the default view is high above the car with a wide framing', () => {
   const rig = new CameraRig().update(1 / 60, drive);
   const offset = rig.position.clone().sub(rig.look);

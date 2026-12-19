@@ -69,10 +69,23 @@ test('stale tab cannot overwrite newer rewards; corrupt snapshot remains intact'
 test('storage failure remains playable and receipt reports same wallet as state',()=>{
  const l=new League({getItem(){return null;},setItem(){throw Error('full');}});const r=quick(l);assert.equal(l.saved,false);assert.equal(r.balanceAfter,l.state.credits);assert.equal(r.credits,140);
 });
-test('UI shows five destinations, closing controls and gross/net before charging',()=>{
+test('UI keeps five destinations with direct league access, closing controls and gross/net before charging',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit'};
- const html=renderLeague(args);for(const name of ['Events','Career','Drive','Cars','Rankings'])assert(html.includes(name));
+ const html=renderLeague(args),navigation=html.match(/<nav class="journey-navigation"[\s\S]*?<\/nav>/)?.[0];
+ for(const name of ['Inicio','Crono','Ligas','Garaje','Modos'])assert(navigation.includes(name));
+ assert.equal((navigation.match(/data-journey-nav=/g)||[]).length,5);
+ for(const name of ['Ligas IA','Copas y retos','Perfil IA','Marcas IA'])assert(html.includes(name));
+ assert(html.includes('Créditos, cartas, licencias y mejoras pertenecen a las carreras IA.'));
+ assert(!html.includes('club-navigation league-nav'));
  const detail=renderLeague({...args,selection:'duel-club'});assert(detail.includes('Cerrar competición'));assert(detail.includes('100 CR'));assert(detail.includes('200 CR'));assert.equal(league.state.credits,600);
+});
+test('garage explains stock-car fairness and IA profile export scope',()=>{
+ const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit'};
+ const garage=renderLeague({...args,page:'collection'});
+ assert(garage.includes('Truck Classic prestado de serie. Las mejoras no cambian el contrarreloj.'));
+ assert.match(garage,/data-journey-nav="garage"[^>]*aria-current="page"/);
+ const profile=renderLeague({...args,page:'profile'});
+ assert(profile.includes('Exportar progreso de ligas IA'));assert(!profile.includes('Exportar progreso local'));
 });
 test('late leagues have an explicit free recovery path within five last-place finishes',()=>{
  const l=new League(store());l.transaction(s=>{s.opened=LEAGUES.map(l=>l.id);s.credits=0;});for(let i=0;i<5;i++)finish(l,l.begin('quick','coda',{trackId:'puerto',mode:'race',count:4,laps:1}),4);assert.equal(l.state.credits,4500);
@@ -86,6 +99,14 @@ test('upgrade changes real race handling and record signatures, including starte
 });
 test('free recovery remains available during a paid event without losing or repaying entry',()=>{
  const l=new League(store());finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));l.begin('club-open','coda');const wallet=l.state.credits;quick(l);assert.equal(l.state.run.eventId,'club-open');assert.equal(l.state.credits,wallet+140);l.begin('club-open','coda');assert.equal(l.state.credits,wallet+140);
+});
+test('car decision offers the next attainable action without granting resources',()=>{
+ const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit',selection:'car:borough'};
+ league.setFocus('borough');
+ const before=JSON.stringify(league.state),missing=renderLeague(args);
+ assert(missing.includes('Te faltan 10 cartas'));assert(missing.includes('Correr para conseguir cartas'));assert(!missing.includes('data-economy-unlock='));assert.equal(JSON.stringify(league.state),before);
+ league.transaction(s=>{s.cards.borough=10;});const ready=renderLeague(args);assert(ready.includes('Desbloquear coche · Gratis'));assert(ready.includes('data-economy-unlock="borough"'));
+ league.unlock('borough');league.transaction(s=>{s.cards.borough=8;s.credits=0;});const poor=renderLeague(args);assert(poor.includes('Saldo insuficiente'));assert(poor.includes('Carrera gratis · ganar CR'));assert(!poor.includes('data-economy-upgrade='));
 });
 
 test('economy levels preserve original top speed for every car and league cap',()=>{

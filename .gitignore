@@ -1,6 +1,10 @@
 node_modules/
 node_modules
 dist/
+dist-mobile/
+.mobile-build.lock
+.mobile-build-*/
+dist-mobile.previous-*/
 .DS_Store
 artifacts/
 versiones/

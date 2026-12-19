@@ -1,0 +1,92 @@
+/* Decorative enamel pins. Intrinsic SVG dimensions are provided by emblem(). */
+svg.prl-mark{
+  display:inline-block;vertical-align:middle;flex:none;pointer-events:none;
+  overflow:visible;transform-origin:center;filter:drop-shadow(0 2px 1px #04112640)
+}
+.prl-mark :is(.prl-letter,.prl-lid){transform-origin:50% 50%;transform-box:fill-box}
+:is(.pilot-home,.pilot-dialog) button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:is(.pilot-home,.pilot-dialog) button:focus-visible{
+  outline:3px solid #8deaff;outline-offset:3px
+}
+
+/* The destination amounts and labels stay in normal flow throughout. */
+[data-prize-art]{height:108px;position:relative;pointer-events:none}
+.prl-fx-stage{
+  position:absolute;inset:0;display:grid;place-items:center;
+  isolation:isolate;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse 38% 58% at 50% 51%,#efad3333,transparent),
+             radial-gradient(ellipse 22% 11% at 50% 93%,#030c19aa,transparent)
+}
+.prl-fx-beams{
+  position:absolute;inset:0;z-index:-1;opacity:.55;
+  background:repeating-conic-gradient(from 7deg,#ffe89747 0deg,transparent 8deg,transparent 20deg);
+  -webkit-mask-image:radial-gradient(ellipse 46% 62%,black,transparent);
+  mask-image:radial-gradient(ellipse 46% 62%,black,transparent)
+}
+.prl-fx-object{
+  position:absolute;inset:0;display:grid;place-items:center;
+  filter:drop-shadow(0 4px 3px #020c1c80)
+}
+.prl-fx-object canvas{
+  display:block;position:absolute;inset:0;max-width:100%;width:auto;height:100%;
+  aspect-ratio:1;margin:auto;pointer-events:none;background:none
+}
+.prl-fx-object .prl-mark{max-height:78%;max-width:78%}
+.prl-fx-stage::before,.prl-fx-stage::after{
+  content:'';position:absolute;left:calc(50% - 45px);top:8%;width:15px;aspect-ratio:1;
+  clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);
+  opacity:.95;background:#fffcda;z-index:1
+}
+.prl-fx-stage::after{left:calc(50% + 37px);top:52%;width:10px;background:#80efff}
+.prl-fx-bit{position:absolute;left:50%;top:50%;width:4px;height:8px;opacity:0;border-radius:1px;z-index:-1}
+.prl-fx-overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:12}
+.prl-fx-token{position:absolute;left:-12px;top:-12px;width:24px;height:24px;line-height:0;opacity:0}
+.prl-fx-token svg.prl-mark{display:block;width:24px;height:24px}
+@media (max-height:560px){[data-prize-art]{height:82px}}
+
+/* Never animate the ancestor of the fixed main navigation. A close, a new
+   opening or an OS preference change cancels the effects in club-motion.js. */
+@media (prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) :is(.pilot-home .pilot-body,.pit-hub>.pit-split,.pit-hub>.pit-garage,.pit-modes){
+    animation:prl-section-in .2s cubic-bezier(.19,.84,.22,1)
+  }
+  body:not([data-club-motion=off]) .pilot-dialog[open]{animation:prl-fade-in .14s ease-out}
+  body:not([data-club-motion=off]) .pilot-dialog[open]::backdrop{animation:prl-fade-in .14s ease-out}
+  body:not([data-club-motion=off]) .pilot-dialog[open] :is(.pilot-daily,.pilot-event,.pilot-opening){
+    animation:prl-section-in .2s ease-out
+  }
+  body:not([data-club-motion=off]) .pilot-stamps .current .prl-mark{
+    animation:prl-mark-in .36s .1s cubic-bezier(.17,.8,.21,1) backwards
+  }
+  body:not([data-club-motion=off]) :is(.pilot-launch,.pit-btn,.pilot-gift,.pilot-invite){
+    transition:transform .13s cubic-bezier(.2,.76,.26,1)
+  }
+  body:not([data-club-motion=off]) :is(.pilot-launch,.pit-btn,.pilot-gift,.pilot-invite):enabled:active{
+    transform:translateY(1px) scale(.975);transition-duration:.06s
+  }
+  body:not([data-club-motion=off]) .pilot-gift:has(i) .prl-mark{
+    animation:prl-nudge .46s .44s ease-out
+  }
+  .prl-fx-live .prl-lid{animation:prl-unbox .72s .06s ease-in-out}
+  .prl-fx-live .prl-letter{animation:prl-letter .65s .07s ease-in-out}
+  .prl-fx-live .prl-fx-beams{animation:prl-rays .82s ease-out}
+  .prl-fx-live::before,.prl-fx-live::after{animation:prl-glint .52s .19s ease-in-out backwards}
+  .prl-fx-live::after{animation-delay:.4s}
+}
+@keyframes prl-section-in{from{opacity:.18;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes prl-fade-in{from{opacity:.1}to{opacity:1}}
+@keyframes prl-mark-in{from{transform:scale(.68);opacity:.3}70%{transform:scale(1.11)}to{transform:scale(1);opacity:1}}
+@keyframes prl-nudge{30%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}82%{transform:rotate(-2deg)}}
+@keyframes prl-unbox{25%{transform:translateY(1px)}52%{transform:translateY(-7px) rotate(-11deg)}84%{transform:translateY(1px)}}
+@keyframes prl-letter{42%{transform:translateY(-7px) rotate(6deg)}}
+@keyframes prl-rays{from{transform:scale(.55) rotate(-8deg);opacity:.08}42%{opacity:.94}to{transform:scale(1);opacity:.55}}
+@keyframes prl-glint{from{transform:scale(.22) rotate(-48deg);opacity:.1}62%{transform:scale(1.22)}to{transform:scale(1);opacity:.95}}
+@media(prefers-reduced-motion:reduce){
+  :is(.pilot-home,.pilot-dialog,.pit-hub,.pit-modes) button:active{transform:none!important}
+}
+body[data-club-motion=off] :is(.pilot-home,.pilot-dialog,.pit-hub,.pit-modes) button{
+  transition:none
+}
+body[data-club-motion=off] :is(.pilot-home,.pilot-dialog,.pit-hub,.pit-modes) button:active{
+  transform:none
+}

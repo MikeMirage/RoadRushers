@@ -50,6 +50,17 @@ test('corrupted or unavailable storage never breaks driving and a new best remai
   const records=new GhostRecords({getItem(){throw Error();},setItem(){throw Error();}});
   assert.equal(records.recordLap(ctx,recording()),true);assert.equal(records.get(ctx).duration,1);assert.equal(records.saveAvailable,false);
 });
+test('a replay orphaned by a partial PB save cannot block the next matching standing-start best',()=>{
+  const ctx=context(),storage=memory(),records=new GhostRecords(storage);
+  assert.equal(records.recordLap(ctx,recording(30)),true);
+  // Progress still says 40 after its write failed, while the 30s replay survived.
+  const reloaded=new GhostRecords(storage);
+  assert.equal(reloaded.getForDuration(ctx,40),null);
+  assert.equal(reloaded.recordLap(ctx,recording(35)),true);
+  assert.equal(reloaded.getForDuration(ctx,35).duration,35);
+  assert.equal(new GhostRecords(storage).getForDuration(ctx,35).duration,35);
+  assert.equal(reloaded.getForDuration(ctx,null),null);
+});
 test('playback uses shortest-angle interpolation and disappears after finishing until the next lap',()=>{
   const recorder=new GhostRecorder({...pose(0),heading:Math.PI-.01});const lap=recorder.step(1,{...pose(1),heading:-Math.PI+.01},1);
   near(sampleGhost(lap,.5).heading,Math.PI);assert.equal(sampleGhost(lap,-.1),null);assert.equal(sampleGhost(lap,1.01),null);near(sampleGhost(lap,0).x,0);

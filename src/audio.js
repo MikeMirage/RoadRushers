@@ -16,7 +16,7 @@ export class EngineAudio {
   applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);}
   unlock(snapshot){
     if(snapshot)this.lastScene={...this.lastScene,...snapshot};
-    if(!this.enabled)return false;
+    if(!this.enabled||this.hidden||this.context?.state==='closed')return false;
     if(!this.context){
       const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
       const c=this.context=new AC();this.master=c.createGain();this.master.gain.value=0;
@@ -26,7 +26,9 @@ export class EngineAudio {
       this.makeAtmosphere();this.applyLevels();
       for(const name of [...Object.values(UI_SAMPLES),'race-countdown-tick','race-start','v8-steady','tire-scrub-r4','gravel-roll','contact-hit-a','contact-hit-b','edge-scrape'])this.load(name);
     }
-    if(this.context.state==='suspended')this.context.resume().catch(()=>{});
+    // WebKit can remain interrupted until a recovery gesture requests resume.
+    // The system may defer/reject recovery; never resume while hidden or muted.
+    if(this.context.state==='suspended'||this.context.state==='interrupted')this.context.resume().catch(()=>{});
     for(const track of this.music.values())track.blocked=false;
     if(this.lastScene)this.updateMusic(this.lastScene);
     return true;
@@ -106,6 +108,20 @@ export class EngineAudio {
     // Notifications retain a provisional cue until sample integration.
     const notes={notify:[880,1100]}[kind]||[660];
     notes.forEach((frequency,i)=>{const o=c.createOscillator(),g=c.createGain(),start=t+i*.055;o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(kind==='navigate' ? .035 : .055,start+.004);g.gain.exponentialRampToValueAtTime(.0001,start+.065);o.connect(g);g.connect(this.uiBus);o.start(start);o.stop(start+.075);o.onended=()=>{o.disconnect();g.disconnect();};});
+  }
+  sector(delta){
+    if(!this.context||!this.enabled||this.hidden||!this.options.effectsVolume||!this.options.masterVolume)return;
+    const c=this.context,now=c.currentTime;
+    // Short gate ping, with a rising second note for a sector gain.
+    const notes=delta!=null&&delta<-.005?[739.99,987.77]:[622.25];
+    notes.forEach((frequency,i)=>{
+      const tone=c.createOscillator(),envelope=c.createGain(),t=now+i*.052;
+      tone.frequency.value=frequency;
+      envelope.gain.setValueAtTime(0,t);envelope.gain.linearRampToValueAtTime(.048,t+.006);
+      envelope.gain.exponentialRampToValueAtTime(.0001,t+.14);
+      tone.connect(envelope);envelope.connect(this.fxBus);
+      tone.onended=()=>{tone.disconnect();envelope.disconnect();};tone.start(t);tone.stop(t+.15);
+    });
   }
   countdown(step){
     if(!this.context||!this.enabled||this.hidden||!this.options.masterVolume||!this.options.effectsVolume)return;
