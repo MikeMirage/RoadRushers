@@ -15,7 +15,7 @@ function renderThirdPartyNotices(notices){
   return `<details class="preferences-licenses" data-third-party-licenses${notices?.open===true?' open':''}><summary>Licencias de terceros</summary><div class="preferences-licenses-body" data-third-party-licenses-body>${renderThirdPartyNoticesBody(notices)}</div></details>`;
 }
 
-export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,notices={status:'idle',text:'',open:false}}={}){
+export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,allowTeam=false,notices={status:'idle',text:'',open:false}}={}){
   const select=(key,label,values)=>`<label class="preference-field">${label}<select data-preference="${key}">${values.map(([v,text])=>`<option value="${v}" ${p[key]===v?'selected':''}>${text}</option>`).join('')}</select></label>`;
   const toggle=(key,label)=>select(key,label,[[true,'Activado'],[false,'Desactivado']]);
   const graphics = `
@@ -40,6 +40,7 @@ export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,
       <output id="graphics-readout" class="graphics-readout" aria-live="polite"></output>
     </details>`;
   const game = `
+    ${allowTeam?'<button type="button" class="team-shortcut" data-edit-team>Personalizar escudería<span aria-hidden="true">›</span></button>':''}
     <p class="preferences-section-label">En pista</p>
     <div class="preferences-grid">
       ${toggle('showMinimap','Minimapa')}

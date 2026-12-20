@@ -95,3 +95,56 @@ test('changing tracks releases only derived materials and returns every mesh to 
   assert.equal(mesh.material,material);assert.equal(mesh.layers.mask,1);assert.equal(effect.strength,0);
   mesh.geometry.dispose();material.dispose();
 });
+
+// Exhaustive reference retained in tests only. Compare the same five rays
+// against complete geometry, including the original per-face route lookup.
+function exhaustive(effect,camera,drive,width){
+  const origin=camera.getWorldPosition(new THREE.Vector3()),ray=new THREE.Raycaster();
+  for(const [ahead,side] of [[0,0],[7,0],[3,-width*.42],[3,width*.42],[0,1]]){
+    const delta=effect.position.clone().addScaledVector(effect.forward,ahead)
+      .addScaledVector(effect.right,side).sub(origin);
+    const distance=delta.length();if(distance<.1)continue;
+    ray.set(origin,delta.multiplyScalar(1/distance));ray.far=distance-.1;
+    if(ray.intersectObjects(effect.meshes,false).some(hit=>effect.hitIsOverhead(hit,drive)))return true;
+  }
+  return false;
+}
+test('bounded probes agree with exhaustive raycasts at ramps, tunnels, lap seams and Suzuka',async()=>{
+  const {resolvePlayground}=await import('../src/playground.js');
+  for(const id of ['kit-eight-v1','kit-gallery-v2','gp-suzuka-compact-v1']){
+    const circuit=new Circuit(resolvePlayground({trackId:id}).settings.track);
+    const world=setup(circuit),effect=world.occlusion;
+    assert.ok(effect.enabled);
+    assert.equal(new Set(effect.probes.map(run=>run.probe)).size,effect.meshes.length);
+    const positions=Array.from({length:18},(_,i)=>i/18);
+    for(const c of circuit.layout.crossings)positions.push(c.lowerProgress,c.upperProgress);
+    for(const tunnel of circuit.layout.sections.filter(s=>s.spec.kind==='tunnel'))
+      positions.push((tunnel.from+tunnel.to)/2/circuit.length);
+    let visible=0;
+    for(const [i,u] of positions.entries()){
+      if(i===8)world.setConditions('gravel','clear');
+      const drive=pose(circuit,u),camera=cameraAt(drive);
+      if(i%2){camera.position.x-=48;camera.lookAt(drive.x,drive.y,drive.z);camera.updateMatrixWorld();}
+      effect.reset();effect.update(1/60,drive,camera,sizeRenderer);
+      const expected=exhaustive(effect,camera,drive,circuit.widthAt(u));
+      assert.equal(effect.covered,expected,id+' at '+u);
+      if(expected)visible++;
+    }
+    assert.ok(visible>0&&visible<positions.length,id+' should exercise both branches');
+    dispose(world);
+    assert.equal(effect.probes.length,0);
+  }
+});
+test('a flat sightline below no overhead geometry skips triangle tests without skipping the five probes',()=>{
+  const c=eight(),world=setup(c),effect=world.occlusion;
+  const drive=pose(c,c.layout.crossings[0].upperProgress);
+  drive.y=drive.groundY=c.layout.maxHeight+20;
+  let rays=0,tests=0;
+  const set=effect.raycaster.set.bind(effect.raycaster);
+  effect.raycaster.set=(...args)=>{rays++;set(...args);};
+  effect.raycaster.intersectObject=()=>{tests++;return [];};
+  effect.update(1/60,drive,cameraAt(drive),sizeRenderer);
+  assert.equal(rays,5);
+  assert.equal(tests,0);
+  dispose(world);
+});

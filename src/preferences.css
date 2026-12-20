@@ -29,3 +29,15 @@ body:is([data-state=running],[data-state=countdown],[data-state=paused]) .minima
 #performance-stats[data-detailed=true]{padding:8px 10px;background:#111c22d9;color:#d4fb78;font:10px/1.6 monospace}
 body:not([data-state=running]):not([data-state=countdown]) #performance-stats{display:none}
 body:has(.modal-overlay:not(.hidden)) #performance-stats{display:none}
+
+#preferences-content button.team-shortcut{
+  display:flex;align-items:center;justify-content:space-between;width:100%;
+  min-height:48px;margin-bottom:16px;padding:0 14px;
+  background:linear-gradient(105deg,#133763,#101c32);border:1px solid #326198;
+  border-radius:9px;color:white;font-weight:800
+}
+#preferences-content button.team-shortcut span{color:#76e3ff;font-size:24px}
+body #preferences-content .preferences-body button[aria-pressed=true]{
+  border-color:#47ceff;color:#fff;background:#133963;
+  box-shadow:inset 0 -3px #47ceff
+}

@@ -85,3 +85,56 @@ test('adaptive resolution recovers gradually when rendering becomes consistently
   for (let i = 0; i < 1600; i++) quality.sample(1 / 60);
   assert.ok(quality.ratio > low && quality.ratio <= 2);
 });
+
+function adaptivePanel(targetFPS=120){
+  return new AdaptiveResolution(3,{targetFPS,maximum:1.25,minimum:.75,adaptive:true});
+}
+function observePanel(quality,hz,count=18,delay=1){
+  const origin=quality.lastIdle??0;
+  for(let i=1;i<=count;i++)quality.observeIdleFrame(origin+i*1000/hz,delay);
+}
+test('adaptive resolution respects a stable idle panel without changing simulation or the user option',()=>{
+  for(const hz of [60,90,120]){
+    const quality=adaptivePanel();
+    observePanel(quality,hz);
+    assert.equal(quality.effectiveFPS,hz);
+    assert.equal(quality.targetFPS,120);
+    for(let i=0;i<14*hz;i++)quality.sample(1/hz);
+    assert.equal(quality.ratio,1.25);
+    assert.equal(FIXED_STEP,1/120);
+    for(let i=0;i<4*hz;i++)quality.sample(1/(hz*.65));
+    assert.ok(quality.ratio<1.25,'real sustained overload still scales');
+  }
+  const capped=adaptivePanel(60);
+  observePanel(capped,120);
+  assert.equal(capped.effectiveFPS,60);
+});
+test('busy, sparse and interrupted callbacks cannot establish a slower ceiling',()=>{
+  const quality=adaptivePanel();
+  observePanel(quality,30);
+  observePanel(quality,60,24,10);
+  observePanel(quality,60,6);
+  quality.observeIdleFrame(10000,1);
+  observePanel(quality,60,6);
+  assert.equal(quality.effectiveFPS,120);
+  for(let i=0;i<300;i++)quality.sample(1/60);
+  assert.ok(quality.ratio<1.25);
+  observePanel(quality,90);
+  observePanel(quality,60);
+  assert.equal(quality.effectiveFPS,90);
+});
+test('gameplay can reveal higher refresh but cannot set a lower ceiling',()=>{
+  const quality=adaptivePanel();
+  observePanel(quality,60);
+  quality.sample(1/120);
+  quality.sample(1/60);
+  assert.equal(quality.effectiveFPS,60);
+  for(let i=0;i<12;i++)quality.sample(1/120);
+  assert.equal(quality.effectiveFPS,120);
+  for(let i=0;i<300;i++)quality.sample(1/60);
+  assert.equal(quality.effectiveFPS,120);
+  assert.ok(quality.ratio<1.25);
+  quality.configure({targetFPS:120,maximum:2,adaptive:false});
+  observePanel(quality,60);
+  for(let i=0;i<200;i++)assert.equal(quality.sample(1/20),2);
+});
