@@ -69,7 +69,7 @@ function part(key,n){
     case 'wing':return wing(n);
     case 'engine':return path('M-40 5L-16 -14L33 -13L41 9L22 29L-30 25Z',dark)+
       path('M-39 4L-18 -11L32 -12L13 6Z',metal)+
-      Array.from({length:[1,2,1,4][n]},(_,i)=>group(`translate(${[-18,-27,-25,-31][n]+i*(n===3?16:28)} -9)`,
+      Array.from({length:[1,2,3,4][n]},(_,i)=>group(`translate(${[-12,-25,-31,-35][n]+i*[0,27,20,16][n]} -9)`,
         path('M0 10V-9L10 -18H24V0L14 10Z',n===3?gold:metal)+path('M2 6V-7H13V6Z','#070e1c'))).join('')+
       path('M-28 12H10L7 18H-26Z','#f22e3e');
     case 'bodykit':return path('M-41 -11L-25 -23H26L42 -11L39 19L-40 19Z',metal)+
@@ -83,8 +83,9 @@ function part(key,n){
       <text x="4" y="8" text-anchor="middle" fill="${n===1?'#fff':'#191d2d'}" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="800">PRL 01</text>`);
     case 'lettering':return wheel(0,true)+(n?group('rotate(-14)',`<rect x="-44" y="-12" width="88" height="24" rx="4" fill="#0f1428"/><text x="0" y="7" text-anchor="middle" fill="${['','#fff','#96dfff','#ffcf34','#ff3846','#54ffc0'][n]}" font-family="Barlow Condensed,sans-serif" font-style="italic" font-size="21" font-weight="800">RACING</text>`):'');
     case 'suspension':return group('rotate(30)',path('M-6 -36H6V36H-6Z',metal)+
-      Array.from({length:6},(_,i)=>group('translate(0 '+(i*9-25)+')',path('M-17 0L17 -4V2L-17 6Z',gold))).join(''));
-    case 'gears':return radial(10,path('M-5 -32H5V-18H-5Z',metal))+disc(25,metal)+disc(17,dark)+disc(10,metal)+disc(5,'#111629');
+      Array.from({length:4+n},(_,i)=>group('translate(0 '+(i*50/(3+n)-25)+')',path('M-17 0L17 -4V2L-17 6Z',[metal,'#54ddff','#fa4870',gold][n]))).join(''));
+    case 'gears':return radial(7+n*2,path('M-5 -32H5V-18H-5Z',n===3?gold:metal))+
+      disc(25,n===3?gold:metal)+disc(19,dark)+radial(3+n,disc(3,metal,0,14))+disc(10,metal)+disc(5,'#111629');
   }
 }
 

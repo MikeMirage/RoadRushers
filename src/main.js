@@ -403,7 +403,7 @@ function showClubPrize(r){
   if(r.type==='vehicle_upgraded'&&r.vehicleId==='coda'&&r.level===2){
     const offer=nextDrive(league).ref==='duel-club'&&!league.state.run;
     const upgrade=openPilot(`<div class="pilot-opening"><span class="pilot-kicker">Mejora instalada</span>
-      <h2 id="pilot-title">Badlands R · N2</h2><p>Motor · +1,5 % de aceleración · ${r.credits} CR</p>
+      <h2 id="pilot-title">Badlands R · NV. ${r.score}</h2><p>Motor · +1,5 % de aceleración · ${r.credits} CR</p>
       ${offer?'<button class="pilot-launch" data-club-pass>Ver Liga Club</button>':''}
       <button class="${offer?'pilot-alt':'pilot-launch'}" data-free-drive="coda">Probar gratis en el Puerto</button>
       <button data-close-to-home>Volver al inicio</button></div>`,{kind:'gift'});
@@ -1082,7 +1082,7 @@ async function launchPlayground(startNow=true){
     if(!leagueAttempt&&!workshopLoaner&&!testSetup){leagueAttempt=await league.execute(()=>league.begin('quick',prepared.options.vehicleId,{...prepared.options,invitationDay:invitedRace?.day}));}
     Object.assign(playgroundOptions,prepared.options);savePlayground(storage,playgroundOptions);Object.assign(settings,prepared.settings);
     const effective=workshopLoaner?1:leagueAttempt?.level||1,cap=leagueAttempt?.cap||5;
-    settings.vehicle=upgradedVehicle(settings.vehicle,effective,cap);
+    settings.vehicle=upgradedVehicle(settings.vehicle,effective,cap,leagueAttempt?.components);
     settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed||38171,vehiclePool:settings.raceRules.vehiclePool.map(v=>upgradedVehicle(v,effective,cap))};
     raceLaunching=false;competitionRun=null;closeSetup(false);closeGarage();makeSession(true);if(startNow&&foregroundLaunch.mayStart(launchTicket))start();
   }catch(error){console.error(error);toast(error.message||'No se ha podido preparar la salida. Vuelve a intentarlo.');}

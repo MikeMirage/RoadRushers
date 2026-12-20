@@ -70,3 +70,16 @@ test('legacy equipment and previously paid colours can be reinstalled without ch
   await installPart(reloaded,next);
   assert.equal(reloaded.state.credits,470);
 });
+
+test('aura follows the equipped livery, never its preview or purchase count',async t=>{
+  const {league,quote}=profile(t);
+  const order=quote('skin','raptor-mesa');
+  assert.equal(league.state.carStyle?.coda,undefined);
+  await installPart(league,order);
+  assert.equal(league.begin('quick','coda').aura,1);
+  await installPart(league,quote('skin',''));
+  assert.equal(league.begin('quick','coda').aura,0);
+  await installPart(league,quote('skin','raptor-mesa'));
+  assert.equal(league.begin('quick','coda').aura,1);
+  assert.equal(league.state.credits,480);
+});

@@ -90,7 +90,7 @@ export class GarageView {
     this.pendingModels=new Map();this.modelRequests=new Map();this.pageVersion=0;this.visible=false;this.page=null;this.mode='detail';this.presentation='garage';
     this.selectedId=VEHICLES[0].id;const motion=matchMedia('(prefers-reduced-motion: reduce)');this.reducedMotion=motion.matches;motion.addEventListener('change',e=>{this.reducedMotion=e.matches;});
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=true;this.controls.enablePan=false;
-    this.controls.addEventListener('start',()=>{this.previewAngle=null;});
+    this.controls.addEventListener('start',()=>{this.previewAngle=null;this.pieceView=null;});
     this.controls.minPolarAngle=.01;this.controls.maxPolarAngle=Math.PI*.992;this.controls.enabled=false;
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();
     let start;
@@ -229,6 +229,9 @@ export class GarageView {
     this.service=serviceOnModel(model,job,donor);this.serviceTime=0;
     this.service.step(0);
     const [yaw,pitch]=serviceCamera(job,model.serviceCar.opt,donor&&isCompleteKit(donor.kit,model.kit));
+    this.focusPiece('hero');
+    // The fitter controls the orbit. Only pull back and recenter the lens.
+    if(this.pieceView){this.pieceView.turn=0;this.pieceView.pitch=this.pieceView.start.phi;}
     this.servicePitch=Math.PI/2-THREE.MathUtils.degToRad(pitch);
     this.previewAngle=THREE.MathUtils.degToRad(yaw)+model.group.rotation.y;
   }
@@ -282,14 +285,58 @@ export class GarageView {
       settled?.();
     }
   }
+  // studio/p2/viewer.js focus(): keep the studio lens distance and convert
+  // the original model coordinates to the fitted vehicle's world space.
   focusPiece(key){
-    // Show the face that changed. User input cancels the short turntable move.
-    const rear=['plate','plateStyle','exhaust','flame','wing'].includes(key);
-    const side=['rims','tires','brakes','lettering','label','neon'].includes(key);
-    const theta=rear?(key.startsWith('plate')?2.72:2.28):side?1.28:.58;
-    const current=this.controls.getAzimuthalAngle();
-    this.previewAngle=current+Math.atan2(Math.sin(theta-current),Math.cos(theta-current));
+    const model=this.modelData.get(this.selectedId),stage=this.host;
+    const c=model?.serviceCar?.opt;
+    if(!c||!stage||this.mode!=='customize')return;
+    const part=({rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'turbo'})[key]||key;
+    const view={
+      wing:[144,21,1.26,[0,c.h*.56,-.66]],
+      plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],
+      lettering:[79,6,stage.clientHeight<420?3.06:3.6,[c.axle,c.radius,c.front]],
+      exhaust:c.id==='velo'?[119,10,1.59,[.63,.32,-.28]]:[145,9,1.18,[0,c.base+.25,-.65]],
+      flame:c.id==='velo'?[122,11,1.5,[.57,.31,-.39]]:[151,10,1.41,[0,.45,c.rear-.48]],
+      engine:[29,35,1.28,[0,c.h*.58,.64]],
+      turbo:[34,21,1.28,[0,c.h*.48,.7]],
+      neon:[54,11,.96,[0,c.h*.43,0]],
+      tires:[65,12,2.24,[c.axle,c.radius,c.front]],
+      rims:[81,9,2.67,[c.axle,c.radius,c.front]],
+      brakes:[82,7,2.98,[c.axle,c.radius,c.front]],
+      suspension:[61,16,2.15,[c.axle,c.radius*1.48,c.front]],
+      glass:[32,25,1.68,[0,c.h*.74,.25]],
+      glassOpacity:[32,25,1.68,[0,c.h*.74,.25]]
+    }[part];
+    const {camera,controls}=this;
+    const scale=model.wheelRadius/c.radius*model.group.scale.x;
+    const offset=camera.position.clone().sub(controls.target);
+    const start=new THREE.Spherical().setFromVector3(offset);
+    const [yaw,tilt,zoom,point]=view||[37,17.5,.825,[-.133,(c.id==='raptor'?.8:c.id==='velo'?.565:.59)+.26,.115]];
+    const target=new THREE.Vector3(...point).multiplyScalar(scale).add(model.group.position);
+    const angle=THREE.MathUtils.degToRad(yaw)-start.theta;
+    this.previewAngle=null;
+    this.pieceView={key,start,from:controls.target.clone(),initial:camera.zoom,
+      turn:Math.atan2(Math.sin(angle),Math.cos(angle)),pitch:THREE.MathUtils.degToRad(90-tilt),
+      scale,zoom,target,width:({apex:5.64,stratos:5.56,velo:5.63,raptor:6.08})[c.id]||5.64,time:0};
     this.previewRev=!this.reducedMotion&&['engine','turbo','exhaust','flame'].includes(key)?.62:0;
+  }
+  updatePieceView(dt){
+    const p=this.pieceView,{camera,controls,host}=this;
+    if(!p||!host||!controls.enabled)return;
+    const w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h)return;
+    const frame=Math.min(w*1.13,Math.max(124,h-98)*1.79);
+    const distance=7.35*p.scale;
+    const zoom=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*p.zoom*frame/(h*p.width*p.scale);
+    const t=this.reducedMotion||document.body.dataset.clubMotion==='off'?1:Math.min(1,p.time+=dt/.48);
+    const ease=t*t*(3-2*t);
+    controls.target.lerpVectors(p.from,p.target,ease);
+    camera.position.setFromSphericalCoords(THREE.MathUtils.lerp(p.start.radius,distance,ease),
+      THREE.MathUtils.lerp(p.start.phi,p.pitch,ease),p.start.theta+p.turn*ease).add(controls.target);
+    camera.zoom=THREE.MathUtils.lerp(p.initial,zoom,ease);
+    camera.updateProjectionMatrix();
+    if(t===1)this.pieceView=null;
   }
   async uploadWrap(file){
     if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw new Error('Usa una imagen PNG, JPG o WEBP de hasta 8 MB.');
@@ -319,7 +366,7 @@ export class GarageView {
   setView(mode){
     this.cinema?.stop();
     if(mode!=='customize'){this.finishService();this.cancelPreview();}
-    this.previewAngle=null;this.previewRev=0;
+    this.previewAngle=null;this.pieceView=null;this.previewRev=0;
     this.mode=mode;this.positionLineup(mode==='customize');
     this.camera.fov=mode==='customize'?49:36;
     this.camera.updateProjectionMatrix();
@@ -345,7 +392,7 @@ export class GarageView {
   async showView(mode){this.setView(mode);}
   orbit(x,y,dt){
     if(!this.visible||this.mode!=='customize'||Math.abs(x)+Math.abs(y)<.01)return;
-    this.previewAngle=null;
+    this.previewAngle=null;this.pieceView=null;
     const offset=this.camera.position.clone().sub(this.controls.target),spherical=new THREE.Spherical().setFromVector3(offset);
     spherical.theta-=x*dt*1.8;spherical.phi=THREE.MathUtils.clamp(spherical.phi+y*dt*1.3,this.controls.minPolarAngle,this.controls.maxPolarAngle);
     this.camera.position.copy(this.controls.target).add(offset.setFromSpherical(spherical));this.controls.update();
@@ -387,7 +434,8 @@ export class GarageView {
   }
   update(dt){
     if(!this.visible)return;
-    if(this.previewAngle!=null&&this.controls.enabled){
+    this.updatePieceView(dt);
+    if(this.previewAngle!=null&&!this.pieceView&&this.controls.enabled){
       const offset=this.camera.position.clone().sub(this.controls.target);
       const orbit=new THREE.Spherical().setFromVector3(offset);
       const delta=this.previewAngle-orbit.theta;
