@@ -1,0 +1,596 @@
+diff --git a/src/circuit-preview.js b/src/circuit-preview.js
+index 9a60576..7072644 100644
+--- a/src/circuit-preview.js
++++ b/src/circuit-preview.js
+@@ -1,5 +1,5 @@
+-import { Circuit } from './circuit.js';
++import {raceCircuit} from './pro-circuit.js';
+ export function circuitPreview(track,{adaptive=false}={}){
+-  const circuit=new Circuit(track),points=circuit.samples.filter((_,i)=>i%4===0);
++  const circuit=raceCircuit(track),points=circuit.samples.filter((_,i)=>i%4===0);
+   const xs=points.map(p=>p.x),zs=points.map(p=>p.z),minX=Math.min(...xs),minZ=Math.min(...zs);
+   const width=Math.max(...xs)-minX,height=Math.max(...zs)-minZ,viewHeight=adaptive?Math.max(85,Math.min(360,180*height/Math.max(1,width))):120;
+diff --git a/src/course-roster.js b/src/course-roster.js
+index 3178736..3cac962 100644
+--- a/src/course-roster.js
++++ b/src/course-roster.js
+@@ -1,2 +1,3 @@
++import {lombardiaCourse} from './lombardia.js';
+ import {brasilCourses} from './brasil-stage.js';
+ import {fujiCourses} from './fuji-stage.js';
+@@ -10,5 +11,5 @@ const preset=id=>presetConfig(KIT_PRESETS.find(p=>p.id===id));
+ const base=id=>({...preset(id),width:12});
+ export function currentCourses(){
+-  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses()];
++  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),lombardiaCourse()];
+ }
+
+diff --git a/src/developer.js b/src/developer.js
+index 5e71ad9..a383e6e 100644
+--- a/src/developer.js
++++ b/src/developer.js
+@@ -1,2 +1,3 @@
++import {LOMBARDIA_ID,lombardiaCourse} from './lombardia.js';
+ import {brasilSections} from './brasil-stage.js';
+ import {fujiSections} from './fuji-stage.js';
+@@ -54,5 +55,5 @@ export function developerCourses(){
+ export function developerPractice(trackId,sector,vehicleId,options={}){
+   const study=forestStudies().find(s=>s.track.id===trackId);
+-  const route=study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
++  const route=trackId===LOMBARDIA_ID?{track:lombardiaCourse()}:study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
+   if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(brasilSections[route.track.brasil]??fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
+   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
+@@ -76,5 +77,5 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,optio
+ export function developerLink(){
+   return `<button type="button" class="dev-link" data-journey-nav="developer">
+-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
++    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Lombardia · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
+ }
+
+@@ -144,4 +145,14 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
+       <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>
+     </button>
++    <section class="dev-atlas dev-north">
++      <button type="button" data-dev-track="${LOMBARDIA_ID}">
++        <img class="dev-art" src="${base}assets/prl/courses/${LOMBARDIA_ID}.webp" alt="">
++        <span>Circuito Pro · Italia · 5,79 km</span>
++        <strong>Lombardia Veloce</strong>
++        <small>11 curvas · Daños y reparaciones en boxes</small>
++        <b>Práctica libre ${clubIcon('arrow-right')}</b>
++      </button>
++      ${raceButton({id:LOMBARDIA_ID,track:lombardiaCourse()})}
++    </section>
+     ${[costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
+       <button type="button" data-dev-track="${run.id}">
+diff --git a/src/economy-config.js b/src/economy-config.js
+index f4d7a60..e7368fc 100644
+--- a/src/economy-config.js
++++ b/src/economy-config.js
+@@ -50,5 +50,5 @@ export function usefulCardsLeft(s,id){
+ }
+ export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
+-export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
++export const FREE_TRACKS=['prl-lombardia-v1','world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
+ /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
+ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
+diff --git a/src/league.js b/src/league.js
+index 67f03fd..25619f5 100644
+--- a/src/league.js
++++ b/src/league.js
+@@ -1,2 +1,3 @@
++import {LOMBARDIA_ID} from './lombardia.js';
+ import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally-welcome.js';
+ import {migrateCollection} from './catalog-slot.js';
+@@ -23,9 +24,10 @@ const clone=x=>JSON.parse(JSON.stringify(x));
+ const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
+ const validId=id=>VEHICLES.some(v=>v.id===id);
++const proCalendar=tracks=>tracks.map(id=>id==='gp-monza-compact-v1'?LOMBARDIA_ID:id);
+ const number=(x,d=0)=>Number.isFinite(x)&&x>=0?Math.min(1e9,Math.floor(x)):d;
+-export const EVENTS=[...OLD_EVENTS.map(e=>({...e,fee:e.id==='club-open'?300:e.id==='sport-open'?1200:e.fee,cap:e.tier===0?2:e.tier===1?3:5,
++export const EVENTS=[...OLD_EVENTS.map(e=>({...e,tracks:e.id==='pro'?proCalendar(e.tracks):e.tracks,fee:e.id==='club-open'?300:e.id==='sport-open'?1200:e.fee,cap:e.tier===0?2:e.tier===1?3:5,
+  prizes:({club:[300,220,160,100],sport:[700,500,350,200],pro:[1200,850,600,350],'club-open':[1000,450,150,0],'sport-open':[4000,1800,600,0]})[e.id]||e.prizes,
+  description:e.kind==='tournament'?'Clasificatorias gratuitas y tres finales. Una entrada; el premio depende de tu puesto.':e.description})),
+- {id:'masters-open',name:'Masters Invitational',kind:'tournament',tier:2,category:'p3',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'],laps:3,fee:3000,prizes:[10000,4500,1500,0],cap:5,description:'Tres grandes premios contra IA. Inscripción única tras clasificar.'},
++ {id:'masters-open',name:'Masters Invitational',kind:'tournament',tier:2,category:'p3',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-spa-compact-v1',LOMBARDIA_ID,'gp-austin-compact-v1'],laps:3,fee:3000,prizes:[10000,4500,1500,0],cap:5,description:'Tres grandes premios contra IA. Inscripción única tras clasificar.'},
+  ...LEAGUES.map(l=>({id:`duel-${l.id}`,name:`Duelo · ${l.name}`,kind:'duel',league:l.id,tier:l.tier,category:l.category,tracks:l.tracks,laps:1,fee:l.fee,prizes:[l.fee*2,0],cap:l.cap,description:'Duelo contra IA. Victoria: doble de la entrada. Derrota: pierdes la entrada. Cartas y dominio al terminar.'}))];
+ export const eventById=id=>EVENTS.find(e=>e.id===id);
+@@ -176,5 +178,9 @@ export class League {
+   const {run}=this.state;
+   if(run?.legacyRules&&run.eventId===id)return OLD_EVENTS.find(e=>e.id===id);
+-  return driverEvent(this.state,eventById(id));
++  const event=driverEvent(this.state,eventById(id));
++  // A paid or qualifying entry keeps its existing track and stock loan.
++  if(run&&run.eventId===id&&!run.proCalendar&&event?.tracks.includes(LOMBARDIA_ID))
++    return {...event,tracks:event.tracks.map(t=>t===LOMBARDIA_ID?'gp-monza-compact-v1':t)};
++  return event;
+  }
+  rename(name){this.transaction(s=>{s.name=String(name).trim().slice(0,20)||'Piloto';});}
+@@ -295,5 +301,5 @@ export class League {
+   if(quick.quoteRevision!=null&&quick.quoteRevision!==this.state.revision)throw Error('La inscripción cambió. Revisa el importe de nuevo.');
+   return this.transaction(s=>{
+-   if(e&&!s.run)s.run={eventId:id,stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,loan,paid:false,level:loan?1:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
++   if(e&&!s.run)s.run={eventId:id,...(e.tracks.includes(LOMBARDIA_ID)?{proCalendar:true}:{}),stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,loan,paid:false,level:loan?1:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
+    const run=e?s.run:null;if(run&&run.vehicleId!==v.id)throw Error('Mantén el coche de la competición');
+    let debit=0;if(run&&!run.qualifying&&!run.paid){debit=e.fee;if(s.credits<debit)throw Error('Créditos insuficientes; juega una carrera libre');s.credits-=debit;run.paid=true;run.entryPaid=debit;if(debit)this.receipt(s,{id:uid(),type:'entry_paid',eventId:id,credits:-debit,balanceAfter:s.credits});}
+@@ -316,6 +322,10 @@ export class League {
+   });
+  }
+- settle(attemptId,{complete,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
++ settle(attemptId,{complete,eliminated=false,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
+   const a=this.state.pending;
++  if(eliminated&&a?.id===attemptId&&a?.trackId===LOMBARDIA_ID){
++   // Consume the failed attempt once. Keep the current paid stage for retry.
++   return this.transaction(s=>{s.pending=null;return null;});
++  }
+   if(!a||a.id!==attemptId||!complete||lapTimes.length!==a.laps||lapTimes.some(t=>!Number.isFinite(t)||t<=0)||a.mode==='race'&&(!Number.isInteger(position)||position<1||position>a.count))return null;
+   if(a.welcome)return settleWelcome(this,a,{position,lapTimes,racers});
+diff --git a/src/main.js b/src/main.js
+index c3f6969..d2ad972 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -1,2 +1,3 @@
++import {raceCircuit} from './pro-circuit.js';
+ import {brasilPracticeSection,brasilWeather} from './brasil-stage.js';
+ import {fujiPracticeSection} from './fuji-stage.js';
+@@ -68,4 +69,6 @@ import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
+ import { winterPracticeSection } from './winter-pass.js';
+ import {prepareRivalDetail} from './rival-detail.js';
++import {bindPitButton} from './pro-hud.js';
++import {requestPit} from './pro-course.js';
+ import {forestStudies,playerCourses} from './course-roster.js';
+ import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop} from './developer.js';
+@@ -1701,4 +1704,7 @@ function updateOptions() {
+     `<span class="practice-note">${race.rivals.length} rivales · Contacto físico · Sin premios ni récords</span>`:
+     `<span class="practice-note">${ghostLap?'Tu fantasma · '+formatTime(ghostLap.duration):'Completa '+(linear?'el tramo':'una vuelta')+' para guardar tu primer fantasma.'}</span>`;
++  if(circuit.config.pro){
++    $('intro-description').textContent='Boxes · B. Con un 70 % de daño o más, pide una parada antes de pasar la entrada.';
++  }
+   if(race?.qualifying){
+     $('session-kind').textContent='CLASIFICATORIA · '+race.count+' COCHES';
+@@ -1712,4 +1718,5 @@ function updateOptions() {
+
+ function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
++const updatePit=bindPitButton(()=>drive);
+ function setState(next) {
+   if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar la suciedad del coche.');
+@@ -1728,4 +1735,5 @@ function setState(next) {
+   if(next!=='hub'&&garageSurface==='home'){garage?.hide();garageSurface=null;}
+   state=next;document.body.dataset.state=next;
++  updatePit(drive,state==='running');
+   if(perfPanel){
+     if(next==='hub'){perfPanel.dispose();perfPanel=null;}
+@@ -1790,5 +1798,5 @@ function makeSession(rebuild,sector=null) {
+   world.cameraRig.timeAttack=Boolean(timeAttackEventId)||!world.flat;
+   if(rebuild||!circuit){
+-    circuit=new Circuit(settings.track);world.build(circuit,settings.surface,settings.weather);
++    circuit=raceCircuit(settings.track);world.build(circuit,settings.surface,settings.weather);
+     updateDrivingLine=null;
+     if(!world.flat){
+@@ -1809,4 +1817,8 @@ function makeSession(rebuild,sector=null) {
+   haptics.reset({edgeHitId:drive.edgeHitId});
+   timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
++  if(settings.track.pro){
++    timingContext.key+='-'+settings.track.id;
++    timingContext.category={...timingContext.category,pro:settings.track.id};
++  }
+   if(drive.rally){
+     const revision=drive.rally.type==='snow'&&!timeAttackEventId?2:1;
+@@ -1888,7 +1900,7 @@ function start(){
+ function retryLeague(){
+   if(leagueAttempt.welcome){showHub();return;}
+-  const {eventId:id,vehicleId,eligible,mode}=leagueAttempt;
++  const {eventId:id,vehicleId,eligible,mode,trackId}=leagueAttempt;
+   showHub();
+-  if(id==='quick'){if(eligible)prepareQuick(vehicleId);else if(mode==='practice')prepareQuick(vehicleId,true);else showSetup();}
++  if(id==='quick'){if(eligible)prepareQuick(vehicleId,false,null,false,trackId);else if(mode==='practice')prepareQuick(vehicleId,true);else showSetup();}
+   else if(league.quote(id,vehicleId).fee>league.state.credits)navigateJourney('leagues');
+   else prepareLeague(id);
+@@ -2013,10 +2025,12 @@ async function showTimingResults(complete){
+   const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
+   const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
+-  const records=practiceSection||developerRun?new RaceRecords(null):resultRecords;
++  const eliminated=drive.pit?.phase==='out';
++  const records=practiceSection||developerRun||eliminated?new RaceRecords(null):resultRecords;
+   activeReport=records.report({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,previousBestLap:previousPersonalLap,previousLaps});
++  if(eliminated)activeReport.eliminated=true;
+   if(practiceSection)activeReport.practiceSection=practiceSection.label;
+   if(developerRun)activeReport.developerCourse=developerRun.title;
+   if(race?.qualifying)activeReport.qualifying=true;
+-  if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}
++  if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,eliminated,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}
+   const receipt=activeReport.leagueReceipt;
+   if(complete&&receipt&&race&&!race.qualifying){
+@@ -2032,5 +2046,5 @@ async function showTimingResults(complete){
+   $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
+   $('result-overlay').setAttribute('aria-label','Tiempos y clasificación');paintResult(true);setState('finished');updateHUD();
+-  $('result-content').querySelector('h2').focus({preventScroll:true});if(!practiceSection&&!developerRun)calculateRanking(activeReport);
++  $('result-content').querySelector('h2').focus({preventScroll:true});if(!eliminated&&!practiceSection&&!developerRun)calculateRanking(activeReport);
+   const report=activeReport;
+   continueRivalClocks(race,report,settings,()=>activeReport===report,()=>updateRivalClocks($('result-content'),report));
+@@ -2061,4 +2075,5 @@ function hudText(id,value){
+ }
+ function updateHUD(){
++  updatePit(drive,state==='running');
+   updateStageNotice($('rally-notice'),drive,state==='running');
+   hudText('lap-number',timeAttackEventId?'1/1':race?`${race.player.tracker.lapNumber(race.lapCount)}/${race.lapCount}`:String(laps.lap).padStart(2,'0'));
+@@ -2227,4 +2242,5 @@ function setupInput(){
+     if(['INPUT','SELECT','TEXTAREA','SUMMARY'].includes(document.activeElement?.tagName))return;
+     if(state==='hub'||state==='loading')return;
++    if(state==='running'&&drive.pit&&e.code==='KeyB'){e.preventDefault();if(!e.repeat)requestPit(drive);return;}
+     if(['ArrowLeft','ArrowRight','ArrowDown','Space','KeyA','KeyD','KeyS','KeyC','KeyR','Escape','Enter'].includes(e.code)){
+       if(['Enter','Space'].includes(e.code)&&document.activeElement?.tagName==='BUTTON')return;
+@@ -2629,5 +2645,5 @@ function frame(now){
+         recordGhost(race.elapsed,completed?race.player.tracker.lapStartedAt:null);
+         if(completed&&!developerRun)resultRecords.recordLap(timingContext,race.player.tracker.lapTimes.at(-1));
+-        if(done){finish(race.player.finishTime);break;}
++        if(done){if(drive.pit?.phase==='out')showTimingResults(false);else finish(race.player.finishTime);break;}
+       }
+       else{
+@@ -2638,4 +2654,5 @@ function frame(now){
+         if(drive.rally?.respawn)resetAfterStageExit();
+         else if(drive.respawned){laps.rewind(drive.road.progress);toast('No has alcanzado la recepción · Reintenta el salto con más velocidad');}
++        if(drive.pit?.phase==='out'){showTimingResults(false);break;}
+         const lap=laps.step(FIXED_STEP,scoringProgress(drive));
+         film?.capture(laps.elapsed,drive,lap!=null);
+@@ -2710,4 +2727,7 @@ async function init(){
+       testSession.removeItem('prl.cheats.v1/open');
+       openCheats();
++    }else if(!entry&&linkedCourse?.pro&&launchParams.get('play')==='quick'&&!testingWithAI&&state==='hub'){
++      // Open the normal confirmation and car picker. Only the player can start the race.
++      prepareQuick(undefined,false,null,false,linkedCourse.id);
+     }else if(entry==='cheats'&&state==='hub')openCheats();
+     else if(entry==='pruebas'&&state==='hub'){
+diff --git a/src/playground.js b/src/playground.js
+index d072303..49a44fc 100644
+--- a/src/playground.js
++++ b/src/playground.js
+@@ -14,4 +14,5 @@ export const CIRCUIT_THEMES={basic:'Basic',grass:'Grass'};
+ const grassRecipes=new Map();
+ function applyCircuitTheme(track,theme){
++  if(track.pro)return;
+   track.environmentTheme=theme;track.biome=theme==='grass'?'meadow':'workshop';
+   if(theme==='basic'||stageType(track)){delete track.circuitDressing;return;}
+@@ -45,4 +46,5 @@ export function normalizePlayground(input={},tracks=playgroundTracks()){
+   if(!tracks.some(t=>t.id===options.trackId))options.trackId=tracks[0].id;
+   const route=tracks.find(t=>t.id===options.trackId);
++  if(route?.pro)options.width='original';
+   if(route?.pointToPoint||route?.singleLap)options.laps=1;
+   return options;
+diff --git a/src/race-driver.js b/src/race-driver.js
+index c130936..df0e0c0 100644
+--- a/src/race-driver.js
++++ b/src/race-driver.js
+@@ -64,4 +64,5 @@ export class RivalDriver {
+     for(const other of field){
+       const d=other.drive;
++      if(d.pit&&(d.pit.phase!=='track'||other.finishTime!=null))continue;
+       if(other===racer||Math.abs(d.y-car.y)>=1.4)continue;
+       let gap=d.road.progress-car.road.progress;
+diff --git a/src/race-setup-ui.js b/src/race-setup-ui.js
+index cb39951..56be05c 100644
+--- a/src/race-setup-ui.js
++++ b/src/race-setup-ui.js
+@@ -26,5 +26,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
+   const terrain={sand:'Arena',snow:'Nieve',mud:'Barro',forest:'Bosque'}[rally];
+   const rallyIds=new Set(tracks.filter(t=>stageType(t)).map(t=>t.id));
+-  const widths=['original',12,14,16].map(width=>({width,...makeRaceTrack(track,width)})),chosen=widths.find(w=>w.width===options.width)||widths[0];
++  const widths=(track.pro?['original']:['original',12,14,16]).map(width=>({width,...makeRaceTrack(track,width)})),chosen=widths.find(w=>w.width===options.width)||widths[0];
+   const preview=circuitPreview(chosen.config||track),category=carCategory(options.carCategory),eligible=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory),index=SETUP_STEPS.indexOf(step);
+   const forecastIcon={clear:'sun',rain:'cloud-rain',fog:'cloud-fog',snow:'cloud-snow',sunset:'cloud-sun'}[options.weather==='track'?track.weather:options.weather]||'sun';
+@@ -33,4 +33,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
+     const option=([id,name,disabled])=>`<option value="${esc(id)}" ${options[key]===id?'selected':''} ${disabled?'disabled':''}>${esc(name)}</option>`;
+     const gpIds=new Set(tracks.filter(t=>t.gp).map(t=>t.id));
++    const proIds=new Set(tracks.filter(t=>t.pro).map(t=>t.id));
+     const group=(label,filter)=>{
+       const list=values.filter(([id])=>filter(id));
+@@ -38,7 +39,8 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
+     };
+     const choices=key==='trackId'&&(gpIds.size||rallyIds.size)?
++      group('Circuitos Pro · Boxes',id=>proIds.has(id))+
+       group('GP mundiales · 1–2 km',id=>gpIds.has(id))+
+       group('Rally · terreno abierto',id=>rallyIds.has(id))+
+-      group('Circuitos y creaciones',id=>!gpIds.has(id)&&!rallyIds.has(id)):values.map(option).join('');
++      group('Circuitos y creaciones',id=>!gpIds.has(id)&&!rallyIds.has(id)&&!proIds.has(id)):values.map(option).join('');
+     return `<label class="setup-field setup-field-${key}"><span class="setup-field-caption" title="${label}">${clubIcon(fieldIcons[key])}<span class="sr-only">${label}</span></span><select data-playground="${key}">${choices}</select></label>`;
+   };
+@@ -47,5 +49,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
+   const map=circuitPreview(chosen.config||track,{adaptive:true});
+   const forecast=WEATHER[options.weather==='track'?track.weather:options.weather]?.name||'Despejado';
+-  const location=track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
++  const location=track.pro?track.subtitle:track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
+   return `<section id="club-setup" class="club-setup hidden" role="dialog" aria-modal="true" aria-labelledby="club-setup-title">
+     <div class="club-setup-card race-setup-screen ${all?'test-setup-screen':''}">
+@@ -54,5 +56,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
+       <section class="setup-circuit setup-body ${all||step==='circuit'?'':'hidden'}" data-setup-step="circuit" aria-label="Elegir circuito">
+         <div class="setup-circuit-selector">${select('trackId',stepNames[0],tracks.map(t=>[t.id,`${t.name}${t.pointToPoint&&!t.japan&&!t.brasil?' · 4 min':''}${t.editorError?' · Revisar en editor':''}`]))}
+-        ${rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
++        ${track.pro?`<p class="setup-rally-rule"><b>Boxes · B</b> Con un 70 % de daño, solicita reparación antes de la próxima entrada o quedarás fuera de carrera.</p>`:rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
+         <div class="setup-map-panel" role="img" aria-label="Trazado de ${esc(track.name)}"><div class="setup-map-svg">${map.svg}</div></div>
+         <div class="setup-track-facts"><div class="setup-track-location" title="Ubicación">${clubIcon('map-pin')}<strong>${esc(location)}</strong></div><div title="Distancia">${clubIcon('ruler')}<strong>${preview.length} <span>km</span></strong></div><div title="${esc(forecast)}" aria-label="Previsión: ${esc(forecast)}">${clubIcon(forecastIcon)}<strong class="sr-only">${esc(forecast)}</strong></div></div>
+@@ -82,5 +84,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
+
+ // Rendered with the game's road, scenery and vehicles. Custom tracks keep their own SVG.
+-const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
++const coursePhotos=new Set('prl-lombardia-v1 aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
+ const briefs=new WeakMap();
+ export function previewRacers(options,tracks,seed){
+@@ -118,4 +120,5 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
+     <h2>${esc(track.name)}</h2>
+     <div class="race-spline">${svg}</div>
++    ${track.pro?'<p class="pro-brief"><b>Boxes · B</b> Con un 70 % de daño o más, pide parada antes de la entrada para evitar la eliminación.</p>':''}
+   </div><div class="preview-grid" aria-label="Participantes"></div>`);
+   briefs.set(setup,{options,tracks,seed,many,duel,allowKit,track});
+diff --git a/src/race-ui.js b/src/race-ui.js
+index 76a8f2d..6a849de 100644
+--- a/src/race-ui.js
++++ b/src/race-ui.js
+@@ -1,2 +1,3 @@
++import {lombardiaCourse} from './lombardia.js';
+ import {brasilCourses} from './brasil-stage.js';
+ import {fujiCourses} from './fuji-stage.js';
+@@ -15,5 +16,5 @@ export function availableRaceTracks(current){
+   const tracks=[...TRACKS,...KIT_PRESETS.map(presetConfig),...COMMUNITY_TRACKS],base=current.raceBaseConfig||current;
+   tracks.splice(tracks.findIndex(t=>t.id==='world-sahara')+1,0,...saharaStages());
+-  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses());
++  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),lombardiaCourse());
+   // Give dune and snow stages room for a pack. Explicit practice
+   // widths are resolved later by makeRaceTrack, including custom layouts.
+diff --git a/src/race.js b/src/race.js
+index 9b88a84..8fc1571 100644
+--- a/src/race.js
++++ b/src/race.js
+@@ -1,7 +1,8 @@
++import {proLimit,checkPitEntry,planPitTraffic} from './pro-course.js';
+ import {FIXED_STEP} from './timing.js';
+ import {setupInterval,stepInterval,intervalOrder} from './rally-qualifying.js';
+ import {edgeRadius} from './edge-contact.js';
+ import { createDrive,scoringProgress } from './rally-drive.js';
+-import { Circuit } from './circuit.js';
++import {raceCircuit} from './pro-circuit.js';
+ import { RivalDriver,RaceGuide,aiLevel,gridLevels } from './race-driver.js';
+
+@@ -20,7 +21,7 @@ const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>
+ export function makeRaceTrack(base,width='original') {
+   base=base.raceBaseConfig||base;
+-  const actual=width==='original'?base.width:Number(width);
++  const actual=base.pro||width==='original'?base.width:Number(width);
+   const config={...base,id:`${base.id}.grid-w${actual}`,width:actual,raceBaseId:base.id,raceBaseConfig:base};
+-  const circuit=new Circuit(config);
++  const circuit=raceCircuit(config);
+   let error=circuit.layout?.errors[0]||null,minWidth=Infinity,maxWidth=0;
+   for(let i=0;i<circuit.count;i++){
+@@ -83,4 +84,5 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
+   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
+     const a=racers[i].drive,b=racers[j].drive;
++    if(a.pit&&(a.pit.phase!=='track'||b.pit.phase!=='track'||racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
+     if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4)continue;
+     if(circuit.config?.pointToPoint&&(racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
+@@ -125,10 +127,12 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
+     contacts++;
+     for(const car of [a,b]){
+-      car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
++      const previous=car.road.progress;
++      car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:previous,y:car.y});
+       if(car.road.supported===false||car.activeGap&&car.y>car.road.y+1){car.speed=Math.hypot(car.vx,car.vz);continue;}
+       if(car.rally){if(car.grounded)car.y=car.road.y;car.speed=Math.hypot(car.vx,car.vz);continue;}
+-      const limit=Math.max(.15,circuit.widthAt(car.road.progress)/2-edgeRadius(car)),offset=clamp(car.road.offset,-limit,limit);
++      const limit=Math.max(.15,(car.pit?proLimit(circuit,car.road):circuit.widthAt(car.road.progress)/2)-edgeRadius(car)),offset=clamp(car.road.offset,-limit,limit);
+       if(offset!==car.road.offset){car.x=car.road.x+car.road.nx*offset;car.z=car.road.z+car.road.nz*offset;car.road.offset=offset;}
+       if(Math.abs(offset)>=limit-.002){const outward=(car.vx*car.road.nx+car.vz*car.road.nz)*Math.sign(offset);if(outward>0){car.vx-=car.road.nx*Math.sign(offset)*outward;car.vz-=car.road.nz*Math.sign(offset)*outward;}}
++      if(car.pit)checkPitEntry(car,previous);
+       if(car.grounded)car.y=car.road.y;
+       car.speed=Math.hypot(car.vx,car.vz);
+@@ -170,4 +174,8 @@ export class RaceSession {
+       const lane=this.qualifying?0:(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);
+       racer.drive.reset(this.circuit,u,lane);racer.tracker=new RaceProgress(u,behind,this.circuit.length);racer.finishTime=null;racer.place=null;
++      if(racer.drive.pit&&!racer.isPlayer){
++        racer.drive.pit.auto=true;
++        racer.drive.pit.bay-=7.5*(1+this.rivals.indexOf(racer));
++      }
+       racer.controller?.reset(lane);
+     }
+@@ -176,10 +184,15 @@ export class RaceSession {
+   step(dt,input,surface='track',weather='clear',pace='normal'){
+     if(this.finished)return false;this.elapsed+=dt;
+-    if(this.qualifying)return stepInterval(this,dt,input,surface,weather,pace);
++    if(this.qualifying){
++      const result=stepInterval(this,dt,input,surface,weather,pace);
++      if(this.player.drive.pit?.phase==='out')return this.finished=true;
++      return result;
++    }
+     this.advanceGrid(this.racers,dt,this.elapsed,input,surface,weather,pace);
+-    if(this.player.finishTime!=null){this.finished=true;return true;}
++    if(this.player.finishTime!=null||this.player.drive.pit?.phase==='out'){this.finished=true;return true;}
+     return false;
+   }
+   advanceGrid(field,dt,elapsed,input,surface,weather,pace){
++    if(this.circuit.config.pro&&this.interaction==='contact')planPitTraffic(field);
+     const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
+     field.forEach((r,i)=>{
+diff --git a/src/rally-drive.js b/src/rally-drive.js
+index 1adb2d9..21ba62e 100644
+--- a/src/rally-drive.js
++++ b/src/rally-drive.js
+@@ -1,2 +1,3 @@
++import {createPit,proLimit,proAfterStep,proSection,proContact,proVehicle,serviceTick,pitDistance} from './pro-course.js';
+ import {forestRoad,forestWeather,basin} from './sweden-stage.js';
+ import {SURFACES,WEATHER} from './config.js';
+@@ -115,7 +116,19 @@ class RaceDrive extends DriveModel {
+   }
+   applyImpact(hit){
++    if(this.pit){
++      const side=Math.sign(this.road.offset);
++      const tyres=hit.barrier&&proSection(this.circuit,this.road.progress).stack===side;
++      // Base panel wear on closing speed, never on speed along the wall.
++      const normal=hit.normalSpeed??17*hit.strength;
++      hit={...hit,strength:Math.min(1,normal/(tyres?21:17)),normalSpeed:normal};
++      if(hit.barrier)this.pit.impact={s:this.road.progress*this.circuit.length,side,tyres,normal};
++    }
+     const wear=accumulateDamage(this,hit);
+     if(wear===this.wear)return;
+-    if(wear.severity>0&&this.wear?.severity!==wear.severity)
++    if(this.pit){
++      this.impaired=proVehicle(this.vehicle,wear.total);
++      this.pit.strike={...hit,drive:{x:this.x,z:this.z,heading:this.heading}};
++    }
++    else if(wear.severity>0&&this.wear?.severity!==wear.severity)
+       this.impaired=impairedVehicle(this.vehicle,wear.severity);
+     this.wear=wear;
+@@ -123,4 +136,6 @@ class RaceDrive extends DriveModel {
+   contactSurface(surface,dt,activeSurface,weather){
+     let wet=weather===WEATHER.rain;
++    const off=this.pit&&proContact(this);
++    if(off)surface={...surface,grip:surface.grip*off.grip};
+     if(this.road.forest){
+       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
+@@ -138,5 +153,7 @@ class RaceDrive extends DriveModel {
+     if(this.vehicle.tyres){
+       const ground=tyreTerrain(activeSurface,this.rally?.type,weather===WEATHER.snow?'snow':wet?'rain':'clear');
+-      surface={...surface,grip:surface.grip*(1+this.vehicle.tyres[ground]/100)};
++      const bonus=this.vehicle.tyres[ground];
++      const compound=off?bonus+off.looseShare*(this.vehicle.tyres.loose-bonus):bonus;
++      surface={...surface,grip:surface.grip*(1+compound/100)};
+     }
+     const gripLoss=this.contactSlip;
+@@ -180,4 +197,12 @@ class RaceDrive extends DriveModel {
+     super.reset(circuit,progress,offset);
+     this.wear=this.impaired=null;
++    this.pit=createPit(circuit);
++    if(this.pit){
++      // Only the local solver sees the run-off up to the current barrier.
++      // The shared public width stays the asphalt width for AI and rendering.
++      this.circuit=Object.create(circuit);
++      this.circuit.route=circuit.route??circuit;
++      this.circuit.widthAt=()=>2*proLimit(circuit,this.road);
++    }
+     this.transmission=new AutoBox(this.vehicle.powertrain);
+     this.stopHold=0;this.reversing=false;
+@@ -190,4 +215,12 @@ class RaceDrive extends DriveModel {
+   }
+   stepVehicle(dt,input,surface,weather,pace,brake,throttle){
++    const previous=this.road.progress;
++    if(this.pit){
++      if(this.pit.phase!=='track'){serviceTick(this,dt);return this;}
++      if(this.pit.requested){
++        const speed=this.circuit.config.pro.pit.limit/3.6;
++        if(this.speed>Math.min(this.pit.trafficLimit,Math.sqrt(speed**2+12*pitDistance(this))))brake=true;
++      }
++    }
+     // Only a continued brake command at a complete stop selects reverse.
+     // The short neutral interval lets a player stop without backing up.
+@@ -215,5 +248,5 @@ class RaceDrive extends DriveModel {
+       this.applyImpact({x:this.x+.8*this.edgeNormalX+reach*Math.sin(this.heading),
+         z:this.z+.8*this.edgeNormalZ+reach*Math.cos(this.heading),strength:this.edgeClosingSpeed/15,
+-        normalSpeed:this.edgeClosingSpeed});
++        barrier:true,normalSpeed:this.edgeClosingSpeed});
+     }
+     if(this.reversing){
+@@ -222,4 +255,5 @@ class RaceDrive extends DriveModel {
+       this.slip=this.speed>3?Math.min(1,Math.abs(this.driftAngle)/.75):0;
+     }
++    if(this.pit)proAfterStep(this,previous,dt);
+     this.pulseCooldown=Math.max(0,this.pulseCooldown-dt);
+     if(!this.respawned)this.transmission.step(dt,this.speed,throttle,this.braking);
+@@ -232,4 +266,5 @@ class RaceDrive extends DriveModel {
+     pose.contactPulse=this.contactPulse;
+     pose.wear=this.wear;
++    pose.pit=this.pit;
+     pose.damageTravel=this.distance;
+     pose.damageTime=this.damageTime;
+diff --git a/src/ranking-estimate.js b/src/ranking-estimate.js
+index ac85471..1849243 100644
+--- a/src/ranking-estimate.js
++++ b/src/ranking-estimate.js
+@@ -1,3 +1,3 @@
+-import { Circuit } from './circuit.js';
++import {raceCircuit} from './pro-circuit.js';
+ import { createDrive,scoringProgress } from './rally-drive.js';
+ import { RaceProgress } from './race.js';
+@@ -10,5 +10,5 @@ const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>
+ /** Real AI laps in free air, interpolated into fifty explicitly fictional references. */
+ export function estimateLeaderboard(context){
+-  const circuit=new Circuit(context.track);if(!circuit.closed)throw Error('Se necesita un circuito cerrado para estimar vueltas.');
++  const circuit=raceCircuit(context.track);if(!circuit.closed)throw Error('Se necesita un circuito cerrado para estimar vueltas.');
+   const random=seeded(parseInt(fingerprint(context.category),36)),guide=new RaceGuide(circuit),lapCount=Math.max(3,context.laps);
+   const slot=Math.max(0,context.count-1),behind=context.mode==='race'?3+Math.floor(slot/2)*5.1+(slot%2)*.5:0;
+diff --git a/src/results-ui.js b/src/results-ui.js
+index 9e2ce7a..321501f 100644
+--- a/src/results-ui.js
++++ b/src/results-ui.js
+@@ -156,4 +156,8 @@ function reportActions(label,exit){
+
+ export function renderSessionResult(r,recorded=false){
++  if(r.eliminated)return `<div class="report-header"><div><span class="eyebrow">${esc(r.context.track.name)} · DAÑO CRÍTICO</span>
++    <h2 tabindex="-1">Eliminado por daños</h2></div></div>
++    <div class="report-body"><p>Pasaste la entrada de boxes con un 70 % de daño o más. Solicita una parada con el botón Boxes o la tecla B antes de llegar.</p>
++    <p>Esta salida no puntúa. Puedes volver a intentarlo.</p></div>${reportActions('Reintentar',r.developerCourse?'Salir a Developer':'Volver')}`;
+   const back=recorded?`<button type="button" class="report-close" data-result="summary" aria-label="Volver al resumen">${icon('<path d="m15 5-7 7 7 7"/>')}</button>`:'';
+   if(r.developerCourse&&r.racers?.length)return `<div class="report-header">${back}<div><span class="eyebrow">${r.qualifying?'CLASIFICATORIA':'CARRERA'} · ${esc(r.developerCourse)}</span><h2 tabindex="-1">P${r.position} / ${r.racers.length} · ${time(r.totalTime)}</h2></div></div>
+diff --git a/src/world.js b/src/world.js
+index f56bea4..dc8c229 100644
+--- a/src/world.js
++++ b/src/world.js
+@@ -1,2 +1,3 @@
++import {buildProVenue} from './pro-venue.js';
+ import { RallyInteraction } from './rally-interaction.js';
+ import { stageType } from './rally-stage.js';
+@@ -175,4 +176,5 @@ export class World {
+   build(circuit, surfaceId, weatherId) {
+     this.rally?.dispose();this.rally=null;
++    this.proVenue?.dispose();this.proVenue=null;
+     this.pitLane?.dispose();this.pitLane=null;this.pitLaneReady=null;
+     this.playerShadow?.clear();this.venueGround=null;this.venueDeck=null;
+@@ -187,5 +189,5 @@ export class World {
+     this.roadMaterials = Object.entries(SURFACES).map(([id,surface])=>dressing&&id==='asphalt'?circuitAsphaltMaterial():rallyRoadMaterial(id,surface,circuit.config));
+     const stage=stageType(circuit.config);this.rallyStage=stage;
+-    if(!stage)this.environment.add(ribbon(circuit, u => -half(u)-1, u => half(u)+1, dressing?-.02:0.015, mat('#bcb393', { side: THREE.DoubleSide })));
++    if(!stage&&!circuit.config.pro)this.environment.add(ribbon(circuit, u => -half(u)-1, u => half(u)+1, dressing?-.02:0.015, mat('#bcb393', { side: THREE.DoubleSide })));
+     this.roadMesh = ribbon(circuit, u => -half(u), u => half(u), 0.035, this.roadMaterials);
+     // Retain surface and picking data. On rally stages the landscape itself
+@@ -195,8 +197,9 @@ export class World {
+     this.environment.add(this.roadMesh);
+     this.directionArrows=null;
+-    if(!stage){this.environment.add(trackStructures(circuit));this.addTrackDetails();}
+-    this.environment.add(dressing?buildCircuitDressing(circuit,dressing):basicFloor(circuit));
++    if(!stage&&!circuit.config.pro){this.environment.add(trackStructures(circuit));this.addTrackDetails();}
++    if(!circuit.config.pro)this.environment.add(dressing?buildCircuitDressing(circuit,dressing):basicFloor(circuit));
+     this.environment.updateMatrixWorld(true);
+     this.environment.traverse(node=>{node.matrixAutoUpdate=false;});
++    if(circuit.config.pro)this.proVenue=buildProVenue(this.environment,circuit);
+     if(!dressing&&rallyLocation(circuit.config)?.kind==='speedway')watchPitBays(this,circuit);
+     this.setConditions(surfaceId, weatherId);
+@@ -267,4 +270,17 @@ export class World {
+   setConditions(surfaceId, weatherId) {
+     setRallyLight(this,weatherId);
++    if(this.proVenue){
++      const sky={fog:0xb5c0c5,rain:0x879cae,sunset:0xffbd8b,snow:0xd5e3f0,night:0x212c4f};
++      this.scene.background.set(sky[weatherId]??this.circuit.config.sky);
++      this.scene.fog=new THREE.Fog(this.scene.background,65,240);
++      this.mistDepth=weatherId==='fog'?68:weatherId==='rain'?144:260;
++      if(weatherId==='rain'||weatherId==='fog'){
++        this.sun.intensity=1.85;this.sun.shadow.intensity=.34;
++        this.sun.color.setHex(0xe2f2ff);
++      }else if(weatherId==='sunset'){
++        this.sun.color.setHex(0xffb475);
++        this.sunOffset.set(-96,45,42);
++      }
++    }
+     for(const m of this.roadMaterials)updateRoadLight(m,weatherId);
+     this.surfaceId=surfaceId;this.weatherId=weatherId;this.updateRoadGroups(surfaceId);
+@@ -335,5 +351,15 @@ export class World {
+       &&!drive.hero&&!flip&&!sink&&!drive.respawned?drive.speed:0;
+     const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit,this.rally?.at);
+-    const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
++    let rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
++    if(this.proVenue){
++      this.proVenue.update(drive,running?Math.min(dt,.05):0,this.vehicleModel);
++      if(drive.pit?.phase==='service'&&!this.cameraRig.reducedMotionQuery?.matches){
++        const frame=this.circuit.at(drive.progress);
++        const look=new THREE.Vector3(drive.x,drive.y+.8,drive.z);
++        const position=look.clone().addScaledVector(frame.normal,4.2).addScaledVector(frame.tangent,5);
++        position.y+=2.7;
++        rig={...baseRig,position,look,bank:0,fov:this.camera.aspect<.8?83:52};
++      }
++    }
+     // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
+     // same screen-space response at portrait zoom and in the chase cameras.
