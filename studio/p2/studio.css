@@ -331,6 +331,23 @@ dialog .row{margin-top:10px;flex-wrap:wrap}
 #rack .pieces{grid-template-columns:repeat(4,minmax(0,1fr))}
 #rack .pieces button{font-size:clamp(10px,1vw,11px)}
 #rack .pieces button[aria-pressed=true]{color:var(--hot);background:#362f28}
+#rack .pieces.exterior{grid-template-columns:1.15fr .9fr .9fr 1.12fr .93fr;gap:3px}
+#rack .pieces.exterior button{font-size:clamp(9px,2.65vw,10.5px)}
+#rack .visor-options button{justify-content:center}
+.visor-edit{margin:0 0 15px}
+.visor-edit .customText{display:grid;grid-template-columns:68px minmax(0,1fr)}
+.visor-edit .customText input{width:100%;font:italic 800 20px/1 Display,Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:4px 9px;text-align:left}
+.visor-edit .customText input::placeholder{color:var(--gray)}
+#rack .visor-edit p{font-size:12px;color:var(--gray);margin-top:7px}
+@media(max-width:860px) and (orientation:portrait),(max-width:650px){
+ #rack .visor-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #rack .visor-options button{padding-inline:2px;font-size:clamp(10px,3vw,12px)}
+ .visor-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+ .visor-edit .customText{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0}
+ .visor-edit .customText:only-of-type,.visor-edit p{grid-column:1/-1}
+ #rack .visor-edit p{margin-top:0}
+}
+@media(max-width:350px){#rack .pieces.exterior button{font-size:8.8px}}
 .customText{display:flex;align-items:center;font-size:12px;gap:9px;margin:10px 0 6px}
 .customText input{font:bold 18px/1.3 monospace;flex:1;min-height:43px;letter-spacing:.12em;color:var(--white);background:#111216;border:1px solid var(--stroke);border-radius:7px;text-align:center}
 .customText input[aria-invalid=true]{border-color:var(--hot)}

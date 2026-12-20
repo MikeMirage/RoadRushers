@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {OFF_COURSE_LIMIT,smoothStep} from './rally-stage.js';
+import {smoothStep} from './rally-stage.js';
 
 export const SEA=-1.02;
 const lakes=new WeakMap();
@@ -10,14 +10,27 @@ export function registerWater(circuit,at){
   return ()=>{if(lakes.get(circuit)===map)lakes.delete(circuit);};
 }
 
+export const terrainSampler=circuit=>lakes.get(circuit)?.at;
+
 // The rendered terrain and the water sheet share the same triangles. A
 // shallow flood, an invalid sample beyond the grid, and mud decals are safe.
 const deep=p=>p.d>.05&&SEA-p.height>.16;
 export function checkLake(car){
   const at=lakes.get(car.circuit.route)?.at;
-  if(!at||!car.grounded||!deep(at(car.x,car.z)))return;
-  car.rally.sink={age:0,entryX:car.x,entryZ:car.z,speed:car.speed,
-    duration:Math.max(.001,Math.min(2.2,(OFF_COURSE_LIMIT-car.rally.offTime)*.88))};
+  if(!at||car.road.wood||!deep(at(car.x,car.z)))return;
+  const channel=at.overChannel?.(car.x,car.z),spin=car.rally.roll;
+  if(spin){
+    // A roof or sill can meet the water before the axle. Wait for actual
+    // contact and keep the wreck's orientation as it sinks.
+    if(spin.gap>.02||car.road.y>SEA+.02)return;
+    spin.previousAngle=spin.angle;spin.previousGap=spin.gap;
+    spin.prevQ?.copy(spin.q);
+  }else if(!channel&&(!car.grounded||car.y>SEA+.09))return;
+  const falling=!spin&&car.y>SEA+.02&&!!channel;
+  if(falling)car.grounded=false;
+  car.rally.crashTime=car.rally.stillTime=0;
+  // The splash animation is independent of the time already spent off road.
+  car.rally.sink={age:0,falling,entryX:car.x,entryZ:car.z,speed:car.speed,duration:2.2};
 }
 
 // Viscous drag on fixed physics ticks. A current hit cannot take the car
@@ -25,6 +38,21 @@ export function checkLake(car){
 export function sinkTick(car,dt){
   const {sink}=car.rally;
   for(const k in car.previousPose)car.previousPose[k]=car[k];
+  if(sink.falling){
+    const x=car.x+car.vx*dt,z=car.z+car.vz*dt;
+    const surface=lakes.get(car.circuit.route)?.at;
+    car.x=x;car.z=z;
+    if(!surface||!deep(surface(x,z))){
+      car.rally.sink=null;
+      return;
+    }
+    car.y+=car.vy*dt-4.905*dt*dt;car.vy-=9.81*dt;
+    car.pitch+=(Math.atan2(car.vy,Math.max(6,car.speed))-car.pitch)*(1-Math.exp(-3.5*dt));
+    if(car.y>SEA)return;
+    car.y=SEA;car.vy=0;sink.falling=false;
+    car.contactKick?.(Math.sin(car.heading),Math.cos(car.heading),.61);
+    return; // This tick was already integrated in free fall. Splash age starts at zero.
+  }
   sink.age+=dt;
   const decay=Math.exp(-dt*(3.95+.098*sink.speed));
   car.vx*=decay;car.vz*=decay;
@@ -73,7 +101,7 @@ export function createSplash(scene){
   rings.name='Agua · ondas';rings.renderOrder=2;
   scene.add(rings,foam);
   function update(drive){
-    const sink=drive.sink;
+    const sink=drive.sink?.falling?null:drive.sink;
     rings.visible=foam.visible=!!sink;
     if(!sink)return;
     const age=sink.age,t=Math.min(1,age/sink.duration),fade=1-smoothStep(.8,1.24,age/sink.duration);

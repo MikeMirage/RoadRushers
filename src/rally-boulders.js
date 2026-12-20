@@ -3,18 +3,18 @@ import { trip } from './rally-roll.js';
 // Stable, metre-based scenery colliders. The tyre solver never reads the
 // rendered meshes or the moving pebbles. One registration per stage layout.
 export const LOOSE_RADIUS=.83;
-const fields=new WeakMap();
-const tile=v=>Math.floor(v/10);
-const key=(x,z)=>x*65536+z;
+import {fields,tile,key,stoneRoof} from './rally-stone.js';
 // Build a 2D convex footprint from the actual lower courses of an outcrop.
 // The source is a ring mesh. Clip the vertical edges at tyre and bonnet height
 // so that neither buried skirts nor the top of an arch can block a car.
-export function stoneFootprint(geometry,matrix,segments,ground){
+export function stoneFootprint(geometry,matrix,segments,ground,anchor){
+  const cap=[]
   const {array}=geometry.attributes.position,m=matrix.elements
   const points=[], row=[], low=ground-.08,high=ground+1.18
   for(let i=0;i<array.length;i+=3){
     const x=array[i],y=array[i+1],z=array[i+2],slot=i/3%segments
     const a={x:m[0]*x+m[4]*y+m[8]*z+m[12],y:m[1]*x+m[5]*y+m[9]*z+m[13],z:m[2]*x+m[6]*y+m[10]*z+m[14]}
+    if(anchor)cap.push(a)
     if(a.y>=low&&a.y<=high)points.push(a)
     const b=row[slot]
     if(b)for(const plane of [low,high]){
@@ -24,6 +24,7 @@ export function stoneFootprint(geometry,matrix,segments,ground){
     }
     row[slot]=a
   }
+  if(anchor&&geometry.index)anchor.roof=stoneRoof(cap,geometry.index.array)
   if(points.length<3)return
   points.sort((a,b)=>a.x-b.x||a.z-b.z)
   function chain(source){
@@ -48,12 +49,16 @@ export function stoneFootprint(geometry,matrix,segments,ground){
   return hull
 }
 
-export function registerBoulders(circuit,props){
-  const cells=new Map();
-  for(const {x,z,radius,kind,hull} of props){
-    if(kind!=='rock'||radius<LOOSE_RADIUS)continue;
+export const isTrunk=p=>p.kind==='palm'||p.kind==='tree'||(p.kind==='plant'&&p.height>3);
+
+export function registerBoulders(circuit,props,onFall){
+  const cells=new Map(),fallen=new Set();
+  for(const prop of props){
+    const {x,z,radius,kind,hull,height}=prop,trunk=isTrunk(prop);
+    if(!trunk&&(kind!=='rock'||radius<LOOSE_RADIUS))continue;
     const size=hull?Math.max(...hull.map(p=>Math.hypot(p.x-x,p.z-z))):radius;
-    const rock={x,z,radius:size,hull};
+    const peak=prop.roof?.peak??(prop.y??0)+height;
+    const rock={x,z,radius:size,hull,height,peak,roof:prop.roof,tree:trunk?{prop,fallen,onFall}:null};
     const r=size+2.5;
     for(let i=tile(x-r);i<=tile(x+r);i++)for(let j=tile(z-r);j<=tile(z+r);j++){
       const k=key(i,j);
@@ -62,7 +67,9 @@ export function registerBoulders(circuit,props){
     }
   }
   fields.set(circuit,cells);
-  return ()=>{if(fields.get(circuit)===cells)fields.delete(circuit);};
+  const unregister=()=>{if(fields.get(circuit)===cells)fields.delete(circuit);};
+  unregister.reset=()=>fallen.clear();
+  return unregister;
 }
 
 // Separating axes of a convex rock against the rounded car footprint.
@@ -111,7 +118,7 @@ function contact(rock,x,z,fx,fz,half,radius){
 // Rounded front and rear. Only the incoming normal component rebounds.
 // A glancing blow keeps its full tangent speed and does not reduce engine power.
 export function resolveBoulders(car,dt,inFlight=false){
-  if(!car.grounded||car.road.edgeDistance<=0)return;
+  if(car.road.edgeDistance<=0)return;
   const rocks=fields.get(car.circuit.route)?.get(key(tile(car.x),tile(car.z)));
   if(!rocks)return;
   const {vehicle:v,rally}=car;
@@ -121,10 +128,47 @@ export function resolveBoulders(car,dt,inFlight=false){
   const fx=Math.sin(car.heading),fz=Math.cos(car.heading);
   let changed=false,steered=false;
   for(const rock of rocks){
+    if(rock.tree&&(!car.grounded||rock.tree.fallen.has(rock.tree.prop)))continue;
+    if(!rock.tree){
+      const bottom=rally.roll?rally.roll.y-rally.roll.cg:car.y;
+      if(bottom>=rock.peak-.025)continue;
+      // A car landing on a sloped cap is supported vertically. Do not
+      // project it all the way to the side of the much wider base.
+      if(rock.roof&&bottom>rock.peak-rock.height*.76){
+        const surface=rock.roof.at(car.x,car.z);
+        if(Number.isFinite(surface)&&bottom>=surface-.22)continue;
+        if(rally.rockSupport&&bottom>=rock.peak-rock.height*.45)continue;
+      }
+    }
     const hit=contact(rock,car.x,car.z,fx,fz,half,radius);
     if(!hit)continue;
     const {nx,nz,overlap,t}=hit;
     const closing=nx*car.vx+nz*car.vz;
+    if(rock.tree){
+      if(closing<=0)continue;
+      // A rooted trunk takes momentum along the contact normal only.
+      // Once uprooted it no longer has a collision volume, even on the
+      // next physics tick before the renderer starts the fall.
+      const {prop,fallen,onFall}=rock.tree;
+      const mass=v.handling?.mass??(v.design?.shape==='utility'?1550:1150);
+      const wood=Math.min(2400,Math.max(450,Math.PI*rock.radius**2*rock.height*1200));
+      const impulse=closing*wood/(mass+wood);
+      const force=Math.min(1,impulse/11);
+      fallen.add(prop);
+      onFall?.(prop,car);
+      car.vx-=nx*impulse;car.vz-=nz*impulse;
+      car.speed=Math.hypot(car.vx,car.vz);
+      car.angularSpeed-=t*(nx*fz-nz*fx)*impulse*.075;
+      car.impact=Math.max(car.impact,force);
+      car.pitchVelocity+=(nx*fx+nz*fz)*force*.32;
+      car.rollVelocity+=(nx*fz-nz*fx)*force*.27;
+      if(impulse>.35){
+        car.edgeHitId++;car.edgeImpact=force;car.edgeNormalX=nx;car.edgeNormalZ=nz;
+        car.edgeClosingSpeed=impulse;car.edgePan=(nx*fz-nz*fx)*.65;
+        if(force>.25)rally.strike={x:prop.x,z:prop.z,nx,nz,strength:force*.72};
+      }
+      continue;
+    }
     // Never snap the car across the timed boundary at a narrow shoulder.
     const correction=Math.min(overlap,car.road.edgeDistance+.005);
     car.x-=nx*correction;car.z-=nz*correction;changed=true;
@@ -134,12 +178,14 @@ export function resolveBoulders(car,dt,inFlight=false){
       car.vx-=closing*nx;car.vz-=closing*nz;
       continue;
     }
+    if(closing>.85&&closing<=3.25&&car.edgeCooldown<=0)car.contactKick?.(nx,nz,closing/17);
+    let liftImpulse;
     if(closing>3.25&&car.edgeCooldown<=0){
       const strength=Math.min(1,(closing*.7+car.speed*.3)/17);
-      trip(car,closing,nx*fz-nz*fx,radius);
+      liftImpulse=trip(car,closing,nx*fz-nz*fx,radius,t,rock.height);
       rally.strike={x:car.x+fx*t+nx*radius,z:car.z+fz*t+nz*radius,nx,nz,strength};
       car.impact=Math.max(car.impact,strength);
-      car.edgeHitId++;car.edgeImpact=strength;car.edgeCooldown=.28;
+      car.edgeHitId++;car.edgeImpact=Math.min(1,closing/17);car.edgeCooldown=.28;
       car.edgeNormalX=nx;car.edgeNormalZ=nz;car.edgeClosingSpeed=closing;
       car.edgePan=(nx*fz-nz*fx)*.65;
       car.rollVelocity+=(nx*fz-nz*fx)*strength*.22;
@@ -149,7 +195,7 @@ export function resolveBoulders(car,dt,inFlight=false){
     // lock to clear the nose even after the initial rebound has died away.
     // Defer to steering input. Keep the chosen side across adjacent rocks.
     const facing=nx*fx+nz*fz;
-    if(!steered&&facing>.1&&!car.braking&&Math.abs(car.steer)<.36){
+    if(!rally.roll&&!steered&&facing>.1&&!car.braking&&Math.abs(car.steer)<.36){
       const tangent=fx*nz-fz*nx;
       if(!rally.escapeSide||rally.escapeLeft<=0){
         rally.escapeSide=Math.abs(tangent)>.26?Math.sign(tangent):Math.sign(nz*car.road.tx-nx*car.road.tz)||1;
@@ -158,11 +204,11 @@ export function resolveBoulders(car,dt,inFlight=false){
       car.heading+=dt*rally.escapeSide*Math.min(2.2,facing*3.3)*(1-Math.abs(car.steer)/.36);
     }
     const direct=Math.min(1,closing/Math.max(.01,car.speed));
-    const impulse=closing*(closing>1.35?1.05+.21*direct:1);
+    const impulse=liftImpulse??closing*(closing>1.35?1.05+.21*direct:1);
     car.vx-=impulse*nx;car.vz-=impulse*nz;
     // Automatic throttle should not pin the bumper to a rock. Slip along
     // the nearest tangent, with no extra energy for a glancing blow.
-    if(closing>2){
+    if(!rally.roll&&closing>2){
       const lateral=car.vx*nz-car.vz*nx;
       const sign=Math.abs(lateral)>.45?Math.sign(lateral):rally.escapeSide||1;
       const turn=sign*closing*.33*direct**3;
@@ -174,5 +220,6 @@ export function resolveBoulders(car,dt,inFlight=false){
   if(!changed)return;
   car.speed=Math.hypot(car.vx,car.vz);
   car.road=car.circuit.nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
-  car.y=car.road.y;
+  if(rally.mesh&&car.grounded)car.road.y=car.y;
+  else if(car.grounded)car.y=car.road.y;
 }

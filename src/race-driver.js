@@ -31,6 +31,11 @@ export class RaceGuide {
     });
   }
   at(u,offset=0){
+    if(!this.circuit.closed&&(u<=0||u>=1-1/this.count)){
+      const t=clamp(u,0,1),p=this.circuit.at(t,offset),extra=(u-t)*this.length;
+      return {...p,x:p.x+extra*Math.sin(p.heading),z:p.z+extra*Math.cos(p.heading),
+        curvature:0,width:this.circuit.widthAt(t)};
+    }
     const f=((u%1+1)%1)*this.count,i=Math.floor(f),t=f-i,a=this.points[i%this.count],b=this.points[(i+1)%this.count];
     const heading=a.heading+wrap(b.heading-a.heading)*t,bank=a.bank+(b.bank-a.bank)*t;
     return {x:a.x+(b.x-a.x)*t+Math.cos(heading)*offset,z:a.z+(b.z-a.z)*t-Math.sin(heading)*offset,
@@ -105,12 +110,17 @@ export class RivalDriver {
 
     let speedLimit=Infinity;
     // Scan a full stopping distance at the current speed, including reaction and pressure build-up.
+    // The Atlas switchbacks have no barrier or run-off. Reserve lateral grip
+    // for braking on a descent, while leaving the long straights open.
+    const exposed=car.rally?.type==='sand'&&circuit.config.pointToPoint&&car.vehicle.powertrain;
+    const cornering=exposed?4.5+p.cornering*.14:
+      car.vehicle.powertrain&&!car.rally?Math.min(p.cornering,6+p.cornering*.30):p.cornering;
     const horizon=Math.max(48,Math.min(220,v*v/(2*4)+v*(this.interval+.45)+p.brakeMargin));
     for(let d=0;d<=horizon;d+=4){
       const q=this.guide.at(u+d/circuit.length),surfaceId=circuit.surfaceAt(u+d/circuit.length,surface),s=SURFACES[surfaceId];
       const loose=['dirt','gravel'].includes(surfaceId)?car.vehicle.looseGrip:1;
       const grip=clamp(s.grip/9.5*car.vehicle.grip*loose,.18,1.2)*WEATHER[weather].grip;
-      let cornerSpeed=Math.sqrt(p.cornering*this.confidence*grip/Math.max(.002,Math.abs(q.curvature)));
+      let cornerSpeed=Math.sqrt(cornering*this.confidence*grip/Math.max(.002,Math.abs(q.curvature)));
       // Reserve steering time before a tight change of direction.
       if(circuit.layout&&Math.abs(q.curvature)>.025){
         const opposite=this.guide.at(u+(d+17)/circuit.length).curvature;

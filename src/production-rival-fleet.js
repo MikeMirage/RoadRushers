@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { placeWreck } from './rally-roll.js';
 import { animateVehicle } from './vehicle-pose.js';
 import { cloneVehicleMaterial, createVehicleDepthMaterial } from './vehicle-material.js';
 import { selectVehicleLOD, vehicleProjectedDiameter } from './vehicle-lod.js';
@@ -60,19 +61,19 @@ export class ProductionRivalFleet {
       }
       return {pose,representations,quality:'race'};
     });
-    const shadowMaterial=new THREE.MeshBasicMaterial({color:'#18382c',transparent:true,opacity:ghost ? .06 : .13,depthWrite:false});
-    this.shadows=new THREE.InstancedMesh(new THREE.CircleGeometry(1.4,16),shadowMaterial,count);this.shadows.frustumCulled=false;this.group.add(this.shadows);this.materials.add(shadowMaterial);
     const glowMaterial=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ff1305',transparent:true,opacity:ghost ? .28 : .65,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,toneMapped:false});
     this.glows=new THREE.InstancedMesh(new THREE.PlaneGeometry(3.6,4.8),glowMaterial,count);this.glows.frustumCulled=false;this.glows.renderOrder=2;this.group.add(this.glows);this.materials.add(glowMaterial);
     this.temp=new THREE.Object3D();this.color=new THREE.Color();this.worldCenter=new THREE.Vector3();
   }
-  update(dt,alpha,running,camera,viewportHeight){
+  update(dt,alpha,running,camera,viewportHeight,contact){
     const c=this.session.circuit,temp=this.temp;
     for(const bucket of Object.values(this.buckets))bucket.count=0;
     for(let i=0;i<this.actors.length;i++){
-      const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.drive.interpolated(alpha);
-      actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.y=drive.heading;
-      for(const level of Object.values(actor.representations))animateVehicle(level.animation,drive,dt,running);
+      const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.replayPose??rival.drive.interpolated(alpha);
+      actor.pose.position.set(drive.x,drive.y+(contact?.sand?0:.075),drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
+      const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
+      for(const level of Object.values(actor.representations))animateVehicle(level.animation,pose,dt,running);
+      contact?.fit(actor.representations[actor.quality].animation,pose,this.session.interaction==='ghost'?0:.82,this.source);
       actor.pose.updateMatrixWorld(true);
       if(camera){
         this.worldCenter.copy(this.center).applyMatrix4(actor.pose.matrixWorld);
@@ -83,7 +84,6 @@ export class ProductionRivalFleet {
       this.color.set(rival.color);
       nodes.forEach((node,j)=>{const part=bucket.parts[j];part.mesh.setMatrixAt(slot,node.matrixWorld);if(part.paint)part.mesh.setColorAt(slot,this.color);});
       bucket.brakes.setX(slot,brake);
-      temp.position.set(drive.x,drive.groundY+.095,drive.z);temp.rotation.set(-drive.pitch,drive.heading,drive.roll,'YXZ');temp.rotateX(-Math.PI/2);temp.scale.set(1,1.2,1);temp.updateMatrix();this.shadows.setMatrixAt(i,temp.matrix);
       const fx=Math.sin(drive.heading),fz=Math.cos(drive.heading),rear=(this.source.brakeRearZ??-1.6)-1.9,p=c.at(drive.progress+rear/c.length);
       temp.position.set(drive.x+fx*rear,p.y+.09,drive.z+fz*rear);temp.rotation.set(-p.pitch,drive.heading,p.bank,'YXZ');temp.rotateX(Math.PI/2);
       temp.scale.setScalar(brake>0?1:0);temp.updateMatrix();this.glows.setMatrixAt(i,temp.matrix);this.glows.setColorAt(i,this.color.setScalar(brake/(1+Math.max(0,drive.y-drive.groundY)*2)));
@@ -92,12 +92,12 @@ export class ProductionRivalFleet {
       for(const {mesh}of bucket.parts){mesh.count=bucket.count;mesh.visible=bucket.count>0;mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;}
       bucket.brakes.needsUpdate=true;
     }
-    this.shadows.instanceMatrix.needsUpdate=true;this.glows.instanceMatrix.needsUpdate=true;if(this.glows.instanceColor)this.glows.instanceColor.needsUpdate=true;
+    this.glows.instanceMatrix.needsUpdate=true;if(this.glows.instanceColor)this.glows.instanceColor.needsUpdate=true;
   }
   dispose(){
     this.group.removeFromParent();
     for(const part of this.parts){part.dispose();releaseInstanceGeometry(part.geometry);}
-    for(const mesh of [this.shadows,this.glows]){mesh.dispose();mesh.geometry.dispose();}
+    for(const mesh of [this.glows]){mesh.dispose();mesh.geometry.dispose();}
     this.materials.forEach(m=>m.dispose());this.source.dispose();
   }
 }

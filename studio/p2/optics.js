@@ -1,19 +1,45 @@
 import * as T from 'three'
 
+// Separate circuits share the headlamp material and draw budget. UV bands
+// survive batching in the race car and leave the rally pod band untouched.
+const lampBands={low:6,high:8,fog:10,marker:12,fixed:14}
+export function lightsRoad(car,o){
+  if(car.opt.covers&&o.userData.projector&&car.flaps[0].rotation.x>-.51)return false
+  switch(o.userData.circuit){
+    case 'high':return !!car.beamModes.value.x
+    case 'fog':return !!car.beamModes.value.y
+    case 'marker':return false
+    case 'fixed':return car.beamModes.value.z<.6
+    default:return true
+  }
+}
+
 // Shared by the close-up camera, the workshop and the road material batches.
 // xy are a moving reflection card, z the day/night blend, w the glass finish.
 export function installOptics(car){
   const settings=car.reflection={value:new T.Vector4(0,0,0,1)}
   const {opt,lights,materials:{Faros:lamp}}=car
-  const round=opt.id==='velo'||opt.id==='stratos'
+  const split=opt.poster&&opt.popup&&!opt.covers
+  if(split)car.beamModes={value:new T.Vector3(0,0,1)}
+  const round=opt.homologation||opt.id==='miura'||opt.id==='velo'||opt.id==='stratos'
   for(const {o,s,amplitude} of lights){
     // The GT and the Spec-R keep the lens's continuous local UVs.
-    if((opt.id==='c7-sport'||opt.id==='s15')&&amplitude===1)continue
+    if((opt.id==='c7-sport'||opt.id==='s15'||opt.id==='c992'||opt.id==='miura')&&amplitude===1)continue
     const g=o.geometry,{uv,position:p}=g.attributes
+    // Parameterise the circular glass before merging. A world-space box
+    // would move the bright spot up the glass on a steeply raked wing.
+    if(o.userData.projector){
+      for(let i=0;i<uv.count;i++){
+        const a=uv.getX(i)*2-1,b=uv.getY(i)*2-1
+        uv.setXY(i,.5+.5*s*a*Math.sqrt(1-.5*b*b),.5+.5*b*Math.sqrt(1-.5*a*a)+(amplitude===1?0:2))
+      }
+      continue
+    }
     // A fitted pod is a cylinder along local Y, even on a flat-lens car.
     // Keep its XZ face in its own UV band through the race mesh merge.
     const cylinder=g.type==='CylinderGeometry'
-    const band=amplitude===1?0:cylinder?4:2
+    const special=lampBands[o.userData.circuit]
+    const band=special??(cylinder&&opt.shell?4:amplitude===1?0:cylinder?4:2)
     g.computeBoundingBox()
     const {min:a,max:b}=g.boundingBox
     // Store a normalised projector aperture before geometry batching. Roof
@@ -23,7 +49,7 @@ export function installOptics(car){
       const v=cylinder?(b.z-p.getZ(i))/(b.z-a.z):(p.getY(i)-a.y)/(b.y-a.y)
       // The rear cap is smaller in UV space so side faces retain area.
       const depth=cylinder?(p.getY(i)-a.y)/(b.y-a.y):(p.getZ(i)-a.z)/(b.z-a.z)
-      const scale=cylinder||amplitude<1?.92+.08*depth:1
+      const scale=!special&&(cylinder||amplitude<1)?.92+.08*depth:1
       uv.setXY(i,.5+(s<0?.5-u:u-.5)*scale,.5+(v-.5)*scale+band)
     }
   }
@@ -31,9 +57,10 @@ export function installOptics(car){
   lamp.customProgramCacheKey=()=> 'prl-projector-'+opt.id
   lamp.onBeforeCompile=shader=>{
     shader.uniforms.uOptics=settings
+    if(split)shader.uniforms.uBeamModes=car.beamModes
     shader.vertexShader='varying vec2 vBulb;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvBulb=uv;')
-    shader.fragmentShader='varying vec2 vBulb;uniform vec4 uOptics;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader=(split?'uniform vec3 uBeamModes;':'')+'varying vec2 vBulb;uniform vec4 uOptics;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       bool spot=vBulb.y>1.5;
       bool pod=vBulb.y>3.5;
       vec2 aperture=vec2(vBulb.x,vBulb.y-(pod?4.:spot?2.:0.))*2.-1.;
@@ -50,9 +77,20 @@ export function installOptics(car){
       ${round?`
         housing=length(aperture);
         // Turned chrome retainer and a concentric, fluted reflector.
-        pupil*=1.17;
+        pupil*=${opt.homologation?'1.36':'1.17'};
         accent=1.-smoothstep(.012,.047,abs(housing-.936));
         strip=(.5+.5*cos(49.*aperture.x))*(1.-smoothstep(.64,.87,housing));
+      `:opt.id==='c992'?`
+        // Same square-to-disc projection as the lens. The four DRL elements
+        // keep a constant distance to the central reflector at every angle.
+        vec2 disk=aperture*sqrt(max(vec2(0.),1.-.5*aperture.yx*aperture.yx));
+        housing=length(disk);
+        pupil=(disk-vec2(0.,.011))*2.53;
+        float square=length(max(abs(abs(disk)-vec2(.412,.314))-vec2(.054,.021),vec2(0.)));
+        float contour=1.-smoothstep(.009,.036,abs(housing-.884));
+        accent=.65*(1.-smoothstep(.014,.056,square))+.84*contour;
+        strip=.68*contour;
+        totalEmissiveRadiance*=.26;
       `:opt.id==='s15'?`
         // Independently centred projector dishes in a rising almond.
         housing=max(abs(aperture.x),abs(aperture.y));
@@ -109,6 +147,43 @@ export function installOptics(car){
       outgoingLight=mix(surround,bezel+led+glint*.32,edgeMask)
         +accent*(vec3(.46,.56,.73)+totalEmissiveRadiance*.88)
         +vec3(.26,.33,.52)*beam+.035*outgoingLight;
+      ${opt.homologation?`
+      if(!pod){
+        float ring=1.-smoothstep(.021,.072,abs(housing-.793));
+        outgoingLight=outgoingLight*(spot?.48:.7)+ring*vec3(.21,.28,.34);
+      }`:''}
+      ${opt.id==='c992'?`
+      if(!spot){
+        float card=abs(aperture.x-.24*aperture.y-.24*eyeDir.x-.17);
+        float coat=(1.-smoothstep(.043,.176,card))*(1.-smoothstep(.72,.98,housing));
+        outgoingLight=outgoingLight*.84+vec3(.097,.134,.188)*coat;
+      }`:''}
+      ${split?`
+      if(vBulb.y>5.5){
+        float band=2.*floor(vBulb.y*.5);
+        vec2 xy=vec2(vBulb.x,vBulb.y-band)*2.-1.;
+        bool roundLens=band<9.;
+        bool parking=band==12.;
+        float power=band==6.?1.:band==8.?uBeamModes.x:band==10.?uBeamModes.y:
+          parking?.068:1.-smoothstep(.37,.66,uBeamModes.z);
+        float radius=roundLens?length(xy):max(abs(xy.x),abs(xy.y));
+        float edge=1.-smoothstep(.87,1.02,radius);
+        float aa=clamp(fwidth(xy.x)*15.,0.,1.);
+        float flutes=(.5+.5*cos(xy.x*53.+xy.y*.5))*(1.-aa);
+        vec2 axis=xy+.10*eyeDir.xy;
+        float bowl=length(axis);
+        float reflector=1.-smoothstep(.02,.12,abs(bowl-.68));
+        float horizon=1.-smoothstep(.0,.10,abs(xy.y+.14-.16*eyeDir.y));
+        float sky=smoothstep(-.08,.4,xy.y+.25*eyeDir.y);
+        float shine=1.-smoothstep(.012,.18,abs(.61*xy.x+xy.y-.47+.21*eyeDir.x));
+        vec3 base=mix(vec3(.15,.18,.23),vec3(.024,.043,.070),sky);
+        base+=vec3(.85,.89,1.)*(.15*shine+.095*horizon+.05*flutes+.074*reflector);
+        if(!roundLens)base=mix(vec3(.045,.05,.068),vec3(.25,.257,.28),.24+.39*flutes+.14*sky+.12*horizon);
+        if(parking)base=mix(base,vec3(.63,.64,.62),.65);
+        float spread=1.-smoothstep(.04,.94,bowl);
+        vec3 flux=totalEmissiveRadiance*power*(.52+1.66*spread+.24*flutes+.23*reflector);
+        outgoingLight=mix(vec3(.023,.03,.051),base+flux,edge)+.012*outgoingLight;
+      }`:''}
       #include <opaque_fragment>`)
   }
 }

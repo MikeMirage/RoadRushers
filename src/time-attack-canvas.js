@@ -399,7 +399,8 @@ class WheelSpray {
 
 // The overhead renders have one common scale (96 px = 2.56 m). Keep the
 // lamp centres in the same pixel coordinates so braking follows each chassis.
-const rearLamps={apex:[26,162],stratos:[26,162],velo:[26,154],raptor:[35,173],'c7-sport':[23,166],s15:[25,163]};
+import {series} from '../studio/p2/series.js'
+const rearLamps={...Object.fromEntries(series.map(c=>[c.id,[c.raid?31:26,163]])),apex:[26,162],stratos:[26,162],velo:[26,154],raptor:[35,173],'c7-sport':[23,166],s15:[25,163],c992:[27,167]};
 function sprite(id){
   const model=catalogSlot(id).model;
   return {...workshopImage(id,'top'),model,lamps:rearLamps[model]};

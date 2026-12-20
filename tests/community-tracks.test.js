@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COMMUNITY_TRACKS} from '../src/community-tracks.js';
 import {Circuit} from '../src/circuit.js';
-import {NEW_VEHICLES} from '../src/vehicle-catalog.js';
+import {NEW_VEHICLES} from '../src/game-catalog.js';
 import {DEFAULT_PLAYGROUND,playgroundTracks,resolvePlayground,loadPlayground,savePlayground} from '../src/playground.js';
 import {renderPlayground} from '../src/playground-ui.js';
 import {TrackEditorDocument,editorTrackConfig} from '../src/track-editor-state.js';

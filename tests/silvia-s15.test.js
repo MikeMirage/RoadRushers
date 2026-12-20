@@ -15,9 +15,9 @@ import {resolveWorkshopKit,purchaseWorkshopKit} from '../src/workshop-vehicle.js
 import {workshopThumb} from '../src/workshop-thumbs.js'
 
 const id=silvia.id
-test('S15 preview is not an award and cannot replace an existing car or its handling',()=>{
-  assert.equal(slotKeys.length,54)
-  assert.equal(slotKeys.includes(id),false)
+test('S15 retains the Fairwind profile and the trial leaves its handling source intact',()=>{
+  assert.equal(slotKeys.length,38)
+  assert.equal(catalogSlot('fairwind').model,id)
   assert.equal(VEHICLES.some(v=>v.id===id),false)
   assert.equal(catalogSlot('c7-sport').model,'c7-sport')
   const source=VEHICLES.find(v=>v.id==='c7-sport')

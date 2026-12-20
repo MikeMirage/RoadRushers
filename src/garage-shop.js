@@ -1,5 +1,6 @@
 import {showUpgrade,compareUpgrade} from './upgrade-show.js';
-import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily} from './car-progression.js';
+import {allowsPart} from '../studio/p2/power.js';
+import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
 import {options} from '../studio/p2/fitment.js';
 import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
@@ -48,7 +49,8 @@ export function shopShell(){
   </section></div><div class="bay-tray"></div>`;
 }
 
-export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio}){
+import {garageSections} from './garage-order.js';
+export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites}){
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
@@ -57,9 +59,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   const owned=()=>id===garage.selectedId&&league.owns(id);
   const tools=find('.bay-tools');
   // Match the collection order and keep the camera framing when the tray resizes.
-  const roster=[...garage.pageVehicles].sort((a,b)=>
-    Number(league.owns(b.id))-Number(league.owns(a.id))||
-    Number(league.available(b.id))-Number(league.available(a.id)));
+  const roster=garageSections(garage.pageVehicles,league,favorites).flatMap(s=>s.cars);
   const initialZoom=garage.camera?.zoom;
   const stage=find('#garage-stage');
   let cameraPart;
@@ -140,11 +140,18 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const badge=goal.owned?meter('rating','NV. '+level,level,101,prior?.level)+
       meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):'Sin desbloquear';
     displayed={id,level,bonus};
-    find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b>${badge}</div><h2>${esc(modelName(id))}</h2>`;
-    find('.bay-stats').innerHTML=['Velocidad','Control','Derrape'].map((label,i)=>{
-      const value=vehicle.stats[i];
-      return `<div>${label}<b>${value.toFixed(1).replace('.',',')}</b><i style="--fill:${value*10}%"></i></div>`;
-    }).join('');
+    const spec=vehicle.powertrain;
+    const box=spec.gears===1?'Directa':spec.gears+' vel.';
+    find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b>${badge}</div><h2>${esc(modelName(id))}</h2>
+      <span class="bay-engine">${spec.engine} · ${spec.drive} · ${box}</span>`;
+    const decimal=value=>value.toFixed(1).replace('.',',');
+    find('.bay-stats').innerHTML=[
+      ['0–100',decimal(spec.zeroTo100)+' s',100*Math.sqrt(2.1/spec.zeroTo100)],
+      ['km/h',spec.top,100*spec.top/162],
+      ['Control',decimal(vehicle.stats[1]),vehicle.stats[1]*10]
+    ].map(([label,value,fill])=>
+      `<div>${label}<b>${value}</b><i style="--fill:${fill}%"></i></div>`
+    ).join('');
   }
   function overview(){
     discard();mode='';identify();
@@ -156,7 +163,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       const g=carGoal(league,v.id);
       const level=carLevel(league.state,v);
       return `<button type="button" style="--car-tone:${g.owned?carTone(level):'#000'}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
-        <img src="${workshopThumb(v.id,'meta')}" alt="" loading="lazy">
+        <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
         <span>${esc(modelName(v.id))}</span>
         <small>${g.owned?'NV. '+level+' · ':''}${g.need?g.cards+'/'+g.need+' cartas':'Máx.'}</small>
       </button>`;
@@ -244,7 +251,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(!owned())return;
     discard();frame('hero');identify();mode='categories';tray.dataset.catalog='categories';
     if(!restore)menuScroll=0;
-    const cards=families.map(([key,name,sample,tone])=>{
+    const {model}=catalogSlot(id);
+    const cards=families.filter(([key])=>allowsPart(model,key,id)).map(([key,name,sample,tone])=>{
       const visual=customArt(key,sample,true);
       return `<button type="button" data-bay-key="${key}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${name}</span>${league.state.packItems?.[key]===true?'<small>En tu pack</small>':''}</button>`;
@@ -279,7 +287,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const cards=choices.map(({value,name,src,skin},i)=>{
       const q=quote(value);
       const factory=!value&&['turbo','wing','bodykit','engine'].includes(key);
-      const visual=factory?'<img alt="" src="'+workshopThumb(id,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
+      const visual=factory?'<img alt="" src="'+workshopLiveryThumb(model,0,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
       return `<button type="button" data-option="${i}" aria-pressed="${q.applied}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${esc(name)}</span>
         <small>${q.applied?'Instalado':q.included?'Incluido':!q.price?'Gratis':q.currency==='gems'?' <i class="lilac-gem"></i>'+q.price+' gemas':credits(q.price)}</small></button>`;
@@ -352,7 +360,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
         await league.execute(()=>league.fitComponent(id,step,grade));
         installed=true;
         saved(id);
-        find('.pilot-wallet').lastChild.nodeValue=league.state.credits+' CR';
+        find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
         if(grade>from){
           await showUpgrade({host,garage,audio,step,from,grade,before,after:carLevel(league.state,vehicle),
             reduced:flat||garage.reducedMotion||!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
@@ -372,7 +380,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       const piece=await installPart(league,q);
       order=null;
       saved(id);
-      find('.pilot-wallet').lastChild.nodeValue=league.state.credits+' CR';
+      find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
       find('[data-gem-balance]').textContent=league.state.gems;
       if(flat){await garage.select(id);garage.setView('customize');}
       else garage.installPreview(q.base,q.kit,piece);

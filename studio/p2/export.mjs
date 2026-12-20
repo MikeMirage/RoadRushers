@@ -15,7 +15,22 @@ const parts=path.resolve(process.argv[3]||'artifacts/p2-parts')
 await Promise.all([dir,parts].map(p=>fs.mkdir(p,{recursive:true})))
 const stats=[]
 for(const {id,name} of catalog)for(const batch of [true,false]){
- const {root,body,wheels,flaps,loose}=buildCar(id,{batch,prepare:fitPlate})
+ const {root,body,wheels,flaps,loose,lights,beamModes,materials}=buildCar(id,{batch,prepare:fitPlate})
+ // glTF viewers do not execute the workshop shader. Bake the raised
+ // low-beam appearance without changing the live shared lamp material.
+ if(beamModes){
+   const dark=materials.Faros.clone()
+   dark.name='Óptica apagada'
+   dark.color.set('#788698')
+   dark.emissive.set(0)
+   const marker=dark.clone()
+   marker.name='Posición'
+   marker.color.set('#d8d7c7')
+   for(const {o} of lights){
+     const circuit=o.userData.circuit
+     if(circuit!=='low')o.material=circuit==='marker'?marker:dark
+   }
+ }
  root.name=name
  body.name='Body'
  for(const w of wheels){
@@ -32,7 +47,12 @@ for(const {id,name} of catalog)for(const batch of [true,false]){
  const reloaded=new Box3().setFromObject(scene,true)
  for(const key of ['min','max'])assert.ok(box[key].distanceTo(reloaded[key])<.0001)
  for(const role of ['Pivot','Wheel'])for(const wheel of ['FL','FR','RL','RR'])assert.ok(scene.getObjectByName(role+'_'+wheel))
- if(id==='stratos')assert.ok(scene.getObjectByName('Headlamp_1'))
+ if(flaps.length)assert.ok(scene.getObjectByName('Headlamp_1'))
+ if(beamModes){
+   const bulbs=[]
+   scene.traverse(o=>{if(o.material?.name==='Faros')bulbs.push(o.userData.circuit)})
+   assert.deepEqual(bulbs,['low','low'])
+ }
  let rearPlate=false
  scene.traverse(o=>{if(o.material?.name==='Matrícula')rearPlate=true})
  assert.ok(rearPlate,'Rear number plate must survive GLB export')

@@ -83,12 +83,13 @@ export function mountTimeAttackHUD(panel) {
   }
   function guide({drive,circuit,laps,trackpad,playing,valid=true,first=false,gate=-1}) {
     let label='',side='',turn='';
-    if(playing){
+    // Let the rescue clock own the single top-centre slot during an incident.
+    if(playing&&!drive.rally?.offTime&&!drive.rally?.penaltyLeft){
       const recovery=wallHint(drive,circuit);
       if(recovery){
         side=recovery;
         label=side==='left'?'Mantén izquierda':'Mantén derecha';
-      } else if(laps.wrongWay || Math.cos(drive.heading-Math.atan2(drive.road.tx,drive.road.tz))<-.4) {
+      } else if(!drive.reversing&&(laps.wrongWay || Math.cos(drive.heading-Math.atan2(drive.road.tx,drive.road.tz))<-.4)) {
         label='Sentido contrario';side='warning';
       } else if(valid) {
         const bend=cornerHint(circuit,drive.road.progress,drive.speed);

@@ -4,6 +4,9 @@ export const SURFACE_AUDIO={
   asphalt:{tire:1,loose:0,road:.030,hz:420,looseHz:1500},
   gravel:{tire:0,loose:.15,road:.020,hz:700,looseHz:1500},
   dirt:{tire:0,loose:.065,road:.035,hz:260,looseHz:700},
+  sand:{tire:0,loose:.058,road:.023,hz:330,looseHz:680},
+  snow:{tire:0,loose:0,road:.017,hz:590,looseHz:400},
+  wood:{tire:0,loose:0,road:.036,hz:240,looseHz:410},
   mud:{tire:0,loose:0,road:.045,hz:170,looseHz:400},
   ice:{tire:0,loose:0,road:.010,hz:1100,looseHz:400},
 };
@@ -13,15 +16,15 @@ export function drivingMix(s={},active=true){
   const surface=SURFACE_AUDIO[s.surface]||SURFACE_AUDIO.asphalt,ground=active&&s.grounded!==false,motion=ramp(speed,1,12),skid=ramp(slip,.18,.85);
   const box=s.transmission;
   const throttle=s.braking?0:clamp(box?.load??s.throttle??1);
-  const rev=box?clamp((box.rpm-920)/6500):v;
+  const rev=box?clamp((box.rpm-(box.idle??920))/((box.limit??7420)-(box.idle??920))):v;
   const clutch=clamp(box?.clutch);
   return {
     engine:active ? (.13+v*.07+throttle*.055)*(1-.36*clutch) : 0,
-    engineRate:.76+rev*.60+throttle*.04,engineHz:900+throttle*1300+rev*450,
+    engineRate:box?.limit?Math.max(.37,box.rpm/5100):.76+rev*.60+throttle*.04,engineHz:900+throttle*1300+rev*450,
     tire:ground?motion*skid*.14*surface.tire*(1-wet*.65):0,tireRate:.88+v*.08,tireHz:1250+skid*450,
     loose:ground?motion*surface.loose*(.65+slip*.35):0,looseRate:(s.surface==='dirt' ? .65 : .85)+v*.16,looseHz:surface.looseHz,
     road:ground?motion*(surface.road+(s.surface==='asphalt'?wet*.015:0)):0,roadHz:surface.hz,
-    wind:active?v*v*.035*(ground?1:1.2):0,rain:active&&s.weather==='rain' ? .025 : 0,
+    wind:active?v*v*.073*(ground?1:1.2):0,rain:active&&s.weather==='rain' ? .025 : 0,
     kerb:ground&&s.kerb?motion*.055:0,
   };
 }

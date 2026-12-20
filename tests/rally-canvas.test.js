@@ -39,9 +39,9 @@ function studio(t){
   return {garage:new CanvasGarage(),road,drive,fills,strokes,images,store,reset(){fills.length=strokes.length=images.length=0;}};
 }
 
-test('all 54 progression slots use the same workshop livery in the garage and on the road',async t=>{
+test('all 38 progression slots use the same workshop livery in the garage and on the road',async t=>{
   const {garage,drive,fills,images,reset}=studio(t),urls=new Set();
-  assert.equal(slotKeys.length,54);
+  assert.equal(slotKeys.length,38);
   for(const id of slotKeys){
     reset();
     const {model,skin}=catalogSlot(id);
@@ -77,17 +77,21 @@ test('saved skins take precedence over assigned copies without crossing chassis 
   const {store,garage,drive,images}=studio(t);
   const prefix='prl.p2.garage.1.',set=(id,kit)=>store.set(prefix+id,JSON.stringify(kit));
   set('borough',{skin:'velo-shark'});
-  assert.ok((await garage.thumbnail('borough')).endsWith('/velo-2.webp'));
-  drive('borough');assert.ok(images.at(-1).endsWith('/velo-2-top.webp'));
+  assert.ok((await garage.thumbnail('borough')).endsWith('/borough-2.webp'));
+  drive('borough');assert.ok(images.at(-1).endsWith('/borough-2-top.webp'));
   set('borough',{skin:''});
-  assert.ok((await garage.thumbnail('borough')).endsWith('/velo-0.webp'));
+  assert.ok((await garage.thumbnail('borough')).endsWith('/borough-0.webp'));
   set('borough',{skin:'apex-wave'});
-  assert.ok((await garage.thumbnail('borough')).endsWith('/velo-11.webp'));
+  assert.ok((await garage.thumbnail('borough')).endsWith('/borough-0.webp'));
   for(const broken of ['{','false','[]']){
     store.set(prefix+'borough',broken);
     assert.equal(workshopSave('borough'),null);
-    assert.ok((await garage.thumbnail('borough')).endsWith('/velo-11.webp'));
+    assert.ok((await garage.thumbnail('borough')).endsWith('/borough-0.webp'));
   }
+  // Slots which still use an awarded finish keep their original fallback.
+  const loan=catalogSlot('montane');
+  set(loan.id,{skin:'apex-wave'});
+  assert.ok((await garage.thumbnail(loan.id)).endsWith('/'+loan.model+'-'+loan.skin+'.webp'));
   set('raptor',{skin:'raptor-mesa'});
   assert.ok(workshopThumb('coda').endsWith('/raptor-1.webp'));
   assert.ok(workshopThumb('raptor').endsWith('/stratos-'+catalogSlot('raptor').skin+'.webp'));

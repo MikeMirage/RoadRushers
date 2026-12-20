@@ -6,6 +6,7 @@ import { VEHICLES } from '../src/game-catalog.js';
 import { createRallyDamage } from '../src/rally-car-damage.js';
 import { useStudioCar } from '../studio/tramos/vehiculo.js';
 import { validateKit } from '../studio/p2/fitment.js';
+import { carreraTrial } from '../studio/p2/carrera.js';
 import { silviaTrial } from '../studio/p2/silvia.js';
 import { skins } from '../studio/p2/liveries.js';
 
@@ -14,7 +15,7 @@ function setup(id,variant='race',yaw=0){
   const world={car,brakeEffects:{bind(){}}};
   const chassis=id==='coda'?'raptor':id;
   const kit=validateKit(chassis,{wing:3,skin:skins[chassis][7].id,lettering:1});
-  const spec=id==='s15'?silviaTrial(VEHICLES.find(v=>v.id==='c7-sport')):VEHICLES.find(v=>v.id===id);
+  const spec=id==='s15'||id==='c992'?(id==='s15'?silviaTrial:carreraTrial)(VEHICLES.find(v=>v.id==='c7-sport')):VEHICLES.find(v=>v.id===id);
   const model=variant==='race'?buildVehicle(spec,{previewKit:kit}):
     useStudioCar(world,chassis,.81,variant==='atlas'?kit:null);
   const drive=Object.freeze({x:9,y:1.25,z:-24,heading:yaw,speed:16.4});
@@ -64,7 +65,7 @@ test('yaw transforms impacts to the struck side and cold collisions do not alloc
 });
 
 test('the race and both atlas paths eject actual mounted parts, preserve skins and leave wheel pivots untouched',()=>{
-  for(const variant of ['race','atlas','stock-atlas'])for(const id of ['apex','stratos','velo','coda','c7-sport','s15']){
+  for(const variant of ['race','atlas','stock-atlas'])for(const id of ['apex','stratos','velo','coda','c7-sport','s15','c992']){
     const {model,damage,drive,panels,debris,hit,restored}=setup(id,variant,.72);
     const wheels=model.wheels.map(w=>w.matrixWorld.clone());
     const paint=panels.filter(({m})=>m===model.materials.Esmalte)

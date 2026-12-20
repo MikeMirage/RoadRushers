@@ -87,7 +87,7 @@ test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=
 test('Random packs pay in credits, draw distinct useful stacks and persist once',()=>{
   for(const offer of cardPacks.filter(p=>!p.theme)){
     const db=storage(),l=new League(db);
-    l.transaction(s=>{s.credits=offer.cost;s.levels.coda=5;});
+    l.transaction(s=>{s.opened.push('forest');s.credits=offer.cost;s.levels.coda=5;});
     const {revision,gems}=l.state;
     const r=openCardPack(l,offer.id,revision);
     const restored=new League(db);
@@ -119,9 +119,12 @@ test('Thematic packs respect garage access, vehicle category and item inventory'
   const quote=id=>packQuote(l,cardPacks.find(p=>p.id===id));
   const buy=id=>openCardPack(l,id,l.state.revision);
   l.transaction(s=>{s.credits=5000;});
-  assert.deepEqual(quote('asphalt').pool,['borough']);
-  assert.equal(buy('asphalt').cards[0].id,'borough');
-  assert(buy('rally').cards.every(c=>c.id!=='borough'));
+  assert.deepEqual(quote('asphalt').pool,['bambino']);
+  assert.deepEqual(quote('rally').pool,['coda','borough']);
+  assert.throws(()=>buy('vip'),/coches compatibles/);
+  assert.equal(l.state.credits,5000);
+  assert.equal(buy('asphalt').cards[0].id,'bambino');
+  assert(buy('rally').cards.every(c=>['coda','borough'].includes(c.id)));
   assert.throws(()=>buy('exotic'),/icónico/);
   l.transaction(s=>s.opened.push('mediterranean'));
   assert(buy('exotic').cards.every(c=>['gullwing','velo'].includes(c.id)));

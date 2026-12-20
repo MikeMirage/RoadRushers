@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101813">
-  <title>Audición · Magnific V2 · RoadRushers</title>
+  <meta name="theme-color" content="#101e35">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>Motor y sonido · Pocket Racing League</title>
   <style>
     :root{color-scheme:dark;--bg:#101813;--panel:#18241c;--panel2:#1d2b22;--line:#334539;--muted:#a8b6a8;--ink:#f1f5ed;--lime:#d4fa75;--orange:#ffc27b}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#314937 0,transparent 43%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
@@ -15,12 +16,57 @@
     @media(max-width:540px){main{width:calc(100% - 24px);padding-top:26px}.grid{grid-template-columns:1fr}.toolbar{top:5px}.card{min-height:190px}.section-head{display:block}.section-head p{margin-top:4px}}
   .driving-controls{display:grid;gap:12px;margin:12px 0 20px}.driving-controls label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.driving-controls input[type=range]{flex:1;min-width:100px;accent-color:var(--lime)}.driving-controls output{min-width:65px;text-align:right;font-variant-numeric:tabular-nums}[data-driving-status]{margin-top:12px;color:var(--muted);font-size:12px}
   audio{width:100%;margin:8px 0 14px}.review-label{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}select,textarea{color:var(--ink);background:#111c15;border:1px solid var(--line);border-radius:6px;padding:9px;font:inherit}select{flex:1}textarea{width:100%;margin-top:9px;resize:vertical}</style>
+  <style>
+    @font-face{font-family:Pista;src:url(./studio/identity/tipos/titular.woff2);font-weight:800;font-style:italic;font-display:swap}
+    body{background:#091425;--line:#30445f;--muted:#b4c7df;--lime:#54ceff}
+    .hero-mark{color:#54ceff}
+    .toolbar{background:#0b1b32f2;border-color:#2a445f}
+    .toolbar .live{min-width:130px}
+    @media(max-width:480px){
+      .toolbar{display:grid;grid-template-columns:1fr auto;gap:5px 10px}
+      .toolbar .stop{grid-area:1/2/3/3}
+      .toolbar .volume input{width:min(115px,33vw)}
+    }
+    .toolbar .led.on{background:#46cbff;box-shadow:0 0 10px #15b3fa}
+    #driving-audio-lab{scroll-margin-top:88px;overflow:hidden;background:#101e35;border:1px solid #274262;border-radius:15px;color:#f5f9ff;--muted:#b4c7df;--lime:#58ccff}
+    .bench{display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch}
+    .bench-art{position:relative;min-height:300px;isolation:isolate;overflow:hidden;background:linear-gradient(118deg,#173356 0 40%,#009ae2 40% 52%,#101e35 52% 53%,#f21c41 53% 65%,#182e50 65%)}
+    .bench-art img{position:absolute;inset:0;margin:auto;display:block;max-width:100%;height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 12px 10px #02122b75)}
+    .bench-controls{padding:clamp(16px,3vw,38px);display:grid;gap:16px;min-width:0}
+    .bench-controls select{width:100%;min-width:0;font-size:19px;font-weight:750;color:white;background:#182f4f;border:1px solid #486487;padding:10px;cursor:pointer}
+    .bench-spec{color:#b4c7df;font-size:14px;margin-top:7px}
+    .bench-speed{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .bench-speed b{font:italic 800 clamp(42px,5vw,60px)/1 Pista,system-ui}
+    .bench-speed small{font-size:14px;color:#b4c7df}
+    [data-bench-gear]{padding:2px 12px 4px;border-radius:6px;background:#e6f8ff;color:#122544;font:italic 800 24px/1.12 Pista,system-ui}
+    [data-bench-rpm]{margin-left:auto;font-weight:650}
+    .bench-bar{height:14px;transform:skewX(-16deg);background:#2f4561;mask:repeating-linear-gradient(to right,black 0 calc(4% - 3px),transparent calc(4% - 3px) 4%)}
+    .bench-bar i{display:block;block-size:100%;background:linear-gradient(to right,#009ae2,#64dbff 80%,#ff3050 80%);clip-path:inset(0 calc(100% - var(--rpm,0%)) 0 0)}
+    .bench-note{display:flex;justify-content:space-between;gap:10px;font-size:14px;min-height:22px;color:#cbdbef}
+    .bench-note strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+    [data-bench-toggle]{background:#54ceff;color:#071a2d;font-weight:850;min-height:52px;border:0;border-radius:8px}
+    [data-bench-toggle]:hover{background:#94e3ff}
+    [data-bench-toggle][aria-pressed=true]{background:#ff3555;color:white}
+    .bench-manual{border-top:1px solid #2c4565;padding:14px 20px}
+    .bench-manual summary{cursor:pointer;font-weight:700}
+    .bench-manual select{background:#182f4f}
+    .bench-manual input{accent-color:#54ceff}
+    @media(max-width:740px){
+      #driving-audio-lab{scroll-margin-top:129px}
+      .bench{grid-template-columns:1fr}
+      .bench-art{min-height:0;height:clamp(126px,27svh,245px)}
+      .bench-controls{gap:12px}
+      .bench-note,.bench-speed small,.bench-spec{font-size:13px}
+      .bench-speed{font-size:14px;gap:6px}
+      .bench-manual{padding:14px 16px}
+    }
+  </style>
 </head>
 <body>
   <main>
-    <div class="eyebrow">POCKET RACING LEAGUE · ROADRUSHERS</div>
+    <div class="eyebrow">POCKET RACING LEAGUE</div>
     <header class="hero">
-      <div><h1>Audición · Magnific V2</h1><p>Escucha tus canciones de Suno y los efectos del juego. Música y efectos aislados, con valoración y notas guardadas en este navegador y sincronizadas con el proyecto local.</p></div>
+      <div><h1>Motor y sonido</h1><p>Elige un coche y escucha cómo sube de vueltas, cambia de marcha y frena. Más abajo puedes comparar la música y los efectos del juego.</p></div>
       <div class="hero-mark" aria-hidden="true">♫</div>
     </header>
     <div class="toolbar" role="region" aria-label="Controles de audición">
@@ -28,12 +74,29 @@
       <label class="volume">Nivel <input id="volume" type="range" min="0" max="1" value="0.78" step="0.01"><span id="volume-value">78%</span></label>
       <button class="stop" id="stop">Detener</button>
     </div>
-    <section id="driving-audio-lab" class="card">
-      <h2>Prueba de conducción · mezcla real</h2>
-      <p>Escucha el filtrado y los niveles que usa el juego. La tierra y la grava tienen rodadura granular; el chirrido de goma queda reservado al asfalto.</p>
+    <section id="driving-audio-lab" aria-label="Prueba de motores">
+      <div class="bench">
+        <div class="bench-art"><img data-bench-car alt=""></div>
+        <div class="bench-controls">
+          <div>
+            <select data-bench-vehicle aria-label="Coche de serie"></select>
+            <div class="bench-spec" data-bench-spec></div>
+          </div>
+          <div class="bench-speed">
+            <b data-bench-speed>000</b><small>km/h</small>
+            <span data-bench-gear>A1</span>
+            <span data-bench-rpm>0</span><small>rpm</small>
+          </div>
+          <div class="bench-bar" aria-hidden="true"><i></i></div>
+          <div class="bench-note"><span data-bench-phase>Salida en recta</span><strong data-bench-time></strong></div>
+          <button data-bench-toggle type="button" aria-pressed="false">Acelerar y frenar</button>
+        </div>
+      </div>
+      <details class="bench-manual">
+        <summary>Mezcla manual y superficies</summary>
       <div class="driving-controls">
         <label>Superficie <select data-driving-surface><option value="asphalt">Asfalto</option><option value="gravel">Grava</option><option value="dirt">Tierra</option><option value="mud">Barro</option><option value="ice">Hielo</option></select></label>
-        <label>Velocidad <input data-driving-speed type="range" min="0" max="130" value="70"><output>70 km/h</output></label>
+        <label>Velocidad <input data-driving-speed type="range" min="0" max="165" value="70"><output>70 km/h</output></label>
         <label>Derrape <input data-driving-slip type="range" min="0" max="100" value="55"><output>55%</output></label>
         <label>Acelerador <input data-driving-throttle type="range" min="0" max="100" value="70"><output>70%</output></label>
         <label>Roce con barrera <input data-driving-edge type="range" min="0" max="100" value="0"><output>0%</output></label>
@@ -43,6 +106,7 @@
       </div>
       <button class="listen" type="button" data-driving-toggle aria-pressed="false">Escuchar mezcla del coche</button>
       <span data-driving-status role="status">Prueba detenida</span>
+      </details>
     </section>
     <section>
       <div class="section-head"><h2>Tu banda sonora · Suno</h2><p>Nueve versiones seleccionadas · A y B incluidas</p></div>

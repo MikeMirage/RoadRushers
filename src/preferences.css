@@ -41,3 +41,23 @@ body #preferences-content .preferences-body button[aria-pressed=true]{
   border-color:#47ceff;color:#fff;background:#133963;
   box-shadow:inset 0 -3px #47ceff
 }
+
+#preferences-content .team-shortcut.cheat-link{margin-top:-8px;background:#16223a}
+#preferences-content .cheat-link span{font-size:13px;color:#abcbf5}
+.cheat-sheet{display:grid;gap:7px;padding-bottom:6px}
+.cheat-status{display:flex;align-items:center;justify-content:space-between;color:white}
+.cheat-status b{font-size:22px;font-style:italic;font-weight:950}
+.cheat-status span{letter-spacing:.08em;font-size:11px;font-weight:900;color:#55d8ff}
+.cheat-sheet p{color:#b1c4dd;font-size:13px;line-height:1.35;margin:0 0 5px}
+#preferences-content .cheat-sheet button{display:flex;min-height:53px;align-items:center;justify-content:space-between;
+ text-align:left;gap:12px;border:1px solid #395675;border-radius:10px;padding:9px 13px;color:#fff;background:#152942}
+.cheat-sheet b,.cheat-sheet small{display:block}
+.cheat-sheet button b{font-size:15px}
+.cheat-sheet small{margin-top:3px;font-size:12px;color:#b5c9df;font-weight:500}
+.cheat-sheet strong{color:#55d8ff;font-size:16px;white-space:nowrap}
+#preferences-content .cheat-sheet button[data-cheat=all]{background:linear-gradient(112deg,#1654cb,#1675e2);border-color:#40afff}
+#preferences-content .cheat-sheet [data-cheat=all] :is(small,strong){color:#f1f7ff}
+#preferences-content .cheat-sheet button[data-cheat=leave]{background:#382339;border-color:#8c4454}
+#preferences-content .cheat-sheet button:active{transform:scale(.985)}
+#preferences-content .cheat-sheet button:disabled{opacity:.58}
+body[data-test-profile=true] .driver-strip .prl-id small::before{content:"TEST · ";color:#ffce47}

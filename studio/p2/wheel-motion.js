@@ -107,7 +107,7 @@ function movingInk(source,shutter){
 // The hot ring sits behind the spokes and in front of the existing rotor.
 // A stock raid wheel has pressed steel with six recessed ventilation holes.
 function wheelSurface(opt,kit,disc,pressed){
-  const r=opt.radius,f=opt.width*.5,alloy=r*(opt.id==='raptor'?.546:opt.id==='velo'?.654:.692)
+  const r=opt.radius,f=opt.width*.5,alloy=r*((opt.raid||opt.id === 'raptor')?.546:opt.id==='velo'?.654:.692)
   const layers=[]
   function band(g,index){
     const uv=g.attributes.uv
@@ -119,7 +119,7 @@ function wheelSurface(opt,kit,disc,pressed){
   }
   ring(.36,disc+.016,pressed?.841:kit.brakes?.4575:.449,0)
   ring(.18,.938,1.075,1)
-  if(kit.tires===3||!kit.tires&&opt.id==='raptor'){
+  if(kit.tires===3||!kit.tires&&(opt.raid||opt.id === 'raptor')){
     band(new T.CylinderGeometry(r,r,opt.width*.99,32,1,true).rotateZ(Math.PI/2),2)
   }
   const geometry=mergeGeometries(layers)
@@ -128,15 +128,15 @@ function wheelSurface(opt,kit,disc,pressed){
 }
 
 function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
-  const stock={apex:10,velo:8,stratos:5,raptor:6,'c7-sport':8,s15:6}[opt.id]
+  const stock={apex:10,velo:8,stratos:5,raptor:6,'c7-sport':8,s15:6,c992:10}[opt.id]??opt.spokes
   const spokes=[stock,6,7,9][kit.rims]
-  const width=[opt.id==='raptor'?.77:opt.id==='stratos'?.48:.5,.5,.38,.59][kit.rims]
+  const width=[(opt.raid||opt.id === 'raptor')?.77:opt.id==='stratos'?.48:.5,.5,.38,.59][kit.rims]
   const wheel=new T.ShaderMaterial({
     name:'Rodadura · '+(axle?'delantera':'trasera'),
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{
       uTurns:shutter,uHeat:{value:0},uRim:{value:!kit.rims&&opt.id==='velo'?m.Grafito.color:m.Llantas.color},
-      uSpecs:{value:new T.Vector4(opt.radius*(opt.id==='raptor'?.546:opt.id==='velo'?.654:.692),disc,spokes,width)},
+      uSpecs:{value:new T.Vector4(opt.radius*((opt.raid||opt.id === 'raptor')?.546:opt.id==='velo'?.654:.692),disc,spokes,width)},
       uStyle:{value:new T.Vector3(pressed?1:0,kit.rims===3?.51:kit.rims===1?.09:0,kit.brakes)}
     },
     vertexShader:`
@@ -215,7 +215,7 @@ export function withWheelMotion(car,power,scale=1){
   function mount(){
     const kit=car.kit||{rims:0,tires:0,brakes:0}
     const disc=[.762,.727,.784,.823][kit.brakes]
-    const pressed=opt.id==='raptor'&&!kit.rims&&!kit.brakes
+    const pressed=(opt.raid||opt.id === 'raptor')&&!kit.rims&&!kit.brakes
     const geometry=wheelSurface(opt,kit,disc,pressed)
     const front=wheelFilm(opt,kit,materials,true,shutter,disc,pressed)
     const rear=wheelFilm(opt,kit,materials,false,shutter,disc,pressed)
@@ -227,6 +227,10 @@ export function withWheelMotion(car,power,scale=1){
         if(o.material===materials.Rotulo){o.material=ink;lettered.push(o)}
       })
       const layer=new T.Mesh(geometry,wheel.front?front:rear)
+      if(opt.rearRadius&&!wheel.front){
+        const k=wheel.radius/opt.radius
+        layer.scale.set(wheel.width/opt.width,k,k)
+      }
       layer.name='Exposición de rueda'
       layer.rotation.y=s<0?Math.PI:0
       layer.renderOrder=1

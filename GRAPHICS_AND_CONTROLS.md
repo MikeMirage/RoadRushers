@@ -4,13 +4,17 @@ El botón ⚙ del inicio y «Gráficos y controles» en pausa abren los ajustes.
 
 ## Gráficos
 
-- Ahorro: automática a 1×, entorno ligero, sin sombras ni posprocesado.
-- Equilibrada: automática entre 1,5× y 2×, entorno medio, sombras de 1024 px y MSAA 2×.
-- Alta: automática entre 2× y 3×, entorno alto, sombras de 2048 px y MSAA 4×.
-- Resoluciones fijas de 1×, 1,5×, 2× y nativa; se limitan a la densidad real de la pantalla y nunca bajan automáticamente.
-- Detalle, sombras, MSAA y acabado se pueden cambiar por separado. El panel muestra los píxeles y el factor de renderizado efectivos; MSAA respeta el máximo del dispositivo. Desactivar el acabado omite la corrección de color y conserva el suavizado elegido.
+Al empezar, el perfil Equilibrado busca 60 fps. La resolución automática se limita a la densidad de la pantalla y solo se ajusta durante la carrera. En una pantalla de 390 × 844 a 3×, por ejemplo, Equilibrado arranca en 780 × 1688 píxeles.
 
-El renderizado y la simulación siguen separados: cambiar calidad durante una pausa conserva el coche, la vuelta y el cronómetro. El garaje y el editor comparten la resolución elegida. La resolución automática solo evalúa la carrera, evitando que abrir menús reduzca la nitidez.
+| Perfil | Resolución automática | Suavizado | Sombras |
+| --- | --- | --- | --- |
+| Fluidez | 1× a 1,5× | Sin MSAA | 1024 px |
+| Equilibrado | 1,5× a 2× | MSAA 2× | 1024 px |
+| Nitidez | 2× a 3× | MSAA 4× | 2048 px |
+
+El objetivo de 120 fps es opcional. Si el navegador entrega 60 fps estables, el juego mantiene la resolución. Los ajustes de resolución fija admiten 1×, 1,5×, 2× o Nativa. Los ajustes avanzados muestran los píxeles renderizados y permiten cambiar el suavizado, las sombras y los efectos de pista. El MSAA respeta el límite del dispositivo.
+
+Cambiar los gráficos en pausa conserva el coche, la vuelta y el cronómetro. Al cargar una partida anterior se actualiza la configuración gráfica predeterminada de 120 fps sin MSAA. Se respetan las resoluciones fijas, los controles y el sonido.
 
 La vegetación geométrica de respaldo se oculta para dejar paso a los modelos detallados. Las palmeras costeras usan el mismo sistema de assets; las masas de roca mantienen su colocación con geometría más suave y material de roca. Si falla una descarga puede haber menos vegetación; no se recuperan los conos de respaldo.
 

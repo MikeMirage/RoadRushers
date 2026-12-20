@@ -15,15 +15,9 @@ import { loadCustomization, prepareVehicleWrap, wrapTexture } from './vehicle-cu
 // liveries belong to its chassis. In particular the starter pickup is "coda".
 export function resolveWorkshopKit(id) {
   const slot=catalogSlot(id);
-  if(!slot.placeholder)return readKit(slot.model);
+  if(slot.model===slot.id||slot.id==='coda')return readKit(slot.model);
   const saved=workshopSave(slot.id);
-  // Awarded copies vary in appearance only. A saved factory reset, including
-  // an empty skin, takes priority over every display part in the award.
-  const spec=saved||{
-    rims:slot.skin%4, tires:slot.skin%5===0?2:0,
-    wing:slot.skin%6===0?2:0, bodykit:slot.skin%7===0?1:0
-  };
-  return validateKit(slot.model,{...spec,skin:resolveWorkshopSkin(slot,saved)});
+  return validateKit(slot.model,{...saved,skin:resolveWorkshopSkin(slot,saved)},slot.id);
 }
 
 export function purchaseWorkshopKit(id,previous,values,piece) {
@@ -40,8 +34,10 @@ export function workshopPalette(id) {
   return palette(catalogSlot(id).model,resolveWorkshopKit(id));
 }
 
-const scales={apex:.864,stratos:.855,velo:.935,raptor:.735,'c7-sport':.864,s15:.864};
-const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305,'c7-sport':-2,s15:-2};
+import {series} from '../studio/p2/series.js'
+const scales={apex:.864,stratos:.855,velo:.935,raptor:.735,'c7-sport':.864,s15:.864,c992:.797};
+const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305,'c7-sport':-2,s15:-2,c992:-2.251};
+for(const o of series){scales[o.id]=o.scale;tails[o.id]=o.back}
 const rims={classic:0,sport:1,mesh:2,rally:3,offroad:1};
 const tires={road:0,street:0,sport:1,slick:2,'all-terrain':3};
 
@@ -132,7 +128,17 @@ function roadBatches(car,damage) {
   if(spare)rigid.add(spare);
   const solid=new Set([m.Caucho,m.Grafito,m.Interior,m.Cerco,m.Asientos,m.Discos,m.Aluminio,m.Marfil,m.Contraste,m.Visera,m.Bermellon]);
   const trim=m.RoadTrim=new T.MeshStandardMaterial({name:'rubber',vertexColors:true,side:T.DoubleSide,roughness:.72});
+  if(car.opt.shell)solid.add(m['Decoración']);
   packFrame(body,rigid,solid,trim,damage);
+  if(car.opt.shell&&car.opt.popup){
+    // Batch each rotating housing around its own hinge. Keep the lenses
+    // separate for the projector and the damage index.
+    const lenses=new Set(car.lights.map(({o})=>o));
+    for(const flap of car.flaps)packFrame(flap,lenses,solid,trim,damage);
+  }
+  // Only wheel centre caps share this material with the turn signals.
+  // Body lamps have already been collected and keep their original shader.
+  if(car.opt.shell)solid.add(m.Intermitente);
   for(const {spin} of wheels)packFrame(spin,rigid,solid,trim);
   body.traverse(o=>{if(o.material===m.Esmalte)thinPanelRows(o.geometry);});
 }
@@ -165,17 +171,20 @@ function anchors(root,opt,scale) {
   for(const side of [-1,1])for(const prefix of ['trail-rear','exhaust']){
     const o=new T.Object3D(),trail=prefix==='trail-rear';
     o.name=prefix+(side<0?'-left':'-right');o.userData.socket=prefix;
-    o.position.set(side*(trail?opt.axle:.47),trail?.035:.24,trail?opt.rear:tails[opt.id]).multiplyScalar(scale);
+    o.position.set(side*(trail?opt.rearAxle??opt.axle:.47),trail?.035:.24,trail?opt.rear:tails[opt.id]).multiplyScalar(scale);
     root.add(o);out[o.name]=o;
   }
   return out;
 }
 
 function wheelData(wheels,opt,materials,scale) {
-  return wheels.map(({pivot,spin,s,front})=>{
-    pivot.userData.side=s;spin.userData.radius=opt.radius*scale;
+  return wheels.map(({pivot,spin,s,front,width,radius})=>{
+    pivot.userData.side=s;spin.userData.radius=radius*scale;spin.userData.treadWidth=width*scale;
+    // Carried through cloned rival rigs as well as the player model.
+    pivot.userData.restY??=pivot.position.y;
+    pivot.userData.roadField=front?(s<0?'wheelFL':'wheelFR'):(s<0?'wheelRL':'wheelRR');
     return {
-      steer:pivot,roll:spin,side:s,front,width:opt.width*scale,radius:opt.radius*scale,
+      steer:pivot,roll:spin,side:s,front,width:width*scale,radius:radius*scale,
       tire:spin.children.find(o=>o.material===materials.Rotulo||o.material===materials.rubber),
       rim:spin.children.find(o=>o.material===materials.rims)
     };
@@ -261,7 +270,9 @@ function refitWheels(model,car,kit) {
 }
 
 export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,previewKit}={}) {
-  const slot=catalogSlot(vehicle.id),kit=previewKit?validateKit(slot.model,previewKit):resolveWorkshopKit(slot.id);
+  const slot=catalogSlot(vehicle.id),kit=previewKit?validateKit(slot.model,previewKit,slot.id):resolveWorkshopKit(slot.id);
+  // Rivals may share a local player's model, never their personal inscription.
+  if(quality==='rival')Object.assign(kit,{visorMode:0,visorPilot:'',visorTeam:''});
   const colors=palette(slot.model,kit);
   const car=customCar(slot.model,kit,{service:quality==='garage'});
   const {root,body,opt,wheels}=car;
@@ -288,6 +299,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   Object.assign(root.userData,{
     vehicleId:slot.id,chassis:slot.model,skin:kit.skin,studioQuality:quality,
     wheelRadius,wheelbase:(opt.front-opt.rear)*size,track:opt.axle*2*size,
+    travel:vehicle.handling?.suspensionTravel??.075,
     axes:'+Y up, +Z forward',customization:{version:2}
   });
   let disposed=false;

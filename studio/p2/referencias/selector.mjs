@@ -11,11 +11,11 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:[
 ]})
 const errors=[]
 try{
-  for(const [width,height,touch,folder,start] of [
+  const extra=process.argv.slice(3).map(s=>[390,844,true,...s.split('/')])
+  for(const [width,height,touch,folder,start] of (extra.length?extra:[
     [1366,840,false,'stingray-gt','c7-sport'],[390,844,true,'stingray-gt','c7-sport'],
     [320,640,true,'silvia-s15','s15'],[844,390,true,'taller-vehiculos','apex'],
-    ...process.argv.slice(3).map(s=>[390,844,true,...s.split('/')])
-  ]){
+  ])){
     if(process.env.PRLSIZE&&Number(process.env.PRLSIZE)!==width)continue
     const p=await browser.newPage({offline:true,viewport:{width,height},hasTouch:touch,deviceScaleFactor:1})
     p.on('pageerror',e=>errors.push(e.message))

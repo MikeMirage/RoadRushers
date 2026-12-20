@@ -59,3 +59,39 @@ test('only three nearby solid rivals can add spray to the shared pool and never 
  run()
  assert.equal(fx.activeCount,0)
 })
+
+test('the fast sand spray follows distance at any frame rate without shortening the long plume',()=>{
+  const run=(speed,hz)=>{
+    const fx=new DriftEffects(new Scene(),new Texture());
+    const pose={x:0,z:0,heading:0,speed,grounded:true};
+    const at=(x,z,tint)=>{tint?.setRGB(x<0?1:.1,.4,x>0?1:.1);return {height:0};};
+    for(let frame=0;frame<=hz;frame++){
+      pose.z=frame*speed/hz;
+      fx.update(1/hz,pose,true,'sand',{id:'world-sahara'},null,null,at);
+    }
+    return fx;
+  };
+  const slow=run(19,60),fast=run(35,60);
+  assert.ok(fast.contactIndex/35>slow.contactIndex/19);
+  assert.equal(fast.contactIndex,run(35,30).contactIndex);
+  assert.equal(fast.contactIndex,run(35,120).contactIndex);
+  assert.ok(fast.particles.some(p=>p.sand&&p.duration-p.life>.9));
+  let near=0;
+  for(const [i,p] of fast.pool.entries())if(p.contact&&p.life>0){
+    const k=i*3;
+    assert.ok(fast.positions[k+2]<35);
+    if(fast.positions[k+2]>32)near++;
+    assert.ok(fast.positions[k]<0?fast.colors[k]>fast.colors[k+2]:fast.colors[k]<fast.colors[k+2]);
+  }
+  assert.ok(near>=10);
+  assert.equal(new Set(fast.smoke.geometry.index.array.slice(0,fast.smoke.geometry.drawRange.count)).size,fast.smoke.geometry.drawRange.count);
+  const car={x:0,z:35,heading:0,speed:35},births=fast.contactIndex;
+  for(const part of [{grounded:false},{inWater:true},{recovering:true},{rollover:{gap:1}}]){
+    for(let i=0;i<9;i++)fast.update(1/30,{...car,...part,z:car.z++},true,'sand',{id:'world-sahara'});
+    assert.equal(fast.contactIndex,births);
+  }
+  assert.ok(!fast.pool.some(p=>p.contact&&p.life));
+  fast.reset();
+  assert.equal(fast.contactIndex,0);
+  assert.equal(run(8,60).contactIndex,0);
+});

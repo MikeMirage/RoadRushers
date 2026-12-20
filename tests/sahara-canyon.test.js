@@ -10,7 +10,6 @@ import { exposeRallyProps } from '../src/rally-anchors.js'
 import { RallyInteraction } from '../src/rally-interaction.js'
 import { registerBoulders, resolveBoulders, stoneFootprint } from '../src/rally-boulders.js'
 import { DriftEffects } from '../src/drift-effects.js'
-import { rollPose } from '../src/rally-roll.js'
 
 test('Sahara prints share a batch and shadow clock, clear the track and release their custom depth material',()=>{
   const circuit=new Circuit(playgroundTracks().find(t=>t.id==='world-sahara'))
@@ -107,9 +106,8 @@ test('the long face glances without a speed boost, its upper overhang and rounde
   }finally{clear()}
 })
 
-test('the body accelerates through inversion and the same strike or landing never emits sand twice',()=>{
-  const r={duration:1,halfWidth:1,energy:.7,sign:1,age:.25}
-  assert.ok(rollPose(r).roll<Math.PI*.5)
+test('the rock, door and roof each emit dust once and the rescue itself stays clean',()=>{
+  const r={hit:null}
   const fx=new DriftEffects(new T.Scene(),new T.Texture())
   const drive={x:0,y:0,z:0,speed:0,slip:0,heading:0,grounded:false,rollover:r,
     rockStrike:{x:1,z:0,nx:1,nz:0,strength:1}}
@@ -119,12 +117,19 @@ test('the body accelerates through inversion and the same strike or landing neve
   assert.ok(hit>0)
   update()
   assert.equal(fx.smokeIndex,hit)
-  Object.assign(drive,{grounded:true,rollover:null,landing:.84})
+  r.hit={strength:.84}
   update()
   const landed=fx.smokeIndex
   assert.ok(landed>hit)
   update()
   assert.equal(fx.smokeIndex,landed)
+  r.hit={strength:.68}
+  update()
+  const roof=fx.smokeIndex
+  assert.ok(roof>landed)
+  Object.assign(drive,{grounded:true,rollover:null,rockStrike:null})
+  update()
+  assert.equal(fx.smokeIndex,roof)
   assert.ok(fx.positions.every(Number.isFinite))
   fx.reset()
 })

@@ -3,7 +3,7 @@ import {setStopPower} from './cars.js'
 import {garageLighting} from './hangar.js'
 import {prepareWorkshopShine} from '../../src/workshop-shine.js'
 import * as T from 'three'
-import {coatPane} from './optics.js'
+import {coatPane,lightsRoad} from './optics.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 const clamp=T.MathUtils.clamp
@@ -286,14 +286,21 @@ export function finishCar(car,studio){
       u.uBody.value.copy(body.matrixWorld).invert()
       setStopPower(m.Pilotos,s.brakes?2.8:night?.19:.055)
       u.uShift.value=s.sweep?(t*.145)%1:0
-      const intensity=s.lights?s.intensity/100*open:0
+      // Fixed lights remain available when the main pods are down.
+      const intensity=s.lights?s.intensity/100*(car.opt.poster?1:open):0
+      if(car.beamModes)car.beamModes.value.set(s.highBeam?1:0,s.fogLamps?1:0,open)
       m.Faros.emissiveIntensity=intensity*.96
       m.Intermitente.emissiveIntensity=s.blink?(Math.sin(t*8)>0?3.2:.08):.12
       camera.getWorldDirection(cameraDirection).negate()
       const front=clamp((cameraDirection.z+.1)*1.5,0,1)
       for(const {sprite,o,side,amplitude,pool} of blooms){
+        if(!lightsRoad(car,o)||car.beamModes&&car.flaps.includes(o.parent)&&open<.6){
+          sprite.visible=pool.visible=false
+          continue
+        }
         sprite.visible=!bay && intensity>0 && front>0 && s.glow>0
-        pool.visible=amplitude===1 && intensity>0 && ambient<45 && s.glow>0
+        const dipped=open<.6&&o.userData.dipped
+        pool.visible=(amplitude===1||dipped) && intensity>0 && ambient<45 && s.glow>0
         if(!sprite.visible&&!pool.visible)continue
         if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere()
         vector.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld)

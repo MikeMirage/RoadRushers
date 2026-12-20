@@ -96,16 +96,16 @@ export function fitLettering(car){
   if(!kit.lettering)return
   const mat=m.Rotulo=m.Caucho.clone()
   mat.name='Tinta sobre caucho'
-  const truck=opt.id==='raptor'
+  const truck=opt.id==='raptor'||opt.raid
   const low=truck?.604:opt.id==='velo'?.69:.725
   const high=kit.tires===3?.909:!kit.tires&&truck?.907:.951
   const profiles=new Set(['Neumático','Balón clásico','Banda blanca','Talón','Semislick',
     'Testigo de compuesto','Talón deportivo','Carcasa de tierra'])
-  for(const {spin,s} of car.wheels){
+  for(const {spin,s,radius} of car.wheels){
     for(const piece of spin.children)if(profiles.has(piece.name)){
       // The original stock lathe is mirrored in X, the aftermarket ones
       // are rotated as solids. Distinguish these for left-hand lettering.
-      project(piece,mat,s<0?.5:0,s<0&&!kit.tires?1:-1,s,low*opt.radius,high*opt.radius)
+      project(piece,mat,s<0?.5:0,s<0&&!kit.tires?1:-1,s,low*radius,high*radius)
     }
   }
   const spare=body.getObjectByName('Flanco')

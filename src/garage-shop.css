@@ -22,6 +22,7 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 .bay-info,.bay-stats,.bay-tools{position:absolute;z-index:2;color:#fff;display:flex}
 .bay-info,.bay-stats{pointer-events:none;text-shadow:0 2px 8px #0008}
 .bay-info{top:14px;left:4%;flex-direction:column;gap:6px;max-width:calc(96% - 125px);font:800 12px/1 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bay-info .bay-engine{color:#c7ddf4;letter-spacing:.04em;font-size:clamp(10px,2.75vw,13px);line-height:1.25}
 .bay-info b{display:inline-block;padding:4px 9px;margin-right:5px;background:#f41235;transform:skewX(-9deg)}
 #garage-content .bay-info h2{margin:0;font:var(--bay-font);font-size:clamp(25px,7.5vw,48px);color:white;letter-spacing:-.01em}
 #garage-content .bay-tools{right:3%;top:12px;gap:6px}

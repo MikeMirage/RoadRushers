@@ -1,3 +1,4 @@
+import {allowsPart} from '../studio/p2/power.js';
 import {cosmetics,auraFamily} from './car-progression.js';
 // One selection per order. The race's power upgrades keep their own prices and cards.
 import {installation,keyFor,palette,validateKit} from '../studio/p2/fitment.js';
@@ -22,7 +23,8 @@ export function quotePart(league,id,base,tint,key,value){
   if(!paint)draft[key]=value;
   if(key==='label'&&value&&!base.lettering)draft.lettering=1;
   if(key==='flame'&&value&&!base.exhaust)draft.exhaust=1;
-  const kit=validateKit(model,draft);
+  if(!allowsPart(model,key,id))throw Error('Componente de fábrica no modificable.');
+  const kit=validateKit(model,draft,id);
   const applied=paint?tint[key]===value:same(base,kit);
   const colors=palette(model,kit);
   const patch=paint?{[key]:value}:key==='skin'?{color:colors.paint,secondary:colors.accent,rimColor:colors.rim,wrap:'none'}:null;
@@ -31,7 +33,7 @@ export function quotePart(league,id,base,tint,key,value){
   // Cosmetic variants include any required supporting piece in the displayed price.
   const fresh=paint?!unlocked.includes(token):!!installation(id,model,base,kit,key).piece;
   const included=!applied&&fresh&&league.state.packItems?.[key]===true;
-  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price:applied||!fresh||included?0:prices[key],revision:league.state.revision};
+  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price:applied||!fresh||included||league.storage?.testMode&&league.state.testAccess?0:prices[key],revision:league.state.revision};
 }
 
 // Use the original finish for each channel. Preview does not change the save.

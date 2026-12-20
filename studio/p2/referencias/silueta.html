@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karrera 992 · Control de silueta</title><style>
+@font-face{font-family:Pista;src:url(tipos/titular.woff2)}@font-face{font-family:DM;src:url(tipos/lectura.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#11111d;color:#eeeeff;font:15px DM,sans-serif}main{max-width:1080px;padding:16px;margin:auto}a{color:#8ddcff}h1,h2,p,figure{margin:0}h1,b{font:41px Pista}h1 span,b{color:#86dcff}header,footer,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}nav{justify-content:start}button{color:#ecebff;background:#303148;padding:10px 17px;border:0;border-radius:6px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#ffe595;color:#181829}figure{margin:13px 0;background:#56556c}article{position:relative;aspect-ratio:1380/390;overflow:hidden}img,svg{position:absolute;width:100%;inset:0}img{transform:translateY(-28.42%)}figcaption{display:flex;align-items:center;gap:16px;background:#232336;padding:7px 14px}b{font-size:23px}footer,p{color:#c0c1d4;line-height:1.55;font-size:14px}p{margin-top:8px}body.clean svg{display:none}@media(max-width:600px){main{padding:10px}h1{font-size:34px}button{padding:8px}figcaption{font-size:12px;gap:9px;padding:7px}b{font-size:18px}article{aspect-ratio:1380/500}img{transform:translateY(-22%)}svg{top:11%}}
+</style><main><header><h1>KARRERA <span>992</span></h1><nav><button aria-pressed="true">Perfil</button><button aria-pressed="false">Planta</button><button aria-pressed="true">Plano</button></nav><a href="index.html?hoja=kits">Kits 3D ↗</a></header>
+<div id="vistas"></div><footer><a href="planos/rescate.pdf#page=34">Plano de fábrica · pág. 34</a><a href="planos/ficha.pdf#page=3">Cotas · pág. 3</a><a href="coches.html?car=c992&vista=perfil">Abrir en el taller ↗</a></footer>
+<p>La línea amarilla une 49 mediciones del dibujo de fábrica. Se comparan los dos modelos a la misma escala, con la misma cámara. La desviación media se calcula en los 41 cortes centrales comunes. La planta excluye los retrovisores.</p></main><script>
+const {puntos,datos}=/*medidas*/{}
+let topView=false
+const botones=document.querySelectorAll('button')
+function draw(){
+ const k=1.5*751.26859375*(topView?.96:1.02)/5770,cy=299.15390625*1.5
+ const pts=s=>puntos.map(([z,h,w])=>[690-z*k,cy+(topView?s*w:584-h)*k].join(',')).join(' ')
+ const lines=(topView?[1,-1]:[1]).map(s=>'<polyline fill="none" stroke="#ffe076" stroke-width="2.6" points="'+pts(s)+'"/>').join('')
+ document.getElementById('vistas').innerHTML=datos.map(({medidas:m,desviacionMedia:d},i)=>{
+ let foto=(topView?['planta-antes','cenital']:['perfil-antes','perfil'])[i]
+ return '<figure><figcaption><b>'+(i?'AHORA':'ANTES')+'</b>'+[m.largo,m.ancho,m.alto].join(' × ')+' mm &nbsp; · &nbsp; Batalla '+m.batalla+' mm &nbsp; · &nbsp; Desviación '+(topView?'de semiancho ':'de altura ')+d[+topView].toLocaleString('es-ES')+' mm</figcaption><article><img alt="'+foto+'" src="vistas/c992-'+foto+'.jpg"><svg viewBox="0 245 1380 390">'+lines+'</svg></article></figure>'
+ }).join('')
+ botones[0].setAttribute('aria-pressed',!topView);botones[1].setAttribute('aria-pressed',topView)
+}
+botones[0].onclick=()=>{topView=false;draw()}
+botones[1].onclick=()=>{topView=true;draw()}
+botones[2].onclick=()=>botones[2].setAttribute('aria-pressed',!document.body.classList.toggle('clean'))
+draw()</script>

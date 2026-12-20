@@ -1,18 +1,27 @@
 import {MUSIC_TRACKS} from '../../src/music-library.js'
 import {drivingAt,transmissionAt,length,lineOffset,gantries,isLampPost,isBoard} from './film-lap.js'
 import {filmSamples,screenFilm} from '../../src/audio.js'
-import {blendLoopEdges} from '../../src/driving-audio-mix.js'
+import {powertrains} from '../../src/powertrain.js'
+import {engineSignature,motorLoops,pressureLoop,shiftBuffer} from '../../src/engine-voice.js'
+import {allowsPart} from './power.js'
+import {drivingMix,blendLoopEdges} from '../../src/driving-audio-mix.js'
+import {roadCuts} from '../../src/road-cuts.js'
 import {loadPreferences} from '../../src/preferences.js'
 
 const clamp=v=>Math.min(1,Math.max(0,v))
 const sat=(x,a,b)=>clamp((x-a)/(b-a))
-const banks={apex:[4,1.01],stratos:[6,1.08],velo:[8,.79],raptor:[8,.72],'c7-sport':[8,.92],s15:[4,1.13]}
-export function voicing(id,{engine=0,exhaust=0,turbo=0,tires=0,brakes=0}={}){
-  const [cylinders,pitch]=engine===3?[8,.86]:banks[id]
-  return {cylinders,pitch,intake:[.62,1,1.3,1.15][engine],pipe:[.65,1.08,1.17,1.38][exhaust],
-    cutoff:[1200,3400,2250,2780][exhaust],spread:[.04,.1,.3,.44][exhaust],
-    boost:[0,.68,.88,1][turbo],turboHz:[0,1210,1730,1460][turbo],
-    tread:[1,.88,.74,1.42][tires],brake:[.4,.64,.85,1][brakes]}
+// Use the chassis ID (including the starter pickup), never a save-slot ID.
+// Pitch reports relative redline for the old preview API, not a resampling factor.
+export function voicing(id,kit={}){
+  const powertrain=powertrains[id]??powertrains.apex
+  const hardware=allowsPart(id,'engine')?kit:{...kit,engine:0,turbo:0}
+  const signature=engineSignature(powertrain,hardware)
+  const {turbo=0,exhaust=0,tires=0,brakes=0}=hardware
+  return {powertrain,signature,cylinders:Number(signature.bank.slice(1))||0,
+    pitch:powertrain.limit/7460,spread:[.04,.1,.3,.44][exhaust]??.04,
+    // Kit settings and factory induction are independent.
+    boost:[0,.68,.88,1][turbo]??0,turboHz:[1230,1210,1730,1460][turbo]??1230,
+    tread:[1,.88,.74,1.42][tires]??1,brake:[.4,.64,.85,1][brakes]??.4}
 }
 
 // Use the same stations as the meshes. At each pass the pressure rises
@@ -44,43 +53,50 @@ export function trackSound(distance,speed){
 
 // Create control curves at 120 Hz independently of render frame rate.
 // The near wheel, the pipes and the aerial each have their own perspective.
-export function cues(period,shotAt){
+export function cues(period,shotAt,spec){
   const n=Math.round(period*120),frames=[]
   let charge=0,release=0,near=0,tail=0,far=0
   for(let i=0;i<=n;i++){
     const t=i*period/n,{shot}=shotAt(t)
-    const {rpm,load,clutch,popAge,popLevel,shiftAge}=transmissionAt(t,period)
+    const box=transmissionAt(t,period,spec)
+    const {rpm,limit,load,clutch,popAge,popLevel,shiftAge,gear,up,electric}=box
     const {v,brake,lateral,distance}=drivingAt(t,period)
-    const speed=v/29,rev=rpm/7300
-    const target=rev*load
+    const speed=v/29,rev=clamp(rpm/limit)
+    const {engine,engineRate,engineHz}=drivingMix({speed:v,transmission:box})
+    const target=electric?0:rev*load
     if(i===0)charge=target
     release=Math.max(release*.954,(charge-target)*charge)
     charge+=(target-charge)*(charge<target?.032:.078)
     near+=((shot===2?1:0)-near)*.096
     tail+=(([0,0,0,.53,1,.2,.04][shot])-tail)*.096
     far+=((shot===5?1:0)-far)*.085
-    frames.push({rev,rpm,load,speed,brake,charge,release,near,tail,far,
+    const blip=up?0:clutch
+    const torque=(.34+.66*load+.30*blip)*(1-(up?.72:.29)*clutch)
+    frames.push({rev,rpm,load,speed,brake,charge,release,near,tail,far,gear,
+      engine,engineHz,engineRate,blip,up:up?1:0,
       ...trackSound(distance,speed),reverse:shot===0||shot===1||shot===6?-1:1,
-      torque:(.48+.52*load)*(1-.71*clutch)*(1-.39*far),
+      torque:torque*(1-.39*far),
       scrub:sat(Math.abs(lateral),.44,1.12)*(.39+.65*near),
-      bang:popLevel*(Math.exp(-popAge*22)+.39*Math.exp(-Math.abs(popAge-.098)*58)),
-      kick:Math.exp(-shiftAge*23),shiftAge})
+      bang:electric?0:popLevel*(Math.exp(-popAge*22)+.39*Math.exp(-Math.abs(popAge-.098)*58)),
+      kick:!box.shiftId||electric||shiftAge>.29?0:Math.exp(-shiftAge*23),shiftAge})
   }
   return frames
 }
 
-async function soundtrack(period,shotAt,kit){
+export async function soundtrack(period,shotAt,kit,engineVolume=.8,effectsVolume=.8){
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext
   const rate=44100,ctx=new Offline(2,Math.round(period*rate),rate)
   const samples=filmSamples()
-  const [voice,tyre]=await Promise.all(samples.map(async url=>{
+  const [voice,tyre,road]=await Promise.all(samples.map(async (url,index)=>{
+    if(kit.signature.electric&&index===0)return null
     try{
       const response=await fetch(url)
       const decoded=await ctx.decodeAudioData(await response.arrayBuffer())
-      return blendLoopEdges(decoded,ctx,.095)
+      if(index===2)return decoded
+      return blendLoopEdges(decoded,ctx,index===0?.035:.095)
     }catch{return null} // Synthesised engine and tyre beds also work offline.
   }))
-  const timeline=cues(period,shotAt)
+  const timeline=cues(period,shotAt,kit.powertrain)
   const curve=(param,value)=>{
     if(typeof value==='number')param.value=value
     else param.setValueCurveAtTime(Float32Array.from(timeline,value),0,period)
@@ -98,11 +114,16 @@ async function soundtrack(period,shotAt,kit){
     gain.gain.value=.149;pan.pan.value=side*.87
     bus.connect(wall);wall.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(compressor)
   }
-  function layer(source,gain,hz,type='lowpass',position=0,q=.6){
+  const motor=ctx.createGain()
+  motor.gain.value=clamp(engineVolume)/.8
+  const sub=ctx.createBiquadFilter()
+  sub.type='highpass';sub.frequency.value=44;sub.Q.value=.54
+  motor.connect(sub);sub.connect(bus)
+  function layer(source,gain,hz,type='lowpass',position=0,q=.6,out=bus){
     const filter=ctx.createBiquadFilter(),level=ctx.createGain(),pan=ctx.createStereoPanner()
     filter.type=type;filter.Q.value=q
     curve(filter.frequency,hz);curve(level.gain,gain);curve(pan.pan,position)
-    source.connect(filter);filter.connect(level);level.connect(pan);pan.connect(bus)
+    source.connect(filter);filter.connect(level);level.connect(pan);pan.connect(out)
     source.start(0)
   }
   function loop(buffer,pitch){
@@ -110,10 +131,8 @@ async function soundtrack(period,shotAt,kit){
     a.buffer=buffer;a.loop=true;curve(a.playbackRate,pitch)
     return a
   }
-  function tone(type,freq){
+  function tone(freq){
     const osc=ctx.createOscillator()
-    if(typeof type==='string')osc.type=type
-    else osc.setPeriodicWave(type)
     curve(osc.frequency,freq)
     return osc
   }
@@ -125,36 +144,55 @@ async function soundtrack(period,shotAt,kit){
     data[i]=seed/2147483648-1
   }
   const hiss=(rate,gain,hz,pan=0,q=.66)=>layer(loop(noise,rate),gain,hz,'bandpass',pan,q)
-  const {pitch,cylinders,pipe,spread,cutoff,intake,boost,turboHz,tread,brake}=kit
-  if(voice)layer(loop(voice,f=>pitch*(.38+f.rev*.88)),f=>f.torque*(1.08+pipe*.5+f.tail*.55),
-    f=>1250+f.load*cutoff+f.near*620)
-  // Combustion orders of a four-stroke. Uneven pulse weights add the low
-  // half-orders underneath the brighter induction harmonics.
-  const partials=new Float32Array(42)
-  for(let k=1;k<partials.length;k++){
-    const even=k%cylinders===0
-    partials[k]=(even?1.05:k===cylinders/2?.88:k===2?.47:.105)*Math.exp(-k/17)
+  const {signature:s,spread,turboHz,tread,brake}=kit
+  // Same loops and crank calibration as MotorVoice. Camera distance and the
+  // tail/bonnet shots change the balance, never the pitch or the gear timing.
+  const [exhaust,inlet]=motorLoops(ctx,s)
+  const rateAt=f=>s.electric?Math.max(.04,f.rev*4.4):f.rpm/3600
+  const level=f=>s.electric?clamp(f.rev*9)*(.12+.12*f.load)*(1-.39*f.far):(.205+.134*f.rev)*f.torque
+  const car=(src,gain,hz,type='lowpass',pos=0,q=.58)=>layer(src,gain,hz,type,pos,q,motor)
+  car(loop(exhaust,rateAt),f=>level(f)*s.pipe*(1.83+.76*f.tail),
+    f=>s.electric?1100:(410+f.rev*930+f.load*1240)*s.brightness,'lowpass',spread*.26)
+  car(loop(inlet,rateAt),f=>(s.electric?level(f):f.torque*(.12+.26*f.rev))*s.intake*(1.82-.52*f.tail+.25*f.near),
+    f=>s.electric?460+f.rev*1550:490+f.rev*880,'bandpass',-.1,.86)
+  car(loop(pressureLoop(ctx,s),s.electric?1:rateAt),
+    f=>1.72*(s.electric?.15*f.rev:f.torque*(.33+.34*f.rev)*s.intake),
+    f=>(s.low?195:320)+(s.rotary?880:510)*f.rev,'bandpass',.04,.69)
+  if(!s.electric){
+    const shifts=[shiftBuffer(ctx,s,false),shiftBuffer(ctx,s,true)]
+    for(let i=0;i<timeline.length-1;i++){
+      const f=timeline[i]
+      if(f.kick!==1)continue
+      const event=ctx.createBufferSource(),gain=ctx.createGain()
+      event.buffer=shifts[f.up]
+      gain.gain.value=(f.up?.25:.175)*(.54+.46*f.rev)*s.pipe*(1.84-.64*f.far)
+      event.connect(gain);gain.connect(motor)
+      event.start(i*period/(timeline.length-1))
+    }
+    if(voice&&s.bed)car(loop(voice,f=>f.engineRate),f=>f.engine*s.bed*(1.78+.6*f.tail)*(1-.39*f.far),
+      f=>f.engineHz+f.near*310)
+    // Shift contact and exhaust are separate. A throttle stab need not shift,
+    // and a lifted downshift gets a rev blip instead of another full cut.
+    const pop=f=>s.diesel?0:f.bang*(f.up?.86:.57)
+    car(loop(noise,.73),f=>.36*s.pipe*pop(f),660,'bandpass',.12)
+    car(tone(f=>59+pop(f)*102),f=>.14*s.pipe*pop(f),220)
+    if(s.boost){
+      car(tone(f=>820+turboHz*f.charge),f=>.014*s.boost*f.charge*f.charge,3300,'lowpass',-.19)
+      car(loop(noise,1.21),f=>s.boost*(.036*f.charge+.26*f.release),
+        f=>1200+2300*f.charge,'bandpass',.23,1.64)
+    }
   }
-  const pulse=ctx.createPeriodicWave(new Float32Array(partials.length),partials)
-  for(const side of [-1,1]){
-    const bank=tone(pulse,f=>pitch*f.rpm/120*(1+side*spread*.009))
-    layer(bank,f=>f.torque*(.14+.073*f.tail)*pipe*(voice?1:1.7),
-      f=>440+cutoff*(.23+.77*f.load),'lowpass',side*spread)
-  }
-  // Intake rasp and valvetrain ride above the bass on a phone speaker.
-  layer(tone(pulse,f=>pitch*f.rpm/120),f=>.17*intake*f.torque,
-    f=>620+800*f.rev,'bandpass',-.1,1.16)
-  layer(tone('triangle',f=>pitch*f.rpm/60),f=>.077*f.torque+.095*f.kick,435)
-  hiss(.93,f=>.146*intake*f.torque*(1-.38*f.tail),f=>225+f.rev*550,-.1,1.24)
-  hiss(.73,f=>.53*pipe*f.bang+.24*f.kick,660,.12)
-  layer(tone('sine',f=>59+f.bang*102),f=>.235*pipe*f.bang+.12*f.kick,220)
-  if(boost){
-    layer(tone('sine',f=>440+turboHz*f.charge),f=>.015*boost*f.charge*f.charge,3300,'lowpass',-.19)
-    hiss(1.21,f=>boost*(.039*f.charge+.39*f.release),f=>1200+2300*f.charge,.23,1.64)
-  }
-  if(tyre)layer(loop(tyre,f=>.9+.18*f.speed),f=>.25*f.scrub,1850,'lowpass',.23)
-  hiss(1.09,f=>.29*tread*f.texture*f.speed*(.83+f.near),f=>420+250*f.speed,.22)
-  hiss(.97,f=>.082*f.scrub+.068*brake*f.brake*(.4+f.near),f=>1120+f.speed*499,.28,3.5)
+  const fx=clamp(effectsVolume)/.8
+  if(tyre)layer(loop(tyre,f=>.9+.18*f.speed),f=>fx*.25*f.scrub,1850,'lowpass',.23)
+  // The staged lap is paved. Use the circuit tyre bed at wheel speed.
+  if(road){
+    const contact=loop(road,f=>.62+.57*f.speed)
+    const [start,duration]=roadCuts.asphalt
+    contact.loopStart=start;contact.loopEnd=start+duration
+    layer(contact,f=>fx*.16*tread*f.speed*(.76+.66*f.near)*(1-.61*f.far),
+      f=>1030+950*f.speed,'lowpass',f=>.22*f.reverse)
+  }else hiss(1.09,f=>fx*.29*tread*f.texture*f.speed*(.83+f.near),f=>420+250*f.speed,.22)
+  hiss(.97,f=>fx*(.082*f.scrub+.068*brake*f.brake*(.4+f.near)),f=>1120+f.speed*499,.28,3.5)
   for(const side of [-1,1])hiss(1+side*.023,f=>.187*f.speed*f.speed*(1+f.far),f=>182+440*f.speed,side*.84)
   for(const side of [-1,1]){
     const pass=f=>(side===-1?f.left:f.right)*(1-.38*f.far)
@@ -162,7 +200,7 @@ async function soundtrack(period,shotAt,kit){
     hiss(.64+.073*side,f=>.56*pass(f),f=>570+330*f.approach,f=>side*.84*f.reverse,1.05)
     hiss(.97-.035*side,f=>.16*pass(f),f=>1790+1060*f.approach,f=>side*.72*f.reverse,1.22)
     hiss(.44-.044*side,f=>.41*pass(f),f=>177+86*f.approach,side*.48)
-    hiss(.51+.046*side,f=>.164*f.speed*tread*f.texture,f=>148+f.speed*128,side*.67)
+    hiss(.51+.046*side,f=>fx*(road?.062:.164)*f.speed*tread*f.texture,f=>148+f.speed*128,side*.67)
     hiss(1.13+.031*side,f=>.042+.132*f.crowd,720+side*110,side*.83,2.1)
     hiss(1.32+.033*side,f=>.018+.065*f.crowd,1420+side*170,side*.94,1.54)
   }
@@ -173,9 +211,10 @@ async function soundtrack(period,shotAt,kit){
     const channel=mix.getChannelData(c)
     for(let i=0;i<channel.length;i++)peak=Math.max(peak,Math.abs(channel[i]))
   }
+  const trim=Math.min(1,.824/peak)
   for(let c=0;c<2;c++){
     const channel=mix.getChannelData(c)
-    for(let i=0;i<channel.length;i++)channel[i]*=.824/peak*clamp(i/800)*clamp((channel.length-1-i)/3700)
+    for(let i=0;i<channel.length;i++)channel[i]*=trim*clamp(i/800)*clamp((channel.length-1-i)/3700)
   }
   return mix
 }
@@ -183,17 +222,17 @@ async function soundtrack(period,shotAt,kit){
 export const theme=MUSIC_TRACKS['suno-golden-apex-a']
 // The beat enters at ~16.47 s in the original. Land it on the 13.15 s
 // rear close-up and leave the last travelling shot for the natural decay.
-export function musicGain(t,shotAt,period){
+export function musicGain(t,shotAt,period,spec){
   const cuts=[0,4.2,6.8,9.65,13.15,15.95,19,period]
   const gain=[1.04,.69,.8,1.18,.66,1.03,1.13,0]
   const i=shotAt(t).shot
   const ramp=sat(cuts[i+1]-t,0,.41)
-  const box=transmissionAt(t,period)
+  const box=transmissionAt(t,period,spec)
   return (gain[i]*ramp+gain[i+1]*(1-ramp))*sat(t,0,.32)*sat(period-t,0,.97)
     *(1-.42*box.flash-.14*box.clutch)
 }
 
-async function editSong(ctx,engine,period,shotAt){
+async function editSong(ctx,engine,period,shotAt,spec){
   const url=import.meta.env.BASE_URL+theme.file.slice(2)
   const res=await fetch(url)
   if(!res.ok)throw Error('music')
@@ -204,7 +243,7 @@ async function editSong(ctx,engine,period,shotAt){
     const a=engine.getChannelData(ch),b=raw.getChannelData(ch%raw.numberOfChannels),out=mix.getChannelData(ch)
     let g0=0
     for(let i=0;i<out.length;i+=128){
-      const g1=musicGain(Math.min(period-.00001,(i+128)/rate),shotAt,period)
+      const g1=musicGain(Math.min(period-.00001,(i+128)/rate),shotAt,period,spec)
       for(let j=i;j<Math.min(i+128,out.length);j++){
         const k=(cue+j/rate)*raw.sampleRate,n=Math.floor(k)
         const sample=b[n]+(k-n)*(b[n+1]-b[n])
@@ -235,11 +274,11 @@ export class FilmAudio {
         await Promise.race([ctx.resume(),new Promise(resolve=>setTimeout(resolve,1100))])
       }
       if(ctx.state!=='running'||this.closed)return false
-      this.preparation??=soundtrack(this.period,this.shot,this.spec)
+      this.preparation??=soundtrack(this.period,this.shot,this.spec,this.settings.engineVolume,this.settings.effectsVolume)
       const engine=await this.preparation
       if(this.closed)return false
       if(music){
-        this.edit??=editSong(ctx,engine,this.period,this.shot)
+        this.edit??=editSong(ctx,engine,this.period,this.shot,this.spec.powertrain)
         this.scored=await this.edit
       }
       this.mix=engine

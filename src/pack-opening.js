@@ -41,6 +41,12 @@ function shoot(stage,drop,from,to,duration){
 
 function prepare(hub,drop,league){
   const el=hub.querySelector(drop.target);
+  // Reveal the destination for this delivery only. Preserve saved folds.
+  const shelf=el?.closest('.pit-grid[hidden]');
+  if(shelf){
+    shelf.hidden=false;
+    shelf.closest('.pit-group')?.querySelector('[data-pit-fold]')?.setAttribute('aria-expanded','true');
+  }
   const meter=el?.querySelector('.car-meter'),label=el?.querySelector('[data-card-count]');
   if(!meter||!label||!drop.car)return {el};
   const before=Math.max(0,league.state.cards[drop.car]-drop.count);

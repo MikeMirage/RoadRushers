@@ -46,7 +46,7 @@ test('P2 hard stop releases rolling blur while the speed slider stays at its sel
 });
 
 test('all chassis share the exposure mesh per car, leave the spare alone and release all effects',()=>{
-  for(const [index,id] of ['apex','stratos','velo','raptor','c7-sport','s15'].entries()){
+  for(const [index,id] of ['apex','stratos','velo','raptor','c7-sport','s15','c992'].entries()){
     const i=index%4;
     const car=customCar(id,validateKit(id,{tires:i,rims:i,brakes:i,lettering:1}));
     const motion=withWheelMotion(car,car.power.mount());

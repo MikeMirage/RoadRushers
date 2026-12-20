@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3,Box3 } from 'three';
 import { ORIGINAL_VEHICLES,SURFACES } from '../src/config.js';
-import { ORIGINAL_VEHICLES as WORKSHOP } from '../src/game-catalog.js';
+import { VEHICLES as WORKSHOP } from '../src/game-catalog.js';
 import { DriveModel } from '../src/physics.js';
 import { buildVehicle,setBrakeLights } from '../src/vehicles.js';
 import { animateVehicle } from '../src/vehicle-pose.js';
@@ -84,13 +84,16 @@ test('springs, load transfer and driving remain comparable at 60 and 120 Hz duri
   }
 });
 
-test('five workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
-  assert.equal(WORKSHOP.length,5);
+test('all 38 workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
+  assert.equal(WORKSHOP.length,38);
   for(const v of WORKSHOP){
     const model=buildVehicle(v),qa=inspectVehicle(model);assert.deepEqual(qa.errors,[],v.id);
     assert.ok(qa.triangles>18000&&qa.triangles<45000);assert.ok(qa.primitives<38);
     const aspect=qa.dimensions[2]/qa.dimensions[0];
-    const reference={apex:1.92,coda:2.03,velo:1.76,stratos:1.89,'c7-sport':1.94}[v.id];
+    const reference={bambino:2.09,sovereign:2.24,gullwing:2.08,deuce:2.06,fairwind:1.97,boxer:2.23,
+      neun:2.23,molsheim:2.09,modena:2.25,willy:1.61,gelande:1.98,apex:1.92,coda:2.03,velo:1.76,stratos:1.89,'c7-sport':1.94,
+      borough:1.82,kafer:2,mustang:2.15,charger:2.18,viper:2.06,hakone:2.1,aichi:2.01,rotor:2.02,midori:1.97,
+      hachiro:1.94,delta:1.82,turbine:1.73,rosso:1.93,enduro:1.88,volt:2.06,trailmaster:1.95,dune:1.94,superbird:2.25,miura:2.05,cuneo:1.93,testa:2.05,woking:2.05}[v.id];
     assert.ok(Math.abs(aspect-reference)<.04,'workshop silhouette including mirrors and side exhausts');
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);

@@ -32,7 +32,7 @@ export class RaceProgress {
     if(Math.abs(delta)>.04)return false;
     const before=this.absolute;this.absolute+=delta;
     if(delta<=0||this.finishTime!=null)return false;
-    while(this.absolute>=this.nextGate/8&&before<this.nextGate/8){
+    while(this.absolute+1e-10>=this.nextGate/8&&before<this.nextGate/8){
       const gate=this.nextGate++;
       const crossing=elapsed-dt+dt*clamp((gate/8-before)/delta,0,1);
       if(gate>0&&gate%8===0){this.completed=gate/8;this.lapTimes.push(crossing-this.lapStartedAt);this.lapStartedAt=crossing;}
@@ -56,8 +56,9 @@ function capsule(car) {
 export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
+    if(circuit.config?.pointToPoint&&(racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
     const a=racers[i].drive,b=racers[j].drive;
-    if(a.rally?.penaltyLeft||b.rally?.penaltyLeft)continue;
+    if(a.rally?.penaltyLeft||b.rally?.penaltyLeft||a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll||a.rally?.respawn||b.rally?.respawn)continue;
     if(Math.abs(a.y-b.y)>1.4||Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5)continue;
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
@@ -70,6 +71,10 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     const correction=Math.min(.18,Math.max(0,penetration-.008)*.38);
     a.x+=nx*correction;a.z+=nz*correction;b.x-=nx*correction;b.z-=nz*correction;
     const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+    if(closing<-.85){
+      const strength=Math.min(1,-closing/13);
+      a.contactKick?.(-nx,-nz,strength);b.contactKick?.(nx,nz,strength);
+    }
     if(closing<0){const impulse=Math.min(8,-closing*.51);a.vx+=nx*impulse;a.vz+=nz*impulse;b.vx-=nx*impulse;b.vz-=nz*impulse;a.impact=Math.max(a.impact,Math.min(1,-closing/12));b.impact=Math.max(b.impact,Math.min(1,-closing/12));}
     contacts++;
     for(const car of [a,b]){
@@ -88,9 +93,9 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
 
 export class RaceSession {
   constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',vehiclePool=[vehicle]}={}){
-    if(!circuit.closed)throw new Error('La carrera requiere un circuito cerrado.');
+    if(!circuit.closed&&!circuit.config.pointToPoint)throw new Error('La carrera requiere un circuito cerrado.');
     this.circuit=circuit;this.vehicle=vehicle;this.count=[2,4,8,12].includes(count)?count:12;
-    this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=[1,3,5].includes(laps)?laps:3;this.seed=seed;
+    this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=circuit.config.pointToPoint?1:[1,3,5].includes(laps)?laps:3;this.seed=seed;
     this.difficulty=aiLevel(difficulty);this.fieldLevels=fieldLevels==='uniform'?'uniform':'mixed';
     const random=seeded(seed),guide=new RaceGuide(circuit),levels=gridLevels(this.count-1,this.difficulty,this.fieldLevels,random);
     const grid=raceGridVehicles(vehicle,{count:this.count,seed,vehiclePool});
@@ -103,7 +108,11 @@ export class RaceSession {
   reset(){
     this.elapsed=0;this.finishers=[];this.contacts=0;this.finished=false;
     for(const racer of this.racers){
-      const behind=3+Math.floor(racer.slot/2)*5.1+(racer.slot%2)*.5,u=((1-behind/this.circuit.length)%1+1)%1;
+      const slot=racer.slot;
+      const behind=this.circuit.config.pointToPoint?
+        -(Math.floor((this.count-1-slot)/2)*5.1+(1-slot%2)*.5):
+        3+Math.floor(slot/2)*5.1+(slot%2)*.5;
+      const u=this.circuit.closed?((1-behind/this.circuit.length)%1+1)%1:-behind/this.circuit.length;
       const lane=(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);
       racer.drive.reset(this.circuit,u,lane);racer.tracker=new RaceProgress(u,behind,this.circuit.length);racer.finishTime=null;racer.place=null;
       racer.controller?.reset(lane);
@@ -112,7 +121,10 @@ export class RaceSession {
   step(dt,input,surface='track',weather='clear',pace='normal'){
     if(this.finished)return false;this.elapsed+=dt;
     const decisions=this.racers.map(r=>r.isPlayer?input:r.controller.decide(dt,r,this.racers,this.circuit,this.interaction,surface,weather,pace));
-    this.racers.forEach((r,i)=>r.drive.step(dt,decisions[i].steer,surface,weather,pace,decisions[i].brake,decisions[i].throttle??1));
+    this.racers.forEach((r,i)=>{
+      if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
+      r.drive.step(dt,decisions[i].steer,surface,weather,pace,decisions[i].brake,decisions[i].throttle??1);
+    });
     if(this.interaction==='contact')this.contacts+=resolveCarContacts(this.racers,this.circuit);
     const arrivals=[];
     for(const r of this.racers){

@@ -10,12 +10,12 @@ const sides=[-1,1]
 // rim, carries the lower ball joint and damper eye.
 export function installChassis(car,back,nose,batch,roof){
   const {root,body,wheels,materials,opt:o}=car
-  const truck=o.id==='raptor',roadster=o.id==='velo',mid=o.id==='stratos'
+  const truck=o.id==='raptor',roadster=o.id==='velo',mid=o.mid||o.id==='stratos'||o.id==='c992'
   const full=car.serviceable!==false
   const material=materials.Bastidor=new T.MeshStandardMaterial({
     name:'Bastidor',vertexColors:true,roughness:.48,metalness:.26})
-  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4,'c7-sport':0xffda23,s15:0xc58952}
-  const spring=accents[o.id]
+  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4,'c7-sport':0xffda23,s15:0xc58952,c992:0x5d94ff}
+  const spring=accents[o.id]??o.detail
   const g=new T.Group()
   g.name='Suspensión independiente'
   root.add(g)
@@ -70,8 +70,15 @@ export function installChassis(car,back,nose,batch,roof){
   const mounting=a=>Math.min(r+(truck?.32:.277),clearance(.526,a,.285,.27)-.082)
   const diffY=truck?r+.02:r-.074
   // A shallow centre floor with an open bay on either side of each axle.
-  box('Suelo del habitáculo',carbon,0,y+.116,(z+f)/2,1.46,.19,f-z-o.arch*1.87,.032)
-  box('Túnel de transmisión',liner,0,y+.18,(back+nose)/2,.82,.207,length-.43,.037)
+  function floorPanel(name,tint,centre,z,w,h,d,edge){
+    // Keep the lower face fixed. Low noses and open footwells set the upper face.
+    const bottom=centre-h*.5
+    const cap=o.shell?clearance(0,z,w,d):Infinity
+    const height=Math.min(h,cap-bottom)
+    if(height>0)box(name,tint,0,bottom+height*.5,z,w,height,d,Math.min(edge,height*.45))
+  }
+  floorPanel('Suelo del habitáculo',carbon,y+.116,(z+f)/2,1.46,.19,f-z-o.arch*1.87,.032)
+  floorPanel('Túnel de transmisión',liner,y+.18,(back+nose)/2,.82,.207,length-.43,.037)
   for(const s of sides){
     box('Larguero',steel,s*rail,y+.075,(back+nose)/2,.095,truck?.177:.104,length-.384,.015)
     for(const a of [f,z]){
@@ -90,9 +97,13 @@ export function installChassis(car,back,nose,batch,roof){
   for(const a of [f,z]){
     const sign=Math.sign(a)
     const guard=a+sign*.25,edge=(a>0?nose:back)-sign*.145
-    box('Cierre del faldón',carbon,0,y+.158,(edge+guard)/2,1.214,.174,Math.abs(edge-guard)-.05,.034)
+    if(o.poster)floorPanel('Cierre del faldón',carbon,y+.158,(edge+guard)/2,1.214,.174,Math.abs(edge-guard)-.05,.034)
+    else box('Cierre del faldón',carbon,0,y+.158,(edge+guard)/2,1.214,.174,Math.abs(edge-guard)-.05,.034)
     box('Subchasis',steel,0,y+.048,a,.974,.076,.163,.014)
-    if(!full)rod('Semiejes',steel,[-axle+.09,r,a],[axle-.09,r,a],.044)
+    if(!full){
+      const halfTrack=a===z?o.rearAxle??axle:axle
+      rod('Semiejes',steel,[-halfTrack+.09,r,a],[halfTrack-.09,r,a],.044)
+    }
     box('Diferencial',steel,0,diffY,a,.318,.218,.297,.067)
     if(full){
       for(const s of sides){
@@ -113,6 +124,9 @@ export function installChassis(car,back,nose,batch,roof){
         rod('Colector lateral',bronze,[s*.231,y+.032,.81],[s*.87,y+.083,.57],.056)
       }
       box('Cárter V8',chrome,0,y,.87,.374,.103,.56,.034)
+    }else if(o.id==='volt'&&!car.kit?.exhaust){
+      box('Bandeja de batería',liner,0,y-.019,.015,1.423,.088,1.566,.026)
+      for(let i=-4;i<=4;i++)box('Nervio de bandeja',steel,i*.141,y-.071,.015,.026,.023,1.467)
     }else{
       // Two different exhaust routes for the transverse rear engine and
       // for the longitudinal front engine. Exit at the rear valance.
@@ -121,7 +135,7 @@ export function installChassis(car,back,nose,batch,roof){
         const c7=o.id==='c7-sport'
         const splits=c7||car.kit?.exhaust>1||(!car.kit?.exhaust&&mid)
         const join=s<0&&!splits
-        const spread=c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:mid?.478:.536
+        const spread=c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:o.homologation?o.outletX:o.shell?.467:o.id==='c992'?(car.kit?.exhaust===3?.484:.467):mid?.478:.536
         const path=[[.165,run],[.27,run-.212],[.263,-1.18],[.31,-1.53]]
         if(join)path.push([.16,-1.648],[-.316,-1.68])
         else path.push([spread,back+.035])
@@ -131,6 +145,7 @@ export function installChassis(car,back,nose,batch,roof){
           if(!car.kit?.exhaust||car.kit.exhaust===3)for(const n of sides)
             rod('Bifurcación central',steel,points.at(-1).toArray(),[s*spread+n*.08,.234,back-.054],.037)
         }
+        if((o.id==='c992'||o.shell)&&!join)points.at(-1).y=o.outletY??.272
         if(truck&&!join)points.at(-1).y=car.kit?.exhaust?.27:.318
         add(new T.TubeGeometry(new T.CatmullRomCurve3(points),22,.042,9,false),bronze,'Línea de escape')
         const resonator=mid?-1.46:-.39
@@ -158,7 +173,7 @@ export function installChassis(car,back,nose,batch,roof){
   const links=[]
   for(const {pivot,front,s} of wheels){
     const label=(front?'D':'T')+(s>0?'I':'D')
-    const a=front?f:z,knuckle=.5*o.width+.04
+    const a=front?f:z,knuckle=.5*(front?o.width:o.rearWidth??o.width)+.04
     const top=[s*.541,mounting(a),a]
     const foot=[-s*(knuckle+.018),-.092,0]
     function link(name,from,to,style){
@@ -196,13 +211,30 @@ export function installChassis(car,back,nose,batch,roof){
       for(const side of sides)link('Brazo inferior',[s*.31,y+.053,a+side*.204],[-s*knuckle,-.134,0],'control')
       if(front)link('Dirección',[s*.31,r-.036,a-.18],[-s*knuckle,-.025,-.09],'tie')
       box('Mangueta',steel,-s*knuckle,-.045,0,.081,.225,.093,.026)
-      rod('Buje',steel,[-s*.03,0,0],[-s*knuckle,0,0],.055)
+      rod('Buje',steel,[-s*(o.id==='buggy'?.115:.03),0,0],[-s*knuckle,0,0],.055)
       flush(pivot,'Portamangueta '+label)
     }
   }
   const inv=new T.Matrix4(),baseMatrix=new T.Matrix4(),direction=new V()
   function update(){
     g.updateMatrix();body.updateMatrix()
+    // The 992 has less spare travel above the tyres. Its bump stops arrest
+    // the visible shell before the turned shoulder breaks through the wing.
+    // Hub positions, ground contact and driving input are left intact.
+    if(o.id==='c992'){
+      inv.copy(body.matrix).invert()
+      let excess=0
+      for(const {pivot,front} of wheels){
+        direction.copy(pivot.position).applyMatrix4(inv)
+        const steer=front?Math.abs(Math.sin(pivot.rotation.y)):0
+        const reserve=.008+.019*steer
+        excess=Math.max(excess,direction.y-(front?o.arch:o.rearArch)+reserve)
+      }
+      if(excess>1e-6&&inv.elements[5]>.1){
+        body.position.y+=excess/inv.elements[5]
+        body.updateMatrix()
+      }
+    }
     inv.copy(g.matrix).invert();baseMatrix.multiplyMatrices(inv,body.matrix)
     for(const {pivot} of wheels)pivot.updateMatrix()
     for(const {mount,hub,pivot,span,mesh} of links){

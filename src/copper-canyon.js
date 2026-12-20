@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { addRallyCamps } from './rally-camp.js'
 import { makeFeatherFlags } from './feather-flags.js'
 import { LOOSE_RADIUS, stoneFootprint } from './rally-boulders.js'
 import { rallyAnchor, bindRallyPiece } from './rally-anchors.js'
@@ -33,7 +34,7 @@ function sandstone(pebble,fin=false){
     [[-.54,.51,0x763044],[.01,.535,0x9a372e],[.19,.499,0xd76030],[.31,.442,0xeb7637],
      [.43,.403,0xb84b2c],[.47,.376,0x99372d],[.53,.421,0xde5b29],[.61,.424,0xee7534],
      [.8,.401,0xed7032],[.9,.37,0xfa8e40],[.959,.324,0xffae55],[.995,.235,0xffbb60],[1,0,0xffb057]]
-  const n=pebble?10:sections,positions=[],colors=[],indices=[]
+  const n=pebble?8:sections,positions=[],colors=[],indices=[]
   for(const [j,[v,r,tint]] of profile.entries()){
     const color=new T.Color(tint)
     const lean=fin?-.127:.066, drift=fin?.048:-.063
@@ -61,6 +62,103 @@ function sandstone(pebble,fin=false){
     }
   }
   return build(positions,indices,colors)
+}
+
+// A wind-cut cap on a narrow neck, a row of iron fins and a pale bed
+// fractured along its bedding plane. The first two rings are buried so
+// the silhouettes connect cleanly to both faces of a steep shelf.
+const crags=[
+  {name:'atlas-hoodoo',lean:.04,slope:.03,profile:[
+    [-1,.51,0x693046],[.02,.51,0x993441],[.14,.38,0xc44e33],[.24,.31,0xf37136],
+    [.31,.26,0x9f3731],[.42,.245,0xbc4230],[.69,.2,0xf58441],[.73,.215,0xaa382e],
+    [.751,.33,0x8c2f2e],[.785,.425,0xaf482f],[.84,.447,0xe76934],
+    [.956,.425,0xffae57],[.99,.332,0xffc878],[1,0,0xffb55c]]},
+  {name:'atlas-fin',lean:.19,slope:.19,profile:[
+    [-1.22,.51,0x773041],[.01,.52,0x92303a],[.21,.47,0xe66133],[.27,.375,0xff9047],
+    [.29,.37,0xaa3633],[.35,.38,0xd95537],[.72,.32,0xbe4232],[.79,.318,0xff8849],
+    [.824,.29,0xbe4632],[.944,.263,0xfb8541],[.982,.232,0xffb750],[1,0,0xff9748]]},
+  {name:'atlas-shale',lean:-.027,slope:-.135,profile:[
+    [-1.4,.46,0x673042],[.08,.54,0x9a3c45],[.22,.52,0xd36d42],[.26,.463,0xfd9146],
+    [.31,.44,0xad452d],[.39,.49,0xca6338],[.55,.478,0xfa994c],[.6,.397,0xbb5533],
+    [.72,.406,0x983235],[.749,.471,0xcd653d],[.82,.493,0xea8240],
+    [.957,.455,0xffbd75],[.993,.359,0xffd893],[1,0,0xffc172]]}
+]
+
+function cragGeometry({profile,slope,lean}){
+  const xyz=[],tri=[],colors=[],shade=new T.Color()
+  for(const [j,[v,w,tint]] of profile.entries()){
+    shade.setHex(tint)
+    if(!w){
+      const tip=xyz.length/3
+      xyz.push(lean,1,0);colors.push(shade.r,shade.g,shade.b)
+      for(let i=0;i<sections;i++)tri.push(tip-sections+i,tip,tip-sections+(i+1)%sections)
+      break
+    }
+    for(let i=0;i<sections;i++){
+      const a=tau*i/sections,c=Math.cos(a),s=Math.sin(a)
+      const notch=Math.max(0,Math.cos(a+.26*v-.83))**12
+      const curl=.068*Math.sin(3*a+v)+.036*Math.cos(6*a-1.3)-.15*notch
+      const radius=w*(1+curl)/Math.pow(c**6+s**6,1/6)
+      const height=v+w*(slope*s+.081*c+.047*Math.sin(a*3+.6*v))
+      xyz.push(c*radius+Math.max(v,0)*lean,height,s*radius)
+      const light=1-.27*notch+curl*.67
+      colors.push(shade.r*light,shade.g*light,shade.b*light)
+      if(j)ring(tri,sections*j,i,sections)
+    }
+  }
+  return build(xyz,tri,colors)
+}
+
+// Pick the high side from the actual terrain on each bend. Leave gaps at
+// lookouts and break up the cut bank with groups, never a continuous wall.
+function dressPass(circuit,ground,props,rand,pivot){
+  const length=circuit.length
+  function rock(type,m,side,inset,w,h,l,twist=0){
+    const t=m/length
+    const p=circuit.at(t,side*(circuit.widthAt(t)*.5+inset))
+    const {height,d}=ground.at(p.x,p.z)
+    const across=w*.68+Math.abs(Math.sin(twist))*l*.61
+    if(d<across+.67||height<1||Math.abs(p.y-height)>25)return
+    // A shelf on the outside grows from the gorge, just short of the lip.
+    const recessed=height<p.y-1.4
+    if(recessed)h=Math.min(h,p.y-height+rand()*1.1)
+    const rise=h*.065+.09
+    pivot.position.set(p.x,height-rise,p.z)
+    pivot.rotation.set(0,p.heading+twist+(side===1?Math.PI:0),0)
+    pivot.scale.set(w,h,l);pivot.updateMatrix()
+    const anchor=rallyAnchor('rock',p.x,height,p.z,.45*Math.min(w,l),h)
+    const color=new T.Color(recessed?0xb698ad:type===1?0xfeb79b:0xffeed6)
+    color.multiplyScalar(.86+.26*rand())
+    props[7+type].push([pivot.matrix.clone(),color,anchor])
+    ground.shade(p.x,p.z,.76*w,.32)
+  }
+  // Bands of distinct geology repeat on opposite faces of the massif.
+  for(let m=1242;m<4700;m+=31+rand()*33){
+    const t=m/length
+    const p=circuit.at(t,circuit.widthAt(t)*.5+5)
+    const wall=ground.at(p.x,p.z).height>p.y?1:-1
+    const k=m<1580?2:m<2200?1:m<2590?2:m<3080?0:m<3680?2:m<4070?0:1
+    const height=4.8+rand()*4.7
+    if(k===0){
+      rock(0,m,wall,5.7,5.4,height,4.9,.17)
+      rock(0,m+4,wall,4.9,3.48,height*.67,3.4,-.29)
+      rock(2,m-3,wall,3.43,3.17,1.95,4.42,.07)
+    }else if(k===1){
+      const skew=.21+rand()*.27
+      for(let j=-1;j<=2;j++)rock(1,m+j*3.15,wall,4.7+.42*j,3.45,height*(1-.22*Math.abs(j)),3.2,skew)
+    }else{
+      const tilt=(rand()-.5)*.18
+      rock(2,m-3,wall,5.9,6.4,height*.52,9.3,tilt)
+      rock(2,m+3,wall,4.12,4.1,height*.34,7.8,tilt)
+      rock(2,m+6,wall,2.67,2.24,1.27,3.9,-.14)
+    }
+    // Outward-facing clusters leave clear stretches for a fall.
+    if(rand()<.7){
+      rock(2,m+11,-wall,4,3.94,3.6,5.45,.08)
+      rock(1,m+15,-wall,5.1,4.25,6.4,4.46,.18)
+      rock(2,m+17,-wall,2.7,2.22,1.43,2.31,-.17)
+    }
+  }
 }
 
 function rockMaterial(){
@@ -240,7 +338,11 @@ function grass(){
 export function copperCanyon(root,circuit,ground,landmarks){
   let seed=6577
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296
-  const props=[[],[],[],[],[],[]],limit=[55,232,31,80,106,42],pivot=new T.Object3D()
+  const route=circuit.config.saharaRoute
+  const mountain=route==='cumbre'
+  const long=route==='macizo'||mountain
+  const limit=mountain?[515,930,173,372,570,185]:long?[230,490,82,208,320,110]:route?[153,350,45,159,240,86]:[55,232,31,80,106,42]
+  const props=[[],[],[],[],[],[]],pivot=new T.Object3D()
   // Keep the authored rock arch layout and clearing. Wind-polish its
   // components in the same batches as outcrops and irregular boulders.
   landmarks?.((p,yaw)=>{
@@ -256,6 +358,7 @@ export function copperCanyon(root,circuit,ground,landmarks){
   })
   const palms=[]
   function palm(m,side,offset,size){
+    if(route)offset=Math.max(offset,size*2.95);
     const u=m/circuit.length,q=circuit.at(u,side*(circuit.widthAt(u)*.5+offset))
     const {height,d}=ground.at(q.x,q.z)
     if(d<Math.max(size*2.37,1.87)||height<-.42||ground.isWet?.(q.x,q.z)||props[5].length>=limit[5])return
@@ -280,12 +383,14 @@ export function copperCanyon(root,circuit,ground,landmarks){
     [478,-1,3.12,1.1],[481,-1,4.98,1.36],[513,1,3.52,1.16],
     [568,1,4.16,.91],[576,1,2.69,.74],[588,1,3.82,1.34],[596,1,2.68,.81],
     [626,-1,2.54,.92],[630,-1,4.13,1.23]
-  ])palm(m,side,d,s)
+  ])if(!long||m>=136&&m<=178||m>280&&m<335)palm(m,side,d,s)
   function place(kind,m,side,d,w,h,l,angle=rand()*tau,across=Math.max(w,l)){
     if(props[kind].length>=limit[kind])return
     const t=((m/circuit.length)%1+1)%1
     const q=circuit.at(t,side*(circuit.widthAt(t)*.5+d))
     const {height,d:dist}=ground.at(q.x,q.z)
+    if(ground.crossing&&ground.isWet(q.x,q.z))return
+    if(mountain&&Math.abs(height-q.y)>(kind===0?4:1.65))return
     if(height<-.38||dist<Math.max(.39,across*(kind<2?.62:.28)))return
     if((kind===0||kind===2)&&palms.some(p=>(p.x-q.x)**2+(p.z-q.z)**2<(.41*w+.55)**2))return
     pivot.position.set(q.x,height-.045,q.z)
@@ -348,8 +453,69 @@ export function copperCanyon(root,circuit,ground,landmarks){
     place(3,m-.31,1,d-.54,.83,.87,.85)
     place(4,m+.44,1,d+.19,1.02,1.12,.97)
   }
+  if(route){
+    // Alternate open sand, clustered date palms and sculpted slot canyons.
+    // The stepped buttresses stand back from the timed line. Each tower
+    // uses the same lower hull as its smaller, driveable neighbours.
+    const ridges=long?
+      [[25,1],[31,-1],[93,-1],[223,1],[285,-1],[370,1],[473,-1],[565,1],[623,-1],
+       [704,1],[842,-1],[895,1],[1008,-1],[1120,-1],[1228,1],[1294,-1],[1406,1],[1557,-1]]:
+      [[63,1],[151,-1],[226,1],[323,-1],[391,1],[519,-1],[588,-1],[695,1],[791,-1],[934,1]]
+    if(mountain){
+      // Alternate dense sandstone stacks and open views across the valley.
+      for(let m=1720;m<circuit.length-100;m+=115+rand()*62){
+        const normal=circuit.at(m/circuit.length).normal.x
+        ridges.push([m,Math.sign(normal)*(m<.52*circuit.length?-1:1)||1])
+      }
+    }
+    for(const [m,side] of ridges){
+      const h=(long?17:13)+rand()*6
+      for(const [delta,inset,w,l,scale] of [
+        [-14,14,13,17,.47],[-5,16,15,18,.72],[4,15,14,19,1],
+        [13,17,12,16,.8],[21,12,10,15,.45],[-8,8,8,10,.31],[6,9,9,11,.38]
+      ]){
+        const yaw=circuit.at((m+delta)/circuit.length).heading
+        place(0,m+delta,side,inset,w,h*scale,l,yaw+.26*(rand()-.5),w)
+      }
+    }
+    // Narrow red spires throw moving ribbons of shade across the race line.
+    // Keep the silhouette staggered so both exits are clear in the chase cam.
+    const spires=long?[[28,1],[53,1],[136,1],[242,1],[338,-1],[481,-1],[785,-1],[1116,-1],[1296,-1],[1587,-1]]:[[214,1],[484,-1],[737,-1],[934,1]]
+    for(const [m,side] of spires){
+      const yaw=circuit.at(m/circuit.length).heading
+      const h=long?24:20
+      place(0,m,side,7.9,9.6,h,10.45,yaw)
+      place(0,m+5,side,8,8.4,h*.7,9.2,yaw+.14)
+      place(0,m-3,side,5.1,6,h*.25,6.9,yaw-.13)
+    }
+    // Embed rock terraces down the steep abutments. These are below the
+    // deck, outside the playable shoulder, and carry no floating colliders.
+    const bridge=ground.crossing
+    for(const sign of [-1,1])for(const side of [-1,1])for(let i=0;i<9;i++){
+      const along=sign*(bridge.half-3.75-1.68*Math.sin(i*2.8))
+      const u=bridge.edge+2.36+i*2.47
+      const x=bridge.p.x+along*bridge.p.tangent.x+side*u*bridge.p.normal.x
+      const z=bridge.p.z+along*bridge.p.tangent.z+side*u*bridge.p.normal.z
+      const h=1.72+(.5+.5*Math.sin(i*5.13+side))*(bridge.height-1.6)
+      pivot.position.set(x,-1.32,z);pivot.scale.set(4.3+rand(),h,4.12+rand()*2)
+      pivot.rotation.set(.13*sign,i*.81,.065*side);pivot.updateMatrix()
+      props[0].push([pivot.matrix.clone(),.79+.21*rand(),null])
+    }
+    const groves=long?[116,329,549,747,829,906,998,1123,1367,1482,1601]:[67,134,246,362,440,573,731,816,895]
+    if(mountain)groves.push(1784,2063,2540,3168,3639,4180,4693,4894,5008,5221,5426,5498)
+    for(const [i,m] of groves.entries()){
+      const side=i%2?-1:1
+      for(const [n,d,s] of [[-8,3.2,1.14],[-5,5,1.53],[-1,2.6,.88],[6,3.6,1.35],[9,5.6,1.17]]){
+        palm(m+n,side,d,s)
+        place(3,m+n-1.4,side,d-.82,1.55,1.49,1.6)
+        place(4,m+n+.8,side,d-1.03,1.3,1.3,1.4)
+      }
+      palm(m+5,-side,4.1,1.42);palm(m+9,-side,3.2,1.05)
+    }
+  }
   for(let m=7;m<circuit.length;m+=10+rand()*10){
     if(m>136&&m<216)continue
+    if(route&&ground.crossing&&m>ground.crossing.span.from-4&&m<ground.crossing.span.to+4)continue
     const side=rand()<.48?-1:1,w=4.68+rand()*6.54
     const h=1.56+rand()*5.27
     place(0,m,side,.7*w+.69+rand()*2.1,w,h,w*(.79+.34*rand()))
@@ -362,10 +528,27 @@ export function copperCanyon(root,circuit,ground,landmarks){
     if(m>132&&m<185)continue
     shelf(m,rand()>.5?1:-1,.25+rand()*.4,1.8+rand()*1.81,1.15+rand()*.51)
   }
+  // Scree uses the loose-stone impulse path. Keep its seed after the older
+  // placements so neither the palm positions nor the fixed obstacles move.
+  limit[1]=props[1].length+Math.ceil(circuit.length*.108)
+  for(let m=12;m<circuit.length-6;m+=18+rand()*16){
+    const side=rand()<.5?-1:1,d=.9+rand()*2.45
+    for(let j=0;j<3;j++){
+      const w=(.6+.34*rand())*(1-j*.27)
+      place(1,m+j*(.76+rand()*.56),side,d+rand()*.85,w,w*.62,w*.83)
+    }
+  }
   const outcrops=props[0]
   props[0]=outcrops.filter((_,i)=>i%3!==1)
   props.push(outcrops.filter((_,i)=>i%3===1))
   const shape=[sandstone(false),sandstone(true),cactus(),yucca(),grass(),datePalm(),sandstone(false,true)]
+  const names=['sandstone','cobbles','saguaro','yucca','grass','venue-leaf','sandstone-buttress']
+  if(mountain){
+    for(const type of crags){
+      props.push([]);shape.push(cragGeometry(type));names.push(type.name)
+    }
+    dressPass(circuit,ground,props,rand,pivot)
+  }
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   mat.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
@@ -373,21 +556,34 @@ export function copperCanyon(root,circuit,ground,landmarks){
        #include <opaque_fragment>`)
   }
   const rock=rockMaterial(),leaves=foliageMaterial()
-  props.forEach((items,i)=>{
-    if(!items.length){shape[i].dispose();return}
-    const mesh=new T.InstancedMesh(shape[i],i<2||i===6?rock:i<4?mat:leaves,items.length)
+  function batch(items,i){
+    const mesh=new T.InstancedMesh(shape[i],i<2||i>=6?rock:i<4?mat:leaves,items.length)
     const c=new T.Color()
     items.forEach(([matrix,value,anchor],n)=>{
       mesh.setMatrixAt(n,matrix);mesh.setColorAt(n,value.isColor?value:c.setRGB(value,value,value))
       if(anchor?.kind==='rock'&&anchor.radius>=LOOSE_RADIUS)
-        anchor.hull=stoneFootprint(shape[i],matrix,i===1?10:sections,anchor.y)
+        anchor.hull=stoneFootprint(shape[i],matrix,i===1?8:sections,anchor.y,anchor)
       bindRallyPiece(mesh,n,anchor)
     })
-    mesh.name=['sandstone','cobbles','saguaro','yucca','grass','venue-leaf','sandstone-buttress'][i]
+    mesh.name=names[i]
     mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere()
     root.add(mesh)
+  }
+  props.forEach((items,i)=>{
+    if(!items.length){shape[i].dispose();return}
+    if(!mountain)return batch(items,i)
+    // The stage spans whole valleys. Cull each small area separately
+    // while sharing the sculpted geometry and materials across sectors.
+    const cells=new Map()
+    for(const item of items){
+      const e=item[0].elements,key=Math.floor(e[12]/108)*65536+Math.floor(e[14]/108)
+      if(!cells.has(key))cells.set(key,[])
+      cells.get(key).push(item)
+    }
+    for(const group of cells.values())batch(group,i)
   })
   dressCanyon(root,circuit,ground)
+  addRallyCamps(root,circuit,ground,props)
 }
 
 // Short photo points at the gantry and the canyon lookout. Measure from
@@ -401,8 +597,19 @@ function dressCanyon(root,circuit,ground){
     [3.85,1,'prl'],[3.85,-1,'prl-night'],
     [192,-1,'zumvia'],[197.3,-1,'prl-blue'],[202.6,-1,'pulsora'],
   ]
+  // A matched pair marks take-off from a distance, not the entire edge.
+  if(circuit.config.saharaRoute)for(const {from,spec} of circuit.layout.sections){
+    if(spec.id==='jump')rows.push([from+2,-1,'prl-red'],[from+2,1,'prl-blue'])
+  }
+  if(circuit.config.pointToPoint){
+    for(const row of rows)if(row[0]<0)row[0]+=circuit.length
+    for(const [i,m] of [964,1527,2141,2663,2935,3252,3961,4453,5054,5455].entries()){
+      const side=i%2?1:-1
+      rows.push([m,side,'prl'],[m+6,side,i%2?'gripzen':'frozik'])
+    }
+  }
   for(const [m,side,brand] of rows){
-    const u=(1+m/circuit.length)%1,hero=brand.startsWith('prl')
+    const u=circuit.closed?(1+m/circuit.length)%1:Math.max(0,m/circuit.length),hero=brand.startsWith('prl')
     // The spar sits on the left of the print as seen from the grid.
     const offset=side*(circuit.widthAt(u)*.5+1.44)+.53
     const q=circuit.at(u,offset),{height,d}=ground.at(q.x,q.z)

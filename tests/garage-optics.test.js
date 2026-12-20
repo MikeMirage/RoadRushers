@@ -76,7 +76,27 @@ test('headlight glare and suspended dust track the four actual lens rigs, power,
     camera.position.set(1,2,7);
     air.update(camera,car,0,true);
     assert.ok(group.visible&&dust.visible&&glare.visible);
-    assert.equal(glare.geometry.drawRange.count,car.lights.length*6);
+    const dual=id==='cuneo'||id==='testa';
+    assert.equal(glare.geometry.drawRange.count,(dual?2:car.lights.length)*6,id);
+    if(dual){
+      car.beamModes.value.set(1,0,1);
+      air.update(camera,car,1,true);
+      assert.equal(glare.geometry.drawRange.count,4*6,id);
+      car.beamModes.value.y=1;
+      air.update(camera,car,1,true);
+      assert.equal(glare.geometry.drawRange.count,(id==='cuneo'?6:4)*6,id);
+      for(const f of car.flaps)f.rotation.x=f.userData.closedX;
+      car.beamModes.value.set(0,0,0);
+      air.update(camera,car,1,true);
+      assert.equal(glare.geometry.drawRange.count,id==='testa'?2*6:0,id);
+      assert.equal(group.visible,id==='testa',id);
+      car.beamModes.value.y=1;
+      air.update(camera,car,1,true);
+      assert.equal(glare.geometry.drawRange.count,2*6,id);
+      for(const f of car.flaps)f.rotation.x=f.userData.openX;
+      car.beamModes.value.set(0,0,1);
+      air.update(camera,car,1,true);
+    }
     for(const {o,s,amplitude} of car.lights){
       if(amplitude!==1)continue;
       const centre=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld);

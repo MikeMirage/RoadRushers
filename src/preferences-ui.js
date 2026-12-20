@@ -1,5 +1,5 @@
 import {renderAudioSettings} from './audio-settings-ui.js';
-import {GRAPHICS_PRESETS} from './preferences.js';
+import {GRAPHICS_PRESETS,graphicsPolicy} from './preferences.js';
 const escapeNotices=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
 /** Render only the disclosure body so loading never replaces its focused summary.
@@ -15,19 +15,22 @@ function renderThirdPartyNotices(notices){
   return `<details class="preferences-licenses" data-third-party-licenses${notices?.open===true?' open':''}><summary>Licencias de terceros</summary><div class="preferences-licenses-body" data-third-party-licenses-body>${renderThirdPartyNoticesBody(notices)}</div></details>`;
 }
 
-export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,allowTeam=false,notices={status:'idle',text:'',open:false}}={}){
+export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,cheats=false,active=false,allowTeam=false,notices={status:'idle',text:'',open:false}}={}){
   const select=(key,label,values)=>`<label class="preference-field">${label}<select data-preference="${key}">${values.map(([v,text])=>`<option value="${v}" ${p[key]===v?'selected':''}>${text}</option>`).join('')}</select></label>`;
   const toggle=(key,label)=>select(key,label,[[true,'Activado'],[false,'Desactivado']]);
+  const auto=graphicsPolicy({...p,resolution:'auto'},globalThis.devicePixelRatio||1);
+  const ratio=value=>String(+value.toFixed(2)).replace('.',',')+'×';
+  const range=auto.minimum===auto.maximum?ratio(auto.maximum):ratio(auto.minimum)+' – '+ratio(auto.maximum);
   const graphics = `
     <p class="preferences-section-label">Calidad gráfica</p>
     <div class="graphics-presets" role="group" aria-label="Calidad gráfica">
-      ${Object.entries(GRAPHICS_PRESETS).map(([id,v])=>`<button type="button" data-graphics-preset="${id}" aria-pressed="${p.quality===id}">${v.name}${id==='performance'?'<small>Recomendado</small>':''}</button>`).join('')}
+      ${Object.entries(GRAPHICS_PRESETS).map(([id,v])=>`<button type="button" data-graphics-preset="${id}" aria-pressed="${p.quality===id}">${v.name}${id==='balanced'?'<small>Recomendado</small>':''}</button>`).join('')}
     </div>
     <div class="preferences-grid">
       ${select('targetFPS','Fluidez objetivo',[[120,'120 fps'],[60,'60 fps']])}
       ${select('resolution','Resolución',[['auto','Automática'],['1','1× · Ligera'],['1.5','1,5×'],['2','2× · Nítida'],['native','Nativa · Máxima nitidez']])}
     </div>
-    <p class="preferences-help">La resolución automática se adapta al ritmo del juego. Las resoluciones fijas se mantienen. Los 120 fps requieren una pantalla y un sistema compatibles.</p>
+    <p class="preferences-help">Resolución automática en esta pantalla · ${range}. Las resoluciones fijas se mantienen. Los 120 fps requieren una pantalla compatible.</p>
     <details class="preferences-advanced">
       <summary>Ajustes avanzados</summary>
       <div class="preferences-grid">
@@ -41,6 +44,7 @@ export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,
     </details>`;
   const game = `
     ${allowTeam?'<button type="button" class="team-shortcut" data-edit-team>Personalizar escudería<span aria-hidden="true">›</span></button>':''}
+    ${cheats?'<button type="button" class="team-shortcut cheat-link" data-preferences-tab="cheats">Cheats<span>'+(active?'Prueba activa':'Solo local')+' ›</span></button>':''}
     <p class="preferences-section-label">En pista</p>
     <div class="preferences-grid">
       ${toggle('showMinimap','Minimapa')}
@@ -82,7 +86,7 @@ export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,
       <button type="button" data-preferences-close aria-label="Cerrar opciones">×</button>
     </div>
     <nav class="preferences-tabs" aria-label="Opciones de juego">
-      ${tabs.map(([id,label])=>`<button type="button" data-preferences-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')}
+      ${tabs.map(([id,label])=>`<button type="button" data-preferences-tab="${id}" aria-pressed="${tab===id||tab==='cheats'&&id==='game'}">${label}</button>`).join('')}
     </nav>
     <div class="preferences-body">${body}</div>
     <footer class="preferences-footer">

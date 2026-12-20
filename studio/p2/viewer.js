@@ -14,13 +14,12 @@ import {teamShow} from './team.js'
 import {createShop} from './workshop.js'
 import {createStudio,finishCar} from './surface.js'
 import {mechanics} from './dynamics.js'
+import {WorkshopCrash} from './impact-audio.js'
 import {withWheelMotion} from './wheel-motion.js'
 import {putIcons,icon,defaultState,checked,pristine,inspector} from './panel.js'
 
-const referenceIds=['apex','stratos','velo','raptor','c7-sport','s15']
-const thumbs=Object.fromEntries(referenceIds.map(id=>[id,new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href]))
-const factoryThumb=id=>thumbs[id]
-const photos=Object.fromEntries(referenceIds.map(id=>[id,new URL(`./${id}.jpg`,import.meta.url).href]))
+const factoryThumb=id=>new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href
+const photos=Object.fromEntries(['apex','stratos','velo','raptor','c7-sport','s15','c992'].map(id=>[id,new URL(`./${id}.jpg`,import.meta.url).href]))
 const el=id=>document.getElementById(id)
 const degree=T.MathUtils.degToRad
 const clamp=T.MathUtils.clamp
@@ -100,11 +99,13 @@ function start(){
     prepare:()=>{if(team.active){team.stop();positionView('hero')}if(compare)comparison(false);cancelTarget();halt()},render:tab=>{panel.render(tab);if(tab==='drive')shop.show('studio')},
     reset:()=>{previous=0;refresh(true)}})
   const live=bench.d
+  const impacts=new WorkshopCrash()
   const film=new CarFilm()
   const cinema=bindFilm(film,el('cinema'),{
     host:stage,model:()=>car,draw:()=>{resize();requestDraw()},light:()=>lightButton.click(),
     open(){
       if(team.active||compare||live.on||aiming)return false
+      impacts.reset()
       halt()
       document.body.classList.add('in-film')
     },
@@ -227,8 +228,8 @@ function start(){
   function framing(opt){
     const [azimuth,elevation,width,target]={
       apex:[39.8,27.5,5.64,.59],stratos:[45,27,5.56,.59],
-      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606]
-    }[opt.id]
+      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606],c992:[43,18,5.77,.584]
+    }[opt.id]??[42,opt.raid?26:22,Math.max(5.16,opt.h>2?6.8:(opt.nose-opt.back)*1.315),opt.h*.46]
     return {azimuth,elevation,width,target}
   }
   function halt(){
@@ -242,8 +243,8 @@ function start(){
     const [angle,tilt,zoom,x=0,y=base.target,z=0]={
       hero:workshop&&!compare&&!live.on?[37,17.5,.825,-.133,base.target+.26,.115]:[base.azimuth,base.elevation,1],
       hall:[42,23,.422,0,1.05,0],
-      front:[0,9,1.22],side:[90,7,.97],rear:[180,10,1.16],top:[90,89.4,.96],
-      under:[12,-76,1.38,0,.22,0],spring:[3,-39,4,.575,c.radius,c.front],
+      front:[0,9,1.22],side:c.id==='c992'?[90,0,1.02]:[90,7,.97],rear:[180,10,1.16],top:[90,89.4,.96],
+      under:c.poster?[width>=height?88:12,-80,.96,0,.36,0]:[12,-76,1.38,0,.22,0],spring:[3,-39,4,.575,c.radius,c.front],
       low:[36,6,1.07],wheel:[66,15,2.45,c.axle,c.radius,c.front]
     }[view]
     halt();team.freeCamera()
@@ -313,14 +314,14 @@ function start(){
     else if(el('studio').classList.contains('big'))expand()
   })
 
-  function refresh(baseline=false){
+  function refresh(baseline=false,onSound){
     studio.apply(s)
-    const point=rig.apply(s,baseline||reduceMotion.matches)
+    const point=rig.apply(s,baseline||reduceMotion.matches,onSound)
     finish.apply(s,point)
     panel.sync()
     requestDraw()
   }
-  function change(values){
+  function change(values,onSound){
     el('notice').hidden=true
     Object.assign(s,values)
     if('brakes' in values&&values.brakes)rig.impulse('brake')
@@ -331,7 +332,7 @@ function start(){
       if('steer' in values)live.manualSteer=s.steer
       live.paused=false
     }
-    refresh()
+    refresh(false,onSound)
   }
   function trigger(action){
     if(action==='drive'){bench.toggle(true);return}
@@ -344,10 +345,12 @@ function start(){
       el('cancelTarget').hidden=false;return
     }
     cancelTarget()
-    if(action==='repair'){change(pristine);notify('Carrocería reparada')}
+    if(action==='repair'){impacts.reset();change(pristine);notify('Carrocería reparada')}
     if(action==='impact'){
+      const pan=s.zone==='side'?.62:s.zone==='point'?s.hitX*.55:0
+      const sound=impacts.hit(car.opt.id,.58+s.damage*.0036,pan,s.zone==='point'&&s.hitPane>=0&&s.crack<100)
       change({damage:Math.min(100,s.damage+34),crack:Math.min(100,s.crack+24),
-        detach:Math.min(100,s.detach+28)})
+        detach:Math.min(100,s.detach+28)},sound)
       rig.impulse('hit')
     }
     if(action==='brake'){
@@ -363,10 +366,11 @@ function start(){
     const hit=rig.pick(viewCamera(),(e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2)
     if(!hit){notify('Marca un punto de la carrocería');return}
     const {point,pane,uv}=hit
+    const sound=impacts.hit(car.opt.id,pane>=0?.42:.7,point.x*.55,pane>=0)
     cancelTarget()
     change({zone:'point',hitX:point.x,hitY:point.y,hitZ:point.z,
       hitPane:pane,hitU:uv?.x??.5,hitV:uv?.y??.5,
-      damage:Math.max(s.damage,pane===-1?46:22),crack:pane===-1?s.crack:Math.max(s.crack,58)})
+      damage:Math.max(s.damage,pane===-1?46:22),crack:pane===-1?s.crack:Math.max(s.crack,58)},sound)
     rig.impulse('hit')
   })
   function focus(part){
@@ -376,6 +380,7 @@ function start(){
     const c=car.opt
     const view={
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
+      visorMode:[4,17,2.15,[0,c.h-.14,c.id==='titan'?1.49:.36]],
       plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],
       lettering:[79,6,stage.clientHeight<420?3.06:3.6,[c.axle,c.radius,c.front]],
       exhaust:c.id==='velo'?[119,10,1.59,[.63,.32,-.28]]:[145,9,1.18,[0,c.base+.25,-.65]],
@@ -440,7 +445,7 @@ function start(){
     if(live.on)bench.clear()
     if(preset&&live.on)bench.toggle(false)
     if(brakeTimer){clearTimeout(brakeTimer);s.brakes=false;brakeTimer=0}
-    halt();cancelTarget();disposeModel()
+    impacts.reset();halt();cancelTarget();disposeModel()
     const kit=preset?validateKit(id,preset.kit):forceFactory?validateKit(id):kits.get(id)||readKit(id)
     kits.set(id,kit)
     revTime=gas=0
@@ -457,7 +462,7 @@ function start(){
     power=withWheelMotion(car,car.power.mount())
     el('name').textContent=item.name;el('type').textContent=item.type
     el('index').textContent=String(index+1).padStart(2,'0')
-    el('reference').src=photos[id]
+    el('reference').src=photos[id]??factoryThumb(id)
     el('comparison').style.setProperty('--bg',baseline.floor)
     for(const b of el('models').children)b.setAttribute('aria-pressed',b.dataset.id===id)
     showCar()
@@ -586,19 +591,21 @@ function start(){
   const id=modelById(launch.get('car'))?.id||catalog[0].id
   const setup=readKit(id)
   if(launch.has('taller'))try{Object.assign(setup,validateKit(id,JSON.parse(launch.get('taller'))))}catch{}
-  for(const k of ['plate','label'])if(launch.has(k))setup[k]=launch.get(k)
+  for(const k of ['plate','label','visorPilot','visorTeam'])if(launch.has(k))setup[k]=launch.get(k)
   if(launch.has('skin')){
     const pick=launch.get('skin')
     setup.skin=skins[id].find(row=>row.id===pick||row.motif===pick)?.id||skins[id][Number(pick)-1]?.id||''
   }
-  for(const k of Object.keys(options))if(launch.has(k))setup[k]=Number(launch.get(k))
+  for(const k of ['visorMode',...Object.keys(options)])if(launch.has(k))setup[k]=Number(launch.get(k))
   kits.set(id,validateKit(id,setup))
   select(id)
+  if(launch.has('faros')&&car.flaps.length)change({popup:launch.get('faros')==='1'})
   const style=launch.get('estilo')||(launch.get('rim')==='anime'?'rim':'')
   if(style){
     change(styleFlags(style))
     if(!launch.has('panel')){panel.render('light');shop.show('studio')}
   }
+  if(launch.get('panel')==='hit'){shop.show('studio');panel.render('hit')}
   if(launch.get('panel')==='skins'||launch.get('panel')==='tune')shop.show(launch.get('panel'))
   if(launch.has('pieza'))shop.face(launch.get('pieza'))
   if(launch.get('panel')==='team'){
@@ -616,10 +623,15 @@ function start(){
   if(launch.get('vista')==='suspension'&&!team.active)positionView('spring')
   if(launch.get('vista')==='trasera'&&!team.active)positionView('rear')
   if(launch.get('vista')==='frente'&&!team.active)positionView('front')
-  if(id==='s15'&&!team.active){
+  if((id==='s15'||id==='c992'||car.opt.shell)&&!team.active){
     const view=launch.get('vista')
-    const angles={perfil:'side',cenital:'top',bronce:'wheel'}
+    const angles={perfil:'side',cenital:'top',bronce:'wheel',llanta:'wheel'}
     if(Object.hasOwn(angles,view))positionView(angles[view])
+    if(id==='c992'&&view==='morro')setView(39,4,1.22,[0,framing(car.opt).target,0])
+    if(view==='faros'&&car.opt.poster&&car.flaps.length){
+      const {x,y,z}=car.flaps[1].position
+      setView(20,car.opt.covers?23:8,3.91,car.opt.covers?[.673,.55,2.005]:[x,y+.012,z+.253])
+    }
     if(view==='angulo')setView(223,6,1.16,[0,framing(car.opt).target,0])
     if(view==='zaga')setView(137,19,1.035,[0,framing(car.opt).target,0])
     if(view==='estudio'){if(workshop)bayButton.click();positionView('hero')}
@@ -632,7 +644,7 @@ function start(){
   document.fonts.ready.then(resize)
   // Idle movement is intentionally slower than the 60 Hz service animation.
   setInterval(()=>{if(workshop&&!film.active&&!reduceMotion.matches&&!team.active&&!live.on&&!compare&&!document.hidden&&!playing)requestDraw()},100)
-  document.addEventListener('visibilitychange',()=>{previous=0;if(!document.hidden)requestDraw()})
+  document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)impacts.reset();else requestDraw()})
   canvas.addEventListener('webglcontextlost',()=>{el('state').textContent='Recuperando el visor…';el('state').hidden=false})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 }

@@ -33,7 +33,9 @@ export const playgroundTracks=(current=TRACKS[0],storage)=>{
   return [...availableRaceTracks(current).filter(t=>!ids.has(t.id)&&!(t.id.startsWith('saved-')&&saved.some(s=>s.name===t.name))),...saved];
 };
 
+import {canonicalCar} from './catalog-slot.js';
 export function normalizePlayground(input={},tracks=playgroundTracks()){
+  if(input?.vehicleId)input={...input,vehicleId:canonicalCar(input.vehicleId)};
   const options={...DEFAULT_PLAYGROUND};
   const choices={mode:['practice','race'],vehicleId:VEHICLES.map(v=>v.id),trackId:tracks.map(t=>t.id),
     surface:['track',...Object.keys(SURFACES)],weather:['track',...Object.keys(WEATHER)],theme:Object.keys(CIRCUIT_THEMES),
@@ -41,6 +43,7 @@ export function normalizePlayground(input={},tracks=playgroundTracks()){
     interaction:['ghost','contact'],difficulty:Object.keys(AI_LEVELS),fieldLevels:['mixed','uniform'],carCategory:CAR_CATEGORIES.map(c=>c.id)};
   for(const [key,values]of Object.entries(choices))if(values.includes(input?.[key]))options[key]=input[key];
   if(!tracks.some(t=>t.id===options.trackId))options.trackId=tracks[0].id;
+  if(tracks.find(t=>t.id===options.trackId)?.pointToPoint)options.laps=1;
   return options;
 }
 export function loadPlayground(storage){

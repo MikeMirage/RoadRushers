@@ -1,0 +1,26 @@
+/* Vehicle previews and replays render directly into the game canvas. */
+body[data-rally-film] :is(#result-overlay,.rival-name-layer,#game-input-prompts,#race-hud,#toast),
+body[data-rally-grid] :is(.rival-name-layer,.mobile-touch-guide,.timing,.minimap-wrap,.speedometer,#race-hud,#game-input-prompts){display:none!important}
+body[data-rally-grid] #countdown:not(.hidden){
+  inset:calc(11% + env(safe-area-inset-top)) 0 auto;line-height:1;font:italic 800 clamp(56px,10vh,94px)/1 'Barlow Condensed',sans-serif;
+  color:white;text-shadow:0 4px 0 #e6213c,0 6px 24px #000a;pointer-events:none
+}
+.rally-screen:not([hidden]){
+  position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto;
+  z-index:1600;color:#fff;font:700 14px 'DM Sans',sans-serif;user-select:none;
+  padding:calc(16px + env(safe-area-inset-top)) max(17px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(17px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,#07101b83,transparent 17% 82%,#030918a1)
+}
+.rally-screen>div{display:flex;align-items:center;gap:12px;text-shadow:0 1px 5px #142539}
+.rally-screen b{font:italic 800 20px/1 'Barlow Condensed',sans-serif;background:#ea1537;padding:5px 12px;transform:skew(-6deg)}
+.rally-screen time{font-variant-numeric:tabular-nums}
+.rally-screen footer{display:flex;align-items:center;gap:10px;width:min(540px,100%);align-self:center;justify-content:center;flex-wrap:wrap}
+.rally-screen progress{flex-basis:100%;height:5px;accent-color:#36caff;width:100%}
+.rally-screen button,.report-actions .rally-replay{min-height:46px;border:1px solid #ffffff5c;color:white;border-radius:9px;
+ background:#081522db;padding:9px 15px;font:700 14px 'DM Sans',sans-serif}
+#result-content .report-actions .rally-replay{background:#124784;border:1px solid #5eaffb}
+#result-content .report-actions:has(.rally-replay){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+@media(max-width:610px){
+ #result-content .report-actions:has(.rally-replay) button{flex:1 1 auto;min-width:0;width:auto;font-size:13px;padding:8px}
+ #result-content .report-actions:has(.rally-replay) button.primary-button{flex-basis:100%;font-size:20px}
+}

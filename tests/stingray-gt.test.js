@@ -12,22 +12,24 @@ import {VEHICLES as profiles} from '../src/config.js'
 import {vehicleOrigin,vehiclePowerClass} from '../src/vehicle-regulations.js'
 
 const id='c7-sport'
-test('C7 uses the current US P3 slot without changing vehicle handling or reassigning other slots',()=>{
+test('C7 uses the current US P3 slot without reassigning other slots or altering their unlock conditions',()=>{
   const c7=VEHICLES.find(v=>v.id===id)
   assert.deepEqual(catalogSlot(id),{id,model:id,name:'Stingrai GT',placeholder:false,skin:0})
   assert.equal(vehicleOrigin(c7),'US')
   assert.equal(vehiclePowerClass(c7),'p3')
   assert.equal(c7.color,'#fff01a')
-  assert.equal(new Set(slotKeys).size,54)
+  assert.equal(new Set(slotKeys).size,38)
   assert.equal(catalogSlot('coda').model,'raptor')
   assert.equal(catalogSlot('raptor').model,'stratos')
-  assert.equal(catalogSlot('bambino').name,'placeholder_002')
-  assert.equal(catalogSlot('seven').name,'placeholder_050')
-  assert.notEqual(catalogSlot('stingray').model,id)
-  for(const [i,original] of profiles.entries()){
-    const v=VEHICLES[i]
-    for(const key of ['id','unlock','stats','speed','grip','handling','bodyWidth','character'])
+  assert.equal(catalogSlot('bambino').name,'Júlia QV')
+  assert.equal(catalogSlot('seven').name,'Hachiro 86')
+  assert.equal(catalogSlot('stingray').model,id)
+  for(const v of VEHICLES){
+    const original=profiles.find(x=>x.id===v.id)
+    for(const key of ['id','unlock','character','factoryTier','design'])
       assert.deepEqual(v[key],original[key],v.id+' / '+key)
+    assert.equal(v.grip,v.powertrain.grip)
+    assert.ok(v.stats.length===3&&v.stats.every(n=>n>=3&&n<=7.6))
   }
 })
 test('the former Evo slot keeps its 20 paint positions, purchased parts and lettering on every surface',t=>{

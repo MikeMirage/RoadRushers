@@ -1,6 +1,7 @@
 // Local calendar, no clock or store entitlement inferred from the UI.
 import {groups,acquisition,UPGRADE_CARDS} from './economy-config.js';
 import {VEHICLES} from './game-catalog.js';
+import {garageClass} from './garage-order.js';
 const duration=28;
 export const rewards=[
   {races:1,cr:50,turbo:150},{races:2,cards:2,turbo:200},
@@ -63,12 +64,18 @@ export const cardPacks=[
   {id:'tuning',name:'Tuning Pack',cost:400,models:1,each:8,theme:'Alerón + turbo visual',extras:['wing','turbo']}
 ];
 
+// The same body can have a different save key. Never infer disciplines
+// from translated marketing copy or a retired profile name.
+const rallyModels=new Set(['borough','apex','delta','stratos','turbine']);
 function matchesPack(league,id,offer){
   if(offer.id==='tuning')return league.owns(id);
   if(offer.id==='exotic')return acquisition(id).band==='icon';
   if(offer.id==='asphalt'||offer.id==='rally'){
-    const category=VEHICLES.find(v=>v.id===id)?.category||'';
-    return (offer.id==='asphalt'?/ROADSTER|SPORTS/:/RALLY|PICK-UP/).test(category);
+    const car=VEHICLES.find(v=>v.id===id);
+    if(!car)return false;
+    const category=garageClass(car);
+    const rally=category==='Offroad'||rallyModels.has(car.model);
+    return offer.id==='rally'?rally:!rally&&(category==='Sports'||category==='Supersports');
   }
   return true;
 }

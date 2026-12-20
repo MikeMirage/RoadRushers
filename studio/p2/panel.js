@@ -52,19 +52,23 @@ const colors={
   paint:'Carrocería',accent:'Franjas',rim:'Llantas',glass:'Color del cristal',beam:'Color de los faros',
   rimPink:'Filo de luz',rimBlue:'Luz de sombra',key:'Luz principal',edge:'Color del contorno',floor:'Fondo'
 }
-const switches={cel:'Sombreado anime',anime:'Rim light anime',lights:'Faros',brakes:'Frenos',blink:'Intermitentes',sweep:'Reflejo en movimiento',idle:'Motor al ralentí',bumps:'Carretera irregular',popup:'Faros escamoteables'}
+const switches={cel:'Sombreado anime',anime:'Rim light anime',lights:'Faros',brakes:'Frenos',blink:'Intermitentes',sweep:'Reflejo en movimiento',idle:'Motor al ralentí',bumps:'Carretera irregular',popup:'Faros escamoteables',highBeam:'Luces largas',fogLamps:'Antinieblas'}
 const rigValues=({label,rim,...other})=>({...other,rimPower:rim,limb:rim===34?12:Math.round(rim*.91)})
 export const pristine={damage:0,area:112,crack:0,dust:0,detach:0,zone:'front',hitX:0,hitY:0,hitZ:0,hitPane:-1,hitU:.5,hitV:.5}
-const baseFloor=({id})=>({apex:'#7d606e',stratos:'#725568',velo:'#735664',raptor:'#7c5f6c','c7-sport':'#705567',s15:'#69576b'})[id]
+const baseFloor=({id})=>({apex:'#7d606e',stratos:'#725568',velo:'#735664',raptor:'#7c5f6c','c7-sport':'#705567',s15:'#69576b',c992:'#57566b'})[id]
 export function defaultState(car){
   const c=car.opt
   return {
     ...animeDefaults,
     ...unlabeled(f),...rigValues(schemes.photo),...pristine,
     paint:c.paint,accent:c.accent,rim:c.rim,alloy:34,glass:'#'+car.materials.Cristal.color.getHexString(),
-    floor:baseFloor(c),beam:'#ffef9c',tint:100,gleam:23,shadow:98,lights:true,intensity:96,glow:58,tilt:64,motes:68,
+    floor:baseFloor(c)??'#5c566d',beam:'#ffef9c',tint:100,gleam:23,shadow:98,lights:true,intensity:96,glow:58,tilt:64,motes:68,
+    ...(c.shell?{beam:c.square?'#fff5cb':'#d6eeff',intensity:64,glow:22,metal:14,roughness:38,coat:47,flakes:13,alloy:41,gleam:16}:{}),
+    ...(c.id==='c992'?{beam:'#d6edff',glow:13,intensity:61,metal:18,roughness:39,coat:43,flakes:14,alloy:37,gleam:15}:{}),
     ...(c.id==='s15'?{beam:'#d8ebff',glow:24,intensity:69,metal:15,roughness:37,coat:54,flakes:13,alloy:32}:{}),
-    brakes:false,blink:false,popup:true,sweep:false,speed:0,steer:0,height:0,spring:42,damping:52,idle:false,bumps:false
+    ...(c.poster?{beam:'#fff1bc',intensity:73,glow:25,coat:54,roughness:35}:{}),
+    ...(c.poster&&c.popup&&!c.covers?{highBeam:false}:{}),...(c.id==='cuneo'?{fogLamps:false}:{}),
+    brakes:false,blink:false,popup:c.id!=='testa',sweep:false,speed:0,steer:0,height:0,spring:42,damping:52,idle:false,bumps:false
   }
 }
 
@@ -114,7 +118,8 @@ const layout={
   light:car=>heading('Anime',toggle('cel')+toggle('anime')+'<div id="celParams">'+knobs('vertical','bands','celStrength','ink')+'</div>'+'<div id="animeParams">'+knobs('rimPink','rimBlue','rimSize','rimHard','animeGain','rimTurn')+'</div>')+heading('Ambiente',choices('scheme')+knobs('floor','key','sun','power','sky','shadow'))+
     heading('Perfil y reflejos',knobs('edge','limb','rimPower','reflections'))+
     heading('Taller',knobs('tilt','motes'))+
-    heading('Ópticas',knobs('lights')+(car.flaps.length?toggle('popup'):'')+knobs('beam','intensity','glow','blink','brakes')),
+    heading('Ópticas',knobs('lights')+(car.flaps.length?toggle('popup'):'')+
+      (car.opt.poster&&car.opt.popup&&!car.opt.covers?toggle('highBeam'):'')+(car.opt.id==='cuneo'?toggle('fogLamps'):'')+knobs('beam','intensity','glow','blink','brakes')),
   ride:()=>heading('Banco de pruebas',knobs('idle','speed','steer')+row(btn('brake','Frenazo','brake')+btn('bump','Bache','spring')))+
     heading('Suspensión',knobs('height','spring','damping','bumps')+'<small>Mueve la dirección con las ruedas en marcha para ver la transferencia de peso.</small>'),
   hit:()=>heading('Impacto',choices('zone')+'<small>Pulsa Punto y toca la carrocería o un cristal para dirigir el impacto.</small>'+

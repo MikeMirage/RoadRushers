@@ -27,9 +27,9 @@ const OPTIMIZED_PREFIX = 'models/optimized/';
 const OPTIMIZED_REASON = 'modelos-optimizados-con-registro-vacio-y-consumidores-auditados';
 const OPTIMIZED_CONTRACT = {
   'src/vehicle-assets.js': '43a7a5275273504476797acc533bd31a421df5bd68f191660bb9f10476d5bc5a',
-  'src/vehicles.js': '1b01a5bf9b2fc838c1f8f4071d7e7e6dc2a89b0183f71032a2edf15dfe22e127',
-  'src/vehicle-customization.js': 'd1416e20aa80cb9f82bbe6be8a6ffb9d21d2077a91a5f4d24a9d35594c68ddf5',
-  'src/vehicle-collection-ui.js': '551bb1dedbda9b32b14605b4e89a4785ecc1b4d85637b645f0450d2228763215',
+  'src/vehicles.js': 'a1c7d7e6ed0a606041f7417632d0f0aaff8439c70309a91d7665617ae373f60e',
+  'src/vehicle-customization.js': '317c642c0a94fda159832723fbfed69aa622da76cb62b2bf79c98a725e0912a0',
+  'src/vehicle-collection-ui.js': 'ad5fe81a67a1399c24f13befb75e3fa334d40764a5b60ba66f4edcceaf5ed04c',
 };
 const ENVIRONMENT_PREFIX = 'assets/environment/';
 const ENVIRONMENT_REASON = 'entorno-sin-consumidor-bajo-contrato-movil-revisado';

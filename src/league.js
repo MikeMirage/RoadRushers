@@ -1,3 +1,4 @@
+import {migrateCollection} from './catalog-slot.js';
 import {recordFinish} from './season.js';
 import {loadout,parts,partOffer,carLevel,aura} from './car-progression.js';
 /** Local economic authority. UI animation never grants currency. */
@@ -22,6 +23,7 @@ export const carOffer=v=>({...acquisition(v.id),tier:{p1:0,p2:1,p3:2}[vehiclePow
 const initialGems=15;
 const extend=s=>({...s,gems:initialGems,version:2,balanceVersion:BALANCE_VERSION,revision:0,cards:{},levels:{},mastery:{},opened:['club'],focus:'borough',claims:{},calendar:readCalendar(),validFinishes:0,boxIndex:0,reserve:{series:0,special:0,icon:0},recordDetails:{},animations:true,telemetry:[]});
 function clean(raw){
+ migrateCollection(raw);
  if(raw?.version!==2)throw Error('Versión de guardado no compatible');
  const base=new LegacyLeague(null).state;
  const s={...extend(base),...raw};
@@ -61,9 +63,11 @@ export class League {
     for(const id of this.state.owned)this.state.levels[id]=1;
     this.persist(this.state);
    }
+   if(!storage?.testMode){delete this.state.testBalance;delete this.state.testAccess;}
   }catch(error){this.state=extend(new LegacyLeague(null).state);this.saved=false;this.readOnly=true;this.error=error.message;}
  }
  persist(s){
+  if(this.storage?.testMode&&s.testBalance!=null)s.credits=1000000;
   if(this.readOnly){this.saved=false;this.state=s;return s;}
   try{if(!this.storage)throw Error('Sin almacenamiento');this.storage.setItem(LEAGUE_KEY,JSON.stringify(s));this.saved=true;}catch{this.saved=false;}
   this.state=s;return s;

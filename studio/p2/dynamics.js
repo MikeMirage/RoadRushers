@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {partMaterial} from '../../src/crash-audio.js'
 
 const {clamp,smoothstep,lerp,degToRad}=T.MathUtils
 const vec=()=>new T.Vector3()
@@ -72,7 +73,7 @@ class Spring {
 
 // Ballistic motion to a deterministic landing pose with one small bounce.
 // A detached light remains on its own parent, never glued to the body.
-function throwPart(part,car,instant,i){
+function throwPart(part,car,instant,i,onSound){
   const {node,home}=part
   car.root.attach(node)
   const side=Math.sign(home.x)||((i%2)?-1:1)
@@ -91,17 +92,25 @@ function throwPart(part,car,instant,i){
   }
   node.quaternion.copy(part.start)
   part.t=instant?1:0;part.flying=true
+  part.sound=instant?null:onSound
+  part.sound?.({kind:'detach',part:partMaterial(node.name),strength:.74,pan:side*.42})
 }
 
 function animatePart(part,dt){
   const {node,from,start,goal,to}=part
   if(!part.flying)return false
+  const before=part.t
   part.t=Math.min(1,part.t+dt*1.38)
   const t=part.t, first=Math.min(1,t/.79)
   node.position.lerpVectors(from,to,1-(1-t)**1.55)
   node.position.y=lerp(from.y,to.y,first)+4*(.41+from.y*.27)*first*(1-first)
   if(t>.79)node.position.y+=.09*Math.sin((t-.79)*PI/.21)
   node.quaternion.slerpQuaternions(start,goal,smoothstep(t,0,1))
+  if(part.sound){
+    const land=(bounce,strength)=>part.sound({kind:'drop',part:partMaterial(node.name),strength,bounce,pan:to.x*.38})
+    if(before<.79&&t>=.79)land(0,clamp(.61+from.y*.23,.6,.94))
+    if(before<1&&t===1){land(1,.31);part.sound=null}
+  }
   part.flying=t<1
   return part.flying
 }
@@ -109,7 +118,7 @@ function animatePart(part,dt){
 function restore(part,body){
   body.add(part.node)
   part.node.position.copy(part.home);part.node.quaternion.copy(part.rotation)
-  part.flying=false;part.from=null
+  part.flying=false;part.from=null;part.sound=null
 }
 
 // A single draw call for short-lived splinters and sparks, emitted in the
@@ -163,11 +172,11 @@ export function mechanics(car){
   const parts=car.loose.map(node=>({node,home:node.position.clone(),rotation:node.quaternion.clone()}))
   const pitch=new Spring(),roll=new Spring(),heave=new Spring(),open=new Spring()
   const rotation=new Float64Array(4)
-  let phase=0,lastImpact='',steer=0,speed=0
+  let phase=0,rearPhase=0,lastImpact='',steer=0,speed=0
   const center=vec(),spray=impactSpray(root)
   let glassHit=false,skipSpray=false
   const chassisZ=opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
-  function apply(s,instant=false){
+  function apply(s,instant=false,onSound){
     glassHit=s.zone==='point'&&s.hitPane>=0
     skipSpray=instant
     if(!s.damage)spray.stop()
@@ -183,11 +192,11 @@ export function mechanics(car){
     const order=[...parts].sort((a,b)=>a.home.distanceToSquared(center)-b.home.distanceToSquared(center))
     const total=Math.round(parts.length*s.detach/100)
     order.forEach((part,i)=>{
-      if(i<total&&!part.from)throwPart(part,car,instant,i)
+      if(i<total&&!part.from)throwPart(part,car,instant,i,onSound)
       if(i>=total&&part.from)restore(part,body)
     })
     if(instant){
-      steer=s.steer;speed=s.speed;phase=0;rotation.fill(0)
+      steer=s.steer;speed=s.speed;phase=rearPhase=0;rotation.fill(0)
       for(const spring of [pitch,roll,heave]){spring.x=0;spring.v=0}
       open.x=s.popup?1:0;open.v=0
     }
@@ -216,23 +225,29 @@ export function mechanics(car){
     steer=lerp(steer,s.steer,1-Math.exp(-dt*12))
     if(abs(steer-s.steer)<.01)steer=s.steer
     phase=(phase+speed*dt/(3.6*opt.radius))%(2*PI)
+    rearPhase=opt.rearRadius?(rearPhase+speed*dt/(3.6*opt.rearRadius))%(2*PI):phase
     const curve=Math.tan(yaw)/wheelbase
     for(const {pivot,spin,s:side,front} of wheels){
       const i=(front?0:2)+(side>0?0:1)
-      const offset=1-side*opt.axle*curve
+      const track=front?opt.axle:opt.rearAxle??opt.axle
+      const radius=front?opt.radius:opt.rearRadius??opt.radius
+      const offset=1-side*track*curve
       pivot.rotation.y=front?Math.atan(wheelbase*curve/offset):0
-      pivot.position.y=opt.radius+(drive?.road[i]||0)
+      pivot.position.y=radius+(drive?.road[i]||0)
       if(drive){
         // Front and outer wheels travel longer arcs for the same steering input.
         const relative=front?Math.hypot(offset,curve*wheelbase):offset
-        rotation[i]=(rotation[i]+drive.advance*relative/opt.radius)%(2*PI)
+        rotation[i]=(rotation[i]+drive.advance*relative/radius)%(2*PI)
         drive.travel[i]=drive.road[i]-(body.position.y-s.height*.01)-
-          side*opt.axle*sin(body.rotation.z)+(front?opt.front:opt.rear)*sin(body.rotation.x)
+          side*track*sin(body.rotation.z)+(front?opt.front:opt.rear)*sin(body.rotation.x)
       }
-      spin.rotation.x=drive?rotation[i]:phase
+      spin.rotation.x=drive?rotation[i]:front?phase:rearPhase
     }
     const up=clamp(open.step(dt,123,20,s.popup?1:0),0,1)
-    for(const pivot of flaps)pivot.rotation.x=.78*(1-up)
+    for(const pivot of flaps){
+      const {closedX=.78,openX=0}=pivot.userData
+      pivot.rotation.x=closedX*(1-up)+openX*up
+    }
     let active=spray.step(dt)
     for(const q of parts)if(animatePart(q,dt))active=true
     root.updateMatrixWorld(true)

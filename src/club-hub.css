@@ -152,6 +152,51 @@
 .pit-box-icon{display:grid;place-items:center;background:linear-gradient(135deg,#e89722,#b24610);border:1px solid #ffd885}
 .pit-box-icon img{width:22px;height:22px}
 .pit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* Each card has two adjacent controls. The star never opens the workshop. */
+.pit-entry{position:relative;min-width:0;display:flex}
+.pit-entry .pit-car-art>span:first-child{position:absolute;bottom:6px;left:6px}
+.pit-entry .pit-car-art>b{margin-left:auto}
+#playground-hub .pit-entry .pit-star{
+ position:absolute;top:0;left:0;display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;
+ background:transparent;border:0;box-shadow:none;cursor:pointer;z-index:2;touch-action:manipulation
+}
+.pit-star svg{display:block;width:31px;height:31px;padding:5px;background:#0c101ce6;border:1px solid #ffffff44;border-radius:8px;
+ fill:none;stroke:#d2dceb;stroke-width:1.75;stroke-linejoin:round}
+.pit-star[aria-pressed=true] svg{fill:#ffd257;stroke:#ffd257;border-color:#ffc536ad}
+.pit-star:focus-visible svg{outline:3px solid white}
+.pit-star:active svg{transform:scale(.9)}
+.pit-entry:has([aria-pressed=true]) .pit-car{box-shadow:inset 0 0 0 1px #ffc53680}
+
+#playground-hub .pit-groups{display:grid;gap:11px}
+#playground-hub .pit-group>.pit-group-title{margin:0}
+.pit-group{--ink:#112344;--band:#145db3;--line:#40c8ff}
+.pit-group[data-pit-group="Favoritos"]{--ink:#352110;--band:#94611c;--line:#ffda64}
+.pit-group[data-pit-group="Sports"]{--ink:#410e23;--band:#b40b35;--line:#ff5868}
+.pit-group[data-pit-group="Offroad"]{--ink:#392017;--band:#a34213;--line:#ff9643}
+.pit-group[data-pit-group="Supersports"]{--ink:#25133c;--band:#6928b5;--line:#c792ff}
+#playground-hub .pit-group .pit-fold{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:9px;width:100%;min-height:57px;padding:6px 12px 6px 21px;
+ background:linear-gradient(110deg,var(--ink) 4%,var(--band) 57%,var(--ink) 81%);border:1px solid var(--band);
+ border-radius:8px;color:white;text-align:left;cursor:pointer;text-shadow:0 2px 4px #03091788;
+ font:italic 800 clamp(21px,5.85vw,27px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase
+}
+.pit-livery{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2;fill:currentColor;color:var(--line)}
+.pit-fold:before,.pit-fold:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.pit-fold:before{inset:0;background:linear-gradient(108deg,transparent 6%,var(--ink) 19%,transparent 49% 66%,var(--ink) 83%,#03091c6b 100%);opacity:.86}
+.pit-fold:after{left:-10px;top:-5%;height:110%;width:19px;transform:skew(-20deg);background:var(--line);box-shadow:3px 0 var(--ink),6px 0 var(--line)}
+.pit-fold>.pit-label{flex:1}
+.pit-fold>.pit-total{white-space:nowrap;font:inherit;color:white;font-variant-numeric:tabular-nums}
+.pit-fold>.pit-total i{color:#e4ecf7;font:inherit}
+.pit-fold .pit-due{background:#0c1124e6;color:#d4ff7d;font:700 12px/1.2 'DM Sans',sans-serif;
+ border-radius:4px;padding:4px 6px;text-transform:none}
+.pit-fold .club-icon{width:17px;height:17px;transition:transform .16s}
+.pit-fold[aria-expanded=true] .club-icon{transform:rotate(90deg)}
+.pit-fold:focus-visible{outline:2px solid #a7eaff}
+.pit-group>.pit-grid{margin-top:10px;margin-bottom:6px}
+.pit-group>.pit-grid[hidden]{display:none}
+@media(max-width:375px){#playground-hub .pit-group .pit-fold{gap:5px;padding-right:8px;font-size:19px}.pit-fold .pit-due{font-size:11px;padding:4px}}
+@media(prefers-reduced-motion:reduce){.pit-fold .club-icon{transition:none}}
+
 .pit-hub .pit-car{padding:0 12px 12px;width:100%;border:1px solid var(--edge);border-radius:15px;background:#10233b;overflow:hidden;align-self:start}
 .pit-car-art{display:flex;justify-content:space-between;margin:0 -12px 9px;padding:9px;aspect-ratio:1.38;background:radial-gradient(ellipse at 52% 85%,#64839d,#213b59 60%,#0d213d)}
 .pit-car-art :is(span:not(.pit-shadow),b){align-self:flex-start;z-index:1;background:#07172ecc;color:#fff;padding:3px 6px;font-size:10px;border-radius:6px}
