@@ -28,6 +28,12 @@ async function checkRunning(page,game=page){
   await running.waitFor();
   assert.equal(await game.locator('#track-name').textContent(),lombardia.name);
   assert.match(await game.locator('#pro-pit span').textContent(),/^Punta [0-9]+ km.h$/);
+  if(new URL(page.url()).searchParams.get('coche')==='julia'){
+    // Salida normal, sin girar ni activar el piloto automático.
+    await game.locator('#pro-pit span').filter({hasText:/^Punta 2[0-9]{2} km.h$/}).waitFor();
+    assert.equal(await game.locator('#pro-pit strong').textContent(),'Daño 0 %');
+    console.log('Salida desde parado ·',await game.locator('#pro-pit span').textContent());
+  }
   await game.locator('#pro-pit').click();
   await game.locator('#pro-pit[aria-pressed="true"]').waitFor();
   await page.close();

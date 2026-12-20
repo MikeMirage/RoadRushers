@@ -56,6 +56,26 @@ test('the same car gets a continuous straight across the timing line, less room 
   }
 });
 
+test('Júlia launches straight in practice and all sixteen slots without steering assist',()=>{
+  const practice=createDrive(circuit,julia);
+  const grid=new RaceSession(circuit,julia,{count:16});
+  for(const d of [practice,...grid.racers.map(r=>r.drive)]){
+    const lane=d.road.offset;
+    assert.equal(d.previousPose.heading,d.heading);
+    assert.equal(d.renderPose.heading,d.heading);
+    for(let i=0;i<16/dt&&d.distance<485;i++){
+      d.step(dt,0,'track','clear','normal',false,1);
+      assert.ok(Math.abs(d.road.offset-lane)<1.6);
+    }
+    assert.ok(d.distance>=485&&d.speed*3.6>200);
+    assert.equal(d.edgeHitId,0);
+    assert.equal(d.wear,null);
+  }
+  // Resetting on other parts of the lap must still follow the local tangent.
+  practice.reset(circuit,.25);
+  assert.equal(practice.heading,circuit.at(.25).heading);
+});
+
 // A level dynamometer run has no braking zone. Only the road sampler changes.
 // Real-world references and units are recorded in the circuit documentation.
 test('Júlia reaches the measured speed range in the tyre solver without inflating the HUD or mutating the garage',()=>{

@@ -1,6 +1,8 @@
 // Abscisas en metros respecto al origen. Offset positivo a la izquierda.
 export const lombardia={
  name:'Lombardia Veloce', width:10, slope:.0065, pit:{entry:-285,wall:-175,box:-12,end:158,exit:265,lane:-12,fast:-9.1,limit:60},
+ // Orientación de las plazas de salida respecto a la recta tras la línea de meta.
+ grid:{back:45,aim:420},
  // Anchos estimados dentro del intervalo publicado. Metros desde meta, ancho total.
  widths:[[0,12],[420,12],[565,10],[710,10],[940,11],[1620,11],[1770,10],[2690,10],
    [2940,11],[3440,11],[3580,10],[3910,10],[4090,11],[4610,11],[4740,10],[5040,10],[5250,12],[5793,12]],

@@ -1,6 +1,18 @@
 // Distance coordinates are metres along the same curve used by Circuit.
 // Positive offsets point left. The longitudinal origin is the timing line.
 const distance=(s,length)=>s-length*Math.round(s/length);
+// The tangent at the timing seam averages the approach and departure.
+// Aim each stationary grid slot down its own lane once, before the lights.
+export function alignProGrid(car,circuit,progress=0,offset=0){
+  const grid=circuit.config.pro.grid;
+  if(!grid||!circuit.closed)return;
+  const s=distance(progress*circuit.length,circuit.length);
+  if(s>0||s < -grid.back)return;
+  const target=circuit.at(grid.aim/circuit.length,offset);
+  const heading=Math.atan2(target.x-car.x,target.z-car.z);
+  car.previousPose.heading=car.renderPose.heading=car.heading=heading;
+}
+
 export function proSection(circuit,progress){
   const {pit,curves,tyres}=circuit.config.pro;
   const s=progress*circuit.length,u=distance(s,circuit.length);
