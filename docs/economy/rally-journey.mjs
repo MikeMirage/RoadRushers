@@ -5,7 +5,7 @@
 import {pathToFileURL} from 'node:url';
 import {League,LEAGUES} from '../../src/league.js';
 import {VEHICLES} from '../../src/game-catalog.js';
-import {vehiclePowerClass} from '../../src/vehicle-regulations.js';
+import {eligibleScore} from '../../src/vehicle-regulations.js';
 import {nextDrive,freeGrid} from '../../src/driver-journey.js';
 import {welcomeAction,presentWelcomeGift} from '../../src/rally-welcome.js';
 
@@ -14,7 +14,6 @@ export const schedules=[
   {name:'Activo',races:8,days:[1,2,3,4,5,6,7]},
   {name:'Intensivo',races:16,days:[1,2,3,4,5,6,7]}
 ];
-const power=id=>vehiclePowerClass(VEHICLES.find(v=>v.id===id));
 const checkpoints=[1,7,30,90,180,365];
 
 // Evaluate the approved reference independently of the game implementation.
@@ -107,7 +106,7 @@ export async function simulateJourney({schedule=schedules[1],starter='fairwind',
       return;
     }
     if(!['duel','event'].includes(m.kind))throw Error('Unknown mission '+m.kind);
-    const e=league.event(m.ref),id=s.run?.vehicleId||s.owned.find(v=>power(v)===e.category)||e.loaner;
+    const e=league.event(m.ref),id=s.run?.vehicleId||e.loaner||s.owned.find(id=>eligibleScore(s,VEHICLES.find(v=>v.id===id),e.category))||e.stock;
     const a=league.begin(m.ref,id);
     if(a.loan)totals.loans++;
     if(e.kind==='duel'){

@@ -55,7 +55,7 @@ function prepare(hub,drop,league){
   const ready=el.classList.contains('is-ready');
   el.classList.remove('is-ready');
   el.classList.add('awaiting-drop');
-  label.textContent=before+' / '+max+' cartas';
+  label.textContent=before+'/'+max;
   return {el,finish(){
     if(ready&&el.classList.contains('awaiting-drop')){
       el.classList.add('charging');

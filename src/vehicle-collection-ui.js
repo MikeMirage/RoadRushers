@@ -2,7 +2,8 @@ import { VEHICLES, collectionPage } from './game-catalog.js';
 import { VEHICLE_BATCHES, vehiclesOnPage } from './vehicle-catalog.js';
 import { loadCustomization } from './vehicle-customization.js';
 import { clubIcon,clubWordmark } from './club-ui.js';
-import { vehiclePowerClass,vehicleOrigin,ORIGINS } from './vehicle-regulations.js';
+import {scoreLabel} from './car-progression.js';
+import { garageScore,vehicleOrigin,ORIGINS } from './vehicle-regulations.js';
 import { workshopPanel, bindWorkshop } from './workshop-panel.js';
 import { vehicleAvailable } from './vehicles.js';
 
@@ -38,7 +39,7 @@ export function renderGarage(career,selectedId,{testing=false,ownedVehicleIds=nu
 }
 
 const factoryStats=['Velocidad','Control','Derrape'];
-const studioClass=v=>`${vehiclePowerClass(v).toUpperCase()} · ${ORIGINS[vehicleOrigin(v)]||v.category}${v.era?' · '+v.era.replace('s',''):''}`;
+const studioClass=v=>`${scoreLabel(garageScore(null,v))} · ${ORIGINS[vehicleOrigin(v)]||v.category}${v.era?' · '+v.era.replace('s',''):''}`;
 const formatValue=value=>value.toFixed(1).replace('.',',');
 
 export function renderStudioDetail(selectedId){

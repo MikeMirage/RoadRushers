@@ -10,7 +10,7 @@ import {catalog} from '../studio/p2/cars.js';
 import {skins} from '../studio/p2/liveries.js';
 import {workshopLiveryThumb} from '../src/workshop-thumbs.js';
 import {garageClass,garageClasses} from '../src/garage-order.js';
-import {vehicleOrigin,vehiclePowerClass,eligibleVehicles,ORIGINS} from '../src/vehicle-regulations.js';
+import {vehicleOrigin,vehiclePowerClass,eligibleVehicles,ORIGINS,garageScore,scoreRanges,fitsRange} from '../src/vehicle-regulations.js';
 import {resolvePlayground} from '../src/playground.js';
 import {buildVehicle} from '../src/vehicles.js';
 import {band,groups} from '../src/economy-catalog.js';
@@ -42,8 +42,14 @@ for(const id of promoted)test(id+' is obtainable, selectable, drivable and has a
   assert.equal(band(id),card.rarity);
   assert.ok(groups[card.league].includes(id));
   assert.equal(Object.values(groups).flat().filter(x=>x===id).length,1);
-  assert.ok(eligibleVehicles(VEHICLES,card.category).includes(v));
-  const {settings}=resolvePlayground({vehicleId:id,carCategory:card.category});
+  const score=garageScore(null,v);
+  assert.ok(Number.isFinite(score));
+  const categories=Object.keys(scoreRanges).filter(key=>fitsRange(key,score));
+  assert.ok(categories.length>0);
+  for(const key of Object.keys(scoreRanges)){
+    assert.equal(eligibleVehicles(VEHICLES,key).includes(v),categories.includes(key));
+  }
+  const {settings}=resolvePlayground({vehicleId:id,carCategory:categories[0]});
   assert.equal(settings.vehicle.id,id);
   assert.ok(settings.raceRules.vehiclePool.some(o=>o.model===id));
   const rig=buildVehicle(settings.vehicle);

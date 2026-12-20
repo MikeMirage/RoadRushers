@@ -194,14 +194,14 @@ test('Sport is mandatory, free exactly once and preserves both cup rewards',()=>
   assert.equal(loaded.state.welcome.rank,4);assert.equal(loaded.state.welcome.scores.player,10);
   assert.equal(carGoal(loaded,'fairwind').need,12);
   const before=welcomeView(loaded,true);
-  assert.equal(before.rating,27);assert.match(renderRallyWelcome(before),/Nv\. 27/);
+  assert.equal(before.rating,286);assert.match(renderRallyWelcome(before),/B 286/);
   assert.throws(()=>welcomeAction(loaded,'upgrade'));
   assert.equal(loaded.state.welcome.step,'upgrade');
   assert.equal(loaded.state.credits,700);assert.equal(loaded.state.cards.fairwind,12);
   const receipt=loaded.fitComponent('fairwind',0,1);
   assert.throws(()=>loaded.fitComponent('fairwind',0,1));
   assert.equal(loaded.state.welcome.step,'invite');
-  assert.equal(receipt.score,30);assert.equal(receipt.score,welcomeView(loaded,true).rating);
+  assert.equal(receipt.score,289);assert.equal(receipt.score,welcomeView(loaded,true).rating);
   const after=fresh(db);
   assert.equal(after.state.credits,700);assert.equal(after.state.cards.fairwind,12);
   assert.equal(after.level('fairwind'),2);assert.equal(loadout(after.state,'fairwind')[0].grade,1);

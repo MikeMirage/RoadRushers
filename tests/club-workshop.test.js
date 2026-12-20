@@ -5,7 +5,8 @@ import { VEHICLES } from '../src/game-catalog.js';
 import { options, keyFor, readKit, storeKit, validateKit } from '../studio/p2/fitment.js';
 import { skins } from '../studio/p2/liveries.js';
 import { resolveWorkshopKit, saveWorkshopKit } from '../src/workshop-vehicle.js';
-import { vehiclePowerClass } from '../src/vehicle-regulations.js';
+import {scoreLabel} from '../src/car-progression.js';
+import { garageScore } from '../src/vehicle-regulations.js';
 import { loadCustomization } from '../src/vehicle-customization.js';
 import { renderGarage, renderStudioPanel, renderStudioDetail, bindStudioPalette } from '../src/vehicle-collection-ui.js';
 
@@ -36,7 +37,7 @@ test('every car shows its factory ratings, class and original paint, with the co
       assert.ok(summary.includes(name+' de serie'));
       assert.ok(facts.includes(name+' de serie'));
     }
-    assert.ok(summary.includes(vehiclePowerClass(v).toUpperCase()));
+    assert.ok(summary.includes(scoreLabel(garageScore(null,v))));
     assert.ok(facts.includes(v.description));
     assert.doesNotMatch(facts,/vehicle-review|cuatro modelos|target="_blank"/);
     assert.doesNotMatch(facts+summary+panel,/undefined|NaN/);
