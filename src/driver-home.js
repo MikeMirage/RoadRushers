@@ -135,7 +135,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     </section>
     <aside class="pilot-follow">
       ${renderWeekRoute(m.week)}
-      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">Volver al Club Open de rally</button></nav>':''}
+      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">'+(s.welcome.paid?'Retomar Club Open · '+esc(s.welcome.step.at(-1))+'/3 · Pagado':'Volver al Club Open de rally')+'</button></nav>':''}
       ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
       <nav class="pad-links" aria-label="Competiciones"><button data-league-page="home">Duelos</button><button data-league-page="events">Copas</button><button data-league-page="profile">Progreso</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}
