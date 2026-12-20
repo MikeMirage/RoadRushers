@@ -113,13 +113,17 @@ export const powertrains=Object.freeze({
   'kurz17':    tune('F12',5,8400,'RWD',840,3.23,156,1.119,.526,1.077,.387),
   'marano49':  tune('V6 TT',7,8300,'AWD',1040,2.88,162,1.207,.371,1.079,.462),
   'prisma74':  tune('EV',1,19100,'RWD',2110,4,148,1.117,.478,1.123,.47),
-  'onix-h':    tune('V8 D',6,5200,'RWD',1100,2.9,161,1.197,.448,1.066,.421)
+  'onix-h':    tune('V8 D',6,5200,'RWD',1100,2.9,161,1.197,.448,1.066,.421),
+  'recreo':    tune('V8 D',5,3850,'RWD',4120,10.3,112,.98,.412,1.49,.545),
+  'sorbet':    tune('I4',4,5900,'RWD',1760,10.9,111,.993,.484,1.391,.556),
+  'metro-v8':  tune('V8',4,6200,'RWD',1738,6.8,126,1.041,.621,1.268,.552)
 });
 export const studioPowertrains=powertrains;
 const templates=Object.fromEntries(ORIGINAL_VEHICLES.map(v=>[v.id,v.handling]));
 // Correction measured on the 120 Hz test straight for front-heavy cars.
 // Their initial axle load limits how much of the requested force gets through.
-const launchTrim={borough:1.138,classic:1.048,mustang:1.034,charger:1.054,
+const launchTrim={recreo:1.0534,sorbet:1.1004,'metro-v8':1.0404,
+  borough:1.138,classic:1.048,mustang:1.034,charger:1.054,
   hachiro:1.013,s15:1.016,superbird:1.054,
   'gulf-gt':1.151,b95:1.182,suzuka:1.152,fuji:1.019,
   'silber-300':1.0048,'belle-57':1.10441,

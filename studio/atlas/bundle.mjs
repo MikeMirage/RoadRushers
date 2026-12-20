@@ -24,6 +24,7 @@ async function standalone(page,input,dest,cars=false){
      if(name.endsWith('.webp'))ranks[name]='data:image/webp;base64,'+await b64(folder+'/'+name)
    }
  }
+ const voiceBank='data:audio/mpeg;base64,'+await b64('src/race-announcer.mp3')
  const ink=cars?'data:image/svg+xml;base64,'+await b64('studio/identity/PRL-Tinta.svg'):''
  const snow=cars?'data:image/svg+xml;base64,'+await b64('studio/identity/PRL-Nieve.svg'):''
  const closure=cars?'data:video/mp4;base64,'+await b64('studio/identity/PRL-Cierre.mp4'):''
@@ -37,6 +38,8 @@ async function standalone(page,input,dest,cars=false){
  const thumbData=cars?Object.fromEntries(await Promise.all(modelIds.map(async id=>[id,
    'data:image/webp;base64,'+await b64('src/workshop-thumbs/'+id+'-0.webp')]))):{}
  const compiled=await build({root,configFile:false,logLevel:'error',plugins:[{name:'inline-particle',enforce:'pre',transform(code,id){
+   // In the standalone IIFE there is no module URL. The voice bank is already a data URL.
+   if(id.endsWith('/race-calls.js'))return code.replace("new URL('./race-announcer.mp3',import.meta.url)",()=>JSON.stringify(voiceBank))
    if(cars&&id.endsWith('/p2/viewer.js'))code=code.replace(
      "const factoryThumb=id=>new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href",
      ()=> 'const factoryThumb=id=>('+JSON.stringify(thumbData)+')[id]')

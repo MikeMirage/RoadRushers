@@ -2,7 +2,7 @@ import {slotKeys} from './catalog-slot.js';
 
 // Body style and performance are independent. Keep ownership groups first.
 const models={
-  Standard:['borough','kafer','classic','mustang','charger','hachiro','superbird','gulf-gt','b95','speed56','belle-57','paris-2','burbuja','d21'],
+  Standard:['borough','kafer','classic','mustang','charger','hachiro','superbird','gulf-gt','b95','speed56','belle-57','paris-2','burbuja','d21','recreo','sorbet','metro-v8'],
   Sports:['julia','apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992','stern-a','suzuka','ingol','fuji','azur','vantor','munich','crown','boxer-s','fiera','silber-300','sovereign-e','siete','cyber','montane-110','rocoso','fenix77','stinger63','tempesta','boreal22','selene4','ingol-s','lago37','kaze240','sakura-na','hako71','sen-2'],
   Offroad:['raptor','buggy','trailmaster','titan','dune','stelva','ursa-sv','cayen','ranger-sv','ingol-q','sangue','stern-63','levanto','jade-y','zeta-7x','neyo-el','avatar-11'],
   Supersports:['jag','viper','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','volt','tridente','p1','spyder','zen','alsace16','zeta-c','iska','serpe','yang','neyo','flecha88','corsa04','kurz17','marano49','prisma74','onix-h']

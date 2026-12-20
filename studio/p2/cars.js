@@ -986,8 +986,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       const edge=i?(hf?.981:.973):.917
       skin('Junta',frame,fn,-edge,edge,.082,.975,26,10,hint,opt.id==='neyo'?.006:.004)
       const inset=edge-.038
-      skin(i?'Parabrisas':'Luneta',glass,fn,-inset,inset,.132,i?.676:.917,26,10,hint,opt.id==='neyo'?.012:.009)
-      if(i)skin('Banda solar',visor,fn,-edge+.014,edge-.014,.678,.975,26,5,hint,opt.id==='neyo'?.013:.01)
+      skin(i?'Parabrisas':'Luneta',glass,fn,-inset,inset,.132,i?(opt.id==='recreo'?.58:.676):.917,26,10,hint,opt.id==='neyo'?.012:.009)
+      if(i)skin('Banda solar',visor,fn,-edge+.014,edge-.014,opt.id==='recreo'?.584:.678,opt.id==='recreo'?.755:.975,26,5,hint,opt.id==='neyo'?.013:.01)
     }
     for(const s of sides){
       const flank=(u,v,d)=>side(s,u,v,d)

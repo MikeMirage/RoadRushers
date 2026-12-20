@@ -12,6 +12,7 @@ import {jdmSpoke,jdmTrim,jdmHeight,jdmGlass} from './japon.js'
 import {grandSpoke,grandTrim,grandHeight,grandGlass} from './turismo.js'
 import {asiaSpoke,asiaTrim,asiaHeight,asiaGlass} from './oriente.js'
 import {paddockSpoke,paddockTrim,paddockHeight,paddockGlass} from './paddock.js'
+import {serviceGlass,serviceHeight,serviceTrim} from './servicio.js'
 import {conceptSpoke,conceptTrim,conceptHeight,conceptGlass} from './laboratorio.js'
 import {compactTrim} from './compactos.js'
 const {PI,sin,cos,abs,max,min,exp}=Math
@@ -30,6 +31,7 @@ export function streetHeight(o,z,t,y,f){
   if(o.street==='stage')return stageHeight(o,z,t,y,f)
   if(o.street==='jdm')return jdmHeight(o,z,t,y,f)
   if(o.street==='paddock')return paddockHeight(o,z,t,y,f)
+  if(o.street==='service')return serviceHeight(o,z,t,y,f)
   if(o.street==='concept')return conceptHeight(o,z,t,y,f)
   if(o.street==='coupe')return coupeHeight(o,z,t,y,f)
   const baby=o.id==='b95',wide=o.id==='suzuka',classic=o.id==='gulf-gt'
@@ -46,6 +48,17 @@ export function streetHeight(o,z,t,y,f){
   return crown-roll+(swell+fold)*(1-a**3)*sin(PI*q)**2
 }
 export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
+  if(o.id==='recreo'){
+    // Deep stamped steel ring with genuine ventilation holes between the ribs.
+    const point=(u,v,k=0)=>{
+      const t=2*u-1,a=(PI/o.spokes)*t*(.656+.344*min(1,((v-.717)/.134)**2))
+      const r=R*(.092+.912*v)
+      return [s*x*(.992+.084*cos(PI*v)-.263*sin(PI*v)**3-.13*k),r*cos(a),r*sin(a)]
+    }
+    surface('Disco de acero',m,5,8,point,[s,0,0],parent)
+    for(const e of [0,1])surface('Reborde',black,4,1,(u,v)=>point(e,.571+.296*u,v),[0,0,e*2-1],parent)
+    return
+  }
   if(o.street==='paddock')return paddockSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='concept')return conceptSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.grand)return grandSpoke(o,surface,parent,m,s,x,R,i,black)
@@ -78,6 +91,7 @@ export function streetGlass(o,pane,frame,glass,surface,flank,s,accent){
   if(o.street==='stage')return stageGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='jdm')return jdmGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='paddock')return paddockGlass(o,pane,frame,glass,surface,flank,s,accent)
+  if(o.street==='service')return serviceGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='concept')return conceptGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='coupe')return coupeGlass(o,pane,frame,glass,surface,flank,s,accent)
   const baby=o.id==='b95',fast=o.id==='suzuka',post=pillar(o)
@@ -132,6 +146,7 @@ export function streetBody(c,a){
       box('Soporte de visera',ink,x,y-height*.5,z,.035,height+.009,.121,.005,g)
     }
   }
+  if(o.street==='service')return serviceTrim(c,{...a,map,dir,projector,diode})
   if(o.street==='paddock')return paddockTrim(c,{...a,map,dir,projector,diode})
   if(o.street==='europe')return europeTrim(c,{...a,map,dir})
   if(o.street==='classic')return classicTrim(c,{...a,map,dir})
