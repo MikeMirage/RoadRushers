@@ -34,7 +34,9 @@ async function checkRunning(page,game=page){
     assert.equal(await game.locator('#pro-pit strong').textContent(),'Daño 0 %');
     console.log('Salida desde parado ·',await game.locator('#pro-pit span').textContent());
   }
-  await game.locator('#pro-pit').click();
+  const button=game.locator('#pro-pit');
+  if(page.viewportSize().width===393)await button.tap();
+  else await button.click();
   await game.locator('#pro-pit[aria-pressed="true"]').waitFor();
   await page.close();
 }
@@ -76,6 +78,12 @@ try{
     await checkRunning(page,game);
     console.log(link);
   }
+  const mobile=await visit(new URL(links[0]).search+'&coche=julia',true);
+  await mobile.locator('body[data-state="ready"] #start-btn').waitFor();
+  assert.equal(await mobile.locator('#intro-car strong').textContent(),'Júlia QV');
+  await mobile.locator('#start-btn').tap();
+  await checkRunning(mobile);
+  console.log('Júlia QV · móvil 393 × 852 con boxes');
   assert.deepEqual(errors,[]);
 }finally{
   await browser.close();

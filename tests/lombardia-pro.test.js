@@ -31,28 +31,23 @@ const at=(drive,s,offset=0,speed=0,sideways=false)=>{
 };
 const hit=(car,normalSpeed=17)=>car.applyImpact({x:car.x+1,z:car.z,normalSpeed,strength:1});
 
-const {speedProfile,proCeiling}=await import('../src/pro-speed.js');
+const {proEngine}=await import('../src/pro-speed.js');
 const julia=VEHICLES.find(v=>v.model==='julia');
 
-test('the same car gets a continuous straight across the timing line, less room in a narrow or short layout',()=>{
-  const profile=speedProfile(circuit);
-  assert.ok(profile.usable>950&&profile.usable<980);
-  assert.equal(speedProfile(circuit),profile);
-  const ceiling=track=>proCeiling(speedProfile(track),julia.powertrain,julia.model);
-  const other=id=>raceCircuit(playgroundTracks().find(t=>t.id===id));
-  const puerto=other('puerto'),compact=other('gp-monza-compact-v1');
-  const narrow=Object.create(circuit);
-  narrow.widthAt=()=>7;
-  assert.equal(ceiling(puerto),136);
-  assert.ok(ceiling(compact)>160&&ceiling(compact)<200);
-  assert.ok(ceiling(compact)<ceiling(narrow)&&ceiling(narrow)<ceiling(circuit));
-  assert.equal(ceiling(circuit),307);
+test('all Pro cars use full power independently of track length or width, compact tuning stays separate',()=>{
+  const compact=raceCircuit(playgroundTracks().find(t=>t.id==='gp-monza-compact-v1'));
   assert.equal(createDrive(compact,julia).proEngine,null);
   assert.equal(julia.powertrain.top,136);
+  const short={config:circuit.config,length:300,widthAt:()=>5};
   for(const car of VEHICLES){
     const engine=createDrive(circuit,car).proEngine;
     assert.ok(engine?.powertrain.top>car.powertrain.top,car.model);
     assert.equal(engine.powertrain.gears,car.powertrain.gears);
+    const small=proEngine(short,car);
+    for(const speed of [0,30,70,100]){
+      assert.equal(small.advance(dt,speed,1,1,car),engine.advance(dt,speed,1,1,car));
+    }
+    assert.ok(engine.advance(dt,car.powertrain.top/3.6,1,1,car)>car.powertrain.top/3.6);
   }
 });
 
@@ -78,15 +73,19 @@ test('Júlia launches straight in practice and all sixteen slots without steerin
 
 // A level dynamometer run has no braking zone. Only the road sampler changes.
 // Real-world references and units are recorded in the circuit documentation.
-test('Júlia reaches the measured speed range in the tyre solver without inflating the HUD or mutating the garage',()=>{
+function straight(){
   const flat=Object.create(circuit);
   flat.length=20000;
   flat.closed=false;
   flat.at=(u,x=0)=>({x,y:0,z:u*flat.length,heading:0,grade:0,pitch:0,bank:0,supported:true});
   flat.nearest=(x,z)=>({x:0,y:0,z,tx:0,tz:1,nx:1,nz:0,offset:x,distance:Math.abs(x),
     progress:z/flat.length,grade:0,bank:0,supported:true});
-  const stock=julia.handling.engineForce;
-  for(const pace of ['normal','fast']){
+  return flat;
+}
+
+test('Júlia reaches the measured speed range without a governor, even in the slow pace',()=>{
+  const flat=straight(),stock=julia.handling.engineForce;
+  for(const pace of ['calm','normal','fast']){
     const d=createDrive(flat,julia);
     d.reset(flat,0);
     const times=new Map();
@@ -106,11 +105,36 @@ test('Júlia reaches the measured speed range in the tyre solver without inflati
       assert.ok(Math.abs(times.get(100).time-3.9)<.08);
       assert.ok(Math.abs(times.get(160.9344).time-8.1)<.4);
       assert.ok(Math.abs(times.get(241.4016).time-19.9)<.4);
-      assert.ok(times.get(280).m>1900&&times.get(280).m<2300);
+      assert.ok(times.get(280).m>1800&&times.get(280).m<2000);
     }
   }
   assert.equal(julia.handling.engineForce,stock);
   assert.equal(julia.powertrain.top,136);
+});
+
+test('power upgrades improve the run beyond the stock reference, short gears only change launch',()=>{
+  const flat=straight();
+  function run(vehicle){
+    const d=createDrive(flat,vehicle);
+    let sprint,at900;
+    for(let i=1;i<=165/dt;i++){
+      d.step(dt,0,'track','clear','normal',false,1);
+      if(!sprint&&d.speed*3.6>=100)sprint=i*dt;
+      if(!at900&&d.distance>=900)at900=d.speed*3.6;
+    }
+    return {sprint,at900,terminal:d.speed*3.6};
+  }
+  const base=run(julia),motor=run(upgradedVehicle(julia,2));
+  const gears=run(upgradedVehicle(julia,3));
+  const tuned=run(upgradedVehicle(julia,5,5,[3,3,3,3],{engine:3,turbo:3,exhaust:3}));
+  assert.ok(tuned.sprint<gears.sprint&&gears.sprint<motor.sprint&&motor.sprint<base.sprint);
+  assert.ok(tuned.at900>motor.at900&&motor.at900>base.at900);
+  assert.ok(tuned.terminal>319&&motor.terminal>base.terminal+1);
+  assert.ok(Math.abs(gears.terminal-motor.terminal)<.01);
+  const d=createDrive(flat,julia);
+  d.vz=d.speed=100;
+  d.step(dt,0,'track','clear','normal',false,1);
+  assert.ok(d.speed>99.9&&d.speed<100,'drag acts progressively even above 108% of rated speed');
 });
 
 test('the flying lap uses the main straight before braking for T1 and loses speed in the rain',()=>{
@@ -128,6 +152,8 @@ test('the flying lap uses the main straight before braking for T1 and loses spee
     assert.equal(lap,2);
     assert.equal(car.edgeHitId,0);
     assert.ok(brakeAt>250&&brakeAt<500);
+    const [apex,first]=circuit.config.pro.braking[0];
+    assert.ok(apex-brakeAt<first&&apex-brakeAt>150);
     const peak=car.pit.peak*3.6;
     car.reset(circuit);
     assert.equal(car.pit.peak,0);
