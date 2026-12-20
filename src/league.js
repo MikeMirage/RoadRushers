@@ -27,7 +27,7 @@ function clean(raw){
  const s={...extend(base),...raw};
  s.credits=number(raw.credits,600);s.gems=number(raw.gems,raw.gems===undefined?initialGems:0);s.xp=number(raw.xp);s.revision=number(raw.revision);
  s.owned=[...new Set(['coda','bambino',...(Array.isArray(raw.owned)?raw.owned.filter(validId):[])])];
- for(const key of ['components','carStyle','styleDefaults','cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
+ for(const key of ['components','packItems','carStyle','styleDefaults','cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
  s.cards=Object.fromEntries(VEHICLES.map(v=>[v.id,number(s.cards[v.id])]));
  s.levels=Object.fromEntries(s.owned.map(id=>[id,Math.max(1,Math.min(5,number(s.levels[id],1)))]));
  s.mastery=Object.fromEntries(LEAGUES.map(l=>[l.id,Math.min(l.masteryCap,number(s.mastery[l.id]))]));

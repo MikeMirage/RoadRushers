@@ -240,7 +240,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       const visual=key==='skin'?'<canvas width="192" height="192" aria-hidden="true"></canvas>'
         :cardArt(key,sample);
       return `<button type="button" data-bay-key="${key}" style="--tone:${tone}">
-        <span class="bay-art">${visual}</span><span>${name}</span></button>`;
+        <span class="bay-art">${visual}</span><span>${name}</span>${league.state.packItems?.[key]===true?'<small>En tu pack</small>':''}</button>`;
     });
     tray.innerHTML=header('Customizar','back','Volver al taller')+grid(cards);
     const canvas=find('.bay-grid canvas');
@@ -277,7 +277,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       const visual=factory?'<img alt="" src="'+workshopThumb(id,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
       return `<button type="button" data-option="${i}" aria-pressed="${q.applied}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${esc(name)}</span>
-        <small>${q.applied?'Instalado':!q.price?'Gratis':q.currency==='gems'?' <i class="lilac-gem"></i>'+q.price+' gemas':credits(q.price)}</small></button>`;
+        <small>${q.applied?'Instalado':q.included?'Incluido':!q.price?'Gratis':q.currency==='gems'?' <i class="lilac-gem"></i>'+q.price+' gemas':credits(q.price)}</small></button>`;
     });
     const toggle=other?`<div class="bay-toggle">${[primary,other].map((k,i)=>
       `<button type="button" data-bay-key="${k}" aria-pressed="${k===key}">${sections[primary][i]}</button>`).join('')}</div>`:'';
@@ -300,7 +300,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       :selected?'En prueba · Gratis':choices.length?'Toca una tarjeta para probar gratis':'Escribe para probar gratis');
     const projected=selected?{carStyle:{[id]:previewStyle(league.state,order).active}}:league.state;
     const info=cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'Solo visual';
-    const label=!selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):price?'Instalar · '+costText(price,currency):'Equipar gratis';
+    const label=!selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):order.included?'Usar pack · Instalar':price?'Instalar · '+costText(price,currency):'Equipar gratis';
     find('.bay-confirm').innerHTML=`<div class="bay-note">${esc(status)} <strong>${info}</strong></div>`+footer(label,!selected||!goal.owned||price>balance);
   }
   function preview(value){

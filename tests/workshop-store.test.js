@@ -106,3 +106,19 @@ test('Gems survive migration and pay only for exotic finishes, never twice',asyn
   league.transaction(s=>{s.gems=0;});
   assert.equal(new League(storage).state.gems,0);
 });
+
+test('Pack items apply to one new variant and are preserved on failed writes',async t=>{
+  const {league,storage,quote}=profile(t);
+  league.transaction(s=>{s.packItems={neon:true};s.gems=0;});
+  const gift=quote('neon',2);
+  assert.equal(gift.included,true);
+  assert.equal(gift.price,0);
+  storage.fail=LEAGUE_KEY;
+  await assert.rejects(installPart(league,gift));
+  assert.equal(league.state.packItems.neon,true);
+  storage.fail=null;
+  await installPart(league,gift);
+  assert.equal(new League(storage).state.packItems.neon,undefined);
+  assert.equal(quote('neon',1).price,10);
+  assert.equal(league.state.gems,0);
+});

@@ -1717,8 +1717,15 @@ function setupInput(){
     if(offer){
       if(economyBusy||offer.disabled)return;
       const panel=offer.closest('[data-pack-panel]');
-      panel.innerHTML=packSelection(league,offer.dataset.showPack);
-      panel.querySelector('button:enabled')?.focus({preventScroll:true});
+      const hub=$('playground-hub'),id=offer.dataset.showPack;
+      if(id){
+        panel.dataset.origin=id;
+        panel.dataset.offset=hub.scrollTop;
+      }
+      panel.innerHTML=packSelection(league,id);
+      hub.scrollTop=id?0:Number(panel.dataset.offset||0);
+      const target=id?panel.querySelector('button:enabled'):panel.querySelector('[data-show-pack="'+panel.dataset.origin+'"]');
+      target?.focus({preventScroll:true});
       return;
     }
     const item=e.target.closest('[data-pass-claim],[data-pack],[data-buy-pack]');
@@ -1730,9 +1737,13 @@ function setupInput(){
         if(d.buyPack){
           const receipt=await league.execute(()=>openCardPack(league,d.buyPack,+d.revision));
           if(form.isConnected){
+            const offset=item.closest('[data-pack-panel]').dataset.offset;
             refreshPlayground();
             const panel=$('playground-form').querySelector('[data-pack-panel]');
+            panel.dataset.origin=d.buyPack;
+            panel.dataset.offset=offset;
             panel.innerHTML=packSelection(league,d.buyPack,receipt);
+            $('playground-hub').scrollTop=0;
             panel.querySelector('button').focus({preventScroll:true});
           }
           audio.ui('confirm');

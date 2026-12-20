@@ -1,7 +1,7 @@
 import {emblem} from './club-motion.js';
 import {clubIcon} from './club-ui.js';
 import {driverHeader} from './driver-home.js';
-import {season,rewards,pack,cardPacks,packPool} from './season.js';
+import {season,rewards,pack,cardPacks,packQuote,packExtras} from './season.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {modelName} from './driver-journey.js';
@@ -56,35 +56,43 @@ export function positionPass(road,offset){
 }
 
 function packArt(p){
-  const sample=['coda','bambino','borough','kafer'][cardPacks.indexOf(p)];
-  return `<span class="foil" aria-hidden="true"><i>PRL</i><img alt="" src="${workshopThumb(sample,'meta')}"></span>`;
+  const i=cardPacks.indexOf(p);
+  return `<span class="foil" aria-hidden="true" style="background-position:${i%5*25}% ${i<5?0:100}%"></span>`;
 }
+const stack=p=>p.models*p.each+' cartas';
+const spread=p=>p.models===1?'1 coche aleatorio':p.models+' coches · '+p.each+' por coche';
 export function packSelection(league,id,receipt){
   const p=cardPacks.find(a=>a.id===id);
-  if(receipt)return `<div class="pack-open ${p.id}" role="status"><strong>+${p.each*p.models} cartas</strong>
+  if(receipt)return `<div class="pack-open ${p.id}" role="status"><strong>${p.models?'+'+stack(p):'Piezas recibidas'}</strong>
     ${receipt.cards.map(({id,count})=>`<div><img src="${workshopThumb(id,'meta')}" alt="">${modelName(id)}<b>+${count}</b></div>`).join('')}
+    ${receipt.extras.map(k=>`<div>${packExtras[k]}<b>+1</b></div>`).join('')}
+    ${receipt.extras.length?'<small>Elige tus piezas en Garaje → Customizar</small>':''}
     <button data-show-pack="">Listo</button></div>`;
   if(p){
-    const pool=packPool(league,p);
-    return `<div class="pack-open ${id}">${packArt(p)}<strong>Pack ${p.name}</strong>
-      <p>${p.each} cartas por coche · ${p.models} ${p.models===1?'coche':'coches distintos'}</p>
-      <small>Sorteo entre ${pool.length} coches disponibles. Todos tienen la misma probabilidad.</small>
-      <button data-buy-pack="${p.id}" data-revision="${league.state.revision}">Comprar · ${p.cost} CR</button>
-      <button data-show-pack="">Cancelar</button></div>`;
+    const {pool,reason,price}=packQuote(league,p);
+    return `<div class="pack-open ${id}">${packArt(p)}<strong>${p.name}</strong>
+      ${p.models?`<p>${stack(p)} · ${spread(p)}</p>
+      <small>${p.id==='tuning'?'Solo tus coches. ':''}${pool.length>1?'Sorteo entre '+pool.length+' coches con la misma probabilidad.':pool.length?modelName(pool[0]):''}</small>
+      ${pool.length>1?`<details><summary>Ver coches posibles</summary>${pool.map(modelName).join(' · ')}</details>`:''}`:''}
+      ${p.extras?`<p>${p.theme}</p><small>Elige una variante nueva de cada pieza en Garaje → Customizar. Cada pieza se usa una vez.</small>`:''}
+      ${reason?`<small>${reason}</small>`:''}
+      <button data-buy-pack="${p.id}" data-revision="${league.state.revision}" ${reason?'disabled':''}>Comprar · ${price}</button>
+      <button data-show-pack="">Volver</button></div>`;
   }
-  return `<div class="pack-list">${cardPacks.map(p=>{
-    const full=packPool(league,p).length<p.models,short=p.cost-league.state.credits;
-    return `<button class="${p.id}" data-show-pack="${p.id}" ${full||short>0?'disabled':''}>
-      <strong>${p.name}</strong>${packArt(p)}<b>${p.models*p.each} cartas</b>
-      <small>${p.models===1?'1 coche aleatorio':p.models+' coches · '+p.each+' por coche'}</small>
-      <span>${emblem('coin',17)} ${p.cost} CR</span>
-      ${full||short>0?`<small>${full?'Sin coches suficientes':'Faltan '+short+' CR'}</small>`:''}</button>`;
+  const group=offers=>`<div class="pack-list">${offers.map(p=>{
+    const {reason,price,currency}=packQuote(league,p);
+    return `<button class="${p.id}" data-show-pack="${p.id}">
+      ${packArt(p)}<strong>${p.name}</strong><b>${p.models?stack(p):'2 piezas'}</b>
+      <small>${p.theme||spread(p)}</small>
+      <span class="pack-price ${reason?'limited':''}">${currency==='credits'?emblem('coin',17):'<i class="lilac-gem"></i>'} ${price}</span>
+      ${reason?`<small>${reason}</small>`:''}</button>`;
   }).join('')}</div>`;
+  return group(cardPacks.filter(p=>!p.theme))+'<h2>Por categoría</h2>'+group(cardPacks.filter(p=>p.theme));
 }
 function store(league){
   const s=league.state,day=league.today(),sold=s.packDay>=day;
   const full=league.level('coda')>=5;
-  return `<div class="pad-title"><h1>Tienda</h1><small>Cartas aleatorias de coches</small></div>
+  return `<div class="pad-title"><h1>Tienda</h1><small>Sobres de colección</small></div>
     <div data-pack-panel>${packSelection(league)}</div>
     <h2>Oferta diaria</h2>
     <div class="store-pack"><img src="${workshopThumb('coda','meta')}" alt="">

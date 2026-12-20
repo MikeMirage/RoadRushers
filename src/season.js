@@ -1,5 +1,6 @@
 // Local calendar, no clock or store entitlement inferred from the UI.
 import {groups,acquisition,UPGRADE_CARDS} from './economy-config.js';
+import {VEHICLES} from './game-catalog.js';
 const duration=28;
 export const rewards=[
   {races:1,cr:50,turbo:150},{races:2,cards:2,turbo:200},
@@ -48,39 +49,73 @@ export function buyPack(league,expectedDay){
   });
 }
 
+export const packExtras={neon:'Neón',flame:'Llamarada',wing:'Alerón',turbo:'Turbo visual'};
 export const cardPacks=[
-  {id:'basic',name:'Básico',cost:150,models:1,each:4},
-  {id:'advanced',name:'Avanzado',cost:450,models:2,each:7},
-  {id:'premium',name:'Premium',cost:1200,models:3,each:14},
-  {id:'vip',name:'VIP',cost:3000,models:5,each:24}
+  {id:'small',name:'Small Pack',cost:150,models:1,each:4},
+  {id:'medium',name:'Medium Pack',cost:450,models:2,each:7},
+  {id:'big',name:'Big Pack',cost:900,models:3,each:10},
+  {id:'super',name:'Superpack',cost:1600,models:4,each:15},
+  {id:'vip',name:'VIP Pack',cost:3000,models:5,each:24},
+  {id:'asphalt',name:'Asphalt Pack',cost:380,models:1,each:10,theme:'Roadster o deportivo'},
+  {id:'rally',name:'Rally Pack',cost:680,models:2,each:10,theme:'Rally y todoterreno'},
+  {id:'exotic',name:'Exotic Pack',cost:1250,models:1,each:20,theme:'Solo coches icónicos'},
+  {id:'cosmetics',name:'Cosmetics Pack',cost:12,currency:'gems',models:0,each:0,theme:'Neón + llamarada',extras:['neon','flame']},
+  {id:'tuning',name:'Tuning Pack',cost:400,models:1,each:8,theme:'Alerón + turbo visual',extras:['wing','turbo']}
 ];
+
+function matchesPack(league,id,offer){
+  if(offer.id==='tuning')return league.owns(id);
+  if(offer.id==='exotic')return acquisition(id).band==='icon';
+  if(offer.id==='asphalt'||offer.id==='rally'){
+    const category=VEHICLES.find(v=>v.id===id)?.category||'';
+    return (offer.id==='asphalt'?/ROADSTER|SPORTS/:/RALLY|PICK-UP/).test(category);
+  }
+  return true;
+}
 
 // A full stack must be useful, including the cards still needed to unlock the car.
 export function packPool(league,offer){
+  if(!offer.models)return [];
   const s=league.state;
   return Object.values(groups).flat().filter(id=>{
-    if(!league.available(id))return false;
+    if(!league.available(id)||!matchesPack(league,id,offer))return false;
     const unlock=league.owns(id)?0:acquisition(id).cards;
     const upgrades=UPGRADE_CARDS.slice(league.level(id)-1).reduce((a,b)=>a+b,0);
     return unlock+upgrades-(s.cards[id]||0)>=offer.each;
   });
 }
+
+export function packQuote(league,offer){
+  const pool=packPool(league,offer),currency=offer.currency||'credits';
+  const unit=currency==='gems'?'gemas':'CR';
+  const short=offer.cost-league.state[currency];
+  const pending=offer.extras?.some(k=>league.state.packItems?.[k]===true);
+  const reason=pending?'Usa antes tus piezas en el taller':pool.length<offer.models?
+    (offer.id==='exotic'?'Necesitas un icónico disponible':'Sin suficientes coches compatibles'):
+    short>0?'Faltan '+short+' '+unit:'';
+  return {pool,currency,reason,price:offer.cost+' '+unit};
+}
+
 export function openCardPack(league,id,revision){
   const offer=cardPacks.find(p=>p.id===id),prior=league.state;
   if(!offer||prior.revision!==revision)throw Error('Revisa la oferta de nuevo.');
   if(!league.saved||league.readOnly)throw Error('No se puede guardar la compra.');
-  if(prior.credits<offer.cost)throw Error('Créditos insuficientes.');
-  const pool=packPool(league,offer);
-  if(pool.length<offer.models)throw Error('No quedan suficientes coches para este pack.');
+  const {pool,currency,reason}=packQuote(league,offer);
+  if(reason)throw Error(reason);
   const receipt=league.transaction(s=>{
     const cards=[];
     for(let i=0;i<offer.models;i++){
       const [car]=pool.splice(Math.floor(Math.random()*pool.length),1);
       league.addCards(s,car,offer.each,cards);
     }
-    s.credits-=offer.cost;
+    if(offer.extras){
+      s.packItems??={};
+      for(const key of offer.extras)s.packItems[key]=true;
+    }
+    s[currency]-=offer.cost;
     return league.receipt(s,{id:'cards-'+(revision+1),type:'pack',pack:offer.name,
-      cards,credits:-offer.cost,balanceAfter:s.credits});
+      cards,extras:offer.extras||[],credits:0,gems:0,[currency]:-offer.cost,
+      balanceAfter:s.credits,gemsAfter:s.gems});
   });
   if(!league.saved){
     league.state=prior;

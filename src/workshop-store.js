@@ -30,7 +30,8 @@ export function quotePart(league,id,base,tint,key,value){
   const token=key+'='+value;
   // Cosmetic variants include any required supporting piece in the displayed price.
   const fresh=paint?!unlocked.includes(token):!!installation(id,model,base,kit,key).piece;
-  return {id,base,tint,key,value,kit,paint,patch,token,applied,currency:partCurrency(key),price:applied||!fresh?0:prices[key],revision:league.state.revision};
+  const included=!applied&&fresh&&league.state.packItems?.[key]===true;
+  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price:applied||!fresh||included?0:prices[key],revision:league.state.revision};
 }
 
 // Use the original finish for each channel. Preview does not change the save.
@@ -58,7 +59,7 @@ export function installPart(league,order){
     if(revision!==prior.revision||JSON.parse(storage.getItem(LEAGUE_KEY))?.revision!==revision||
       !same(base,resolveWorkshopKit(id)))throw Error('El garaje ha cambiado. Vuelve a abrirlo.');
     const next=quotePart(league,id,base,tint,key,value);
-    if(next.currency!==order.currency||next.price!==order.price||next.applied)throw Error('Selecciona la pieza de nuevo.');
+    if(next.included!==order.included||next.currency!==order.currency||next.price!==order.price||next.applied)throw Error('Selecciona la pieza de nuevo.');
     if(next.price>prior[next.currency])throw Error(next.currency==='gems'?'Gemas insuficientes.':'Créditos insuficientes.');
     const slot=keyFor(id),oldKit=storage.getItem(slot),oldColors=storage.getItem(CUSTOMIZATION_KEY);
     let receipt,colorsWritten=false;
@@ -81,6 +82,7 @@ export function installPart(league,order){
         const style=previewStyle(s,next);
         s.carStyle??={};s.carStyle[id]=style.active;
         s.styleDefaults??={};s.styleDefaults[id]=style.defaults;
+        if(next.included)delete s.packItems[key];
         s[next.currency]-=next.price;
         if(next.price)league.receipt(s,{type:'workshop',id:'fit-'+(revision+1),vehicleId:id,part:key,credits:0,gems:0,[next.currency]:-next.price,balanceAfter:s.credits,gemsAfter:s.gems});
       });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
-import {season,collect,buyPack,recordFinish,cardPacks,openCardPack,packPool} from '../src/season.js';
+import {season,collect,buyPack,recordFinish,cardPacks,openCardPack,packPool,packQuote} from '../src/season.js';
 import {paddock} from '../src/paddock-ui.js';
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};};
 const result={complete:true,position:1,lapTimes:[26]};
@@ -85,7 +85,7 @@ test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=
 });
 
 test('Random packs pay in credits, draw distinct useful stacks and persist once',()=>{
-  for(const offer of cardPacks){
+  for(const offer of cardPacks.filter(p=>!p.theme)){
     const db=storage(),l=new League(db);
     l.transaction(s=>{s.credits=offer.cost;s.levels.coda=5;});
     const {revision,gems}=l.state;
@@ -100,7 +100,7 @@ test('Random packs pay in credits, draw distinct useful stacks and persist once'
       assert.equal(restored.state.cards[c.id],offer.each);
     }
     assert.throws(()=>openCardPack(l,offer.id,revision),/oferta/);
-    assert.throws(()=>openCardPack(l,offer.id,l.state.revision),/insuficientes/);
+    assert.throws(()=>openCardPack(l,offer.id,l.state.revision),/Faltan/);
   }
 });
 test('Packs never charge when a full roll is impossible or persistence fails',()=>{
@@ -110,6 +110,34 @@ test('Packs never charge when a full roll is impossible or persistence fails',()
   assert.throws(()=>openCardPack(l,p.id,prior.revision),/guardar/);
   assert.equal(l.state,prior);
   for(const id of packPool(l,p))l.state.cards[id]=200;
-  assert.throws(()=>openCardPack(l,p.id,prior.revision),/suficientes coches/);
+  assert.throws(()=>openCardPack(l,p.id,prior.revision),/coches compatibles/);
   assert.equal(l.state.credits,600);
+});
+
+test('Thematic packs respect garage access, vehicle category and item inventory',()=>{
+  const db=storage(),l=new League(db);
+  const quote=id=>packQuote(l,cardPacks.find(p=>p.id===id));
+  const buy=id=>openCardPack(l,id,l.state.revision);
+  l.transaction(s=>{s.credits=5000;});
+  assert.deepEqual(quote('asphalt').pool,['borough']);
+  assert.equal(buy('asphalt').cards[0].id,'borough');
+  assert(buy('rally').cards.every(c=>c.id!=='borough'));
+  assert.throws(()=>buy('exotic'),/icónico/);
+  l.transaction(s=>s.opened.push('mediterranean'));
+  assert(buy('exotic').cards.every(c=>['gullwing','velo'].includes(c.id)));
+  const tuning=buy('tuning');
+  assert(l.owns(tuning.cards[0].id));
+  assert.deepEqual(tuning.extras,['wing','turbo']);
+  const balance=l.state.credits;
+  assert.throws(()=>buy('tuning'),/piezas/);
+  assert.equal(l.state.credits,balance);
+  const style=buy('cosmetics');
+  assert.equal(style.gems,-12);
+  assert.deepEqual(style.cards,[]);
+  assert.equal(l.state.credits,balance);
+  const restored=new League(db);
+  assert.equal(restored.state.gems,3);
+  assert.deepEqual(restored.state.packItems,{wing:true,turbo:true,neon:true,flame:true});
+  restored.transaction(s=>{s.gems=0;s.packItems={};});
+  assert.throws(()=>openCardPack(restored,'cosmetics',restored.state.revision),/Faltan 12 gemas/);
 });
