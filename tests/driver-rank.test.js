@@ -34,7 +34,7 @@ test('a settled race crossing a threshold presents one promotion without grantin
   const l=fresh();
   for(const [initial,expected] of [[0,null],[60,'Aficionado 2'],[14980,'PHANTOM'],[15040,null]]){
     l.state.xp=initial;
-    const a=l.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode:'race'});
+    const a=l.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'});
     const r=l.settle(a.id,{complete:true,lapTimes:[28],position:1,racers:[]});
     assert.equal(l.state.xp,initial+60);
     const saved=JSON.stringify(l.state);

@@ -49,7 +49,7 @@ export function trophyDue(s){
 export function nextDrive(league,journey={}) {
   const s=league.state,level=currentLevel(s),next=LEAGUES[level.index+1];
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
-  const destination=next?'Liga '+next.name:'Trofeo Bund';
+  const destination=next?'Liga '+next.name:'Trofeo Mundial';
   const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
   const garage=s.owned.length<VEHICLES.length?garageProgress(s):null;
   const board={level,next,points,trophy,destination,target,garage};
@@ -83,7 +83,7 @@ export function nextDrive(league,journey={}) {
   if(!journey.completedCount&&!s.stats.races&&!s.xp&&s.owned.length===2){
     return {...board,kind:'school',title:'Tu primera vuelta',ref:journey.recommendedEventId,
       badge:'Gratis · 1 vuelta',why:'El coche acelera solo. Practica el giro y el freno antes de la salida.',
-      reward:'Badlands R · Curvas del Puerto',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
+      reward:'Badlands R · Vuelta al oasis',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
   }
   // The rally starter is already eligible for Club. Older profiles still
   // have the original free Borough contract before their first duel.

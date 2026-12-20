@@ -21,7 +21,11 @@ test('a card milestone, a higher grade and free refits survive reload and respec
  assert.throws(()=>l.fitComponent('coda',0,2));
  assert.equal(l.fitComponent('coda',0,1).credits,-200);
  assert.equal(l.state.cards.coda,0);
+ assert.throws(()=>l.fitComponent('coda',0,2),/Faltan cartas/);
+ assert.equal(l.state.credits,400);
+ l.transaction(s=>{s.cards.coda=4;});
  assert.equal(l.fitComponent('coda',0,2).credits,-300);
+ assert.equal(l.state.cards.coda,0);
  assert.equal(carLevel(l.state,car),score+6);
  assert.equal(aura(l.state,'coda'),0);
  assert.throws(()=>l.fitComponent('coda',0,3));
@@ -39,11 +43,14 @@ test('a card milestone, a higher grade and free refits survive reload and respec
 });
 test('old saves retain enabled families, all four upgrades are independent of rewards',()=>{
  const l=create();
- l.transaction(s=>{s.levels.coda=5;s.credits=50000;});
+ l.transaction(s=>{s.levels.coda=5;s.credits=50000;s.cards.coda=48;});
  assert.deepEqual(loadout(l.state,'coda').map(x=>x.grade),[1,1,1,1]);
  for(let i=0;i<4;i++)for(const g of [2,3])l.fitComponent('coda',i,g);
  const a=l.begin('quick','coda');
+ assert.equal(l.state.cards.coda,0);
  const v=upgradedVehicle(car,5,5,a.components);
+ const lower=upgradedVehicle(car,5,5,[3,3,2,2]);
+ assert.ok(v.grip>lower.grip&&v.response>lower.response);
  assert.ok(v.grip>car.grip&&v.response>car.response&&v.acceleration>car.acceleration);
  assert.equal(v.speed,car.speed);
  assert.equal(finish(l,a).credits,140);

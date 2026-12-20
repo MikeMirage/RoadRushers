@@ -11,14 +11,14 @@ index 9a60576..7072644 100644
    const xs=points.map(p=>p.x),zs=points.map(p=>p.z),minX=Math.min(...xs),minZ=Math.min(...zs);
    const width=Math.max(...xs)-minX,height=Math.max(...zs)-minZ,viewHeight=adaptive?Math.max(85,Math.min(360,180*height/Math.max(1,width))):120;
 diff --git a/src/course-roster.js b/src/course-roster.js
-index 3178736..3cac962 100644
+index 8b404f7..f7d0399 100644
 --- a/src/course-roster.js
 +++ b/src/course-roster.js
 @@ -1,2 +1,3 @@
 +import {lombardiaCourse} from './lombardia.js';
  import {brasilCourses} from './brasil-stage.js';
  import {fujiCourses} from './fuji-stage.js';
-@@ -10,5 +11,5 @@ const preset=id=>presetConfig(KIT_PRESETS.find(p=>p.id===id));
+@@ -11,5 +12,5 @@ const preset=id=>presetConfig(KIT_PRESETS.find(p=>p.id===id));
  const base=id=>({...preset(id),width:12});
  export function currentCourses(){
 -  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses()];
@@ -63,78 +63,18 @@ index 5e71ad9..a383e6e 100644
      ${[costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
        <button type="button" data-dev-track="${run.id}">
 diff --git a/src/economy-config.js b/src/economy-config.js
-index f4d7a60..b3a6576 100644
+index 7bd35df..d32df47 100644
 --- a/src/economy-config.js
 +++ b/src/economy-config.js
-@@ -50,5 +50,5 @@ export function usefulCardsLeft(s,id){
- }
- export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
--export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
-+export const FREE_TRACKS=['prl-lombardia-v1','world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
- /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
- export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
-@@ -60,5 +60,7 @@ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
+@@ -64,4 +64,6 @@ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
   const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed*(1+tune.speed/100),
    grip:vehicle.grip*(1+boost(2)+tune.grip/100),response:vehicle.response*steer};
-- if(tune.tyres&&kit.tires)v.tyres=tune.tyres;
 + // Keep the short-ratio torque separate from continuous engine power.
-+  if(boost(1))v.launchBoost=boost(1);
-+  if(tune.tyres&&kit.tires)v.tyres=tune.tyres;
++ if(boost(1))v.launchBoost=boost(1);
+  if(tune.tyres&&kit.tires)v.tyres=tune.tyres;
   if(tune.braking)v.brakePower=1+tune.braking/100;
-  if(vehicle.handling){
-diff --git a/src/league.js b/src/league.js
-index 67f03fd..25619f5 100644
---- a/src/league.js
-+++ b/src/league.js
-@@ -1,2 +1,3 @@
-+import {LOMBARDIA_ID} from './lombardia.js';
- import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally-welcome.js';
- import {migrateCollection} from './catalog-slot.js';
-@@ -23,9 +24,10 @@ const clone=x=>JSON.parse(JSON.stringify(x));
- const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
- const validId=id=>VEHICLES.some(v=>v.id===id);
-+const proCalendar=tracks=>tracks.map(id=>id==='gp-monza-compact-v1'?LOMBARDIA_ID:id);
- const number=(x,d=0)=>Number.isFinite(x)&&x>=0?Math.min(1e9,Math.floor(x)):d;
--export const EVENTS=[...OLD_EVENTS.map(e=>({...e,fee:e.id==='club-open'?300:e.id==='sport-open'?1200:e.fee,cap:e.tier===0?2:e.tier===1?3:5,
-+export const EVENTS=[...OLD_EVENTS.map(e=>({...e,tracks:e.id==='pro'?proCalendar(e.tracks):e.tracks,fee:e.id==='club-open'?300:e.id==='sport-open'?1200:e.fee,cap:e.tier===0?2:e.tier===1?3:5,
-  prizes:({club:[300,220,160,100],sport:[700,500,350,200],pro:[1200,850,600,350],'club-open':[1000,450,150,0],'sport-open':[4000,1800,600,0]})[e.id]||e.prizes,
-  description:e.kind==='tournament'?'Clasificatorias gratuitas y tres finales. Una entrada; el premio depende de tu puesto.':e.description})),
-- {id:'masters-open',name:'Masters Invitational',kind:'tournament',tier:2,category:'p3',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'],laps:3,fee:3000,prizes:[10000,4500,1500,0],cap:5,description:'Tres grandes premios contra IA. Inscripción única tras clasificar.'},
-+ {id:'masters-open',name:'Masters Invitational',kind:'tournament',tier:2,category:'p3',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-spa-compact-v1',LOMBARDIA_ID,'gp-austin-compact-v1'],laps:3,fee:3000,prizes:[10000,4500,1500,0],cap:5,description:'Tres grandes premios contra IA. Inscripción única tras clasificar.'},
-  ...LEAGUES.map(l=>({id:`duel-${l.id}`,name:`Duelo · ${l.name}`,kind:'duel',league:l.id,tier:l.tier,category:l.category,tracks:l.tracks,laps:1,fee:l.fee,prizes:[l.fee*2,0],cap:l.cap,description:'Duelo contra IA. Victoria: doble de la entrada. Derrota: pierdes la entrada. Cartas y dominio al terminar.'}))];
- export const eventById=id=>EVENTS.find(e=>e.id===id);
-@@ -176,5 +178,9 @@ export class League {
-   const {run}=this.state;
-   if(run?.legacyRules&&run.eventId===id)return OLD_EVENTS.find(e=>e.id===id);
--  return driverEvent(this.state,eventById(id));
-+  const event=driverEvent(this.state,eventById(id));
-+  // A paid or qualifying entry keeps its existing track and stock loan.
-+  if(run&&run.eventId===id&&!run.proCalendar&&event?.tracks.includes(LOMBARDIA_ID))
-+    return {...event,tracks:event.tracks.map(t=>t===LOMBARDIA_ID?'gp-monza-compact-v1':t)};
-+  return event;
-  }
-  rename(name){this.transaction(s=>{s.name=String(name).trim().slice(0,20)||'Piloto';});}
-@@ -295,5 +301,5 @@ export class League {
-   if(quick.quoteRevision!=null&&quick.quoteRevision!==this.state.revision)throw Error('La inscripción cambió. Revisa el importe de nuevo.');
-   return this.transaction(s=>{
--   if(e&&!s.run)s.run={eventId:id,stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,loan,paid:false,level:loan?1:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
-+   if(e&&!s.run)s.run={eventId:id,...(e.tracks.includes(LOMBARDIA_ID)?{proCalendar:true}:{}),stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,loan,paid:false,level:loan?1:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
-    const run=e?s.run:null;if(run&&run.vehicleId!==v.id)throw Error('Mantén el coche de la competición');
-    let debit=0;if(run&&!run.qualifying&&!run.paid){debit=e.fee;if(s.credits<debit)throw Error('Créditos insuficientes; juega una carrera libre');s.credits-=debit;run.paid=true;run.entryPaid=debit;if(debit)this.receipt(s,{id:uid(),type:'entry_paid',eventId:id,credits:-debit,balanceAfter:s.credits});}
-@@ -316,6 +322,10 @@ export class League {
-   });
-  }
-- settle(attemptId,{complete,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
-+ settle(attemptId,{complete,eliminated=false,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
-   const a=this.state.pending;
-+  if(eliminated&&a?.id===attemptId&&a?.trackId===LOMBARDIA_ID){
-+   // Consume the failed attempt once. Keep the current paid stage for retry.
-+   return this.transaction(s=>{s.pending=null;return null;});
-+  }
-   if(!a||a.id!==attemptId||!complete||lapTimes.length!==a.laps||lapTimes.some(t=>!Number.isFinite(t)||t<=0)||a.mode==='race'&&(!Number.isInteger(position)||position<1||position>a.count))return null;
-   if(a.welcome)return settleWelcome(this,a,{position,lapTimes,racers});
 diff --git a/src/main.js b/src/main.js
-index c3f6969..a72aaae 100644
+index 76b9047..4bd000d 100644
 --- a/src/main.js
 +++ b/src/main.js
 @@ -1,2 +1,3 @@
@@ -155,25 +95,28 @@ index c3f6969..a72aaae 100644
 +import {requestPit} from './pro-course.js';
  import {forestStudies,playerCourses} from './course-roster.js';
  import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop} from './developer.js';
-@@ -612,6 +615,9 @@ if(linkedCourse)Object.assign(playgroundOptions,{trackId:linkedCourse.id,width:'
+@@ -612,6 +615,11 @@ if(linkedCourse)Object.assign(playgroundOptions,{trackId:linkedCourse.id,width:'
  const linkedPractice=linkedCourse&&launchParams.get('play')==='practice'&&!testingWithAI;
  const linkedQualifying=launchParams.get('play')==='qualifying';
+-const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
+-  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
 +// The optional body name belongs exclusively to the Developer session.
 +// The normal car picker and the player's garage keep their own selection.
 +const trialCar=(linkedCourse?.pro?VEHICLES.find(v=>v.model===launchParams.get('coche'))?.id:null)??playgroundOptions.vehicleId;
- const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
--  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
-+  developerRace(linkedCourse.id,trialCar,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
++const proSprint=linkedCourse?.pro&&launchParams.get('play')==='quick';
++const linkedRace=linkedCourse&&(proSprint||linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
++  developerRace(linkedCourse.id,trialCar,Math.min(15,Number(launchParams.get('ia')??(proSprint?3:15))),linkedQualifying,linkedStudy):null;
++if(proSprint&&linkedRace)linkedRace.settings.raceRules.laps=1;
  if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
    camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
-@@ -635,5 +641,5 @@ const raceHUD=mountTimeAttackHUD(splitHUD);
+@@ -635,5 +643,5 @@ const raceHUD=mountTimeAttackHUD(splitHUD);
  const timeAttackRestart=document.createElement('button');timeAttackRestart.type='button';timeAttackRestart.id='time-attack-restart';timeAttackRestart.innerHTML=clubIcon('arrow-clockwise')+'<span>Reiniciar</span>';timeAttackRestart.title='Reiniciar (R)';timeAttackRestart.setAttribute('aria-label','Reiniciar intento de contrarreloj');timeAttackRestart.hidden=true;timeAttackRestart.addEventListener('click',()=>reset());document.body.append(timeAttackRestart);
  let ghostRecorder,ghostLap=null;
 -const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId,linkedStudy);
 +const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),trialCar,linkedStudy);
- const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playgroundTracks(undefined,storage));
- const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
-@@ -1514,4 +1520,9 @@ async function launchPlayground(startNow=true,trial=null){
+ if(!directPractice&&!linkedRace&&!playerCourses().some(t=>t.id===playgroundOptions.trackId)){
+   Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
+@@ -1519,4 +1527,9 @@ async function launchPlayground(startNow=true,trial=null){
        world.vehicleDirty=true;
        Object.assign(settings,trial.settings);
 +      if(settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
@@ -183,7 +126,7 @@ index c3f6969..a72aaae 100644
 +      }
        makeSession(true,trial.sector);
        if(foregroundLaunch.mayStart(launchTicket))start();
-@@ -1701,4 +1712,7 @@ function updateOptions() {
+@@ -1706,4 +1719,7 @@ function updateOptions() {
      `<span class="practice-note">${race.rivals.length} rivales · Contacto físico · Sin premios ni récords</span>`:
      `<span class="practice-note">${ghostLap?'Tu fantasma · '+formatTime(ghostLap.duration):'Completa '+(linear?'el tramo':'una vuelta')+' para guardar tu primer fantasma.'}</span>`;
 +  if(circuit.config.pro){
@@ -191,26 +134,26 @@ index c3f6969..a72aaae 100644
 +  }
    if(race?.qualifying){
      $('session-kind').textContent='CLASIFICATORIA · '+race.count+' COCHES';
-@@ -1712,4 +1726,5 @@ function updateOptions() {
+@@ -1717,4 +1733,5 @@ function updateOptions() {
 
  function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
 +const updatePit=bindPitButton(()=>drive);
  function setState(next) {
    if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar la suciedad del coche.');
-@@ -1728,4 +1743,5 @@ function setState(next) {
+@@ -1733,4 +1750,5 @@ function setState(next) {
    if(next!=='hub'&&garageSurface==='home'){garage?.hide();garageSurface=null;}
    state=next;document.body.dataset.state=next;
 +  updatePit(drive,state==='running');
    if(perfPanel){
      if(next==='hub'){perfPanel.dispose();perfPanel=null;}
-@@ -1790,5 +1806,5 @@ function makeSession(rebuild,sector=null) {
+@@ -1795,5 +1813,5 @@ function makeSession(rebuild,sector=null) {
    world.cameraRig.timeAttack=Boolean(timeAttackEventId)||!world.flat;
    if(rebuild||!circuit){
 -    circuit=new Circuit(settings.track);world.build(circuit,settings.surface,settings.weather);
 +    circuit=raceCircuit(settings.track);world.build(circuit,settings.surface,settings.weather);
      updateDrivingLine=null;
      if(!world.flat){
-@@ -1809,4 +1825,8 @@ function makeSession(rebuild,sector=null) {
+@@ -1814,4 +1832,8 @@ function makeSession(rebuild,sector=null) {
    haptics.reset({edgeHitId:drive.edgeHitId});
    timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
 +  if(settings.track.pro){
@@ -219,7 +162,7 @@ index c3f6969..a72aaae 100644
 +  }
    if(drive.rally){
      const revision=drive.rally.type==='snow'&&!timeAttackEventId?2:1;
-@@ -1888,7 +1908,7 @@ function start(){
+@@ -1893,7 +1915,7 @@ function start(){
  function retryLeague(){
    if(leagueAttempt.welcome){showHub();return;}
 -  const {eventId:id,vehicleId,eligible,mode}=leagueAttempt;
@@ -229,7 +172,7 @@ index c3f6969..a72aaae 100644
 +  if(id==='quick'){if(eligible)prepareQuick(vehicleId,false,null,false,trackId);else if(mode==='practice')prepareQuick(vehicleId,true);else showSetup();}
    else if(league.quote(id,vehicleId).fee>league.state.credits)navigateJourney('leagues');
    else prepareLeague(id);
-@@ -2013,10 +2033,12 @@ async function showTimingResults(complete){
+@@ -2018,10 +2040,12 @@ async function showTimingResults(complete){
    const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
    const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
 -  const records=practiceSection||developerRun?new RaceRecords(null):resultRecords;
@@ -244,46 +187,38 @@ index c3f6969..a72aaae 100644
 +  if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,eliminated,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}
    const receipt=activeReport.leagueReceipt;
    if(complete&&receipt&&race&&!race.qualifying){
-@@ -2032,5 +2054,5 @@ async function showTimingResults(complete){
+@@ -2037,5 +2061,5 @@ async function showTimingResults(complete){
    $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
    $('result-overlay').setAttribute('aria-label','Tiempos y clasificación');paintResult(true);setState('finished');updateHUD();
 -  $('result-content').querySelector('h2').focus({preventScroll:true});if(!practiceSection&&!developerRun)calculateRanking(activeReport);
 +  $('result-content').querySelector('h2').focus({preventScroll:true});if(!eliminated&&!practiceSection&&!developerRun)calculateRanking(activeReport);
    const report=activeReport;
    continueRivalClocks(race,report,settings,()=>activeReport===report,()=>updateRivalClocks($('result-content'),report));
-@@ -2061,4 +2083,5 @@ function hudText(id,value){
+@@ -2066,4 +2090,5 @@ function hudText(id,value){
  }
  function updateHUD(){
 +  updatePit(drive,state==='running');
    updateStageNotice($('rally-notice'),drive,state==='running');
    hudText('lap-number',timeAttackEventId?'1/1':race?`${race.player.tracker.lapNumber(race.lapCount)}/${race.lapCount}`:String(laps.lap).padStart(2,'0'));
-@@ -2227,4 +2250,5 @@ function setupInput(){
+@@ -2232,4 +2257,5 @@ function setupInput(){
      if(['INPUT','SELECT','TEXTAREA','SUMMARY'].includes(document.activeElement?.tagName))return;
      if(state==='hub'||state==='loading')return;
 +    if(state==='running'&&drive.pit&&e.code==='KeyB'){e.preventDefault();if(!e.repeat)requestPit(drive);return;}
      if(['ArrowLeft','ArrowRight','ArrowDown','Space','KeyA','KeyD','KeyS','KeyC','KeyR','Escape','Enter'].includes(e.code)){
        if(['Enter','Space'].includes(e.code)&&document.activeElement?.tagName==='BUTTON')return;
-@@ -2629,5 +2653,5 @@ function frame(now){
+@@ -2634,5 +2660,5 @@ function frame(now){
          recordGhost(race.elapsed,completed?race.player.tracker.lapStartedAt:null);
          if(completed&&!developerRun)resultRecords.recordLap(timingContext,race.player.tracker.lapTimes.at(-1));
 -        if(done){finish(race.player.finishTime);break;}
 +        if(done){if(drive.pit?.phase==='out')showTimingResults(false);else finish(race.player.finishTime);break;}
        }
        else{
-@@ -2638,4 +2662,5 @@ function frame(now){
+@@ -2643,4 +2669,5 @@ function frame(now){
          if(drive.rally?.respawn)resetAfterStageExit();
          else if(drive.respawned){laps.rewind(drive.road.progress);toast('No has alcanzado la recepción · Reintenta el salto con más velocidad');}
 +        if(drive.pit?.phase==='out'){showTimingResults(false);break;}
          const lap=laps.step(FIXED_STEP,scoringProgress(drive));
          film?.capture(laps.elapsed,drive,lap!=null);
-@@ -2710,4 +2735,7 @@ async function init(){
-       testSession.removeItem('prl.cheats.v1/open');
-       openCheats();
-+    }else if(!entry&&linkedCourse?.pro&&launchParams.get('play')==='quick'&&!testingWithAI&&state==='hub'){
-+      // Open the normal confirmation and car picker. Only the player can start the race.
-+      prepareQuick(undefined,false,null,false,linkedCourse.id);
-     }else if(entry==='cheats'&&state==='hub')openCheats();
-     else if(entry==='pruebas'&&state==='hub'){
 diff --git a/src/physics.js b/src/physics.js
 index af71d9f..c3a4efd 100644
 --- a/src/physics.js

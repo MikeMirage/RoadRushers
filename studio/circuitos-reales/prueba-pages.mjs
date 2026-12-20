@@ -28,7 +28,7 @@ async function checkRunning(page,game=page){
   await running.waitFor();
   assert.equal(await game.locator('#track-name').textContent(),lombardia.name);
   assert.match(await game.locator('#pro-pit span').textContent(),/^Punta [0-9]+ km.h$/);
-  if(new URL(page.url()).searchParams.get('coche')==='julia'){
+  if(new URL(page.url()).searchParams.get('coche')==='julia'&&new URL(page.url()).searchParams.get('play')==='practice'){
     // Salida normal, sin girar ni activar el piloto automático.
     await game.locator('#pro-pit span').filter({hasText:/^Punta 2[0-9]{2} km.h$/}).waitFor();
     assert.equal(await game.locator('#pro-pit strong').textContent(),'Daño 0 %');
@@ -52,14 +52,11 @@ try{
   }
   await portal.close();
   const quick=await visit(new URL(links[3]).search,true);
-  await quick.locator('.race-photo .pro-brief').waitFor({state:'attached'});
-  const picker=quick.locator('#club-setup.choosing-car [data-race-car]').first();
-  if(await picker.isVisible())await picker.tap();
-  await quick.locator('.race-photo .pro-brief').waitFor();
-  assert.equal(await quick.locator('.race-photo h2').textContent(),lombardia.name);
-  await quick.locator('[data-setup-next]:visible').tap();
+  await quick.locator('body[data-state="ready"] #start-btn').waitFor();
+  assert.equal(await quick.locator('#intro-car strong').textContent(),'Júlia QV');
+  await quick.locator('#start-btn').tap();
   await checkRunning(quick);
-  console.log('Juego principal · carrera rápida con confirmación y boxes');
+  console.log('Juego web · sprint de una vuelta con boxes');
   const dev=await visit('?abrir=developer');
   const card=desktop(dev).locator('[data-dev-track="'+id+'"]');
   await card.waitFor();

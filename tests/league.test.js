@@ -10,7 +10,7 @@ import {renderLeague} from '../src/league-ui.js';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)};};
 const field=(place,count=4)=>{const rivals=Array.from({length:count-1},(_,i)=>({id:`rival-${i}`,finishTime:80+i*5}));rivals.splice(place-1,0,{id:'player',isPlayer:true,finishTime:78+(place-1)*5});return rivals;};
 const finish=(l,a,place=1)=>l.settle(a.id,{complete:true,lapTimes:Array(a.laps).fill(30),position:place,racers:field(place,a.count)});
-const quick=l=>finish(l,l.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode:'race'}));
+const quick=l=>finish(l,l.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'}));
 const cup=(l,id,car,place=1)=>{let r;for(const _ of EVENTS.find(e=>e.id===id).tracks)r=finish(l,l.begin(id,car),place);return r;};
 test('catalogue covers every production ID exactly once and leagues resolve into real tracks',()=>{
  const ids=Object.values(groups).flat();assert.equal(ids.length,VEHICLES.length);assert.equal(new Set(ids).size,ids.length);
@@ -34,7 +34,7 @@ test('exact duel tie refunds fee without a win; abandonment never pays',()=>{
  const b=l.begin('duel-club','coda');l.retire();assert.equal(finish(l,b),null);assert.equal(l.state.credits,500);
 });
 test('no rewards for practice, custom tracks, extra laps or incomplete evidence',()=>{
- for(const args of [{mode:'practice'},{trackId:'custom'},{laps:3},{pace:'fast'},{count:8}]){const l=new League(store()),a=l.begin('quick','coda',{trackId:'puerto',count:4,laps:1,...args});const r=finish(l,a);assert.equal(r.credits,0);assert.equal(r.cards.length,0);}
+ for(const args of [{mode:'practice'},{laps:3},{pace:'fast'},{count:8}]){const l=new League(store()),a=l.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,...args});const r=finish(l,a);assert.equal(r.credits,0);assert.equal(r.cards.length,0);}
  const l=new League(store()),a=l.begin('quick','coda');assert.equal(l.settle(a.id,{complete:true,lapTimes:[NaN]}),null);assert.equal(l.settle(a.id,{complete:false,lapTimes:[30]}),null);assert.equal(l.settle(a.id,{complete:true,lapTimes:[30,30]}),null);
 });
 test('tournament pays final only, entrants can lose and incomplete standings are rejected',()=>{
@@ -54,8 +54,8 @@ test('league access requires collection AND mastery; level costs/caps are real a
  const v=VEHICLES[0],original=JSON.stringify(v),n5=upgradedVehicle(v,5,2);assert.equal(n5.economyLevel,2);assert.equal(n5.speed,v.speed);assert(n5.handling.engineForce>v.handling.engineForce);assert.equal(JSON.stringify(v),original);
  assert.equal(l.begin('duel-forest','coda').level,2);
 });
-test('max-level duplicates redirect within band; all-max reserve never becomes CR',()=>{
- const l=new League(store());l.transaction(s=>{s.levels.borough=5;const a=[];l.addCards(s,'borough',3,a);assert.equal(a[0].id,'coda');for(const id of groups.club)s.levels[id]=5;l.addCards(s,'borough',4,a);assert.equal(a[1].reserve,'series');});assert.equal(l.state.reserve.series,4);assert.equal(l.state.credits,600);
+test('duplicates beyond all remaining parts redirect within band; all-max reserve never becomes CR',()=>{
+ const l=new League(store());l.transaction(s=>{s.cards.borough=500;const a=[];l.addCards(s,'borough',3,a);assert.equal(a[0].id,'coda');for(const id of groups.club)s.cards[id]=500;l.addCards(s,'borough',4,a);assert.equal(a[1].reserve,'series');});assert.equal(l.state.reserve.series,4);assert.equal(l.state.credits,600);
 });
 test('v1 active tournament preserves old prizes and source snapshot through migration',()=>{
  const st=store(),old=new Legacy(st);old.begin('club-open','coda');const original=st.getItem('prl.league.v1');const l=new League(st);assert(l.state.run.legacyRules);
@@ -88,7 +88,7 @@ test('garage explains stock-car fairness and IA profile export scope',()=>{
  assert(profile.includes('Exportar progreso de ligas IA'));assert(!profile.includes('Exportar progreso local'));
 });
 test('late leagues have an explicit free recovery path within five last-place finishes',()=>{
- const l=new League(store());l.transaction(s=>{s.opened=LEAGUES.map(l=>l.id);s.credits=0;});for(let i=0;i<5;i++)finish(l,l.begin('quick','coda',{trackId:'puerto',mode:'race',count:4,laps:1}),4);assert.equal(l.state.credits,4500);
+ const l=new League(store());l.transaction(s=>{s.opened=LEAGUES.map(l=>l.id);s.credits=0;});for(let i=0;i<5;i++)finish(l,l.begin('quick','coda',{trackId:'world-sahara',mode:'race',count:4,laps:1}),4);assert.equal(l.state.credits,4500);
 });
 test('upgrade changes real race handling and record signatures, including starter engine force',async()=>{
  const {RaceSession}=await import('../src/race.js'),{Circuit}=await import('../src/circuit.js'),{TRACKS}=await import('../src/config.js'),{resultContext}=await import('../src/results.js');

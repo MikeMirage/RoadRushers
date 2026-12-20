@@ -38,7 +38,7 @@ export function collect(league,index,expected){
 export const pack={cost:120,cards:4};
 export function buyPack(league,expectedDay){
   const day=league.today();
-  if(day!==expectedDay||league.state.packDay>=day||league.level('coda')>=5)
+  if(day!==expectedDay||league.state.packDay>=day||usefulCardsLeft(league.state,'coda')<pack.cards)
     throw Error('Oferta no disponible.');
   if(league.state.credits<pack.cost)throw Error('Créditos insuficientes.');
   return league.transaction(s=>{
