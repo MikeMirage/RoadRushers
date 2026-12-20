@@ -78,7 +78,9 @@ test('play every heat, qualifier and league draw using the game transaction path
 test('stock rally clock lists medal times, keeps old records private and excludes historic rounds',()=>{
  const league=driver(),tracks=playerCourses();
  const list=renderLeague({league,tracks,page:'chrono'});
- assert.equal((list.match(/data-league-event=/g)||[]).length,3);
+ assert.equal((list.match(/data-league-event="crono-/g)||[]).length,3);
+ assert.equal((list.match(/data-league-event=/g)||[]).length,5);
+ for(const challenge of EVENTS.filter(e=>e.kind==='challenge'))assert.ok(list.includes('data-league-event="'+challenge.id+'"'));
  assert.doesNotMatch(list,/Suzuka|Puerto|Lombardia|data-league-event="club"/);
  const detail=renderLeague({league,tracks,page:'chrono',selection:'crono-oasis'});
  assert.match(detail,/Bronce.*38 s.*Plata.*30 s.*Oro.*25 s/);

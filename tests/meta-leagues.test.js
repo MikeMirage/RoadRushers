@@ -114,7 +114,7 @@ test('entry-capable UI lists two independent enrolments without spending on rend
 
 test('each league and competition has a separate local enamel texture',async()=>{
   const {readFileSync}=await import('node:fs');
-  const league=fresh(),tiles=renderLeague({league,page:'events'})+LEAGUES.map(l=>leagueCrest(l)).join('');
+  const league=fresh(),tiles=renderLeague({league,page:'events'})+renderLeague({league,page:'chrono'})+LEAGUES.map(l=>leagueCrest(l)).join('');
   const keys=new Set([...tiles.matchAll(/data-design="([^"]+)" data-kind="([^"]+)"/g)].map(([,id,kind])=>kind+'-'+id));
   assert.equal(keys.size,17);
   for(const key of keys)assert.equal(readFileSync(new URL('../public/assets/prl/crests/'+key+'.webp',import.meta.url)).toString('ascii',8,12),'WEBP');

@@ -1,4 +1,5 @@
 import { clubIcon, clubWordmark } from './club-ui.js';
+import { emblem } from './club-motion.js';
 import { timeAttackTrack } from './time-attack-catalog.js';
 import { timeAttackControlHelp } from './time-attack-ui.js';
 import { racingPaints, selectedPaint } from './time-attack-paint.js';
@@ -167,38 +168,40 @@ function tracks(events, journey, selectedId, ready, saveAvailable) {
 function modes(club, flat) {
   const {event,level,run,fee,prizes,cards=2} = club || {};
   const card=(name,description,icon,attr) => `<button type="button" class="pit-tool" ${attr}>${clubIcon(icon)}<span><strong>${name}</strong><small>${description}</small></span>${clubIcon('caret-right')}</button>`;
-  const scene=(image,name,description,attr) => `<button type="button" class="pit-poster" ${attr}><img src="${base}assets/prl/${image}" alt=""><span><strong>${name}</strong><small>${description}</small></span></button>`;
+  const row=(attr,icon,name,price,detail) => `<button type="button" class="pit-mode-row" ${attr}>
+    <span class="pit-mode-icon" aria-hidden="true">${icon}</span>
+    <span class="pit-mode-copy"><strong>${escape(name)}</strong><b>${escape(price)}</b><small>${escape(detail)}</small></span>
+    ${clubIcon('caret-right')}
+  </button>`;
+  const duel='<i>VS</i>',cup=emblem('cup',32),timer=clubIcon('timer');
+  const reward=prizes?`${prizes[3]}–${prizes[0]} CR`:'CR';
+  const entry=fee===0?'Gratis':Number.isFinite(fee)?fee+' CR':'Entrada en CR';
+  // The league page can resume a saved entry of any kind on single-entry saves.
+  const current=run&&event;
+  const rounds=current&&event.kind!=='duel'&&(run.qualifying?event.qualifiers:event.tracks);
+  const stage=rounds?.length>1?` · ${run.qualifying?'Corte':'Manga'} ${number(run.stage)+1}/${rounds.length}`:'';
   return `<section class="pit-modes">
-    <div class="pit-heading"><h1>Modos</h1><span class="pit-tag">Juego local</span></div>
+    <div class="pit-mode-title"><img src="${base}assets/prl/club/coastal-paddock.webp" alt=""><button type="button" data-section-back aria-label="Volver a la pantalla anterior">${clubIcon('caret-right','icon-back')}</button><h1>Modos</h1><small>Rivales del juego</small></div>
     <div class="pit-mode-split">
-      <section class="pit-stack">
-        ${card('Crono','Rally de serie · Medallas y récords','timer','data-journey-nav="trials"')}
-        <button type="button" class="pit-banner" data-league-quick>
-          <img src="${base}assets/prl/courses/world-sahara.webp" alt="">
-          <span class="pit-ribbon">Gratis · 1 vuelta</span>
-          <span class="pit-banner-copy"><strong>Carrera rápida</strong>
-          <small>3 rivales IA · ${prizes?prizes[3]+'–'+prizes[0]+' CR · ':''}+${cards} cartas</small></span>
-          <span class="pit-launch">${clubIcon('arrow-right')}</span>
-        </button>
-        <div class="pit-twins">
-          ${scene('club/coastal-paddock.webp',run?'Continuar':'Duelo de liga',run?escape(event.name):escape(level?.name||'Club')+(fee?' · '+fee+' CR':''),'data-league-page="home"')}
-          ${scene('club/coastal-paddock.webp','Copas y retos','Compite por premios','data-league-page="events"')}
-        </div>
+      <section class="pit-mode-list" aria-label="Elige una prueba">
+        ${row('data-league-quick',emblem('flag',32),'Carrera rápida','1 vuelta gratis',`3 rivales · ${reward} + ${cards} cartas`)}
+        ${current?row('data-league-page="home"',clubIcon('steering-wheel'),'Continuar',run.paid&&event.fee?'Entrada pagada':entry,event.name+stage)
+          :row('data-league-page="home"',duel,'Duelo de liga',fee?'Arriesgas '+entry:entry,`1 contra 1 · Dominio de ${level?.name||'Club'}`)}
+        ${row('data-league-page="events"',cup,'Copas y torneos','Copas gratis','Puntos por manga · Final con entrada')}
+        ${row('data-journey-nav="trials"',timer,'Crono','Gratis','Tiempo objetivo · CR por medalla')}
       </section>
       <section>
         <details class="pilot-options pilot-training"><summary>Entrenar y crear</summary>
-        ${card('Entrenamiento','Elige circuito y coche','steering-wheel','data-league-practice')}
-        ${card('Carrera personalizada','Tus coches · Elige las reglas','sliders-horizontal','data-custom-race')}
+        ${card('Entrenamiento','Práctica libre · Sin premios','steering-wheel','data-league-practice')}
+        ${card('Carrera personalizada','Premios según tus reglas','sliders-horizontal','data-custom-race')}
         ${flat?'<p class="pit-footnote">El editor de pistas requiere vista 3D.</p>':card('Editor de pistas','Diseña tu circuito','path','data-play-action="kit"')}
         </details>
         <details class="pilot-options pilot-profile"><summary>Mi perfil y marcas</summary>
-        <div class="pit-twins">
-          ${card('Mi ruta','Licencias','user-circle','data-league-page="profile"')}
-          ${card('Marcas','Resultados','timer','data-league-page="rankings"')}
-        </div></details>
+          ${card('Mi ruta','Progreso y licencias IA','user-circle','data-league-page="profile"')}
+          ${card('Marcas','Tiempos y resultados','timer','data-league-page="rankings"')}
+        </details>
       </section>
     </div>
-    <p class="pit-footnote">Rivales del juego. Gana cartas, créditos y licencias IA. Tu contrarreloj conserva sus propias medallas.</p>
   </section>`;
 }
 
