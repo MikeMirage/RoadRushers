@@ -43,8 +43,7 @@ export function developerLink(){
 }
 
 export function developerMenu(league,favorites,vehicleId,cheats,back){
-  const vehicles=VEHICLES.filter(v=>league.owns(v.id));
-  const cars=garageSections(vehicles,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
+  const cars=garageSections(VEHICLES,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
   const [atlas,...circuits]=developerCourses();
   return `<div class="dev-menu">

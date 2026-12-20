@@ -1249,7 +1249,7 @@ async function launchPlayground(startNow=true,trial=null){
     if(!world.flat)await Promise.all([...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle)));
     if(request!==vehicleLoadRequest)return;
     if(trial){
-      if(state!=='hub'||journeyView!=='developer'||!league.owns(trial.settings.vehicle.id))return;
+      if(state!=='hub'||journeyView!=='developer'||trial.settings.mode!=='practice')return;
       developerRun=trial;competitionRun=leagueAttempt=workshopLoaner=invitedRace=null;testSetup=false;
       Object.assign(settings,trial.settings);
       makeSession(true,trial.sector);
