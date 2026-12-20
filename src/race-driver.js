@@ -63,6 +63,7 @@ export class RivalDriver {
     const nearby=[];
     for(const other of field){
       const d=other.drive;
+      if(d.pit&&(d.pit.phase!=='track'||other.finishTime!=null))continue;
       if(other===racer||Math.abs(d.y-car.y)>=1.4)continue;
       let gap=d.road.progress-car.road.progress;
       if(this.guide.circuit.closed)gap-=Math.round(gap);

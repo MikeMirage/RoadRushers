@@ -19,7 +19,8 @@ const key=s=>resultContext(s,new Circuit(s.track)).key;
 test('forest lab restores two sets of three art directions and a separate mixed-surface course',()=>{
   const originals=forestStudies(),copy=structuredClone(originals);
   assert.equal(originals.length,3);
-  assert.equal(currentCourses().length,16);
+  assert.equal(currentCourses().filter(t=>!t.pro).length,16);
+  assert.deepEqual(currentCourses().filter(t=>t.pro).map(t=>t.id),['prl-lombardia-v1']);
   for(const {track,looks} of originals){
     const id=track.id,base=new Circuit(track);
     assert.ok(!currentCourses().some(t=>t.id===id));

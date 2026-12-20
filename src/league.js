@@ -1,3 +1,4 @@
+import {LOMBARDIA_ID} from './lombardia.js';
 import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally-welcome.js';
 import {migrateCollection} from './catalog-slot.js';
 import {recordFinish} from './season.js';
@@ -21,11 +22,12 @@ const progressPrefixes=['roadrushers.ghost.v1.','roadrushers.v3.','prl.p2.garage
 const clone=x=>JSON.parse(JSON.stringify(x));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
 const validId=id=>VEHICLES.some(v=>v.id===id);
+const proCalendar=tracks=>tracks.map(id=>id==='gp-monza-compact-v1'?LOMBARDIA_ID:id);
 const number=(x,d=0)=>Number.isFinite(x)&&x>=0?Math.min(1e9,Math.floor(x)):d;
-export const EVENTS=[...OLD_EVENTS.map(e=>({...e,fee:e.id==='club-open'?300:e.id==='sport-open'?1200:e.fee,cap:e.tier===0?2:e.tier===1?3:5,
+export const EVENTS=[...OLD_EVENTS.map(e=>({...e,tracks:e.id==='pro'?proCalendar(e.tracks):e.tracks,fee:e.id==='club-open'?300:e.id==='sport-open'?1200:e.fee,cap:e.tier===0?2:e.tier===1?3:5,
  prizes:({club:[300,220,160,100],sport:[700,500,350,200],pro:[1200,850,600,350],'club-open':[1000,450,150,0],'sport-open':[4000,1800,600,0]})[e.id]||e.prizes,
  description:e.kind==='tournament'?'Clasificatorias gratuitas y tres finales. Una entrada; el premio depende de tu puesto.':e.description})),
- {id:'masters-open',name:'Masters Invitational',kind:'tournament',tier:2,category:'p3',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'],laps:3,fee:3000,prizes:[10000,4500,1500,0],cap:5,description:'Tres grandes premios contra IA. Inscripción única tras clasificar.'},
+ {id:'masters-open',name:'Masters Invitational',kind:'tournament',tier:2,category:'p3',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-spa-compact-v1',LOMBARDIA_ID,'gp-austin-compact-v1'],laps:3,fee:3000,prizes:[10000,4500,1500,0],cap:5,description:'Tres grandes premios contra IA. Inscripción única tras clasificar.'},
  ...LEAGUES.map(l=>({id:`duel-${l.id}`,name:`Duelo · ${l.name}`,kind:'duel',league:l.id,tier:l.tier,category:l.category,tracks:l.tracks,laps:1,fee:l.fee,prizes:[l.fee*2,0],cap:l.cap,description:'Duelo contra IA. Victoria: doble de la entrada. Derrota: pierdes la entrada. Cartas y dominio al terminar.'}))];
 export const eventById=id=>EVENTS.find(e=>e.id===id);
 export const carOffer=v=>({...acquisition(v.id),tier:{p1:0,p2:1,p3:2}[vehiclePowerClass(v)]});
@@ -132,7 +134,15 @@ export class League {
  owns(id){return this.state.owned.includes(id);}
  level(id){return this.state.levels[id]||1;}
  available(id,s=this.state){return s.opened.includes(acquisition(id).league)||s.owned.includes(id)||Boolean(s.claims[`contract-${id}`]);}
- event(id){return this.state.run?.eventId===id&&this.state.run.legacyRules?OLD_EVENTS.find(e=>e.id===id):eventById(id);}
+ event(id){
+  const run=this.state.run, event=eventById(id);
+  if(run?.eventId!==id)return event;
+  if(run.legacyRules)return OLD_EVENTS.find(e=>e.id===id);
+  // Do not change the agreed circuit for any existing paid or qualifying run.
+  if(!run.proCalendar&&event?.tracks.includes(LOMBARDIA_ID))
+    return {...event,tracks:event.tracks.map(t=>t===LOMBARDIA_ID?'gp-monza-compact-v1':t)};
+  return event;
+ }
  rename(name){this.transaction(s=>{s.name=String(name).trim().slice(0,20)||'Piloto';});}
  setFocus(id){if(!validId(id)||!this.available(id)||this.level(id)===5)throw Error('Elige un coche disponible sin maximizar');this.transaction(s=>{s.focus=id;});}
  calendar(){return calendarFor(this.state,this.today());}
@@ -215,7 +225,7 @@ export class League {
  beginWelcome(action){return beginWelcome(this,action,uid);}
  begin(id,vehicleId,quick={}){
   if(this.state.run?.legacyRules&&id===this.state.run.eventId)return LegacyLeague.prototype.begin.call(this,id,vehicleId,quick);
-  const e=id==='quick'?null:eventById(id),v=VEHICLES.find(v=>v.id===(e?.loaner||vehicleId));
+  const e=id==='quick'?null:this.event(id),v=VEHICLES.find(v=>v.id===(e?.loaner||vehicleId));
   if(id!=='quick'&&!e)throw Error('Evento desconocido');
   if(!v||!e?.loaner&&!this.owns(v.id))throw Error('Elige un coche de tu garaje');
   if(e&&(licenseTier(this.state)<e.tier||e.league&&!this.state.opened.includes(e.league)))throw Error('Esta liga o licencia todavía está bloqueada');
@@ -223,7 +233,7 @@ export class League {
   if(this.state.run&&id!==this.state.run.eventId&&id!=='quick')throw Error('Continúa o retira la competición pendiente');
   if(quick.quoteRevision!=null&&quick.quoteRevision!==this.state.revision)throw Error('La inscripción cambió. Revisa el importe de nuevo.');
   return this.transaction(s=>{
-   if(e&&!s.run)s.run={eventId:id,stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,paid:false,level:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
+   if(e&&!s.run)s.run={eventId:id,...(e.tracks.includes(LOMBARDIA_ID)?{proCalendar:true}:{}),stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,paid:false,level:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
    const run=e?s.run:null;if(run&&run.vehicleId!==v.id)throw Error('Mantén el coche de la competición');
    let debit=0;if(run&&!run.qualifying&&!run.paid){debit=e.fee;if(s.credits<debit)throw Error('Créditos insuficientes; juega una carrera libre');s.credits-=debit;run.paid=true;run.entryPaid=debit;if(debit)this.receipt(s,{id:uid(),type:'entry_paid',eventId:id,credits:-debit,balanceAfter:s.credits});}
    const qualifying=Boolean(run?.qualifying),stage=run?.stage||0;
@@ -243,8 +253,12 @@ export class League {
    if(run)run.seed=attempt.seed;s.pending=attempt;return clone(attempt);
   });
  }
- settle(attemptId,{complete,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
+ settle(attemptId,{complete,eliminated=false,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
   const a=this.state.pending;
+  if(eliminated&&a?.id===attemptId&&a?.trackId===LOMBARDIA_ID){
+   // Consume the failed attempt once. Keep the current paid stage for retry.
+   return this.transaction(s=>{s.pending=null;return null;});
+  }
   if(!a||a.id!==attemptId||!complete||lapTimes.length!==a.laps||lapTimes.some(t=>!Number.isFinite(t)||t<=0)||a.mode==='race'&&(!Number.isInteger(position)||position<1||position>a.count))return null;
   if(a.welcome)return settleWelcome(this,a,{position,lapTimes,racers});
   if(this.state.run?.legacyRules&&a.eventId===this.state.run.eventId)return LegacyLeague.prototype.settle.call(this,attemptId,{complete,lapTimes,position,racers});

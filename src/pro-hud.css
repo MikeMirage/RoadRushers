@@ -1,0 +1,20 @@
+#pro-pit:not([hidden]){
+ position:fixed;z-index:12;left:var(--hud-left,16px);top:calc(var(--hud-top,14px) + 64px);
+ display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center;
+ background:#071b36ed;color:white;box-shadow:0 3px 8px #07142940;
+ border:1px solid #b7eaff42;border-radius:9px;text-align:left;padding:6px 8px;
+ font:600 11px/1.3 'DM Sans',sans-serif;touch-action:manipulation;pointer-events:auto;
+}
+#pro-pit strong{font:italic 800 17px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+#pro-pit span{color:#bceaff;grid-row:2;font-variant-numeric:tabular-nums}
+#pro-pit b{grid-area:1/2/3/3;padding:7px 10px;border-radius:5px;background:#ffcd32;color:#102041}
+#pro-pit.critical{background:#a21632}
+#pro-pit[aria-pressed=true] b{background:#75f8c4}
+#pro-pit:disabled{opacity:1}
+@media(max-height:500px){#pro-pit:not([hidden]){top:calc(var(--hud-top,8px) + 53px)}}
+#club-setup .race-photo .pro-brief{
+ margin:0 10px 8px;padding:5px 8px;border-radius:6px;
+ font:600 12px/1.35 'DM Sans',sans-serif;text-align:center;
+ color:white;background:#071734e8;text-wrap:balance
+}
+#club-setup .pro-brief b{color:#ffce28;white-space:nowrap}

@@ -19,7 +19,7 @@ export const UPGRADE_CARDS=[8,16,30,50];
 // The two free heats fund the first motor, even when installed later in the garage.
 export const upgradeCardsFor=(state,id)=>state.welcome&&id===state.welcome.starter?[12,...UPGRADE_CARDS.slice(1)]:UPGRADE_CARDS;
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
-export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
+export const FREE_TRACKS=['prl-lombardia-v1','world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
 /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
 export function upgradedVehicle(vehicle,level=1,cap=5,components){
  const n=Math.max(1,Math.min(5,level,cap));

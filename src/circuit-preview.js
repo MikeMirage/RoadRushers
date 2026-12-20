@@ -1,6 +1,6 @@
-import { Circuit } from './circuit.js';
+import {raceCircuit} from './pro-circuit.js';
 export function circuitPreview(track,{adaptive=false}={}){
-  const circuit=new Circuit(track),points=circuit.samples.filter((_,i)=>i%4===0);
+  const circuit=raceCircuit(track),points=circuit.samples.filter((_,i)=>i%4===0);
   const xs=points.map(p=>p.x),zs=points.map(p=>p.z),minX=Math.min(...xs),minZ=Math.min(...zs);
   const width=Math.max(...xs)-minX,height=Math.max(...zs)-minZ,viewHeight=adaptive?Math.max(85,Math.min(360,180*height/Math.max(1,width))):120;
   const scale=Math.min(154/Math.max(1,width),(viewHeight-26)/Math.max(1,height));

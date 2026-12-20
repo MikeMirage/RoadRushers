@@ -1,0 +1,34 @@
+# Lombardia Veloce · Circuito Pro
+
+Esta rama integra la prueba en el juego web. Para probarla, ejecuta `npm run dev` en la raíz y abre [la parrilla local](http://127.0.0.1:5173/?vista=libre&track=prl-lombardia-v1&play=race&ia=3) en el puerto que indique Vite. El enlace abre Developer y deja la progresión intacta. También puedes entrar desde la sección «Circuito Pro · Italia» de Developer. El selector de carrera personalizada incluye «Circuitos Pro · Boxes».
+
+![Parrilla generada dentro del juego](../../public/assets/prl/courses/prl-lombardia-v1.webp)
+
+## Cómo correr
+
+* **Parada**. Pulsa B o toca Boxes antes del cartel de entrada. Una segunda pulsación cancela la solicitud. La entrada se activa al cruzar hacia delante, 285 m antes de meta. El control asistido frena, toma el carril derecho y limita la velocidad a 60 km/h. El tiempo en boxes cuenta para la vuelta.
+* **Reparación**. Cuatro mecánicos atienden el coche entre 2,5 y 8 segundos según el daño. El cajón está 12 m antes de la línea de cronometraje. El coche recupera potencia, velocidad máxima y agarre al salir del cajón. El juego devuelve el control 265 m después de meta si la carrera sigue en curso.
+* **Daños**. Los impactos se valoran por la velocidad perpendicular al contacto. Las pilas de neumáticos amortiguan el golpe. Las ruedas que salen despedidas son efectos visuales. La hierba y la grava reducen el agarre y frenan el coche. Con un daño del 70 % o más al pasar la entrada sin parada solicitada, el piloto queda eliminado. La IA pide servicio a partir del 45 %.
+* **Progresión**. Carrera gratuita puntuable con las reglas habituales de una vuelta y cuatro coches. En Grand Prix Masters y Masters Invitational, la segunda manga de carreras de las nuevas inscripciones usa el trazado largo, con P3 a tres vueltas. Los torneos conservan las clasificatorias. El acceso Pro sigue requiriendo 850 XP y un podio en Sport Touring Series. La eliminación consume el intento y conserva la fase y la entrada pagada. El resultado fallido no genera premios. Se conserva la versión compacta para competiciones guardadas con el calendario anterior.
+
+## Fuente y precisión
+
+El [autódromo de Monza](https://www.monzanet.it/en/circuit/) publica 5.793 m, ancho de 10 a 12 m, sentido horario, siete curvas a la derecha y cuatro a la izquierda. El eje de [Tomislav Bacinger](https://github.com/bacinger/f1-circuits) corresponde a la entidad `it-1922`. El identificador refleja el año de apertura. La fecha del levantamiento es desconocida. Se conserva el [aviso MIT](../../public/licenses/f1-circuits.txt). El nombre, las vallas publicitarias y la escenografía son propios de PRL. La publicación comercial requiere revisar la procedencia cartográfica y los derechos aplicables al uso previsto. El nombre ficticio por sí solo no resuelve esa revisión.
+
+* El origen WGS84 está en 9,281223° E y 45,618975° N. Se proyectan las coordenadas geocéntricas al plano tangente con X al este y Z al sur. Las rectas se subdividen cada 25 m como máximo. No se ha ajustado la escala para hacer coincidir la longitud.
+* El motor mide 5.792,03 m sobre la curva cerrada. La diferencia de 0,97 m es una comprobación global de escala. La precisión local de cada curva requiere otra medición.
+* Se usan 10 m de ancho, una rasante plana inclinada hacia el norte con unos 14,1 m de desnivel y estaciones de curva aproximadas. Las escapatorias, el peralte, las protecciones, la parrilla, la entrada y las dimensiones de boxes son decisiones de diseño. No hay mediciones topográficas de esos elementos. Las puertas de vuelta son las del juego.
+* No se incorporan mapas gráficos oficiales, publicidad real, licencias deportivas ni recursos de videojuegos ajenos.
+
+## Comprobación y kit
+
+Desde la raíz de la rama se puede verificar el trazado sin red. Opcionalmente, añade la ruta del GeoJSON original a la primera orden para comparar cada control. La copia utilizada de `f1-circuits.geojson` tiene la huella SHA-256 `71b8ca6b456994c34320f39c1f5682a09cab87f632e4eb3f5b318106ba609c63`.
+
+```sh
+node studio/circuitos-reales/comprobar-lombardia.mjs
+node --test tests/lombardia-pro.test.js
+npm run build
+npm test
+```
+
+[La ficha](../../src/lombardia.js) define las distancias en metros y los lados con desplazamiento positivo a la izquierda. [El muestreador](../../src/pro-circuit.js) alimenta la calzada, la IA, la física y la vista previa. [El kit visual](../../src/pro-venue.js) comparte la geometría con [la lógica de superficies y boxes](../../src/pro-course.js). El límite de daño debe explicarse en la ficha, en el HUD y en el resultado. Mantener aislada la contrarreloj verificada. Antes de replicar el kit conviene medir tiempos de fotograma en un móvil físico y revisar las zonas con ancho o relieve desconocidos.

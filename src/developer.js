@@ -1,3 +1,4 @@
+import {LOMBARDIA_ID,lombardiaCourse} from './lombardia.js';
 import {brasilSections} from './brasil-stage.js';
 import {fujiSections} from './fuji-stage.js';
 import {currentCourses,forestStudies,studyLayout} from './course-roster.js';
@@ -53,7 +54,7 @@ export function developerCourses(){
 // custom track with a colliding id, or replace the player's usual grid.
 export function developerPractice(trackId,sector,vehicleId,options={}){
   const study=forestStudies().find(s=>s.track.id===trackId);
-  const route=study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
+  const route=trackId===LOMBARDIA_ID?{track:lombardiaCourse()}:study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
   if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(brasilSections[route.track.brasil]??fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
     camera:'chase-high',weather:'track',surface:'track',width:'original',pace:'normal',laps:1},[route.track]);
@@ -75,7 +76,7 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,optio
 
 export function developerLink(){
   return `<button type="button" class="dev-link" data-journey-nav="developer">
-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
+    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Lombardia · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
 }
 
 // Copy on write, held only for this page. No cheat flag or real wallet writes.
@@ -234,6 +235,10 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <h2>Empezar en un sector</h2><div class="dev-sectors">${['subida','ladera','cima','barranco','bajada','meta'].map(key=>
         `<button type="button" data-dev-track="${atlas.id}" data-sector="${key}">${atlasSections[key].label}</button>`).join('')}</div>
     </section>
+    <h2>Circuito Pro · Italia</h2>
+    <div class="dev-courses"><div class="dev-short"><button type="button" data-dev-track="${LOMBARDIA_ID}">
+      ${circuitPreview(lombardiaCourse()).svg}<span><strong>Lombardia Veloce</strong><small>11 curvas · Daños y boxes</small><em>Práctica libre</em></span><b>5,79 km</b>${clubIcon('caret-right')}
+    </button>${raceButton({id:LOMBARDIA_ID,track:lombardiaCourse()})}</div></div>
     <h2>Circuitos de rally</h2>
     <div class="dev-courses">${circuits.map(r=>`<div class="dev-short"><button type="button" data-dev-track="${r.id}">
       ${r.svg}<span><strong>${r.title}</strong><small>${r.description}</small><em>Práctica libre · Tu fantasma</em></span><b>${r.length} km</b>${clubIcon('caret-right')}

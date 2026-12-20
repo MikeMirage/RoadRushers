@@ -1,3 +1,4 @@
+import {buildProVenue} from './pro-venue.js';
 import { RallyInteraction } from './rally-interaction.js';
 import { stageType } from './rally-stage.js';
 import { rallyRoadMaterial,updateRoadLight } from './rally-road.js';
@@ -174,6 +175,7 @@ export class World {
 
   build(circuit, surfaceId, weatherId) {
     this.rally?.dispose();this.rally=null;
+    this.proVenue?.dispose();this.proVenue=null;
     this.pitLane?.dispose();this.pitLane=null;this.pitLaneReady=null;
     this.playerShadow?.clear();this.venueGround=null;this.venueDeck=null;
     this.occlusion?.clear();
@@ -186,7 +188,7 @@ export class World {
     const half = u => circuit.widthAt(u) / 2;
     this.roadMaterials = Object.entries(SURFACES).map(([id,surface])=>dressing&&id==='asphalt'?circuitAsphaltMaterial():rallyRoadMaterial(id,surface,circuit.config));
     const stage=stageType(circuit.config);this.rallyStage=stage;
-    if(!stage)this.environment.add(ribbon(circuit, u => -half(u)-1, u => half(u)+1, dressing?-.02:0.015, mat('#bcb393', { side: THREE.DoubleSide })));
+    if(!stage&&!circuit.config.pro)this.environment.add(ribbon(circuit, u => -half(u)-1, u => half(u)+1, dressing?-.02:0.015, mat('#bcb393', { side: THREE.DoubleSide })));
     this.roadMesh = ribbon(circuit, u => -half(u), u => half(u), 0.035, this.roadMaterials);
     // Retain surface and picking data. On rally stages the landscape itself
     // carries the wheel paths, with no separate road surface or hard sides.
@@ -194,10 +196,11 @@ export class World {
     this.roadMesh.receiveShadow=true;
     this.environment.add(this.roadMesh);
     this.directionArrows=null;
-    if(!stage){this.environment.add(trackStructures(circuit));this.addTrackDetails();}
-    this.environment.add(dressing?buildCircuitDressing(circuit,dressing):basicFloor(circuit));
+    if(!stage&&!circuit.config.pro){this.environment.add(trackStructures(circuit));this.addTrackDetails();}
+    if(!circuit.config.pro)this.environment.add(dressing?buildCircuitDressing(circuit,dressing):basicFloor(circuit));
     this.environment.updateMatrixWorld(true);
     this.environment.traverse(node=>{node.matrixAutoUpdate=false;});
+    if(circuit.config.pro)this.proVenue=buildProVenue(this.environment,circuit);
     if(!dressing&&rallyLocation(circuit.config)?.kind==='speedway')watchPitBays(this,circuit);
     this.setConditions(surfaceId, weatherId);
     this.occlusion?.bind(this.environment,circuit);
@@ -266,6 +269,19 @@ export class World {
 
   setConditions(surfaceId, weatherId) {
     setRallyLight(this,weatherId);
+    if(this.proVenue){
+      const sky={fog:0xb5c0c5,rain:0x879cae,sunset:0xffbd8b,snow:0xd5e3f0,night:0x212c4f};
+      this.scene.background.set(sky[weatherId]??this.circuit.config.sky);
+      this.scene.fog=new THREE.Fog(this.scene.background,65,240);
+      this.mistDepth=weatherId==='fog'?68:weatherId==='rain'?144:260;
+      if(weatherId==='rain'||weatherId==='fog'){
+        this.sun.intensity=1.85;this.sun.shadow.intensity=.34;
+        this.sun.color.setHex(0xe2f2ff);
+      }else if(weatherId==='sunset'){
+        this.sun.color.setHex(0xffb475);
+        this.sunOffset.set(-96,45,42);
+      }
+    }
     for(const m of this.roadMaterials)updateRoadLight(m,weatherId);
     this.surfaceId=surfaceId;this.weatherId=weatherId;this.updateRoadGroups(surfaceId);
   }
@@ -334,7 +350,17 @@ export class World {
     const motionSpeed=running&&this.cameraReady&&!this.rallyFilm?.mode&&!this.cameraRig.reducedMotionQuery?.matches
       &&!drive.hero&&!flip&&!sink&&!drive.respawned?drive.speed:0;
     const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit,this.rally?.at);
-    const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
+    let rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
+    if(this.proVenue){
+      this.proVenue.update(drive,running?Math.min(dt,.05):0,this.vehicleModel);
+      if(drive.pit?.phase==='service'&&!this.cameraRig.reducedMotionQuery?.matches){
+        const frame=this.circuit.at(drive.progress);
+        const look=new THREE.Vector3(drive.x,drive.y+.8,drive.z);
+        const position=look.clone().addScaledVector(frame.normal,4.2).addScaledVector(frame.tangent,5);
+        position.y+=2.7;
+        rig={...baseRig,position,look,bank:0,fov:this.camera.aspect<.8?83:52};
+      }
+    }
     // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
     // same screen-space response at portrait zoom and in the chase cameras.
     const shake=rig.position.distanceTo(rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;

@@ -1,8 +1,9 @@
+import {proLimit} from './pro-course.js';
 import {FIXED_STEP} from './timing.js';
 import {setupInterval,stepInterval,intervalOrder} from './rally-qualifying.js';
 import {edgeRadius} from './edge-contact.js';
 import { createDrive,scoringProgress } from './rally-drive.js';
-import { Circuit } from './circuit.js';
+import {raceCircuit} from './pro-circuit.js';
 import { RivalDriver,RaceGuide,aiLevel,gridLevels } from './race-driver.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -19,9 +20,9 @@ const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>
 
 export function makeRaceTrack(base,width='original') {
   base=base.raceBaseConfig||base;
-  const actual=width==='original'?base.width:Number(width);
+  const actual=base.pro||width==='original'?base.width:Number(width);
   const config={...base,id:`${base.id}.grid-w${actual}`,width:actual,raceBaseId:base.id,raceBaseConfig:base};
-  const circuit=new Circuit(config);
+  const circuit=raceCircuit(config);
   let error=circuit.layout?.errors[0]||null,minWidth=Infinity,maxWidth=0;
   for(let i=0;i<circuit.count;i++){
     const u=i/circuit.count,w=circuit.widthAt(u);minWidth=Math.min(minWidth,w);maxWidth=Math.max(maxWidth,w);
@@ -82,6 +83,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i].drive,b=racers[j].drive;
+    if(a.pit&&(a.pit.phase!=='track'||b.pit.phase!=='track'||racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
     if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4)continue;
     if(circuit.config?.pointToPoint&&(racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
     if(a.rally?.penaltyLeft||b.rally?.penaltyLeft||a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll||a.rally?.respawn||b.rally?.respawn)continue;
@@ -127,7 +129,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
       car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
       if(car.road.supported===false||car.activeGap&&car.y>car.road.y+1){car.speed=Math.hypot(car.vx,car.vz);continue;}
       if(car.rally){if(car.grounded)car.y=car.road.y;car.speed=Math.hypot(car.vx,car.vz);continue;}
-      const limit=Math.max(.15,circuit.widthAt(car.road.progress)/2-edgeRadius(car)),offset=clamp(car.road.offset,-limit,limit);
+      const limit=Math.max(.15,(car.pit?proLimit(circuit,car.road):circuit.widthAt(car.road.progress)/2)-edgeRadius(car)),offset=clamp(car.road.offset,-limit,limit);
       if(offset!==car.road.offset){car.x=car.road.x+car.road.nx*offset;car.z=car.road.z+car.road.nz*offset;car.road.offset=offset;}
       if(Math.abs(offset)>=limit-.002){const outward=(car.vx*car.road.nx+car.vz*car.road.nz)*Math.sign(offset);if(outward>0){car.vx-=car.road.nx*Math.sign(offset)*outward;car.vz-=car.road.nz*Math.sign(offset)*outward;}}
       if(car.grounded)car.y=car.road.y;
@@ -169,21 +171,29 @@ export class RaceSession {
       const u=this.circuit.closed?((1-behind/this.circuit.length)%1+1)%1:-behind/this.circuit.length;
       const lane=this.qualifying?0:(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);
       racer.drive.reset(this.circuit,u,lane);racer.tracker=new RaceProgress(u,behind,this.circuit.length);racer.finishTime=null;racer.place=null;
+      if(racer.drive.pit&&!racer.isPlayer){
+        racer.drive.pit.auto=true;
+        racer.drive.pit.bay-=7.5*(1+this.rivals.indexOf(racer));
+      }
       racer.controller?.reset(lane);
     }
     if(this.qualifying)setupInterval(this);
   }
   step(dt,input,surface='track',weather='clear',pace='normal'){
     if(this.finished)return false;this.elapsed+=dt;
-    if(this.qualifying)return stepInterval(this,dt,input,surface,weather,pace);
+    if(this.qualifying){
+      const result=stepInterval(this,dt,input,surface,weather,pace);
+      if(this.player.drive.pit?.phase==='out')return this.finished=true;
+      return result;
+    }
     this.advanceGrid(this.racers,dt,this.elapsed,input,surface,weather,pace);
-    if(this.player.finishTime!=null){this.finished=true;return true;}
+    if(this.player.finishTime!=null||this.player.drive.pit?.phase==='out'){this.finished=true;return true;}
     return false;
   }
   advanceGrid(field,dt,elapsed,input,surface,weather,pace){
     const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
     field.forEach((r,i)=>{
-      if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
+      if((this.circuit.config.pointToPoint||r.drive.pit)&&r.finishTime!=null)return;
       r.drive.step(dt,decisions[i].steer,surface,weather,pace,decisions[i].brake,decisions[i].throttle??1);
     });
     if(this.interaction==='contact')this.contacts+=resolveCarContacts(field,this.circuit);

@@ -54,7 +54,7 @@ test('folding is independent of garage ownership and the temporary test profile'
 test('Developer includes four Norwegian, four desert, two Swedish, three Brazilian and three Japanese courses plus three forest studies with separate sector starts without an entry fee',()=>{
   const league=new League(memory()),before=JSON.stringify(league.state);
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.equal((view.match(/data-dev-track=/g)||[]).length,60);
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,61);
   assert.match(view,/data-dev-track="norway-eight"/);
   const studies=view.match(/<section[^>]*data-dev-study[^>]*>[\s\S]*?<\/section>/g)??[];
   assert.equal(studies.length,3);
