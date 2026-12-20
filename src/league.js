@@ -302,9 +302,9 @@ export class League {
    const eligibleFree=!e&&isFreeRaceEligible({...quick,trackId});
    const attempt={id:uid(),eventId:id,vehicleId:v.id,stage,qualifying,trackId,laps:e?(qualifying||e.kind==='challenge'?1:e.laps):quick.laps||1,count:e?(e.kind==='duel'?2:4):quick.count||4,category:e?.category||quick.carCategory||'any',mode:qualifying||e?.kind==='challenge'||!e&&quick.mode==='practice'?'practice':'race',difficulty:['novice','club','expert'][e?.tier||0],level:run?.level||this.level(v.id),cap:e?.cap||5,focus:s.focus,debit,entryPaid:run?.entryPaid||0,eligible:Boolean(e)||eligibleFree,balanceBefore:s.credits,seed:run?.seed||number(s.stats.races)+1};
    if(loan){attempt.loan=true;attempt.level=1;}
-   else if(attempt.mode==='race'){
+   else if(attempt.mode==='race'||id==='quick'){
     attempt.components=loadout(s,v.id).map(slot=>slot.grade);
-    attempt.aura=aura(s,v.id);
+    if(attempt.mode==='race')attempt.aura=aura(s,v.id);
    }
    if(quick.invitationDay!=null){
     const invite=calendarFor(s,this.today()).invitation;

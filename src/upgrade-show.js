@@ -43,7 +43,7 @@ function meter(label,value,from,to,max){
     '<div style="--old:'+100*from/max+'%;--new:'+100*to/max+'%"><i></i><b></b></div></div>';
 }
 export async function showUpgrade({host,garage,audio,guided=false,step,from,grade,before,after,reduced}){
-  const part=parts[step],job=part.key==='tires'?'tool':part.key;
+  const part=parts[step],job=part.key==='differential'?'tool':part.key;
   const title=part.name+' '+part.names[grade];
   const voice=reduced?null:prepareCelebration(audio,false,true);
   const modal=document.createElement('dialog');
