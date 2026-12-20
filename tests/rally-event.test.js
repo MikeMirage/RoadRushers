@@ -114,6 +114,13 @@ test('results present a single real time over the replay, with a separate detail
   const stage=rallySummary({...r,developerCourse:'Gran Macizo'},'',false,false);
   assert.ok(stage.includes('Gran Macizo')&&!stage.includes('data-result="toggle"')&&!stage.includes('data-result="details"'));
   assert.ok(stage.includes('data-result="replay"'));
+  for(const summary of [html,stage]){
+    const [tools,actions]=summary.split('class="finish-actions"');
+    assert.doesNotMatch(tools,/data-result="hub"/);
+    assert.match(actions,/data-result="hub" aria-label="Salir/);
+    assert.ok(actions.indexOf('data-result="hub"')<actions.indexOf('data-result="retry"'));
+    assert.equal(summary.match(/data-result="hub"/g).length,1);
+  }
 });
 
 test('background replay wraps and pauses without awarding, resampling the race clock or writing DOM labels',()=>{

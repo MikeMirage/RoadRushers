@@ -14,15 +14,24 @@ body[data-rally-grid] #countdown:not(.hidden){
   position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto;
   z-index:1600;color:#fff;font:700 14px 'DM Sans',sans-serif;user-select:none;
   padding:calc(16px + env(safe-area-inset-top)) max(17px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(17px,env(safe-area-inset-left));
-  background:linear-gradient(180deg,#07101b24,transparent 12% 82%,#030918a1)
+  background:linear-gradient(180deg,#07101b85,transparent 14% 76%,#030918c7)
 }
 body[data-rally-film="arrival"] .rally-screen>div{visibility:hidden}
 .rally-screen>div{display:flex;align-items:center;gap:12px;text-shadow:0 1px 5px #142539}
-.rally-screen b{font:italic 800 20px/1 'Barlow Condensed',sans-serif;background:#ea1537;padding:5px 12px;transform:skew(-6deg)}
 .rally-screen time{font-variant-numeric:tabular-nums}
-.rally-screen footer{display:flex;align-items:center;gap:10px;width:min(540px,100%);align-self:center;justify-content:center;flex-wrap:wrap}
+.rally-screen footer{display:flex;align-items:center;gap:10px;width:min(540px,100%);align-self:center;justify-content:space-between;flex-wrap:wrap}
 .rally-screen progress{flex-basis:100%;height:5px;accent-color:#36caff;width:100%}
-.rally-screen button,.report-actions .rally-replay{min-height:46px;border:1px solid #ffffff5c;color:white;border-radius:9px;
+.rally-screen footer button{
+  display:flex;align-items:center;gap:8px;min-height:46px;
+  padding:0 4px;touch-action:manipulation;cursor:pointer;
+  background:none;border:0;border-radius:0;box-shadow:none;color:white;
+  text-shadow:0 2px 5px #051227;font:italic 800 19px/1 'Barlow Condensed',sans-serif;text-transform:uppercase
+}
+.rally-screen footer button:is(:focus-visible,:active){color:#d6ff3a}
+.rally-screen [data-film=close]::after{
+  content:'';width:8px;height:8px;border:solid #d6ff3a;border-width:3px 3px 0 0;transform:rotate(45deg)
+}
+.report-actions .rally-replay{min-height:46px;border:1px solid #ffffff5c;color:white;border-radius:9px;
  background:#081522db;padding:9px 15px;font:700 14px 'DM Sans',sans-serif}
 #result-content .report-actions .rally-replay{background:#124784;border:1px solid #5eaffb}
 #result-content .report-actions:has(.rally-replay){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
@@ -48,21 +57,27 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
 .finish-tools,.finish-playback,.finish-actions,.finish-score,.finish-mark h2{display:flex;align-items:center}
 .finish-tools,.finish-rail{width:min(100%,950px);margin-inline:auto}
 .finish-tools{justify-content:space-between}
-#result-overlay[data-finish] :is(.finish-playback,.finish-tools>button,.finish-stats){
-  background:#07132cda;color:#fff;border:1px solid #ffffff54;box-shadow:0 3px 10px #01081a22;
-  border-radius:13px
+/* Broadcast controls float over the shot, leaving the driving line clear. */
+.finish-tools{filter:drop-shadow(0 1px 2px #031126cc) drop-shadow(0 2px 8px #03112666)}
+.rally-screen b,.finish-caption{
+  display:flex;align-items:center;gap:10px;padding-left:5px;
+  font:italic 800 clamp(18px,5vw,24px)/1 'Barlow Condensed',sans-serif;
+  letter-spacing:.035em;text-transform:uppercase
 }
-#result-content .finish-tools button,#result-content .finish-stats{
-  color:white;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
-  min-width:46px;font:800 14px 'DM Sans',sans-serif;cursor:pointer;
-  padding:0;touch-action:manipulation
+.rally-screen b::before,.finish-caption::before{
+  content:'';width:15px;height:1em;transform:skew(-15deg);
+  background:linear-gradient(90deg,#ff153c 0 40%,white 40% 60%,#009aff 60%)
 }
-#result-content .finish-playback button{background:none;border:none;border-radius:12px}
-#result-content .finish-playback button[data-result=replay]{padding:0 13px;font-size:13px}
-.finish-playback button+button::before{content:'';height:20px;width:1px;background:#ffffff50;margin-left:-13px;margin-right:3px}
-.finish-playback [data-result=replay] svg{width:16px;height:16px}
+.finish-playback{gap:clamp(0px,1vw,8px)}
+#result-overlay[data-finish] .finish-playback button{
+  display:grid;place-items:center;width:46px;height:46px;min-width:46px;
+  margin:0;padding:0;cursor:pointer;touch-action:manipulation;
+  background:none;border:0;box-shadow:none;border-radius:0;color:white
+}
+.finish-playback svg{width:24px;height:24px}
 .finish-playback [aria-pressed=true] .hold,.finish-playback [aria-pressed=false] .play{display:none}
-#result-content .finish-tools button:active,#result-content .finish-stats:active{background:#0d65a5}
+#result-overlay[data-finish] .finish-playback button:is(:active,:focus-visible){color:var(--accent)}
+#result-overlay[data-finish] .finish-playback button:focus-visible{outline:2px solid currentColor}
 .finish-rail{display:flex;flex-direction:column;gap:22px;align-items:stretch}
 .finish-mark{min-width:0;text-align:left;padding-left:4px;filter:drop-shadow(0 2px 4px #04102a63)}
 #result-content .finish-mark h2{
@@ -77,16 +92,24 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
 .finish-score strong{font:italic 800 clamp(60px,17.6vw,91px)/.98 'Barlow Condensed',sans-serif;color:white;letter-spacing:-.017em}
 #result-content .finish-stat{font:italic 800 clamp(16px,4.3vw,21px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;
   color:var(--accent);letter-spacing:.014em;max-width:8ch}
-.finish-actions{gap:10px;justify-content:space-between}
-#result-content .finish-actions .finish-stats{height:clamp(52px,7.5dvh,67px);padding-inline:14px}
-.finish-actions .finish-stats svg{color:#88e5ff;width:18px}
+.finish-actions{gap:6px;align-items:stretch}
+#result-overlay[data-finish] #result-content .finish-exit{
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  flex:0 0 clamp(74px,21vw,94px);min-height:52px;margin:0;padding:0 4px 4px 1px;
+  border:0;border-radius:0;clip-path:polygon(11% 10%,17% 0,96% 0,100% 9%,89% 90%,83% 100%,4% 100%,0 91%);
+  background:linear-gradient(174deg,#ff5065,#f0173c 50%,#d5062e 51%,#b7082b);
+  box-shadow:inset 0 2px #ffb0ba,inset 0 -5px #880626;
+  color:white;font:italic 800 clamp(16px,4.6vw,21px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;touch-action:manipulation;cursor:pointer
+}
+.finish-exit svg{width:18px;height:18px}
+#result-overlay[data-finish] #result-content .finish-exit:active{transform:translateY(2px);filter:brightness(1.17)}
+#result-overlay[data-finish] #result-content .finish-exit:focus-visible{box-shadow:inset 0 0 0 5px var(--accent)}
 #result-overlay[data-finish] #result-content .finish-actions button.primary-button:enabled{
   flex:1;--wing:clamp(32px,9vw,53px);padding-left:6%;font-size:clamp(18px,5.4vw,27px);
 }
 @media(max-width:365px){
-  #result-overlay[data-finish] #result-content{padding-inline:12px}
-  #result-content .finish-actions .finish-stats{font-size:13px;padding-inline:10px}
-  .finish-actions .finish-stats svg{display:none}
+  #result-overlay[data-finish] #result-content{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
   .finish-score{gap:10px}
 }
 @media(min-width:720px),(orientation:landscape) and (max-height:550px){

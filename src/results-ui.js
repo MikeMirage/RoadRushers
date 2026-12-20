@@ -32,12 +32,13 @@ export function rallySummary(r,retry,auto,paused){
   const detail=!r.developerCourse&&!r.practiceSection;
   const retryLabel=retry||(r.developerCourse?'Repetir tramo':r.practiceSection?'Repetir sector':rank?'Revancha':'Volver a probar');
   return `<div class="finish-tools">
-      <button type="button" data-result="hub" aria-label="${r.developerCourse?'Volver a Developer':'Volver al menú'}">${icon('<path d="m14 5-7 7 7 7"/>')}</button>
+      <span class="finish-caption">Repetición</span>
       <div class="finish-playback">
+        ${detail?`<button type="button" data-result="details" aria-label="Ver detalles" title="Detalles">${icon('<path d="M5 20v-7m7 7V4m7 16V9" stroke-width="3.4"/>')}</button>`:''}
         ${auto?`<button type="button" data-result="toggle" aria-label="${paused?'Reanudar':'Pausar'} repetición" aria-pressed="${paused}">
           ${icon('<path class="hold" stroke-width="4" d="M8 6v12M16 6v12"/><path class="play" fill="currentColor" d="M6 4v16l13-8z"/>')}
         </button>`:''}
-        <button type="button" data-result="replay" aria-label="Ver repetición completa">Repetición
+        <button type="button" data-result="replay" aria-label="Ver repetición completa" title="Ver repetición completa">
           ${icon('<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>')}
         </button>
       </div>
@@ -51,7 +52,9 @@ export function rallySummary(r,retry,auto,paused){
         </div>
       </div>
       <div class="finish-actions">
-        ${detail?`<button class="finish-stats" data-result="details">${icon('<path d="M5 20v-7m7 7V4m7 16V9" stroke-width="3.4"/>')}Detalles</button>`:''}
+        <button type="button" class="finish-exit" data-result="hub" aria-label="${r.developerCourse?'Salir y volver a Developer':'Salir del tramo'}">
+          ${icon('<path d="M6 6l12 12M18 6 6 18" stroke-width="3"/>')}Salir
+        </button>
         <button type="button" class="primary-button" data-result="retry">${esc(retryLabel)}</button>
       </div>
     </div>`;
