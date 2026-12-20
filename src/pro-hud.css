@@ -18,3 +18,13 @@
  color:white;background:#071734e8;text-wrap:balance
 }
 #club-setup .pro-brief b{color:#ffce28;white-space:nowrap}
+
+.dev-pocket .gp-poster{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:8px;isolation:isolate;background:#112441;min-height:177px;padding:18px;color:white;text-decoration:none}
+.dev-pocket .gp-poster img,.dev-pocket .gp-poster:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.dev-pocket .gp-poster:after{content:'';background:linear-gradient(40deg,#0f203efc,transparent 85%);z-index:-1}
+.dev-pocket .gp-poster b{font:italic 900 44px/.94 'Barlow Condensed',sans-serif}
+.dev-pocket .gp-poster span{display:flex;align-items:center;gap:5px;font-size:14px;color:#ffcf3e}
+.dev-pocket .gp-poster svg{width:18px;height:18px}
+.dev-pocket .dev-choice{margin:8px 12px}
+.dev-pocket .dev-choice select{max-width:72%;text-overflow:ellipsis}
+.dev-pocket .dev-choice+.dev-grid{grid-template-columns:1fr}

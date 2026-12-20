@@ -164,11 +164,11 @@ test('the flying lap uses the main straight before braking for T1 and loses spee
   assert.ok(rain.peak<dry.peak&&rain.brakeAt<dry.brakeAt);
 });
 
-test('Pages has one Pro course and a separate Developer entry for each kind of session',()=>{
+test('Pages keeps the long circuit separate from GP Pocket and its Developer shortcuts',()=>{
   const {league}=setup();
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.deepEqual(currentCourses().filter(t=>t.pro).map(t=>t.id),[LOMBARDIA_ID]);
-  assert.deepEqual(playgroundTracks().filter(t=>t.pro).map(t=>t.id),[LOMBARDIA_ID]);
+  assert.deepEqual(currentCourses().filter(t=>t.pro&&!t.pro.pocket).map(t=>t.id),[LOMBARDIA_ID]);
+  assert.deepEqual(playgroundTracks().filter(t=>t.pro&&!t.pro.pocket).map(t=>t.id),[LOMBARDIA_ID]);
   assert.match(view,/data-dev-track="prl-lombardia-v1"/);
   assert.match(view,/data-dev-race="prl-lombardia-v1" data-qualify/);
   assert.equal((view.match(/data-dev-race="prl-lombardia-v1"/g)||[]).length,2);

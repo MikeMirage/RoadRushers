@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import '../studio/circuitos-reales/pruebas-web.mjs';
+
+const {pocketTracks,pocketCourse}=await import('../src/pocket-gp.js');
+const {raceCircuit}=await import('../src/pro-circuit.js');
+const {proRail,requestPit}=await import('../src/pro-course.js');
+const {RaceSession,trialFields}=await import('../src/race.js');
+const {developerPractice,developerRace}=await import('../src/developer.js');
+const {currentCourses,playerCourses}=await import('../src/course-roster.js');
+const {playgroundTracks}=await import('../src/playground.js');
+const {TestPilot}=await import('../src/test-pilot.js');
+const {FIXED_STEP:dt}=await import('../src/timing.js');
+
+// Published lap distances in the source inventory, by variant. These are
+// sizing checks only. The shipping game has no source maps or control points.
+const reference={
+  sakura:5807,caleta:3337,bruma:7004,freccia:5793,cascada:4309,flecha:5891,
+  vulkan:5148,lobo:20832,outback:6213,coyote:3602,etoile:13626,molino:4909,
+  vespa:5245,marea:4259,garza:5278,ambar:5412,trencadis:4657,faro:4684,
+  bleu:4180,blitz:3629,wald:4638,sol:3543
+};
+const tracks=pocketTracks();
+test('each GP Pocket has one selectable loop, one in-game cover and no paid rally slot',()=>{
+  const ids=tracks.map(t=>t.id);
+  assert.deepEqual(ids.sort(),Object.keys(reference).map(key=>'gp-pocket-'+key).sort());
+  assert.equal(new Set(tracks.map(t=>JSON.stringify(t.points))).size,22);
+  for(const list of [currentCourses(),playgroundTracks()]){
+    assert.deepEqual(list.filter(t=>t.pro?.pocket).map(t=>t.id).sort(),ids);
+    assert.ok(playerCourses(list).every(t=>!t.pro));
+  }
+  for(const t of tracks){
+    assert.equal(pocketCourse(t.id),t);
+    const img=readFileSync(new URL('../public/assets/prl/pocket/'+t.pro.pocket.slug+'.webp',import.meta.url));
+    assert.equal(img.toString('ascii',8,12),'WEBP');
+  }
+});
+
+test('Pocket lengths use the 3D racing line, with no self-crossings and flat pit straights',()=>{
+  for(const track of tracks){
+    const c=raceCircuit(track),{pocket:g,curves,pit,widths}=track.pro,L=c.length;
+    const actual=L/reference[g.slug];
+    assert.ok(c.closed&&actual>=1/5&&actual<=1/3,track.name+' '+actual);
+    assert.ok(Math.abs(g.length-L)<1,track.name);
+    assert.ok(curves[0][0]>pit.exit&&curves.at(-1)[1]<L+pit.entry,track.name);
+    assert.ok(widths.every(([s,w],i)=>w>=12&&w<=17&&(!i||s>widths[i-1][0])));
+    assert.ok(Math.max(...widths.map(([,w])=>w))>=15);
+    assert.ok(g.turns.every(t=>t.r>23&&t.r>proRail(c,t.s,t.side)));
+    const high=Math.max(...c.samples.map(p=>p.y));
+    assert.ok(Math.abs(high-g.relief)<.6&&high>8,track.name);
+    for(let s=pit.entry;s<=pit.exit;s+=4){
+      const p=c.at(s/L,pit.lane);
+      assert.ok(Math.abs(p.x-pit.lane)<.01&&Math.abs(p.z-s)<.02&&Math.abs(p.y)<.01,track.name);
+    }
+    for(let i=0;i<c.count;i+=4){
+      const a=c.samples[i],u=i/c.count,mid=c.at(u);
+      assert.ok(Math.abs(mid.grade)<.16&&Math.abs(mid.bank)<.17,track.name);
+      const projection=c.nearest(a.x,a.z,{progress:u});
+      assert.ok(projection.distance<.01&&Math.abs(projection.y-mid.y)<.005);
+      // Sample at 5 m intervals, excluding the local 65 m of the same road.
+      for(let j=i+52;j<c.count&&j<c.count+i-52;j+=4){
+        const b=c.samples[j];
+        assert.ok((a.x-b.x)**2+(a.z-b.z)**2>40**2,track.name);
+      }
+    }
+  }
+});
+
+test('GP practice, qualifying and the mixed contact grids keep the selected car and course',()=>{
+  for(const t of tracks){
+    const practice=developerPractice(t.id,null,'bambino');
+    assert.equal(practice.settings.track.id,t.id);
+    assert.equal(practice.settings.vehicle.model,'julia');
+    const q=developerRace(t.id,'bambino',3,true).settings.raceRules;
+    assert.ok(q.qualifying&&q.laps===1&&q.interaction==='ghost');
+    for(const n of trialFields){
+      const {settings:s}=developerRace(t.id,'bambino',n);
+      const r=s.raceRules;
+      assert.equal(s.track.id,t.id);
+      assert.deepEqual(r.vehiclePool.map(v=>v.model),['julia']);
+      assert.equal(r.count,n+1);
+      assert.ok(r.startPosition>1&&r.startPosition<r.count);
+      assert.ok(!r.qualifying&&r.laps===3&&r.interaction==='contact');
+    }
+  }
+});
+
+test('Étoile Express rejoin stays out of the way of cars passing at racing speed',()=>{
+  const {settings:s}=developerRace('gp-pocket-etoile','bambino',7);
+  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,s.raceRules);
+  const car=race.player.drive,driver=new TestPilot(c);
+  assert.equal(car.proEngine.powertrain.top,307);
+  assert.equal(car.vehicle.model,'julia');
+  assert.ok(requestPit(car));
+  let released=null,passed=false;
+  while(!race.finished&&race.elapsed<150){
+    race.step(dt,driver.input(dt,car,{race}),'track','clear','normal');
+    if(!car.pit.stops||car.pit.phase!=='track')continue;
+    released??=car.distance;
+    const d=car.distance-released;
+    if(d>45)break;
+    passed||=race.rivals.some(r=>Math.abs(r.drive.z-car.z)<2&&r.drive.speed>50);
+    if(d<30)assert.ok(car.road.offset< -3,car.road.offset);
+  }
+  assert.ok(released&&passed);
+  assert.ok(car.distance-released>=45);
+  assert.equal(car.pit.stops,1);
+  assert.equal(car.wear?.total??0,0);
+});
