@@ -4,6 +4,14 @@ import {teamMark, teamViews, currentTeam, escapeTeamName} from './team-liveries.
 const deferredKey='prl.driver.debut.deferred.v1';
 let deferred=false;
 
+// Rally drivers already saw the stake. Choosing a car is reversible and
+// only the final grid can debit an entry. Team editing lives in Profile.
+export function clubEntryStep(state,request='prepare'){
+  if(request==='prizes')return 'pass';
+  if(request==='setup'||state.welcome)return 'setup';
+  return needsDebut(state)?'team':'pass';
+}
+
 export function needsDebut(state,team=currentTeam()){
   if(team.name||deferred||state.mastery?.club||state.opened?.length>1||state.run?.eventId==='duel-club')return false;
   if(state.ledger?.some(r=>r.eventId==='duel-club' && r.finished))return false;

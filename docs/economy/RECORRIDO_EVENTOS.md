@@ -18,6 +18,8 @@ Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posicio
 | Recorrido | Comprobación |
 |---|---|
 | Primer duelo | Interrumpir la guía, la cuenta atrás y después la carrera. Se conserva la selección. Sin llegada no hay coche ni cobro |
+| Primer duelo de Liga Club tras la bienvenida | Preparar duelo abre la selección de coche. La escudería se edita en Perfil. Salir desde el selector o la parrilla mantiene el saldo. Confirmar la salida descuenta 100 CR una sola vez |
+| Regreso después del oro | D7 ofrece el reto del oasis y D8 vuelve al objetivo deportivo. Con dos coches y sin duelos previos se puede preparar Club desde Competir o Modos sin abrir el editor ni otra invitación |
 | Motor Sport | Salir sin instalar, volver, instalar y aceptar. El perfil de prueba conserva sus 700 CR y las 12 cartas del primer coche |
 | Competir → Modos → Copas → Copa de iniciación | Elegir coche, pulsar Cambiar y volver. Se mantiene la parrilla. Cerrar la preparación devuelve a la ficha |
 | Inicio → Modos → Crono o Copas | Abrir el perfil desde una ficha. Volver recupera la ficha, la lista, Modos y la pestaña de origen en ese orden |
