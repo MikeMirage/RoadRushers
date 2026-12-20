@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "playwright-core": "^1.66.1"
+  },
+  "name": "roadrushers-reports",
+  "private": true
+}
