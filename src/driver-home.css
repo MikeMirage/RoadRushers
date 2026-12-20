@@ -243,7 +243,7 @@ body dialog.pilot-dialog{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inse
 .grid-coach p{margin:10px auto;max-width:30ch}
 .grid-coach button,.pilot-motor button{min-height:44px}
 .grid-coach button{padding:0 18px;font-weight:700;border-radius:12px;background:#294865;color:#fff}
-body[data-lesson=brake] #touch-steering button::before{border:2px solid #c6fb43}
+body[data-lesson=brake][data-touch-mode=buttons] #touch-steering button:not(.pressed)::before{opacity:.73}
 .pilot-motor{display:grid;gap:10px;text-align:left;background:#0c203a;padding:14px;border:1px solid #45628a;border-radius:16px}
 .pilot-motor p{margin:0;font-size:14px;color:#dbeaf9}
 @media(max-height:680px){

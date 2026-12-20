@@ -82,7 +82,7 @@ export function mountTimeAttackHUD(panel) {
     guide({drive,circuit,laps,trackpad,playing,valid:splits.valid,first:reference?.kind==='bronze',gate});
   }
   function guide({drive,circuit,laps,trackpad,playing,valid=true,first=false,gate=-1}) {
-    let label='',side='';
+    let label='',side='',turn='';
     if(playing){
       const recovery=wallHint(drive,circuit);
       if(recovery){
@@ -94,6 +94,7 @@ export function mountTimeAttackHUD(panel) {
         const bend=cornerHint(circuit,drive.road.progress,drive.speed);
         if(bend){
           side=bend.left?'left':'right';
+          if(!bend.tight)turn='normal';
           label=(bend.tight?'Frena · ':'')+(bend.left?'Izquierda':'Derecha');
         }else if(first&&laps.time<1.2)label=trackpad?'Centro para ir recto':'Acelera solo';
         else if(gate===7 && drive.road.progress>.965) label='Meta';
@@ -101,6 +102,7 @@ export function mountTimeAttackHUD(panel) {
     }
     guidance.hidden=!label;
     if(guidance.dataset.side!==side)guidance.dataset.side=side;
+    if(guidance.dataset.turn!==turn)guidance.dataset.turn=turn;
     text(guidance,label);
   }
   return {reset,update,guide,hide(){guidance.hidden=true;}};
