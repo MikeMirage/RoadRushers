@@ -73,7 +73,7 @@ export function proVehicle(v,damage){
 
 export function createPit(circuit){
   if(!circuit.config.pro)return null;
-  return {phase:'track',requested:false,time:0,remaining:0,duration:0,stops:0,impact:null,strike:null,
+  return {phase:'track',requested:false,time:0,peak:0,remaining:0,duration:0,stops:0,impact:null,strike:null,
     bay:circuit.config.pro.pit.box,auto:false,trafficLimit:Infinity,hold:false};
 }
 export function requestPit(car){
@@ -96,6 +96,7 @@ export function proAfterStep(car,previous,dt){
     car.vx*=drag;car.vz*=drag;car.speed*=drag;
     if(contact.kerb)car.heaveVelocity+=dt*.9*Math.sin(car.distance*4);
   }
+  pit.peak=Math.max(pit.peak,car.speed);
   checkPitEntry(car,previous);
 }
 

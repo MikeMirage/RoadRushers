@@ -13,6 +13,16 @@ Para probar esta edición localmente, ejecuta `npm run dev -- --config vite.page
 * **Daños**. Los impactos se valoran por la velocidad perpendicular al contacto. Las pilas de neumáticos amortiguan el golpe. Las ruedas que salen despedidas son efectos visuales. La hierba y la grava reducen el agarre y frenan el coche. Con un daño del 70 % o más al pasar la entrada sin parada solicitada, el piloto queda eliminado. La IA pide servicio a partir del 45 %.
 * **Progresión**. Carrera gratuita puntuable con las reglas habituales de una vuelta y cuatro coches. En Grand Prix Masters y Masters Invitational, la segunda manga de carreras de las nuevas inscripciones usa el trazado largo, con P3 a tres vueltas. Los torneos conservan las clasificatorias. El acceso Pro sigue requiriendo 850 XP y un podio en Sport Touring Series. La eliminación consume el intento y conserva la fase y la entrada pagada. El resultado fallido no genera premios. Se conserva la versión compacta para competiciones guardadas con el calendario anterior.
 
+## Velocidad en la edición Pro
+
+[Practicar con el Júlia QV](https://mikemirage.github.io/RoadRushers/?play=practice&track=prl-lombardia-v1&coche=julia) abre una sesión de Developer sin modificar el garaje. El indicador «Punta» registra la velocidad máxima desde la salida o el último reinicio. Si hay daños, el indicador da prioridad a la potencia disponible y a la entrada de boxes.
+
+[El cálculo](../../src/pro-speed.js) mide cada 4 m la curvatura y el ancho de pista. Suma las rectas de radio superior a 500 m, une la recta de meta a ambos lados del origen y reduce la distancia útil si el ancho baja de 10 m. Toma el tramo continuo más largo. Para circuitos cerrados el presupuesto de longitud nunca excede media vuelta. Los umbrales son decisiones de PRL. La primera franja de 80 m conserva el ajuste compacto. Para el tramo restante se estima la velocidad alcanzable con la mitad de la aceleración media de 0 a 100. El límite es el menor entre esa velocidad y la del modelo. El coche necesita espacio para acelerar. Al entrar en una curva no se fuerza una pérdida de velocidad. La IA mira hasta 800 m por delante y anticipa la frenada según curvatura, agarre y frenos.
+
+Como referencia, el cálculo detecta unos 967 m útiles en Lombardia y 256 m en la variante compacta. Solo está activo en el piloto Pro. Las marchas, los daños y el taller usan la física del coche. El ritmo «A fondo» añade empuje y respeta la punta nominal de serie. Los tiempos y fantasmas de Pro llevan una nueva revisión para distinguirlos de las vueltas previas.
+
+Para el Júlia se toman como objetivos los [307 km/h y 3,9 s de 0 a 100 de la versión de 510 CV](https://www.media.stellantis.com/es-es/alfa-romeo/press/nuevo-alfa-romeo-giulia-quadrifoglio-con-transmisi-n-automatica-de-8-velocidades). El empuje cae con la velocidad por encima de 94 km/h. Se contrastó la curva con la [prueba de aceleración de Car and Driver](https://www.caranddriver.com/reviews/a15098913/2017-alfa-romeo-giulia-quadrifoglio-test-review/). En el ensayo de PRL en llano el coche de serie hace 0–100 en 3,92 s, alcanza 241,4 km/h en 20,05 s y necesita unos 2.078 m desde parado para llegar a 280 km/h. El piloto automático registró unos 243 km/h en vuelta lanzada antes de frenar para T1. Estos resultados proceden de la simulación. Los otros 37 modelos usan objetivos de equilibrio del juego.
+
 ## Fuente y precisión
 
 El [autódromo de Monza](https://www.monzanet.it/en/circuit/) publica 5.793 m, ancho de 10 a 12 m, sentido horario, siete curvas a la derecha y cuatro a la izquierda. El eje de [Tomislav Bacinger](https://github.com/bacinger/f1-circuits) corresponde a la entidad `it-1922`. El identificador refleja el año de apertura. La fecha del levantamiento es desconocida. Se conserva el [aviso MIT](../../public/licenses/f1-circuits.txt). El nombre, las vallas publicitarias y la escenografía son propios de PRL. La publicación comercial requiere revisar la procedencia cartográfica y los derechos aplicables al uso previsto. El nombre ficticio por sí solo no resuelve esa revisión.
@@ -29,7 +39,7 @@ Desde la raíz de la rama se puede verificar el trazado sin red. Opcionalmente, 
 ```sh
 node studio/circuitos-reales/comprobar-lombardia.mjs
 node --test tests/lombardia-pro.test.js
-node studio/circuitos-reales/prueba-pro.mjs
+node studio/circuitos-reales/prueba-pro.mjs --garaje
 npm run build -- --config vite.pages.config.js --base /RoadRushers/
 npm test
 ```

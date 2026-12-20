@@ -56,6 +56,39 @@ async function runUntil(page,phase){
   assert.equal(reached,phase);
 }
 
+async function checkJulia(){
+  const page=await pageFor(false);
+  await page.goto(url+'&track='+LOMBARDIA_ID+'&play=practice&coche=julia',{waitUntil:'domcontentloaded'});
+  await waitState(page,'ready');
+  await page.keyboard.press('Enter');
+  await waitState(page,'running');
+  const result=await page.evaluate(async()=>{
+    const {TestPilot}=await import('/src/test-pilot.js');
+    const {car,circuit}=window.prlQA;
+    const pilot=new TestPilot(circuit);
+    let last=0,lap=0;
+    for(let i=0;i<120*400;i++){
+      const input=pilot.input(1/120,car);
+      car.step(1/120,input.steer,'track','clear','normal',input.brake,input.throttle??1);
+      const u=car.road.progress;
+      if(last>.98&&u<.02)lap++;
+      if(lap&&input.brake&&u>.04&&u<.09)break;
+      last=u;
+    }
+    return {model:car.vehicle.model,top:car.proEngine?.powertrain.top,
+      peak:Math.round(car.pit.peak*3.6),lap,hits:car.edgeHitId};
+  });
+  assert.equal(result.model,'julia');
+  assert.equal(result.top,307);
+  assert.equal(result.lap,1);
+  assert.ok(result.peak>=240&&result.peak<250);
+  assert.equal(result.hits,0);
+  await page.getByText(/^Punta 24[0-9] km.h$/).waitFor({timeout:5000});
+  await capture(page,'julia-recta');
+  console.log('Práctica de Júlia QV',result);
+  await page.close();
+}
+
 async function checkService(mobile){
   const page=await pageFor(mobile);
   await page.goto(url+'&track='+LOMBARDIA_ID+'&play=race&ia=3',{waitUntil:'domcontentloaded'});
@@ -133,6 +166,7 @@ async function checkCup(){
 }
 
 try{
+  await checkJulia();
   await checkService(false);
   await checkService(true);
   await checkCup();

@@ -27,6 +27,7 @@ async function checkRunning(page,game=page){
   if(await guide.isVisible())await guide.click();
   await running.waitFor();
   assert.equal(await game.locator('#track-name').textContent(),lombardia.name);
+  assert.match(await game.locator('#pro-pit span').textContent(),/^Punta [0-9]+ km.h$/);
   await game.locator('#pro-pit').click();
   await game.locator('#pro-pit[aria-pressed="true"]').waitFor();
   await page.close();
@@ -58,12 +59,13 @@ try{
   await card.click();
   await checkRunning(dev,desktop(dev));
   console.log('Developer · acceso a práctica, carrera y clasificación');
-  for(const link of links.slice(0,3)){
+  for(const link of [...links.slice(0,3),links[0]+'&coche=julia']){
     const page=await visit(new URL(link).search);
     const game=desktop(page);
     const start=game.locator('body[data-state="ready"] #start-btn');
     await start.waitFor();
     assert.equal(await game.locator('#intro-title').textContent(),lombardia.name);
+    if(link.includes('coche=julia'))assert.equal(await game.locator('#intro-car strong').textContent(),'Júlia QV');
     await start.click();
     await checkRunning(page,game);
     console.log(link);

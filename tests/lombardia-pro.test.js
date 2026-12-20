@@ -31,6 +31,93 @@ const at=(drive,s,offset=0,speed=0,sideways=false)=>{
 };
 const hit=(car,normalSpeed=17)=>car.applyImpact({x:car.x+1,z:car.z,normalSpeed,strength:1});
 
+const {speedProfile,proCeiling}=await import('../src/pro-speed.js');
+const julia=VEHICLES.find(v=>v.model==='julia');
+
+test('the same car gets a continuous straight across the timing line, less room in a narrow or short layout',()=>{
+  const profile=speedProfile(circuit);
+  assert.ok(profile.usable>950&&profile.usable<980);
+  assert.equal(speedProfile(circuit),profile);
+  const ceiling=track=>proCeiling(speedProfile(track),julia.powertrain,julia.model);
+  const other=id=>raceCircuit(playgroundTracks().find(t=>t.id===id));
+  const puerto=other('puerto'),compact=other('gp-monza-compact-v1');
+  const narrow=Object.create(circuit);
+  narrow.widthAt=()=>7;
+  assert.equal(ceiling(puerto),136);
+  assert.ok(ceiling(compact)>160&&ceiling(compact)<200);
+  assert.ok(ceiling(compact)<ceiling(narrow)&&ceiling(narrow)<ceiling(circuit));
+  assert.equal(ceiling(circuit),307);
+  assert.equal(createDrive(compact,julia).proEngine,null);
+  assert.equal(julia.powertrain.top,136);
+  for(const car of VEHICLES){
+    const engine=createDrive(circuit,car).proEngine;
+    assert.ok(engine?.powertrain.top>car.powertrain.top,car.model);
+    assert.equal(engine.powertrain.gears,car.powertrain.gears);
+  }
+});
+
+// A level dynamometer run has no braking zone. Only the road sampler changes.
+// Real-world references and units are recorded in the circuit documentation.
+test('Júlia reaches the measured speed range in the tyre solver without inflating the HUD or mutating the garage',()=>{
+  const flat=Object.create(circuit);
+  flat.length=20000;
+  flat.closed=false;
+  flat.at=(u,x=0)=>({x,y:0,z:u*flat.length,heading:0,grade:0,pitch:0,bank:0,supported:true});
+  flat.nearest=(x,z)=>({x:0,y:0,z,tx:0,tz:1,nx:1,nz:0,offset:x,distance:Math.abs(x),
+    progress:z/flat.length,grade:0,bank:0,supported:true});
+  const stock=julia.handling.engineForce;
+  for(const pace of ['normal','fast']){
+    const d=createDrive(flat,julia);
+    d.reset(flat,0);
+    const times=new Map();
+    for(let i=1;i<=165/dt;i++){
+      d.step(dt,0,'track','clear',pace,false,1);
+      const kmh=d.speed*3.6;
+      for(const target of [100,160.9344,241.4016,280]){
+        if(kmh>=target&&!times.has(target))times.set(target,{time:i*dt,m:d.z});
+      }
+    }
+    assert.ok(d.speed*3.6>306.5&&d.speed*3.6<=307.01);
+    assert.ok(Math.abs(d.distance-d.z)<1);
+    assert.equal(d.vehicle,julia);
+    assert.equal(d.pit.peak,d.speed);
+    assert.ok(d.transmission.gear>=6);
+    if(pace==='normal'){
+      assert.ok(Math.abs(times.get(100).time-3.9)<.08);
+      assert.ok(Math.abs(times.get(160.9344).time-8.1)<.4);
+      assert.ok(Math.abs(times.get(241.4016).time-19.9)<.4);
+      assert.ok(times.get(280).m>1900&&times.get(280).m<2300);
+    }
+  }
+  assert.equal(julia.handling.engineForce,stock);
+  assert.equal(julia.powertrain.top,136);
+});
+
+test('the flying lap uses the main straight before braking for T1 and loses speed in the rain',()=>{
+  function sample(weather){
+    const car=at(createDrive(circuit,julia),0),pilot=new TestPilot(circuit);
+    let lap=0,last=0,brakeAt=0;
+    for(let i=0;i<450/dt&&lap<2;i++){
+      const input=pilot.input(dt,car,{weather});
+      car.step(dt,input.steer,'track',weather,'normal',input.brake,input.throttle??1);
+      const m=car.road.progress*L;
+      if(last>L-100&&m<100)lap++;
+      if(lap===1&&!brakeAt&&input.brake&&m>10&&m<590)brakeAt=m;
+      last=m;
+    }
+    assert.equal(lap,2);
+    assert.equal(car.edgeHitId,0);
+    assert.ok(brakeAt>250&&brakeAt<500);
+    const peak=car.pit.peak*3.6;
+    car.reset(circuit);
+    assert.equal(car.pit.peak,0);
+    return {peak,brakeAt};
+  }
+  const dry=sample('clear'),rain=sample('rain');
+  assert.ok(dry.peak>235&&dry.peak<255);
+  assert.ok(rain.peak<dry.peak&&rain.brakeAt<dry.brakeAt);
+});
+
 test('Pages has one Pro course and a separate Developer entry for each kind of session',()=>{
   const {league}=setup();
   const view=developerMenu(league,new Set(),'coda',true,'home');
