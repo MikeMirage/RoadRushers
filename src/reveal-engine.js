@@ -5,11 +5,13 @@ import {voicing} from '../studio/p2/film-audio.js';
 export function revealEngine(audio,car,{lightsOn,traceStart,closeUp,slideStart,parked}){
   const ctx=audio?.context;
   if(!ctx||!audio.engineBus||!audio.enabled||audio.hidden||!audio.options.engineVolume||!audio.options.masterVolume)return;
-  const {pitch,cylinders,pipe,cutoff,intake,boost,turboHz,spread}=voicing(car.slot.model,car.kit);
+  const {pitch,cylinders,signature,boost,turboHz,spread}=voicing(car.slot.model,car.kit);
+  const {pipe,intake,brightness,electric,rotary}=signature;
+  const cutoff=2170*brightness;
   const t=ctx.currentTime+.008, sources=[];
   const master=ctx.createGain();
   master.connect(audio.engineBus);
-  const bed=audio.buffers.get('v8-steady');
+  const bed=!electric&&audio.buffers.get('v8-steady');
   // Time, crankshaft rpm, perceived level. Lift on each upshift and leave
   // room for the final chime as the wheels straighten.
   const keys=[
@@ -40,10 +42,13 @@ export function revealEngine(audio,car,{lightsOn,traceStart,closeUp,slideStart,p
     sweep(loop.playbackRate,(_time,rpm)=>pitch*(.38+.88*rpm/7300));
     add(loop,.65+.31*pipe,rev=>1250+rev*cutoff);
   }
-  // Four-stroke firing orders also keep the motor audible on a cold cache.
+  // Synthesised motor orders keep the engine audible on a cold cache.
   const partials=new Float32Array(42);
+  // Two firing pulses per revolution for a twin rotor.
+  const order=rotary?4:cylinders;
   for(let k=1;k<partials.length;k++){
-    const weight=k%cylinders===0?1.05:k===cylinders/2?.88:k===2?.47:.105;
+    const weight=electric?(k===4?1:k===16?.25:0)
+      :k%order===0?1.05:k===order/2?.88:k===2?.47:.105;
     partials[k]=weight*Math.exp(-k/17);
   }
   const pulse=ctx.createPeriodicWave(new Float32Array(partials.length),partials);
@@ -53,7 +58,7 @@ export function revealEngine(audio,car,{lightsOn,traceStart,closeUp,slideStart,p
     sweep(bank.frequency,(_time,rpm)=>pitch*rpm/120*(1+side*spread*.009));
     add(bank,(.08*pipe+.046*intake)*(bed?1:1.65),rev=>440+cutoff*(.23+.77*rev));
   }
-  if(boost){
+  if(boost&&!electric){
     const turbo=ctx.createOscillator();
     sweep(turbo.frequency,(_time,rpm)=>440+turboHz*(rpm/7300)**2);
     add(turbo,.018*boost,rev=>340+2700*rev);
