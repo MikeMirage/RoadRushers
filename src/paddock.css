@@ -218,26 +218,32 @@ body #playground-hub .pit-car.awaiting-drop .car-meter i{animation:none;transfor
 #playground-hub .pit-hub article.pit-car{position:relative;text-align:center;background:#161c2b;color:white;padding-bottom:0}
 #playground-hub .pit-hub article.pit-car .pit-inspect{position:absolute;inset:0 0 47px;width:100%;height:auto;border:0;background:none;z-index:2}
 #playground-hub .pit-hub article.pit-car .pit-collect{
-  display:flex;align-items:center;justify-content:center;gap:4px;width:calc(100% + 24px);margin:8px -12px 0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:calc(100% + 24px);margin:8px -12px 0;
   min-height:47px;color:#071827;background:linear-gradient(170deg,#efff70,#aaff10 52%,#63df15);
   box-shadow:inset 0 2px #ffffffaa,inset 0 -4px #29490870;
-  border:0;border-radius:0;position:relative;font:italic 900 clamp(17px,4.8vw,25px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
-#playground-hub .pit-hub article.pit-car .pit-collect[data-economy-upgrade]{flex-direction:column;gap:2px;font-size:clamp(14px,4.1vw,20px);background:linear-gradient(165deg,#fff8a4,#ffcf38 52%,#ff9913)}
-#playground-hub .pit-collect em{font:800 clamp(12px,3.5vw,17px)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
-#playground-hub .pit-collect svg{width:19px;height:23px}
+  border:0;border-radius:0;position:relative;font:italic 900 clamp(14px,4.1vw,20px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+#playground-hub .pit-hub .pit-car .pit-inventory,
+#playground-hub .pit-hub .pit-car .pit-card-reason{display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.15}
+#playground-hub .pit-hub .pit-car .pit-inventory{font-variant-numeric:tabular-nums;color:#c5eeff}
+#playground-hub .pit-inventory svg{flex:none}
+#playground-hub .pit-hub .pit-car .pit-card-reason{margin-top:3px;font-size:11px}
+#playground-hub .pit-hub article.pit-car .pit-collect[data-economy-upgrade]{background:linear-gradient(165deg,#fff8a4,#ffcf38 52%,#ff9913)}
+.prl-amount,.bay-price,.part-state{display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1;vertical-align:middle;white-space:nowrap}
+.prl-amount{font-variant-numeric:tabular-nums}
+.bay-price{gap:9px}
+.garage-icon{display:inline-block;flex:none;vertical-align:middle}
+#playground-hub .pit-collect em{display:flex;align-items:center;font:800 clamp(14px,3.9vw,18px)/1 'Barlow Condensed',sans-serif;white-space:nowrap}
 #playground-hub .pit-collect:active{filter:brightness(1.23);transform:scale(.96)}
-#playground-hub .pit-hub article.pit-car.is-ready:not(.charging)>:is(small,.car-meter),
+#playground-hub .pit-hub article.pit-car.is-ready:not(.charging)>.car-meter,
 #playground-hub .pit-hub article.pit-car:is(.awaiting-drop,.charging) .pit-collect{display:none}
 #playground-hub .pit-hub article.pit-car:is(.awaiting-drop,.charging){padding-bottom:12px}
 #playground-hub article.pit-car.awaiting-drop:has([data-economy-unlock]) .pit-car-art{background:black}
 #playground-hub article.pit-car.awaiting-drop:has([data-economy-unlock]) img{filter:brightness(.66) saturate(.62)}
 @media(prefers-reduced-motion:no-preference){
  body:not([data-club-motion=off]) .pit-collect{animation:collect-light 2.6s ease-in-out infinite}
- body:not([data-club-motion=off]) .pit-collect svg{animation:collect-arrow 1.25s ease-in-out infinite}
  body:not([data-club-motion=off]) article.pit-car.is-ready .pit-car-art img{animation:collect-color .58s ease-out}
 }
 @keyframes collect-light{50%{filter:brightness(1.17)}}
-@keyframes collect-arrow{40%{transform:translateY(-3px)}}
 @keyframes collect-color{from{filter:brightness(.65) saturate(.4)}45%{filter:brightness(1.42) saturate(1.3)}}
 
 

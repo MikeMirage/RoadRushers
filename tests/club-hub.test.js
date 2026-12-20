@@ -130,7 +130,7 @@ test('collection exposes a separate upgrade action only for affordable eligible 
   assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
   league.transaction(s=>{s.credits=200;});
   const html=view();
-  assert.match(html,/data-economy-upgrade="coda"[^]*?Motor Sport<\/span><em>8 cartas \+ 200 CR/);
+  assert.match(html,/aria-label="Motor Sport · 8 cartas \+ 200 CR" data-economy-upgrade="coda"/);
   assert.equal(league.state.credits,200);
   league.upgrade('coda');
   assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
