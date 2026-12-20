@@ -47,7 +47,8 @@ export function shopShell(){
   </section></div><div class="bay-tray"></div>`;
 }
 
-export function createShop(host,garage,league,{done,progress,earn,saved,notify}){
+import {garageSections} from './garage-order.js';
+export function createShop(host,garage,league,{done,progress,earn,saved,notify,favorites}){
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
@@ -56,9 +57,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
   const owned=()=>id===garage.selectedId&&league.owns(id);
   const tools=find('.bay-tools');
   // Match the collection order and keep the camera framing when the tray resizes.
-  const roster=[...garage.pageVehicles].sort((a,b)=>
-    Number(league.owns(b.id))-Number(league.owns(a.id))||
-    Number(league.available(b.id))-Number(league.available(a.id)));
+  const roster=garageSections(garage.pageVehicles,league,favorites).flatMap(s=>s.cars);
   const initialZoom=garage.camera?.zoom;
   const stage=find('#garage-stage');
   let cameraPart;

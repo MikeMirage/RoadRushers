@@ -75,7 +75,7 @@ export function saharaStages(){
 
 // Only explicit solo practice links can start partway through the pass.
 // The art viewer uses the same positions and velocities as the game.
-const atlasSections={
+export const atlasSections={
   subida:{label:'Subida',metres:1320},
   cima:{label:'Cima',metres:2672},
   bajada:{label:'Descenso',metres:3260},

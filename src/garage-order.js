@@ -1,0 +1,57 @@
+import {slotKeys} from './catalog-slot.js';
+
+// Presentation classes describe the body, independently of the homologated
+// timing profiles and their P1–P3 eligibility.
+const models={
+  Standard:['borough','kafer','classic','julia','mustang','charger','hachiro','superbird'],
+  Sports:['apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992'],
+  Offroad:['raptor','buggy','trailmaster','titan','dune'],
+  Supersports:['jag','viper','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','volt']
+};
+export const garageClasses=Object.keys(models);
+const classes=new Map(Object.entries(models).flatMap(([name,ids])=>ids.map(id=>[id,name])));
+export const garageClass=vehicle=>classes.get(vehicle.model)??'Standard';
+const key='prl.garage.favorites.v1';
+
+export function garageFavorites(storage){
+  const saved=new Set();
+  try{
+    const data=JSON.parse(storage?.getItem(key)||'[]');
+    if(Array.isArray(data))for(const id of data)if(slotKeys.includes(id))saved.add(id);
+  }catch{/* Preferences are optional. */}
+  return {
+    saved,
+    toggle(id){
+      if(!slotKeys.includes(id))return false;
+      if(saved.has(id))saved.delete(id);
+      else saved.add(id);
+      try{storage?.setItem(key,JSON.stringify([...saved]));return !!storage;}
+      catch{return false;}
+    }
+  };
+}
+
+export function garageSections(vehicles,league,favorites=new Set()){
+  const sections=new Map(['Favoritos',...garageClasses].map(name=>[name,[]]));
+  const priority=id=>league.owns(id)?0:league.available(id)?1:2;
+  for(const v of vehicles)sections.get(favorites.has(v.id)?'Favoritos':garageClass(v)).push(v);
+  return [...sections].filter(([,list])=>list.length).map(([name,list])=>({
+    name,cars:list.sort((a,b)=>priority(a.id)-priority(b.id)||a.name.localeCompare(b.name,'es',{numeric:true}))
+  }));
+}
+
+// Separate UI state from ownership and points. A blocked storage API still
+// allows the garage to fold, expand and star cars for the current visit.
+export function garageFolds(storage){
+  const key='prl.garage.collapsed.v1',names=['Favoritos',...garageClasses];
+  const closed=new Set();
+  try{
+    const value=JSON.parse(storage?.getItem(key)||'[]');
+    if(Array.isArray(value))for(const id of value)if(names.includes(id))closed.add(id);
+  }catch{}
+  return {closed,set(name,folded){
+    if(!names.includes(name))return;
+    if(folded)closed.add(name);else closed.delete(name);
+    try{storage?.setItem(key,JSON.stringify([...closed]));}catch{}
+  }};
+}

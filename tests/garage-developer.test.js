@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {League} from '../src/league.js';
+import {renderLeague} from '../src/league-ui.js';
+import {VEHICLES} from '../src/game-catalog.js';
+import {garageSections,garageClasses,garageFavorites,garageFolds} from '../src/garage-order.js';
+import {developerCourses,developerMenu,developerPractice} from '../src/developer.js';
+import {testStorage} from '../src/test-profile.js';
+import {atlasSections,atlasPracticeSection} from '../src/sahara-stages.js';
+import {Circuit} from '../src/circuit.js';
+import {stageType} from '../src/rally-stage.js';
+
+function memory(){
+  const entries=new Map();
+  return {getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value)};
+}
+test('the four shelves contain all models once, favorites float to their own shelf',()=>{
+  const db=memory(),league=new League(db),favorites=garageFavorites(db);
+  const groups=()=>garageSections(VEHICLES,league,favorites.saved);
+  assert.deepEqual(groups().map(g=>g.name),['Standard','Sports','Offroad','Supersports']);
+  assert.deepEqual(groups().map(g=>g.cars.length),[8,13,5,12]);
+  assert.ok(groups()[2].cars.some(v=>v.id==='coda'));
+  favorites.toggle('coda');favorites.toggle('apex');favorites.toggle('missing');
+  assert.deepEqual([...garageFavorites(db).saved],['coda','apex']);
+  assert.deepEqual(groups().map(g=>g.name),['Favoritos',...garageClasses]);
+  const list=groups().flatMap(g=>g.cars.map(v=>v.model));
+  assert.equal(list.length,VEHICLES.length);
+  assert.equal(new Set(list).size,list.length);
+  const owned=garageSections(VEHICLES.filter(v=>league.owns(v.id)),league,favorites.saved);
+  assert.deepEqual(owned[0].cars.map(v=>v.id),['coda']);
+  favorites.toggle('coda');favorites.toggle('apex');
+  assert.equal(groups()[0].name,'Standard');
+});
+
+test('folding is independent of filters, garage ownership, and the temporary test profile',()=>{
+  const db=memory(),league=new League(db);
+  const before=JSON.stringify(league.state);
+  garageFolds(db).set('Sports',true);
+  const temp=testStorage(db,memory());
+  garageFavorites(temp).toggle('coda');
+  garageFolds(temp).set('Sports',false);
+  assert.deepEqual([...garageFolds(db).closed],['Sports']);
+  assert.equal(garageFavorites(db).saved.size,0);
+  const html=renderLeague({league,page:'collection',garageFilter:'all',folds:garageFolds(db).closed});
+  assert.match(html,/data-pit-fold="Sports" aria-expanded="false"/);
+  assert.match(html,/id="garage-Sports" hidden/);
+  assert.match(html,/data-pit-fold="Standard" aria-expanded="true"/);
+  assert.match(html,/aria-label="0 de 13 desbloqueados"/);
+  assert.equal((html.match(/data-pit-favorite=/g)||[]).length,VEHICLES.length);
+  assert.equal(JSON.stringify(league.state),before);
+});
+
+test('Developer has four rally courses and six real practice starts with no event or entry fee',()=>{
+  const league=new League(memory()),before=JSON.stringify(league.state);
+  const view=developerMenu(league,new Set(),'coda',true,'home');
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,10);
+  for(const {id} of developerCourses()){
+    const {settings}=developerPractice(id,null,'coda');
+    assert.equal(settings.mode,'practice');assert.equal(settings.track.id,id);
+    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),'sand');
+    assert.equal(settings.raceRules.laps,1);
+  }
+  const c=new Circuit(developerPractice('sahara-cumbre','meta','coda').settings.track);
+  for(const [key,sector] of Object.entries(atlasSections)){
+    const point=atlasPracticeSection(c,key);
+    assert.equal(point.label,sector.label);
+    assert.ok(point.progress>0&&point.progress<1);
+    assert.ok(view.includes('data-sector="'+key+'"'));
+  }
+  assert.equal(developerPractice('sahara-cumbre','unknown','coda'),null);
+  assert.equal(developerPractice('world-sahara','cima','coda'),null);
+  assert.equal(developerPractice('wrong',null,'coda'),null);
+  assert.equal(JSON.stringify(league.state),before);
+});
