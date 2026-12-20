@@ -8,6 +8,7 @@ import {flareBeats} from '../src/rally-jets.js';
 import {RallyFilm} from '../src/rally-film.js';
 import {slideToBoard,finishCamera,FINISH_CROSS,FINISH_CUT,FINISH_DURATION} from '../src/rally-finish.js';
 import {rallySummary} from '../src/results-ui.js';
+import {finishStandings} from '../src/rally-standings.js';
 import {AutoBox} from '../studio/p2/gearbox.js';
 import {EngineAudio} from '../src/audio.js';
 import {Circuit} from '../src/circuit.js';
@@ -103,6 +104,49 @@ test('post-finish brake slide and high camera are presentation-only and frame th
   const center=new T.Vector3(still.x,still.y+.72,still.z).project(camera);
   assert.ok(Math.abs(center.x)<.15&&center.y<0&&center.y>-.72);
   assert.ok(camera.position.y>still.y+4.5);
+});
+
+const rankingReport={
+  complete:true,personalBest:24.29,totalTime:38.16,position:2,
+  leaderboard:{status:'ready',entries:Array.from({length:50},(_,i)=>({
+    id:'ai-'+i,name:'Racer '+i,bestLap:20.82+i*.103,totalTime:120-i
+  }))}
+};
+
+test('finish wall places the local lap among four quicker and three slower references',()=>{
+  const {nearby,player,podium}=finishStandings(rankingReport);
+  assert.equal(player.time,24.29);
+  assert.deepEqual(nearby.map(e=>e.rank),[31,32,33,34,35,36,37,38]);
+  assert.equal(nearby[4],player);
+  assert.deepEqual(podium.map(e=>e.id),['ai-0','ai-1','ai-2']);
+  assert.equal(rankingReport.leaderboard.entries.length,50);
+});
+
+test('finish wall follows Top 50 IA ties, edges and the pinned local record',()=>{
+  const first=finishStandings({...rankingReport,personalBest:20.829});
+  assert.deepEqual(first.podium.map(e=>e.rank),[1,1,3]);
+  assert.equal(first.nearby[0],first.player);
+  assert.equal(first.nearby.length,8);
+  const last=finishStandings({...rankingReport,personalBest:32.6});
+  assert.equal(last.player.rank,51);
+  assert.equal(last.nearby.at(-1),last.player);
+  assert.equal(last.nearby[0].rank,44);
+  for(const changes of [{personalBest:null},{complete:false},{practiceSection:'Sector 1'},
+    {developerCourse:'Macizo'},{leaderboard:{status:'error'}},{leaderboard:{status:'loading'}}]){
+    assert.equal(finishStandings({...rankingReport,...changes}),null);
+  }
+});
+
+test('pause holds the leaderboard page, resume advances the finish independently of the tape',()=>{
+  const film=Object.assign(Object.create(RallyFilm.prototype),{world:{},festival:{update(){}},
+    mode:'arrival',time:FINISH_DURATION+.1,arrival:true,screenAge:-1,end:route.at(1),
+    resume:{},wall:{duration:15},tape:{duration:30,sample:()=>({...drive})}});
+  film.toggle();film.frame(2,drive,0);
+  assert.equal(film.resume.textContent,'Seguir');
+  assert.equal(film.time,FINISH_DURATION+.1);
+  film.toggle();film.frame(.25,drive,0);
+  assert.equal(film.time,FINISH_DURATION+.1+.25);
+  assert.equal(film.tape.duration,30);
 });
 
 test('results present a single real time over the replay, with a separate detailed report',()=>{

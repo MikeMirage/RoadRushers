@@ -42,7 +42,7 @@ export class RallyFilm{
     this.arrival=mode==='arrival';this.panel.hidden=false;
     this.panel.querySelector('b').textContent=this.arrival?'META':'REPETICIÓN';
     this.timer.textContent=this.arrival?'':label(0);
-    this.resume.hidden=this.meter.hidden=this.arrival;this.resume.textContent='Pausa';
+    this.meter.hidden=this.arrival;this.resume.textContent='Pausa';
     document.body.dataset.rallyFilm=mode;
     this.world.cameraReady=false;
     // Discard the live trail from beyond the cut, keeping existing damage
@@ -50,18 +50,18 @@ export class RallyFilm{
     this.screenAge=-1;
     if(this.arrival){
       this.end=this.circuit.at(1);
-      this.festival.prepareResult(report??{totalTime:this.tape.duration});
+      this.wall=this.festival.prepareResult(report??{totalTime:this.tape.duration});
       this.world.driftEffects?.reset();
     }else this.world.resetDrivingEffects();
     this.panel.querySelector('[data-film=close]').focus({preventScroll:true});
   }
   toggle(){
-    if(!this.mode||this.arrival)return;
+    if(!this.mode)return;
     this.paused=!this.paused;this.resume.textContent=this.paused?'Seguir':'Pausa';
   }
   stop(silent=false){
     if(!this.mode)return;
-    this.screenAge=-1;this.slideBox=null;this.festival.hideResult();
+    this.screenAge=-1;this.slideBox=null;this.wall=null;this.festival.hideResult();
     this.mode=null;this.panel.hidden=true;delete document.body.dataset.rallyFilm;
     for(const rival of this.rivals)delete rival.replayPose;
     this.world.cameraReady=false;
@@ -81,7 +81,7 @@ export class RallyFilm{
     if(this.mode){
       this.delta=this.paused?0:dt*(this.foreground?1:.82);
       this.time+=this.delta;
-      if(this.time>=(this.arrival?FINISH_DURATION:duration)){
+      if(this.time>=(this.arrival?(this.wall?.duration??FINISH_DURATION):duration)){
         if(this.foreground)this.stop();
         else{
           this.time%=duration;this.anchor=null;

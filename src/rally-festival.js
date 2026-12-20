@@ -108,13 +108,14 @@ export function rallyFestival(world,circuit){
   if(!circuit.closed)site(circuit.at(1),true);
   let showResult;
   function hideResult(){
-    showResult?.(-1);
+    showResult?.dispose();showResult=null;
     own.at(-1).gate.beam.parent.visible=true;
   }
   function prepareResult(report){
-    showResult?.dispose();
-    showResult=resultWall(own.at(-1).area,report,world.weatherId==='night');
     hideResult();
+    showResult=resultWall(own.at(-1).area,report,world.weatherId==='night');
+    showResult(-1);
+    return showResult;
   }
   function update(pose,dt,arrival,countdown=0,elapsed=-1,reduced=false,screenAge=-1,launchHeight=0){
     if(showResult){

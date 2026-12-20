@@ -3,10 +3,12 @@ import {disposeSceneGroup} from './basic-scene.js';
 import {paintPRL} from './feather-flags.js';
 import {formatTime} from './physics.js';
 import {smoothStep} from './rally-stage.js';
+import {finishStandings,paintStandings} from './rally-standings.js';
 
 export const FINISH_CROSS=.65/.48;
 export const FINISH_CUT=FINISH_CROSS+.11;
 export const FINISH_DURATION=FINISH_CUT+4.86;
+const TABLE_AT=3.96,PODIUM_AFTER=5.3,SLIDE=.64,PODIUM_HOLD=3.7;
 
 // A separate presentation take beyond the timing line. Derivatives of
 // the braking arc drive the wheels, slip, engine and surface effects.
@@ -125,15 +127,22 @@ function scoreAtlas(report){
 }
 
 // A camera-facing lower bank of the LED wall is used for the winner shot.
-// Two static atlas rows, one animated material. No HTML over the car and
-// no dynamic canvas uploads while the reveal is playing.
+// The worker populates the same report used by Details while the car slides.
+// Only extend the film once its two additional pages are actually available.
 export function resultWall(area,report,night){
   const time={value:0},map=scoreAtlas(report);
+  const scores={value:map},pan={value:new T.Vector2()};
+  let checked=false,tableAt;
   const material=new T.MeshBasicMaterial({map,fog:false,toneMapped:false});
-  material.addEventListener('dispose',()=>map.dispose());
+  material.addEventListener('dispose',()=>{
+    if(scores.value!==map)scores.value.dispose();
+    map.dispose();
+  });
   material.onBeforeCompile=shader=>{
     shader.uniforms.showTime=time;
-    shader.fragmentShader='uniform float showTime;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.uniforms.scores=scores;
+    shader.uniforms.pan=pan;
+    shader.fragmentShader='uniform float showTime; uniform sampler2D scores; uniform vec2 pan;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
       vec2 st=vMapUv;
       float lane=floor(st.y*12.);
       float stagger=.19*fract(lane*.618);
@@ -152,6 +161,18 @@ export function resultWall(area,report,night){
       plate+=ribbon*mix(vec3(.0,.34,1.),vec3(1.,.018,.042),step(.0,wipe));
       float glint=abs(st.x+.13*st.y-(showTime-1.)*1.41);
       plate+=exp(-glint*glint*390.)*(.092+.84*plate);
+      if(pan.x>0.){
+        // The screen extends beyond the portrait crop. Keep the side wings
+        // in place and clip the moving pages to its centre in wide shots.
+        float x=(st.x-.25)*2.;
+        float trim=1.-smoothstep(.455,.50,abs(x-.5));
+        vec3 backing=mix(detail,vec3(.002,.006,.027),1.-smoothstep(.46,.52,abs(x-.5)));
+        vec4 ink=texture2D(scores,vec2(clamp((x+pan.y)*.5,.001,.999),st.y));
+        vec3 page=mix(backing,ink.rgb,ink.a*trim);
+        float edge=x+pan.x*2.48-1.82+.13*st.y;
+        plate=mix(plate,page,smoothstep(-.035,.035,edge));
+        plate+=(1.-smoothstep(.0,.055,abs(edge)))*mix(vec3(.0,.42,1.),vec3(1.,.01,.04),step(.0,edge));
+      }
       vec2 pixels=st*vec2(360.,180.);
       float dots=1.-smoothstep(.36,.53,length(fract(pixels)-.5));
       plate*=mix(.51+.68*dots,1.,smoothstep(.22,.85,fwidth(pixels.x)));
@@ -169,7 +190,25 @@ export function resultWall(area,report,night){
     strip.position.set(s*7.0,3.91,.01);facade.add(strip);
   }
   area.add(facade);
-  const update=age=>{facade.visible=age>=0;time.value=age;};
+  const update=age=>{
+    facade.visible=age>=0;time.value=age;
+    if(!facade.visible)return;
+    if(!checked&&report.leaderboard?.status==='ready'){
+      checked=true;
+      const ranking=finishStandings(report);
+      if(ranking){
+        const texture=new T.CanvasTexture(paintStandings(ranking));
+        texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+        scores.value=texture;
+        tableAt=Math.max(TABLE_AT,age);
+        update.duration=FINISH_CUT+tableAt+PODIUM_AFTER+SLIDE+PODIUM_HOLD;
+      }
+    }
+    if(tableAt!=null){
+      const t=age-tableAt;
+      pan.value.set(smoothStep(0,SLIDE,t),smoothStep(0,SLIDE,t-PODIUM_AFTER));
+    }
+  };
   update.dispose=()=>disposeSceneGroup(facade);
   return update;
 }
