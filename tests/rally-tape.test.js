@@ -2,6 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Quaternion,Vector3} from 'three';
 import {RallyTape} from '../src/rally-tape.js';
+import {RallyFilm} from '../src/rally-film.js';
+
+test('each countdown beat cuts to a separate lens, ending exactly at gameplay framing',()=>{
+  const normal={position:new Vector3(0,36,-24),look:new Vector3(0,.5,0),fov:42,contactOffset:new Vector3()};
+  const car={x:0,y:0,z:0,heading:0};
+  const film=Object.assign(Object.create(RallyFilm.prototype),{eye:new Vector3(),target:new Vector3(),world:{}});
+  function shot(grid){
+    film.grid=grid;
+    const r=film.camera(normal,car,440/956);
+    return {position:r.position.clone(),look:r.look.clone(),fov:r.fov};
+  }
+  for(const beat of [3,2,1]){
+    const a=shot(beat),b=shot(beat-.5),c=shot(beat-.999);
+    assert.deepEqual(a.position,c.position);
+    assert.deepEqual(a.look,c.look);
+    assert.ok(beat===1?a.fov<b.fov&&b.fov<c.fov:a.fov>b.fov&&b.fov>c.fov);
+    if(beat>1)assert.ok(c.position.distanceTo(shot(beat-1).position)>6);
+  }
+  assert.deepEqual(shot(.001),shot(0));
+  film.reduced=true;
+  assert.deepEqual(shot(3),shot(0));
+});
+
 import {rockFloor,stoneRoof} from '../src/rally-stone.js';
 import {registerBoulders} from '../src/rally-boulders.js';
 

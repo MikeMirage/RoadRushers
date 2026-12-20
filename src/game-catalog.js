@@ -1,10 +1,11 @@
+import { fitPowertrain } from './powertrain.js';
 import { catalogSlot, slotKeys } from './catalog-slot.js';
 import { catalog } from '../studio/p2/cars.js';
 import { VEHICLES as profiles } from './config.js';
 export * from './config.js';
 
-// Physical stats, ownership, upgrade cards, ghosts and class eligibility
-// keep their original save keys. Only the workshop chooses the visual model.
+// Ownership and upgrade cards keep the original save keys. Stock timing
+// events still borrow the immutable profiles in config.js.
 export const VEHICLES = profiles.filter(v=>slotKeys.includes(v.id)).map(v=>({...v}));
 for (const vehicle of VEHICLES) {
   const slot=catalogSlot(vehicle.id);
@@ -12,6 +13,7 @@ for (const vehicle of VEHICLES) {
   const spec=catalog.find(v=>v.id===slot.model);
   Object.assign(vehicle,{model:slot.model,name:slot.name,placeholder:slot.placeholder,
     color:spec.paint,modelName:spec.name,skin:''});
+  fitPowertrain(vehicle);
   if(vehicle.id==='coda')vehicle.description='Pick-up de rally raid. Dirección progresiva y derrape fácil de recoger.';
   if(vehicle.id==='apex')vehicle.description='Berlina de rally de tracción integral. Entra limpio y acelera a la salida.';
   if(vehicle.id==='velo')vehicle.description='Roadster ligero de capó largo y propulsión. Gira con el gas y exige un contravolante fino.';

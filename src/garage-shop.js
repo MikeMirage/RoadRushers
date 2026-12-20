@@ -137,11 +137,18 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,f
     const badge=goal.owned?meter('rating','NV. '+level,level,101,prior?.level)+
       meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):'Sin desbloquear';
     displayed={id,level,bonus};
-    find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b>${badge}</div><h2>${esc(modelName(id))}</h2>`;
-    find('.bay-stats').innerHTML=['Velocidad','Control','Derrape'].map((label,i)=>{
-      const value=vehicle.stats[i];
-      return `<div>${label}<b>${value.toFixed(1).replace('.',',')}</b><i style="--fill:${value*10}%"></i></div>`;
-    }).join('');
+    const spec=vehicle.powertrain;
+    const box=spec.gears===1?'Directa':spec.gears+' vel.';
+    find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b>${badge}</div><h2>${esc(modelName(id))}</h2>
+      <span class="bay-engine">${spec.engine} · ${spec.drive} · ${box}</span>`;
+    const decimal=value=>value.toFixed(1).replace('.',',');
+    find('.bay-stats').innerHTML=[
+      ['0–100',decimal(spec.zeroTo100)+' s',100*Math.sqrt(2.1/spec.zeroTo100)],
+      ['km/h',spec.top,100*spec.top/162],
+      ['Control',decimal(vehicle.stats[1]),vehicle.stats[1]*10]
+    ].map(([label,value,fill])=>
+      `<div>${label}<b>${value}</b><i style="--fill:${fill}%"></i></div>`
+    ).join('');
   }
   function overview(){
     discard();mode='';identify();

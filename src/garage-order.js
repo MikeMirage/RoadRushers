@@ -3,8 +3,8 @@ import {slotKeys} from './catalog-slot.js';
 // Presentation classes describe the body, independently of the homologated
 // timing profiles and their P1–P3 eligibility.
 const models={
-  Standard:['borough','kafer','classic','julia','mustang','charger','hachiro','superbird'],
-  Sports:['apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992'],
+  Standard:['borough','kafer','classic','mustang','charger','hachiro','superbird'],
+  Sports:['julia','apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992'],
   Offroad:['raptor','buggy','trailmaster','titan','dune'],
   Supersports:['jag','viper','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','volt']
 };

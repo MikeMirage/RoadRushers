@@ -1,11 +1,15 @@
 import { SEA } from './rally-water.js';
-import { stageType } from './rally-stage.js';
+import { stageType, smoothStep } from './rally-stage.js';
 import * as THREE from 'three';
 
 // At full load, 22 emissions of 6 elements per second on sand or 35
 // pairs of spray and crystals on snow. Keep the oldest visible tail alive.
 // Three nearby opponents share this same draw and have a capped rate.
 const SMOKE_COUNT = 512;
+// Separate short spray from drifting clouds so high speed and replay
+// cameras never evict the tail. Both batches share one point draw.
+const CONTACT_COUNT = 40;
+const POINT_COUNT = SMOKE_COUNT + CONTACT_COUNT;
 const TRAIL_COUNT = 2400;
 // One emitter per rear tyre. Dust expands in place and heavier stones arc
 // outwards. Each particle keeps its own tint when the car crosses a seam.
@@ -115,7 +119,7 @@ const dustShading=`
   }`;
 
 // One draw for all smoke, pebbles and sand, with no per-frame sorting. The
-// repeated index ring keeps newer puffs over older ones through pool wrap.
+// index orders both rings by age, with the short wheel spray on top.
 // The scene sun already owns a PCF depth texture. Sample a small footprint
 // per point at its current 3D position, not per pixel or at the car centre.
 const dustShadow=`
@@ -209,19 +213,24 @@ export class DriftEffects {
     this.trails.frustumCulled = false;
     scene.add(this.trails);
 
-    this.positions = new Float32Array(SMOKE_COUNT * 3);
-    this.colors = new Float32Array(SMOKE_COUNT * 3);
-    this.opacities = new Float32Array(SMOKE_COUNT);
-    this.sizes = new Float32Array(SMOKE_COUNT);
-    this.dust=new Float32Array(SMOKE_COUNT*2);
+    this.positions = new Float32Array(POINT_COUNT * 3);
+    this.colors = new Float32Array(POINT_COUNT * 3);
+    this.opacities = new Float32Array(POINT_COUNT);
+    this.sizes = new Float32Array(POINT_COUNT);
+    this.dust=new Float32Array(POINT_COUNT*2);
     this.nextDust=this.dustRandom.bind(this);
+    // Keep the long trail's noise independent of the wheel spray rate.
+    this.nextSpray=()=>{
+      this.spraySeed=(Math.imul(this.spraySeed,1664525)+1013904223)>>>0;
+      return this.spraySeed/4294967296;
+    };
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('aDust',new THREE.BufferAttribute(this.dust,2).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('aOpacity', new THREE.BufferAttribute(this.opacities, 1).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('aSize', new THREE.BufferAttribute(this.sizes, 1).setUsage(THREE.DynamicDrawUsage));
-    geometry.setIndex(Array.from({length:SMOKE_COUNT*2},(_,i)=>i%SMOKE_COUNT));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(POINT_COUNT),1).setUsage(THREE.DynamicDrawUsage));
     this.volume={value:null};
     this.sun=new THREE.Vector3(47,69,84);
     this.tint=new THREE.Color();
@@ -237,6 +246,9 @@ export class DriftEffects {
     this.smoke.frustumCulled = false;
     scene.add(this.smoke);
     this.particles = Array.from({ length: SMOKE_COUNT }, () => ({ life: 0, vx: 0, vz: 0, vy: 0, size: 0 }));
+    this.pool=this.particles.concat(Array.from({length:CONTACT_COUNT},()=>({
+      life:0,jet:true,contact:true,cloud:true,core:true,sand:true
+    })));
     this.lastTires = [{ x: 0, y:0, z: 0 }, { x: 0, y:0, z: 0 }];
     this.tires = [{ x: 0, y:0, z: 0 }, { x: 0, y:0, z: 0 }];
     this.reset();
@@ -301,7 +313,11 @@ export class DriftEffects {
     this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;this.scrapeTime=0;
     this.smoke.geometry.attributes.aOpacity.needsUpdate = true;
     this.smoke.geometry.attributes.aSize.needsUpdate = true;
-    this.particles.forEach(p => { p.life = 0; });
+    this.pool.forEach(p => { p.life = 0; });
+    this.contactIndex=0;
+    this.spraySeed=57031;
+    this.orderStart=-1;
+    for(const t of this.tires)t.phase=0;
     this.smoke.geometry.setDrawRange(0,0);
     this.smoke.visible = false;
   }
@@ -333,7 +349,8 @@ export class DriftEffects {
     const tires = this.tires;
     for (let i = 0; i < 2; i++) {
       const side = i ? 1 : -1;
-      tires[i].y=(drive.groundY??drive.y??0)-Math.tan(drive.pitch||0)*offset+Math.tan(drive.roll||0)*side*track+.075;
+      tires[i].y=(drive.groundY??drive.y??0)-Math.tan(drive.pitch||0)*offset+Math.tan(drive.roll||0)*side*track+.075
+        +((i?drive.wheelRR:drive.wheelRL)||0);
       tires[i].x = backX + fz * side * track; tires[i].z = backZ - fx * side * track;
     }
     if(running)for(const t of tires){
@@ -410,6 +427,9 @@ export class DriftEffects {
         }
       }
     } else this.emitTime=0;
+    if(throwing&&loose===ROOST.sand&&this.sandMode!=='classic'&&this.hasLastTires&&!drive.rollover)
+      this.contactSpray(dt,drive.speed,drive.slip||0,fx,fz);
+    else for(const t of tires)t.phase=0;
     if (running) {
       for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y;this.lastTires[i].wet=tires[i].wet; }
       this.hasLastTires = touching;
@@ -417,21 +437,24 @@ export class DriftEffects {
     if (!sliding && !throwing && !this.activeCount && !this.emitted) return;
     this.emitted=false;
     this.activeCount = 0;
-    for (let i = 0; i < SMOKE_COUNT; i++) {
-      const p = this.particles[i];
+    for (let i = 0; i < POINT_COUNT; i++) {
+      const p = this.pool[i];
       if (p.life <= 0) continue;
-      p.life = Math.max(0, p.life - dt);
+      // Integrate only the elapsed fraction of a new contact puff's frame.
+      const elapsed=p.birth??dt;
+      p.birth=undefined;
+      p.life = Math.max(0, p.life - elapsed);
       if (p.life > 0) this.activeCount++;
       const age = 1 - p.life / p.duration;
       if(p.jet){
         // Exact exponential drag. A high initial burst converges to a
         // gentle breeze without travelling further on low frame rates.
-        const k=p.core?8.6:6.1,loss=-Math.expm1(-dt*k),travel=loss/k;
+        const k=p.core?8.6:6.1,loss=-Math.expm1(-elapsed*k),travel=loss/k;
         const wx=this.windX??.39,wz=this.windZ??-.18;
         const x=p.vx-wx,y=p.vy-.11,z=p.vz-wz;
-        this.positions[i*3]+=wx*dt+x*travel;
-        this.positions[i*3+1]+=.11*dt+y*travel;
-        this.positions[i*3+2]+=wz*dt+z*travel;
+        this.positions[i*3]+=wx*elapsed+x*travel;
+        this.positions[i*3+1]+=.11*elapsed+y*travel;
+        this.positions[i*3+2]+=wz*elapsed+z*travel;
         p.vx-=x*loss;p.vy-=y*loss;p.vz-=z*loss;
       }else{
         this.positions[i * 3] += p.vx * dt;
@@ -443,6 +466,12 @@ export class DriftEffects {
       if(p.cloud){
         const seconds=p.duration-p.life;
         this.dust[2*i+1]=age;
+        if(p.contact){
+          // A dense low cone opens into the lofted cloud, then dissipates.
+          this.sizes[i]=p.size*(.43+1.19*Math.sqrt(age));
+          this.opacities[i]=p.opacity*(1-age*age);
+          continue;
+        }
         // The dense core leaves fast. Settling grains hang in the air and
         // drift with the same crosswind in world space after the car turns.
         const drag=p.jet?0:1-Math.exp(-dt*(p.core?2.3:1.66));
@@ -456,7 +485,19 @@ export class DriftEffects {
     }
     for (const attr of Object.values(this.smoke.geometry.attributes)) attr.needsUpdate = true;
     const count=Math.min(this.smokeIndex,SMOKE_COUNT);
-    this.smoke.geometry.setDrawRange((this.smokeIndex-count)%SMOKE_COUNT,count);
+    const start=(this.smokeIndex-count)%SMOKE_COUNT;
+    const contacts=Math.min(this.contactIndex,CONTACT_COUNT);
+    const contactStart=(this.contactIndex-contacts)%CONTACT_COUNT;
+    const length=count+contacts;
+    if(this.orderStart!==start||this.contactStart!==contactStart||this.orderCount!==count||this.orderLength!==length){
+      const index=this.smoke.geometry.index;
+      for(let i=0;i<count;i++)index.array[i]=(start+i)%SMOKE_COUNT;
+      for(let i=0;i<contacts;i++)index.array[count+i]=SMOKE_COUNT+(contactStart+i)%CONTACT_COUNT;
+      index.needsUpdate=true;
+      this.orderStart=start;this.contactStart=contactStart;
+      this.orderCount=count;this.orderLength=length;
+      this.smoke.geometry.setDrawRange(0,length);
+    }
     this.smoke.visible = this.activeCount > 0;
   }
 
@@ -483,6 +524,53 @@ export class DriftEffects {
     this.trailGeometry.attributes.position.needsUpdate = true;
     this.trailGeometry.attributes.position.addUpdateRange(offset, 18);
     this.trailGeometry.setDrawRange(0, Math.min(TRAIL_COUNT, this.trailIndex) * 6);
+  }
+
+  // The long-lived plume is clocked in seconds. At 130 km/h that leaves
+  // over 1.6 m between births. Fill just the first few metres by distance,
+  // interpolating the actual two wheel paths, including during a powerslide.
+  contactSpray(dt,speed,slip,fx,fz){
+    const load=smoothStep(11,38,speed),step=.55-.29*load;
+    for(let wheel=0;wheel<2;wheel++){
+      const t=this.tires[wheel],prev=this.lastTires[wheel];
+      const dx=t.x-prev.x,dz=t.z-prev.z,length=Math.hypot(dx,dz);
+      if(!load||t.wet||prev.wet||length>speed*dt*1.8+.6){
+        t.phase=0;
+        continue;
+      }
+      if(length<.0001)continue;
+      // Fractional phase survives changes of speed and refresh rate.
+      const steps=length/step;
+      t.phase=(t.phase||0)+steps;
+      if(t.phase<1)continue;
+      this.grain.setRGB(1.113,.370,.087);
+      this.terrain?.(t.x,t.z,this.grain);
+      this.grain.multiply(this.tint);
+      const side=wheel?1:-1,drift=Math.min(1,slip*3.5);
+      while(t.phase>=1){
+        t.phase-=1;
+        const mix=t.phase/steps;
+        const i=SMOKE_COUNT+this.contactIndex++%CONTACT_COUNT,k=i*3;
+        const p=this.pool[i],random=this.nextSpray;
+        // Wake suction pulls some of the spray back into the centre.
+        const fan=side*((random()-.56)*(2.6+3*load+3*drift)-1.24*load);
+        const kick=1.2+random()*3.5,scatter=(random()-.5)*.23;
+        const wake=.15+random()*.06;
+        this.positions[k]=t.x-dx*mix-fx*wake+fz*scatter;
+        this.positions[k+1]=t.y+(prev.y-t.y)*mix+.08;
+        this.positions[k+2]=t.z-dz*mix-fz*wake-fx*scatter;
+        p.vx=fz*fan-fx*kick;
+        p.vz=-fx*fan-fz*kick;
+        p.vy=1.5+random()*2.35;
+        p.size=(1.19+.77*random())*(.89+.28*load+.16*drift);
+        p.opacity=load*(.63+.28*random());
+        p.life=p.duration=Math.min(.22,(3.8+1.15*random())/speed);
+        p.birth=dt*mix;
+        this.dust[2*i]=.1+random()*6;
+        this.grain.toArray(this.colors,k);
+      }
+    }
+    if(this.contactIndex&&!this.volume.value)this.volume.value=cloudVolume();
   }
 
   dustRandom(){

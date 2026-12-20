@@ -1,6 +1,7 @@
 // Inspection rig. Velocities in m/s, loads in g, steering and body angles in radians.
 // All motion remains relative to the chassis origin. Never translate the orbit camera.
 import * as T from 'three'
+import {roughRoad} from '../../src/road-relief.js'
 const {clamp,degToRad}=T.MathUtils
 const {sin,cos,abs,min,max,tan,atan,PI}=Math
 const ease=(v,target,k,dt)=>v+(target-v)*(1-Math.exp(-k*dt))
@@ -60,7 +61,7 @@ export function simulate(d,opt,dt,settings){
   const dist=s-d.bumpAt+side*.39
   const crest=abs(dist)<1.24?.108*(1+cos(PI*dist/1.24))*.5:0
   const rough=d.mode==='rough'||settings.bumps
-  const r=rough?.015*sin(1.63*s+side*.4)+.011*sin(3.3*s+side)+.04*max(0,cos(.94*s+side*.63))**8:0
+  const r=rough?roughRoad(s,side):0
   d.road[i]=clamp(crest+r,-.043,.118)
  }
  return total

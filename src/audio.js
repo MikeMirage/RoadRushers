@@ -1,3 +1,4 @@
+import {engineSignature,MotorVoice} from './engine-voice.js';
 import {ContactAudioEvents} from './contact-audio.js';
 import {MUSIC_TRACKS,MusicDirector,musicPresence} from './music-library.js';
 import {drivingMix,blendLoopEdges} from './driving-audio-mix.js';
@@ -18,6 +19,10 @@ const SIGNALS=new Set(['contact-hit-a','contact-hit-b','edge-scrape','ui-confirm
 export class EngineAudio {
   enabled=true;
   constructor(){this.options={soundEnabled:true,masterVolume:.8,musicVolume:.5,engineVolume:.8,effectsVolume:.8,ambientVolume:.6,uiVolume:.55};this.buffers=new Map();this.loops=new Map();this.music=new Map();this.musicDirector=new MusicDirector();this.lastImpact=0;this.lastLanding=0;this.lastImpactAt=-Infinity;this.lastLandingAt=-Infinity;this.contactEvents=new ContactAudioEvents();this.activeImpacts=new Set();this.hitVariant=0;this.lastUI=-Infinity;this.hidden=false;}
+  selectCar(spec,kit){
+    this.motor?.stop();this.motor=null;
+    this.signature=spec?engineSignature(spec,kit):null;
+  }
   setOptions(options={}){Object.assign(this.options,options);this.enabled=this.options.soundEnabled!==false;this.applyLevels();}
   setHidden(hidden){this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
   applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden&&!screening?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);}
@@ -60,7 +65,7 @@ export class EngineAudio {
       if(name==='tire-scrub-r4'){const harsh=c.createBiquadFilter();harsh.type='peaking';harsh.frequency.value=2700;harsh.Q.value=.8;harsh.gain.value=-10;high.connect(harsh);harsh.connect(low);}else high.connect(low);
       low.connect(gain);const panner=name==='edge-scrape'&&c.createStereoPanner?c.createStereoPanner():null;gain.connect(panner||bus);if(panner)panner.connect(bus);source.start();voice={source,gain,low,panner};this.loops.set(name,voice);
     }
-    if(voice){const t=this.context.currentTime;approach(voice.gain.gain,volume,t,volume<voice.gain.gain.value ? .11 : .07);approach(voice.source.playbackRate,rate,t,.18);approach(voice.low.frequency,cutoff,t,.12);if(voice.panner)approach(voice.panner.pan,pan,t,.07);}
+    if(voice){const t=this.context.currentTime;approach(voice.gain.gain,volume,t,volume<voice.gain.gain.value ? .11 : .07);approach(voice.source.playbackRate,rate,t,name==='v8-steady'?.031:.18);approach(voice.low.frequency,cutoff,t,.12);if(voice.panner)approach(voice.panner.pan,pan,t,.07);}
   }
   oneShot(name,volume=1,bus=this.fxBus){const buffer=this.buffers.get(name);if(!buffer)return;const source=this.context.createBufferSource(),gain=this.context.createGain();source.buffer=buffer;gain.gain.value=volume;source.connect(gain);gain.connect(bus);source.start();source.onended=()=>{source.disconnect();gain.disconnect();};}
   contactHit(strength,pan=0){
@@ -161,7 +166,16 @@ export class EngineAudio {
     const s=typeof value==='object'?value:{speed:value,running};this.lastScene=s;
     if(!this.context)return;this.applyLevels();this.updateMusic(s);
     const active=this.enabled&&!this.hidden&&s.running,t=this.context.currentTime,m=drivingMix(s,active);
-    this.loop('v8-steady',this.engineBus,m.engine,m.engineRate,m.engineHz);
+    const signature=s.transmission&&this.signature;
+    if(active&&signature){
+      this.motor??=new MotorVoice(this.context,this.engineBus,signature);
+      this.motor.update(s.transmission,s.braking,s.reversing);
+    }else if(this.motor){
+      this.motor.stop();this.motor=null;
+    }
+    // The approved loop is now a quiet mechanical layer under the firing
+    // orders. The EV uses its own inverter and never plays a combustion bed.
+    this.loop('v8-steady',this.engineBus,m.engine*(signature?signature.bed:1),m.engineRate,m.engineHz);
     this.loop('tire-scrub-r4',this.fxBus,m.tire,m.tireRate,m.tireHz);
     this.loop('gravel-roll',this.fxBus,m.loose,m.looseRate,m.looseHz);
     this.loop('edge-scrape',this.fxBus,active?clamp(s.edgeScrape)*.085:0,.88+clamp((s.speed||0)/35)*.16,1200,s.edgePan||0);

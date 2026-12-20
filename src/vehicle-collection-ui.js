@@ -124,7 +124,7 @@ function studioFacts(v){
     <dl>
       <div><dt>Punto fuerte</dt><dd>${character?.strength||strength}</dd></div>
       ${character?`<div><dt>En curva</dt><dd>${character.compromise}</dd></div>`:''}
-      ${v.handling?`<div><dt>Tracción</dt><dd>${v.handling.drive==='AWD'?'Integral':'Trasera'}</dd></div>`:''}
+      ${v.handling?`<div><dt>Tracción</dt><dd>${v.handling.drive==='AWD'?'Integral':v.handling.drive==='FWD'?'Delantera':'Trasera'}</dd></div>`:''}
       ${factoryStats.map((label,i)=>`<div><dt>${label} de serie</dt><dd>${formatValue(v.stats[i])} / 10</dd></div>`).join('')}
     </dl>
   </div>`;

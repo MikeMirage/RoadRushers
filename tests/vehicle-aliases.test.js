@@ -4,9 +4,10 @@ import {catalog} from '../studio/p2/cars.js'
 import {catalogSlot,slotKeys} from '../src/catalog-slot.js'
 import {VEHICLES} from '../src/game-catalog.js'
 import {VEHICLES as physics} from '../src/config.js'
+import {powertrains} from '../src/powertrain.js'
 import {silviaTrial} from '../studio/p2/silvia.js'
 
-test('garage, catalogue and preview use the same public names without altering saved keys or performance',()=>{
+test('garage, catalogue and preview use the same public names and bind performance by model without altering saved keys',()=>{
   const expected={s15:'Silver S15','c7-sport':'Stingrai GT',velo:'Kobra 427',c992:'Karrera 992'}
   for(const spec of catalog){
     const slot=catalogSlot(spec.id==='raptor'?'coda':spec.id)
@@ -19,7 +20,9 @@ test('garage, catalogue and preview use the same public names without altering s
   assert.equal(slotKeys.length,38)
   assert.deepEqual(VEHICLES.map(v=>v.id),physics.filter(v=>slotKeys.includes(v.id)).map(v=>v.id))
   VEHICLES.forEach(car=>{
-    assert.deepEqual(car.handling,physics.find(x=>x.id===car.id).handling)
+    assert.equal(car.powertrain,powertrains[catalogSlot(car.id).model])
+    assert.equal(car.handling.drive,car.powertrain.drive)
+    assert.notEqual(car.handling,physics.find(x=>x.id===car.id).handling)
     assert.doesNotMatch([car.name,car.modelName,car.description,car.inspiration].join(' '),/\b(?:Nissan|Silvia|Cobra|Corvette|Stingray|Porsche|Chevrolet|Lancer Evolution)\b/i)
   })
 })

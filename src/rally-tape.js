@@ -1,6 +1,7 @@
 // Replay data is presentation-only. No saved scores, controller input,
 // or mutable references to the physics body are played back.
 const fields=['x','y','z','vx','vy','vz','groundY','pitch','roll','speed','steeringAngle',
+  'wheelFL','wheelFR','wheelRL','wheelRR',
   'bodyRoll','bodyPitch','heave','brake','slip','steer','airTime','landing','impact'];
 const trim=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const mix=(a,b,u)=>a+(b-a)*u;

@@ -100,14 +100,25 @@ export class RallyFilm{
     move(look,0,.76,0);
     let fov=44;
     if(this.grid){
-      const elapsed=3-this.grid;
-      const sweep=smoothStep(-.34,2.16,elapsed);
-      const azimuth=.52+sweep*2.78;
-      const reach=(5.4+4.5*smoothStep(0,1.16,elapsed)+1.1*sweep)*portrait;
-      move(pos,reach*Math.sin(azimuth),1.33+sweep*2.7,reach*Math.cos(azimuth));
-      move(look,0,.81,.22*(1-sweep));
-      const k=smoothStep(1.86,2.98,elapsed);
-      pos.lerp(normal.position,k);look.lerp(normal.look,k);fov=mix(47,normal.fov,k);
+      // Each digit cuts to a locked camera. Use focal length for the
+      // push-ins so there is no orbit or interpolation across an edit.
+      const shot=Math.ceil(this.grid);
+      const u=shot-this.grid,zoom=.64*u+.36*smoothStep(0,1,u);
+      if(shot===3){
+        move(pos,2.15*portrait,1.13,5.25*portrait);
+        move(look,0,.69,.66);
+        fov=mix(53,46,zoom);
+      }else if(shot===2){
+        move(pos,-3.5*portrait,1.66,-5.12*portrait);
+        move(look,0,.79,-.46);
+        fov=mix(55,48,zoom);
+      }else{
+        // Pull back along the selected gameplay optical axis. Both
+        // framing and its derivative match the playing camera at GO.
+        pos.copy(normal.position);
+        look.copy(normal.look);
+        fov=mix(.73*normal.fov,normal.fov,smoothStep(0,.99,u));
+      }
     }else if(this.arrival){
       const t=this.time;
       if(t<1.65){

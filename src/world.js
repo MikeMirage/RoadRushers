@@ -309,7 +309,8 @@ export class World {
     if(this.contactShadow){
       this.contactShadow.visible=!flip&&!drive.sink&&!drive.inWater&&drive.roadSupported!==false;
       this.contactShadow.rotation.set(-(drive.pitch||0),0,drive.roll||0,'YXZ');
-      this.contactShadow.position.y=(drive.groundY??drive.y??0)-(drive.y||0)+.025;
+      const bed=drive.wheelFL==null?0:(drive.wheelFL+drive.wheelFR+drive.wheelRL+drive.wheelRR)*.25;
+      this.contactShadow.position.y=(drive.groundY??drive.y??0)-(drive.y||0)+bed+.025;
       this.contactShadow.material.opacity=(this.renderer.shadowMap.enabled ? .33 : .5)/Math.max(1,1+((drive.y||0)-(drive.groundY??drive.y??0))*.55);
     }
     this.underpassMarker.visible=!flip&&!drive.sink&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;

@@ -35,7 +35,7 @@ import {renderPreferences,renderThirdPartyNoticesBody} from './preferences-ui.js
 import { ResultRecords,resultContext,createReport } from './results.js';
 import { renderSessionResult } from './results-ui.js';
 import { loadAILeaderboard } from './leaderboard.js';
-import { SURFACES, WEATHER, PACES, VEHICLES } from './game-catalog.js';
+import { SURFACES, WEATHER, VEHICLES } from './game-catalog.js';
 import { Circuit } from './circuit.js';
 import { onCurb } from './road-geometry.js';
 import { createDrive, scoringProgress } from './rally-drive.js';
@@ -46,6 +46,7 @@ import { World } from './world.js';
 import { CanvasTimeTrial } from './time-attack-canvas.js';
 import { cameraView,nextCameraMode } from './camera-views.js';
 import { EngineAudio } from './audio.js';
+import {resolveWorkshopKit} from './workshop-vehicle.js';
 import { createHapticFeedback } from './haptic-feedback.js';
 import { createNativeHaptics } from './native-haptics.js';
 import {renderAudioSettings,AUDIO_LEVELS} from './audio-settings-ui.js';
@@ -735,7 +736,7 @@ function updatePauseMusic(){
 function updateAudio(running=state==='running',pose=drive){
   if(!pose||!circuit){audio.update({speed:0,running:false,scene:audioScene()});updatePauseMusic();return;}
   const progress=pose.road?.progress??pose.progress??0;
-  audio.update({speed:pose.speed,transmission:pose.transmission,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,grounded:pose.grounded,
+  audio.update({speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,grounded:pose.grounded,
     surface:circuit.surfaceAt(progress,settings.surface),weather:settings.weather,wetness:settings.weather==='rain' ? .8 : settings.weather==='snow' ? .55 : 0,
     kerb:!drive.rally&&onCurb(drive),braking:pose.braking,throttle:pose.throttle??(inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1),running,scene:audioScene()});
   updatePauseMusic();
@@ -1373,6 +1374,8 @@ function makeSession(rebuild,sector=null) {
   stopResultCalculation();
   restorePaint?.();restorePaint=null;
   world.setVehicle(settings.vehicle);
+  const spec=settings.vehicle.powertrain??VEHICLES.find(v=>v.id===settings.vehicle.id)?.powertrain;
+  audio.selectCar(spec,timeAttackEventId?undefined:resolveWorkshopKit(settings.vehicle.id));
   if(timeAttackEventId) {
     if(!cameraChosen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)settings.camera='chase-high';
     restorePaint=applyRacingPaint(world.vehicleModel,selectedPaint(readJourney().journey,paintId));
@@ -1602,7 +1605,9 @@ function updateHUD(){
   }
   hudText('speed',String(Math.round(drive.speed*3.6)).padStart(3,'0'));
   const surface=circuit.surfaceAt(drive.road.progress,settings.surface);
-  $('speed-fill').style.width=`${Math.min(100,drive.speed/(SURFACES[surface].speed*settings.vehicle.speed*PACES[settings.pace].speed)*100)}%`;
+  const rpm=drive.transmission.rpm/drive.transmission.limit;
+  $('speed-fill').style.width=`${Math.min(100,rpm*100)}%`;
+  $('speed-fill').style.backgroundColor=rpm>.93?'#ff503c':'';
   hudText('last-time',laps.last?`Última: ${formatTime(laps.last)}`:'Primera vuelta pendiente');
   if(timeAttackEventId){
     hudText('best-time',formatTime(best));
@@ -1635,7 +1640,7 @@ function updateHUD(){
   const wrongWay=race?race.player.tracker.wrongWay:laps.wrongWay;
   const status=$('driving-status');status.classList.toggle('warning',wrongWay||drive.impact>.15);
   status.classList.toggle('braking',drive.braking&&drive.grounded);
-  hudText('drive-mode-label',testingWithAI?'IA':drive.reversing?'R':drive.braking?'FRENO':'AUTO');
+  hudText('drive-mode-label',testingWithAI?'IA':drive.reversing?'R':drive.braking?'FRENO':drive.transmission.electric?'EV':`A${drive.transmission.gear}`);
   const underpass=circuit.layout?.crossings.some(c=>drive.y<c.upperY-3&&Math.hypot(drive.x-c.x,drive.z-c.z)<circuit.config.width*.9);
   hudText('status-text',drive.reversing?'MARCHA ATRÁS':wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`);
 }

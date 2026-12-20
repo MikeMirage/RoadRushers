@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {AutoBox} from './gearbox.js'
+import {powertrains} from '../../src/powertrain.js'
 
 // A 512 m closed circuit, sampled by distance. Opposite half-laps share
 // a curvature profile so position and heading meet exactly at the cut.
@@ -52,11 +53,12 @@ export function drivingAt(time,period){
 // Pre-roll an entire lap so shifts are identical after a cut, on a slow
 // phone, in the recording and in the exhaust animation. One cache per loop.
 const ticks=120
-let gearbox,cycle
-export function transmissionAt(time,period){
-  if(cycle!==period){
-    const box=new AutoBox(),n=Math.round(period*ticks)
-    cycle=period;gearbox=[]
+let gearbox,cycle,drive
+export function transmissionAt(time,period,spec){
+  // Two films can have the same length but a different gearbox and redline.
+  if(cycle!==period||drive!==spec){
+    const box=new AutoBox(spec),n=Math.round(period*ticks)
+    drive=spec;cycle=period;gearbox=[]
     for(let i=-n;i<n;i++){
       const state=drivingAt((i+n)%n*period/n,period)
       const pedal=T.MathUtils.clamp(.46+.23*state.acceleration,0,1)
@@ -64,7 +66,7 @@ export function transmissionAt(time,period){
       if(i>=0)gearbox.push({...box})
     }
   }
-  return gearbox[Math.floor((time/period-Math.floor(time/period))*gearbox.length)%gearbox.length]
+  return gearbox[Math.floor((time/period-Math.floor(time/period))*gearbox.length+1e-9)%gearbox.length]
 }
 
 // The editor's real car is borrowed only during rendering. Restore its pose
@@ -97,7 +99,7 @@ export class FlyingLap {
     }
     root.updateWorldMatrix(true,true)
     this.state={...state,origin:this.origin,scale:this.scale.x}
-    this.input={time,dt,speed:v*3.6,brake,throttle,transmission:transmissionAt(time,period)}
+    this.input={time,dt,speed:v*3.6,brake,throttle,transmission:transmissionAt(time,period,powertrains[o.id])}
     return this
   }
   restore(){

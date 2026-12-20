@@ -5,7 +5,7 @@ import {defaultState,checked} from '../studio/p2/panel.js';
 import {buildVehicle} from '../src/vehicles.js';
 import {ShaderLib, Vector3, Scene, DirectionalLight, HemisphereLight, ShadowMaterial} from 'three';
 import {VEHICLES,ORIGINAL_VEHICLES,NEW_VEHICLES} from '../src/game-catalog.js';
-import {VEHICLES as slots} from '../src/config.js';
+import {VEHICLES as slots,SURFACES} from '../src/config.js';
 import {createCharacter} from '../src/team-character.js';
 import {crewCount, jobs, pitService, serviceFor, serviceDuration} from '../src/team-service.js';
 import {garageLighting} from '../studio/p2/hangar.js';
@@ -16,7 +16,7 @@ import {skins} from '../studio/p2/liveries.js';
 
 const profile={paint:'#1448be',accent:'#ffc523',foil:'#f44062'};
 
-test('one factory car per chassis preserves the numerical ratings of the surviving profiles',()=>{
+test('one factory car per chassis retains its slot and uses the body-specific performance ratings',()=>{
   assert.deepEqual(ORIGINAL_VEHICLES.map(v=>v.model).sort(),['apex','raptor','stratos','velo']);
   assert.equal(NEW_VEHICLES.length,34);
   assert.equal(new Set(VEHICLES.map(v=>v.name)).size,38);
@@ -24,7 +24,10 @@ test('one factory car per chassis preserves the numerical ratings of the survivi
   for(const o of series)assert.ok(VEHICLES.some(v=>v.model===o.id));
   for(const v of VEHICLES){
     const item=slots.find(x=>x.id===v.id);
-    for(const key of Object.keys(item))if(typeof item[key]==='number')assert.equal(v[key],item[key]);
+    for(const key of ['number','batchIndex','factoryTier','unlock'])assert.equal(v[key],item[key]);
+    assert.ok(Math.abs(v.speed*SURFACES.asphalt.speed*3.6-v.powertrain.top)<1e-6);
+    assert.equal(v.handling.mass,v.powertrain.mass);
+    assert.equal(v.looseGrip,v.powertrain.loose);
     assert.equal(skins[v.model].length,20);
     assert.equal(v.placeholder,false);
     assert.equal(v.skin,'');

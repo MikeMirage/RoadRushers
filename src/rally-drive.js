@@ -1,3 +1,4 @@
+import { sandProfile } from './road-relief.js';
 import { releaseBank,rollTick } from './rally-roll.js';
 import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
@@ -39,6 +40,7 @@ function terrainSupport(route,type){
   const terrain=Object.create(route);
   const deck=route.config.saharaRoute&&route.layout.sections.find(s=>s.spec.kind==='bridge');
   terrain.route=route;
+  if(type==='sand')terrain.sandProfile=sandProfile(route);
   terrain.widthAt=()=>Infinity;
   terrain.nearest=(x,z,options)=>{
     const road=route.nearest(x,z,options);
@@ -112,7 +114,7 @@ class RaceDrive extends DriveModel {
   }
   reset(circuit,progress,offset){
     super.reset(circuit,progress,offset);
-    this.transmission=new AutoBox();
+    this.transmission=new AutoBox(this.vehicle.powertrain);
     this.stopHold=0;this.reversing=false;
     this.contactPulse=null;this.pulseCooldown=0;
   }
@@ -160,6 +162,8 @@ export function createDrive(circuit,vehicle){
 
 export const scoringProgress=car=>car.rally?.progress??car.road.progress;
 
+const wheelFields=['wheelFL','wheelFR','wheelRL','wheelRR'];
+
 // Clock the whole excursion on fixed simulation ticks. The three-second
 // stop is served on track so the timer, rivals, ghost and results all agree.
 class RallyDrive extends RaceDrive {
@@ -169,6 +173,10 @@ class RallyDrive extends RaceDrive {
     super.reset(support,progress,offset);
     this.y=this.previousPose.y=this.renderPose.y=this.road.y;
     this.rally={type,progress,offTime:0,drag:0,penaltyLeft:0,penaltyTotal:0,respawn:false};
+    if(type==='sand'){
+      this.rally.contacts=new Float32Array(4);
+      this.rally.prior=new Float32Array(4);
+    }
   }
 
   step(dt,input,surface,weather,pace,brake=false,throttle=1){
@@ -239,6 +247,7 @@ class RallyDrive extends RaceDrive {
       this.recoveries=count;this.distance=travel;
       this.respawned=state.respawn=true;
       state.sink=state.roll=null;
+      state.contacts?.fill(0);state.prior?.fill(0);
       state.mesh=state.airborne=false;state.noseRate=state.bankRate=state.skid=0;
       state.offTime=0;state.drag=0;state.escapeLeft=0;state.strike=null;
       state.stillTime=state.crashTime=0;state.rockSupport=false;
@@ -374,6 +383,31 @@ class RallyDrive extends RaceDrive {
       this.pitch+=pitch*follow;this.roll+=roll*follow;
       pitch*=.25;roll*=.25;
     }
+    // The chassis is sprung, the wheels track their own contact patches.
+    // This short relief never changes the longitudinal solver or triggers
+    // a jump on top of an authored take-off.
+    if(this.circuit.sandProfile){
+      const state=this.rally;
+      const prev=state.prior;state.prior=state.contacts;state.contacts=prev;
+      const wheels=state.contacts;
+      if(this.grounded&&!state.mesh&&!state.roll&&!state.sink&&!road.wood&&
+          road.supported!==false&&road.edgeDistance<-.35){
+        const base=h?.wheelbase??2*(design?.wheelbase??1),track=h?.track??1.4;
+        const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
+        const along=fx*road.tx+fz*road.tz,across=fx*road.nx+fz*road.nz;
+        const m=road.progress*this.circuit.length,half=this.circuit.route.widthAt(road.progress)*.5;
+        for(let i=0;i<4;i++){
+          const fore=i<2?base*.5:-base*.5,side=i%2?track*.5:-track*.5;
+          const x=road.offset+across*fore+along*side;
+          const s=m+along*fore-across*side;
+          wheels[i]=this.circuit.sandProfile(s,x,Math.abs(x)-half,road.grade,true);
+        }
+        const [fl,fr,rl,rr]=wheels;
+        heave+=(fl+fr+rl+rr)*.25;
+        pitch+=Math.atan2(fl+fr-rl-rr,2*base);
+        roll+=Math.atan2(fr+rr-fl-rl,2*track);
+      }else wheels.fill(0);
+    }
     // Shift the spring's rest pose without changing its handling targets,
     // wheel loads, ground contact or the authored jump/landing behaviour.
     this.bodyPitch-=pitch;this.bodyRoll-=roll;this.heave-=heave;
@@ -388,6 +422,12 @@ class RallyDrive extends RaceDrive {
 
   interpolated(alpha){
     const pose=super.interpolated(alpha);
+    const {contacts,prior}=this.rally;
+    if(contacts){
+      const t=Math.max(0,Math.min(1,alpha));
+      const rolling=!(this.rally.roll||this.rally.sink||this.respawned);
+      for(let i=0;i<4;i++)pose[wheelFields[i]]=rolling?prior[i]+(contacts[i]-prior[i])*t:0;
+    }
     pose.sceneryPhysics=true;
     pose.meshSupport=!!this.rally.mesh;
     pose.rollover=this.rally.roll??null;

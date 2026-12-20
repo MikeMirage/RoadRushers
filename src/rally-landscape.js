@@ -1,3 +1,4 @@
+import { sandProfile } from './road-relief.js';
 import { rallyAnchor } from './rally-anchors.js';
 import { addTrestle,timberCrossing } from './sahara-bridge.js';
 import { copperCanyon } from './copper-canyon.js';
@@ -83,6 +84,7 @@ const sea=-1.02;
 // Signed clearance is sampled only within a local strip around each section.
 // This keeps generation bounded, including hairpins and alternate road widths.
 function groundField(circuit,stage) {
+  const relief=stage==='sand'?sandProfile(circuit):null;
   const box=new THREE.Box3().setFromPoints(circuit.samples).expandByScalar(64);
   const {x:x0,z:z0}=box.min;
   // Sample the tyre path finely enough to resolve the short dune crests.
@@ -126,8 +128,9 @@ function groundField(circuit,stage) {
           shelf[index]=face*Math.sign(side);
         }
         trail[index*3]=side;trail[index*3+1]=half;
-        heights[index]=p.y+t*(end.y-p.y)+slope*side+
-          bankHeight(stage,d,(k+3*t)*circuit.length/circuit.count);
+        const metres=(k+3*t)*circuit.length/circuit.count;
+        heights[index]=p.y+t*(end.y-p.y)+slope*side+bankHeight(stage,d,metres);
+        if(relief&&d<-.35)heights[index]+=relief(metres,side,d,(end.y-p.y)/len);
       }
     }
   }
