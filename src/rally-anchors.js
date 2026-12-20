@@ -23,7 +23,9 @@ export function exposeRallyProps(root){
     const result=new Set(),m=new THREE.Matrix4(),scale=new THREE.Vector3();
     const plants={
       'botany-palm':['palm',.27,5],
-      'botany-spruce':['plant',.25,6.8],
+      'botany-palms':['palm',.27,5],
+      'botany-spruce':['tree',.25,6.8],
+      'botany-oak':['tree',.32,5.5],
       'botany-understory':['plant',.36,.67],
       'botany-banana':['plant',.53,1.32],
       'botany-ferns':['plant',.39,.85],

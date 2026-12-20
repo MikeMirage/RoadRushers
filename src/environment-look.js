@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {stageType} from './rally-stage.js';
+import {snowPatches} from './snowpack.js';
+import {snowLight,snowUniforms,snowfall} from './fjord-weather.js';
 
 // Multipliers are relative to the authored light rig. Keep weather, routes
 // and saves independent even when several tracks use the same terrain.
@@ -9,6 +11,7 @@ export const controls={
   shadows:['Intensidad',0,100,null],softness:['Suavidad',0,300,100],
   haze:['Bruma',0,350,100],clouds:['Nubes',0,100,0],cloudSpeed:['Velocidad',0,200,50],
   wind:['Arena en suspensión',0,100,0],windSpeed:['Velocidad de ráfaga',0,150,55],direction:['Dirección del viento',-180,180,0,'°'],
+  flurry:['Nevada',0,100,52],spindrift:['Nieve a ras de suelo',0,100,65],
   vignette:['Viñeta',0,90,0],focus:['Desenfoque lejano',0,300,100]
 };
 export const colors={key:'Color del sol',sky:'Luz ambiente',bounce:'Rebote del suelo',shadow:'Color de sombra',mist:'Color de bruma',sand:'Color de la arena'};
@@ -69,9 +72,9 @@ const atmosphere=`
 
 // Work after the venue shader and local vehicle shadow. The moving fields
 // follow the ground in metres, including banks, slopes and the whole pass.
-function receiveWeather(material,uniforms,sandy){
+function receiveWeather(material,uniforms,sandy,snowy){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'-prl-air-'+Number(sandy);
+  material.customProgramCacheKey=()=>key+'-prl-air-'+Number(sandy)+Number(snowy);
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
@@ -79,7 +82,7 @@ function receiveWeather(material,uniforms,sandy){
       #include <project_vertex>
       prlGround=(modelMatrix*vec4(transformed,1.)).xz;
     `);
-    shader.fragmentShader=atmosphere+'varying vec2 prlGround;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.fragmentShader=atmosphere+(snowy?snowUniforms:'')+'varying vec2 prlGround;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       float prlCover=1.-smoothstep(.08,.81,length(reflectedLight.directDiffuse)/max(.001,length(diffuseColor.rgb)));
       outgoingLight*=mix(vec3(1.),prlShade,prlCover);
       float prlCloudShade=prlWeather.x>0.?prlCloud(prlGround):0.;
@@ -96,6 +99,7 @@ function receiveWeather(material,uniforms,sandy){
           outgoingLight=mix(outgoingLight,sandLight,dust*prlWeather.z*.68);
         }
       `:''}
+      ${snowy?snowLight:''}
       #include <opaque_fragment>
     `);
   };
@@ -141,7 +145,17 @@ export class EnvironmentLook{
   }
   begin(){
     const w=this.world,{sun,hemisphere,scene}=w;
-    this.sandy=stageType(w.circuit.config)==='sand';
+    const stage=stageType(w.circuit.config);
+    this.sandy=stage==='sand';this.snowy=stage==='snow';
+    this.flakes=null;
+    if(this.snowy){
+      this.uniforms.icePatches={value:snowPatches(w.circuit)};
+      this.flakes=w.environment.getObjectByName('PRL snowfall');
+      if(!this.flakes){
+        this.flakes=snowfall(this.uniforms,w.car.position);
+        w.environment.add(this.flakes);
+      }
+    }
     this.key=lookKey(w.circuit.config,w.weatherId);
     this.base={sun:sun.intensity,ambient:hemisphere.intensity,exposure:w.renderer.toneMappingExposure,
       offset:w.sunOffset.clone(),fog:scene.fog,penumbra:w.penumbra,radius:sun.shadow.radius,
@@ -187,28 +201,35 @@ export class EnvironmentLook{
     w.hazeScale=data.haze/100;
     w.renderPipeline.setLens(b.aperture*data.focus/100);
     renderer.domElement.parentElement?.style.setProperty('--stage-vignette',data.vignette/100);
-    const a=data.direction*rad,sand=this.sandy?data.wind/100:0;
+    const a=data.direction*rad,wind=this.snowy?data.spindrift/100:this.sandy?data.wind/100:0;
     u.prlWind.value.set(Math.cos(a),Math.sin(a));
     u.prlHorizon.value.copy(scene.background);
     u.prlShade.value.set(data.shadow);u.prlSand.value.set(data.sand);
-    u.prlWeather.value.set(data.clouds/100,data.cloudSpeed*.05,sand,data.windSpeed*.105);
+    u.prlWeather.value.set(data.clouds/100,data.cloudSpeed*.05,wind,data.windSpeed*.105);
+    if(this.flakes){
+      const g=this.flakes.geometry;
+      g.setDrawRange(0,Math.round(g.attributes.position.count*data.flurry/100));
+      this.flakes.visible=!!data.flurry&&!w.cameraRig.reducedMotionQuery?.matches;
+    }
     if(w.driftEffects){
-      w.driftEffects.windX=.39+u.prlWind.value.x*sand*data.windSpeed*.065;
-      w.driftEffects.windZ=-.18+u.prlWind.value.y*sand*data.windSpeed*.065;
+      w.driftEffects.windX=.39+u.prlWind.value.x*wind*data.windSpeed*.065;
+      w.driftEffects.windZ=-.18+u.prlWind.value.y*wind*data.windSpeed*.065;
     }
     if(this.sky)this.sky.visible=!!data.clouds;
-    if(!sand&&!data.clouds&&data.shadow==='#ffffff')return;
+    if(!this.snowy&&!wind&&!data.clouds&&data.shadow==='#ffffff')return;
     u.prlField.value??=cloudField();
     if(data.clouds&&!this.sky){this.sky=skyLayer(u);scene.add(this.sky);}
     const terrain=w.environment.getObjectByName('rally-terrain')?.material;
     const materials=[terrain,...(w.roadMesh.visible?w.roadMaterials:[])];
     for(const m of materials){
       if(!m||this.bound.has(m))continue;
-      receiveWeather(m,u,this.sandy&&m===terrain);
+      receiveWeather(m,u,this.sandy&&m===terrain,this.snowy&&m===terrain);
       this.bound.add(m);
     }
   }
   tick(dt){
-    if(!this.world.cameraRig.reducedMotionQuery?.matches)this.uniforms.prlClock.value+=Math.min(.05,dt);
+    const reduce=this.world.cameraRig.reducedMotionQuery?.matches;
+    if(!reduce)this.uniforms.prlClock.value+=Math.min(.05,dt);
+    if(this.flakes)this.flakes.visible=!reduce&&this.flakes.geometry.drawRange.count>0;
   }
 }

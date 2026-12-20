@@ -282,8 +282,8 @@ export class World {
       this.rally.centre.set(drive.x,drive.y+.55,drive.z);
     }
     const contact=this.tyreContact;
-    contact.begin(this.rally?.at,1+(this.fleet?.session.rivals.length||0),this.renderer.shadowMap.enabled,this.rallyStage==='sand');
-    this.car.position.set(drive.x,(drive.y||0)+(contact.sand?0:.075),drive.z);
+    contact.begin(this.rally?.at,1+(this.fleet?.session.rivals.length||0),this.renderer.shadowMap.enabled,this.rallyStage==='sand'||this.rallyStage==='snow');
+    this.car.position.set(drive.x,(drive.y||0)+(contact.loose?0:.075),drive.z);
     const sink=drive.sink&&waterPose(drive.sink);
     const flip=drive.rollover;
     if(flip){
@@ -311,7 +311,7 @@ export class World {
     }
     const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit);
     const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
-    // At maximum impact shift the frame by ~0.65% of its height. Keep the
+    // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
     // same screen-space response at portrait zoom and in the chase cameras.
     const shake=rig.position.distanceTo(rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;
     const offset=this.cameraRig.drivingOffset(drive,running&&!this.rallyFilm?.mode,rig.contactOffset);
@@ -320,7 +320,7 @@ export class World {
     if(this.camera.fov!==rig.fov){this.camera.fov=rig.fov;this.camera.updateProjectionMatrix();}
     this.cameraReady=true;
     this.camera.updateMatrixWorld();
-    this.rallyFilm?.festival?.clearSight(this.camera,drive);
+    this.rallyFilm?.festival?.updateGrid(this.camera);
     if(this.scene.fog){
       // Keep the driving corridor clear at every zoom, including portrait.
       const haze=this.hazeScale??1;

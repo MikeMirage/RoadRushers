@@ -18,7 +18,7 @@ export function footprint(car,out,points){
   return true
 }
 
-function deposit(canvas,key){
+function deposit(canvas,key,winter){
   let seed=113
   for(const ch of key)seed=Math.imul(seed,31)+ch.charCodeAt(0)
   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -28,14 +28,16 @@ function deposit(canvas,key){
   function stain(x,z,w,h,opacity){
     c.save();c.translate(x,z);c.scale(w,h)
     const g=c.createRadialGradient(0,0,0,0,0,1)
-    g.addColorStop(0,'#48250e');g.addColorStop(.53,'#77421ba0');g.addColorStop(1,'#a7632600')
+    g.addColorStop(0,winter?'#385270':'#48250e')
+    g.addColorStop(.53,winter?'#82accc9c':'#77421ba0')
+    g.addColorStop(1,winter?'#acdcff00':'#a7632600')
     c.globalAlpha=opacity;c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
   }
   function drop(x,z,r){
     c.save();c.translate(x,z);c.rotate(random()*Math.PI)
     c.scale(r,r*(.45+.69*random()))
     c.globalAlpha=.42+.57*random()
-    c.fillStyle=['#331c0f','#6b391c','#4f2c15','#a16e38'][Math.floor(random()*4)]
+    c.fillStyle=(winter?['#afc6df','#dcefff','#f5ffff','#759cc7']:['#331c0f','#6b391c','#4f2c15','#a16e38'])[Math.floor(random()*4)]
     c.beginPath()
     for(let i=0;i<9;i++){
       const a=i*.698132,size=.56+random()*.66
@@ -53,7 +55,7 @@ function deposit(canvas,key){
       c.save()
       c.translate(x+half*5,z+13-n*6)
       c.rotate(-half*.36)
-      c.globalAlpha=(.22+random()*.45)*(1-n/16);c.fillStyle='#452612'
+      c.globalAlpha=(.22+random()*.45)*(1-n/16);c.fillStyle=winter?'#c8e1fa':'#452612'
       c.fillRect(-4.3,-1.55,8.6,3.1);c.restore()
     }
     for(let i=0;i<13;i++){
@@ -128,13 +130,16 @@ export function floorDirt(stage){
     }
     if(!footprint(car,mesh,points))return hide()
     mesh.updateMatrix()
-    const key=car.root.userData.vehicleId||car.opt.id
+    // Keep the meltwater colour through the rinse, while the body clears first.
+    const id=car.root.userData.vehicleId||car.opt.id
     const time=car.washTime?.value||0
+    const winter=time>0?lastKey===id+'-snow':car.powder?.value>amount*.5
+    const key=winter?id+'-snow':id
     const t=time>1.38?Math.round(time*30)/30:0
     const changed=rinse.value!==t||!mesh.visible||key!==lastKey||amount!==lastValue||night!==lastNight||!mesh.matrix.equals(last)
     if(!changed)return false
     if(key!==lastKey){
-      deposit(canvas,key);texture.needsUpdate=true;lastKey=key
+      deposit(canvas,key,winter);texture.needsUpdate=true;lastKey=key
     }
     rinse.value=t
     mesh.visible=true;last.copy(mesh.matrix);lastValue=amount;lastNight=night

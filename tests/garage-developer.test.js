@@ -51,14 +51,16 @@ test('folding is independent of garage ownership and the temporary test profile'
   assert.equal(JSON.stringify(league.state),before);
 });
 
-test('Developer has four rally courses and six real practice starts with no event or entry fee',()=>{
+test('Developer includes Norway with four desert courses and six sector starts without an entry fee',()=>{
   const league=new League(memory()),before=JSON.stringify(league.state);
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.equal((view.match(/data-dev-track=/g)||[]).length,10);
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,11);
+  assert.match(view,/data-dev-track="world-norway"/);
   for(const {id} of developerCourses()){
     const {settings}=developerPractice(id,null,'coda');
     assert.equal(settings.mode,'practice');assert.equal(settings.track.id,id);
-    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),'sand');
+    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),id==='world-norway'?'snow':'sand');
+    if(id==='world-norway')assert.equal(settings.weather,'snow');
     assert.equal(settings.raceRules.laps,1);
   }
   const c=new Circuit(developerPractice('sahara-cumbre','meta','coda').settings.track);

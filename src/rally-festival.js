@@ -149,8 +149,7 @@ export function rallyFestival(world,circuit){
     }
   }
   const projected=new T.Vector3();
-  function clearSight(camera,pose){
-    for(const {gate,area} of own)if(area.visible)gate.clearSight(camera.position,pose);
+  function updateGrid(camera){
     if(world.rallyFilm?.grid&&typeof document!=='undefined'){
       const site=own[0];
       projected.set(0,5.49,6.6).applyQuaternion(site.area.quaternion).add(site.area.position).project(camera);
@@ -160,5 +159,5 @@ export function rallyFestival(world,circuit){
       if(document.body.dataset.rallyGrid!==grid)document.body.dataset.rallyGrid=grid;
     }
   }
-  return {update,clearSight,prepareResult,hideResult,dispose(){map?.dispose();disposeSceneGroup(scene);}};
+  return {update,updateGrid,prepareResult,hideResult,dispose(){map?.dispose();disposeSceneGroup(scene);}};
 }

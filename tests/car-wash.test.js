@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
-import {RaceDust,dustDose,dustLevel,washCar,WASH_PRICE} from '../src/car-wash.js';
+import {RaceDust,dustDose,dustLevel,snowLevel,washCar,WASH_PRICE} from '../src/car-wash.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {buildVehicle} from '../src/vehicles.js';
 
@@ -56,6 +56,43 @@ test('each garage slot retains its own dirt including over a second run, one was
   assert.equal(dustLevel(clean.state,'bambino'),other);
   await assert.rejects(washCar(clean,'coda',clean.state.revision));
   assert.equal(clean.state.credits,initial-5);
+});
+
+test('snow packs the rolling band and floor, survives a reload and rinses with the same paid wash',async t=>{
+  const {league,storage,track}=start();
+  const car=buildVehicle(VEHICLES.find(v=>v.id==='coda'));
+  t.after(()=>car.dispose());
+  const drive={speed:20,grounded:true,road:{},rally:{type:'snow',snow:{ice:0}}};
+  const tick=()=>track.step(drive,1/120,{surface:'track',weather:'snow'});
+  track.attach('coda',car,false);
+  for(let i=0;i<600;i++)tick();
+  assert.ok(track.snow>.1&&track.flush());
+  assert.equal(dustLevel(league.state,'coda'),0);
+  track.attach('coda',car);
+  assert.equal(track.snow,0);
+  const initial=league.state.credits;
+  for(let i=0;i<600;i++)tick();
+  const snow=track.snow;
+  drive.rally.snow.ice=1;
+  for(let i=0;i<600;i++)tick();
+  assert.ok(track.snow>snow&&track.snow<1.3*snow);
+  for(const wheel of car.wheelSlots){
+    const bands=wheel.tire.geometry.getAttribute('snowBand');
+    assert.ok(bands.array.some(v=>v>120)&&bands.array.some(v=>v===0));
+  }
+  for(const mat of [car.materials.rubber,car.materials.Bastidor,car.materials.paint]){
+    const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <opaque_fragment>'};
+    mat.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.uSnow.value,track.snow);
+  }
+  assert.ok(track.flush());
+  const restored=new League(storage);
+  assert.ok(snowLevel(restored.state,'coda')>snow);
+  assert.equal(snowLevel(restored.state,'bambino'),0);
+  await washCar(restored,'coda',restored.state.revision);
+  assert.equal(restored.state.credits,initial-5);
+  assert.equal(restored.state.carSnow.coda,undefined);
+  assert.equal(dustLevel(restored.state,'coda'),0);
 });
 
 test('insufficient funds, unowned car, stale tabs and storage failures cannot charge or clean',async()=>{

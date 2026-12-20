@@ -3,7 +3,7 @@ import { FootprintAtlas } from './vehicle-footprint.js';
 import { SEA } from './rally-water.js';
 import { DECK_TOP } from './sahara-bridge.js';
 
-// The tyre cuts into loose sand by one percent of its *diameter*. Its
+// The tyre cuts into snow or loose sand by one percent of its *diameter*. Its
 // rolling radius, the handling model and the recorded pose stay unchanged.
 const SINK=.01, N=4, POINTS=(N+1)**2, INDICES=N*N*6;
 // Scale both axes equally for 90% of the projected chassis area.
@@ -74,8 +74,8 @@ export class VehicleContacts {
     this.corners=Array.from({length:4},()=>({}));
     scene.add(this.mesh);
   }
-  begin(at,cars=1,castShadows=true,sand=true){
-    this.sand=sand&&!!at?.contactHeight;
+  begin(at,cars=1,castShadows=true,loose=true){
+    this.loose=loose&&!!at?.contactHeight;
     this.at=at;
     this.belly=castShadows ? .46 : .62;
     this.count=0;
@@ -108,7 +108,7 @@ export class VehicleContacts {
     if(pose.grounded===false||pose.roadSupported===false||pose.rollover||pose.inWater||pose.sink)return;
     const sin=Math.sin(pose.heading),cos=Math.cos(pose.heading);
     const root=model.group,wheels=model.wheels;
-    if(this.sand&&root.userData.travel&&wheels?.length===4){
+    if(this.loose&&root.userData.travel&&wheels?.length===4){
       this.seatWheels(model,pose,opacity);
     }else if(opacity){
       // Sealed circuits keep their physics and ride height. Follow the

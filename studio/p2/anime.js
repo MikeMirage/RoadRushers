@@ -128,13 +128,82 @@ const washLayer=`
   }
 `
 
-export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
+// Powder accumulates in object space, so flakes rotate with the rubber.
+// Average out the grains in distant views to avoid scintillation in motion.
+const powderShader=`
+  uniform float uSnow;
+  float packGrain(vec2 cell){
+    vec3 n=fract(floor(cell).xyx*.1031);
+    n+=dot(n,n.yzx+33.33);
+    return fract((n.x+n.y)*n.z);
+  }
+  vec3 snowCoat(vec3 light, vec3 p, float weight, float rate, float up){
+    vec2 uv=vec2(p.x+.73*p.z,p.y-.52*p.z);
+    float pixel=max(length(dFdx(uv)),length(dFdy(uv)));
+    float grains=mix(packGrain(uv*122.),.5,smoothstep(.003,.016,pixel));
+    float clump=mix(packGrain(uv*23.),.5,smoothstep(.018,.067,pixel));
+    float load=weight*(1.-exp(-rate*uSnow));
+    float mask=smoothstep(.14,.78,load+.63*(clump-.5)+.36*(grains-.5));
+    float coverage=min(.88,load*.32+mask*.57*smoothstep(0.,.17,load));
+    float shade=.55+.21*up+.13*grains+.11*clump;
+    vec3 frost=mix(vec3(.29,.43,.61),vec3(.95,.985,1.),shade);
+    return mix(light,frost*(.72+.24*up),coverage);
+  }`
+
+function snowRunningGear(car){
+  const m=car.materials
+  // Trim is batched with discs and the cabin in race quality. Mark only
+  // the rolling band, leaving the rim, brake rotor and spare tyre clean.
+  const rubber=new Set([m.Caucho,m.Rotulo,m.RoadTrim||m.Grafito].filter(Boolean))
+  const mark=(node,radius,knobby)=>{
+    if(!node.isMesh||!rubber.has(node.material))return
+    const g=node.geometry,p=g.attributes.position,band=new Uint8Array(p.count)
+    if(radius)for(let i=0;i<p.count;i++){
+      const radial=Math.hypot(p.getY(i),p.getZ(i))/radius
+      // The contact faces shed snow first. Leave it packed between lugs.
+      const recess=knobby?1-.93*T.MathUtils.smoothstep(radial,.936,.976):.68
+      band[i]=Math.round(255*recess*T.MathUtils.smoothstep(radial,.77,.963))
+    }
+    else if(node.material===m.RoadTrim||node.name==='Carroceria · Grafito')
+      for(let i=0;i<p.count;i++)band[i]=Math.round(101*(1-T.MathUtils.smoothstep(p.getY(i),.18,.55)))
+    g.setAttribute('snowBand',new T.BufferAttribute(band,1,true))
+  }
+  car.body.traverse(o=>mark(o,0))
+  car.markSnowTyres=()=>{
+    const blocks=car.kit.tires===3||!car.kit.tires&&(car.opt.raid||car.opt.id==='raptor')
+    for(const {spin,radius} of car.wheels)spin.traverse(o=>mark(o,radius,blocks))
+  }
+  car.markSnowTyres()
+  for(const mat of [...rubber,m.Bastidor].filter(Boolean)){
+    const chassis=mat===m.Bastidor
+    const before=mat.onBeforeCompile,cache=mat.customProgramCacheKey()
+    mat.customProgramCacheKey=()=>cache+(chassis?'-powder-frame':'-powder-tyre')
+    mat.onBeforeCompile=function(shader,renderer){
+      before.call(this,shader,renderer)
+      shader.uniforms.uSnow=car.powder
+      shader.vertexShader=(chassis?'':'attribute float snowBand;\n')+'varying vec4 vPack;\n'+
+        shader.vertexShader.replace('#include <begin_vertex>',
+          '#include <begin_vertex>\n vPack=vec4(position,'+(chassis?'.84':'snowBand')+');')
+      shader.fragmentShader='varying vec4 vPack;\n'+powderShader+'\n'+shader.fragmentShader.replace(
+        '#include <opaque_fragment>',`
+          if(uSnow>0.){
+            float top=inverseTransformDirection(normal,viewMatrix).y;
+            outgoingLight=snowCoat(outgoingLight,vPack.xyz,vPack.w,${chassis?'7.':'12.'},top);
+          }
+          #include <opaque_fragment>`)
+    }
+  }
+}
+
+export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=true}={}){
   const cel=style.cel,rim=style.anime&&!garage
   if(!cel&&!rim)return
   const {materials:m}=car
+  car.powder={value:0}
+  if(weathering)snowRunningGear(car)
   const angle=T.MathUtils.degToRad(animeDefaults.rimTurn)
   const uniforms={
-    uBodyH:{value:car.opt.h},uDust:{value:0},
+    uBodyH:{value:car.opt.h},uDust:{value:0},uSnow:car.powder,
     uCel:{value:new T.Vector3(animeDefaults.celStrength*.01*(garage?1:.72),animeDefaults.vertical*.01,animeDefaults.bands)},
     uRimAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     uRimCold:{value:new T.Color(animeDefaults.rimBlue)},uRimWarm:{value:new T.Color(animeDefaults.rimPink)}
@@ -146,7 +215,8 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
   for(const mat of new Set([m.Esmalte,m.Franjas,m.Contraste,m.Bermellon,m.Marfil,m.Cristal])){
     const before=mat.onBeforeCompile,cache=mat.customProgramCacheKey(),glass=mat===m.Cristal
     mat.userData.carAnime=true
-    mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')
+    const frost=weathering&&!glass
+    mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')+(frost?'-winter':'')
     mat.onBeforeCompile=function(shader,renderer){
       before.call(this,shader,renderer)
       Object.assign(shader.uniforms,uniforms)
@@ -171,6 +241,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
         uniform vec3 uCel, uRimWarm, uRimCold;
         uniform vec2 uRimAxis;
         uniform float uBodyH,uDust;
+        ${frost?powderShader:''}
         ${garage?'uniform float uWash; varying vec3 vWash;':''}
       `+shader.fragmentShader.replace('#include <opaque_fragment>',`
         {
@@ -178,6 +249,12 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
           ${cel?celLayer(glass):''}
           ${glass?'':dustLayer}
+          ${frost?`if(uSnow>0.){
+            float h=vCar.y/max(uBodyH,.1);
+            float crust=1.-smoothstep(.10,.45,h);
+            float splatter=(1.-smoothstep(.22,.60,h))*smoothstep(.67,.94,packGrain(vCar.xz*37.+vCar.y*17.));
+            outgoingLight=snowCoat(outgoingLight,vCar,.81*crust+.23*splatter,4.3,nShop.y);
+          }`:''}
           ${garage&&!glass?washLayer:''}
           ${rim?trackRim:''}
         }

@@ -46,6 +46,14 @@ test('LED shows each cut, the launch, branding and the finish separately',()=>{
 test('the stage is batched, paint climbs under the active camera and the pyrotechnics are time-limited',()=>{
   const scene=new T.Scene(),environment=buildVenueBackdrop(route);
   const f=rallyFestival({scene,environment},route);
+  const beam=scene.getObjectByName('PRL LED').parent;
+  for(const name of ['PRL LED','Celosía y bastidor','Focos · línea']){
+    const mesh=beam.getObjectByName(name);
+    assert.ok(mesh.visible&&beam.visible);
+    assert.equal(mesh.material.transparent,false);
+    assert.equal(mesh.material.opacity,1);
+    assert.equal(mesh.material.depthWrite,true);
+  }
   const sparks=scene.getObjectByName('Bengalas'),paint=scene.getObjectByName('Pintura PRL');
   const chips=scene.getObjectByName('Confeti');
   const banks=scene.getObjectsByProperty('name','Afición');

@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {RallyInteraction} from '../src/rally-interaction.js'
+import {CameraRig} from '../src/camera.js'
+import {createDrive} from '../src/rally-drive.js'
+import {VEHICLES} from '../src/game-catalog.js'
 import {registerBoulders,resolveBoulders} from '../src/rally-boulders.js'
 import {buildVenueBackdrop} from '../src/time-attack-venue.js'
 import {Circuit} from '../src/circuit.js'
@@ -77,6 +80,35 @@ test('a solid rock deflects only off track, the vehicle can escape with automati
  car.vz=15;car.z=0
  resolveBoulders(car,1/120)
  assert.equal(car.z,0)
+})
+
+test('trunks slow a grazing car even over a bump and give one damped camera rattle',()=>{
+ for(const kind of ['palm','tree']){
+  const c=new Circuit(playgroundTracks().find(t=>t.id==='world-norway'))
+  const drive=createDrive(c,VEHICLES.find(v=>v.id==='coda'))
+  const tree={kind,x:.88,z:1.46,y:0,radius:.21,height:2.3}
+  const release=registerBoulders(c,[tree])
+  const cam=new CameraRig(),quiet=new CameraRig({reducedMotionQuery:{matches:true}})
+  Object.assign(drive,{x:0,z:0,y:3,heading:0,vx:0,vz:24,speed:24,grounded:false})
+  drive.road.edgeDistance=-.1
+  resolveBoulders(drive,1/120)
+  assert.equal(drive.speed,24)
+  drive.y=.24
+  resolveBoulders(drive,1/120)
+  const pose=drive.interpolated(1),speed=drive.speed
+  assert.ok(speed<21&&speed>9&&pose.contactPulse.trunk)
+  resolveBoulders(drive,1/120)
+  assert.equal(drive.speed,speed)
+  cam.updateContact(0,pose,false);quiet.updateContact(0,pose,false)
+  assert.equal(quiet.contactOffset.length(),0)
+  const kick=cam.contactOffset.clone()
+  assert.ok(kick.length()>.08)
+  cam.updateContact(.06,pose,false)
+  assert.ok(kick.dot(cam.contactOffset)<0)
+  for(let i=0;i<60;i++)cam.updateContact(1/60,pose,false)
+  assert.ok(cam.contactOffset.length()<.001)
+  release()
+ }
 })
 
 test('the three playable rally biomes expose real scene instances and terrain heights',()=>{

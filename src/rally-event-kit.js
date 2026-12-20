@@ -62,7 +62,7 @@ export function eventPortal(area,half,z){
       b.add('tube',0xfff0c0,s*(half+1.31)+j*.54,7.99+h,face*.235-.17*h,.184,.106,.184,halfPi-.17);
     }
   },true);
-  const frame=moduleMesh(beam,'Celosía y bastidor',b=>{
+  moduleMesh(beam,'Celosía y bastidor',b=>{
     b.add('box',black,0,5.48,0,span+.27,2.57,1.08);
     for(const s of [-1,1]){
       b.add('box',ink,0,4.29,s*1.0,span+.41,.135,.77);
@@ -76,31 +76,14 @@ export function eventPortal(area,half,z){
       }
     }
   });
-  const strips=moduleMesh(beam,'Focos · línea',b=>{
+  moduleMesh(beam,'Focos · línea',b=>{
     for(const s of [-1,1])for(let i=-5;i<=5;i++){
       b.add('box',i===0?white:i<0?blue:red,span*i/11,4.263,s*1.393,span/11-.066,.074,.04);
       b.add('box',0xffeed6,span*i/11,4.207,s*.53,.53,.057,.4);
     }
   },true);
-  const material=[frame.material,strips.material];
-  const display=ledWall(beam,span,material);
-  for(const m of material)m.transparent=true;
-  // Project the sight line to roof height. Only the lintel dissolves.
-  // Supports keep their depth even in a near-vertical phone view.
-  function clearSight(camera,pose){
-    const point=area.position,yaw=area.rotation.y;
-    const k=(point.y+5.5-pose.y-.67)/(camera.y-pose.y-.67);
-    let a=1;
-    if(k>0&&k<1){
-      const x=pose.x+(camera.x-pose.x)*k-point.x;
-      const u=pose.z+(camera.z-pose.z)*k-point.z;
-      const distance=Math.abs(x*Math.sin(yaw)+u*Math.cos(yaw)-z);
-      a=T.MathUtils.smoothstep(distance,3.62,5.08);
-    }
-    beam.visible=a>.02;
-    for(const m of material){m.opacity=a;m.depthWrite=a>.97;}
-  }
-  return {display,clearSight,beam};
+  // Keep the sign and the truss solid as the car passes underneath.
+  return {display:ledWall(beam,span),beam};
 }
 
 // Printed modules share the eight PRL/sponsor designs used by the flags.

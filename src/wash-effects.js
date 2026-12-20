@@ -8,6 +8,7 @@ const v=(...a)=>new T.Vector3(...a);
 // pre-wash dirt. Never write intermediate values into the garage or wallet.
 export function washCycle(model,dirt){
   const car=model.serviceCar,paint=model.materials.paint;
+  const snow=car.powder?.value??0;
   const finish=model.customization?.finish;
   const glossy=finish!=='matte'&&finish!=='satin'&&(
     finish==='gloss'||paint.clearcoat>.2||paint.metalness>.32||paint.roughness<.36);
@@ -23,7 +24,8 @@ export function washCycle(model,dirt){
       if(closed)return;
       time.value=t;foam.step(t);
       // The shader also removes dirt behind the moving rinse front.
-      model.setDust(dirt*(1-ramp(t,1.45,3.95)));
+      const remaining=1-ramp(t,1.45,3.95);
+      model.setDust(dirt*remaining,snow*remaining);
       cycle.floor=dirt*(1-ramp(t,2.75,4.45));
       sheen?.step(t-4.12);
     },

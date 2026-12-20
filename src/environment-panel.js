@@ -6,6 +6,7 @@ const groups={
   Sombras:['shadows','softness','shadow','bounce'],
   Aire:['haze','mist','clouds','cloudSpeed','direction'],
   Arena:['wind','windSpeed','direction','sand'],
+  Nieve:['flurry','spindrift','windSpeed','direction'],
   Lente:['vignette','focus']
 };
 
@@ -72,7 +73,7 @@ export function mountEnvironmentPanel(host,look,notify){
     get open(){return !root.hidden;},close,
     show(){
       draft={...look.saved};
-      nav.innerHTML=Object.keys(groups).filter(key=>key!=='Arena'||look.sandy).map(k=>`<button type="button">${k}</button>`).join('');
+      nav.innerHTML=Object.keys(groups).filter(key=>(key!=='Arena'||look.sandy)&&(key!=='Nieve'||look.snowy)).map(k=>`<button type="button">${k}</button>`).join('');
       root.hidden=false;
       root.querySelector('header small').textContent=look.world.circuit.config.name?.replace('Sáhara · ','')||'PAUSA';
       host.classList.add('editing-environment');

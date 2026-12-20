@@ -67,7 +67,7 @@ import './league.css';
 import './economy.css';
 import {upgradedVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 import {EconomyCelebration} from './economy-celebration.js';
-import {RaceDust,dustLevel} from './car-wash.js';
+import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
 import {League,eventById,LEAGUES} from './league.js';
 import {renderLeague,renderReward,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
@@ -763,7 +763,10 @@ function changePreferences(next){
   $('preferences-save-status').textContent=saved?'Ajustes guardados.':'Aplicado durante esta sesión.';
 }
 
-function recordKey() { return `roadrushers.v3.${settings.track.id}.${settings.vehicle.id}.${settings.surface}.${settings.weather}.${settings.pace}`; }
+function recordKey() {
+  const key=`roadrushers.v3.${settings.track.id}.${settings.vehicle.id}.${settings.surface}.${settings.weather}.${settings.pace}`;
+  return drive.rally?.type==='snow'?key+'.snow'+timingContext.category.stageRevision:key;
+}
 function readBest() {
   if(practiceSection||developerRun){best=previousPersonalLap=null;$('best-time').textContent=formatTime(null);return;}
   if(timeAttackEventId){best=timeAttackProgress.get(timeAttackEventId,timingContext).bestTime;previousPersonalLap=best;$('best-time').textContent=formatTime(best);return;}
@@ -1258,7 +1261,7 @@ async function getGarage(){
   if(world?.flat)return garage ||= new CanvasGarage(id=>inspectVehicle(id));
   const {GarageView}=await import('./garage.js');
   garage ||= new GarageView(id=>{if(garageSurface==='home')openGarage(id,'hub');else inspectVehicle(id);},id=>dustLevel(league.state,id),
-    (t,side)=>audio.washStep(t,side));
+    (t,side)=>audio.washStep(t,side),id=>snowLevel(league.state,id));
   return garage;
 }
 async function mountHomeGarage(){
@@ -1485,8 +1488,9 @@ function makeSession(rebuild,sector=null) {
   haptics.reset({edgeHitId:drive.edgeHitId});
   timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
   if(drive.rally){
-    timingContext.key+='-rally-1-'+drive.rally.type;
-    timingContext.category={...timingContext.category,rally:drive.rally.type,stageRevision:1};
+    const revision=drive.rally.type==='snow'&&!timeAttackEventId?2:1;
+    timingContext.key+='-rally-'+revision+'-'+drive.rally.type;
+    timingContext.category={...timingContext.category,rally:drive.rally.type,stageRevision:revision};
   }
   if(competitionRun&&(competitionRun.courseEventId!==timeAttackEventId||competitionRun.contextKey!==timingContext.key||competitionRun.rulesSignature!==timingContext.timeAttack?.signature))throw new Error('Las reglas del reto han cambiado. Vuelve a elegirlo.');
   timeAttackSplits=timeAttackEventId?new TimeAttackSplits({contextKey:timingContext.key}):null;

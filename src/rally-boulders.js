@@ -56,7 +56,8 @@ export function registerBoulders(circuit,props,onFall){
   for(const prop of props){
     const {x,z,radius,kind,hull,height}=prop,trunk=isTrunk(prop);
     if(!trunk&&(kind!=='rock'||radius<LOOSE_RADIUS))continue;
-    const size=hull?Math.max(...hull.map(p=>Math.hypot(p.x-x,p.z-z))):radius;
+    // Catch the lower branches too, without using the crown as a collider.
+    const size=trunk?radius+(kind==='tree'?.17:.08):hull?Math.max(...hull.map(p=>Math.hypot(p.x-x,p.z-z))):radius;
     const peak=prop.roof?.peak??(prop.y??0)+height;
     const rock={x,z,radius:size,hull,height,peak,roof:prop.roof,tree:trunk?{prop,fallen,onFall}:null};
     const r=size+2.5;
@@ -115,10 +116,9 @@ function contact(rock,x,z,fx,fz,half,radius){
   return {nx,nz,overlap,t:half*Math.sign(nx*fx+nz*fz)}
 }
 
-// Rounded front and rear. Only the incoming normal component rebounds.
-// A glancing blow keeps its full tangent speed and does not reduce engine power.
+// Rocks rebound along the normal. A falling trunk also scrubs some tangential speed.
 export function resolveBoulders(car,dt,inFlight=false){
-  if(car.road.edgeDistance<=0)return;
+  if(car.road.edgeDistance < -2.5)return;
   const rocks=fields.get(car.circuit.route)?.get(key(tile(car.x),tile(car.z)));
   if(!rocks)return;
   const {vehicle:v,rally}=car;
@@ -128,9 +128,13 @@ export function resolveBoulders(car,dt,inFlight=false){
   const fx=Math.sin(car.heading),fz=Math.cos(car.heading);
   let changed=false,steered=false;
   for(const rock of rocks){
-    if(rock.tree&&(!car.grounded||rock.tree.fallen.has(rock.tree.prop)))continue;
-    if(!rock.tree){
-      const bottom=rally.roll?rally.roll.y-rally.roll.cg:car.y;
+    const bottom=rally.roll?rally.roll.y-rally.roll.cg:car.y;
+    if(rock.tree){
+      // A hop over the verge lifts the tyres, not the whole car over the tree.
+      const {prop,fallen}=rock.tree;
+      if(fallen.has(prop)||bottom>=rock.peak||bottom+(v.bodyHeight??1.4)<(prop.y??0))continue;
+    }else{
+      if(car.road.edgeDistance<=0)continue;
       if(bottom>=rock.peak-.025)continue;
       // A car landing on a sloped cap is supported vertically. Do not
       // project it all the way to the side of the much wider base.
@@ -146,23 +150,25 @@ export function resolveBoulders(car,dt,inFlight=false){
     const closing=nx*car.vx+nz*car.vz;
     if(rock.tree){
       if(closing<=0)continue;
-      // A rooted trunk takes momentum along the contact normal only.
-      // Once uprooted it no longer has a collision volume, even on the
-      // next physics tick before the renderer starts the fall.
+      // Charge the breakaway impulse once, before the rendered fall begins.
       const {prop,fallen,onFall}=rock.tree;
       const mass=v.handling?.mass??(v.design?.shape==='utility'?1550:1150);
-      const wood=Math.min(2400,Math.max(450,Math.PI*rock.radius**2*rock.height*1200));
-      const impulse=closing*wood/(mass+wood);
-      const force=Math.min(1,impulse/11);
+      const wood=Math.min(2400,Math.max(450,Math.PI*prop.radius**2*prop.height*1200));
+      const loss=Math.min(.60,Math.max(.35,wood/(mass+wood)));
+      const normal=closing*loss,drag=.12+.14*loss;
+      const dx=nx*normal+(car.vx-nx*closing)*drag;
+      const dz=nz*normal+(car.vz-nz*closing)*drag;
+      const impulse=Math.hypot(dx,dz),force=Math.min(1,impulse/10);
       fallen.add(prop);
       onFall?.(prop,car);
-      car.vx-=nx*impulse;car.vz-=nz*impulse;
+      car.vx-=dx;car.vz-=dz;
       car.speed=Math.hypot(car.vx,car.vz);
-      car.angularSpeed-=t*(nx*fz-nz*fx)*impulse*.075;
+      car.angularSpeed-=t*(nx*fz-nz*fx)*normal*.075;
       car.impact=Math.max(car.impact,force);
       car.pitchVelocity+=(nx*fx+nz*fz)*force*.32;
       car.rollVelocity+=(nx*fz-nz*fx)*force*.27;
       if(impulse>.35){
+        car.contactKick?.(nx,nz,force,true);
         car.edgeHitId++;car.edgeImpact=force;car.edgeNormalX=nx;car.edgeNormalZ=nz;
         car.edgeClosingSpeed=impulse;car.edgePan=(nx*fz-nz*fx)*.65;
         if(force>.25)rally.strike={x:prop.x,z:prop.z,nx,nz,strength:force*.72};

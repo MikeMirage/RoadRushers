@@ -1,5 +1,6 @@
 import { accumulateDamage,impairedVehicle,steeringShake } from './race-damage.js';
 import { sandProfile } from './road-relief.js';
+import { snowPatches, snowSurface, snowTyres } from './snowpack.js';
 import { releaseBank,rollTick } from './rally-roll.js';
 import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
@@ -94,10 +95,12 @@ class RaceDrive extends DriveModel {
     this.wear=wear;
   }
   stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
+    surface=snowSurface(this,surface);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     return super.stepHandling(dt,input,surface,weather,activeSurface,pace,throttle);
   }
   stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle){
+    surface=snowSurface(this,surface);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     return super.stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle);
   }
@@ -128,9 +131,9 @@ class RaceDrive extends DriveModel {
     this.contactPulse=null;this.pulseCooldown=0;
   }
   // Render-only event. Do not retrigger damage or audio during sustained contact.
-  contactKick(nx,nz,strength){
-    if(this.pulseCooldown>0&&strength<=this.contactPulse.strength+.18)return;
-    this.contactPulse={nx,nz,strength};this.pulseCooldown=.15;
+  contactKick(nx,nz,strength,trunk=false){
+    if(!trunk&&this.pulseCooldown>0&&strength<=this.contactPulse.strength+.18)return;
+    this.contactPulse={nx,nz,strength,trunk};this.pulseCooldown=.15;
   }
   step(dt,input,surface,weather,pace,brake,throttle){
     // Only a continued brake command at a complete stop selects reverse.
@@ -148,6 +151,7 @@ class RaceDrive extends DriveModel {
       input=Math.max(-1,Math.min(1,input+steeringShake(this)));
       this.vehicle=impaired;
     }
+    if(this.rally?.snow&&!this.homologated&&this.road.edgeDistance<=.2)this.vehicle=snowTyres(this.vehicle);
     try{super.step(dt,input,surface,weather,pace,brake,throttle);}
     finally{this.vehicle=original;}
     if(this.respawned){
@@ -199,6 +203,7 @@ class RallyDrive extends RaceDrive {
     super.reset(support,progress,offset);
     this.y=this.previousPose.y=this.renderPose.y=this.road.y;
     this.rally={type,progress,offTime:0,drag:0,penaltyLeft:0,penaltyTotal:0,respawn:false};
+    if(type==='snow')this.rally.snow={field:snowPatches(route)};
     if(type==='sand'){
       this.rally.contacts=new Float32Array(4);
       this.rally.prior=new Float32Array(4);

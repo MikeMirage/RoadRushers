@@ -32,8 +32,9 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 320);
+  assert.equal(checked.checkedFiles, 322);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/rally-standings.js']);
+  for(const f of ['src/fjord-weather.js','src/snowpack.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);
   for (const file of ['src/car-wash.js', 'src/wash-audio.js', 'src/wash-effects.js', 'studio/p2/floor-dirt.js']) assert.ok(MOBILE_RUNTIME_PINNED_FILES[file]);
   for (const name of ["car-reveal.js", "drift-reveal.js", "fireworks.wav", "new-car-unlocked.wav", "pack-3d.js", "pack-effects.js", "pack-model.js", "pack-opening.js", "pack-sound.js", "reveal-audio.js", "reveal-engine.js", "upgrade-complete.wav", "upgrade-show.js", "car-progression.js", "garage-card-art.js", "garage-shop.js", "garage-shop.css", "workshop-store.js", "crest-3d.js", "driver-identity.css", "driver-rank.js", "team-liveries.js", "driver-showcase.js", "driver-showcase.css", "team-debut.js", "podium-3d.js", "player-banner.js", "team-art.js", "flag-countries.js", "duel-flags.js", "victory-cup.js"]) assert.ok(MOBILE_RUNTIME_PINNED_FILES[`src/${name}`], name);
   assert.deepEqual(checked.publicHtml.actual, checked.publicHtml.expected);

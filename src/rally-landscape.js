@@ -49,8 +49,8 @@ export function setRallyLight(world,weather) {
   const haze=weather==='fog', overcast=weather==='rain'||haze;
   const dunes=kind==='desert',pines=kind==='forest',jungle=kind==='jungle';
   // The far field falls out of focus but the car and the next apex stay sharp.
-  world.renderPipeline?.setLens(pines?1.86:jungle?1.16:dunes?1.12:0);
-  world.penumbra=pines?.245:jungle?.29:dunes?.104:0;
+  world.renderPipeline?.setLens(pines?1.86:jungle?1.16:dunes?1.12:kind==='fjord'?1.06:0);
+  world.penumbra=pines?.245:jungle?.29:dunes?.104:kind==='fjord'?.118:0;
   sun.shadow.radius=1;
   Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,far:230});
   sun.shadow.camera.updateProjectionMatrix();
@@ -60,13 +60,14 @@ export function setRallyLight(world,weather) {
     city ? [kind==='tokyo'?0xaccdff:0xffbdd8,0x9cc7ff,0xb76f93,kind==='tokyo'?0x273759:0x60456c,2.5,1.85,-86,68,41,1.08] :
     jungle&&!haze ? [0xffedc1,0xb6d7ec,0x78a685,0xffedbd,3.95,1.94,-47,74,84,1.09] :
     overcast ? [0xdeecff,0xd1e8ff,0x869ea4,haze?0xc9d6da:0x819ea9,2.05,2.66,-53,90,35,1.04] :
+    kind==='fjord' ? [0xffefdb,0x99c9ff,0x8c97c4,0xc6daef,3.35,2.38,-85,72,44,1.04] :
     snow ? [0xffdcc2,0x99c9ff,0x8c97c4,0xc6daef,3.57,2.38,-102,53,38,1.04] :
     dunes ? [0xffdaac,0x928bf6,0xff845b,0xffbc89,4.78,1.49,47,69,84,1.12] :
     pines?[0xffe1ac,0x87c7ff,0x8fae75,0xffe4ad,4.72,1.59,-76,59,65,1.09]:
     gold ? [0xffb670,0xb9d2ff,0xb07883,0xffbe97,4.45,2.18,-97,52,57,1.16] :
     forest ? [0xffdf9c,0xbadfff,0x659665,0x9fcbb9,4.25,1.9,-82,81,48,1.12] :
       [0xffe3b4,0xc4ebff,0x74a995,0x97d7ea,3.72,2.08,-71,88,56,1.12];
-  sun.color.setHex(key);sun.intensity=power;sun.shadow.intensity=!place ? .65 : jungle&&!haze ? .78 : overcast ? .44 : pines?.895:dunes?.94:.79;
+  sun.color.setHex(key);sun.intensity=power;sun.shadow.intensity=!place ? .65 : jungle&&!haze ? .78 : overcast ? .44 : pines?.895:dunes?.94:kind==='fjord'?.90:.79;
   hemisphere.color.setHex(sky);hemisphere.groundColor.setHex(bounce);hemisphere.intensity=fill;
   renderer.toneMappingExposure=exposure;
   scene.background=new THREE.Color(mist);
@@ -401,7 +402,7 @@ const jungleReflection=`
 // the lap seam. Separate sets of tracks wander and overlap on the same soil.
 function paintTrail(material,type,relief,wet,clock,ice){
   const sand=type==='sand',snow=type==='snow';
-  const tint=new THREE.Color(sand?'#ff9c4f':wet?'#a45f37':'#94bce0');
+  const tint=new THREE.Color(sand?'#ff9c4f':wet?'#a45f37':'#9dc1e4');
   if(sand)material.userData.bedTint=tint;
   const pools=wet&&puddleMap();
   if(wet)material.addEventListener('dispose',()=>pools.dispose());
@@ -510,7 +511,7 @@ function paintTrail(material,type,relief,wet,clock,ice){
         worn+=vec3(.07,.053,.036)*smoothstep(.66,.96,wind)*gleam;
         // Short frozen stream between the firs. Shade it on the existing
         // plateau so tyres and spray share the actual bank elevation.
-        vec2 floe=(q-iceBasin.xy)*.33;
+        vec2 floe=(q-iceBasin.xy)*.29;
         vec2 iceUV=vec2(dot(floe,iceBasin.zw),dot(floe,vec2(-iceBasin.w,iceBasin.z)));
         float distanceToSnow=length(iceUV*vec2(1.08,1.13))+.046*waves+.021*lens-.041*wind;
         float iceMask=(1.-smoothstep(.897,1.017,distanceToSnow))*smoothstep(1.01,1.41,edge);
@@ -710,7 +711,7 @@ function makeTerrain(circuit,root,place,random) {
   g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   g.setIndex(index);g.computeVertexNormals();
   const map=grit(random,desert);
-  if(place.bankRelief!==false&&desert)map.anisotropy=4;
+  if(place.bankRelief!==false&&(desert||fjord))map.anisotropy=4;
   const mat=new THREE.MeshLambertMaterial({map,vertexColors:true});
   if(stage){
     g.setAttribute('aTrail',new THREE.BufferAttribute(trail,3));

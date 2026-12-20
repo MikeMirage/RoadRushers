@@ -105,6 +105,7 @@ const dustShading=`
       vec3 fill=snow?vec3(.43,.61,.95):vec3(.19,.215,.269);
       vec3 sky=snow?vec3(1.59,1.84,2.05):vec3(1.01,.985,.943);
       front=mix(fill,sky,scatter)+.15*pow(sun,4.);
+      if(snow)front*=mix(vec3(.39,.57,.86),vec3(1.),vSunlight);
       shade*=snow?.33:.46;
     }else{
       // The colour attribute carries the linear albedo sampled at birth.
@@ -189,7 +190,7 @@ function particleMaterial(texture,volume,sun,shading){
       vCover=aCover;
       vSunlight=1.;
       #if defined(PRL_DUST_SUN) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF)
-        if(aOpacity>0. && aDust.x>=-1. && aDust.x!=0. && aDust.x<8.)
+        if(aOpacity>0. && aDust.x>=-1. && aDust.x!=0. && aDust.x<16.)
           vSunlight=visibility(position,clamp(aSize*.175,.064,.84));
       #endif
       vCloud=vec4(0.);
@@ -227,20 +228,24 @@ export class DriftEffects {
     // A drift compresses loose sand into a wide, soft track. Keep the
     // sharply cut tyre marks on hard surfaces.
     this.powder={value:0};
+    this.frost={value:0};
     const prints=new THREE.BufferAttribute(new Float32Array(TRAIL_COUNT*6),1).setUsage(THREE.DynamicDrawUsage);
     this.trailGeometry.setAttribute('aPrint',prints);
     this.trails.material.onBeforeCompile=shader=>{
       shader.uniforms.powder=this.powder;
+      shader.uniforms.frost=this.frost;
       shader.vertexShader='attribute float aPrint;varying float vPrint,vAcross;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
         vPrint=aPrint;int id=gl_VertexID%6;
         vAcross=id==2||id==3||id==5?1.:-1.;`);
-      shader.fragmentShader='uniform float powder; varying float vPrint,vAcross;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      shader.fragmentShader='uniform float powder,frost; varying float vPrint,vAcross;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
         float x=abs(vAcross);
-        float loose=max(powder,vPrint);
+        float loose=max(frost,max(powder,vPrint));
         diffuseColor.a*=(1.-loose*smoothstep(.12,1.,x))*(1.+(.76+.54*powder)*vPrint);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.085,.018),powder*vPrint);
         // A fine raised lip and a soft compacted centre outside the line.
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.88,.64),vPrint*smoothstep(.52,.78,x)*.72);
+        vec3 crest=mix(vec3(1.,.88,.64),vec3(1.,1.12,1.22),frost);
+        float lip=mix(vPrint*smoothstep(.52,.78,x)*.72,smoothstep(.36,.73,x)*.86,frost);
+        diffuseColor.rgb=mix(diffuseColor.rgb,crest,lip);
         #include <opaque_fragment>`);
     };
     this.trails.frustumCulled = false;
@@ -366,7 +371,7 @@ export class DriftEffects {
     const stage=stageType(config);
     if(stage)surface=stage==='snow'?'ice':stage;
     const loose=drive.inWater?ROOST.water:ROOST[surface];
-    const sand=surface==='sand';
+    const sand=surface==='sand',snow=stage==='snow';
     this.terrain=sand?terrainAt:null;
     if(sun)this.sun.copy(sun);
     if(sand){
@@ -375,7 +380,8 @@ export class DriftEffects {
       this.tint.setRGB(1-.88*cool,1-.52*cool,1+2.48*cool);
     }
     this.powder.value=sand?1:0;
-    this.trails.material.opacity=sand?.132:stage?.17:.38;
+    this.frost.value=snow?1:0;
+    this.trails.material.opacity=sand?.132:snow?.28:stage?.17:.38;
     if(surface!==this.surface){
       this.trails.material.color.set(surface==='ice'?(stage?'#6599c3':'#d7eff0'):sand?'#bf692e':'#251e19');
       this.surface=surface;
@@ -423,7 +429,7 @@ export class DriftEffects {
     }
     if(running&&!drive.hero&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
     if ((sliding||throwing) && this.hasLastTires) {
-      if(sliding||onLooseGround)for(let side=0;side<2;side++){
+      if(sliding||onLooseGround||snow)for(let side=0;side<2;side++){
         if(!tires[side].wet&&!this.lastTires[side].wet)
           this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
       }
@@ -466,8 +472,8 @@ export class DriftEffects {
         }
       }
     } else this.emitTime=0;
-    if(throwing&&loose===ROOST.sand&&this.sandMode!=='classic'&&this.hasLastTires&&!drive.rollover)
-      this.contactSpray(dt,drive.speed,drive.slip||0,fx,fz);
+    if(throwing&&(snow||loose===ROOST.sand&&this.sandMode!=='classic')&&this.hasLastTires&&!drive.rollover)
+      this.contactSpray(dt,drive.speed,drive.slip||0,fx,fz,snow);
     else for(const t of tires)t.phase=0;
     if (running) {
       for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y;this.lastTires[i].wet=tires[i].wet; }
@@ -547,7 +553,7 @@ export class DriftEffects {
   mark(a, b, offRoad=false, terrainAt=null) {
     const dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
     if (length < 0.005 || length > 3) return;
-    const width=offRoad?.205:this.powder.value?.245:.11;
+    const width=offRoad?.205:this.powder.value?.245:this.frost.value?.174:.11;
     const nx = -dz / length * width, nz = dx / length * width;
     const offset = this.trailIndex % TRAIL_COUNT * 18;
     this.trailPositions.set([
@@ -572,7 +578,7 @@ export class DriftEffects {
   // The long-lived plume is clocked in seconds. At 130 km/h that leaves
   // over 1.6 m between births. Fill just the first few metres by distance,
   // interpolating the actual two wheel paths, including during a powerslide.
-  contactSpray(dt,speed,slip,fx,fz){
+  contactSpray(dt,speed,slip,fx,fz,snow){
     const load=smoothStep(11,38,speed),step=.55-.29*load;
     for(let wheel=0;wheel<2;wheel++){
       const t=this.tires[wheel],prev=this.lastTires[wheel];
@@ -586,9 +592,12 @@ export class DriftEffects {
       const steps=length/step;
       t.phase=(t.phase||0)+steps;
       if(t.phase<1)continue;
-      this.grain.setRGB(1.113,.370,.087);
-      this.terrain?.(t.x,t.z,this.grain);
-      this.grain.multiply(this.tint);
+      if(snow)this.grain.setRGB(.86,.96,1.08);
+      else{
+        this.grain.setRGB(1.113,.370,.087);
+        this.terrain?.(t.x,t.z,this.grain);
+        this.grain.multiply(this.tint);
+      }
       const side=wheel?1:-1,drift=Math.min(1,slip*3.5);
       while(t.phase>=1){
         t.phase-=1;
@@ -596,7 +605,7 @@ export class DriftEffects {
         const i=SMOKE_COUNT+this.contactIndex++%CONTACT_COUNT,k=i*3;
         const p=this.pool[i],random=this.nextSpray;
         // Wake suction pulls some of the spray back into the centre.
-        const fan=side*((random()-.56)*(2.6+3*load+3*drift)-1.24*load);
+        const fan=side*((random()-.56)*(2.6+3*load+3*drift)+(snow?1.25:-1.24)*load);
         const kick=1.2+random()*3.5,scatter=(random()-.5)*.23;
         const wake=.15+random()*.06;
         this.positions[k]=t.x-dx*mix-fx*wake+fz*scatter;
@@ -606,10 +615,11 @@ export class DriftEffects {
         p.vz=-fx*fan-fz*kick;
         p.vy=1.5+random()*2.35;
         p.size=(1.19+.77*random())*(.89+.28*load+.16*drift);
-        p.opacity=load*(.63+.28*random());
+        p.sand=!snow;
+        p.opacity=load*((snow?.47:.63)+.28*random());
         p.life=p.duration=Math.min(.22,(3.8+1.15*random())/speed);
         p.birth=dt*mix;
-        this.dust[2*i]=.1+random()*6;
+        this.dust[2*i]=(snow?8:0)+.1+random()*6;
         this.grain.toArray(this.colors,k);
       }
     }
@@ -738,10 +748,16 @@ export class DriftEffects {
       p.size*=.68;p.opacity=.98;
     }else if(p.cloud){
       p.life=p.duration=(snow?1.82:2.04)+.47*rand();
-      p.size=(snow?2.8:2.43)*(.69+rand()*.43)*(.48+.56*strength);
-      p.opacity=(snow?.47:.33)*(.48+.52*strength);
+      p.size=(snow?3.52:2.43)*(.69+rand()*.43)*(.48+.56*strength);
+      p.opacity=(snow?.43:.33)*(.48+.52*strength);
       p.vy+=.52*rand();
-      if(snow){p.vx+=side*fz*strength*1.72;p.vz-=side*fx*strength*1.72;}
+      if(snow){
+        p.jet=true;
+        const jet=strength*(4.6+rand()*7.1);
+        const fan=side*strength*(rand()*5.8-.88+drift*2.45);
+        p.vx+=fz*fan-fx*jet;p.vz-=fx*fan+fz*jet;
+        p.vy+=strength*(.55+rand()*2.51);
+      }
     }else if(loose===ROOST.water){
       const fan=side*(.6+rand()*2.8)*(.42+strength+drift*.7);
       const jet=(2.6+strength*(3.8+rand()*4.4))*(1+.25*drift);

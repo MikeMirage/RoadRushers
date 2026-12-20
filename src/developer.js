@@ -8,6 +8,7 @@ import {VEHICLES} from './game-catalog.js';
 const base=import.meta.env?.BASE_URL??'/';
 const routes=[
   ['sahara-cumbre','Ascenso y descenso · 4 min aprox.'],
+  ['world-norway','Noruega · Nieve y placas de hielo'],
   ['world-sahara','Curvas rápidas y dunas'],
   ['sahara-palmeral','Puente de madera y salto'],
   ['sahara-macizo','Puerto y doble salto']
@@ -38,7 +39,7 @@ export function developerPractice(trackId,sector,vehicleId){
 
 export function developerLink(){
   return `<button type="button" class="dev-link" data-journey-nav="developer">
-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara · ${routes.length} pistas WIP</span>${clubIcon('caret-right')}</button>`;
+    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara y Noruega · ${routes.length} pistas WIP</span>${clubIcon('caret-right')}</button>`;
 }
 
 export function developerMenu(league,favorites,vehicleId,cheats,back){
@@ -64,7 +65,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back){
       <h2>Empezar en un sector</h2><div class="dev-sectors">${['subida','ladera','cima','barranco','bajada','meta'].map(key=>
         `<button type="button" data-dev-track="${atlas.id}" data-sector="${key}">${atlasSections[key].label}</button>`).join('')}</div>
     </section>
-    <h2>Circuitos del Sáhara</h2>
+    <h2>Circuitos de rally</h2>
     <div class="dev-courses">${circuits.map(r=>`<button type="button" data-dev-track="${r.id}">
       ${r.svg}<span><strong>${r.title}</strong><small>${r.description}</small></span><b>${r.length} km</b>${clubIcon('caret-right')}
     </button>`).join('')}</div>

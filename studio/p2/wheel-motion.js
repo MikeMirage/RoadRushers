@@ -127,7 +127,7 @@ function wheelSurface(opt,kit,disc,pressed){
   return geometry
 }
 
-function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
+function wheelFilm(opt,kit,m,axle,shutter,disc,pressed,powder){
   const stock={apex:10,velo:8,stratos:5,raptor:6,'c7-sport':8,s15:6,c992:10}[opt.id]??opt.spokes
   const spokes=[stock,6,7,9][kit.rims]
   const width=[(opt.raid||opt.id === 'raptor')?.77:opt.id==='stratos'?.48:.5,.5,.38,.59][kit.rims]
@@ -135,7 +135,7 @@ function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
     name:'Rodadura · '+(axle?'delantera':'trasera'),
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{
-      uTurns:shutter,uHeat:{value:0},uRim:{value:!kit.rims&&opt.id==='velo'?m.Grafito.color:m.Llantas.color},
+      uTurns:shutter,uHeat:{value:0},uSnow:powder??{value:0},uRim:{value:!kit.rims&&opt.id==='velo'?m.Grafito.color:m.Llantas.color},
       uSpecs:{value:new T.Vector4(opt.radius*((opt.raid||opt.id === 'raptor')?.546:opt.id==='velo'?.654:.692),disc,spokes,width)},
       uStyle:{value:new T.Vector3(pressed?1:0,kit.rims===3?.51:kit.rims===1?.09:0,kit.brakes)}
     },
@@ -155,7 +155,7 @@ function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
       varying vec2 plane;
       varying float layer;
       varying float shine;
-      uniform float uTurns,uHeat;
+      uniform float uTurns,uHeat,uSnow;
       uniform vec3 uRim,uStyle;
       uniform vec4 uSpecs;
       const float tau=6.2831853;
@@ -195,7 +195,8 @@ function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
           // Integrate tread blocks only on knobbly casings.
           float tread=smoothstep(.016,.085,uTurns);
           float groove=.65+.35*(.5+.5*cos(a*20.))*(1.-tread);
-          paint=vec4(vec3(.022,.021,.037)*groove,.89*tread);
+          // Keep the underlying compacted snow visible through the motion film.
+          paint=vec4(vec3(.022,.021,.037)*groove,.89*tread*exp(-12.*uSnow));
         }
         if(paint.a<.002)discard;
         gl_FragColor=paint;
@@ -217,8 +218,8 @@ export function withWheelMotion(car,power,scale=1){
     const disc=[.762,.727,.784,.823][kit.brakes]
     const pressed=(opt.raid||opt.id === 'raptor')&&!kit.rims&&!kit.brakes
     const geometry=wheelSurface(opt,kit,disc,pressed)
-    const front=wheelFilm(opt,kit,materials,true,shutter,disc,pressed)
-    const rear=wheelFilm(opt,kit,materials,false,shutter,disc,pressed)
+    const front=wheelFilm(opt,kit,materials,true,shutter,disc,pressed,car.powder)
+    const rear=wheelFilm(opt,kit,materials,false,shutter,disc,pressed,car.powder)
     const ink=materials.Rotulo?.map?movingInk(materials.Rotulo,shutter):null
     const films=[],lettered=[]
     for(const wheel of wheels){

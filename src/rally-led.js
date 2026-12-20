@@ -51,9 +51,9 @@ function broadcastAtlas(){
   return atlas;
 }
 
-export function ledWall(parent,span,materials){
+export function ledWall(parent,span){
   const map=broadcastAtlas(),face=new T.PlaneGeometry(span,2.36);
-  const screen=new T.MeshBasicMaterial({map,toneMapped:false,fog:false,transparent:true});
+  const screen=new T.MeshBasicMaterial({map,toneMapped:false,fog:false});
   screen.addEventListener('dispose',()=>map?.dispose());
   const feed={program:{value:0},clockTime:{value:0},beat:{value:0}};
   screen.onBeforeCompile=shader=>{
@@ -83,7 +83,6 @@ export function ledWall(parent,span,materials){
     mesh.position.set(0,5.49,s*.927);
     mesh.rotation.set(-.29,s>0?0:Math.PI,0,'YXZ');parent.add(mesh);
   }
-  materials.push(screen);
   let last=-1;
   function set(index,clock){
     if(index!==last){feed.beat.value=1;last=index;}

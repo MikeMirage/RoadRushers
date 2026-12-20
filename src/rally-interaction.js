@@ -36,7 +36,7 @@ function cuttings(root,snow){
   let index=0;
   function scatter(prop,dx,dz){
     mesh.visible=true;
-    const tall=prop.kind==='palm'||prop.height>3;
+    const tall=isTrunk(prop);
     const n=tall?18:9;
     for(let i=0;i<n;i++){
       const k=index++%count,p=leaves[k],a=i*2.4+prop.z;
@@ -199,7 +199,7 @@ export class RallyInteraction {
       item.felled=true;
       this.leaves??=cuttings(this.root,this.snow);
       this.leaves.scatter(p,ax,az);
-      if(p.kind==='palm'||p.height>3){
+      if(isTrunk(p)){
         const tip=this.at?.(p.x+ax*p.height*.82,p.z+az*p.height*.82);
         item.angle=Math.acos(clamp(((tip?ground(tip):p.y)-p.y)/p.height+.075,-.38,.47));
       }

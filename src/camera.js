@@ -114,11 +114,11 @@ export class CameraRig {
     this.lastEdgeHitId=event;this.lastPulse=bump;this.pendingContact=null;
     const x=this.contactOffset,v=this.contactVelocity;
     if(reset||this.reducedMotionQuery?.matches===true){
-      x.set(0,0,0);v.set(0,0,0);return;
+      x.set(0,0,0);v.set(0,0,0);this.trunkRattle=false;return;
     }
     // Exact damped oscillation. Decay the previous hit before applying the new
     // displacement, including on a render frame with no elapsed time.
-    const t=MathUtils.clamp(dt,0,.25),w=57,k=14,fade=Math.exp(-k*t);
+    const t=MathUtils.clamp(dt,0,.25),w=this.trunkRattle?50:57,k=this.trunkRattle?8:14,fade=Math.exp(-k*t);
     const s=fade*Math.sin(w*t)/w,c=fade*Math.cos(w*t);
     this.delta.copy(x);
     x.multiplyScalar(c+k*s).addScaledVector(v,s);
@@ -131,10 +131,13 @@ export class CameraRig {
     const usePulse=fresh&&fresh.strength>edge;
     const strength=MathUtils.clamp(usePulse?fresh.strength:edge,0,1);
     const nx=usePulse?fresh.nx:drive.edgeNormalX||0,nz=usePulse?fresh.nz:drive.edgeNormalZ||0;
-    const kick=.019+.078*strength;
-    x.x-=nx*kick;x.z-=nz*kick;x.y+=kick*.23;
-    x.clampLength(0,.10);
-    v.set(-nz*kick*16,kick*20,nx*kick*16);
+    // One short, cross-axis rattle as the trunk breaks, even on a small hop.
+    const trunk=this.trunkRattle=!!fresh?.trunk;
+    const kick=trunk?.043+.13*strength:.019+.078*strength;
+    const cross=kick*(trunk?33:16);
+    x.x-=nx*kick;x.z-=nz*kick;x.y+=kick*(trunk?.58:.23);
+    x.clampLength(0,trunk?.19:.10);
+    v.set(-nz*cross,kick*(trunk?27:20),nx*cross);
   }
 
   limitLead(lead,offset,fov,aspect){
