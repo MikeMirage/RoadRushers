@@ -266,13 +266,13 @@ function fitWing(car,level){
   const micro=opt.id==='burbuja'
   const zSeat=micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
   const small=opt.street==='europe'
-  const mount=small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
+  const mount=opt.formula?.159:small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
   const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
   const seat=ray.intersectObjects(deck,false)[0].point.y
   const zCenter=micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
   const height=seat+(fit?(twin?.37:.25):twin?.532:.32)+(truck?.064:0)
   const node=detachable(car,twin?'Doble plano':'Puente GT',0,height,zCenter)
-  const span=small?Math.max(...opt.hull.map(r=>r[1]))*(twin?.996:.924):fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
+  const span=opt.formula?(twin?.6:.558):small?Math.max(...opt.hull.map(r=>r[1]))*(twin?.996:.924):fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
   const rake=twin?.054:.034
   function plane(z,y,chord,depth,mat){
     const section=(u,v,t)=>{
@@ -376,7 +376,7 @@ function fitBodykit(car,level){
     // rack unbolts in one piece on impact, including all four reflectors.
     const y=fit?base+.207:truck?.444:evo?.366:road?.316:.371
     const pod=detachable(car,'Rampa de faros',0,y,nose+(fit?.12:truck?.231:.136))
-    const factor=opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
+    const factor=opt.formula?.625:opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
     const size=fit?.092*factor:truck?.131:road?.094:.109
     const cross=-size-.024
     const half=fit?.717*factor:.896
@@ -384,7 +384,7 @@ function fitBodykit(car,level){
     for(const s of sides){
       if(fit){
         const anchor=(x,dy)=>{
-          const [px,,z]=fit.capAt(nose,s*x/fit.width(nose),y+cross+dy,-.041)
+          const [px,,z]=fit.capAt(nose,s*x*(opt.formula?.287:1)/fit.width(nose),y+cross+dy,-.041)
           return [px,cross+dy,z-pod.position.z]
         }
         tube(pod,'Soporte',ink,anchor(.424*factor,0),[s*.424*factor,cross,0],.027)

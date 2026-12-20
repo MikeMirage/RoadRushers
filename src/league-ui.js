@@ -1,3 +1,4 @@
+import {againstDebut,lapLabel} from './first-week.js';
 import {garageIcon} from './garage-icons.js';
 import {modelCards,partPrice} from './garage-price-ui.js';
 import {packExtras} from './season.js';
@@ -10,7 +11,7 @@ import { trophyDue,awardName,nextDrive,modelName } from './driver-journey.js';
 import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
 import { workshopThumb, workshopLiveryThumb } from './workshop-thumbs.js';
-import { EVENTS, eventById, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
+import { EVENTS, eventById, duelTrack, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
 import { usefulCardsLeft, upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes, garageProgress, garageHint } from './economy-config.js';
 import { vehiclePowerClass,eligibleScore,garageScore,rangeLabel as labelClass } from './vehicle-regulations.js';
 import { clubIcon } from './club-ui.js';
@@ -100,7 +101,7 @@ function eventCar(state,event){
 
 function duel(league,ready,tracks) {
   const s=league.state,{level:l,event:e,run,fee}=clubOverview(league);
-  const circuit=run&&e.kind!=='duel' ? (run.qualifying?e.qualifiers:e.tracks)[run.stage] : e.tracks[s.stats.races%e.tracks.length];
+  const circuit=run&&e.kind!=='duel' ? (run.qualifying?e.qualifiers:e.tracks)[run.stage] : duelTrack(s,e);
   const route=tracks.find(t=>t.id===circuit),name=route?.name||circuit;
   const duelLeague=LEAGUES.find(v=>v.id===e.league), badge=duelLeague || l;
   const title=duelLeague ? 'Liga '+duelLeague.name : e.name;
@@ -429,6 +430,7 @@ function profile(league,selected,journey) {
     ${rankCard(s)}
     ${teamPicker()}
     <div class="pit-stakes">${pair('Carreras',s.stats.races)}${pair('Victorias',s.stats.wins)}${pair('Experiencia',s.xp+' XP')}</div>
+    ${s.firstWeek?.best?`<div class="pit-stakes">${pair('NOVA.7 · '+(s.firstWeek.gold?'Oro':'Plata'),lapLabel(s.firstWeek.best))}${s.run?'':btn('Revancha','data-week-action="final"',false,'flag-checkered')}</div>`:''}
     ${deliveryButton(s)}
     ${league.storage?.testMode?'<p>Sal del perfil de prueba para reiniciar tu partida.</p>':league.saved&&!league.readOnly?resetButton():''}
     ${targetXP ? `<section class="pit-block">
@@ -505,6 +507,14 @@ function awardTotals(cards=[]) {
 }
 
 export function finishPrize(league,r) {
+  if(r.final){
+    const {won,best,debut,time,previous}=r.final;
+    const diff=againstDebut(debut,time);
+    const title=won?'¡Oro en el oasis!':previous?'Revancha completada':'¡Plata en el oasis!';
+    const body='<strong>Mejor vuelta · '+lapLabel(best)+'</strong>'+(diff?'<p>'+diff+'</p>':'')+
+      '<p>'+(won?'Has vencido a NOVA.7.':r.final.gold?'Conservas el oro.':'Vence a NOVA.7 para ganar el oro.')+'</p>';
+    return {title,body,next:null,action:'Ver mi ruta'};
+  }
   const e=league.event(r.eventId), s=league.state;
   const cards=awardTotals(r.cards);
   const targets=cards.filter(c=>c.id&&byId(c.id)).map(c=>({...c,...carGoal(league,c.id)}));

@@ -13,7 +13,7 @@ const origins={
 };
 const light=new Set(['coda','bambino','borough','kafer','parisienne','bubble','speedwell','deesse','deuce','hachiro','fairwind','willy','moorland','trailmaster','bronco','kombu','seven']);
 const high=new Set(['c7-sport','viper','rosso','cuneo','testa','woking','molsheim','modena','enduro','volt']);
-export const ORIGINS={JP:'Japón',US:'Estados Unidos',GB:'Reino Unido',DE:'Alemania',FR:'Francia',IT:'Italia',HR:'Croacia',SE:'Suecia',CN:'China'};
+export const ORIGINS={JP:'Japón',US:'Estados Unidos',GB:'Reino Unido',DE:'Alemania',FR:'Francia',IT:'Italia',HR:'Croacia',SE:'Suecia',CN:'China',KR:'Corea del Sur'};
 // Existing keys remain stable for saved events. These overlapping entry
 // windows are independent of the car's letter and the legacy price table.
 export const scoreRanges={p1:[200,330],p2:[275,440],p3:[350,Infinity],sprint:[300,350]};

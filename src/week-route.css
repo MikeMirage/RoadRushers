@@ -1,0 +1,43 @@
+/* A rally control strip. The red tab marks the current stage, never a CTA. */
+.pilot-follow .week-route{
+  min-width:0;text-align:left;overflow-wrap:anywhere;color:#f8fbff;
+  font:600 13px/1.25 'DM Sans',sans-serif;font-variant-numeric:tabular-nums
+}
+.week-legs{
+  display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;align-items:center;gap:3px;
+  font:italic 800 15px/1 'Barlow Condensed',sans-serif
+}
+.week-legs>b{margin-right:5px;color:#cbdbed;font:inherit;text-transform:uppercase}
+.week-legs>span{
+  display:grid;place-items:center;min-height:20px;background:#2b3447;color:#c8d7eb;
+  clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)
+}
+.week-legs [data-status=complete]{background:#bafb38}
+.week-legs [data-status=current]{background:#e31439;color:white;min-height:24px;font-size:19px}
+.week-legs .club-icon{width:16px;height:16px;filter:brightness(0)}
+.week-objective{display:flex;align-items:baseline;justify-content:space-between;gap:7px;margin:5px 0 2px}
+.pilot-follow .week-objective h2{
+  margin:0;font:italic 800 clamp(20px,5.6vw,24px)/1.05 'Barlow Condensed',sans-serif;
+  color:white;letter-spacing:0;text-transform:uppercase
+}
+.week-objective strong{flex:none;color:#c6ff58;font:700 18px/1 'Barlow Condensed',sans-serif}
+.week-task{color:#dce6f5}
+.week-prize{display:flex;align-items:center;gap:5px;color:#90e6ff;margin-top:2px}
+.week-route .garage-icon{flex:none}
+.week-options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px;margin-top:8px}
+.pilot-follow .week-options button{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;min-width:0;
+  padding:5px 7px;background:#1d2739;border:1px solid #465674;border-bottom-width:3px;border-radius:6px;
+  text-align:left;color:white;white-space:normal;touch-action:manipulation
+}
+.week-options button>span{min-width:0;overflow-wrap:anywhere}
+.week-options b{display:block;font:700 18px/1.1 'Barlow Condensed',sans-serif}
+.week-options small{display:block;margin-top:2px;color:#bce7ff;font:700 11px/1.15 'DM Sans',sans-serif}
+.pilot-follow .week-options button:active{background:#314668;border-color:#8deaff}
+.pilot-follow .week-options button:focus-visible{outline:3px solid #bafb38;outline-offset:2px}
+@media(max-width:360px),(orientation:landscape) and (max-height:560px){
+  .pilot-follow .week-route{font-size:12px}
+  .pilot-follow .week-options button{gap:4px;padding-inline:4px;min-height:46px}
+  .week-options .garage-icon{width:18px;height:18px}
+  .week-options b{font-size:17px}
+}

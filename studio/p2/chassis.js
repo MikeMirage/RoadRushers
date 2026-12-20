@@ -58,11 +58,11 @@ export function installChassis(car,back,nose,batch,roof){
   const {base:b,radius:r,front:f,rear:z,axle}=o
   const y=b+(truck?.025:.042)
   const bubble=o.id==='burbuja',compact=o.street==='europe'&&o.id!=='d21'
-  const rail=bubble?.291:compact?.359:truck?.484:.445
-  const pod=o.id==='neyo'?.135:0
+  const rail=o.formula?.126:bubble?.291:compact?.359:truck?.484:.445
+  const pod=o.id==='neyo'?.135:o.street==='paddock'&&!o.formula?.128:0
   const rearBeam=a=>bubble&&a===z
-  const wellX=a=>rearBeam(a)?.081:bubble?.314:.398+pod
-  const strutX=a=>rearBeam(a)?.129:compact?.436:.541+pod
+  const wellX=a=>o.formula?.129:rearBeam(a)?.081:bubble?.314:.398+pod
+  const strutX=a=>o.formula?.167:rearBeam(a)?.129:compact?.436:.541+pod
   const length=nose-back
   // Clear the lowest point over the entire part, including the curved
   // bonnet, the rear deck and the floors of the open cockpit and bed.
@@ -74,7 +74,7 @@ export function installChassis(car,back,nose,batch,roof){
   }
   // The low prototype has room for the strut under its raised pods,
   // outside the central cooling ducts. Keep the cap and linkage together.
-  const mounting=a=>Math.min(r+(truck?.32:.277),clearance(strutX(a)-.015,a,.285,.27)-.082)
+  const mounting=a=>Math.min(r+(truck?.32:.277),clearance(strutX(a)-.015,a,.285,.27)-(o.formula?.13:.082))
   const diffY=truck?r+.02:r-(o.id==='neyo'||o.id==='sangue'?.062:o.id==='vantor'||o.id==='kaze240'?.06:.074)
   // A shallow centre floor with an open bay on either side of each axle.
   function floorPanel(name,tint,centre,z,w,h,d,edge){
@@ -84,13 +84,38 @@ export function installChassis(car,back,nose,batch,roof){
     const height=Math.min(h,cap-bottom)
     if(height>0)box(name,tint,0,bottom+height*.5,z,w,height,d,Math.min(edge,height*.45))
   }
+  if(o.formula){
+    // The chassis is a narrow safety cell. Both pairs of dampers pivot
+    // inboard, with links running out to the exposed steering carriers.
+    floorPanel('Suelo del habitáculo',carbon,y+.059,.045,.48,.105,1.341,.022)
+    for(const s of sides){
+      rod('Larguero',steel,[s*.102,y+.03,z-.28],[s*.102,y+.03,f+.424],.032)
+      rod('Tubo de escape',bronze,[s*.107,y+.072,z+.512],[s*.118,o.outletY,back+.027],.033)
+    }
+    for(const a of [f,z]){
+      box('Subchasis',steel,0,y+.041,a,.371,.083,.452,.013)
+      if(a===z)box('Diferencial',steel,0,diffY,a,.281,.174,.326,.042)
+      if(!full){
+        const reach=a===z?o.rearAxle:axle
+        for(const s of sides)for(const dir of sides){
+          rod('Trapecio',carbon,[s*.134,y+.063,a+dir*.18],[s*(reach-.16),r-.056,a],.023)
+        }
+      }
+      for(const s of sides){
+        box('Pasarruedas',liner,s*wellX(a),y+.102,a,.051,.147,.372,.01)
+        box('Torretas',steel,s*.136,mounting(a)-.021,a-.048,.09,.091,.155,.016)
+      }
+    }
+  }else{
   floorPanel('Suelo del habitáculo',carbon,y+.116,(z+f)/2,bubble?.922:compact?1.139:1.46,.19,f-z-o.arch*(compact?2.064:1.87),.032)
   floorPanel('Túnel de transmisión',liner,y+.18,(back+nose)/2,o.id==='cyber'||o.street==='jdm'&&o.open?.684:.82,.207,length-(pod?.581:.43),.037)
   for(const s of sides){
     box('Larguero',steel,s*rail,y+.075,(back+nose)/2,.095,truck?.177:.104,length-.384,.015)
     for(const a of [f,z]){
-      const low=r+.036,high=Math.min(mounting(a)+.012,clearance(wellX(a),a,.116,bubble?.416:.743))
-      box('Pasarruedas',liner,s*wellX(a),(low+high)/2,a,bubble?.065:.096,high-low,bubble?.416:.743,pod?Math.min(.012,.43*(high-low)):.012)
+      const sport=o.street==='paddock'
+      const high=Math.min(mounting(a)+.012,clearance(wellX(a),a,.116,sport?.421:bubble?.416:.743))
+      const low=sport?Math.min(high-.062,r-.04):r+.036
+      box('Pasarruedas',liner,s*wellX(a),(low+high)/2,a,bubble?.065:.096,high-low,sport?.421:bubble?.416:.743,pod?Math.min(.012,.43*(high-low)):.012)
       // Centre the cap on the offset strut, clear of the Mirai's hood duct.
       const offset=o.id==='zen'&&a===f
       box('Torretas',steel,s*(strutX(a)-(bubble?.017:.051)),mounting(a)+.012,a-(offset?.067:0),bubble?.12:.214,.093,offset?.135:.194,.021)
@@ -199,6 +224,7 @@ export function installChassis(car,back,nose,batch,roof){
         box('Aleta del difusor',carbon,side*(.102+i*.138),b+.013,back+.202,.025,.109,.356,.009)
     }
   }
+  }
   flush(body,'Bastidor · '+o.name)
   const links=[]
   for(const {pivot,front,s} of wheels){
@@ -240,8 +266,8 @@ export function installChassis(car,back,nose,batch,roof){
     link('Amortiguador',top,foot,'damper')
     if(full){
       link('Palier',[s*.11,diffY,a],[-s*(knuckle-.045),0,0],'shaft')
-      for(const side of sides)link('Brazo inferior',[s*(rearBeam(a)?.109:.31),y+.053,a+side*.204],[-s*knuckle,-.134,o.street?side*.024:0],'control')
-      if(front)link('Dirección',[s*.31,r-.036,a-.18],[-s*knuckle,-.025,-.09],'tie')
+      for(const side of sides)link('Brazo inferior',[s*(o.formula?.132:rearBeam(a)?.109:.31),y+.053,a+side*.204],[-s*knuckle,-.134,o.street?side*.024:0],'control')
+      if(front)link('Dirección',[s*(o.formula?.16:.31),r-.036,a-.18],[-s*knuckle,-.025,-.09],'tie')
       box('Mangueta',steel,-s*knuckle,-.045,0,.081,.225,.093,.026)
       if(o.sculpted||o.street)box('Horquilla',steel,-s*(knuckle+.018),-.107,-.084,.064,.057,.132,.012)
       rod('Buje',steel,[-s*(o.id==='buggy'?.115:.03),0,0],[-s*knuckle,0,0],.055)
@@ -254,7 +280,7 @@ export function installChassis(car,back,nose,batch,roof){
     // The 992 has less spare travel above the tyres. Its bump stops arrest
     // the visible shell before the turned shoulder breaks through the wing.
     // Hub positions, ground contact and driving input are left intact.
-    if(o.id==='c992'){
+    if(o.id==='c992'||o.street==='paddock'&&!o.formula){
       inv.copy(body.matrix).invert()
       let excess=0
       for(const {pivot,front} of wheels){
