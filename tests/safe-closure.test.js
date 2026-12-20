@@ -31,3 +31,59 @@ test('automatic connectors respect driving margins in both directions',()=>{
     assert.ok(layout.maxGrade<=.22);
   }
 });
+
+test('a detour around the outer hairpin fits in a single undo step',()=>{
+  const pieces=['curve-wide-left','curve-wide-right','curve-wide-left','curve-wide-right','hairpin-right'];
+  const doc=new TrackEditorDocument({...defaultEditorDocument(),pieces});
+  doc.closeCircuit();
+  const result=doc.value.pieces;
+  assert.deepEqual(result.slice(0,pieces.length),pieces);
+  assert.ok(result.length>=pieces.length+4);
+  const layout=compileLayout(result);
+  assert.ok(layout.closed);
+  assert.deepEqual(layout.errors,[]);
+  assert.deepEqual(layout.crossings,[]);
+  assert.deepEqual(closeTrackLayout(pieces),result);
+  doc.undo();
+  assert.deepEqual(doc.value.pieces,pieces);
+});
+
+test('the alternate route can cross above an obstructed exit and return to start height',()=>{
+  const pieces=['curve-medium-right','curve-medium-left','curve-wide-right','curve-wide-right','curve-wide-left','hairpin-left'];
+  const result=closeTrackLayout(pieces,3);
+  const layout=compileLayout(result,10,3);
+  assert.ok(layout.closed);
+  assert.deepEqual(layout.errors,[]);
+  assert.ok(layout.crossings.length>0);
+  assert.ok(layout.crossings.every(c=>c.clearance>=5));
+  assert.ok(layout.maxGrade<=.22);
+  assert.ok(Math.abs(layout.points.at(-1).y-3)<.001);
+  assert.deepEqual(result.slice(0,pieces.length),pieces);
+});
+
+test('a missing quarter turn needs only one matching curve',()=>{
+  for(const side of ['left','right']){
+    const pieces=Array(3).fill('curve-medium-'+side);
+    const result=closeTrackLayout(pieces);
+    assert.equal(result.length,4);
+    assert.equal(result[3].radius,24);
+    assert.ok(compileLayout(result).closed);
+  }
+});
+
+test('a low second bridge can be reached by raising its approach without dropping pieces',()=>{
+  const pieces=['straight-long','straight-long','curve-wide-left','curve-wide-left','curve-wide-left',
+    'ramp-up','bridge','curve-wide-right','ramp-down','curve-wide-right','curve-wide-right',
+    'bridge','ramp-up','ramp-up','bumps','bank-left','bank-left','ramp-down','ramp-down',
+    'jump','jump','jump','jump','straight-32','straight-32','arc-12-120-left'];
+  const doc=new TrackEditorDocument({...defaultEditorDocument(),pieces});
+  doc.closeCircuit();
+  const layout=compileLayout(doc.value.pieces);
+  assert.ok(layout.closed);
+  assert.deepEqual(layout.errors,[]);
+  assert.equal(layout.sections[11].startHeight,6);
+  assert.equal(layout.sections[10].spec.rise,6);
+  assert.deepEqual(doc.value.pieces.slice(0,26).map(p=>p.id||p),pieces);
+  doc.undo();
+  assert.deepEqual(doc.value.pieces,pieces);
+});

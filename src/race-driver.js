@@ -70,6 +70,9 @@ export class RivalDriver {
     const near=this.guide.at(u),look=this.guide.at(u+(8+v*.6)/circuit.length);
     let limit=near.width/2-bodyWidth(car)/2-.65;
     for(const d of [6,12,20])limit=Math.min(limit,this.guide.at(u+d/circuit.length).width/2-bodyWidth(car)/2-.65);
+    if(circuit.layout&&interaction==='contact'&&[0,10,20,30,40].some(d=>Math.abs(this.guide.at(u+d/circuit.length).curvature)>.018)){
+      limit=Math.min(limit,1.2);
+    }
     limit=Math.max(.3,limit);
     const preferred=clamp(this.bias+Math.tanh(look.curvature*24)*Math.min(1,limit*.28),-limit,limit);
     const traffic=interaction==='contact'?this.traffic(racer,field):[];
@@ -108,6 +111,11 @@ export class RivalDriver {
       const loose=['dirt','gravel'].includes(surfaceId)?car.vehicle.looseGrip:1;
       const grip=clamp(s.grip/9.5*car.vehicle.grip*loose,.18,1.2)*WEATHER[weather].grip;
       let cornerSpeed=Math.sqrt(p.cornering*this.confidence*grip/Math.max(.002,Math.abs(q.curvature)));
+      // Reserve steering time before a tight change of direction.
+      if(circuit.layout&&Math.abs(q.curvature)>.025){
+        const opposite=this.guide.at(u+(d+17)/circuit.length).curvature;
+        if(q.curvature*opposite<-.00065)cornerSpeed=Math.min(cornerSpeed,13);
+      }
       if(Math.abs(q.grade)>.22)cornerSpeed=Math.min(cornerSpeed,15+p.precision*2);
       const cruise=s.speed*PACES[pace].speed*car.vehicle.speed;
       const safe=Math.min(cruise,cornerSpeed),brakingDistance=Math.max(0,d-p.brakeMargin-v*.18);

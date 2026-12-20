@@ -119,3 +119,30 @@ body:is([data-time-attack=true],[data-club-drive=true]) #test-pilot-status{displ
   .ta-bars i[data-sector]{animation:ta-flag .36s ease-out}
   @keyframes ta-flag{from{transform:scaleY(2);background:white}}
 }
+
+#rally-notice:not([hidden]){
+  --tone:#ffdc60;
+  position:fixed;left:50%;transform:translateX(-50%);top:max(26%,calc(env(safe-area-inset-top,0px) + 138px));
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 9px;
+  z-index:18;background:linear-gradient(100deg,#131f36f5,#09152aeb);
+  border:1px solid #f7fbff46;border-radius:12px;box-shadow:0 4px 18px #0311224d;
+  padding:8px 13px 12px;text-align:left;pointer-events:none;
+  width:min(291px,90vw);box-sizing:border-box;overflow:hidden;
+}
+#rally-notice[data-mode=penalty]{--tone:#ff8968}
+#rally-notice strong,#rally-notice b{
+  color:var(--tone);font:italic 800 23px/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;letter-spacing:.02em;white-space:nowrap
+}
+#rally-notice small{color:#f3f7fb;font:600 11px/1.2 'DM Sans',sans-serif;grid-column:1/-1;letter-spacing:0;text-transform:none}
+#rally-notice b{color:white;font-variant-numeric:tabular-nums}
+#rally-notice::after{content:'';position:absolute;left:0;bottom:0;right:0;height:4px;background:var(--tone);transform:scaleX(var(--remaining));transform-origin:left}
+body:has(#rally-notice:not([hidden])) :is(#touch-guide,.ta-corner-hint,#toast,#driving-status){visibility:hidden}
+@media (max-height:520px) and (orientation:landscape){
+  #rally-notice:not([hidden]){top:var(--hud-top,9px);width:min(265px,44vw)}
+  #rally-notice small{display:none}
+  #rally-notice strong,#rally-notice b{font-size:18px}
+}
+
+.setup-rally-rule{margin:10px 0 3px;font:500 13px/1.35 'DM Sans',sans-serif;color:#f1f5ff}
+.setup-rally-rule b{color:#ffdf65;margin-right:.3em}

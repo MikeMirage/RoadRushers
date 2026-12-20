@@ -1,0 +1,89 @@
+{
+  "version": 2,
+  "name": "Ocho elevado",
+  "pieces": [
+    "straight-long",
+    "straight-long",
+    "curve-wide-left",
+    "curve-wide-left",
+    "curve-wide-left",
+    "ramp-up",
+    "bridge",
+    "curve-wide-right",
+    "ramp-down",
+    "curve-wide-right",
+    {
+      "id": "curve-wide-right",
+      "rise": 6
+    },
+    "bridge",
+    "ramp-up",
+    "ramp-up",
+    "bumps",
+    "bank-left",
+    "bank-left",
+    "ramp-down",
+    "ramp-down",
+    "jump",
+    "jump",
+    "straight-32",
+    {
+      "id": "ramp-down",
+      "length": 96,
+      "rise": -1.7183940882740947
+    },
+    {
+      "id": "curve-medium-left",
+      "radius": 24,
+      "rise": -1.4547424253877568,
+      "angle": 194.01975791725044
+    },
+    {
+      "id": "ramp-down",
+      "length": 76.6550715869472,
+      "rise": -1.3721210609503915
+    },
+    {
+      "id": "curve-medium-right",
+      "radius": 24,
+      "rise": -0.7799306449260038,
+      "angle": 104.01975791725047
+    },
+    {
+      "id": "curve-medium-left",
+      "radius": 24,
+      "rise": -0.674811780461753,
+      "angle": 89.99999999999997,
+      "widthFactorTo": 1
+    }
+  ],
+  "environment": {
+    "theme": "grandprix",
+    "biome": "meadow",
+    "climate": "temperate",
+    "weather": "clear",
+    "solarMode": "time",
+    "hour": 13,
+    "latitude": 35,
+    "day": 172,
+    "sunAzimuth": 225,
+    "sunElevation": 48,
+    "clouds": 0.22,
+    "fog": 0.08,
+    "precipitation": 0,
+    "wind": 3,
+    "windDirection": 70,
+    "temperature": 20,
+    "wetness": 0,
+    "snow": 0,
+    "exposure": 1.05,
+    "contrast": 1.04,
+    "saturation": 1.06,
+    "warmth": 0,
+    "tint": 0,
+    "vignette": 0.1,
+    "grassDensity": 0.7,
+    "quality": "balanced"
+  },
+  "props": []
+}

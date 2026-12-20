@@ -1,0 +1,410 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
+
+export const partLabels={
+  wing:['De serie','Cola de pato','Puente GT','Doble plano'],
+  rims:['De serie','Seis palas','Doble radio','Turbina'],
+  tires:['De serie','Banda blanca','Semislick','Todoterreno'],
+  brakes:['De serie','Ventilados','Perforados','Carbonocerámicos'],
+  bodykit:['De serie','Sport','Tramo nocturno','Ataque al crono'],
+}
+
+const {sin,cos,PI,abs,min,max}=Math, sides=[-1,1],tau=2*PI
+const {lerp}=T.MathUtils
+const V=T.Vector3
+function mesh(parent,name,mat,geo,x=0,y=0,z=0){
+  if(!geo.index){const raw=geo;geo=mergeVertices(raw);raw.dispose()}
+  geo.clearGroups()
+  const o=new T.Mesh(geo,mat)
+  o.name=name;o.castShadow=o.receiveShadow=true
+  o.position.set(x,y,z);parent.add(o)
+  return o
+}
+function group(parent,name,x=0,y=0,z=0){
+  const o=new T.Group()
+  o.name=name;o.position.set(x,y,z);parent.add(o)
+  return o
+}
+function unmount(parent,names){
+  for(const child of [...parent.children]){
+    if(!names.includes(child.name))continue
+    child.traverse(o=>o.geometry?.dispose())
+    child.removeFromParent()
+  }
+}
+function detachable(car,name,...xyz){
+  const o=group(car.body,name,...xyz)
+  o.userData.breakable=true
+  car.loose.push(o)
+  return o
+}
+function trim(m,name,color,metalness=.24){
+  if(!m[name]){
+    const mat=new T.MeshStandardMaterial({color,metalness,roughness:.38,side:T.DoubleSide})
+    mat.name=name;m[name]=mat
+  }
+  return m[name]
+}
+function box(p,name,m,x,y,z,w,h,l,b=0){
+  const g=b?new RoundedBoxGeometry(w,h,l,1,min(w*.45,h*.45,l*.45,b)):new T.BoxGeometry(w,h,l)
+  return mesh(p,name,m,g,x,y,z)
+}
+function tube(p,name,m,a,b,r,n=8,r1=r){
+  const from=new V(...a),to=new V(...b)
+  const o=mesh(p,name,m,new T.CylinderGeometry(r1,r,from.distanceTo(to),n))
+  o.position.lerpVectors(from,to,.5)
+  o.quaternion.setFromUnitVectors(new V(0,1,0),to.sub(from).normalize())
+  return o
+}
+// Cut a transverse plate from a side elevation, in [height, depth].
+function plate(p,name,m,x,thick,points){
+  const path=new T.Shape(points.map(([y,z])=>new T.Vector2(-z,y)))
+  const g=new T.ExtrudeGeometry(path,{depth:thick,bevelEnabled:false})
+  return mesh(p,name,m,g.rotateY(PI/2),x-thick*.5)
+}
+// A ruled patch with its own UVs, including on the underside of a foil.
+function patch(p,name,m,uCount,vCount,point,hint){
+  const pos=[],uv=[],idx=[]
+  for(let j=0;j<=vCount;j++)for(let i=0;i<=uCount;i++){
+    const u=i/uCount,v=j/vCount
+    pos.push(...point(u,v));uv.push(u,v)
+    if(!i||!j)continue
+    const k=j*(uCount+1)+i
+    idx.push(k-uCount-2,k-uCount-1,k,k-uCount-2,k,k-1)
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setIndex(idx);g.computeVertexNormals()
+  let d=0
+  const n=g.attributes.normal
+  for(let i=0;i<n.count;i++)d+=n.getX(i)*hint[0]+n.getY(i)*hint[1]+n.getZ(i)*hint[2]
+  if(d<0){g.setIndex(idx.reverse());g.computeVertexNormals()}
+  return mesh(p,name,m,g)
+}
+
+// The wheel radius, contact patch and steering origin belong to the chassis.
+// Tyre beads and the brake drum share the stock rim seat in every combination.
+function fitWheel(car,w,kit,moving){
+  const {spin,pivot,s,front}=w,{opt,materials:m}=car
+  const {tires,rims,brakes}=kit
+  const truck=opt.id==='raptor',road=opt.id==='velo'
+  const r=opt.radius,width=opt.width,f=width/2,R=r*(truck?.546:road?.654:.692)
+  const rubber=m.Caucho,dark=m.Interior,silver=m.Aluminio,alloy=m.Llantas
+  const shaft=(name,mat,x0,x1,rad,n=28,tip=rad)=>
+    tube(spin,name,mat,[s*f*x0,0,0],[s*f*x1,0,0],rad*R,n,tip*R)
+  const turn=(name,mat,profile,scale=R,n=32)=>{
+    const points=profile.map(([radius,x])=>new T.Vector2(radius*scale,x*f))
+    const g=new T.LatheGeometry(points,n)
+    // Rotate the whole solid for the left side, keeping normals outside.
+    return mesh(spin,name,mat,g.rotateZ(-s*PI/2))
+  }
+  if(tires){
+    unmount(spin,['Neumático','Taco'])
+    const bead=R/r
+    if(tires===1){
+      turn('Balón clásico',rubber,[[.5,-.82],[.82,-1],[.951,-.904],[1,-.44],[1,.44],[.97,.815],[.913,1]],r)
+      turn('Banda blanca',trim(m,'Banda marfil',0xffefd4,0),[[.913,1],[.852,1.048],[.778,1.042]],r)
+      turn('Talón',rubber,[[.778,1.042],[bead+.05,1.01],[bead,.967]],r)
+    }else if(tires===2){
+      turn('Semislick',rubber,[[.5,-.87],[.926,-1.019],[.988,-.89],[1,-.74],[1,-.42],[.972,-.38],[.972,-.3],
+        [1,-.26],[1,.26],[.972,.30],[.972,.38],[1,.42],[1,.74],[.988,.89],[.946,1.032],[.902,1.046]],r)
+      turn('Testigo de compuesto',trim(m,'Compuesto',0xffb916),[[.902,1.046],[.864,1.048]],r)
+      turn('Talón deportivo',rubber,[[.864,1.048],[.796,1.041],[bead,.967]],r)
+    }else{
+      turn('Carcasa de tierra',rubber,[[.50,-.892],[.827,-1.036],[.925,-.85],[.925,.85],[.856,1.028],[.786,1.053],[bead,.971]],r)
+      for(let i=0;i<20;i++){
+        const a=i*tau/20
+        for(const side of sides){
+          const t=a+side*.03
+          const block=box(spin,'Taco escalonado',rubber,side*f*.523,r*.949*cos(t),r*.949*sin(t),f*.977,r*.084,r*.196)
+          block.rotation.x=t
+          block.rotateY(side*.204)
+        }
+      }
+    }
+  }
+  if(rims){
+    unmount(spin,['Garganta','Radio','Acero prensado','Aligerado','Buje','Mariposa','Tuerca'])
+    const edge=rims===2?alloy:silver
+    turn('Barril',alloy,[[.87,.385],[.895,.787],[.925,.92]])
+    turn('Labio pulido',edge,[[.925,.92],[.929,1.048],[1.03,1.053],[1.035,.915],[1,.57]])
+    // A taper in both depth and width keeps the barrel open around the rotor.
+    const blade=(angle,curve,width0,width1,rad0=.19,rad1=.934)=>{
+      const path=(u,v,depth=0)=>{
+        const a=angle+curve*v,rad=R*lerp(rad0,rad1,v)
+        const tangent=R*(u*2-1)*lerp(width0,width1,v)
+        return [s*f*(.786+.217*v*v+.052*sin(PI*u)-depth),rad*cos(a)-tangent*sin(a),rad*sin(a)+tangent*cos(a)]
+      }
+      patch(spin,'Radio forjado',alloy,2,3,path,[s,0,0])
+      for(const side of sides)patch(spin,'Canto de radio',rims===3?m.Grafito:alloy,1,3,(u,v)=>path(side>0?1:0,v,u*.105),
+        [0,-side*sin(angle),side*cos(angle)])
+    }
+    if(rims===1){
+      for(let i=0;i<6;i++)blade(i*tau/6,.09*s,.122,.174)
+    }else if(rims===2){
+      for(let i=0;i<7;i++){
+        const a=i*tau/7
+        for(const side of sides)blade(a+side*.094,side*.155,.028,.05,.267)
+      }
+    }else{
+      for(let i=0;i<9;i++)blade(i*tau/9,s*.515,.078,.195,.306)
+      shaft('Plato de turbina',alloy,.694,.912,.423,24,.364)
+    }
+    shaft('Buje central',rims===2?silver:alloy,.643,.94,rims===2?.328:.264,20,.245)
+    shaft('Cazoleta',dark,.94,.993,.192,16)
+    shaft('Cierre central',edge,.993,1.104,.138,6,.113)
+  }
+  if(!brakes)return
+  unmount(spin,['Freno'])
+  if(truck&&!rims){
+    // The stock truck has painted holes. Punch through that same pressed
+    // steel shape so a fixed caliper can be seen behind a turning wheel.
+    unmount(spin,['Acero prensado','Aligerado'])
+    const plate=new T.Shape()
+    plate.absarc(0,0,R*.897,0,tau,false)
+    for(let i=0;i<6;i++){
+      const hole=new T.Path(),a=tau*i/6
+      hole.absarc(R*.646*cos(a),R*.646*sin(a),R*.183,0,tau,true)
+      plate.holes.push(hole)
+    }
+    const g=new T.ExtrudeGeometry(plate,{depth:f*.091,curveSegments:6,bevelEnabled:false})
+    mesh(spin,'Acero perforado',alloy,g.rotateY(s*PI/2),s*f*.706)
+  }
+  const level=brakes,disc=level===3?m.Discos:silver
+  const size=[0,.727,.784,.823][level]
+  shaft('Rotor',disc,.395,.454,size,32)
+  shaft('Campana central',m.Grafito,.454,.474,.403,20)
+  if(level===1){
+    turn('Pista ventilada',m.Discos,[[.663,.456],[.632,.456]])
+  }else{
+    const n=level===2?14:10
+    for(let i=0;i<n;i++){
+      const a=i*tau/n
+      if(level===2){
+        const track=R*(i%2?.577:.69)
+        const g=new T.CircleGeometry(.042*R,6).rotateY(s*PI/2)
+        mesh(spin,'Taladro',dark,g,s*f*.458,track*cos(a),track*sin(a))
+      }else{
+        patch(spin,'Ranura',dark,1,1,(u,v)=>{
+          const t=a+u*.206+v*.057,d=R*(.481+u*.284)
+          return [s*f*.46,d*cos(t),d*sin(t)]
+        },[s,0,0])
+      }
+    }
+  }
+  // A caliper follows steering and suspension, never the rotating rim.
+  const pin=group(pivot,'Pinza fija')
+  pin.rotation.x=(front?-1:1)*(1.4-.095*level)
+  moving.push(pin)
+  const mat=trim(m,'Pinzas',[0,0xf42030,0xffbf1a,0x15e0dd][level])
+  const half=.379+.106*level
+  const line=[]
+  for(const sign of [1,-1])for(let j=0;j<=7;j++){
+    const angle=sign*half*(2*j/7-1),end=j===0||j===7
+    const d=R*(sign>0?size+.039-(end?.054:0):.468+(end?.05:0))
+    line.push([d*cos(angle),d*sin(angle)])
+  }
+  plate(pin,'Mordaza',mat,s*f*.514,f*.099,line)
+  // A return round the disc edge joins the fixed knuckle, with a running
+  // gap between the disc and the inner lip of the barrel.
+  const arch=[]
+  for(const sign of [1,-1])for(let i=0;i<=5;i++){
+    const a=sign*(i/5-.5)*half*1.41,D=R*(size+(sign>0?.037:.009))
+    arch.push([D*cos(a),D*sin(a)])
+  }
+  plate(pin,'Puente de pinza',mat,s*f*.434,f*.086,arch)
+  for(let i=0;i<level;i++){
+    const a=(i-(level-1)/2)*.282
+    const slot=box(pin,'Corte',m.Grafito,s*f*.571,R*.655*cos(a),R*.655*sin(a),f*.024,R*.194,R*.065)
+    slot.rotation.x=a
+  }
+}
+
+
+// Seats measured against the live deck, including the pickup's narrow rails.
+function fitWing(car,level){
+  const {body,opt,materials:m,loose}=car
+  for(let i=loose.length-1;i>=0;i--){
+    const node=loose[i]
+    if(node.name!=='Alerón'&&node.name!=='Cola de pato')continue
+    node.traverse(o=>o.geometry?.dispose())
+    node.removeFromParent();loose.splice(i,1)
+  }
+  const deck=body.children.filter(n=>n.name==='Cubierta')
+  const {position:verts,uv}=deck[0].geometry.attributes
+  let last=1
+  while(last+1<uv.count&&uv.getY(last+1)===0)last++
+  const edge=t=>{
+    const u=(t*.5+.5)*last,i=Math.floor(u)
+    return new V().fromBufferAttribute(verts,i).lerp(new V().fromBufferAttribute(verts,i+1),u-i)
+  }
+  const back=edge(0)
+  const ink=m.Grafito,color=m.Esmalte,accent=m.Franjas
+  const truck=opt.id==='raptor',road=opt.id==='velo'
+  if(level===1){
+    const node=detachable(car,'Deflector deportivo',...back.toArray())
+    // Pick up the exact curved trailing edge, rather than a flat insert.
+    const skin=(u,v,forward)=>{
+      const t=2*u-1,p=edge(t*(road?.858:.944)).sub(back)
+      const rise=(road?.147:.187)+.064*t*t-(opt.id==='stratos'?.064:.031)*max(0,1-abs(t)*2.4)
+      return [p.x,p.y-.035+rise*v+forward*v*.012,p.z-.074*v+.008+forward*lerp(truck?.077:.148,.044,v)]
+    }
+    for(const k of [0,1]){
+      patch(node,'Deflector',color,32,4,(u,v)=>skin(u,v*.79,k),[0,0,k?1:-1])
+      patch(node,'Franja de salida',accent,32,1,(u,v)=>skin(u,.79+v*.21,k),[0,0,k?1:-1])
+    }
+    patch(node,'Remate de carbono',ink,32,1,(u,v)=>skin(u,1,v),[0,1,0])
+    for(const s of sides)patch(node,'Cierre de perfil',color,2,5,(u,v)=>skin(s>0?1:0,v===1?1:v*.9875,u),[s,0,0])
+    return
+  }
+  const twin=level===3
+  const zSeat=truck?-1.907:road?-1.558:-1.749
+  const mount=truck?.926:road?.509:twin?.425:.589
+  const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
+  const seat=ray.intersectObjects(deck,false)[0].point.y
+  const zCenter=back.z+(truck?.222:road?.145:.117)
+  const height=seat+(twin?.532:.32)+(truck?.064:0)
+  const node=detachable(car,twin?'Doble plano':'Puente GT',0,height,zCenter)
+  const span=(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
+  const rake=twin?.054:.034
+  function plane(z,y,chord,depth,mat){
+    const section=(u,v,t)=>{
+      const x=2*u-1
+      const camber=.034*sin(PI*v)
+      return [x*span,y+.041*x*x+camber-rake*v-t*depth*(.6+.4*sin(PI*v)),z+chord*(v-.5)+.067*x*x]
+    }
+    for(const k of [0,1])patch(node,'Ala',k?ink:mat,24,7,(u,v)=>section(u,v,k),[0,k?-1:1,0])
+    for(const k of [0,1])patch(node,'Labio de ataque',k?ink:accent,24,1,(u,v)=>section(u,k,v),[0,0,k?1:-1])
+  }
+  plane(0,0,twin?.286:.321,.056,twin?ink:color)
+  if(twin)plane(-.109,.134,.177,.038,accent)
+  for(const s of sides){
+    const foot=seat-height,dz=zSeat-zCenter
+    const x=s*mount
+    // Sloping, triangulated legs meet the underside and a separate deck pad.
+    box(node,'Zapata',ink,x,foot+.017,dz,truck?.107:.157,.071,.229,.017)
+    plate(node,'Pilar',ink,x,.061,[[foot+.031,dz-.083],[foot+.031,dz+.09],[-.042,.104],[-.022,-.025]])
+    if(twin){
+      tube(node,'Tirante',m.Aluminio,[x,foot+.049,dz-.059],[s*(mount-.214),-.027,-.074],.019)
+      tube(node,'Montante',ink,[x,-.017,-.092],[x,.116,-.122],.026)
+    }
+    const outline=twin?
+      [[-.107,-.127],[.04,-.176],[.223,-.172],[.241,-.119],[.155,.126],[.04,.24],[-.057,.207]]:
+      [[-.081,-.102],[.073,-.122],[.129,-.036],[.062,.218],[-.012,.253],[-.078,.184]]
+    plate(node,'Deriva',twin?color:ink,s*span,.039,outline)
+    const flash=twin?[[.016,-.147],[.135,-.129],[.181,-.064],[.072,.119]]:[[-.011,-.055],[.087,-.035],[.047,.151]]
+    plate(node,'Distintivo',accent,s*(span+.022),.006,flash)
+  }
+}
+
+
+function fitBodykit(car,level){
+  const {body,opt,materials:m,lights}=car
+  const {front,rear,arch,axle,width,base}=opt
+  const road=opt.id==='velo',truck=opt.id==='raptor',evo=opt.id==='apex'
+  const nose=body.getObjectByName('Morro').geometry.attributes.position.getZ(21)
+  const accent=m.Franjas,ink=m.Grafito
+  if(level===2){
+    // Leave the centre inlet and the main lamp sightlines clear. The lamp
+    // rack unbolts in one piece on impact, including all four reflectors.
+    const y=truck?.444:evo?.366:road?.316:.371
+    const pod=detachable(car,'Rampa de faros',0,y,nose+(truck?.231:.136))
+    const size=truck?.131:road?.094:.109
+    const cross=-size-.024
+    tube(pod,'Traviesa',ink,[-.896,cross,0],[.896,cross,0],.033,12)
+    for(const s of sides){
+      tube(pod,'Soporte',ink,[s*.67,cross,truck?-.39:-.31],[s*.67,cross,0],.032)
+      tube(pod,'Tirante',m.Aluminio,[s*.874,cross,0],[s*.752,cross+.071,-.293],.021)
+      for(let i=0;i<2;i++){
+        const x=s*(.453+size*(1.01+i*2.14)),z=-i*.031
+        tube(pod,'Pie',ink,[x,cross,0],[x,-.06,z],.029)
+        tube(pod,'Cazoleta',ink,[x,0,z-.116],[x,0,z+.012],size*.7,20,size)
+        tube(pod,'Bisel',m.Aluminio,[x,0,z+.012],[x,0,z+.037],size,20,size*.915)
+        const lamp=tube(pod,'Luz de tramo',m.Faros,[x,0,z+.037],[x,0,z+.052],size*.83,20,size*.797)
+        lights.push({o:lamp,s,amplitude:.28})
+      }
+      for(const z of [rear,front]){
+        const top=base+.169,at=z-arch*1.075
+        const x=s*(axle+.029)
+        box(body,'Faldilla',m.Bermellon,x,top*.5+.036,at,width*1.049,top-.072,.039).rotation.x=.132
+        box(body,'Remache',ink,x,top-.021,at+.006,width*1.1,.067,.067,.013)
+        box(body,'Banda de faldilla',m.Marfil,x,.128,at-.026-.132*(top*.5+.036-.128),width*.91,.032,.014).rotation.x=.132
+      }
+    }
+    return
+  }
+  const aero=level===3
+  if(evo)unmount(body,['Labio delantero','Canto del splitter'])
+  if(truck)unmount(body,['Estribo'])
+  const lipY=base-(aero?.06:.039)
+  const half=(road?.913:truck?1.069:.981)+(aero?.093:0)
+  const splitter=detachable(car,aero?'Divisor de competición':'Faldón deportivo',0,lipY,nose)
+  const reach=truck?.222:aero?.181:.089
+  const outline=(t,v,h)=>{
+    const curve=(truck?.176:road?.197:.182)*t**4
+    const yOffset=(road?.018:.012)*t*t
+    return [t*half,yOffset+h,lerp(max(front+arch+.033-nose,-.254-curve),reach-curve,v)]
+  }
+  const mat=aero?ink:m.Esmalte
+  const cap=aero?.061:.092
+  for(const top of [0,1])patch(splitter,'Plano',mat,28,3,(u,v)=>outline(u*2-1,v,top*cap),[0,top?1:-1,0])
+  patch(splitter,'Remate',mat,28,1,(u,v)=>outline(2*u-1,0,v*cap),[0,0,-1])
+  for(const [a,b,finish] of [[0,.32,aero?accent:ink],[.32,1,mat]]){
+    patch(splitter,'Labio',finish,28,1,(u,v)=>outline(2*u-1,1,lerp(a,b,v)*cap),[0,0,1])
+  }
+  for(const s of sides){
+    patch(splitter,'Cierre',mat,2,1,(u,v)=>outline(s,u,v*cap),[s,0,0])
+    const x=s*(half-.021)
+    const points=aero?[[.018,road?-.296:-.397],[.205,-.284],[.216,-.256],[.127,-.073],[.044,reach-.163]]:
+      [[.018,road?-.298:-.361],[.131,-.279],[.112,-.182],[.04,reach-.178]]
+    plate(splitter,'Deriva de morro',mat,x,.043,points)
+    if(aero){
+      for(const k of [0,1]){
+        const span=k?.212:.149
+        const blade=[.15,.283][k]
+        patch(splitter,'Canard',k?accent:ink,6,4,(u,v)=>{
+          const side=(road?.692:truck?.89:.785)+u*(road?.296:.233)
+          return [s*side,blade+.068*u-.081*v,-.284+span*v+.117*(1-u)+.07*u*v]
+        },[0,1,0])
+      }
+    }
+    // Keep the V8 roadster's lateral exhaust visible and clear.
+    const height=road?.126:base-.019
+    const length=front-rear-arch*2.33
+    const z=(front+rear)*.5
+    const inner=road?.618:.816,outer=road?.916:truck?1.152:aero?1.081:1.006
+    const depth=road?.069:truck?.143:.101
+    box(body,'Talonera',mat,s*(inner+outer)/2,height+.016,z,outer-inner,depth,length,.024)
+    box(body,'Vivo lateral',aero?accent:ink,s*(outer-.002),height+.009,z,.019,.028,length*.961,.008)
+    if(aero&&!road){
+      const a=z-length/2
+      plate(body,'Deriva lateral',ink,s*(outer-.028),.041,[[height,a],[height+.187,a],[height+.172,a+.058],[height+.02,a+.316]])
+    }
+  }
+  if(!aero)return
+  // Widen the existing fenders in place. Match their inner returns to the
+  // lip at the very same longitudinal stations, including the pickup flare.
+  for(const node of body.children){
+    if(!['Ensanche','Guardabarros interior'].includes(node.name))continue
+    const {position,uv}=node.geometry.attributes
+    if(node.name==='Ensanche')node.material=m.Cerco
+    for(let i=0;i<position.count;i++){
+      const z=position.getZ(i),distance=min(abs(z-front),abs(z-rear))/arch
+      const blend=T.MathUtils.clamp((1.16-distance)/.126,0,1)
+      const delta=(truck?.047:.078)*blend*(1-uv.getY(i))**1.6
+      position.setX(i,position.getX(i)+Math.sign(position.getX(i))*delta)
+    }
+    node.geometry.computeVertexNormals()
+  }
+}
+
+export function installParts(car,kit={}){
+  const moving=[]
+  if(kit.wing)fitWing(car,kit.wing)
+  if(kit.bodykit)fitBodykit(car,kit.bodykit)
+  if(kit.rims||kit.tires||kit.brakes)for(const w of car.wheels)fitWheel(car,w,kit,moving)
+  return moving
+}
+

@@ -1,4 +1,4 @@
-import {VEHICLES} from './config.js';
+import {VEHICLES} from './game-catalog.js';
 import {esc} from './league-ui.js';
 const name=id=>VEHICLES.find(v=>v.id===id)?.name||id;
 export function celebrationContent(r){
@@ -11,12 +11,17 @@ export class EconomyCelebration {
  constructor({thumbnail,onNavigate,sound,onStateChange}){this.onStateChange=onStateChange;this.thumbnail=thumbnail;this.onNavigate=onNavigate;this.sound=sound;this.seen=new Set();this.dialog=null;}
  get visible(){return Boolean(this.dialog?.open);}
  close(){if(this.dialog?.open)this.dialog.close();}
- async show(r,{animations=true,saved=true}={}){
+ async show(r,{animations=true,saved=true,mountBars}={}){
   if(!r||r.qualifying||r.eligible===false||this.seen.has(r.id))return;
   this.close();this.seen.add(r.id);const c=celebrationContent(r),focus=document.activeElement,d=document.createElement('dialog');this.dialog=d;d.className='economy-celebration';d.setAttribute('aria-label',c.title);
   d.innerHTML=`<header><span>PRL · ${saved?'PREMIO GUARDADO':'SOLO ESTA SESIÓN'}</span><strong data-celebration-wallet>${r.balanceAfter??''} CR</strong><button data-close aria-label="Cerrar celebración">×</button></header><div class="celebration-body"><h1>${esc(c.title)}</h1>${c.vehicle?'<img class="celebration-car" alt="'+esc(name(c.vehicle))+'" hidden>':''}<div aria-live="polite">${c.body}</div><div class="currency-flight" aria-hidden="true"></div><div class="card-flight currency-flight" aria-hidden="true"></div></div><footer><button class="primary-button" data-continue>${c.action}</button><button data-close>Cerrar</button></footer>`;
+  if(mountBars){
+    d.querySelector('header').remove();
+    if(!saved)d.querySelector('.celebration-body').insertAdjacentHTML('afterbegin','<p role="status">Solo esta sesión</p>');
+    mountBars(d,r.balanceAfter);
+  }
   document.body.append(d);d.showModal();this.onStateChange?.();d.querySelector('[data-close]').focus();
-  let frame=null;const wallet=d.querySelector('[data-celebration-wallet]');
+  let frame=null;const wallet=d.querySelector('[data-celebration-wallet],[data-prize-wallet]');
   const cleanup=()=>{cancelAnimationFrame(frame);d.remove();if(this.dialog===d)this.dialog=null;this.onStateChange?.();window.removeEventListener('resize',finishEffects);document.removeEventListener('visibilitychange',finishEffects);if(focus?.isConnected)focus.focus({preventScroll:true});};
   const finishEffects=()=>{cancelAnimationFrame(frame);wallet.textContent=`${r.balanceAfter??''} CR`;d.querySelectorAll('.currency-flight').forEach(layer=>layer.replaceChildren());d.classList.remove('celebration-animate');};
   d.addEventListener('close',cleanup,{once:true});d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.close();if(e.target.closest('[data-continue]')){d.close();if(c.destination)this.onNavigate(c.destination);}});

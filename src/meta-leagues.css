@@ -1,0 +1,677 @@
+/* PRL race programme. Shared by the five entry points, not the driving HUD. */
+:root{
+ --prl-paper:#171b27;--prl-ink:#fff;--prl-type:#f8fbff;--prl-sky:#87e2ff;
+ --prl-action:#ec132f;--prl-edge:#900f2e;--prl-label:white;
+ --prl-base:#090b13;--prl-panel:#191e2a;--prl-line:#343d50;
+ --prl-radius:7px;--prl-band:linear-gradient(112deg,#f13449 0 33%,#171b27 33% 38%,#138de0 38% 100%)
+}
+#playground-hub:has(>.journey-home,>.pit-hub){
+ background:linear-gradient(125deg,#221e3533,transparent 52%),var(--prl-base)
+}
+:is(#playground-hub,.meta-frame) .driver-strip{
+ display:flex;align-items:center;position:relative;margin:0 auto 13px;gap:7px;
+ min-height:60px;padding:5px 7px;background:var(--prl-paper);color:var(--prl-ink);
+ border:0;border-radius:var(--prl-radius);box-shadow:0 3px 0 #02091148
+}
+.driver-strip::after{content:"";position:absolute;inset:auto 11px 0 auto;width:62px;height:3px;background:var(--prl-band)}
+:is(#playground-hub,.meta-frame) .driver-strip button{
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ font-family:'DM Sans',sans-serif;cursor:pointer;border:0;padding:0
+}
+:is(#playground-hub,.meta-frame) .driver-pass{min-width:0;flex:1;gap:8px;background:none;justify-content:flex-start!important;text-align:left}
+:is(#playground-hub,.meta-frame) .driver-pass img{border:0;box-shadow:0 0 0 1px #11203930;flex:none}
+:is(#playground-hub,.meta-frame) .driver-pass b,:is(#playground-hub,.meta-frame) .driver-pass small{color:var(--prl-ink)}
+:is(#playground-hub,.meta-frame) .driver-pass small{font-size:11px;font-weight:800}
+:is(#playground-hub,.meta-frame) .driver-strip progress{display:block;height:4px;width:100%;margin:0;appearance:none;border:none;background:#91a1b755;border-radius:4px;overflow:hidden}
+:is(#playground-hub,.meta-frame) .driver-strip progress::-webkit-progress-bar{background:transparent}
+:is(#playground-hub,.meta-frame) .driver-strip progress::-webkit-progress-value{background:#0576cc}
+:is(#playground-hub,.meta-frame) .driver-strip .pilot-wallet{border:0;background:#132339;color:#ffe59c;box-shadow:inset 0 2px #02081944;font-variant-numeric:tabular-nums}
+:is(#playground-hub,.meta-frame) .driver-strip :is(.journey-settings,.pilot-gift){position:relative;flex:none;min-width:44px;height:44px;border-radius:10px;background:#142643}
+:is(#playground-hub,.meta-frame) .driver-strip .pilot-gift{padding:0 7px;background:#153e68;color:white;gap:4px}
+:is(#playground-hub,.meta-frame) .driver-strip .pilot-gift i{top:-2px;right:-2px;border-color:#132339}
+:is(#playground-hub,.meta-frame) .driver-strip .journey-settings img{width:21px;height:21px;filter:brightness(0) invert()}
+:is(#playground-hub,.meta-frame) .driver-strip button:focus-visible{outline:3px solid #1584e5;outline-offset:1px}
+:is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation{background:var(--prl-base);border-top:1px solid var(--prl-line)}
+:is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button[aria-current=page]{
+ color:var(--prl-label);background:var(--prl-action);box-shadow:inset 0 -3px var(--prl-edge);border-radius:var(--prl-radius)
+}
+:is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button[aria-current=page]>.club-icon{filter:brightness(0) invert()}
+#playground-hub :is(.pit-hub,.journey-home,.pit-modes),body .pilot-dialog{
+ --ice:var(--prl-sky);--lime:var(--prl-sky);--edge:var(--prl-line);--tile:var(--prl-panel)
+}
+#playground-hub :is(.pilot-mission,.pit-feature,.pit-block,.pit-tile,.pit-banner,.pit-mastery,.pit-line,.pit-car,.pilot-gate,.pilot-options,.journey-card,.journey-track,.journey-panel,.journey-mode),
+body dialog.pilot-dialog[open]:not(.finish-beat){
+ background-color:var(--prl-panel);border-color:var(--prl-line);border-radius:var(--prl-radius)
+}
+#playground-hub :is(.pit-feature,.pilot-mission){border:0;box-shadow:0 7px 20px #020b1e47}
+#playground-hub :is(.pilot-brief,.pit-copy){background:var(--prl-panel)}
+#playground-hub .pilot-brief{padding-top:9px}
+#playground-hub .pilot-tag,.pit-hub .pit-tag,.pilot-dialog .pilot-kicker{color:var(--prl-sky)}
+#playground-hub .pilot-tag{background:var(--prl-paper);color:var(--prl-ink);border:0;border-radius:5px;font-size:11px}
+#playground-hub .pilot-tag .pit-crest{width:25px}
+#playground-hub .pilot-value{color:#ffdc87}
+#playground-hub :is(.pit-tabs,.pit-rail) button:is([aria-current=page],[aria-pressed=true]){
+ background:var(--prl-panel);color:var(--prl-type);box-shadow:inset 0 -3px var(--prl-sky);border-color:var(--prl-line)
+}
+#playground-hub :is(.pit-criterion.good,.pit-mastered,.pit-road-focus b),.pilot-dialog .route-steps .reached{color:var(--prl-sky)}
+.pilot-dialog .route-steps .reached::before{background:var(--prl-sky);border-color:var(--prl-sky)}
+#playground-hub :is(.pit-hub,.pilot-home) progress::-webkit-progress-value,
+.pilot-dialog progress::-webkit-progress-value{background:var(--prl-sky)}
+#playground-hub .pilot-next,body .pilot-dialog :is(.new-arrival,.club-pass) .club-ticket{
+ background:linear-gradient(110deg,#003690 0%,#007fe7 26%,#1b2e50 26.4%,#141927 86%);
+ border:0;border-radius:var(--prl-radius);color:var(--prl-ink)
+}
+#playground-hub .pilot-next :is(.pilot-kicker,small,strong),body .pilot-dialog .club-ticket :is(.pilot-kicker,b,p){color:var(--prl-ink)}
+#playground-hub .pilot-next .pilot-kicker,body .pilot-dialog .club-ticket .pilot-kicker{font-weight:850;letter-spacing:.08em}
+#playground-hub .pilot-next> :first-child,body .pilot-dialog .club-ticket> :first-child{flex:0 0 29%;width:29%;min-width:0}
+#playground-hub .pilot-next> :first-child:is(img,svg){height:42px}
+.pilot-dialog .club-ticket .pit-crest svg{width:54px;margin:auto}
+body dialog.pilot-dialog[open]:not(.finish-beat){background:radial-gradient(ellipse at 50% 20%,var(--prl-panel),var(--prl-base) 76%)}
+body .pilot-dialog>header{background:var(--prl-panel);border-bottom:1px solid var(--prl-line)}
+body .pilot-dialog>header>span{color:var(--prl-type);border-left:5px solid var(--prl-action);padding-left:9px}
+body .pilot-dialog button.pilot-alt{background:transparent;border-color:var(--prl-line)}
+.pilot-dialog .club-ticket::after{display:none}
+.pilot-dialog .club-terms{background:var(--prl-panel);border-radius:var(--prl-radius);padding:10px 12px;margin-inline:0}
+body .pilot-dialog .club-terms p{margin-bottom:0}
+.pilot-dialog .club-pass .route-map{margin-top:12px}
+.pilot-dialog .bay.latest{border-color:var(--prl-sky);background:#1a4561}
+.pilot-dialog .bay.latest b{background:var(--prl-sky)}
+.pilot-dialog .pilot-opening :is(.pit-award,.pilot-motor){border-color:var(--prl-line)}
+.pilot-dialog .pilot-opening .pit-award{background:var(--prl-panel)}
+.pilot-dialog .pit-award .celebration-card-count{color:var(--prl-sky)}
+/* Destination art is local and decorative. Lettering stays live and accessible. */
+.league-art{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+
+.pit-road-title,.pilot-dialog .club-banner{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--prl-radius);background:var(--prl-base);box-shadow:none}
+.pit-hub .pit-road-title{padding:15px 12px;min-height:105px}
+.pit-road-title::before,.pilot-dialog .club-banner::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081630fa 0%,#081630bf 45%,transparent 84%)
+}
+.pit-hub .pit-road-title h2{font-size:clamp(24px,6.6vw,32px)}
+.pit-hub .pit-road-title small{color:white}
+.pilot-dialog .club-banner{padding:16px 12px}
+.pilot-dialog .club-banner .pit-crest{float:left;width:49px;margin:0 9px 4px 0}
+.pilot-dialog .club-banner b{display:block;clear:both;color:white;text-shadow:0 1px 4px #041331}
+.pilot-dialog .club-banner h2{font-size:clamp(30px,9vw,40px)!important}
+.league-prize{display:flex;align-items:center;justify-content:space-between;text-align:right;background:var(--prl-base);border-radius:8px;padding:10px;gap:10px}
+.league-prize span{text-align:left;font-size:12px}
+.league-prize b{color:#ffda79}
+.pit-rail .pit-crest[data-locked=true]{opacity:.83}
+@media(max-width:520px){:is(#playground-hub,.meta-frame) .driver-strip .pilot-gift{padding:0}}
+@media(max-width:375px){
+ :is(#playground-hub,.meta-frame) .driver-strip{gap:4px;padding:4px}
+ :is(#playground-hub,.meta-frame) .driver-pass{gap:4px}
+ :is(#playground-hub,.meta-frame) .driver-strip .pilot-wallet{font-size:12px;padding:5px 4px}
+ :is(#playground-hub,.meta-frame) .driver-pass small{font-size:10px}
+}
+@media(max-height:650px){
+ :is(#playground-hub,.meta-frame) .driver-strip{margin-bottom:6px;min-height:48px}
+ body .pilot-dialog .club-terms{padding:6px 8px}
+}
+@media(hover:hover){:is(#playground-hub,.pilot-dialog) button:enabled:hover{filter:brightness(1.14)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-club-motion=off]) :is(.pit-road-title,.club-banner)>.league-art{animation:prl-pan .48s ease-out}
+ @keyframes prl-pan{from{transform:scale(1.07) translateX(2%)}to{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){body :is(#playground-hub,.pilot-dialog) button{transition:none!important;animation:none!important}}
+/* The dark keyline protects small text when a road crosses the lettering. */
+.pilot-dialog .club-banner b{display:inline-block;padding:4px 6px;background:#081630ed;border-radius:5px}
+.pilot-dialog .club-banner .pilot-kicker,.pit-hub .pit-road-title h2{text-shadow:0 1px 4px #041331,0 0 10px #041331}
+.pilot-dialog .pilot-opening:not(.club-pass) h2{color:var(--prl-type)}
+.pilot-dialog .pilot-stamps .current{border-color:var(--prl-sky);color:var(--prl-sky);background:#152d47;box-shadow:0 0 0 1px var(--prl-sky)}
+#playground-hub .pit-modes .pit-ribbon,#playground-hub .journey-course-tag b{color:var(--prl-ink);background:var(--prl-paper)}
+#playground-hub .pit-launch{box-shadow:inset 0 -3px #277aac}
+#playground-hub .journey-home :is(.journey-stages button[aria-current=step],.journey-course[aria-pressed=true],.journey-paints button[aria-pressed=true]){
+ border-color:var(--prl-sky);color:var(--prl-sky);background:var(--prl-panel)
+}
+#club-setup,#preferences-content{--go:var(--prl-sky);--panel:var(--prl-panel);--edge:var(--prl-line)}
+:is(#playground-hub,.meta-frame) .driver-strip .journey-label{color:var(--prl-ink)}
+@media(max-width:430px){:is(#playground-hub,.meta-frame) .driver-strip .journey-label{position:absolute;right:6px;top:100%;font-size:9px;z-index:2;background:var(--prl-paper)}}
+
+
+/* E2 Lima / Azul. The accent follows the selected tab. Lime is reserved for actions. */
+:root{
+ --prl-stripe:linear-gradient(105deg,#f71535 0 70%,white 70% 73%,#079fff 73% 90%,transparent 90%);
+ --prl-carbon:linear-gradient(135deg,#1c202b55,transparent 60%),repeating-linear-gradient(128deg,#ffffff03 0 1px,transparent 1px 4px),#090b13;
+ --prl-blue:linear-gradient(110deg,#0067ec,#04d9ff);
+}
+body #playground-hub:has(>.journey-home,>.pit-hub),body #club-setup .race-setup-screen,
+#preferences-content,.economy-celebration[open],#result-content.session-result-modal{background:var(--prl-carbon)}
+body :is(#playground-hub,.meta-frame) .driver-strip,body .pilot-dialog>header,#club-setup .race-setup-header,
+#playground-hub .pit-header,#preferences-content .preferences-header,.economy-celebration>header{
+ background:var(--prl-stripe) bottom left / 100% 2px no-repeat,linear-gradient(115deg,#1e2330,#080910 87%);
+ padding-bottom:8px;border:0;border-radius:0
+}
+:is(#playground-hub,.meta-frame) .driver-strip::after{display:none}
+body :is(#playground-hub,.meta-frame) .driver-strip :is(.pilot-gift,.journey-settings){background:#ffffff09;border:1px solid #ffffff14;border-radius:6px}
+body :is(#playground-hub,.meta-frame) .driver-strip .pilot-wallet,body .pilot-dialog>header>strong,
+body #playground-hub .pit-credit{
+ color:white;background:none;box-shadow:none;font:italic 800 clamp(17px,4.9vw,22px)/1 'Barlow Condensed',sans-serif
+}
+body .pilot-dialog>header>span{font:italic 800 19px/1 'Barlow Condensed',sans-serif;letter-spacing:0;padding:0;border:none}
+body .pilot-dialog>header>strong::before{content:'C';display:inline-grid;place-items:center;margin-right:6px;font:900 12px/1 'DM Sans',sans-serif;
+ color:#743500;width:19px;height:19px;vertical-align:2px;border-radius:50%;background:linear-gradient(#fff992,#ffae00);box-shadow:inset 0 0 0 1px #fff1a8,0 2px #b9730b}
+body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation{background:#0c0e17;border-top:2px solid #f31435}
+body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button[aria-current=page],
+body #playground-hub :is(.pit-tabs,.pit-rail) button:is([aria-current=page],[aria-pressed=true]){
+ background:linear-gradient(172deg,#ff2942,#c1001e);box-shadow:inset 0 1px #ff8081;color:#fff;border-radius:4px
+}
+#playground-hub .pilot-tag,.pit-hub .pit-tag{background:#080911ed;color:#fff;border-left:4px solid #ff1233;border-radius:1px;font:italic 800 16px/1 'Barlow Condensed',sans-serif}
+#playground-hub .pilot-scene::after{background:linear-gradient(#02041065,transparent 30%,transparent 49%,#191e2a 100%)}
+#playground-hub .pilot-scene h1{color:#fff;letter-spacing:-.015em}
+#playground-hub :is(.pilot-invite,.pilot-motor,.pit-settings-sheet,.pit-info,.pit-car,.pit-criterion,.pit-box,.pit-mastery),
+#club-setup .race-setup-footer,#preferences-content .preferences-footer,body .pilot-dialog .bay{
+ background-color:var(--prl-panel);border-color:var(--prl-line);border-radius:7px
+}
+body #playground-hub .pit-car.is-ready,body .pilot-dialog .bay.latest,
+#club-setup .setup-cars [aria-pressed=true]{border-color:#ff2645;box-shadow:inset 0 -3px #f01837}
+body .pilot-dialog .bay.latest b{background:#e81032;color:white}
+body #playground-hub :is(.pilot-home,.pit-hub,.journey-home) progress::-webkit-progress-value,
+body .pilot-dialog progress::-webkit-progress-value{background:var(--prl-blue)}
+body .pilot-dialog :is(.pit-prize-stats b,.pit-prize-stats strong){font:italic 800 clamp(25px,7.2vw,34px)/1 'Barlow Condensed',sans-serif}
+body .pilot-dialog .pit-prize-stats b{color:var(--prl-sky)}
+body .pilot-dialog .pit-prize-stats .celebration-net{color:#ffd260;border-right:1px solid #ffffff40;padding-right:14px}
+body .pilot-dialog .pilot-opening .pit-award{background:linear-gradient(115deg,#103c76,#17233c);border:1px solid #327bba77}
+body .pilot-dialog button:is(.pilot-alt,[data-prize-result],[data-prize-garage]){width:100%;color:#e4e9ff;background:transparent;border:0;box-shadow:none;font-size:14px}
+body dialog.pilot-dialog[open]:not(.finish-beat){border:1px solid #394057;background:var(--prl-carbon)}
+body dialog.pilot-dialog[data-kind=race][open]:not(.finish-beat){
+ background:radial-gradient(ellipse 77% 31% at 50% 35%,#079dff 0%,#0638a2aa 47%,transparent 100%),
+ linear-gradient(#051661,#071239 32%,#090c15 56%)
+}
+body .pilot-dialog[data-kind=race] .pilot-opening h2{font-size:clamp(39px,12vw,58px)!important;color:white;text-shadow:0 3px 0 #00185f,0 5px 15px #003ec5}
+body .pilot-dialog[data-kind=race] [data-prize-art]{height:clamp(100px,18dvh,166px);margin:0 auto 7px}
+body .pilot-dialog .club-banner{border-radius:0;margin:-4px -8px 12px;padding:18px 15px;min-height:120px}
+body .pilot-dialog .club-banner .pilot-kicker{color:white;font:italic 800 16px/1 'Barlow Condensed',sans-serif}
+body .pilot-dialog .club-banner h2{color:white;text-shadow:0 2px 6px #00183c}
+body .pilot-dialog .club-terms{border-left:3px solid #038fff;text-align:left}
+body .pilot-dialog .club-terms>b{color:#ffdc79}
+body .pilot-dialog .club-terms .win-terms{color:#7ee5ff}
+body .pilot-dialog .club-terms .loss-terms{color:#ff97a3}
+@media(max-width:520px){
+ body dialog.pilot-dialog[open]:not(.finish-beat){width:100%;max-width:none;border:none;border-radius:0;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ body .pilot-dialog::backdrop{background:#090b13}
+ body .pilot-dialog>header{min-height:54px}
+}
+@media(max-height:690px){
+ body .pilot-dialog[data-kind=race] [data-prize-art]{height:82px}
+ body .pilot-dialog .club-banner{padding:8px;min-height:80px}
+}
+
+/* Separate touch targets. Keep the primary's label in the DOM even when setup updates it. */
+.meta-actions{display:grid;grid-template-columns:clamp(48px,15vw,65px) minmax(0,1fr);gap:6px;align-items:stretch;width:100%;min-width:0}
+.pilot-opening .meta-actions{margin-top:13px}
+body :is(#playground-hub,.pilot-dialog) .meta-actions>button.meta-back{
+ position:relative;display:grid;place-items:center;width:100%;height:auto;min-height:48px;min-width:0;margin:0;padding:0 5px 4px 0;
+ background:linear-gradient(160deg,#f6faff 0%,#7786a2 42%,#314064);isolation:isolate;
+ border:none;border-radius:0;clip-path:polygon(0 13%,13% 0,100% 0,82% 90%,70% 100%,0 100%);
+ color:#fff;font:900 36px/1 'DM Sans',sans-serif;text-shadow:0 2px #0008;cursor:pointer;touch-action:manipulation
+}
+body :is(#playground-hub,.pilot-dialog) .meta-back::before{
+ content:'';position:absolute;z-index:-1;inset:2px 2px 4px;clip-path:inherit;
+ background:linear-gradient(169deg,#515e76,#384259 48%,#283349 49%,#121723)
+}
+body :is(#playground-hub,.pilot-dialog) .meta-back::after{content:none}
+body :is(#playground-hub,.pilot-dialog) .meta-actions>button:not(.meta-back){margin:0;width:100%;min-width:0}
+body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+ button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled){
+ --wing:clamp(44px,16%,67px);
+ --dash:clamp(12px,3.6vw,16px);
+ --gap:calc(var(--dash) * .53);
+ 
+ position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:hidden;
+ min-width:0;min-height:clamp(52px,7.5dvh,67px);height:auto;box-sizing:border-box;
+ padding:9px calc(var(--wing) + 8px) 13px 9%;border:0;border-radius:0;
+ clip-path:polygon(3% 11%,5% 0,99% 0,100% 9%,97% 89%,95% 100%,1% 100%,0 91%);
+ background:linear-gradient(175deg,#ffffff80,transparent 51%,#649d0012 52%,#30931326),
+ linear-gradient(105deg,#f8ffc6,#dbff1c 19%,#9fff07 61%,#2cf145 85%);
+ box-shadow:inset 0 2px #faffce,inset 0 5px 5px #fff8,inset 0 -5px #549d0b;
+ font:italic 800 clamp(22px,6.6vw,31px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.02em;
+ text-align:center;text-transform:uppercase;color:#101221;text-shadow:0 1px #ffffffbd;
+ white-space:normal;text-wrap:balance;overflow-wrap:anywhere;touch-action:manipulation;cursor:pointer;
+ transition:transform .13s ease-out,filter .13s ease-out
+}
+body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+ button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled) > :is(.club-icon,img,svg,[aria-hidden=true]){display:none}
+body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+ button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled)::before{
+ content:'';position:absolute;inset:2px auto 5px 0;z-index:-1;pointer-events:none;width:23%;
+ background:repeating-conic-gradient(#0d1e20 0 25%,transparent 0 50%) 0 0 / 21px 21px;
+ transform:skewX(-13deg);mask-image:linear-gradient(90deg,#000a,transparent 94%)
+}
+body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+  :is(button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled),.pit-banner .pit-launch)::after{
+ content:'';position:absolute;inset:0 1% 0 auto;box-sizing:content-box;width:var(--wing);height:auto;
+ border-left:3px solid white;transform:skewX(-11deg);pointer-events:none;
+ background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30'%3E%3Cpath fill='%23fff' d='M0 0h8l10 15L8 30H0l10-15z'/%3E%3C/svg%3E") calc(50% + var(--gap)) 50% / var(--dash) auto no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30'%3E%3Cpath fill='%2394eaff' d='M0 0h8l10 15L8 30H0l10-15z'/%3E%3C/svg%3E") calc(50% - var(--gap)) 50% / var(--dash) auto no-repeat,
+ linear-gradient(112deg,transparent 12%,#72eeffab 50%,transparent 88%) 180% 50% / 70% 100% no-repeat,
+ linear-gradient(174deg,#129cff,#0076d7 48%,#0055b3 49%,#002a76);
+ box-shadow:inset 0 2px #aaf3ff,inset 0 -5px #00275b
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-club-motion=off]) :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+  :is(button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled),.pit-banner .pit-launch)::after{animation:meta-pass 2s ease-in-out infinite}
+ @keyframes meta-pass{
+  0%,7%{background-position:calc(50% + var(--gap)) 50%,calc(50% - var(--gap)) 50%,-210% 0,0 0}
+  18%{background-position:calc(50% + var(--gap) + 1px) 50%,calc(50% - var(--gap) + 4px) 50%,0 0,0 0}
+  25%{background-position:calc(50% + var(--gap) + 5px) 50%,calc(50% - var(--gap) + 2px) 50%,175% 0,0 0}
+  38%,100%{background-position:calc(50% + var(--gap)) 50%,calc(50% - var(--gap)) 50%,350% 0,0 0}
+ }
+ body:not([data-club-motion=off]) :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+ button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary,.meta-back):enabled:active{transform:translateY(2px) scale(.98);filter:brightness(1.18)}
+}
+body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#result-content,.economy-celebration,#ta-competition-hub)
+ button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary,.meta-back):focus-visible{box-shadow:inset 0 0 0 4px #fc7b26}
+
+/* Keep room for cost labels in split layouts, without changing the setup grid. */
+@media(min-width:700px),(orientation:landscape) and (max-height:500px){
+ body #club-setup .race-setup-footer>.meta-actions{grid-column:2;grid-row:1 / span 2;grid-template-columns:46px minmax(0,1fr)}
+ body #playground-hub #club-setup .meta-actions button.primary-button:enabled{font-size:19px;--wing:32px;--dash:10px;padding-inline:7% 34px}
+}
+body #playground-hub .pilot-home button[data-pilot-go]:enabled{font-size:clamp(19px,5.6vw,27px)}
+#playground-hub .pilot-next strong{overflow-wrap:anywhere}
+#playground-hub .pit-hub :is(.pit-tabs,.pit-rail,.pit-block,.pit-line,.pit-tile,.pit-banner,.pit-car,.pit-info),
+#playground-hub .journey-home :is(.journey-card,.journey-course,.journey-track,.journey-panel,.journey-mode){
+ background-color:var(--prl-panel);border-color:var(--prl-line);border-radius:7px
+}
+#playground-hub .pit-hub .pit-car .pit-shadow{background:transparent}
+
+/* The same transparent, supersampled workshop render throughout the meta. */
+:root{
+ --prl-stage:radial-gradient(ellipse 68% 60% at 55% 50%,#946583 0%,#533e59 44%,#282134 76%,#13131f);
+ --prl-swatch:radial-gradient(ellipse 80% 85% at 50% 54%,#835f74,#563d51 74%,#3e2c41);
+ --prl-shadow:drop-shadow(0 5px 5px #0a05165c);
+ --prl-selected:linear-gradient(110deg,#cc0822,#fc2035);
+}
+#playground-hub :is(.pilot-scene,.pit-photo,.pit-car-view),
+body .pilot-dialog .pilot-car-art{background:var(--prl-stage);border:0;border-radius:7px;isolation:isolate}
+#playground-hub :is(.pilot-scene,.pit-photo,.pit-car-view)::after{
+ background:linear-gradient(transparent 61%,#15172440 72%,#191e2a 100%);pointer-events:none
+}
+#playground-hub .pilot-scene>.pilot-mini{inset:6% 0 auto;width:100%;height:81%;background:none}
+#playground-hub .pilot-scene>.pilot-mini img,
+#playground-hub .pit-car-view [data-league-thumbnail],#playground-hub .pit-photo .duel-car,
+body .pilot-dialog .pilot-car-art .pilot-mini img{
+ filter:var(--prl-shadow) saturate(1.08);object-fit:contain;object-position:center
+}
+#playground-hub .pit-photo .duel-car{height:85%;width:96%;top:0;left:4%}
+#playground-hub .pit-car-view [data-league-thumbnail]{height:78%;top:11%}
+#playground-hub .pilot-mission[data-mission=school] .pilot-scene{height:clamp(164px,calc(100dvh - 447px),395px)}
+#playground-hub .pilot-mission .pilot-scene h1{position:relative;z-index:1}
+#playground-hub .pit-hub :is(.pit-tile-art,.pit-car-art,.pit-mini),
+#club-setup .race-car-card .race-card-art,body .pilot-dialog .lineup .bay{
+ background:var(--prl-swatch);border:0
+}
+#playground-hub .pit-hub :is(.pit-mini,.pit-car-art) [data-league-thumbnail],
+#playground-hub .pit-tile-art>img,#club-setup .race-card-art img,
+body .pilot-dialog .bay img,body .pilot-dialog .prize-model{filter:var(--prl-shadow) saturate(1.08);object-fit:contain}
+#playground-hub .pit-hub .pit-mini [data-league-thumbnail]{transform:none}
+#playground-hub .pit-hub .pit-mini{border-radius:5px}
+#playground-hub .pit-hub .pit-car-art{aspect-ratio:1.4;padding:6px}
+#playground-hub .pit-car-art [data-league-thumbnail]{margin:0;top:5%;height:94%;transform:none}
+#playground-hub .pit-hub .pit-car-art :is(b,span:not(.pit-shadow)){border-radius:3px;background:#191526c9;padding:2px 5px}
+#playground-hub .pit-hub .pit-car,.pit-hub .pit-target,
+#club-setup .race-car-card{background:#26212c;color:#fff;border:1px solid #554452;border-radius:6px}
+#playground-hub .pit-hub .pit-car>strong,#club-setup .race-car-card>strong{
+ display:block;text-align:center;margin:0;font:700 clamp(15px,4.7vw,21px)/1.13 'Barlow Condensed',sans-serif;
+ white-space:normal;text-wrap:balance;overflow-wrap:anywhere
+}
+#playground-hub .pit-hub .pit-car small{font-weight:700;color:#d9cddc;margin-top:6px}
+#playground-hub .pit-hub .pit-car.is-ready,#club-setup .race-car-card[aria-pressed=true],
+body .pilot-dialog .lineup .bay.latest{
+ background:var(--prl-selected);border:2px solid #ff293f;box-shadow:none;color:white
+}
+#club-setup .race-car-card[aria-pressed=true] small,#playground-hub .pit-car.is-ready small{color:white}
+#club-setup .race-car-card .race-card-art{aspect-ratio:1.45}
+#club-setup .race-car-card>small{justify-content:center;width:100%}
+#club-setup .race-car-card .race-card-check{background:#ed1629;color:white}
+body #playground-hub .pilot-next:has(.pilot-mini),body .pilot-dialog .club-ticket:has(.pilot-mini){
+ background:#191d2a;border:1px solid #393549;padding:8px;gap:11px
+}
+body #playground-hub .pilot-next>.pilot-mini,body .pilot-dialog .club-ticket>.pilot-mini{
+ background:var(--prl-swatch);border-radius:5px;flex:0 0 30%;width:30%
+}
+body .pilot-dialog .lineup .bay.latest{background:var(--prl-swatch);box-shadow:inset 0 -4px #f21432}
+body .pilot-dialog .pilot-opening .pit-award{
+ position:relative;padding:11px 12px 10px 32%;background:linear-gradient(115deg,#133e79,#16233a)
+}
+body .pilot-dialog .pit-award .prize-model{position:absolute;left:1%;top:5%;width:30%;height:90%}
+body .pilot-dialog .pit-award>div:first-of-type{flex-wrap:wrap;gap:2px 8px}
+body .pilot-dialog .pit-award progress{height:10px;margin-block:6px}
+body .pilot-dialog .pit-award>div:last-child{font-size:12px}
+body .pilot-dialog .meta-actions{margin-top:10px}
+#club-setup.is-briefing .race-setup-header [data-play-action="close-setup"]{display:none}
+#playground-hub .pit-modes .pit-launch{
+ position:relative;isolation:isolate;overflow:hidden;--dash:11px;--gap:6px;--wing:36px;
+ width:52px;border-radius:4px;background:linear-gradient(#ddff31,#87f610);box-shadow:none;transform:skewX(-7deg)
+}
+#playground-hub .pit-modes .pit-launch img{display:none}
+#playground-hub .journey-home .journey-hero{background:#191e2a;border:1px solid #343d50;border-radius:7px}
+@media(max-height:670px){
+ #playground-hub .pilot-scene>.pilot-mini{inset:4% 0 auto auto;width:86%;height:78%}
+ #playground-hub .pilot-scene .pilot-tag{font-size:13px;padding:4px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #playground-hub .pilot-mission[data-mission=school] .pilot-scene{height:118px}
+ #playground-hub .pilot-scene>.pilot-mini{inset:0 0 auto auto;width:56%;height:94%}
+ #club-setup .race-car-card .race-card-art{aspect-ratio:2.35}
+ body #playground-hub #club-setup .meta-actions button.primary-button:enabled{font-size:17px;padding:6px 39px 9px 12px}
+}
+
+/* Race promotions get a chase camera. Preserve both cars even on wide screens. */
+body :is(#playground-hub,.pilot-dialog) :is(.pit-photo,.pilot-scene,.club-banner):has(.duel-shot){
+ position:relative;isolation:isolate;overflow:hidden;background:#141825;
+ height:auto;min-height:0;padding:0;aspect-ratio:1.53
+}
+body :is(#playground-hub,.pilot-dialog) :is(.pit-photo,.pilot-scene,.club-banner)>.duel-shot{
+ display:block;position:absolute;inset:0;width:100%;height:88%;object-fit:cover;object-position:50% 45%;z-index:-2
+}
+body :is(#playground-hub,.pilot-dialog) :is(.pit-photo,.pilot-scene,.club-banner):has(.duel-shot)::after{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(transparent 54%,#10152047 62%,#141825e8 83%,#141825)
+}
+body .pilot-dialog .club-banner:has(.duel-shot)::before{content:none}
+body #playground-hub .pit-photo:has(.duel-shot)>div{bottom:7px;align-items:center}
+body #playground-hub .pit-photo:has(.duel-shot) .pit-tag{font-size:13px;background:transparent;border:none;padding:0;color:#b8e6ff}
+body #playground-hub .pilot-scene:has(.duel-shot){justify-content:end;align-items:flex-start;padding:0 14px 7px}
+body #playground-hub .pilot-scene:has(.duel-shot) .pilot-tag{padding:2px 8px 2px 3px}
+body .pilot-dialog .club-banner:has(.duel-shot){aspect-ratio:1.49;display:flex;align-items:end;margin:0 0 8px}
+body .pilot-dialog .duel-caption{width:100%;padding:0 10px 7px;text-align:left}
+body .pilot-dialog .duel-caption .pit-crest{width:45px}
+body .pilot-dialog .duel-caption h2{margin:0;text-align:left;font-size:32px!important;line-height:1}
+body .pilot-dialog .duel-caption .pilot-kicker{font-size:14px;color:#b8e6ff}
+body .pilot-dialog .duel-caption b{display:block;background:none;margin:2px 0 0 54px;padding:0;clear:none;font-size:12px}
+body .pilot-dialog .club-pass .route-map{margin-top:6px}
+@media(max-height:735px){
+ body .pilot-dialog .club-banner:has(.duel-shot){aspect-ratio:1.86}
+ body .pilot-dialog .duel-caption h2{font-size:26px!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ body #playground-hub :is(.pit-photo,.pilot-scene):has(.duel-shot){aspect-ratio:2.05}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-club-motion=off]) :is(#playground-hub,.pilot-dialog) .duel-shot{animation:prl-duel-arrive .72s cubic-bezier(.15,.7,.18,1) both}
+ @keyframes prl-duel-arrive{
+   from{transform:scale(1.18) translate(3%,-2%);filter:blur(3px) brightness(1.28)}
+   75%{transform:scale(1.025) translate(-.3%,0);filter:none}
+   to{transform:scale(1);filter:none}
+ }
+}
+
+/* On a short landscape screen, split the race image and title horizontally.
+   The full driver pass takes more room than the previous profile icon. */
+@media(orientation:landscape) and (max-height:500px){
+ #playground-hub .pit-hub:has(>.pit-tabs)>.driver-strip{margin-bottom:5px;min-height:52px;padding-block:3px 5px}
+ #playground-hub .pit-hub>.pit-tabs{position:static;width:100%;max-width:none}
+ body #playground-hub .pit-photo:has(.duel-shot){height:clamp(86px,25dvh,124px);aspect-ratio:auto}
+ body #playground-hub .pit-photo>.duel-shot{width:52%;height:100%;object-position:center}
+ body #playground-hub .pit-photo:has(.duel-shot)::after{background:linear-gradient(90deg,transparent 43%,#141825 52%)}
+ body #playground-hub .pit-photo:has(.duel-shot)>div{inset:0 4px 0 52%;gap:5px}
+ #playground-hub .pit-photo:has(.duel-shot) h1{font-size:clamp(20px,3vw,32px)}
+ #playground-hub .pit-photo .pit-crest{width:32px}
+ #playground-hub .pit-photo .pit-tag{font-size:11px}
+ #playground-hub .pit-copy{padding:4px 8px 0}
+ #playground-hub .pit-copy .pit-net{margin-block:3px}
+ body #playground-hub .pit-hub button.pit-go:enabled{min-height:45px;font-size:20px;--dash:12px}
+ #playground-hub .pit-hub button{scroll-margin-block:8px 65px}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-width:720px){
+ #playground-hub .pit-hub:has(>.pit-tabs){position:relative}
+ #playground-hub .pit-hub>.pit-tabs{position:absolute;top:7px;left:calc(164px + env(safe-area-inset-left));width:calc(100% - 402px - env(safe-area-inset-left) - env(safe-area-inset-right));z-index:1}
+
+}
+
+/* The driver strip and destinations frame the scrollable meta content. */
+:root{
+ --meta-top:calc(env(safe-area-inset-top,0px) + 12px);
+ --meta-head:60px;
+ --meta-gutter:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+}
+@media(max-height:650px),(max-width:355px){
+ :root{--meta-head:54px;--meta-top:calc(env(safe-area-inset-top,0px) + 5px);--meta-gutter:max(10px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+}
+body :is(#playground-hub,.meta-frame) header.driver-strip{
+ box-sizing:border-box;flex:none;position:relative;width:min(100% - 2 * var(--meta-gutter),800px);
+ margin:0 auto;gap:clamp(4px,1.8vw,7px);height:var(--meta-head);min-height:var(--meta-head);
+ padding:4px clamp(4px,1.8vw,7px) 6px;visibility:visible;justify-content:space-between;
+}
+body #playground-hub #playground-form:has(>.driver-strip){
+ padding-top:calc(var(--meta-top) + var(--meta-head) + 13px);
+}
+body #playground-hub #playground-form>header.driver-strip{
+ position:fixed;inset:var(--meta-top) 0 auto;z-index:24;
+ box-shadow:0 -12px 0 12px var(--prl-base),0 7px 0 var(--prl-base)
+}
+body :is(#playground-hub,.meta-frame) .driver-strip .driver-pass{flex:1;min-width:0;background:none;border:none;margin:0;box-shadow:none}
+body :is(#playground-hub,.meta-frame) .driver-strip .pilot-wallet{
+ display:flex;align-items:center;flex:none;white-space:nowrap;gap:5px;margin:0;
+ padding:0 clamp(2px,2vw,9px);font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+body .meta-frame .driver-strip [data-prize-wallet]{display:inline;font:inherit;padding:0;border:none;background:none;color:inherit}
+body .meta-frame .driver-strip [data-prize-wallet]::before{content:none}
+body :is(#playground-hub,.meta-frame) .driver-strip .pilot-gift{justify-content:center}
+body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation{grid-template-columns:repeat(5,minmax(0,1fr));flex:none}
+body dialog.meta-frame[open]:has(>.driver-strip),body :is(#club-setup.club-setup,#preferences-overlay).meta-frame:not(.hidden){
+ display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;box-sizing:border-box;
+ inset:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;
+ padding:var(--meta-top) 0 0;border:0;border-radius:0;overflow:hidden
+}
+body .meta-frame>.journey-navigation{position:relative;inset:auto}
+body .meta-frame .journey-navigation>button:not([aria-current]){background:none;border:none;box-shadow:none}
+body .meta-frame .journey-navigation>button{border:0;margin:0;padding:0;font:700 11px/1.2 'DM Sans',sans-serif}
+body dialog.pilot-dialog>.pilot-scroll{
+ box-sizing:border-box;flex:1 1 auto;width:min(100%,480px);margin:0 auto;padding:13px var(--meta-gutter);
+}
+body #club-setup.club-setup:has(>.driver-strip)>.race-setup-screen{
+ flex:1 1 auto;height:auto;min-height:0;max-height:none;padding-top:0;margin:0 auto;
+}
+body #club-setup.is-briefing:has(>.driver-strip) .race-setup-header{
+ position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);padding:0
+}
+body #club-setup.is-briefing:has(>.driver-strip) .race-setup-header button{display:none}
+body .pilot-dialog .club-rules summary{cursor:pointer;list-style:none}
+.club-rules summary::-webkit-details-marker{display:none}
+body .pilot-dialog .club-rules .club-ticket{margin-top:12px}
+.club-info{flex:none;margin-left:auto;margin-right:5px;border:1px solid currentColor;border-radius:50%;width:22px;height:22px;text-align:center;font:italic 700 16px/21px serif;color:#a9d9ff}
+.club-rules[open] .club-info{background:#a9d9ff;color:#101525}
+body .pilot-dialog .club-rules .route-map{margin:12px 5px}
+body .pilot-dialog .club-pass .meta-actions{margin-top:18px}
+body dialog.pilot-dialog .club-pass button[data-club-setup]:enabled{
+ font-size:clamp(17px,5.7vw,26px);white-space:nowrap;padding-left:6%
+}
+body dialog.pilot-dialog .club-pass button.pilot-alt{
+ margin:8px auto 0;min-height:44px;width:100%;padding:6px;border:1px solid #445675;border-radius:6px;
+ background:linear-gradient(#212b40,#141b2b);color:white;font:italic 800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase
+}
+body dialog.pilot-dialog .club-pass button.pilot-alt:active{background:#125398}
+body #playground-hub .pit-goal{display:flex;align-items:center;gap:10px;text-align:left;padding:8px}
+body #playground-hub .pit-goal .pilot-mini{width:29%;flex:none;height:70px;border-radius:5px;background:var(--prl-swatch)}
+body #playground-hub .pit-goal .pilot-mini img{width:100%;height:100%;object-fit:contain}
+body #playground-hub .pit-goal .pit-goal-body{display:grid;flex:1;gap:4px;min-width:0}
+.pit-goal-body strong{font:italic 800 21px/1.1 'Barlow Condensed',sans-serif}
+.pit-goal-body progress{margin:2px 0}
+#playground-hub .pit-detail:empty{display:none}
+.club-rules:not([open])>:not(summary){display:none}
+body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button{min-height:54px}
+@media(orientation:landscape) and (max-height:500px){
+ body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button{min-height:44px}
+ body #club-setup.is-briefing:has(>.driver-strip)>.race-setup-screen{grid-template-rows:minmax(0,1fr) auto}
+}
+@media(orientation:portrait) and (min-height:660px){
+ body dialog.pilot-dialog .club-pass{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+ body :is(#playground-hub,.pilot-dialog) .club-pass .club-banner:has(.duel-shot){aspect-ratio:1.18;margin-bottom:0}
+ body dialog.pilot-dialog .club-pass .duel-caption{padding:0 12px 13px}
+ body dialog.pilot-dialog .club-pass .duel-caption h2{font-size:40px!important}
+ body dialog.pilot-dialog .club-pass .duel-caption .pit-crest{width:52px}
+ body dialog.pilot-dialog .club-rules .club-ticket>.pilot-mini{flex-basis:41%;width:41%;height:clamp(82px,13dvh,126px)}
+ body dialog.pilot-dialog .club-rules .club-ticket b{font-size:clamp(24px,7vw,32px)}
+ body dialog.pilot-dialog .club-pass .meta-actions{margin-top:clamp(18px,4dvh,36px)}
+}
+body :is(#playground-hub,.meta-frame) .driver-strip .pilot-gift{width:44px;padding:0}
+body :is(#playground-hub,.meta-frame) .driver-strip .pilot-gift span{display:none}
+body :is(#playground-hub,.meta-frame) .driver-strip .journey-settings{width:44px}
+body #playground-hub #playground-form.daily-only{padding-bottom:0}
+#playground-form.daily-only>:not(.driver-strip){display:none}
+body #preferences-overlay.meta-frame{background:var(--prl-carbon)}
+body #preferences-overlay.meta-frame #preferences-content{min-height:0;max-height:none;flex:1;margin:8px auto;overflow:hidden}
+body dialog.economy-celebration.meta-frame .celebration-body{overflow:auto;flex:1}
+body dialog.economy-celebration.meta-frame .driver-strip button{min-height:44px;color:white}
+body dialog.economy-celebration.meta-frame .driver-strip span{flex:initial}
+body dialog.economy-celebration.meta-frame .driver-pass span{flex:1}
+body dialog.economy-celebration.meta-frame .journey-navigation button{min-width:0}
+body .meta-frame .journey-navigation>button:not([aria-current]){color:#bdcedb}
+body .meta-frame .journey-navigation{z-index:25}
+body .pilot-dialog .skip-prize{top:calc(var(--meta-top) + var(--meta-head));bottom:calc(64px + env(safe-area-inset-bottom,0px));height:auto}
+@media(orientation:portrait) and (max-height:680px){
+ body #club-setup.is-briefing:has(>.driver-strip) .setup-circuit.hidden{display:none!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+ body dialog.pilot-dialog[data-kind=pass]>.pilot-scroll{width:min(100%,900px);padding-block:8px}
+ body dialog.pilot-dialog .club-pass{
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,1fr);gap:7px 14px;align-content:center;min-height:100%
+ }
+ body :is(#playground-hub,.pilot-dialog) .club-pass .club-banner:has(.duel-shot){
+   grid-column:1;grid-row:1 / span 4;align-self:start;aspect-ratio:1.65;width:100%;margin:0
+ }
+ body dialog.pilot-dialog .club-pass>:not(.club-banner){grid-column:2;margin:0}
+ body dialog.pilot-dialog .club-rules .club-ticket{margin:0;padding-block:4px}
+ body dialog.pilot-dialog .club-pass button[data-club-setup]:enabled{font-size:clamp(17px,2.8vw,23px)}
+ body dialog.pilot-dialog .club-pass button.pilot-alt{margin:0}
+ body dialog.pilot-dialog .club-pass .meta-actions{grid-template-columns:48px minmax(0,1fr)}
+}
+
+/* Collection and race briefing share the same eligible vehicle list. */
+.entry-progress{display:grid;gap:4px;min-width:0;text-align:left}
+.entry-progress>span{font:italic 800 22px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;color:white}
+.entry-progress small{color:#9ddfff;font-size:12px;font-weight:700}
+.entry-progress progress{appearance:none;background:#35425d;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden}
+.entry-progress progress::-webkit-progress-bar{background:transparent}
+.entry-progress progress::-webkit-progress-value{background:var(--prl-blue)}
+.active-entries button>span:nth-child(2){flex:1;min-width:0}
+body #club-setup.has-collection .setup-cars{min-height:0;flex:1;display:flex;flex-direction:column;overflow-y:auto}
+body #club-setup.has-collection .setup-cars>.race-cars-heading,
+body #club-setup.has-collection:not(.choosing-car) :is(.collection-heading,#race-car-grid),
+body #club-setup.choosing-car :is(.race-setup-header,.race-setup-progress,.race-setup-footer,.setup-recap,.chosen-racer,.setup-circuit.hidden){display:none!important}
+body #club-setup.choosing-car .race-setup-screen{display:flex;flex-direction:column}
+#club-setup .collection-heading{display:flex;align-items:center;gap:12px;padding:12px 14px 6px}
+#club-setup .collection-heading h2{font:italic 800 28px/1 'Barlow Condensed',sans-serif;color:white;margin:0;text-transform:uppercase}
+#club-setup .collection-heading button{background:#202b3c;border:1px solid #495675;color:white;font-size:25px;border-radius:7px;width:44px;height:44px}
+#club-setup .collection-heading span{margin-left:auto;color:#a7deff;font:700 14px 'DM Sans',sans-serif}
+#club-setup .entry-progress{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:8px 14px 12px;gap:6px}
+#club-setup .entry-progress progress{grid-column:1/-1}
+#club-setup.choosing-car .race-car-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(151px,calc(50% - 6px)),1fr));gap:11px;align-content:start;padding:8px 14px 16px}
+body #club-setup.choosing-car .race-car-card{margin:0;padding:0 0 8px;max-width:none;width:100%;background:#1d2231;border:1px solid #43516a;border-radius:9px;overflow:hidden}
+body #club-setup.choosing-car .race-car-card[aria-pressed=true]{background:#ce1029;border-color:#ff5069}
+body #club-setup.choosing-car .race-card-art{aspect-ratio:1.29;height:auto;width:100%;margin:0 0 6px}
+body #club-setup.choosing-car .race-car-card>small{display:flex;justify-content:center;align-items:center;gap:5px;font-size:12px}
+body #club-setup.choosing-car .race-car-card>small b{color:white;border-left:1px solid #ffffff55;padding-left:6px}
+prl-crest.pit-crest{position:relative;display:block;aspect-ratio:1/1;flex:none;overflow:visible}
+prl-crest.pit-crest>svg{display:block;height:100%;width:100%}
+prl-crest.pit-crest.enamelled>svg{visibility:hidden}
+prl-crest.pit-crest>:is(img,canvas){display:block;position:absolute;inset:-6%;width:112%;height:112%;max-width:none;pointer-events:none}
+prl-crest.pit-crest:not(.enamelled)>img,prl-crest.pit-crest.polished>img{visibility:hidden}
+#playground-hub .pit-event>.pit-crest{width:60px;margin:0 14px}
+#playground-hub .pit-block>.pit-crest,.pilot-opening>.pit-crest{width:clamp(84px,28vw,130px);margin:0 auto}
+#playground-hub .pit-photo .pit-crest,.pilot-dialog .club-banner .pit-crest{margin-inline:9px 13px}
+.pit-road-title prl-crest{margin-inline:9px}
+
+/* The original circuit spline stays in map orientation over a racing backdrop. */
+body #club-setup.has-collection.is-briefing .setup-circuit.hidden,
+#club-setup.choosing-car :is(.race-photo,.preview-grid),
+#club-setup.has-collection .setup-cars>.setup-recap{display:none!important}
+body #club-setup.has-collection:not(.choosing-car) .race-photo{
+ display:grid;grid-template-rows:auto 1fr;place-items:center;overflow:hidden;position:relative;isolation:isolate;
+ min-height:155px;flex:1 0 clamp(185px,33dvh,365px);margin:0 14px;border-radius:8px;background:#143959
+}
+#club-setup .race-photo>img,.race-photo::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.race-photo::before{content:'';background:linear-gradient(#020924cf,#06163752 60%,#060d25a8);z-index:-1}
+body #club-setup .race-photo h2{
+ font:italic 800 clamp(25px,8.6vw,44px)/1 'Barlow Condensed',sans-serif;text-align:center;
+ color:white;text-shadow:0 3px 5px #061127;margin:10px 9px 0;text-transform:uppercase;text-wrap:balance
+}
+#club-setup .race-spline{width:85%;height:100%;min-height:0;position:relative;color:white}
+#club-setup .race-spline svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 2px #03acff) drop-shadow(0 2px 3px #061127)}
+#club-setup .race-spline circle{fill:#ff1241;stroke:white;stroke-width:1.6}
+#club-setup .preview-grid{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;flex:none;padding:10px 14px;scrollbar-width:thin}
+#club-setup .preview-grid>:is(.chosen-racer,.grid-opponent){
+ display:grid;grid-template-rows:24px minmax(0,1fr) 24px;align-items:center;justify-items:center;
+ flex:1 0 43%;min-width:122px;scroll-snap-align:center;border-radius:8px;border:1px solid #454959;background:var(--prl-stage);
+ color:white;padding:0;height:clamp(128px,20dvh,190px);overflow:hidden;opacity:1
+}
+#club-setup .preview-grid>:is(.chosen-racer,.grid-opponent) img{width:100%;height:100%;min-height:0;object-fit:contain;filter:var(--prl-shadow)}
+#club-setup .preview-grid strong{font:800 italic 17px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+#club-setup .preview-grid span{font:700 14px/24px 'DM Sans',sans-serif;background:#101520b8;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #club-setup .preview-grid>.chosen-racer{border-color:#52d9ff}
+#club-setup .preview-grid>.chosen-racer strong{color:#8feaff}
+#club-setup .preview-grid>.chosen-racer span{background:#0559b5}
+@media(orientation:landscape) and (max-height:500px){
+ body #club-setup.has-collection.is-briefing:not(.choosing-car)>.race-setup-screen{display:flex;flex-direction:column}
+ body #club-setup.has-collection:not(.choosing-car) .setup-cars{display:grid;grid-template-columns:50% 50%;grid-template-rows:auto minmax(120px,1fr);padding-block:4px}
+ body #club-setup.has-collection .race-photo{grid-row:1/3;grid-column:1;margin:0 0 0 14px;min-height:0;height:100%;width:calc(100% - 14px)}
+ #club-setup .preview-grid{padding-block:3px;grid-column:2;grid-row:2}
+ #club-setup .preview-grid>:is(.chosen-racer,.grid-opponent){height:100%}
+ #club-setup .entry-progress{margin:5px 14px}
+ body #club-setup .race-photo h2{font-size:25px;margin-top:5px}
+}
+
+/* Event liveries. Keep a quiet strip for names and licence requirements. */
+[data-livery="club"]{--paint:#f72743;--shade:#6f0b2a;--flash:#ff8062}
+[data-livery="sport"]{--paint:#02bc98;--shade:#004e50;--flash:#58ffba}
+[data-livery="pro"]{--paint:#ff7714;--shade:#812106;--flash:#ffcb45}
+[data-livery="club-open"]{--paint:#009fff;--shade:#07388b;--flash:#53edff}
+[data-livery="sport-open"]{--paint:#9650ff;--shade:#461377;--flash:#ee8dff}
+[data-livery="masters-open"]{--paint:#ec9d17;--shade:#603809;--flash:#ffed82}
+[data-livery="suzuka-record"]{--paint:#ff258e;--shade:#770742;--flash:#fc89ff}
+[data-livery="roadster"]{--paint:#ff3b16;--shade:#75162a;--flash:#ffc450}
+#playground-hub .pit-events .pit-event{
+ --spark:var(--flash,#68cfff);isolation:isolate;position:relative;overflow:hidden;
+ background:
+  linear-gradient(114deg,transparent 24%,#fff3 24.3%,transparent 25%,transparent 26%,#ffffff17 26%,transparent 29%),
+  radial-gradient(ellipse 38% 112% at 9% 2%,var(--spark),transparent 79%),
+  linear-gradient(113deg,var(--paint,#1165d0) 12%,var(--shade,#0b3870) 35%,#080e20 86%,var(--shade,#0b3870) 119%);
+ border:1px solid color-mix(in srgb,var(--spark) 46%,#121627);
+ border-radius:12px;box-shadow:inset 0 1px #ffffff26,inset 0 -2px #0003,0 3px 9px #0004;
+ min-height:85px;text-shadow:0 1px 3px #000a
+}
+#playground-hub .pit-events .pit-event::before,#playground-hub .pit-events .pit-event::after{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1
+}
+#playground-hub .pit-events .pit-event::before{
+ background:repeating-conic-gradient(#fff2 0 25%,transparent 0 50%) 0 0/24px 24px;
+ transform:skewX(-22deg) scale(1.14);mask-image:linear-gradient(90deg,black,transparent 37%,transparent 73%,#000a)
+}
+#playground-hub .pit-events .pit-event::after{
+ background:linear-gradient(114deg,transparent 84%,#ffffff0c 84% 87%,transparent 87% 88%,#ffffff19 88% 89%,transparent 89% 98%,var(--spark) 98%);
+}
+#playground-hub .pit-events .pit-event .pit-crest{filter:drop-shadow(0 3px 3px #04071988);width:clamp(51px,16vw,66px);margin:0 12px}
+#playground-hub .pit-events .pit-event small{color:#f1f6ff}
+#playground-hub .pit-events .pit-event.is-locked small{color:#ffe2a1}
+#playground-hub .pit-events .pit-event.is-active{border-color:var(--lime)}
+#playground-hub .pit-events .pit-event:active{filter:brightness(1.18)}
+@media(orientation:portrait){
+ body #club-setup.has-collection.is-briefing .race-setup-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ body #club-setup.has-collection.is-briefing .race-setup-footer>:is(.meta-actions,.setup-warning,.setup-error){grid-column:1/-1}
+ body #club-setup.has-collection.is-briefing .race-car-summary>div{display:none}
+}
+@media(max-height:650px) and (orientation:portrait){
+ #club-setup.has-collection .entry-progress{margin:4px 14px}
+ body #club-setup.has-collection:not(.choosing-car) .race-photo{min-height:135px;flex-basis:136px}
+ #club-setup .preview-grid>:is(.chosen-racer,.grid-opponent){height:106px;grid-template-rows:21px minmax(0,1fr) 21px}
+ #club-setup .preview-grid{padding-block:5px}
+}
+
+#playground-hub .pit-block[data-livery]{
+ position:relative;isolation:isolate;overflow:hidden;text-align:center;
+ background:radial-gradient(ellipse 88% 56% at 48% 12%,var(--paint,#127dc8),transparent 85%),
+ linear-gradient(162deg,var(--shade,#0b3870),#0b1020 62%);
+ border-color:color-mix(in srgb,var(--flash,#50beff) 48%,#151a23)
+}
+#playground-hub .pit-block[data-livery]::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:repeating-conic-gradient(#fff2 0 25%,transparent 0 50%) 0 0/38px 38px;
+ transform:skewX(-22deg) scale(1.24);mask-image:linear-gradient(black,transparent 60%)
+}
+#playground-hub .pit-block[data-livery]>.pit-crest{width:clamp(100px,34vw,170px)}
+#playground-hub .pit-block[data-livery]>:first-child{justify-self:center}
+#playground-hub .pit-block[data-livery] h1{text-shadow:0 2px 6px #0008}

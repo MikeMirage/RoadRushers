@@ -1,4 +1,5 @@
-import { TRACKS, VEHICLES, SURFACES, WEATHER, PACES } from './config.js';
+import { stageType } from './rally-stage.js';
+import { TRACKS, VEHICLES, SURFACES, WEATHER, PACES } from './game-catalog.js';
 import { availableRaceTracks } from './race-ui.js';
 import { makeRaceTrack } from './race.js';
 import { AI_LEVELS } from './race-driver.js';
@@ -13,7 +14,7 @@ export const CIRCUIT_THEMES={basic:'Basic',grass:'Grass'};
 const grassRecipes=new Map();
 function applyCircuitTheme(track,theme){
   track.environmentTheme=theme;track.biome=theme==='grass'?'meadow':'workshop';
-  if(theme==='basic'){delete track.circuitDressing;return;}
+  if(theme==='basic'||stageType(track)){delete track.circuitDressing;return;}
   if(activeCircuitDressing({config:track}))return;
   const options=normalizeDressingOptions(track.circuitDressingOptions||track.circuitDressing?.options);
   const key=JSON.stringify([dressingSourceKey(track),options,track.manualProps||[]]);

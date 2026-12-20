@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./studio.css">
+  <title>PRL · Estudio de coches</title>
+</head>
+<body>
+  <header id="top">
+    <div class="brand" aria-label="Pocket Racing League"><i>PR<b>L</b></i><span>Estudio <strong>3D</strong></span></div>
+    <div class="actions">
+      <button id="testDrive" data-icon="drive" title="Simular conducción con cámara fija" aria-pressed="false"><span>Conducir</span></button>
+      <button id="reset" class="ghost" data-icon="undo" title="Restablecer el coche actual y la cámara" aria-label="Restablecer"><span>Restablecer</span></button>
+      <button id="presets" data-icon="save" aria-haspopup="dialog" title="Guardar o cargar ajustes" aria-label="Guardar o cargar ajustes"><span>Guardar</span></button>
+      <button id="capture" class="hot" data-icon="camera" title="Exportar vista en PNG" aria-label="Exportar PNG"><span>PNG</span></button>
+    </div>
+  </header>
+  <main id="studio">
+    <section class="workspace" aria-label="Modelo interactivo">
+      <div id="stage">
+        <div id="scene"></div>
+        <div id="comparison" hidden>
+          <div id="wipe"><img id="reference" alt="" draggable="false"></div>
+          <div id="line" aria-hidden="true"><i data-icon="split"></i></div>
+          <input id="split" aria-label="Proporción de la referencia" type="range" min="0" max="100" value="50">
+          <div class="labels"><span>Referencia</span><span>Modelo 3D</span></div>
+        </div>
+        <div class="heading">
+          <div class="identity">
+            <span class="category"><em id="index">01</em><span id="type"></span></span>
+            <h1 id="name"></h1>
+          </div>
+          <div class="tools">
+            <button id="bayLight" type="button" hidden></button>
+            <button id="hangar" class="square" title="Usar fondo liso" aria-label="Usar fondo liso" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V8l9-5 9 5v12M7 20V10h10v10M7 13h10M7 16h10"/></svg></button>
+            <button data-icon="compare" title="Comparar con la fotografía" aria-pressed="false" id="compare"><span>Comparar</span></button>
+            <button class="square" data-icon="expand" title="Ampliar visor" aria-label="Ampliar visor" aria-pressed="false" id="expand"></button>
+          </div>
+        </div>
+        <div class="viewtools">
+          <div class="bar">
+            <button id="spin" class="square" title="Giro automático" aria-label="Giro automático" aria-pressed="false" data-icon="rotate"></button>
+            <button id="cinema" type="button"></button>
+            <select id="camera" aria-label="Cámara">
+              <option value="hero">Tres cuartos</option>
+              <option value="hall">Nave</option>
+              <option value="front">Frontal</option>
+              <option value="side">Perfil</option>
+              <option value="rear">Trasera</option>
+              <option value="top">Cenital</option>
+              <option value="low">A ras de pista</option>
+              <option value="wheel">Llanta</option>
+              <option value="under">Bajos</option>
+              <option value="spring">Suspensión</option>
+              <option value="free" disabled>Libre</option>
+            </select>
+          </div>
+          <button id="brakePreview" hidden type="button" aria-label="Probar luces de freno" title="Probar luces de freno">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.8"/><path d="M4.2 5.1a10.4 10.4 0 0 0 0 13.8m15.6-13.8a10.4 10.4 0 0 1 0 13.8M12 9v3.3m0 2.6v.2"/></svg>
+            <span>Frenar</span>
+          </button>
+          <div class="bar zoom">
+            <button id="out" class="square" title="Alejar" aria-label="Alejar" data-icon="minus"></button>
+            <button id="fit" title="Volver al encuadre de referencia" aria-label="Restablecer cámara">100 %</button>
+            <button id="in" class="square" title="Acercar" aria-label="Acercar" data-icon="plus"></button>
+          </div>
+        </div>
+        <button id="skipService" type="button" hidden>Omitir</button>
+        <button id="cancelTarget" hidden data-icon="target">Toca la chapa · Cancelar</button>
+        <p class="loading" id="state" role="status">Montando el coche…</p>
+        <output id="notice" aria-live="polite" hidden></output>
+      </div>
+      <nav id="models" aria-label="Cambiar de coche"></nav>
+    </section>
+    <aside id="inspector" aria-label="Ajustes del coche">
+      <nav id="workModes" aria-label="Personalización">
+        <button data-pane="skins" data-icon="paint">Skins</button>
+        <button data-pane="tune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3v7m0 4v7M12 3v11m0 4v3M19 3v3m0 4v11"/><rect x="2" y="10" width="6" height="4" rx="1"/><rect x="9" y="14" width="6" height="4" rx="1"/><rect x="16" y="6" width="6" height="4" rx="1"/></svg>Tuning</button>
+        <button data-pane="team"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M3 18V12a9 9 0 0 1 18 0v6l-7 3H8l-5-3ZM4 10h16l-2 5H6l-2-5ZM10 18h4"/></svg>Equipo</button>
+        <button data-pane="studio" data-icon="sun">Estudio</button>
+      </nav>
+      <section id="team" hidden aria-label="Piloto y equipo de boxes"></section>
+      <section id="custom" hidden>
+        <div id="rack"></div>
+        <div id="pit">
+          <button id="undoKit" title="Recuperar el conjunto equipado" aria-label="Recuperar el conjunto equipado" data-icon="undo"></button>
+          <button id="applyKit" class="hot">Equipar</button>
+          <button id="trackKit" data-icon="drive">Probar en Sáhara</button>
+        </div>
+      </section>
+      <div id="engineering">
+      <nav id="sections" aria-label="Sección del taller">
+        <button data-tab="finish" data-icon="paint" aria-pressed="true">Pintura</button>
+        <button data-tab="light" data-icon="sun" aria-pressed="false">Luces</button>
+        <button data-tab="ride" data-icon="spring" aria-pressed="false">Chasis</button>
+        <button data-tab="drive" data-icon="drive" aria-pressed="false">Conducir</button>
+        <button data-tab="hit" data-icon="impact" aria-pressed="false">Daños</button>
+      </nav>
+      <div id="controls"></div>
+      </div>
+    </aside>
+  </main>
+  <dialog id="library" aria-labelledby="libraryTitle">
+    <header><h2 id="libraryTitle">Mis ajustes</h2><button id="close" data-icon="close" aria-label="Cerrar" class="square"></button></header>
+    <form id="saveForm">
+      <label for="title">Guardar coche, skin, piezas, cámara e iluminación</label>
+      <div class="row">
+        <input type="text" id="title" maxlength="44" placeholder="Nombre del ajuste" required>
+        <button type="submit" class="hot" data-icon="save">Guardar</button>
+      </div>
+    </form>
+    <div id="saved"></div>
+    <div class="row">
+      <button id="export" data-icon="download">Exportar JSON</button>
+      <button id="import" data-icon="upload">Importar</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="message" role="status">Los ajustes se guardan en este navegador.</p>
+  </dialog>
+  <script type="module" src="./viewer.js"></script>
+</body>
+</html>
+

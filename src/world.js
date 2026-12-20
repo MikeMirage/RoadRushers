@@ -1,9 +1,15 @@
+import { RallyInteraction } from './rally-interaction.js';
+import { stageType } from './rally-stage.js';
+import { rallyRoadMaterial,updateRoadLight } from './rally-road.js';
+import { rallyLocation,setRallyLight } from './rally-landscape.js';
 import { activeCircuitDressing } from './circuit-dressing.js';
 import { buildCircuitDressing,circuitAsphaltMaterial } from './circuit-dressing-view.js';
+import { rollPose } from './rally-roll.js';
+import { waterPose } from './rally-water.js';
 import { animateVehicle } from './vehicle-pose.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { SURFACES, VEHICLES } from './config.js';
+import { SURFACES, VEHICLES } from './game-catalog.js';
 import { buildVehicle, preloadVehicles } from './vehicles.js';
 import { CameraRig } from './camera.js';
 import { DriftEffects } from './drift-effects.js';
@@ -13,12 +19,34 @@ import { RivalFleet } from './rival-fleet.js';
 import { GhostView } from './ghost-view.js';
 import { basicFloor,disposeSceneGroup } from './basic-scene.js';
 import { createPlayerMarker,RivalNameTags } from './race-identifiers.js';
+import { VehicleShadow,fitVenueShadow } from './vehicle-shadow.js';
 import { GameplayRenderer } from './gameplay-renderer.js';
 import { LocalOcclusion,markPlayerOccluder } from './local-occlusion.js';
 
 const temp = new THREE.Object3D();
 const mat = (color, options = {}) => new THREE.MeshStandardMaterial({ color, roughness: 1, ...options });
 
+// The backdrop is attached after World.build. Only a completed venue with
+// real garages loads the crew. Its animated rigs live outside the frozen
+// static backdrop, and an old asynchronous load cannot follow a track change.
+function watchPitBays(world,circuit){
+  const environment=world.environment;
+  function onVenue({child}){
+    const bays=child.userData.pitBays;
+    if(!bays?.length)return;
+    environment.removeEventListener('childadded',onVenue);
+    world.pitLaneReady=import('./pit-lane.js').then(({createPitLane})=>{
+      if(world.environment!==environment||child.parent!==environment)return;
+      const lane=createPitLane(circuit,child);
+      if(!lane)return;
+      world.pitLane=lane;
+      environment.add(lane.root);
+    }).catch(error=>console.warn('No se pudo preparar el equipo de boxes.',error));
+  }
+  environment.addEventListener('childadded',onVenue);
+}
+
+// The Badlands R race model uses the player's actual tyre and rim design.
 export class World {
   constructor(container,policy) {
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -66,14 +94,23 @@ export class World {
   async loadCar(vehicle = VEHICLES[0]) {
     await preloadVehicles(vehicle);
     this.setVehicle(vehicle);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.6, 32), new THREE.MeshBasicMaterial({ color: 0x162a22, transparent: true, opacity: 0.15, depthWrite: false }));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.025; shadow.scale.y = 1.25;
+    const footprint=new THREE.RingGeometry(0,1.5,24,4),vertices=footprint.getAttribute('position'),colors=[];
+    for(let i=0;i<vertices.count;i++){
+      const radius=Math.hypot(vertices.getX(i),vertices.getY(i))/1.5;
+      colors.push(1,1,1,1-THREE.MathUtils.smoothstep(radius,.38,1));
+    }
+    footprint.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+    const shadow=new THREE.Mesh(footprint,new THREE.MeshBasicMaterial({
+      color:0x0c1427,vertexColors:true,transparent:true,depthWrite:false
+    }));
+    footprint.rotateX(-Math.PI/2);shadow.position.y=.025;shadow.scale.z=1.58;
     this.car.add(shadow);this.contactShadow=shadow;
     this.underpassMarker=createPlayerMarker();this.scene.add(this.underpassMarker);
   }
 
   setVehicle(vehicle) {
-    if (this.vehicleId === vehicle.id && !vehicle.prototype) return;
+    if (this.vehicleId === vehicle.id && !vehicle.prototype && !this.vehicleDirty) return;
+    this.vehicleDirty=false;
     const model = buildVehicle(vehicle);
     if(model.assetOwnership==='shared-cache'){
       if(!this.vehicleEnvironment){
@@ -104,6 +141,7 @@ export class World {
   setRivals(session) {
     if(session&&this.fleet?.session===session)return;
     this.fleet?.dispose();this.fleet=session?new RivalFleet(this.scene,session,this.brakeEffects.glow.material.map):null;
+    this.driftEffects?.bindFleet(this.fleet);
     this.rivalNames.setSession(session);
     this.shadowReady=false;
   }
@@ -128,25 +166,32 @@ export class World {
   }
 
   build(circuit, surfaceId, weatherId) {
+    this.rally?.dispose();this.rally=null;
+    this.pitLane?.dispose();this.pitLane=null;this.pitLaneReady=null;
+    this.playerShadow?.clear();this.venueGround=null;
     this.occlusion?.clear();
     disposeSceneGroup(this.environment);
+    this.waveTime=null;
     this.circuit = circuit;
     this.environment = new THREE.Group();
     this.scene.add(this.environment);
     const dressing=activeCircuitDressing(circuit);
     const half = u => circuit.widthAt(u) / 2;
-    this.roadMaterials = Object.entries(SURFACES).map(([id,surface])=>dressing&&id==='asphalt'?circuitAsphaltMaterial():mat(surface.color,{roughness:surface.roughness,side:THREE.DoubleSide}));
-    this.environment.add(ribbon(circuit, u => -half(u)-1, u => half(u)+1, dressing?-.02:0.015, mat('#bcb393', { side: THREE.DoubleSide })));
+    this.roadMaterials = Object.entries(SURFACES).map(([id,surface])=>dressing&&id==='asphalt'?circuitAsphaltMaterial():rallyRoadMaterial(id,surface,circuit.config));
+    const stage=stageType(circuit.config);this.rallyStage=stage;
+    if(!stage)this.environment.add(ribbon(circuit, u => -half(u)-1, u => half(u)+1, dressing?-.02:0.015, mat('#bcb393', { side: THREE.DoubleSide })));
     this.roadMesh = ribbon(circuit, u => -half(u), u => half(u), 0.035, this.roadMaterials);
+    // Retain surface and picking data. On rally stages the landscape itself
+    // carries the wheel paths, with no separate road surface or hard sides.
+    this.roadMesh.visible=!stage;
+    this.roadMesh.receiveShadow=true;
     this.environment.add(this.roadMesh);
-    const stripe = mat('#eee9cf', { side: THREE.DoubleSide });
-    this.environment.add(ribbon(circuit, u => -half(u)+0.34, u => -half(u)+0.48, 0.055, stripe));
-    this.environment.add(ribbon(circuit, u => half(u)-0.48, u => half(u)-0.34, 0.055, stripe));
-    this.environment.add(trackStructures(circuit));
-    this.addTrackDetails();
+    this.directionArrows=null;
+    if(!stage){this.environment.add(trackStructures(circuit));this.addTrackDetails();}
     this.environment.add(dressing?buildCircuitDressing(circuit,dressing):basicFloor(circuit));
     this.environment.updateMatrixWorld(true);
     this.environment.traverse(node=>{node.matrixAutoUpdate=false;});
+    if(!dressing&&rallyLocation(circuit.config)?.kind==='speedway')watchPitBays(this,circuit);
     this.setConditions(surfaceId, weatherId);
     this.occlusion?.bind(this.environment,circuit);
     this.cameraReady = false;
@@ -187,6 +232,10 @@ export class World {
     this.renderPipeline.setGraphics(policy);
     this.occlusion?.invalidateMaterials();
     const enabled=policy.shadowSize>0,changed=this.renderer.shadowMap.enabled!==enabled;
+    if(!enabled&&this.playerShadow){
+      this.playerShadow.clear();
+      this.playerShadow.target.dispose();
+    }
     this.renderer.shadowMap.enabled=enabled;this.shadowHz=policy.shadowHz||60;
     if(enabled&&this.sun.shadow.mapSize.x!==policy.shadowSize){
       this.sun.shadow.map?.dispose();this.sun.shadow.map=null;this.sun.shadow.mapSize.set(policy.shadowSize,policy.shadowSize);
@@ -195,14 +244,15 @@ export class World {
     this.shadowReady=false;
     if(this.effectsEnabled!==policy.effects){
       this.effectsEnabled=policy.effects;
-      if(policy.effects&&!this.driftEffects){this.driftEffects=new DriftEffects(this.scene);if(this.vehicleModel)this.driftEffects.bind(this.vehicleModel);}
+      if(policy.effects&&!this.driftEffects){this.driftEffects=new DriftEffects(this.scene);if(this.vehicleModel)this.driftEffects.bind(this.vehicleModel);this.driftEffects.bindFleet(this.fleet);}
       this.driftEffects?.reset();
       if(this.driftEffects)this.driftEffects.trails.visible=policy.effects;
     }
   }
 
   setConditions(surfaceId, weatherId) {
-    // Weather changes grip in the simulation; the basic scene stays neutral.
+    setRallyLight(this,weatherId);
+    for(const m of this.roadMaterials)updateRoadLight(m,weatherId);
     this.surfaceId=surfaceId;this.weatherId=weatherId;this.updateRoadGroups(surfaceId);
   }
 
@@ -210,24 +260,59 @@ export class World {
     if(!this.renderer.shadowMap.enabled)return;
     this.shadowElapsed+=dt;
     if(this.shadowReady&&(!running||this.shadowElapsed<1/this.shadowHz-1e-4))return;
-    this.sun.target.position.set(drive.x,drive.y||0,drive.z);
-    this.sun.position.set(drive.x-65,(drive.y||0)+100,drive.z+45);
+    const shadow=this.sun.shadow;
+    if(this.venueGround&&this.sunOffset){
+      fitVenueShadow(this.camera,this.sun,this.sunOffset,drive.groundY??drive.y??0);
+    }else{
+      this.sun.target.position.set(drive.x,drive.y||0,drive.z);
+      if(this.sunOffset)this.sun.position.copy(this.sun.target.position).add(this.sunOffset);
+      else this.sun.position.set(drive.x-65,(drive.y||0)+100,drive.z+45);
+    }
+    if(this.penumbra)shadow.radius=this.penumbra*shadow.mapSize.x/(shadow.camera.right-shadow.camera.left);
     this.sun.target.updateMatrixWorld();
     this.renderer.shadowMap.needsUpdate=true;this.shadowElapsed=0;this.shadowReady=true;
   }
 
   update(dt, drive, cameraMode, running, animateWeather = true, alpha = 1) {
+    if(this.rallyStage&&!this.rally){
+      // Art direction attaches the finished scenery after World.build.
+      const root=this.environment.getObjectByName('time-attack-venue');
+      if(root?.userData.rallyAt){
+        this.rally=new RallyInteraction(this.scene,root,this.circuit);
+        this.rally.onDamage=()=>{this.playerShadow?.clear();this.shadowReady=false;};
+      }
+    }
+    if(this.rally){
+      drive=this.rally.align(drive);
+      this.rally.centre.set(drive.x,drive.y+.55,drive.z);
+    }
     this.car.position.set(drive.x, (drive.y||0)+0.075, drive.z);
-    this.car.rotation.y = drive.heading;
+    const sink=drive.sink&&waterPose(drive.sink);
+    const flip=drive.rollover&&rollPose(drive.rollover);
+    const attitude=flip||sink;
+    this.car.rotation.set(attitude?.pitch||0,drive.heading,attitude?.roll||0,'YXZ');
+    if(flip){
+      this.car.position.y+=flip.lift;
+      drive={...drive,grounded:false};
+    }
+    if(sink)this.car.position.y-=sink.depth;
+    this.car.visible=!sink||sink.depth<2.12;
     if (this.body) {
       animateVehicle(this.vehicleModel,drive,dt,running);
+      const active=this.vehicleModel.serviceCar;
+      active?.suspension?.update();
+      if(active?.reflection)active.reflection.value.z=this.weatherId==='night'?1:0;
+      if(running)this.vehicleModel.power?.update({dt,speed:drive.speed*3.6,transmission:drive.transmission,
+        throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }
+    if(running)this.rally?.update(dt,drive,this.vehicleModel);
     if(this.contactShadow){
-      this.contactShadow.visible=!this.renderer.shadowMap.enabled&&drive.roadSupported!==false;
+      this.contactShadow.visible=!flip&&!drive.inWater&&drive.roadSupported!==false;
+      this.contactShadow.rotation.set(-(drive.pitch||0),0,drive.roll||0,'YXZ');
       this.contactShadow.position.y=(drive.groundY??drive.y??0)-(drive.y||0)+.025;
-      this.contactShadow.material.opacity=.15/Math.max(1,1+((drive.y||0)-(drive.groundY??drive.y??0))*.55);
+      this.contactShadow.material.opacity=(this.renderer.shadowMap.enabled ? .33 : .5)/Math.max(1,1+((drive.y||0)-(drive.groundY??drive.y??0))*.55);
     }
-    this.underpassMarker.visible=Boolean(this.fleet)&&drive.roadSupported!==false;
+    this.underpassMarker.visible=!flip&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
     if(this.underpassMarker.visible){
       const road=this.circuit.at(drive.progress||0);
       this.underpassMarker.position.set(drive.x,(drive.groundY??drive.y??0)+.045,drive.z);
@@ -239,20 +324,42 @@ export class World {
     if(this.camera.fov!==rig.fov){this.camera.fov=rig.fov;this.camera.updateProjectionMatrix();}
     this.cameraReady=true;
     this.camera.updateMatrixWorld();
+    if(this.scene.fog){
+      // Keep the driving corridor clear at every zoom, including portrait.
+      const near=this.camera.position.distanceTo(this.car.position)+(this.weatherId==='fog'?7:19);
+      this.scene.fog.near=near;this.scene.fog.far=near+this.mistDepth;
+    }
+    if(animateWeather&&this.effectsEnabled&&this.waveTime&&!this.cameraRig.reducedMotionQuery?.matches)
+      this.waveTime.value+=Math.min(.05,dt);
     this.vehicleModel?.updateLOD?.(this.camera,this.renderer.domElement.clientHeight);
+    this.pitLane?.update(dt,drive,running,this.vehicleModel,this.cameraRig.reducedMotionQuery?.matches);
     this.ghost?.updateLOD?.(this.camera,this.renderer.domElement.clientHeight);
-    if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId));
+    if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId),this.circuit.config,this.sunOffset,this.sun.color,this.rally?.at,alpha);
     this.brakeEffects.update(drive,this.circuit,running);
     this.fleet?.update(dt,alpha,running,this.camera,this.renderer.domElement.clientHeight);
     this.rivalNames.update(this.camera,this.renderer.domElement.clientWidth,this.renderer.domElement.clientHeight,alpha);
     this.occlusion?.update(dt,drive,this.camera,this.renderer);
+    if(this.renderer.shadowMap.enabled&&this.sunOffset&&this.vehicleModel){
+      if(this.venueGround===null)this.venueGround=this.environment.getObjectByName('rally-terrain')||false;
+      if(this.venueGround){
+        const local=this.playerShadow??=new VehicleShadow();
+        local.receive(this.venueGround.material);
+        if(this.roadMesh.visible)for(const mat of this.roadMaterials)local.receive(mat);
+        if(!this.shadowReady||running||local.model!==this.vehicleModel){
+          local.render(this.renderer,this.vehicleModel,this.sunOffset,this.sun.shadow.intensity);
+        }
+      }
+    }
     this.updateShadows(dt,drive,running);
-    this.renderPipeline.render(dt);
+    const focus=this.renderPipeline.aperture&&this.effectsEnabled&&cameraMode==='chase-high'
+      ? this.camera.position.distanceTo(this.car.position) : 0;
+    this.renderPipeline.render(dt,focus);
   }
 
-  resetDrivingEffects() {
+  resetDrivingEffects(recovery=false) {
+    if(!recovery)this.rally?.reset();
     this.occlusion?.reset();
-    this.driftEffects?.reset();
+    if(!recovery)this.driftEffects?.reset();
     this.brakeEffects.reset();
   }
 }

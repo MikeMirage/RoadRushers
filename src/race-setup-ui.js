@@ -1,20 +1,28 @@
-import { VEHICLES,SURFACES,WEATHER,PACES } from './config.js';
+import {duelFlag} from './duel-flags.js';
+import {workshopThumb} from './workshop-thumbs.js';
+import { modelName } from './driver-journey.js';
+import { stageType } from './rally-stage.js';
+import { VEHICLES,SURFACES,WEATHER,PACES } from './game-catalog.js';
 import { AI_LEVELS } from './race-driver.js';
 import { CAMERA_VIEWS } from './camera-views.js';
 import { CAR_CATEGORIES,carCategory,availableEligibleVehicles,vehicleOrigin,vehiclePowerClass,ORIGINS } from './vehicle-regulations.js';
 import { circuitPreview } from './circuit-preview.js';
-import { makeRaceTrack } from './race.js';
+import { makeRaceTrack,RaceSession } from './race.js';
 import { clubIcon,clubWordmark,countryFlag } from './club-ui.js';
-import { CIRCUIT_THEMES } from './playground.js';
+import { CIRCUIT_THEMES,resolvePlayground } from './playground.js';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const SETUP_STEPS=['circuit','rules','car'];
 export function renderEligibleCards(options){
   const vehicles=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory);
-  return vehicles.map(v=>`<button type="button" class="race-car-card" data-race-car="${v.id}" aria-pressed="${v.id===options.vehicleId}" aria-label="Elegir ${esc(v.name)}"><span class="race-card-art"><img data-race-thumbnail="${v.id}" alt="" width="384" height="220" hidden><span class="race-thumbnail-status">Preparando miniatura…</span></span><strong>${esc(v.name)}</strong><small title="${esc(ORIGINS[vehicleOrigin(v)]||'PRL')}">${countryFlag(vehicleOrigin(v))}<span>${vehiclePowerClass(v).toUpperCase()}</span></small>${v.id===options.vehicleId?`<span class="race-card-check">${clubIcon('check')}<span class="sr-only">Seleccionado</span></span>`:''}</button>`).join('');
+  return vehicles.map(v=>`<button type="button" class="race-car-card" data-race-car="${v.id}" aria-pressed="${v.id===options.vehicleId}" aria-label="Elegir ${esc(modelName(v.id))}"><span class="race-card-art"><img data-race-thumbnail="${v.id}" alt="" width="384" height="220" hidden><span class="race-thumbnail-status">Preparando miniatura…</span></span><strong>${esc(modelName(v.id))}</strong><small title="${esc(ORIGINS[vehicleOrigin(v)]||'PRL')}">${countryFlag(vehicleOrigin(v))}<span>${vehiclePowerClass(v).toUpperCase()}</span></small>${v.id===options.vehicleId?`<span class="race-card-check">${clubIcon('check')}<span class="sr-only">Seleccionado</span></span>`:''}</button>`).join('');
 }
 export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=false}={}){
   const track=tracks.find(t=>t.id===options.trackId)||tracks[0],vehicle=VEHICLES.find(v=>v.id===options.vehicleId)||VEHICLES[0];
+  const rally=stageType(track);
+  const stepNames=[rally?'Tramo':'Circuito','Reglas','Coche'];
+  const terrain={sand:'Arena',snow:'Nieve',mud:'Barro'}[rally];
+  const rallyIds=new Set(tracks.filter(t=>stageType(t)).map(t=>t.id));
   const widths=['original',12,14,16].map(width=>({width,...makeRaceTrack(track,width)})),chosen=widths.find(w=>w.width===options.width)||widths[0];
   const preview=circuitPreview(chosen.config||track),category=carCategory(options.carCategory),eligible=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory),index=SETUP_STEPS.indexOf(step);
   const forecastIcon={clear:'sun',rain:'cloud-rain',fog:'cloud-fog',snow:'cloud-snow',sunset:'cloud-sun'}[options.weather==='track'?track.weather:options.weather]||'sun';
@@ -22,21 +30,28 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
   const select=(key,label,values)=>{
     const option=([id,name,disabled])=>`<option value="${esc(id)}" ${options[key]===id?'selected':''} ${disabled?'disabled':''}>${esc(name)}</option>`;
     const gpIds=new Set(tracks.filter(t=>t.gp).map(t=>t.id));
-    const choices=key==='trackId'&&gpIds.size?`<optgroup label="GP mundiales · 1–2 km">${values.filter(([id])=>gpIds.has(id)).map(option).join('')}</optgroup><optgroup label="Circuitos y creaciones">${values.filter(([id])=>!gpIds.has(id)).map(option).join('')}</optgroup>`:values.map(option).join('');
+    const group=(label,filter)=>{
+      const list=values.filter(([id])=>filter(id));
+      return list.length?`<optgroup label="${label}">${list.map(option).join('')}</optgroup>`:'';
+    };
+    const choices=key==='trackId'&&(gpIds.size||rallyIds.size)?
+      group('GP mundiales · 1–2 km',id=>gpIds.has(id))+
+      group('Rally · terreno abierto',id=>rallyIds.has(id))+
+      group('Circuitos y creaciones',id=>!gpIds.has(id)&&!rallyIds.has(id)):values.map(option).join('');
     return `<label class="setup-field setup-field-${key}"><span class="setup-field-caption" title="${label}">${clubIcon(fieldIcons[key])}<span class="sr-only">${label}</span></span><select data-playground="${key}">${choices}</select></label>`;
   };
   const recap=`${esc(track.name)} · ${options.mode==='race'?`${options.laps} ${options.laps===1?'vuelta':'vueltas'} · ${options.count} coches`:'Entrenamiento'}`;
   const error=track.editorError||chosen.error;
   const map=circuitPreview(chosen.config||track,{adaptive:true});
   const forecast=WEATHER[options.weather==='track'?track.weather:options.weather]?.name||'Despejado';
-  const location=track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
+  const location=rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
   return `<section id="club-setup" class="club-setup hidden" role="dialog" aria-modal="true" aria-labelledby="club-setup-title">
     <div class="club-setup-card race-setup-screen ${all?'test-setup-screen':''}">
-      <header class="race-setup-header"><button type="button" data-setup-back class="icon-button" aria-label="${index?'Volver al paso anterior':'Volver al inicio'}">${clubIcon('caret-right','icon-back')}</button>${clubWordmark()}<h1 id="club-setup-title">${all?'Partida rápida · pruebas':['Circuito','Reglas','Coche'][index]}</h1><button type="button" data-play-action="close-setup" aria-label="Cerrar preparación de carrera">×</button></header>
-      <nav class="race-setup-progress" aria-label="Preparar salida">${SETUP_STEPS.map((id,i)=>`<button type="button" data-setup-go="${id}" aria-label="${['Circuito','Reglas','Coche'][i]}" title="${['Circuito','Reglas','Coche'][i]}" ${i>index?'disabled':''} ${id===step?'aria-current="step"':''}><span>0${i+1}</span>${clubIcon(['path','sliders-horizontal','car-profile'][i])}${i<index?clubIcon('check'):''}</button>`).join('')}</nav>
+      <header class="race-setup-header"><button type="button" data-setup-back class="icon-button" aria-label="${index?'Volver al paso anterior':'Volver al inicio'}">${clubIcon('caret-right','icon-back')}</button>${clubWordmark()}<h1 id="club-setup-title">${all?'Partida rápida · pruebas':[rally?'Rally':'Circuito','Reglas','Coche'][index]}</h1><button type="button" data-play-action="close-setup" aria-label="Cerrar preparación de carrera">×</button></header>
+      <nav class="race-setup-progress" aria-label="Preparar salida">${SETUP_STEPS.map((id,i)=>`<button type="button" data-setup-go="${id}" aria-label="${stepNames[i]}" title="${stepNames[i]}" ${i>index?'disabled':''} ${id===step?'aria-current="step"':''}><span>0${i+1}</span>${clubIcon(['path','sliders-horizontal','car-profile'][i])}${i<index?clubIcon('check'):''}</button>`).join('')}</nav>
       <section class="setup-circuit setup-body ${all||step==='circuit'?'':'hidden'}" data-setup-step="circuit" aria-label="Elegir circuito">
-        <div class="setup-circuit-selector">${select('trackId','Circuito',tracks.map(t=>[t.id,`${t.name}${t.editorError?' · Revisar en editor':''}`]))}
-        <div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div></div>
+        <div class="setup-circuit-selector">${select('trackId',stepNames[0],tracks.map(t=>[t.id,`${t.name}${t.editorError?' · Revisar en editor':''}`]))}
+        ${rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
         <div class="setup-map-panel" role="img" aria-label="Trazado de ${esc(track.name)}"><div class="setup-map-svg">${map.svg}</div></div>
         <div class="setup-track-facts"><div class="setup-track-location" title="Ubicación">${clubIcon('map-pin')}<strong>${esc(location)}</strong></div><div title="Distancia">${clubIcon('ruler')}<strong>${preview.length} <span>km</span></strong></div><div title="${esc(forecast)}" aria-label="Previsión: ${esc(forecast)}">${clubIcon(forecastIcon)}<strong class="sr-only">${esc(forecast)}</strong></div></div>
         <span class="sr-only">${availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id))).length} coches disponibles · ${tracks.length} circuitos</span>
@@ -57,7 +72,70 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
         <p class="setup-recap setup-recap-icons"><span>${clubIcon('path')}${esc(track.name)}</span>${options.mode==='race'?`<span title="Vueltas">${clubIcon('arrow-clockwise')}${options.laps}</span><span title="Coches">${clubIcon('users-three')}${options.count}</span>`:clubIcon('timer')}</p><header class="race-cars-heading"><h2>${esc(category.name)}</h2><span title="Coches elegibles">${clubIcon('car-profile')}${eligible.length}</span></header>
         <div id="race-car-grid" class="race-car-grid" data-nav-list aria-label="Coches elegibles">${renderEligibleCards(options)}</div>
       </section>
-      <footer class="race-setup-footer">${chosen.warnings.length?`<p class="setup-warning" role="status">Aviso: ${chosen.warnings.map(esc).join(' · ')}</p>`:''}${error?`<p role="alert" class="setup-error">${esc(error)}</p>`:''}${step==='car'?`<div class="race-car-summary"><div><strong id="race-car-selected-name">${esc(vehicle.name)}</strong></div><button type="button" data-race-facts aria-label="Ver ficha" title="Ver ficha">${clubIcon('info')}</button></div>`:''}<button type="button" class="primary-button" data-setup-next ${!ready||error?'disabled':''}>${step==='car'?'Salir a pista':'Continuar'} ${clubIcon(step==='car'?'flag-checkered':'caret-right')}</button></footer>
+      <footer class="race-setup-footer">${chosen.warnings.length?`<p class="setup-warning" role="status">Aviso: ${chosen.warnings.map(esc).join(' · ')}</p>`:''}${error?`<p role="alert" class="setup-error">${esc(error)}</p>`:''}${step==='car'?`<div class="race-car-summary"><div><strong id="race-car-selected-name">${esc(modelName(vehicle.id))}</strong></div><button type="button" data-race-facts aria-label="Ver ficha" title="Ver ficha">${clubIcon('info')}</button></div>`:''}<button type="button" class="primary-button" data-setup-next ${!ready||error?'disabled':''}>${step==='car'?'Salir a pista':'Continuar'} ${clubIcon(step==='car'?'flag-checkered':'caret-right')}</button></footer>
       <section id="race-car-facts" class="race-car-facts hidden" role="dialog" aria-modal="true" aria-label="Ficha del coche"></section>
     </div></section>`;
+}
+
+
+// Rendered with the game's road, scenery and vehicles. Custom tracks keep their own SVG.
+const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
+const briefs=new WeakMap();
+export function previewRacers(options,tracks,seed){
+  const {circuit,settings,error}=resolvePlayground(options,tracks);
+  const player={name:'TÚ',isPlayer:true,id:settings.vehicle.id};
+  if(error||settings.mode!=='race')return [player];
+  const session=new RaceSession(circuit,settings.vehicle,{...settings.raceRules,seed});
+  return [player,...session.rivals.map(r=>({name:r.name,id:r.drive.vehicle.id,isPlayer:false}))];
+}
+
+// Use the already filtered race grid. Choosing a card never starts a race.
+export function mountCarCollection(setup,options,league,progress,open,tracks,seed,duel=false){
+  const grid=setup.querySelector('#race-car-grid');
+  const cards=grid.querySelectorAll('[data-race-car]');
+  if(!cards.length)return;
+  for(const card of cards){
+    const id=card.dataset.raceCar;
+    const level='Nivel '+league.level(id);
+    card.setAttribute('aria-label',card.getAttribute('aria-label')+', '+level);
+    card.querySelector('small').insertAdjacentHTML('beforeend',`<b>${level}</b>`);
+  }
+  setup.classList.add('has-collection');
+  const many=cards.length>1;
+  const cars=setup.querySelector('.setup-cars');
+  cars.insertAdjacentHTML('afterbegin',`<div class="collection-heading">
+    <button type="button" data-picker-back aria-label="Volver">×</button><h2>Elige coche</h2><span>${cards.length} aptos</span>
+  </div>${progress}`);
+  const track=tracks.find(t=>t.id===options.trackId)||tracks[0];
+  const photo=coursePhotos.has(track.id)?(import.meta.env?.BASE_URL??'/')+'assets/prl/courses/'+track.id+'.webp':'';
+  const svg=setup.querySelector('.setup-map-svg').innerHTML;
+  grid.insertAdjacentHTML('afterend',`<div class="race-photo">
+    ${photo?`<img src="${esc(photo)}" alt="">`:''}
+    <h2>${esc(track.name)}</h2>
+    <div class="race-spline">${svg}</div>
+  </div><div class="preview-grid" aria-label="Participantes"></div>`);
+  briefs.set(setup,{options,tracks,seed,many,duel});
+  if(!open||!many)updateCarChoice(setup,options.vehicleId,league);
+  setup.classList.toggle('choosing-car',open&&many);
+}
+
+export function updateCarChoice(setup,id,league){
+  const label=modelName(id);
+  const brief=briefs.get(setup);
+  setup.querySelector('#race-car-selected-name').textContent=label+(brief?' · N'+league.level(id):'');
+  if(!brief)return;
+  const {options,tracks,seed,many}=brief;
+  const racers=previewRacers({...options,vehicleId:id},tracks,seed);
+  const row=setup.querySelector('.preview-grid');
+  const versus=brief.duel&&racers.length===2;
+  row.classList.toggle('flag-duel',versus);
+  row.innerHTML=racers.map(r=>{
+    const tag=r.isPlayer?'button':'div';
+    const attrs=r.isPlayer?'type="button" class="chosen-racer" data-change-car '+(many?'':'disabled'):'class="grid-opponent"';
+    return `<${tag} ${attrs}>${versus?duelFlag(r,league.state.animations):''}<strong>${esc(r.name)}${r.isPlayer?' · N'+league.level(id):''}${r.isPlayer&&many?' · Cambiar':''}</strong>
+      <img src="${esc(workshopThumb(r.id,'meta'))}" alt=""><span>${esc(modelName(r.id))}</span></${tag}>`;
+  }).join('');
+  row.scrollLeft=0;
+  setup.classList.remove('choosing-car');
+  setup.querySelector('.setup-cars').scrollTop=0;
 }

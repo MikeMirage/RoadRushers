@@ -1,5 +1,5 @@
 import { Circuit } from './circuit.js';
-import { DriveModel } from './physics.js';
+import { createDrive,scoringProgress } from './rally-drive.js';
 import { RaceProgress } from './race.js';
 import { RaceGuide,RivalDriver } from './race-driver.js';
 import { fingerprint } from './results.js';
@@ -14,7 +14,7 @@ export function estimateLeaderboard(context){
   const slot=Math.max(0,context.count-1),behind=context.mode==='race'?3+Math.floor(slot/2)*5.1+(slot%2)*.5:0;
   const u=((1-behind/circuit.length)%1+1)%1,lane=context.mode==='race'?Math.min(2.4,circuit.widthAt(u)*.23):0;
   const pilots=Array.from({length:9},(_,i)=>{
-    const drive=new DriveModel(circuit,context.vehicle);drive.reset(circuit,u,lane);
+    const drive=createDrive(circuit,context.vehicle);drive.reset(circuit,u,lane);
     const driver=new RivalDriver(random,i,['expert','club','novice'][Math.floor(i/3)],guide);driver.reset(lane);
     return {id:`benchmark-${i}`,drive,driver,tracker:new RaceProgress(u,behind,circuit.length)};
   });
@@ -25,7 +25,7 @@ export function estimateLeaderboard(context){
       if(pilot.tracker.finishTime!=null)continue;
       const input=pilot.driver.decide(dt,pilot,[pilot],circuit,'ghost',context.surface,context.weather,context.pace);
       pilot.drive.step(dt,input.steer,context.surface,context.weather,context.pace,input.brake);
-      pilot.tracker.step(dt,pilot.drive.road.progress,elapsed,lapCount);
+      pilot.tracker.step(dt,scoringProgress(pilot.drive),elapsed,lapCount);
     }
   }
   const samples=pilots.filter(p=>p.tracker.finishTime!=null).map(p=>({bestLap:Math.min(...p.tracker.lapTimes),totalTime:context.laps?p.tracker.lapTimes.slice(0,context.laps).reduce((s,t)=>s+t,0):null})).sort((a,b)=>a.bestLap-b.bestLap);

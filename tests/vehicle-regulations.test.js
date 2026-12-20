@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Scene,Texture,Vector3 } from 'three';
-import { VEHICLES,TRACKS } from '../src/config.js';
+import { VEHICLES,TRACKS } from '../src/game-catalog.js';
 import { vehicleOrigin,vehiclePowerClass,eligibleVehicles,availableEligibleVehicles } from '../src/vehicle-regulations.js';
 import { DEFAULT_PLAYGROUND,resolvePlayground,savePlayground,loadPlayground } from '../src/playground.js';
 import { RaceSession,makeRaceTrack,raceGridVehicles } from '../src/race.js';

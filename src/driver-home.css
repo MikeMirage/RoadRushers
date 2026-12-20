@@ -1,3 +1,5 @@
+@import './driver-identity.css';
+
 /* A single brief on the home screen, the next milestone in a quieter strip. */
 .pilot-home,.pilot-dialog{color:#f7faff;font:500 15px/1.4 "DM Sans",sans-serif}
 .pilot-home .journey-header{gap:10px;margin-bottom:14px}

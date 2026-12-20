@@ -8,6 +8,11 @@ import { COMMUNITY_TRACKS } from './community-tracks.js';
 
 export function availableRaceTracks(current){
   const tracks=[...TRACKS,...KIT_PRESETS.map(presetConfig),...COMMUNITY_TRACKS],base=current.raceBaseConfig||current;
+  // Give dune and snow stages room for a pack. Explicit practice
+  // widths are resolved later by makeRaceTrack, including custom layouts.
+  for(const track of tracks){
+    if(track.id==='world-sahara'||track.id==='world-norway')track.width=12;
+  }
   if(!tracks.some(t=>t.id===base.id))tracks.push(base);return tracks;
 }
 export function renderRaceSetup(options,tracks,vehicle){

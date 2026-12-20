@@ -1,0 +1,611 @@
+import {racing,drawRacing} from './racing.js'
+
+// The collection is painted in normalized panel coordinates, independent
+// of texture resolution. All motifs, race marks and numerals are local art.
+const collection={
+  apex:[
+    ['wave','Mar de Japón',7,'07479c','ff492f','fff7dd','29cfee'],
+    ['kitsune','Zorro de Inari',23,'d82c42','ffa527','ffce39','eb394a'],
+    ['oni','Oni de medianoche',66,'291e56','ef3056','0deace','28dcd6'],
+    ['koi','Koi de fuego',18,'f6efd2','ef4023','e43425','0b8a9a'],
+    ['ryu','Dragón de jade',88,'055649','f9b622','ffba29','26ca86'],
+    ['shogun','Guardia imperial',11,'181c35','e53238','ffa921','f9ba29'],
+    ['neko','Siete vidas',77,'f7ba26','e43742','100f26','26c7cc'],
+    ['tora','Tigre de neón',46,'c82177','ffc321','88ffe2','3ebccb'],
+    ['tsuru','Grulla del alba',39,'c4eced','ed2b3e','d72e44','166c8c'],
+    ['shinobi','Sombra de Osaka',4,'412f96','4eead8','39dfd6','f84849']
+  ],
+  stratos:[
+    ['falcon','Halcón alpino',1,'007054','e82433','efe9cd','f5b727'],
+    ['wolf','Loba de Roma',14,'9b142c','f59028','ffaf37','827fa1'],
+    ['scorpio','Picadura',8,'f78c26','a8162b','222331','ffc72a'],
+    ['centurion','Centurión',16,'162940','e03c31','cfa04e','e4af55'],
+    ['bull','Novillo de fuego',22,'d7321c','ffc024','171b2a','86372e'],
+    ['ibex','Paso de montaña',31,'e1e6d2','165f57','ad362a','db552d'],
+    ['swallow','Viento del sur',55,'1984ba','ff6344','ffe6bc','115081'],
+    ['sol','Sol de Sicilia',90,'ebc029','ee4a28','f45722','13526a'],
+    ['rose','Rosa salvaje',27,'064b47','fa3f64','f4d7ab','88bc3f'],
+    ['kraken','Abismo',54,'131f49','ad6ce1','1ccee8','24cacd']
+  ],
+  velo:[
+    ['cobra','Mordedura',42,'483799','ffd739','ebbd2b','97ce43'],
+    ['shark','Aleta roja',58,'2177b0','ee3849','f8f2dc','51cee7'],
+    ['skull','Calavera ardiente',13,'17182a','f23d22','fe7c36','ffcc24'],
+    ['panther','Pantera de asfalto',69,'f5a42a','da283b','1b2037','5150a3'],
+    ['orbit','Órbita lunar',61,'122850','f86a28','ece7df','38d7dd'],
+    ['bolt','Alta tensión',99,'fecb1f','1472dc','2a52ca','ff6626'],
+    ['cherry','Doble explosión',2,'ffcccb','f12040','d92332','24b588'],
+    ['piston','Pistón alado',53,'be2435','faaa2e','fff4d8','91bdcc'],
+    ['ghost','Fantasma fugaz',0,'2b2342','9befcf','92f4cf','ba68d9'],
+    ['hare','Liebre de Bonneville',36,'059a90','fa3631','f8eed5','fdbc2b']
+  ],
+  raptor:[
+    ['mesa','Sol de Sonora',21,'d65c24','ffca31','ffdd51','0b8c79'],
+    ['howl','Luna del coyote',17,'213e68','f2af39','fe772c','718eaa'],
+    ['bison','Bisonte',45,'392e37','eb792b','f8c14a','b97242'],
+    ['lucha','Máscara de oro',91,'c81a3d','ffc42c','ffcf41','27bfbd'],
+    ['gecko','Gecko ácido',63,'12615c','d4ed23','cfea21','ed5d33'],
+    ['runner','Correcaminos',28,'169db4','ff5a24','ffc522','ffcd25'],
+    ['lynx','Lince del cañón',5,'eeac38','dc3d2d','24324b','90593a'],
+    ['condor','Cóndor andino',80,'3b285f','f34e36','e65743','e6ae31'],
+    ['visitor','Área prohibida',51,'2c1851','40dfab','42dfb1','e94892'],
+    ['bear','Oso de la sierra',74,'8f392b','ffb236','ffbd45','196457']
+  ]
+}
+export const skins=Object.fromEntries(Object.entries(collection).map(([car,list])=>[car,
+  list.map(([motif,name,n,paint,accent,rim,foil],i)=>({
+    id:car+'-'+motif,car,motif,name,number:String(n).padStart(2,'0'),layout:i%5,
+    paint:'#'+paint,accent:'#'+accent,rim:'#'+rim,foil:'#'+foil
+  })).concat(racing[car])
+]))
+const K='#101328',W='#fff5db',R='#f03b32',Y='#ffbf29',C='#39d7df',N='#32405c'
+const tau=Math.PI*2
+// Fill, keyline and reflection helpers keep each insignia editable. Positive
+// angles go clockwise. Emblems use a 100-unit square with a 4-unit bleed.
+function emblem(ctx,s){
+  const A=s.accent,B=s.foil
+  const p=(color,d,width=0,line=K)=>{
+    const path=new Path2D(d)
+    if(width){ctx.strokeStyle=line;ctx.lineWidth=width;ctx.stroke(path)}
+    if(color){ctx.fillStyle=color;ctx.fill(path)}
+  }
+  const l=(color,d,w=2)=>p(null,d,w,color)
+  const e=(color,x,y,rx,ry=rx,w=0,stroke=K)=>{
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,tau)
+    if(w){ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke()}
+    ctx.fillStyle=color;ctx.fill()
+  }
+  const at=(x,y,angle,draw)=>{ctx.save();ctx.translate(x,y);ctx.rotate(angle);draw();ctx.restore()}
+  const pair=draw=>{draw();ctx.save();ctx.translate(100,0);ctx.scale(-1,1);draw();ctx.restore()}
+  const spin=(count,draw,r=0)=>{for(let j=0;j<count;j++)at(50,50,r+j*tau/count,()=>draw(j))}
+  const star=(x,y,r,color=W)=>at(x,y,0,()=>{
+    ctx.scale(r/10,r/10);p(color,'M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12')
+  })
+  const disc=(color=A,x=50,y=50,r=41)=>{
+    e(color,x,y,r,r,8,W);e(color,x,y,r,r,4)
+  }
+  const fang=(x,y,r=1)=>at(x,y,0,()=>{ctx.scale(r,r);p(W,'M0 0L8 0L4 12Z')})
+  const eye=(color=Y)=>{p(color,'M20 42L43 51Q27 59 20 42Z',4);e(K,33,49,2,4)}
+  switch(s.motif){
+    case 'wave':
+      disc(A,55,47,38)
+      p(Y,'M20 56L43 42L49 43L63 35L92 57Z')
+      p(W,'M42 48L62 35L78 47L66 43L64 48L59 43L52 47L54 43Z')
+      p(K,'M2 71C27 73 28 55 30 41C35 10 83 6 86 43C58 18 40 63 68 69L96 53L87 78L47 94Z',7,W)
+      p(B,'M5 69C41 62 20 14 65 19C37 26 41 63 64 72C37 71 45 53 40 40Q31 72 5 69')
+      p(W,'M23 56Q32 51 31 34Q37 34 37 24C55 3 87 14 89 42L83 37L83 49L74 38L67 44L69 34L57 41L61 31L46 42L50 30L39 41Z',3)
+      p(B,'M5 71C43 81 25 59 40 55C51 83 68 80 89 58L77 82L48 91Z')
+      p(W,'M5 70Q32 79 38 61Q38 85 5 70M34 80Q67 88 72 62L78 68L94 52L87 73L83 68L76 78L78 71Q64 92 34 80')
+      e(W,57,46,3);e(W,63,52,2);e(W,26,32,3);e(B,72,34,2)
+      break
+    case 'kitsune':
+      disc(A)
+      p(W,'M9 7L39 25Q50 22 61 25L91 7L87 48L92 61L81 62L83 71L60 82L50 94L40 82L17 71L19 62L8 61L13 48Z',7)
+      pair(()=>{
+        p(B,'M15 16L34 29L23 44ZM17 58L30 59L41 69L17 65L31 64ZM21 48L28 35L44 45L30 41Z')
+        p(K,'M18 45Q23 52 43 51Q28 65 18 45Z')
+        l(K,'M33 68L42 74L50 70',2.4)
+        p(A,'M46 59L40 66L45 64Z')
+      })
+      p(B,'M50 25L55 37L50 47L45 37ZM44 80H56L50 88Z')
+      p(K,'M43 64Q50 60 57 64L50 71Z')
+      break
+    case 'oni':
+      disc(B)
+      p(A,'M10 42L26 25L47 32L67 23L90 42L83 74L66 77L62 92L38 92L34 77L17 74Z',7)
+      pair(()=>{
+        p(Y,'M32 36Q10 29 15 3L38 31Z',4)
+        p(K,'M7 28L39 43L48 56L38 61L18 55Z')
+        eye(B)
+        p(K,'M21 65Q41 59 50 70L50 86L33 80Z')
+        p(W,'M26 78L22 57L36 74Z',3)
+        fang(36,67,.78)
+        l(K,'M40 59L45 63L50 61',3)
+      })
+      p(Y,'M50 26L55 37L50 48L45 37Z')
+      break
+    case 'koi':
+      disc(B)
+      p(K,'M21 19Q55 8 74 37L92 40L80 50Q83 64 62 74L74 97L50 83L28 92L38 71Q15 58 31 40L8 35Z')
+      p(W,'M24 19Q52 14 66 34C92 70 33 64 53 82L34 89L45 75C29 56 64 53 46 41L24 39Z')
+      p(A,'M19 14Q62 16 66 36Q53 48 32 38L24 43L21 27L14 22Z',3)
+      e(W,31,26,5);e(K,30,26,3)
+      p(A,'M55 46L74 37L73 54L83 63L61 60L49 68L45 58ZM46 74L54 73L61 87L50 82L39 85Z')
+      l(W,'M50 25Q60 28 60 35M15 48Q6 73 29 77M77 21Q88 24 91 31',3)
+      l(K,'M54 48Q60 51 61 45Q66 50 68 44M51 55Q55 59 58 53Q63 59 66 51')
+      e(W,23,58,4);e(W,74,75,3)
+      break
+    case 'ryu':
+      disc(Y)
+      p(K,'M7 50L22 37L10 27L38 27L51 16L49 4L61 13L89 7L75 23L98 28L77 40L92 58L68 52L69 77L55 63L47 76L17 69L34 59L15 59Z',5,W)
+      p(B,'M8 50L26 38L21 32L44 32L62 18L85 14L63 29L83 31L63 39L79 49L58 43L43 57L18 55Z')
+      p(K,'M20 48L17 43L29 45ZM33 34L61 31L44 46Z')
+      p(W,'M33 33L53 34L44 39ZM30 60L47 60L37 71Z')
+      e(K,44,35,2.3)
+      p(B,'M58 52C94 79 53 104 19 76C41 86 70 82 53 64L78 67L64 64Z',5)
+      l(W,'M23 53C1 75 6 19 47 15M26 55Q18 81 49 79')
+      break
+    case 'shogun':
+      disc(A)
+      p(K,'M13 56Q10 22 49 17Q89 20 87 56L98 75L74 71L79 83L50 95L21 83L26 71L2 75Z',5,W)
+      pair(()=>{
+        p(B,'M45 40Q24 40 7 10Q12 53 47 49Z',3)
+        p(W,'M21 52L46 58L35 63Z')
+        p(A,'M16 63L29 66L12 68ZM31 73L44 67L50 73L50 85L38 81Z')
+        l(K,'M38 75L45 77M23 23L29 28')
+      })
+      p(Y,'M50 4L59 27L50 43L41 27Z',5)
+      e(R,50,27,4)
+      l(W,'M28 32Q50 44 72 32',2)
+      break
+    case 'neko':
+      disc(B)
+      p(W,'M13 16L33 29L50 27L68 13L72 41Q82 55 63 66L69 86L16 82L23 65Q3 53 14 37Z',5)
+      p(A,'M17 22L28 29L19 34ZM49 28L65 20L67 42Z')
+      l(K,'M23 49Q26 38 32 46M49 44Q55 35 60 45M33 54Q37 61 42 52Q46 59 51 52M39 51H44',3)
+      l(A,'M21 64Q46 73 63 62',7)
+      e(Y,44,69,6,6,3)
+      p(W,'M61 53Q77 61 73 39Q61 12 81 14Q98 14 91 43Q96 76 60 80Z',5)
+      l(K,'M72 19L74 28M79 17L81 26M87 18L88 28M9 50L21 52M12 58L22 56')
+      l(A,'M73 37L93 34',6)
+      star(79,64,10,Y)
+      break
+    case 'tora':
+      disc(A)
+      pair(()=>{e(K,22,28,15);e(R,22,28,9)})
+      p(A,'M10 41Q50-4 90 41L84 63L91 69L63 84L50 93L37 84L9 69L16 63Z',6)
+      pair(()=>{
+        p(K,'M14 35L45 45L39 56L11 53L25 48ZM19 29L43 39L34 25ZM12 57L34 61L18 67Z')
+        eye(B)
+        p(W,'M50 56Q23 49 25 70Q27 82 50 75Z')
+        e(K,35,66,1.5);e(K,39,71,1.5)
+      })
+      p(K,'M41 21L59 21L50 39ZM38 56H62L50 68ZM30 74L50 70L70 74L50 89Z')
+      fang(35,74,.77);fang(59,74,.77)
+      break
+    case 'tsuru':
+      disc(A)
+      p(W,'M4 24L46 46Q53 14 75 17L96 26L71 24Q54 26 60 47L96 35L85 67L60 70L54 91L40 73L19 67Z',5)
+      p(K,'M4 22L44 50L12 40L35 55L16 50L31 61L21 60L47 67L54 89L57 65L73 60L91 44L73 50L96 33L61 50L50 57ZM72 17L96 26L69 24Z')
+      p(B,'M3 32L28 58L9 54L34 70ZM93 52L70 71L62 68Z')
+      e(A,68,18,5);e(K,67,22,1.7)
+      star(26,19,9)
+      break
+    case 'shinobi':
+      disc(B)
+      spin(4,()=>p(K,'M-8 0L-20-12L-7-16L3-47L15-15L29-17L11 3Z',3,W),.28)
+      e(K,50,50,28,28,4,A)
+      p(A,'M25 38L75 42L64 56L30 53ZM41 67L55 62L63 68L47 76Z')
+      p(K,'M21 37L46 46L39 50ZM76 39L54 46L58 51Z')
+      e(W,38,46,1.9);e(W,60,46,1.9)
+      l(A,'M30 30Q43 17 57 24',4)
+      break
+    case 'falcon':
+      disc(B)
+      p(K,'M3 41L35 13L78 15L62 27L95 23L79 41L98 46L64 55L78 62L58 73L59 94L30 78L18 58L3 61Z',5,W)
+      p(W,'M12 40L35 18L66 18L49 29L83 28L52 43L66 44L39 59L44 73L29 62L22 44Z')
+      p(B,'M7 66Q5 38 28 42L41 54Q15 48 7 66Z',4)
+      p(K,'M22 33L57 25L34 43Z');e(Y,34,35,4);e(K,33,34,2)
+      p(A,'M52 63L76 53L57 72Z')
+      break
+    case 'wolf':
+      disc(A)
+      p(K,'M7 9L38 27L50 23L62 27L93 9L85 42L93 69L74 64L50 94L26 64L7 69L15 42Z',6,W)
+      pair(()=>{
+        p(B,'M14 17L39 34L50 29L50 74L36 56L14 62L21 39Z')
+        p(W,'M18 26L33 39L24 37ZM21 56L38 57L49 67L37 46L50 51L50 82Z')
+        p(K,'M17 37L44 48L45 58L23 49Z')
+        eye(A)
+      })
+      p(K,'M39 69L50 65L61 69L50 79Z')
+      break
+    case 'scorpio':
+      disc(Y)
+      l(K,'M52 67C19 101 93 108 84 66C77 35 62 22 56 32',10)
+      l(A,'M53 69C22 102 92 103 84 66L77 52',4)
+      p(K,'M49 24L75 21L60 30L67 42L46 36Z')
+      p(A,'M39 68L25 34L10 24L19 6L22 20L32 21L28 11L45 25L37 39L55 53L58 72Z',5)
+      l(K,'M37 44L20 42L7 50M39 51L24 53L11 62M43 61L25 65L19 77',5)
+      p(W,'M32 30L44 45L33 39ZM39 49L54 58L43 59Z')
+      break
+    case 'centurion':
+      disc(B)
+      p(A,'M14 46Q5 8 49 5Q93 5 95 61L75 74C84 25 37 9 27 49Z',5)
+      spin(7,()=>l(K,'M0-37L0-44',2),.45)
+      p(B,'M9 44Q49 4 73 43L68 79L49 94L36 86L27 59L13 65Z',6)
+      p(K,'M8 49L49 39L33 58L48 88L30 79L23 61L14 76L13 55Z')
+      p(W,'M17 51L38 46L23 55ZM56 47L67 42L64 74L56 82Z')
+      e(A,52,38,5,5,3)
+      break
+    case 'bull':
+      disc(A)
+      p(K,'M15 43L37 31L50 34L63 31L85 43L72 64L70 86L50 94L30 86L28 64Z',5)
+      pair(()=>{
+        p(W,'M32 47Q-2 42 7 7Q11 30 36 33Z',5)
+        p(B,'M29 32L49 41L40 58L22 44Z')
+        p(R,'M25 44L44 51L35 55Z')
+        p(W,'M37 64L50 57L50 79L31 75Z')
+        e(K,40,70,3.4,5)
+      })
+      l(Y,'M44 73C34 91 66 91 56 73',4)
+      break
+    case 'ibex':
+      disc(A)
+      p(W,'M10 35L37 46L50 36L63 46L90 35L77 69L51 95L23 69Z',5)
+      pair(()=>{
+        p(B,'M35 55C-3 28 9-5 44 12C24 13 17 28 43 41Z',5)
+        l(K,'M16 21L23 24M16 32L27 29M21 39L30 35M30 47L35 42',2)
+        p(K,'M15 41L34 54L45 68L24 59Z')
+        p(Y,'M25 51L38 58L29 58Z')
+        p(B,'M35 64L50 82L37 78Z')
+      })
+      p(K,'M40 77Q50 70 60 77L50 86Z')
+      break
+    case 'swallow':
+      disc(A)
+      p(K,'M2 40L35 39L16 8Q49 16 58 36L94 14L67 54L96 87L51 64L54 94L28 55Z',6,W)
+      p(B,'M28 15L50 36L37 32ZM64 40L83 25L68 48Z')
+      p(W,'M19 41Q44 20 47 48L82 31L54 57L40 51L47 75Z')
+      p(R,'M21 46L42 46L38 57Z');e(K,31,39,3)
+      star(66,16,9);star(22,73,12,Y)
+      break
+    case 'sol':
+      spin(12,i=>p(i%2?B:W,'M-8-28L5-49L7-28Z',3),.24)
+      disc(A,50,50,31)
+      p(Y,'M52 23A27 27 0 0 0 52 77Q42 66 52 58L44 53Z')
+      pair(()=>{l(K,'M27 41Q33 34 45 42',3);p(K,'M26 43L44 46Q33 58 26 43');e(W,34,47,1.7)})
+      l(K,'M52 43L48 54L54 54M36 60Q50 68 64 60',2.7)
+      break
+    case 'rose':
+      disc(B)
+      pair(()=>p(B,'M44 62L7 37L14 77L43 90L37 72L9 44Z',5))
+      p(A,'M7 39L23 25L26 14L57 9L82 21L93 49L74 55L76 73L50 93L21 71L25 52Z',6)
+      p(K,'M21 31L48 18L77 29L54 29L37 38L56 52L61 39L48 39L60 34L75 39L54 62L36 53L49 82L26 64L27 47L15 39L48 51Z')
+      l(W,'M23 26L44 15L53 15M77 28L86 45L75 50M34 70L51 86L68 69',3)
+      break
+    case 'kraken':
+      disc(B)
+      pair(()=>{
+        l(K,'M46 49C25 93 3 47 16 39M48 57Q10 98 9 66M49 58Q18 98 42 91',11)
+        l(A,'M46 49C25 93 3 47 16 39M48 57Q10 98 9 66M49 58Q18 98 42 91',5)
+      })
+      p(A,'M29 53Q9 13 48 7Q91 9 71 53L62 65L37 65Z',6)
+      l(W,'M30 28Q33 15 45 16',4)
+      pair(()=>{p(K,'M24 36L47 45L41 55L27 49Z');eye(Y)})
+      e(K,50,58,5);e(W,49,57,2)
+      break
+    case 'cobra':
+      disc(A)
+      p(B,'M48 90C30 63 0 61 11 32Q16 15 49 16Q83 15 89 32C99 60 68 65 52 90Z',7)
+      pair(()=>{
+        p(K,'M34 26Q9 38 26 53L39 65L36 52Q23 44 28 38ZM17 30L22 29L16 38Z')
+        p(W,'M17 37L31 23L19 29Z')
+      })
+      p(K,'M27 25Q50 1 73 25L67 59L50 78L33 59Z')
+      pair(()=>{p(A,'M30 26L46 38L36 38Z');fang(36,47,1.2)})
+      p(B,'M39 20L50 14L61 20L50 33ZM42 40L58 40L50 46Z')
+      p(R,'M48 61H52L53 80L66 90L50 85L35 95L47 78Z',3)
+      break
+    case 'shark':
+      disc(A)
+      p(B,'M6 47Q15 32 44 30L54 9L67 36L72 45L95 27L87 54L96 73L68 63L46 82L48 66L23 72Z',7)
+      p(W,'M8 46Q33 47 57 51L72 61L43 63L25 71Z')
+      p(K,'M11 49Q35 56 54 47Q31 72 22 70Z')
+      for(let j=0;j<5;j++)fang(15+6*j,52-j*.3,.68)
+      p(K,'M24 35L44 38Q30 49 24 35ZM52 36L55 48L49 42ZM61 39L64 50L58 44Z')
+      e(W,32,39,1.8);l(C,'M7 74Q27 84 40 75M64 71L86 70',3)
+      break
+    case 'skull':
+      p(A,'M30 83C4 76 3 38 17 22Q13 45 28 41Q18 26 47 4Q41 19 56 28Q73 18 67 8Q98 28 78 43L94 33Q98 69 69 82Z',7,W)
+      p(B,'M18 48L35 55L30 36L44 22L54 44L69 28L65 51L84 50L69 80L29 78Z')
+      p(W,'M20 54C18 23 82 23 80 54L74 70L66 74L64 90H36L34 74L26 70Z',6)
+      pair(()=>p(K,'M25 50L45 56Q44 65 34 64Q25 62 25 50Z'))
+      p(K,'M44 72L50 62L56 72Z');l(K,'M42 90V80M50 90V79M58 90V80',4)
+      break
+    case 'panther':
+      disc(A)
+      p(K,'M16 39C-2 12 23 0 37 22H63C77 0 102 12 84 39L94 61L78 60L82 76L50 93L18 76L22 60L6 61Z',5,W)
+      pair(()=>{
+        e(B,23,27,8)
+        p(K,'M16 39L30 22L37 42Z')
+        p(B,'M18 46L42 37L24 30L48 33L44 46L36 58L16 58L28 55Z')
+        eye(Y);fang(32,71,1.15)
+        l(W,'M27 68Q34 73 50 64',3)
+      })
+      p(A,'M39 60Q50 55 61 60L50 67ZM44 82Q50 76 56 82L50 87Z')
+      break
+    case 'orbit':
+      disc(A)
+      pair(()=>p(W,'M9 55L17 45H24V72H13Z',5))
+      p(W,'M17 52C8-2 78-6 83 40L79 62L65 86H38L21 66Z',7)
+      e(K,49,45,29,23);p(B,'M22 44Q43 58 74 38Q69 63 44 64Z')
+      p(N,'M27 39Q44 16 66 36L49 31L35 43Z')
+      l(K,'M35 73L59 76L71 69',4)
+      l(W,'M5 72Q22 87 73 58Q107 36 85 27',3)
+      star(64,36,10);star(15,24,6);star(83,77,8)
+      e(A,55,80,2.4)
+      break
+    case 'bolt':
+      disc(A,50,50,32)
+      pair(()=>{
+        p(W,'M42 41L3 25L9 45L16 46L19 54L23 55L29 63H42Z',6)
+        p(K,'M10 39L40 48L13 44L16 49L39 54L23 54Z')
+      })
+      p(B,'M56 5L21 59H44L29 96L82 36H58L78 5Z',9,W)
+      p(Y,'M56 5L21 59H44L29 96L82 36H58L78 5Z',5)
+      p(B,'M27 55L55 45L45 53L65 47L36 85L46 56Z')
+      break
+    case 'cherry':
+      disc(W)
+      p(B,'M52 27Q41 5 10 12Q30 38 52 27Z',5)
+      l(K,'M31 56Q43 18 61 18L68 55',6)
+      e(A,29,63,22,22,6);e(A,69,63,22,22,6)
+      p(Y,'M65 11L73 18L85 5L82 21L97 23L82 31L87 42L71 34L67 41L69 28L51 21L66 21Z',4)
+      pair(()=>{l(W,'M13 61Q14 52 22 50',4);l(K,'M23 58L36 69M36 58L23 69',4);l(K,'M21 72Q29 81 38 72',3)})
+      break
+    case 'piston':
+      disc(A)
+      pair(()=>{
+        p(W,'M36 39C16 38 11 24 4 15Q1 54 34 68L46 64Z',5)
+        p(K,'M7 34L32 45V50L14 44L35 58L20 54Z')
+      })
+      p(B,'M30 15H70V56H58V74L66 82L59 93H41L34 82L42 74V56H30Z',6)
+      e(K,50,81,8);e(W,50,81,4);e(K,50,44,6);e(W,49,43,2)
+      l(W,'M36 34V51M48 61V69',4)
+      l(K,'M30 24H70M30 31H70',4)
+      star(67,15,10)
+      break
+    case 'ghost':
+      disc(B)
+      p(W,'M6 45C2 4 63-6 69 39Q71 51 95 30Q96 60 75 65L94 64Q78 88 52 75L54 91Q22 80 17 65Q0 77 10 56Z',7)
+      p(A,'M15 48Q33 72 61 48Q72 67 86 48L67 67L78 70L48 68L46 81L22 64Z')
+      e(K,25,38,5,10);e(K,44,37,5,10)
+      p(K,'M25 53Q38 58 49 50Q37 73 25 53Z')
+      star(79,20,10);star(17,78,6)
+      break
+    case 'hare':
+      disc(B)
+      p(W,'M35 48C65 33 74 9 88 7Q94 22 63 40Q82 35 97 43L70 56L67 73L43 88Q10 80 14 60Z',6)
+      p(A,'M51 42L82 18L67 36ZM65 49L89 43L67 53Z')
+      p(K,'M8 63L22 60L14 70ZM21 50L40 39L67 51L53 65L29 60Z')
+      p(C,'M27 50L40 44L56 52L35 56Z')
+      l(W,'M44 47L37 55',3)
+      l(K,'M19 70Q41 76 52 66',3)
+      p(W,'M32 73H43L39 82H32Z',3)
+      break
+    case 'mesa':
+      disc(A)
+      p(R,'M11 38H90V43H9ZM7 48H93V53H7ZM8 59H92L82 76H18Z')
+      p(K,'M8 72L21 60L23 48H32L34 68L45 70L66 64L71 40L80 38L85 39L90 61L96 69L57 90H36Z')
+      p(B,'M42 80V57Q18 56 19 31Q19 20 29 24Q33 25 32 36Q32 44 42 44V16C42 4 58 4 58 16V33Q65 33 65 25C65 15 76 16 76 24Q76 48 58 48V80Z',6)
+      l(W,'M47 17V68M26 33V36',2.3)
+      p(Y,'M14 78Q45 70 90 80L51 93Z',4)
+      break
+    case 'howl':
+      disc(A)
+      e(W,40,39,26)
+      p(K,'M14 84L29 62L22 64L46 36L48 12L59 15L61 36L71 24L75 48L68 59L84 74L73 72L79 87L48 94Z',5,W)
+      p(B,'M20 81L45 53L52 36L45 70L65 55L51 80L67 86L39 88Z')
+      p(K,'M48 21L42 14L39 18L47 45Z')
+      p(A,'M55 40L62 39L57 44Z')
+      l(W,'M52 7L50 2M40 10L36 6M65 12L68 8',3)
+      star(24,36,8,A);star(84,29,7)
+      break
+    case 'bison':
+      disc(A)
+      pair(()=>p(W,'M33 46Q4 59 4 18Q12 36 35 28Z',6))
+      p(K,'M13 46L21 27L40 18L44 12L50 17L63 11L84 30L87 50L77 47L82 65L72 60L70 79L65 77L50 96L34 80L32 84L26 60L17 70L23 47Z')
+      pair(()=>{eye(A);p(B,'M22 36L34 26L46 21L38 30L43 38L33 33ZM22 57L31 62L36 72L26 68Z')})
+      e(B,50,68,17,11,5)
+      pair(()=>e(K,43,66,4,3))
+      p(W,'M39 71H61L50 75Z')
+      break
+    case 'lucha':
+      disc(B)
+      p(A,'M16 51C12-6 88-6 84 51L78 77L50 95L22 77Z',6)
+      p(R,'M50 11L64 23L50 42L36 23ZM31 70L50 56L69 70L50 89Z')
+      pair(()=>{
+        p(K,'M14 28L46 43L41 56L21 53L9 41L22 43Z')
+        p(W,'M23 42L40 47L29 49Z')
+        p(B,'M19 55L38 60L23 72Z',3)
+      })
+      p(K,'M36 72Q50 63 64 72L53 80L45 80Z')
+      l(W,'M42 72H58',3);star(50,25,7)
+      break
+    case 'gecko':
+      disc(B)
+      l(K,'M52 43Q17 55 28 76C42 103 86 84 81 66Q75 55 65 72',18)
+      l(A,'M52 43Q17 55 28 76C42 103 86 84 81 66Q75 55 65 72',11)
+      p(A,'M41 33L45 11L67 6L85 28Q83 52 61 53Z',6)
+      e(W,56,25,10,10,5);e(K,59,26,5);e(W,61,24,1.7)
+      l(K,'M63 39Q74 42 83 32',3)
+      l(A,'M39 54L24 48L17 36M27 69L13 78M36 62L50 64L58 55',7)
+      for(const [x,y] of [[17,36],[13,78],[58,55]]){
+        e(A,x-6,y,4);e(A,x,y-5,4);e(A,x+6,y-3,3.8)
+      }
+      e(B,42,46,3);e(B,32,59,2);e(B,34,77,3)
+      break
+    case 'runner':
+      disc(A)
+      p(C,'M31 48Q18 25 49 28L80 6L68 26L93 20L68 39L95 37L65 56L90 78L63 72L70 87L33 70Z',6)
+      p(W,'M30 40L60 41L47 51L60 68L77 74L50 76L32 64Z')
+      p(K,'M26 33L62 34L41 48H28ZM56 43L75 32L62 45L74 44L55 54Z')
+      e(W,36,39,4);e(K,34,39,2)
+      p(B,'M3 65L30 45L42 58L31 65Z',5)
+      p(K,'M4 64L43 56L29 62Z')
+      l(Y,'M43 77L21 81M48 84L34 88',4)
+      break
+    case 'lynx':
+      disc(A)
+      p(B,'M11 4L37 29L63 29L89 4L85 46L96 61L84 62L86 78L72 74L50 92L28 74L14 78L16 62L4 61L15 46Z',6)
+      pair(()=>{
+        p(K,'M12 9L3 3L13 6L16 4L19 15L30 30L17 40ZM25 38L43 31L39 42ZM9 54L25 57L29 63Z')
+        eye(Y);p(W,'M16 61L28 66L23 63L37 60L50 66L50 88L31 70L20 72Z')
+        l(K,'M37 77L50 72',2)
+      })
+      p(K,'M42 65H58L50 73ZM46 30H54L50 46Z')
+      break
+    case 'condor':
+      disc(B)
+      pair(()=>{
+        p(K,'M47 36L4 12L12 25L3 22L14 36L5 34L23 56L44 62Z',5,W)
+        p(W,'M42 39L17 24L29 39L17 34L32 49L45 52Z')
+        p(A,'M43 51L10 36L33 57L18 56L45 71Z')
+      })
+      p(K,'M38 38L50 30L63 38L58 69L70 82L50 94L29 82L42 69Z',4)
+      p(W,'M35 37L45 23L60 23L65 37L59 48L64 53L52 51L44 57L39 41Z',4)
+      p(A,'M33 27L43 20L58 23L44 27L34 41Z',3)
+      e(K,48,32,3);p(B,'M43 74L50 64L57 74L50 87Z')
+      break
+    case 'visitor':
+      disc(K)
+      p(A,'M41 53H59L78 85L51 96L23 85Z')
+      p(W,'M46 66H55L62 89L49 93L38 89Z')
+      e(B,50,49,45,13,6,W)
+      p(A,'M26 44Q23 11 50 10Q77 11 74 44Q50 52 26 44Z',5)
+      pair(()=>p(K,'M33 26Q43 27 47 39Q34 39 33 26Z'))
+      l(W,'M39 22L45 17L54 17',3)
+      for(let i=0;i<5;i++)e(W,16+i*17,55-(2-i)**2*1.5,3)
+      star(17,25,7);star(82,23,5);star(76,70,6)
+      break
+    case 'bear':
+      disc(A)
+      pair(()=>{e(K,23,29,14,14,5,W);e(B,23,29,8)})
+      p(K,'M12 52L23 28L50 18L77 28L88 52L82 74L50 95L18 74Z')
+      pair(()=>{eye(A);p(B,'M17 59L33 68L24 55L37 58L34 76L19 68ZM22 36L44 26L39 40Z')})
+      p(W,'M31 67Q50 37 69 67L63 77L50 86L37 77Z')
+      p(K,'M38 59Q50 55 62 59L50 69ZM38 72Q50 63 62 72L50 82Z')
+      fang(42,70,.56);fang(54,70,.56)
+      break
+  }
+}
+
+// Custom stencil numerals are identical on WebKit, Chromium and exports.
+const figures=[
+  'M4 2H14V22H4Z','M3 6L9 2V22M4 22H14','M2 2H14V12H2V22H14',
+  'M2 2H14V22H2M5 12H14','M3 2V13H15M12 2V22','M14 2H2V12H14V22H2',
+  'M14 2H2V22H14V12H2','M2 2H14L6 22','M2 2H14V22H2ZM2 12H14','M14 12H2V2H14V22H2'
+]
+function raceNumber(ctx,s,x,y,k){
+  ctx.save()
+  ctx.translate(x,y);ctx.scale(k,k);ctx.transform(1,0,-.16,1,0,0)
+  ctx.fillStyle=K;ctx.fillRect(-24,-19,48,38)
+  ctx.fillStyle=W;ctx.fillRect(-22,-17,44,34)
+  ctx.fillStyle=s.accent;ctx.fillRect(-22,-17,44,3)
+  ctx.translate(-17,-11)
+  ctx.strokeStyle=K;ctx.lineWidth=4.4;ctx.lineJoin='bevel';ctx.lineCap='square'
+  for(const digit of s.number){ctx.stroke(new Path2D(figures[Number(digit)]));ctx.translate(18,0)}
+  ctx.restore()
+}
+
+function body(ctx,s,face,engine){
+  const A=s.accent,B=s.foil,P=s.paint,v=s.layout
+  function draw(c,d){ctx.fillStyle=c;ctx.fill(new Path2D(d))}
+  const box=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+  function stamp(x,y,width,tilt=0){
+    ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(width/100,width/100);ctx.translate(-50,-50)
+    emblem(ctx,s);ctx.restore()
+  }
+  // Panels share a palette. The break in each graphic lands at a door seam
+  // or glass edge, away from the wheel cutouts.
+  if(face==='side'){
+    const side=[
+      'M0 68L144 57L216 16L400 0V49L276 43L235 81L104 92L0 79Z',
+      'M0 34L162 54L229 29L268 61L400 0V50L270 93L219 61L160 81L0 55Z',
+      'M0 56Q86 80 169 43Q272-6 400 29V67Q271 35 165 75Q69 100 0 71Z',
+      'M0 13L147 47L274 24L400 72V99L280 58L139 88L0 42Z',
+      'M0 70L169 36L200 62L263 23L295 47L400 0V38L284 81L258 54L194 99L160 70L0 94Z'
+    ][v]
+    ctx.save();ctx.translate(0,7);draw(W,side);ctx.restore()
+    draw(A,side)
+    box(K,0,91,400,9);box(B,0,86,400,4)
+    if(s.car==='apex'){
+      draw(K,'M63 76L176 55L292 10L239 46L354 30L185 76Z')
+      draw(B,'M180 66L290 11L268 31L386 9L236 55Z')
+      for(let i=0;i<5;i++)draw(i%2?W:K,'M'+(265+i*11)+' 14l11 -9h7l-11 9Z')
+    } else if(s.car==='stratos'){
+      draw(B,'M0 35Q114 73 243 36Q331 10 400 21V42Q312 28 247 56Q118 94 0 44Z')
+      draw(W,'M0 40Q113 74 240 45Q328 17 400 29V33Q331 20 241 50Q110 77 0 42Z')
+    } else if(s.car==='velo'){
+      draw(K,'M1 45Q59 70 120 51Q194 27 271 45L399 26L276 61L215 52Q62 84 1 45Z')
+      draw(B,'M225 50Q258 12 342 13Q304 18 300 31Q316 38 387 19Q355 51 251 56Z')
+    } else{
+      draw(K,'M64 88L232 33L294 48L398 17V48L292 69L231 58L138 89Z')
+      for(let j=0;j<3;j++)for(let i=0;i<11;i++)box((i+j)%2?B:K,251+i*7+j*3,24+j*6,7,6)
+    }
+    for(let i=0;i<3;i++)draw(i===0?A:i===1?W:K,'M'+(98+i*13)+' 31l15 -14h9l-15 14Z')
+    raceNumber(ctx,s,151,47,.84)
+    stamp(211,s.car==='velo'?43:48,s.car==='velo'?81:91,-.055)
+    draw(W,'M255 65L302 61L288 66L254 69Z')
+    draw(K,'M254 71L286 68L278 73L253 75Z')
+  } else if(face==='top'){
+    const inset=s.car==='velo'?31:s.car==='apex'?13:s.car==='stratos'?21:8
+    for(const sign of [-1,1]){
+      ctx.save();if(sign<0){ctx.translate(100,0);ctx.scale(-1,1)}
+      box(W,inset,0,11,200);box(A,inset+2,0,7,200);box(B,inset-4,0,3,200)
+      if(v===0||v===3)draw(K,'M0 0L23 58L12 42L29 110L0 66Z')
+      else if(v===1||v===4)draw(B,'M1 2L42 58L30 64L0 33ZM1 109L42 141L0 126Z')
+      else draw(A,'M0 0Q32 32 18 54Q6 90 37 141L0 126Z')
+      draw(A,'M0 151L28 173L11 134L47 191L1 176Z')
+      ctx.restore()
+    }
+    // Real panel extents, in hundredths of the top texture width.
+    // Bonnet reads from the front. Roof and tonneau read from chase view.
+    const layouts={
+      apex:   [29,50,116,55], stratos:[32,50,105,37],
+      velo:   [35,56,165,47], raptor: [28,49,102,42]
+    }
+    const [bonnet,size,roof,roofSize]=layouts[s.car]
+    if(engine>=2 && s.car==='stratos'){
+      // Stay in front of the scoop and between the retractable lamp hinges.
+      stamp(50,18,30,Math.PI)
+    } else if(engine>=2 || (engine===1 && s.car==='apex')){
+      // The blower and its support displace the artwork onto both fenders.
+      const width=s.car==='raptor'?23:25
+      for(const x of [20,80])stamp(x,bonnet-2,width,Math.PI)
+    } else if(engine===1 && s.car!=='stratos'){
+      stamp(50,bonnet-5,27,Math.PI)
+    } else stamp(50,bonnet,size,Math.PI)
+    stamp(50,roof,roofSize)
+    if(s.car==='stratos')raceNumber(ctx,s,50,174,.77)
+    if(s.car==='apex')raceNumber(ctx,s,50,184,.48)
+  } else {
+    draw(A,'M0 80L100 10V32L0 92Z')
+    draw(B,'M0 94L100 35V41L0 100Z')
+    stamp(50,50,96)
+  }
+}
+
+export function drawLivery(ctx,skin,face,engine=0){
+  ctx.save()
+  try {
+    const {width,height}=ctx.canvas
+    const w=face==='side'?400:100,h=face==='top'?200:100
+    ctx.setTransform(width/w,0,0,height/h,0,0)
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
+    ctx.fillStyle=skin.paint;ctx.fillRect(0,0,w,h)
+    ctx.lineJoin='round';ctx.lineCap='round'
+    if(skin.collection==='racing')drawRacing(ctx,skin,face,engine)
+    else body(ctx,skin,face,engine)
+  } finally {ctx.restore()}
+}

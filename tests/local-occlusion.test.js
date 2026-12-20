@@ -53,9 +53,12 @@ test('tunnel roofs open without treating the tunnel road or columns as overhead 
 test('all road materials, shoulders, curbs and markings participate and flat tracks stay on one pass',()=>{
   const world=setup(eight()),effect=world.occlusion;
   assert.ok(effect.meshes.includes(world.roadMesh));assert.ok(effect.meshes.includes(world.directionArrows));
-  const curbs=effect.meshes.find(m=>m.isInstancedMesh&&m.count>100);
-  assert.ok(curbs);assert.ok(curbs.geometry.getAttribute('occlusionRoute').isInstancedBufferAttribute);
-  assert.equal(curbs.geometry.getAttribute('occlusionRoute').count,curbs.count);
+  const curbs=effect.meshes.find(m=>m.name==='track-curbs');
+  assert.ok(curbs);
+  const routes=curbs.geometry.getAttribute('occlusionRoute');
+  assert.equal(routes.count,curbs.geometry.getAttribute('position').count);
+  assert.ok(routes.array.every(u=>u>=0&&u<=1));
+  assert.ok(world.directionArrows.geometry.getAttribute('occlusionRoute').isInstancedBufferAttribute);
   assert.ok(effect.meshes.every(m=>m.geometry.getAttribute('occlusionRoute')));
   dispose(world);
   const flat=setup(new Circuit(TRACKS[0]));let draws=0;

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pitService,podium,serviceDuration} from './team-service.js';
+import {serviceOnModel,podium,serviceDuration} from './team-service.js';
 import {preloadVehicles,buildVehicle} from './vehicles.js';
 import {disposeVehicle} from './vehicle-modeler.js';
 
@@ -26,7 +26,8 @@ export async function paintTeam(slot,renderer,{racers,vehicle,model,job,reduced=
   cam.lookAt(0,y,0);
   const teamOf=(model,base)=>({
     paint:model?.materials?.paint?.color||model?.customization?.color||base||'#176dc5',
-    accent:model?.materials?.secondary?.color||model?.customization?.secondary||'#ffbb22'
+    accent:model?.materials?.secondary?.color||model?.customization?.secondary||'#ffbb22',
+    foil:model?.skin?.foil||model?.materials?.rims?.color||'#fdf5df',team:model?.skin?.team
   });
   let car,actors,banner,target,done=false;
   function close(){
@@ -46,8 +47,7 @@ export async function paintTeam(slot,renderer,{racers,vehicle,model,job,reduced=
       car.group.scale.multiplyScalar(scale);
       const center=box.getCenter(new T.Vector3());
       car.group.position.sub(center.setY(box.min.y).multiplyScalar(scale));
-      actors=pitService(teamOf(car,vehicle.color),
-        {axle:size.x*scale*.426,width:.3,front:1.22,rear:-1.22,radius:.395},job);
+      actors=serviceOnModel(car,job);
     }else{
       const profiles=racers.map(driver=>({...teamOf(driver.isPlayer?model:null,driver.color),number:driver.number}));
       actors=podium(profiles);

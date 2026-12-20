@@ -1,3 +1,4 @@
+import { stageType } from './rally-stage.js';
 import {generateCircuitAdvertising} from './circuit-advertising.js';
 import {generateCircuitFacilities,normalizeCircuitFacilities} from './circuit-facilities.js';
 /** Offline, deterministic circuit dressing. Only the resolved recipe is used at load time. */
@@ -115,6 +116,7 @@ export function normalizeCircuitDressing(value){
   return {version:DRESSING_VERSION,preset:'club-circuit',sourceKey:value.sourceKey,segments,tires:read('tires',2,placement),boards:read('boards',2,placement),...extra};
 }
 export function activeCircuitDressing(circuit){
+  if(stageType(circuit.config))return null;
   const d=circuit.config.circuitDressing;
   return d?.version===DRESSING_VERSION&&d.sourceKey===dressingSourceKey(circuit.config)?d:null;
 }

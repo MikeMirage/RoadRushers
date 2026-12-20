@@ -1,4 +1,4 @@
-import { TRACKS, VEHICLES, ORIGINAL_VEHICLES, CHAMPIONSHIP } from './config.js';
+import { TRACKS, VEHICLES, ORIGINAL_VEHICLES, CHAMPIONSHIP } from './game-catalog.js';
 import { MEDALS } from './career.js';
 import { formatTime } from './physics.js';
 import { carIllustration } from './vehicles.js';

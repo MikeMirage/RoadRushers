@@ -1,6 +1,6 @@
 /** Local economic authority. UI animation never grants currency. */
 import {localDay,readCalendar,calendarFor,trophyPrize,deliverCar} from './club-calendar.js';
-import {VEHICLES} from './config.js';
+import {VEHICLES} from './game-catalog.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {League as LegacyLeague,EVENTS as OLD_EVENTS,licenseTier,nextLicense,LICENSES} from './league-legacy.js';
 import {LEAGUES,leagueById,acquisition,UPGRADE_CARDS,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';

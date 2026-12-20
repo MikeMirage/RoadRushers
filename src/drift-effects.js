@@ -1,7 +1,146 @@
+import { stageType } from './rally-stage.js';
 import * as THREE from 'three';
 
-const SMOKE_COUNT = 192;
+// At full load, 22 emissions of 6 elements per second on sand or 35
+// pairs of spray and crystals on snow. Keep the oldest visible tail alive.
+// Three nearby opponents share this same draw and have a capped rate.
+const SMOKE_COUNT = 512;
 const TRAIL_COUNT = 2400;
+// One emitter per rear tyre. Dust expands in place and heavier stones arc
+// outwards. Each particle keeps its own tint when the car crosses a seam.
+const ROOST = {
+  sand: ['#ffcf90','#c4773d',3.68,.86],
+  dirt: ['#edb278','#884823',1.04,.28],
+  gravel: ['#d7c6a5','#615342',.8,.20],
+  mud: ['#94522b','#411f0b',.43,.126],
+  water: ['#ddfbff','#88ddeb',1.18,.55],
+  ice: ['#e0f9ff','#acf0ff',1.2,.36],
+};
+for(const p of Object.values(ROOST)){p[0]=new THREE.Color(p[0]);p[1]=new THREE.Color(p[1]);}
+const smokeColor=new THREE.Color('#bdc3b7');
+
+
+// A two-by-two atlas of puff volumes for the two rear tyres. Bake once on
+// the first drift, snow or sand emission. RG holds the front normal, B is the height of the lobe and A its
+// integrated opacity. Light stays in world space as each puff rotates.
+let plumeMap;
+function cloudVolume(){
+  if(plumeMap)return plumeMap;
+  const n=64,edge=2*n,pixels=new Uint8Array(edge*edge*4);
+  const height=new Float32Array(n*n);
+  for(let tile=0;tile<4;tile++){
+    height.fill(0);
+    // Smoothly merge a large core, rolling lobes and smaller wisps.
+    for(let l=0;l<15;l++){
+      const theta=l*2.4+tile*1.8;
+      const reach=l===0?0:l<8?.365+.076*Math.sin(theta*7):.49+.086*Math.cos(theta*5);
+      const radius=l===0?.61:l<8?.35+.06*Math.cos(theta*4):.21+.048*Math.sin(theta*3);
+      const cx=(1+reach*Math.sin(theta))*n/2,cy=(1+reach*Math.cos(theta))*n/2;
+      const r=radius*n/2;
+      for(let y=Math.floor(cy-r);y<=cy+r;y++)for(let x=Math.floor(cx-r);x<=cx+r;x++){
+        const d=1-((x-cx)**2+(y-cy)**2)/(r*r);
+        if(d<=0)continue;
+        const i=y*n+x,h=(.33+radius)*d*(1.42-.42*d);
+        const blend=Math.max(0,1-Math.abs(height[i]-h)/.31);
+        height[i]=Math.max(h,height[i])+.0775*blend*blend;
+      }
+    }
+    for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){
+      const k=y*n+x,h=height[k];
+      const dx=(height[k-1]-height[k+1])*5,dy=(height[k-n]-height[k+n])*5;
+      const s=127/Math.sqrt(dx*dx+dy*dy+1);
+      const i=((y+(tile>>1)*n)*edge+x+(tile&1)*n)*4;
+      pixels[i]=128+dx*s; pixels[i+1]=128+dy*s;
+      pixels[i+2]=Math.min(255,h*255);
+      pixels[i+3]=255*(1-Math.exp(-h*h*7.4));
+    }
+  }
+  plumeMap=new THREE.DataTexture(pixels,edge,edge);
+  plumeMap.name='sand-plume-normal-height-density';
+  plumeMap.generateMipmaps=true;
+  plumeMap.minFilter=THREE.LinearMipmapLinearFilter;
+  plumeMap.magFilter=THREE.LinearFilter;
+  plumeMap.needsUpdate=true;
+  return plumeMap;
+}
+
+const dustShading=`
+  vec2 q=gl_PointCoord-.5;
+  if(vCloud.w>0.){
+    mat2 spin=mat2(vCloud.x,vCloud.y,-vCloud.y,vCloud.x);
+    float tile=mod(vCloud.w-1.,4.);
+    vec2 offset=vec2(mod(tile,2.),floor(tile*.5));
+    vec2 st=spin*q;
+    vec4 lobe=texture2D(dustVolume,(clamp(st,vec2(-.48),vec2(.48))+.5+offset)*.5);
+    vec2 n=lobe.rg*2.-1.;
+    vec3 normal=vec3(n,sqrt(max(0.,1.-dot(n,n))));
+    vec3 key=vec3(spin*vSun.xy,vSun.z);
+    float sun=smoothstep(-.54,1.,dot(normal,key));
+    float elevation=smoothstep(.08,.83,lobe.b);
+    float scatter=clamp(.54*sun+.335*elevation+.59*dot(q,vSun.xy)-.31*q.y,0.,1.);
+    vec3 clay=vec3(.27,.066,.026);
+    vec3 lit=vec3(1.61,.484,.096);
+    vec3 front=mix(clay,lit,scatter)+vec3(.21,.091,.022)*sun*sun;
+    // Project an offset penumbra beneath the airborne dust. Composite both
+    // layers here so there is no second terrain pass or screen-space blur.
+    float shade=(1.-smoothstep(.035,.36,length(q+vSun.xy*.129-vec2(0.,.078))))*.56;
+    vec3 shadow=vec3(.154,.041,.024);
+    if(vCloud.w>4.){
+      // Snow catches crisp skylight whereas the soot plume stays neutral.
+      bool snow=vCloud.w<=8.;
+      shadow=snow?vec3(.18,.32,.62):vec3(.055,.063,.091);
+      vec3 fill=snow?vec3(.43,.61,.95):vec3(.19,.215,.269);
+      vec3 sky=snow?vec3(1.59,1.84,2.05):vec3(1.01,.985,.943);
+      front=mix(fill,sky,scatter)+.15*pow(sun,4.);
+      shade*=snow?.33:.46;
+    }
+    shade*=1.-smoothstep(.12,.7,vCloud.z);
+    float density=mix(lobe.a,1.-smoothstep(.0,.47,length(q)),.14+.51*vCloud.z);
+    density*=1.-smoothstep(.385,.5,length(q));
+    float a=density+shade*(1.-density);
+    diffuseColor.rgb=mix(shadow,front,density/max(a,.001));
+    diffuseColor.a*=a;
+  }else{
+    #include <map_particle_fragment>
+    diffuseColor.a*=1.-smoothstep(.1,.5,length(q));
+  }`;
+
+// One draw for all smoke, pebbles and sand, with no per-frame sorting. The
+// repeated index ring keeps newer puffs over older ones through pool wrap.
+function particleMaterial(texture,volume,sun){
+  const material=new THREE.PointsMaterial({map:texture,vertexColors:true,size:1,transparent:true,depthWrite:false});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.dustVolume=volume;
+    shader.uniforms.dustSun={value:sun};
+    const vars='varying vec4 vCloud; varying vec3 vSun; varying float vOpacity;\n';
+    shader.vertexShader=vars+`
+      uniform vec3 dustSun;
+      attribute vec2 aDust;
+      attribute float aOpacity;
+      attribute float aSize;
+    `+shader.vertexShader.replace('gl_PointSize = size;',`
+      gl_PointSize=size*aSize;
+      vOpacity=aOpacity;
+      vCloud=vec4(0.);
+      vSun=vec3(0.);
+      if(aDust.x>0.){
+        float seed=mod(aDust.x,8.);
+        float angle=seed+sign(sin(seed*4.))*1.28*aDust.y;
+        vCloud=vec4(cos(angle),sin(angle),aDust.y,1.+mod(floor(seed*2.),4.)+4.*floor(aDust.x/8.));
+        // Blend the moving sun with soft overhead fill so the volume
+        // keeps modelling even when the camera faces directly down-light.
+        vec3 key=normalize(mat3(viewMatrix)*dustSun);
+        vSun=normalize(key*vec3(.85,-.61,.42)+vec3(-.1,-.51,.275));
+        // Keep the front face above the ground at shallow camera angles.
+        vec4 front=projectionMatrix*vec4(mvPosition.xyz+vec3(0.,0.,min(.95,aSize*.19)),1.);
+        gl_Position.z=front.z*gl_Position.w/front.w;
+      }`);
+    shader.fragmentShader=vars+'uniform sampler2D dustVolume;\n'+shader.fragmentShader
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor=vec4(diffuse,opacity*vOpacity);')
+      .replace('#include <map_particle_fragment>',dustShading);
+  };
+  return material;
+}
 
 /** Pooled tire marks and smoke, using the smoke sprite from the original kit. */
 export class DriftEffects {
@@ -11,24 +150,45 @@ export class DriftEffects {
     this.trailGeometry.setAttribute('position', new THREE.BufferAttribute(this.trailPositions, 3).setUsage(THREE.DynamicDrawUsage));
     this.trailGeometry.setDrawRange(0, 0);
     this.trails = new THREE.Mesh(this.trailGeometry, new THREE.MeshBasicMaterial({ color: '#1d2822', transparent: true, opacity: 0.38, side: THREE.DoubleSide, forceSinglePass:true, depthWrite: false }));
+    // A drift compresses loose sand into a wide, soft track. Keep the
+    // sharply cut tyre marks on hard surfaces.
+    this.powder={value:0};
+    const prints=new THREE.BufferAttribute(new Float32Array(TRAIL_COUNT*6),1).setUsage(THREE.DynamicDrawUsage);
+    this.trailGeometry.setAttribute('aPrint',prints);
+    this.trails.material.onBeforeCompile=shader=>{
+      shader.uniforms.powder=this.powder;
+      shader.vertexShader='attribute float aPrint;varying float vPrint,vAcross;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        vPrint=aPrint;int id=gl_VertexID%6;
+        vAcross=id==2||id==3||id==5?1.:-1.;`);
+      shader.fragmentShader='uniform float powder; varying float vPrint,vAcross;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        float x=abs(vAcross);
+        float loose=max(powder,vPrint);
+        diffuseColor.a*=(1.-loose*smoothstep(.12,1.,x))*(1.+(.76+.54*powder)*vPrint);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.085,.018),powder*vPrint);
+        // A fine raised lip and a soft compacted centre outside the line.
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.88,.64),vPrint*smoothstep(.52,.78,x)*.72);
+        #include <opaque_fragment>`);
+    };
     this.trails.frustumCulled = false;
     scene.add(this.trails);
 
     this.positions = new Float32Array(SMOKE_COUNT * 3);
+    this.colors = new Float32Array(SMOKE_COUNT * 3);
     this.opacities = new Float32Array(SMOKE_COUNT);
     this.sizes = new Float32Array(SMOKE_COUNT);
+    this.dust=new Float32Array(SMOKE_COUNT*2);
+    this.nextDust=this.dustRandom.bind(this);
     const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('aDust',new THREE.BufferAttribute(this.dust,2).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('aOpacity', new THREE.BufferAttribute(this.opacities, 1).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('aSize', new THREE.BufferAttribute(this.sizes, 1).setUsage(THREE.DynamicDrawUsage));
-    const material = new THREE.PointsMaterial({ map: texture, color: '#bbc1b4', size: 1, transparent: true, depthWrite: false });
-    material.onBeforeCompile = shader => {
-      shader.vertexShader = 'attribute float aSize;\nattribute float aOpacity;\nvarying float vOpacity;\n' + shader.vertexShader;
-      shader.vertexShader = shader.vertexShader.replace('void main() {', 'void main() {\nvOpacity = aOpacity;');
-      shader.vertexShader = shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * aSize;');
-      shader.fragmentShader = 'varying float vOpacity;\n' + shader.fragmentShader;
-      shader.fragmentShader = shader.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( diffuse, opacity * vOpacity );');
-    };
+    geometry.setIndex(Array.from({length:SMOKE_COUNT*2},(_,i)=>i%SMOKE_COUNT));
+    this.volume={value:null};
+    this.sun=new THREE.Vector3(47,69,84);
+    this.tint=new THREE.Color();
+    const material=particleMaterial(texture,this.volume,this.sun);
     this.smoke = new THREE.Points(geometry, material);
     this.smoke.frustumCulled = false;
     scene.add(this.smoke);
@@ -44,22 +204,81 @@ export class DriftEffects {
     this.reset();
   }
 
+  bindFleet(fleet) {
+    this.followers=[];
+    if(!fleet||fleet.session.interaction==='ghost')return;
+    for(const group of fleet.fleets??[fleet]){
+      const left=group.source.sockets?.['trail-rear-left']?.position;
+      const track=left?Math.abs(left.x):.62,rear=left?-left.z:.87;
+      for(const rival of group.session.rivals){
+        this.followers.push({rival,track,rear,time:0,point:new THREE.Vector3()});
+      }
+    }
+    this.nearby=[];
+  }
+
+  // A hint of the opponent's wake sells relative speed. Use the same atlas
+  // and draw as the player's cloud, at most three sources and no skid marks.
+  emitFleet(dt,drive,loose,alpha){
+    if(!this.followers?.length)return;
+    const near=this.nearby;
+    near.length=0;
+    for(const item of this.followers){
+      const r=item.rival.drive;
+      const distance=(drive.x-r.x)**2+(drive.z-r.z)**2;
+      if(distance>38*38||r.speed<3||!r.grounded||r.rally?.penaltyLeft||!loose&&r.slip<.21)continue;
+      item.distance=distance;
+      let j=near.length;
+      while(j&&near[j-1].distance>distance)j--;
+      if(j<3){near.splice(j,0,item);if(near.length>3)near.length=3;}
+    }
+    for(const item of near){
+      item.time-=dt;
+      if(item.time>0)continue;
+      const r=item.rival.drive.interpolated(alpha);
+      if(r.roadSupported===false)continue;
+      const speed=Math.min(1,r.speed/20),fx=Math.sin(r.heading),fz=Math.cos(r.heading);
+      item.time=Math.max(0,item.time+1/(8+8*speed));
+      for(let side=-1;side<=1;side+=2){
+        const p=item.point.set(r.x+fz*item.track*side-fx*item.rear,r.y+.09,r.z-fx*item.track*side-fz*item.rear);
+        const puff=this.particles[this.smokeIndex%SMOKE_COUNT];
+        this.emit(p,p,0,fx,fz,side,speed,loose,false,false,r.slip);
+        puff.opacity*=.39;puff.size*=.79;
+      }
+    }
+  }
+
   reset() {
-    this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.activeCount = 0;
+    for(const entry of this.followers??[])entry.time=0;
+    this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.wasInWater=false; this.activeCount = 0;
     this.trailGeometry.setDrawRange(0, 0);
-    this.opacities.fill(0); this.sizes.fill(0);
+    this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;
     this.smoke.geometry.attributes.aOpacity.needsUpdate = true;
     this.smoke.geometry.attributes.aSize.needsUpdate = true;
     this.particles.forEach(p => { p.life = 0; });
+    this.smoke.geometry.setDrawRange(0,0);
     this.smoke.visible = false;
   }
 
-  update(dt, drive, running, surface) {
-    if (dt <= 0) return;
-    if (surface !== this.surface) {
-      this.smoke.material.color.set(surface === 'dirt' || surface === 'gravel' || surface === 'mud' ? '#c4ac85' : surface === 'ice' ? '#e3eeee' : '#bdc3b7');
-      this.trails.material.color.set(surface === 'ice' ? '#d7eff0' : '#1d2822');
-      this.surface = surface;
+  update(dt, drive, running, surface, config, sun, keyColor, terrainAt, alpha=1) {
+    if (!(dt>0)) return;
+    dt=Math.min(dt,.1);
+    const stage=stageType(config);
+    if(stage)surface=stage==='snow'?'ice':stage;
+    const loose=drive.inWater?ROOST.water:ROOST[surface];
+    const sand=surface==='sand';
+    if(sun)this.sun.copy(sun);
+    if(sand){
+      // Cooler moonlight on the night layouts reaches the suspended grains.
+      const cool=keyColor?THREE.MathUtils.clamp((keyColor.b-keyColor.r)*1.6,0,1):0;
+      this.tint.setRGB(1-.88*cool,1-.52*cool,1+2.48*cool);
+    }
+    this.powder.value=sand?1:0;
+    this.trails.material.opacity=sand?.132:stage?.17:.38;
+    if(surface!==this.surface){
+      this.trails.material.color.set(surface==='ice'?(stage?'#6599c3':'#d7eff0'):sand?'#bf692e':'#251e19');
+      this.surface=surface;
+      this.emitTime=0;
     }
     const fx = Math.sin(drive.heading), fz = Math.cos(drive.heading);
     const offset=this.rearOffset??.77,track=this.halfTrack??.57;
@@ -70,59 +289,161 @@ export class DriftEffects {
       tires[i].y=(drive.groundY??drive.y??0)-Math.tan(drive.pitch||0)*offset+Math.tan(drive.roll||0)*side*track+.075;
       tires[i].x = backX + fz * side * track; tires[i].z = backZ - fx * side * track;
     }
-    const sliding = running && drive.grounded!==false && drive.speed > 4 && drive.slip > 0.18 && drive.impact < 0.3;
+    const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
+    const touching=running&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
+    const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
+    const throwing=touching&&loose&&drive.speed>(onLooseGround?.65:2.8);
+    const strength=Math.min(1,Math.max(0,(drive.speed-2)/18)+(drive.slip||0)*.6);
     this.trailGeometry.attributes.position.clearUpdateRanges();
-    if (sliding && this.hasLastTires) {
-      for (let i = 0; i < 2; i++) this.mark(this.lastTires[i], tires[i]);
-      this.emitTime += dt;
-      while (this.emitTime >= 1 / 48) {
-        for (const tire of tires) this.emit(tire, drive);
-        this.emitTime -= 1 / 48;
+    this.trailGeometry.attributes.aPrint.clearUpdateRanges();
+    if(running&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
+    if ((sliding||throwing) && this.hasLastTires) {
+      if(!drive.inWater&&!this.wasInWater&&(sliding||onLooseGround))for(let side=0;side<2;side++)
+        this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
+      this.emitTime+=dt;
+      const interval=1/(sand?8+strength*14:loose?12+strength*23:48);
+      while(this.emitTime>=interval){
+        this.emitTime-=interval;
+        const mix=this.emitTime/dt;
+        // Lateral tyre speed breaks up the paired plumes in a slide.
+        const drift=sand?Math.min(1,(drive.slip||0)*3.5):0;
+        for(let i=0;i<2;i++){
+          const side=i?1:-1;
+          this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,false,drift);
+          if(throwing&&loose===ROOST.sand){
+            this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,true,drift);
+          }
+          if(throwing)this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,true);
+        }
       }
-    } else this.emitTime = 0;
+    } else this.emitTime=0;
     if (running) {
       for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y; }
-      this.hasLastTires = drive.grounded!==false;
+      this.hasLastTires = touching;this.wasInWater=drive.inWater;
     }
-    if (!sliding && !this.activeCount) return;
+    if (!sliding && !throwing && !this.activeCount && !this.emitted) return;
+    this.emitted=false;
     this.activeCount = 0;
     for (let i = 0; i < SMOKE_COUNT; i++) {
       const p = this.particles[i];
       if (p.life <= 0) continue;
       p.life = Math.max(0, p.life - dt);
       if (p.life > 0) this.activeCount++;
-      const age = 1 - p.life / 1.25;
+      const age = 1 - p.life / p.duration;
       this.positions[i * 3] += p.vx * dt;
-      this.positions[i * 3 + 1] += p.vy * dt;
+      this.positions[i * 3 + 1] += (p.vy-.5*p.gravity*dt)*dt;
+      p.vy-=p.gravity*dt;
       this.positions[i * 3 + 2] += p.vz * dt;
-      this.opacities[i] = p.life > 0 ? (1 - age) * 0.2 : 0;
-      this.sizes[i] = p.size * (0.75 + age * 2.4);
+      this.opacities[i] = p.life > 0 ? (1-age)*p.opacity : 0;
+      if(p.cloud){
+        const seconds=p.duration-p.life;
+        this.dust[2*i+1]=age;
+        // The dense core leaves fast. Settling grains hang in the air and
+        // drift with the same crosswind in world space after the car turns.
+        const drag=1-Math.exp(-dt*(p.core?2.3:1.66));
+        p.vx+=(.93-p.vx)*drag;p.vz+=(-.41-p.vz)*drag;
+        p.vy+=(.13-p.vy)*drag;
+        const grow=Math.sqrt(1-Math.exp(-seconds*2.1));
+        this.sizes[i]=p.size*(.29+1.27*grow+.54*age);
+        const density=p.core?1:.45+.55*Math.exp(-seconds*2.3);
+        this.opacities[i]*=density*Math.min(1,(1-age)*2.5)*Math.min(1,seconds*18);
+      }else this.sizes[i]=p.size*(p.gravity?1:.72+age*2.15);
     }
     for (const attr of Object.values(this.smoke.geometry.attributes)) attr.needsUpdate = true;
+    const count=Math.min(this.smokeIndex,SMOKE_COUNT);
+    this.smoke.geometry.setDrawRange((this.smokeIndex-count)%SMOKE_COUNT,count);
     this.smoke.visible = this.activeCount > 0;
   }
 
-  mark(a, b) {
+  mark(a, b, offRoad=false, terrainAt=null) {
     const dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
     if (length < 0.005 || length > 3) return;
-    const nx = -dz / length * 0.11, nz = dx / length * 0.11;
+    const width=offRoad?.205:this.powder.value?.245:.11;
+    const nx = -dz / length * width, nz = dx / length * width;
     const offset = this.trailIndex % TRAIL_COUNT * 18;
     this.trailPositions.set([
       a.x - nx, a.y, a.z - nz, b.x - nx, b.y, b.z - nz, a.x + nx, a.y, a.z + nz,
       a.x + nx, a.y, a.z + nz, b.x - nx, b.y, b.z - nz, b.x + nx, b.y, b.z + nz,
     ], offset);
+    const prints=this.trailGeometry.attributes.aPrint;
+    prints.array.fill(offRoad?1:0,offset/3,offset/3+6);
+    prints.addUpdateRange(offset/3,6);prints.needsUpdate=true;
+    // Conform both edges independently. The rear axle can span the bank
+    // when the car returns at a shallow angle.
+    if(terrainAt)for(let i=offset;i<offset+18;i+=3){
+      const p=this.trailPositions;
+      p[i+1]=terrainAt(p[i],p[i+2]).height+.034;
+    }
     this.trailIndex++;
     this.trailGeometry.attributes.position.needsUpdate = true;
     this.trailGeometry.attributes.position.addUpdateRange(offset, 18);
     this.trailGeometry.setDrawRange(0, Math.min(TRAIL_COUNT, this.trailIndex) * 6);
   }
 
-  emit(tire, drive) {
-    const i = this.smokeIndex++ % SMOKE_COUNT, p = this.particles[i];
-    this.positions.set([tire.x + (Math.random() - 0.5) * 0.2, tire.y+.08, tire.z + (Math.random() - 0.5) * 0.2], i * 3);
-    p.life = 1.25; p.size = 0.9 + Math.random() * 0.4;
-    p.vx = drive.vx * 0.06 + (Math.random() - 0.5) * 0.6;
-    p.vz = drive.vz * 0.06 + (Math.random() - 0.5) * 0.6;
-    p.vy = 0.5 + Math.random() * 0.4;
+  dustRandom(){
+    this.dustSeed=(Math.imul(this.dustSeed,1664525)+1013904223)>>>0;
+    return this.dustSeed/4294967296;
+  }
+
+  emit(tire,prev,mix,fx,fz,side,strength,loose,stone,inner=false,drift=0){
+    this.emitted=true;
+    const i=this.smokeIndex++%SMOKE_COUNT, index=i*3, p=this.particles[i];
+    const sand=loose===ROOST.sand;
+    const snow=loose===ROOST.ice;
+    const rand=sand||snow||!loose?this.nextDust:Math.random;
+    p.sand=sand&&!stone;
+    p.cloud=(sand||snow||!loose)&&!stone;
+    p.core=inner;
+    if(p.cloud&&!this.volume.value)this.volume.value=cloudVolume();
+    this.dust[2*i]=p.cloud?(sand?0:snow?8:16)+.1+rand()*6:0;
+    this.dust[2*i+1]=0;
+    const spread=p.sand?side*(inner?-.67-rand()*1.56:-.15+rand()*1.97)*(.33+strength+.83*drift):
+      side*(stone?1.2+rand()*2.4:.3+rand()*1.2)*(.55+strength);
+    const speed=stone?2.5+rand()*4.5:loose?.45+rand()*1.5:-.75;
+    const wake=p.sand?.36+.64*rand():0;
+    const jitter=p.sand?.31+.18*drift:.16;
+    this.positions[index]=tire.x+(prev.x-tire.x)*mix+(rand()-.5)*jitter-fx*wake;
+    this.positions[index+1]=tire.y+(prev.y-tire.y)*mix+.08;
+    this.positions[index+2]=tire.z+(prev.z-tire.z)*mix+(rand()-.5)*jitter-fz*wake;
+    const color=loose?loose[stone&&rand()>.3?1:0]:smokeColor;
+    color.toArray(this.colors,index);
+    p.vx=fz*spread-fx*speed;
+    p.vz=-fx*spread-fz*speed;
+    p.vy=stone?1.1+rand()*2.4:.48+rand()*.68;
+    p.gravity=stone?12:0;
+    p.life=p.duration=stone?p.vy/6:loose?.62+rand()*.4:1.25;
+    p.size=stone?.12+rand()*.24:loose?loose[2]*(.64+rand()*.56)*(.45+.72*strength):.9+rand()*.4;
+    p.opacity=stone?.94:loose?loose[3]*(.36+.72*strength):.2;
+    if(p.sand){
+      // The denser plume lofts behind the contact patch. A shorter eddy
+      // curls into the wake, closing the gap between the tracks at speed.
+      const heat=.92+.13*rand();
+      this.colors[index]=heat*this.tint.r;
+      this.colors[index+1]=heat*this.tint.g;
+      this.colors[index+2]=heat*this.tint.b;
+      p.vy=(inner?1.12:.55)+rand()*1.24+drift*.64;
+      p.size*=(inner?.79:1.11)+.1*drift;
+      p.life=p.duration=inner?.54+.2*rand():1.85+.55*rand();
+      p.opacity*=inner?.66:.82+.17*rand();
+    }else if(sand){
+      p.size*=.82;
+    }else if(snow&&stone){
+      p.vy*=1.32;p.gravity=9;p.life=p.duration=p.vy*.22;
+      p.size*=.68;p.opacity=.98;
+    }else if(p.cloud){
+      p.life=p.duration=(snow?1.82:2.04)+.47*rand();
+      p.size=(snow?2.8:2.43)*(.69+rand()*.43)*(.48+.56*strength);
+      p.opacity=(snow?.47:.33)*(.48+.52*strength);
+      p.vy+=.52*rand();
+      if(snow){p.vx+=side*fz*strength*1.72;p.vz-=side*fx*strength*1.72;}
+    }else if(loose===ROOST.water){
+      p.gravity=11;p.vy=stone?2.5+rand()*2:1.5+rand();p.life=p.duration=p.vy*.18;
+      p.vx+=fz*side*strength*2.45;p.vz-=fx*side*strength*2.45;
+      if(stone)p.size*=.65;
+    }else if(loose===ROOST.mud&&stone){
+      p.size*=1.43;
+      p.opacity=1;
+      p.life=p.duration=.78*p.duration;
+    }
   }
 }

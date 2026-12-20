@@ -1,7 +1,6 @@
 import { animateVehicle } from './vehicle-pose.js';
 import * as THREE from 'three';
 import { buildVehicle } from './vehicles.js';
-import { buildCollectionVehicle } from './vehicle-modeler.js';
 import { ProductionRivalFleet } from './production-rival-fleet.js';
 
 /** All opponents share geometry: one instanced draw per car part, rather than per rival. */
@@ -13,7 +12,7 @@ export class RivalFleet {
       this.session=session;this.fleets=[...groups.values()].map(rivals=>new RivalFleet(scene,{...session,vehicle:rivals[0].drive.vehicle,rivals},glowTexture));
       return;
     }
-    const source=session.vehicle.design?buildCollectionVehicle(session.vehicle):buildVehicle(session.vehicle),count=session.rivals.length,ghost=session.interaction==='ghost';
+    const source=buildVehicle(session.vehicle,{quality:'rival'}),count=session.rivals.length,ghost=session.interaction==='ghost';
     if(source.representations)return new ProductionRivalFleet(scene,session,glowTexture,source);
     this.scene=scene;this.session=session;this.group=new THREE.Group();this.group.name='rival-fleet';scene.add(this.group);
     (source.wheels||[]).forEach((o,i)=>o.userData.raceRoll=i);(source.frontWheels||[]).forEach((o,i)=>o.userData.raceSteer=i);
@@ -21,20 +20,17 @@ export class RivalFleet {
     const sources=[];source.group.traverse(o=>{if(o.isMesh)sources.push(o);});
     const materialCache=new Map();
     for(const part of sources){
-      const paint=part.material.name==='exterior-paint'||part.name==='body';
+      const wrap=part.material.userData.workshopWrap;
+      const paint=!wrap&&part.material.name==='exterior-paint';
       let material=materialCache.get(part.material);
       if(!material){
         material=part.material.clone();material.transparent=ghost||material.transparent;material.opacity=ghost ? .38 : material.opacity;material.depthWrite=!ghost&&!material.transparent;material.forceSinglePass=true;
         if(paint)material.color.set('#ffffff');
-        if(part.name==='body'&&session.vehicle.id==='coda'){
-          // Recolour the yellow palette region, preserving glass, trim and lights.
-          material.onBeforeCompile=shader=>{
-            shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-              vec3 palette=texture2D(map,vMapUv).rgb;
-              bool paintPixel=palette.r>.2&&palette.g>.16&&palette.g>palette.b*1.35&&palette.r>palette.g*.9;
-              diffuseColor.rgb=paintPixel?vColor.rgb*.88:palette;`);
-          };
-          material.customProgramCacheKey=()=>`rival-truck-paint-${ghost?'ghost':'solid'}`;
+        if(wrap||part.material.userData.carAnime){
+          // Three drops compiler callbacks on clone. Preserve the livery
+          // and lighting on instanced opponents and on translucent ghosts.
+          material.onBeforeCompile=part.material.onBeforeCompile;
+          material.customProgramCacheKey=part.material.customProgramCacheKey;
         }
         if((source.brakeMaterials||[]).includes(part.material)){
           material.onBeforeCompile=shader=>{
@@ -82,6 +78,6 @@ export class RivalFleet {
   }
   dispose(){
     if(this.fleets){for(const fleet of this.fleets)fleet.dispose();return;}
-    this.group.removeFromParent();const geometries=new Set();this.group.traverse(n=>{if(n.geometry)geometries.add(n.geometry);if(n.isInstancedMesh)n.dispose();});geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());this.source.group.traverse(n=>n.material?.dispose());
+    this.group.removeFromParent();const geometries=new Set();this.group.traverse(n=>{if(n.geometry)geometries.add(n.geometry);if(n.isInstancedMesh)n.dispose();});geometries.forEach(g=>g.dispose());this.materials.forEach(m=>m.dispose());if(this.source.dispose)this.source.dispose();else this.source.group.traverse(n=>n.material?.dispose());
   }
 }

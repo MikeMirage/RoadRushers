@@ -4,12 +4,19 @@ import { setBrakeLights } from './vehicles.js';
 function glowTexture() {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
   const ctx=canvas.getContext('2d');
+  // A tight reflection just behind the bumper and a short, feathered
+  // wash beyond it. Keep the texture edges transparent on both axles.
+  function pool(x,y,rx,ry,alpha){
+    ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+    const g=ctx.createRadialGradient(0,0,0,0,0,1);
+    g.addColorStop(0,'#fff');g.addColorStop(.36,'rgba(255,255,255,.48)');
+    g.addColorStop(.76,'rgba(255,255,255,.074)');g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
   for(const x of [83,173]){
-    ctx.save();ctx.translate(x,75);ctx.scale(.68,1.25);
-    const gradient=ctx.createRadialGradient(0,0,0,0,0,122);
-    gradient.addColorStop(0,'rgba(255,255,255,.95)');gradient.addColorStop(.22,'rgba(255,255,255,.65)');
-    gradient.addColorStop(.58,'rgba(255,255,255,.18)');gradient.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=gradient;ctx.fillRect(-130,-130,260,260);ctx.restore();
+    pool(x,73,80,72,.38);
+    pool(x,41,53,40,.77);
+    pool(x,35,37,17,.45);
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
 }

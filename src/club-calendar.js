@@ -12,8 +12,8 @@ export function readCalendar(value){
 }
 
 const events=[
-  ['puerto','Sprint del Puerto','Curvas del Puerto','meta/category-p2.jpg'],
-  ['aserradero','Desafío del bosque','Lazos del Aserradero','meta/category-p1.jpg'],
+  ['puerto','Sprint del Puerto','Curvas del Puerto','club/coastal-paddock.webp'],
+  ['aserradero','Desafío del bosque','Lazos del Aserradero','club/studio-backdrop.webp'],
   ['faro','Copa del Faro','Horquillas del Faro','club/coastal-paddock.webp']
 ];
 

@@ -13,6 +13,8 @@ const ignoredManifestKeys = new Set(['original', 'originalSha256', 'source', 'so
 // Known authoring exports, not the downloadable collection or live environment
 // LODs. An unknown source surface or any incoming reference protects the group.
 const MODEL_EXPORT_CANDIDATES = [
+  { prefix: 'models/vehicle-truck-yellow.glb', token: 'vehicle-truck-yellow.glb', owners: [] },
+  { prefix: 'models/collection/', token: 'models/collection/', owners: [], legacySlots: true },
   { prefix: 'models/starters/', token: 'starters', owners: [] },
   { prefix: 'models/corvette-c7/', token: 'corvette-c7', owners: ['src/corvette-model.js'] },
   { prefix: 'models/corvette-study/', token: 'corvette-study', owners: ['src/corvette-studio.js'] },
@@ -25,9 +27,9 @@ const OPTIMIZED_PREFIX = 'models/optimized/';
 const OPTIMIZED_REASON = 'modelos-optimizados-con-registro-vacio-y-consumidores-auditados';
 const OPTIMIZED_CONTRACT = {
   'src/vehicle-assets.js': '43a7a5275273504476797acc533bd31a421df5bd68f191660bb9f10476d5bc5a',
-  'src/vehicles.js': '1548e3d85ebe73a65fd822144dd80a05f1b36303852435a609574ad79716a8f7',
+  'src/vehicles.js': '1b01a5bf9b2fc838c1f8f4071d7e7e6dc2a89b0183f71032a2edf15dfe22e127',
   'src/vehicle-customization.js': 'd1416e20aa80cb9f82bbe6be8a6ffb9d21d2077a91a5f4d24a9d35594c68ddf5',
-  'src/vehicle-collection-ui.js': 'c6f67edde66ab59dcec4dedd7182fa7c5300283762f0ec2f0f018eab267c1577',
+  'src/vehicle-collection-ui.js': '551bb1dedbda9b32b14605b4e89a4785ecc1b4d85637b645f0450d2228763215',
 };
 const ENVIRONMENT_PREFIX = 'assets/environment/';
 const ENVIRONMENT_REASON = 'entorno-sin-consumidor-bajo-contrato-movil-revisado';
@@ -206,7 +208,10 @@ async function retainedSourceSurfaces(root, pages) {
 }
 
 async function pruneUnusedModelExports({ source, root, sourceFiles, omitted, required, warnings }) {
-  const candidates = MODEL_EXPORT_CANDIDATES.filter(group => [...sourceFiles.keys()].some(file => file.startsWith(group.prefix)));
+  const candidates = MODEL_EXPORT_CANDIDATES.filter(group => {
+    const present=[...sourceFiles.keys()].filter(file=>file.startsWith(group.prefix));
+    return group.legacySlots?present.length===52:present.length>0;
+  });
   if (!candidates.length) return { status: 'not-present', groups: [] };
   const pages = [...sourceFiles.keys()].filter(file => file.endsWith('.html') && !omitted.has(file));
   const surfaces = await retainedSourceSurfaces(root, pages);
@@ -215,8 +220,23 @@ async function pruneUnusedModelExports({ source, root, sourceFiles, omitted, req
     return { status: 'retained-unrecognized-source', sourceEntries: surfaces.entries, groups: candidates.map(group => ({ prefix: group.prefix, decision: 'retained' })) };
   }
   const sourceText = [...surfaces.files.values()].join('\n'), groups = [];
+  // The frozen time trial profiles include a legacy model URL. The reviewed
+  // game catalog strips it before display. Never infer this on source drift,
+  // unknown models or when any other consumer still reads a model URL.
+  const legacyModels = [...sourceFiles.keys()].filter(file=>file.startsWith('models/collection/'));
+  const records = surfaces.files.get('src/vehicle-catalog.js')||'';
+  const workshopOnly = surfaces.files.has('src/game-catalog.js') &&
+    legacyModels.length===52 && legacyModels.every(file=>{
+      const name=path.basename(file);
+      if(name==='manifest.json'||name==='wrap-template.svg')return true;
+      return /^[a-z0-9-]+\.glb$/.test(name)&&records.includes("['"+name.slice(0,-4)+"',");
+    }) &&
+    (await checkMobileRuntimeContract(root)).matched &&
+    ![...surfaces.files].some(([file, text]) =>
+      file !== 'src/vehicle-catalog.js' && (text.includes('models/collection/') ||
+        file !== 'src/game-catalog.js' && text.includes('modelUrl')));
   for (const group of candidates) {
-    const used = group.owners.some(owner => surfaces.files.has(owner)) || sourceText.includes(group.token);
+    const used = group.owners.some(owner => surfaces.files.has(owner)) || (group.legacySlots ? !workshopOnly : sourceText.includes(group.token));
     const decision = { prefix: group.prefix, decision: used ? 'retained-source-reference' : 'omitted-no-runtime-consumer' };
     groups.push(decision);
     if (!used) for (const file of sourceFiles.keys()) if (file.startsWith(group.prefix) && !omitted.has(file)) omitted.set(file, MODEL_EXPORT_REASON);
@@ -285,8 +305,11 @@ async function pruneInactiveOptimizedModels({ source, root, sourceFiles, omitted
       const local = /^export\s*\{[^}]*\}([\s\S]*)/.exec(rest);
       return !local || /^\s*(?:from\b|\/[/*])/.test(local[1]);
     });
+    // Vite expands this one local WebP template into the reviewed garage
+    // thumbnails. Any other variable URL keeps the conservative fallback.
+    const workshopImage = ref => file === 'src/workshop-thumbs.js' && ref === './workshop-thumbs/${file}.webp';
     const unknownModule = references.some(ref => ref.startsWith('/') ||
-      ref.startsWith('.') && !/\.(?:[cm]?js|json|css)$/.test(ref) ||
+      ref.startsWith('.') && !/\.(?:[cm]?js|json|css)$/.test(ref) && !workshopImage(ref) ||
       !ref.startsWith('.') && ref !== 'three' && !ref.startsWith('three/') && !ref.startsWith('@fontsource/'));
     if (dynamic || unknownImport || unknownExport || unknownModule) return retain('retained-unrecognized-source', `Carga de módulo no reconocida en ${file}.`, { reviewed });
   }

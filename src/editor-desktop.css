@@ -1,0 +1,37 @@
+.track-editor:not(.pc-editor) .pc-only,.pc-editor [hidden],.pc-editor .editor-tabs:has(button:only-child),.pc-editor .editor-view-tools label:has([data-editor-snap]){display:none!important}
+.pc-editor.track-editor .editor-workspace{grid-template-columns:minmax(0,1fr) clamp(330px,27vw,420px);gap:12px}
+.pc-editor .editor-panel{flex:1;padding:0 14px 14px;min-height:0;scrollbar-width:thin}
+.pc-editor .editor-panel[data-page=pieces]{display:flex;flex-direction:column;overflow:hidden}
+.pc-tabs{position:sticky;top:0;z-index:2;display:flex;padding:10px 0;background:#2a3038;gap:5px}
+.pc-editor .pc-tabs button{flex:1;padding:6px;font-weight:700;font-size:13px}
+.pc-editor .editor-panel details[data-editor-details=catalog]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) 40px auto;gap:8px;flex:1;margin:0;min-height:0;border:0;padding:0}
+.pc-editor details[data-editor-details=catalog]::details-content{display:contents}
+.pc-editor details[data-editor-details=catalog]>summary{display:none}
+.pc-editor .editor-panel :is(.editor-family,.editor-search){margin:0;width:100%;min-width:0;height:38px;font-size:13px;padding:6px 9px}
+.pc-editor .editor-panel .editor-piece-list{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:120px;align-content:start;max-height:none;min-height:0;overflow:auto;gap:7px;padding:3px;scrollbar-color:#657485 transparent}
+.pc-editor .editor-panel .editor-piece-list button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;line-height:1.15;padding:5px;font-size:12px;font-weight:600;cursor:grab;background:#20262e!important;color:#edf2f9;border:1px solid #424b57}
+.pc-editor .editor-piece-list button svg{width:100%;height:61px;color:#95aabf;flex-shrink:1}
+.pc-editor .editor-panel .editor-piece-list button:hover{border-color:#82bde5;background:#2b3c4d!important}
+.pc-editor .editor-panel .editor-piece-list button[aria-pressed=true]{background:#243e52!important;border-color:#85d9ff;box-shadow:inset 0 0 0 1px #85d9ff}
+.pc-editor .editor-piece-list button[aria-pressed=true] svg{color:#66d6ff}
+.pc-editor .editor-panel .editor-piece-list small{font-size:11px;color:#b4c5d7}
+.pc-editor .editor-piece-list p{grid-column:1/-1}
+.pc-editor details[data-editor-details=catalog]>.editor-help{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin:0;font-size:13px;color:#bee5ff}
+.pc-editor .editor-help button{min-height:30px;padding:4px 8px}
+.pc-editor.track-editor [data-editor-action=add-piece]{grid-column:1/-1;margin:0;min-height:45px;font-size:14px;font-weight:700;background:#99ddff!important;color:#142635!important}
+.pc-editor .pc-tip,.pc-editor .pc-keys,.pc-editor .editor-scene-hint,.pc-editor .editor-live-badge{position:absolute;pointer-events:none;background:#131b25ed;color:#eff7ff;border-radius:6px;padding:8px 12px;font:12px 'DM Sans',sans-serif;opacity:1;letter-spacing:0}
+.pc-editor .pc-keys{left:14px;top:62px;line-height:1.9;z-index:5}
+.pc-editor .editor-live-badge{top:auto;bottom:14px;right:14px;text-transform:none}
+.pc-editor .editor-scene-hint{left:14px;right:auto;bottom:14px;max-width:calc(100% - 190px);transform:none;text-align:left;white-space:normal}
+.pc-editor .editor-view-tools button{background:#172331e8!important;font-size:12px}
+.pc-editor .editor-sequence button,.pc-editor .editor-field,.pc-editor .editor-help{font-size:12px}
+.pc-editor .editor-inline-actions{flex-wrap:wrap}
+.pc-editor .editor-inspector h3{font-size:22px}
+.pc-editor .editor-footer #editor-validation{font-size:13px}
+@media(max-width:1150px){.pc-editor .editor-scene-hint{font-size:11px}.pc-editor .editor-view-tools button{padding:6px 8px}}
+.pc-editor.track-editor .pc-handle{position:absolute;transform:translate(-50%,-50%);border:1px solid #9fe6ff;background:#142733!important;color:#bcf0ff!important;font:700 13px 'DM Sans',sans-serif;border-radius:8px;cursor:ew-resize;touch-action:none;user-select:none;box-shadow:0 4px 16px #0003}
+.pc-editor.track-editor .pc-handle:active{background:#8bddff!important;color:#132531!important}
+.pc-editor.track-editor .pc-tip,.pc-editor.track-editor .editor-scene-hint{background:#15202de8!important;color:white!important;text-shadow:none!important}
+.pc-editor.track-editor .editor-panel details[data-editor-details=catalog]>button[data-editor-action=add-piece]{background:#94deff!important;color:#102538!important}
+.pc-editor .editor-family option{background:#222c37;color:white}
+.track-editor .editor-finish-actions button[data-editor-action="close-circuit"]:enabled{background:#92dbff!important;color:#102334!important;font-weight:700;padding:7px 14px;min-height:44px;line-height:1.25}

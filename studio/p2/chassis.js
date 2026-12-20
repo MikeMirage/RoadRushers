@@ -1,0 +1,211 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
+
+const V=T.Vector3,up=new V(0,1,0)
+const carbon=0x161c2c,liner=0x0e1422,steel=0x556174,chrome=0xc2cbd1,bronze=0xb77a46
+const sides=[-1,1]
+
+// All dimensions in body metres. The steering knuckle, not the rotating
+// rim, carries the lower ball joint and damper eye.
+export function installChassis(car,back,nose,batch,roof){
+  const {root,body,wheels,materials,opt:o}=car
+  const truck=o.id==='raptor',roadster=o.id==='velo',mid=o.id==='stratos'
+  const full=car.serviceable!==false
+  const material=materials.Bastidor=new T.MeshStandardMaterial({
+    name:'Bastidor',vertexColors:true,roughness:.48,metalness:.26})
+  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4}
+  const spring=accents[o.id]
+  const g=new T.Group()
+  g.name='Suspensión independiente'
+  root.add(g)
+  const pieces=[]
+  function add(geo,tint,name){
+    if(!geo.index){const original=geo;geo=mergeVertices(geo);original.dispose()}
+    const colors=new Float32Array(geo.attributes.position.count*3),c=new T.Color(tint)
+    for(let i=0;i<colors.length;i+=3)c.toArray(colors,i)
+    geo.setAttribute('color',new T.BufferAttribute(colors,3))
+    geo.name=name
+    pieces.push(geo)
+  }
+  function flush(parent,name,rigid=true){
+    function part(geo,label){
+      const mesh=new T.Mesh(geo,material)
+      mesh.name=label;mesh.castShadow=mesh.receiveShadow=true
+      parent.add(mesh)
+      return mesh
+    }
+    if(!batch&&rigid){
+      for(const geo of pieces)part(geo,geo.name)
+      pieces.length=0
+      return
+    }
+    const combined=mergeGeometries(pieces)
+    for(const geo of pieces)geo.dispose()
+    pieces.length=0
+    return part(combined,name)
+  }
+  function box(name,tint,x,y,z,w,h,d,r=0){
+    const geo=full&&r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d)
+    add(geo.translate(x,y,z),tint,name)
+  }
+  function rod(name,tint,a,b,r,n=full?10:5){
+    const delta=new V(...b).sub(new V(...a)),middle=new V(...a).addScaledVector(delta,.5)
+    const cyl=new T.CylinderGeometry(r,r,delta.length(),n)
+    cyl.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,delta.normalize())).translate(...middle.toArray())
+    add(cyl,tint,name)
+  }
+  const {base:b,radius:r,front:f,rear:z,axle}=o
+  const y=b+(truck?.025:.042)
+  const rail=truck?.484:.445
+  const length=nose-back
+  // Clear the lowest point over the entire part, including the curved
+  // bonnet, the rear deck and the floors of the open cockpit and bed.
+  function clearance(x,z,w,d){
+    let height=Infinity
+    for(let i=0;i<=6;i++)for(let j=0;j<=12;j++)
+      height=Math.min(height,roof(x+w*(i/6-.5),z+d*(j/12-.5)))
+    return height-.052
+  }
+  const mounting=a=>Math.min(r+(truck?.32:.277),clearance(.526,a,.285,.27)-.082)
+  const diffY=truck?r+.02:r-.074
+  // A shallow centre floor with an open bay on either side of each axle.
+  box('Suelo del habitáculo',carbon,0,y+.116,(z+f)/2,1.46,.19,f-z-o.arch*1.87,.032)
+  box('Túnel de transmisión',liner,0,y+.18,(back+nose)/2,.82,.207,length-.43,.037)
+  for(const s of sides){
+    box('Larguero',steel,s*rail,y+.075,(back+nose)/2,.095,truck?.177:.104,length-.384,.015)
+    for(const a of [f,z]){
+      const low=r+.036,high=Math.min(mounting(a)+.012,clearance(.398,a,.116,.743))
+      box('Pasarruedas',liner,s*.398,(low+high)/2,a,.096,high-low,.743,.012)
+      box('Torretas',steel,s*.49,mounting(a)+.012,a,.214,.093,.194,.021)
+    }
+    if(full){
+      box('Perfil del estribo',steel,s*.707,y+.041,(f+z)/2,.068,.08,f-z-1.05,.012)
+      for(let j=0;j<5;j++){
+        const p=z+.53+(f-z-1.06)*j/4
+        rod('Remache',chrome,[s*rail,y+.03,p],[s*rail,y+.004,p],.021,6)
+      }
+    }
+  }
+  for(const a of [f,z]){
+    const sign=Math.sign(a)
+    const guard=a+sign*.25,edge=(a>0?nose:back)-sign*.145
+    box('Cierre del faldón',carbon,0,y+.158,(edge+guard)/2,1.214,.174,Math.abs(edge-guard)-.05,.034)
+    box('Subchasis',steel,0,y+.048,a,.974,.076,.163,.014)
+    if(!full)rod('Semiejes',steel,[-axle+.09,r,a],[axle-.09,r,a],.044)
+    box('Diferencial',steel,0,diffY,a,.318,.218,.297,.067)
+    if(full){
+      for(const s of sides){
+        rod('Travesaño',steel,[0,y+.063,a],[s*rail,y+.053,a-sign*.318],.046)
+        for(let k=0;k<3;k++)box('Nervio',carbon,s*(.045+k*.036),diffY-.109,a,.017,.035,.19)
+      }
+    }
+  }
+  if(full){
+    if(!mid)rod('Árbol longitudinal',chrome,[0,y+.027,z],[0,y+.027,f],.047,14)
+    for(const a of [z+.32,f-.32]){
+      rod('Cardán',steel,[0,y+.028,a-.082],[0,y+.028,a+.082],.073)
+      box('Anclaje del túnel',steel,0,y+.113,a,1.012,.044,.094,.011)
+    }
+    if(roadster){
+      for(const s of sides){
+        rod('Cruceta tubular',steel,[s*.62,y-.023,-.61],[-s*.62,y-.023,.63],.045)
+        rod('Colector lateral',bronze,[s*.231,y+.032,.81],[s*.87,y+.083,.57],.056)
+      }
+      box('Cárter V8',chrome,0,y,.87,.374,.103,.56,.034)
+    }else{
+      // Two different exhaust routes for the transverse rear engine and
+      // for the longitudinal front engine. Exit at the rear valance.
+      for(const s of sides){
+        const run=mid?-.78:1.04
+        const splits=car.kit?.exhaust>1||(!car.kit?.exhaust&&mid)
+        const join=s<0&&!splits
+        const spread=truck?.692:mid?.478:.536
+        const path=[[.165,run],[.27,run-.212],[.263,-1.18],[.31,-1.53]]
+        if(join)path.push([.16,-1.648],[-.316,-1.68])
+        else path.push([spread,back+.035])
+        const points=path.map(([u,w],i)=>new V(s*u,y+.016+(i>3&&!join?.026:0),w))
+        if(truck&&!join)points.at(-1).y=car.kit?.exhaust?.27:.318
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(points),22,.042,9,false),bronze,'Línea de escape')
+        const resonator=mid?-1.46:-.39
+        rod('Silencioso',chrome,[s*.26,y+.022,resonator-.236],[s*.26,y+.022,resonator+.236],.083,14)
+        for(const h of sides)rod('Abrazadera',steel,[s*.26,y+.022,resonator+h*.128],[s*.26,y+.022,resonator+h*.158],.086)
+      }
+      if(mid){
+        box('Cárter transversal',steel,0,y-.02,-.842,.887,.114,.405,.044)
+        for(let i=-4;i<=4;i++)box('Canal de ventilación',chrome,i*.083,y-.079,-.85,.032,.02,.28)
+      }
+      const skid=mid?.76:truck?1.37:1.195
+      box('Protector de aluminio',steel,0,y-.051,skid,mid?.68:.899,.053,.665,.022)
+      for(let i=-2;i<=2;i++)box('Aleta del cubrecárter',chrome,i*.119,y-.079,skid,.037,.025,.409,.011)
+      if(truck){
+        for(const x of [-.42,.42])rod('Refuerzo de larguero',carbon,[x,y-.025,-1.14],[x,y-.025,1.1],.044)
+        for(const a of [-.81,.13,.76])box('Traviesa de escalera',steel,0,y-.05,a,1.04,.09,.082,.016)
+      }
+    }
+    if(!truck){
+      for(const side of sides)for(let i=0;i<3;i++)
+        box('Aleta del difusor',carbon,side*(.102+i*.138),b+.013,back+.202,.025,.109,.356,.009)
+    }
+  }
+  flush(body,'Bastidor · '+o.name)
+  const links=[]
+  for(const {pivot,front,s} of wheels){
+    const label=(front?'D':'T')+(s>0?'I':'D')
+    const a=front?f:z,knuckle=.5*o.width+.04
+    const top=[s*.541,mounting(a),a]
+    const foot=[-s*(knuckle+.018),-.092,0]
+    function link(name,from,to,style){
+      const mount=new V(...from),hub=new V(...to)
+      const span=mount.distanceTo(hub.clone().add(pivot.position))
+      const segment=(color,lo,hi,radius)=>rod(name,color,[0,lo*span,0],[0,hi*span,0],radius)
+      if(style==='damper'){
+        segment(chrome,0,1,.026)
+        if(full){
+          segment(steel,.39,.93,.05)
+          segment(carbon,.13,.19,.092)
+          segment(carbon,.78,.84,.087)
+          segment(bronze,.85,.92,.064)
+          const points=[]
+          for(let i=0;i<=84;i++){
+            const u=i/84,t=u*Math.PI*(truck?14:11)
+            points.push(new V(.077*Math.cos(t),(.18+.61*u)*span,.077*Math.sin(t)))
+          }
+          add(new T.TubeGeometry(new T.CatmullRomCurve3(points),84,.0125,6,false),spring,'Muelle')
+        }else segment(spring,.2,.82,.057)
+      }else{
+        segment(style==='shaft'?steel:chrome,full?.078:0,full?.92:1,style==='tie'?.013:.026)
+        if(full){
+          segment(carbon,0,.14,.048)
+          segment(carbon,.87,1,.042)
+          if(style==='shaft')for(let i=.58;i<.85;i+=.082)segment(carbon,i,i+.056,.053)
+        }
+      }
+      const mesh=flush(g,name+' '+label,false)
+      links.push({mount,hub,pivot,span,mesh})
+    }
+    link('Amortiguador',top,foot,'damper')
+    if(full){
+      link('Palier',[s*.11,diffY,a],[-s*(knuckle-.045),0,0],'shaft')
+      for(const side of sides)link('Brazo inferior',[s*.31,y+.053,a+side*.204],[-s*knuckle,-.134,0],'control')
+      if(front)link('Dirección',[s*.31,r-.036,a-.18],[-s*knuckle,-.025,-.09],'tie')
+      box('Mangueta',steel,-s*knuckle,-.045,0,.081,.225,.093,.026)
+      rod('Buje',steel,[-s*.03,0,0],[-s*knuckle,0,0],.055)
+      flush(pivot,'Portamangueta '+label)
+    }
+  }
+  const inv=new T.Matrix4(),baseMatrix=new T.Matrix4(),direction=new V()
+  function update(){
+    g.updateMatrix();body.updateMatrix()
+    inv.copy(g.matrix).invert();baseMatrix.multiplyMatrices(inv,body.matrix)
+    for(const {pivot} of wheels)pivot.updateMatrix()
+    for(const {mount,hub,pivot,span,mesh} of links){
+      mesh.position.copy(mount).applyMatrix4(baseMatrix)
+      direction.copy(hub).applyMatrix4(pivot.matrix).applyMatrix4(inv).sub(mesh.position)
+      mesh.scale.y=direction.length()/span
+      mesh.quaternion.setFromUnitVectors(up,direction.normalize())
+    }
+  }
+  update()
+  car.suspension={update,links,roof}
+}

@@ -31,7 +31,7 @@ export function inspectVehicle(model){
   for(const name of ['trail-rear-left','trail-rear-right','exhaust-left','exhaust-right'])if(!model.sockets[name])errors.push(`missing ${name}`);
   for(const slot of ['exterior-paint','secondary-paint','windows','rubber','rims','taillights'])if(!materials.has(slot)&&slot!=='secondary-paint')errors.push(`missing ${slot}`);
   if(Math.abs(box.min.y)>.002)errors.push(`ground contact ${box.min.y}`);
-  const budget=model.vehicle.handling?45000:12000;
+  const budget=model.vehicle.handling||model.group.userData.chassis?45000:12000;
   if(triangles>budget)errors.push(`triangle budget ${triangles}/${budget}`);
   return {id:model.vehicle.id,name:model.vehicle.name,batch:model.vehicle.batch,axes:'+Y up, +Z forward',dimensions:size.toArray().map(n=>+n.toFixed(4)),triangles,primitives:meshes.length,materials:[...materials],wheelPivots:4,steeringPivots:2,sockets:Object.keys(model.sockets),uvLayout:model.vehicle.handling?'vehicle-space-planar':'panel-atlas-3x2',degenerateTriangles:degenerate,collapsedPaintUVs,errors,meshes,pass:!errors.length};
 }

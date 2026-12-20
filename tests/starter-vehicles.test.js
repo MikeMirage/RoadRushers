@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3,Box3 } from 'three';
 import { ORIGINAL_VEHICLES,SURFACES } from '../src/config.js';
+import { ORIGINAL_VEHICLES as WORKSHOP } from '../src/game-catalog.js';
 import { DriveModel } from '../src/physics.js';
 import { buildVehicle,setBrakeLights } from '../src/vehicles.js';
 import { animateVehicle } from '../src/vehicle-pose.js';
@@ -83,11 +84,14 @@ test('springs, load transfer and driving remain comparable at 60 and 120 Hz duri
   }
 });
 
-test('three production models pass mesh QA and keep braking confined to rear lenses',()=>{
-  for(const v of ORIGINAL_VEHICLES){
+test('four workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
+  assert.equal(WORKSHOP.length,4);
+  for(const v of WORKSHOP){
     const model=buildVehicle(v),qa=inspectVehicle(model);assert.deepEqual(qa.errors,[],v.id);
     assert.ok(qa.triangles>18000&&qa.triangles<45000);assert.ok(qa.primitives<38);
-    assert.ok(qa.dimensions[2]/qa.dimensions[0]>1.9,'toy-wide proportions');
+    const aspect=qa.dimensions[2]/qa.dimensions[0];
+    const reference={apex:1.92,coda:2.03,velo:1.76,stratos:1.89}[v.id];
+    assert.ok(Math.abs(aspect-reference)<.04,'workshop silhouette including mirrors and side exhausts');
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);
     const lights=new Box3();model.group.traverse(o=>{if(o.isMesh&&model.brakeMaterials.includes(o.material))lights.union(new Box3().setFromObject(o));});

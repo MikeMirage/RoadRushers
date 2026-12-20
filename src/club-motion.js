@@ -1,3 +1,5 @@
+import {duelFlag} from './duel-flags.js';
+import {trophyDesign} from './league-art.js';
 import { LatheGeometry, TubeGeometry, Vector2, Vector3, CatmullRomCurve3 } from 'three';
 
 // A miniature set of enamel pins. Use layered faces instead of shared SVG paint
@@ -271,7 +273,7 @@ const rewardIcon=new Map([
   ['invite','invite'],['car','flag'],['card','card']
 ]);
 
-export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,end,won=false,special=false,sound=()=>{}}={}){
+export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,end,won=false,event=null,special=false,sound=()=>{}}={}){
   if(!root?.querySelector)return ()=>{};
   openings.get(root)?.();
   const slot=root.querySelector('[data-prize-art]');
@@ -337,6 +339,14 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
   openings.set(root,dispose);
   root.addEventListener('close',dispose,{once:true});
 
+  if(won&&race&&icon==='cup'){
+    stage.classList.add('winner-silk');
+    stage.insertAdjacentHTML('afterbegin',duelFlag({isPlayer:true},!reduced));
+    const design=trophyDesign(event);
+    if(design){
+      object.insertAdjacentHTML('beforeend',`<prl-victory-cup data-design="${design.key}" data-tier="${design.tier}" ${reduced?'data-still':''}></prl-victory-cup>`);
+    }
+  }
   if(icon==='cup'){
     try{
       const canvas=doc.createElement('canvas');
@@ -345,7 +355,9 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
       if(context){
         const draw=prizeRenderer(context);
         draw(-.08,.21);
-        object.replaceChildren(canvas);
+        const placeholder=object.querySelector('svg');
+        if(placeholder)placeholder.replaceWith(canvas);
+        else object.prepend(canvas);
         render=draw;
       }
     }catch{ /* Keep the enamel cup on minimal canvas implementations. */ }

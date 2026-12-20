@@ -1,4 +1,4 @@
-import { VEHICLES } from './config.js';
+import { VEHICLES } from './game-catalog.js';
 import { vehicleOrigin } from './vehicle-regulations.js';
 import { makeRaceTrack } from './race.js';
 import { circuitPreview } from './circuit-preview.js';

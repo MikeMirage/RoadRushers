@@ -1,5 +1,5 @@
 import {edgeRadius} from './edge-contact.js';
-import { DriveModel } from './physics.js';
+import { createDrive,scoringProgress } from './rally-drive.js';
 import { Circuit } from './circuit.js';
 import { RivalDriver,RaceGuide,aiLevel,gridLevels } from './race-driver.js';
 
@@ -57,6 +57,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i].drive,b=racers[j].drive;
+    if(a.rally?.penaltyLeft||b.rally?.penaltyLeft)continue;
     if(Math.abs(a.y-b.y)>1.4||Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5)continue;
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
@@ -72,8 +73,9 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     if(closing<0){const impulse=Math.min(8,-closing*.51);a.vx+=nx*impulse;a.vz+=nz*impulse;b.vx-=nx*impulse;b.vz-=nz*impulse;a.impact=Math.max(a.impact,Math.min(1,-closing/12));b.impact=Math.max(b.impact,Math.min(1,-closing/12));}
     contacts++;
     for(const car of [a,b]){
-      car.road=circuit.nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
+      car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
       if(car.road.supported===false||car.activeGap&&car.y>car.road.y+1){car.speed=Math.hypot(car.vx,car.vz);continue;}
+      if(car.rally){if(car.grounded)car.y=car.road.y;car.speed=Math.hypot(car.vx,car.vz);continue;}
       const limit=Math.max(.15,circuit.widthAt(car.road.progress)/2-edgeRadius(car)),offset=clamp(car.road.offset,-limit,limit);
       if(offset!==car.road.offset){car.x=car.road.x+car.road.nx*offset;car.z=car.road.z+car.road.nz*offset;car.road.offset=offset;}
       if(Math.abs(offset)>=limit-.002){const outward=(car.vx*car.road.nx+car.vz*car.road.nz)*Math.sign(offset);if(outward>0){car.vx-=car.road.nx*Math.sign(offset)*outward;car.vz-=car.road.nz*Math.sign(offset)*outward;}}
@@ -94,7 +96,7 @@ export class RaceSession {
     const grid=raceGridVehicles(vehicle,{count:this.count,seed,vehiclePool});
     this.racers=Array.from({length:this.count},(_,index)=>{
       const isPlayer=index===this.count-1,controller=isPlayer?null:new RivalDriver(random,index,levels[index],guide);
-      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index],color:isPlayer?vehicle.color:COLORS[index],drive:new DriveModel(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
+      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index],color:isPlayer?vehicle.color:COLORS[index],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
     });
     this.player=this.racers.at(-1);this.rivals=this.racers.slice(0,-1);this.reset();
   }
@@ -114,8 +116,8 @@ export class RaceSession {
     if(this.interaction==='contact')this.contacts+=resolveCarContacts(this.racers,this.circuit);
     const arrivals=[];
     for(const r of this.racers){
-      if(r.drive.respawned){r.tracker.absolute-=r.drive.recoveryRewind;r.tracker.previous=r.drive.road.progress;r.tracker.nextGate=Math.max(r.tracker.completed*8+1,Math.min(r.tracker.nextGate,Math.floor(r.tracker.absolute*8)+1));}
-      if(r.tracker.step(dt,r.drive.road.progress,this.elapsed,this.lapCount)){r.finishTime=r.tracker.finishTime;arrivals.push(r);}
+      if(r.drive.respawned&&!r.drive.rally?.respawn){r.tracker.absolute-=r.drive.recoveryRewind;r.tracker.previous=r.drive.road.progress;r.tracker.nextGate=Math.max(r.tracker.completed*8+1,Math.min(r.tracker.nextGate,Math.floor(r.tracker.absolute*8)+1));}
+      if(r.tracker.step(dt,scoringProgress(r.drive),this.elapsed,this.lapCount)){r.finishTime=r.tracker.finishTime;arrivals.push(r);}
     }
     arrivals.sort((a,b)=>a.finishTime-b.finishTime||a.slot-b.slot);
     for(const r of arrivals){r.place=this.finishers.length+1;this.finishers.push(r);}

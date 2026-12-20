@@ -108,7 +108,7 @@ function career(events, journey, ready, touchMode, saveAvailable, paintId, paint
   const chapter = journey.chapters?.find(item => item.eventIds.includes(event.id));
   const objective = objectiveCopy(courseObjective(event, course, journey));
   const first=journey.completedCount===0;
-  const photo=chapter?.id==='coast'?'club/coastal-paddock.webp':course?.completed?'meta/home-suzuka.jpg':'meta/category-p1.jpg';
+  const photo=chapter?.id==='coast'?'club/coastal-paddock.webp':course?.completed?'meta/home-suzuka.jpg':'club/studio-backdrop.webp';
   const index=String(events.indexOf(event)+1).padStart(2,'0');
   const tip=touchMode==='trackpad'?'Acelera solo · Centro para ir recto':'Acelera solo · Gira con toques cortos';
   const next = journey.nextMilestone;
@@ -178,8 +178,8 @@ function modes(club, flat) {
           <span class="pit-launch">${clubIcon('arrow-right')}</span>
         </button>
         <div class="pit-twins">
-          ${scene('meta/category-p2.jpg',run?'Continuar':'Duelo de liga',run?escape(event.name):escape(level?.name||'Club')+(fee?' · '+fee+' CR':''),'data-league-page="home"')}
-          ${scene('meta/category-p1.jpg','Copas y retos','Compite por premios','data-league-page="events"')}
+          ${scene('club/coastal-paddock.webp',run?'Continuar':'Duelo de liga',run?escape(event.name):escape(level?.name||'Club')+(fee?' · '+fee+' CR':''),'data-league-page="home"')}
+          ${scene('club/studio-backdrop.webp','Copas y retos','Compite por premios','data-league-page="events"')}
         </div>
       </section>
       <section>

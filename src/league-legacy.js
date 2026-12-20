@@ -1,5 +1,5 @@
 /** Offline league: deterministic rewards, resumable events and atomic save transactions. */
-import {VEHICLES} from './config.js';
+import {VEHICLES} from './game-catalog.js';
 import {Career} from './career.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 export const LEAGUE_KEY='prl.league.v1';

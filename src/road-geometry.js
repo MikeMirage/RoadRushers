@@ -1,3 +1,5 @@
+import { stageType,venueId } from './rally-stage.js';
+import { pineKerb } from './rally-road.js';
 import * as THREE from 'three';
 import { markPlayerOccluder } from './local-occlusion.js';
 
@@ -21,7 +23,7 @@ export function roadRibbon(circuit,from,to,height,material,range=[0,1]) {
 }
 
 export function trackStructures(circuit) {
-  const group=new THREE.Group();if(!circuit.layout)return group;
+  const group=new THREE.Group();if(!circuit.layout||stageType(circuit.config))return group;
   const deck=new THREE.MeshStandardMaterial({color:'#728a86',roughness:.85,side:THREE.DoubleSide});
   const positions=[],indices=[],routes=[];
   for(const side of [-1,1])for(const span of circuit.roadRanges()){
@@ -94,21 +96,84 @@ export function trackStructures(circuit) {
   return group;
 }
 
-/** Existing curb positions and dimensions, shared unchanged by editor and gameplay. */
-export function trackCurbs(circuit){
-  const count=Math.floor(circuit.length/2.3),temp=new THREE.Object3D();
-  const curbs=new THREE.InstancedMesh(new THREE.BoxGeometry(.65,.16,2.36),new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.92}),count*2);
-  const routes=new Float32Array(count*2),red=new THREE.Color('#bd2028'),white=new THREE.Color('#f4f3ed');
-  for(let i=0;i<count;i++)for(let side=0;side<2;side++){
-    const u=i/count,p=circuit.at(u,(side?1:-1)*(circuit.widthAt(u)/2+.07));
-    temp.position.set(p.x,p.y+.09,p.z);temp.rotation.set(-p.pitch,p.heading,p.bank,'YXZ');
-    const offset=(side?1:-1)*(circuit.widthAt(u)/2+.07),a=circuit.at(u-.5/count,offset),b=circuit.at(u+.5/count,offset);
-    const angle=Math.atan2(Math.sin(b.heading-a.heading),Math.cos(b.heading-a.heading));
-    // Keep the authored band and cadence, but leave a joint instead of overlapping coplanar boxes.
-    const length=Math.max(.05,Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)-.65*Math.abs(Math.sin(angle/2))-.015);
-    const supported=circuit.hasRoad(u-1.2/circuit.length)&&circuit.hasRoad(u+1.2/circuit.length);
-    temp.scale.set(supported?1:0,supported?1:0,supported?length/2.36:0);temp.updateMatrix();
-    curbs.setMatrixAt(i*2+side,temp.matrix);curbs.setColorAt(i*2+side,i%2?red:white);routes[i*2+side]=u;
+// The lateral collision plane is at half the measured road width. Keep the
+// entire painted band inside it and leave a visible asphalt apron outside.
+export const CURB = Object.freeze({ outer: .36, inner: 1.00, stripe: .14, interval: 2.3, crown: .016 });
+const ROAD_Y = .035;
+
+// Test the tyre contact patches rather than the car's centre. This is only
+// used by the audio mixer, never as a simulation impulse or a contact event.
+export function onCurb(car) {
+  const {road,vehicle,circuit}=car;
+  if(car.rally || !road || !car.grounded || !road.supported || car.edgeTouching) return false;
+  const half=circuit.widthAt(road.progress)/2;
+  const track=(vehicle.handling?.track ?? (vehicle.bodyWidth ?? 1.8)*.82)/2;
+  const axle=(vehicle.handling?.wheelbase ?? (vehicle.bodyLength ?? 3.35)*.62)/2;
+  if(Math.abs(road.offset)+track+axle < half-CURB.inner-.09)return false;
+  const sin=Math.sin(car.heading),cos=Math.cos(car.heading);
+  const along=(sin*road.nx+cos*road.nz)*axle,across=(cos*road.nx-sin*road.nz)*track;
+  for(const a of [-along,along])for(const b of [-across,across]){
+    const inset=half-Math.abs(road.offset+a+b);
+    if(inset>=CURB.outer-.09 && inset<=CURB.inner+.09)return true;
   }
-  curbs.name='track-curbs';curbs.castShadow=true;curbs.receiveShadow=false;curbs.computeBoundingSphere();return markPlayerOccluder(curbs,routes);
+  return false;
+}
+
+/** Two continuous strips, a shallow bevel and white edge paint in one draw.
+ * Match roadRibbon's exact samples, including width changes, banks and gaps.
+ * Reuse stations except at paint changes, where hard colour edges matter. */
+export function trackCurbs(circuit){
+  if(stageType(circuit.config))return new THREE.Group();
+  const positions=[],colors=[],indices=[],routes=[];
+  const paintUv=venueId(circuit.config)==='world-woodland'?[]:null;
+  const white=new THREE.Color('#fff9e9'),red=new THREE.Color('#d72c32');
+  const panels=Math.max(2,2*Math.round(circuit.length/(2*CURB.interval)));
+  const profile=[
+    [CURB.outer,.005,.67],[CURB.outer+.095,CURB.crown,.92],
+    [CURB.inner-.10,CURB.crown,1],[CURB.inner,.005,.83],
+    [CURB.inner+.04,.006,1],[CURB.inner+.04+CURB.stripe,.006,1],
+  ];
+  for(const [from,to] of circuit.roadRanges()){
+    const count=Math.max(2,Math.ceil(circuit.count*(to-from)));
+    for(const side of [-1,1]){
+      const row=(u,paint)=>{
+        const center=circuit.at(u),half=circuit.widthAt(u)*.5,bank=Math.tan(center.bank);
+        const base=positions.length/3;
+        for(const [inset,y,shade] of profile){
+          const off=side*(half-inset),color=inset>CURB.inner?white:paint;
+          positions.push(center.x+center.normal.x*off,center.y+bank*off+ROAD_Y+y,center.z+center.normal.z*off);
+          colors.push(color.r*shade,color.g*shade,color.b*shade);
+          routes.push(u);
+          if(paintUv)paintUv.push(inset,side*u*circuit.length);
+        }
+        return base;
+      };
+      let lastColor,previous;
+      for(let i=0;i<count;i++){
+        const u=from+(to-from)*i/count,v=from+(to-from)*(i+1)/count;
+        const paint=Math.floor((u+v)*.5*panels)%2?red:white;
+        const a=paint===lastColor?previous:row(u,paint),b=row(v,paint);
+        for(const k of [0,1,2,4]){
+          const l=a+k,r=b+k;
+          if(side===1)indices.push(l,l+1,r,r,l+1,r+1);
+          else indices.push(l,r,l+1,l+1,r,r+1);
+        }
+        lastColor=paint;previous=b;
+      }
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const curbs=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({
+    vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+  }));
+  if(paintUv){
+    geometry.setAttribute('uv',new THREE.Float32BufferAttribute(paintUv,2));
+    pineKerb(curbs.material);
+  }
+  curbs.name='track-curbs';curbs.receiveShadow=true;
+  return markPlayerOccluder(curbs,routes);
 }

@@ -1,11 +1,16 @@
-import { VEHICLES } from './config.js';
+import { VEHICLES } from './game-catalog.js';
 import { LEAGUES, licenseTier, LICENSES } from './league.js';
 import { trophyPrize } from './club-calendar.js';
 import { acquisition, freeRacePrizes, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass } from './vehicle-regulations.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
-export const modelName=id=>model(id)?.name||'Coche sorpresa';
+// Keep the workshop's technical slot name out of player-facing copy.
+export function modelName(id){
+  const v=model(id);
+  const serial=v?.placeholder&&/^placeholder_(\d+)$/.exec(v.name);
+  return serial&&v.modelName ? v.modelName+' #'+serial[1] : v?.name||'Coche sorpresa';
+}
 export const currentLevel=s=>LEAGUES.filter(l=>s.opened.includes(l.id)).at(-1)||LEAGUES[0];
 export const awardName=p=>p.gift?modelName(p.gift):p.credits?p.credits+' CR':'+'+p.cards+' cartas';
 
@@ -72,14 +77,14 @@ export function nextDrive(league,journey={}) {
   }
   const ready=unlockCandidates(league)[0];
   if(ready){
-    return {...board,kind:'unlock',title:ready.name,ref:ready.id,car:ready.id,
+    return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,
       badge:'Todas las cartas',why:'Has reunido sus cartas. Añádelo al garaje para poder conducirlo.',
       reward:'Desbloqueo gratis',action:'Ver desbloqueo'};
   }
   if(!journey.completedCount&&!s.stats.races&&!s.xp&&s.owned.length===2){
     return {...board,kind:'school',title:'Tu primera vuelta',ref:journey.recommendedEventId,
       badge:'Gratis · 1 vuelta',why:'El coche acelera solo. Practica el giro y el freno antes de la salida.',
-      reward:'Truck Classic · Curvas del Puerto',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
+      reward:'Badlands R · Curvas del Puerto',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
   }
   // Never send a new driver into a paid duel by default.
   const firstCar=s.owned.length<3;
@@ -105,9 +110,9 @@ export function nextDrive(league,journey={}) {
       const select=s.focus!==id;
       return {...board,kind:select?'target':'collect',ref:id,car:id,title:modelName(id),
         badge:firstCar?'Gana tu primer coche':'Colección · '+s.owned.length+' / '+next.owned,
-        why:select?'Elige este objetivo en el garaje para ganar sus cartas.':
+        why:select?'Consigue sus cartas en carreras gratis.':
           'Termina '+steps+(steps===1?' carrera gratis':' carreras gratis')+' para completar sus cartas. Basta con llegar a meta.',
-        count,need,reward:'+'+(2+welcome)+' cartas al terminar',action:select?'Ver objetivo':'Correr gratis',
+        count,need,reward:'+'+(2+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',
         then:firstCar?'Tu primer duelo en Club':'Rumbo a '+destination};
     }
   }

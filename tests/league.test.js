@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY,EVENTS,licenseTier,acquisition,LEAGUES} from '../src/league.js';
 import {League as Legacy} from '../src/league-legacy.js';
-import {VEHICLES} from '../src/config.js';
+import {VEHICLES} from '../src/game-catalog.js';
 import {groups,upgradedVehicle,UPGRADE_COSTS} from '../src/economy-config.js';
 import {vehiclePowerClass} from '../src/vehicle-regulations.js';
 import {playgroundTracks,resolvePlayground} from '../src/playground.js';
@@ -82,7 +82,7 @@ test('UI keeps five destinations with direct league access, closing controls and
 test('garage explains stock-car fairness and IA profile export scope',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit'};
  const garage=renderLeague({...args,page:'collection'});
- assert(garage.includes('Truck Classic prestado de serie. Las mejoras no cambian el contrarreloj.'));
+ assert(garage.includes('Badlands R prestado de serie. Las mejoras no cambian el contrarreloj.'));
  assert.match(garage,/data-journey-nav="garage"[^>]*aria-current="page"/);
  const profile=renderLeague({...args,page:'profile'});
  assert(profile.includes('Exportar progreso de ligas IA'));assert(!profile.includes('Exportar progreso local'));

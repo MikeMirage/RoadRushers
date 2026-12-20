@@ -41,6 +41,30 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
     const foot=joint('Foot_'+side,knee,s*.115,.128);
     return {s,arm,elbow,hand,grip,shoulder,hip,knee,foot};
   });
+  // The thumb sits towards +Z in bind space, the palm faces inwards.
+  // Each metacarpal has its own length, fan angle and three driven joints.
+  for(const limb of arms){
+    const {hand,s,grip}=limb,x=s*.246,side=s>0?'L':'R';
+    const fingers=[];
+    const rows=[
+      ['Index', .059,.579,.021,.051,.039,.029,-.14],
+      ['Middle',.018,.570,.022,.054,.042,.031,-.035],
+      ['Ring',-.023,.573,.021,.05,.039,.028,.074],
+      ['Pinky',-.061,.585,.018,.041,.032,.023,.22],
+      ['Thumb', .048,.642,.025,.043,.035,.03,-.8]
+    ];
+    for(const [name,z,y,w,a,b,c,fan] of rows){
+      const thumb=name==='Thumb',dx=x-(thumb?.022:0)*s;
+      const first=joint(name+'1_'+side,hand,dx,y,z);
+      const mid=joint(name+'2_'+side,first,dx,y-a,z);
+      const tip=joint(name+'3_'+side,mid,dx,y-a-b,z);
+      fingers.push({first,mid,tip,fan,thumb,rad:w,length:c});
+    }
+    limb.fingers=fingers;
+    const at=bones[grip-1];
+    at.position.set(-s*.067,-.084,.01);
+    at.userData.rest=[x-s*.067,.587,.01];
+  }
   const surfaces=new Map();
   const make=(name,metalness,roughness)=>{
     const material=new T.MeshStandardMaterial({name,vertexColors:true,roughness,metalness,side:T.DoubleSide});
@@ -51,11 +75,12 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
   const lens=simple?cloth:make('Visor',.26,.155);
   const A=new T.Color(paint),B=new T.Color(accent),F=new T.Color(foil);
   const white=new T.Color('#fff9ed'),ink=new T.Color('#12162c'),rubber=new T.Color('#25283d');
-  const light=A.getHSL({}).l>.64;
-  const sideColor=light?ink:F.getHSL({}).l>.48?F:white;
+  // The team foil is intentional even on a dark livery. Do not replace it
+  // with white on shadows or black on light cars.
+  const sideColor=F;
   const trim=(Math.abs(B.r-A.r)+Math.abs(B.g-A.g)+Math.abs(B.b-A.b)<.33?sideColor:B);
   const steel=new T.Color('#becce4');
-  const n=simple?10:24,N=simple?16:56;
+  const n=simple?10:16,N=simple?16:40;
   const blend=(a,b,t)=>[a,b,clamp01(t)];
   const bodyWeight=y=>y<.906?blend(pelvis,spine,ramp(y,.778,.896)):blend(spine,chest,ramp(y,.945,1.104));
   function grid(mat,uCount,vCount,at,skin,color,reverse=false){
@@ -96,7 +121,7 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
   function band(bone,color,x,y,z,rx,rz,h,material=cloth){
     lathe(bone,color,[[y-h*.5,rx*.95,rz*.95],[y-h*.41,rx,rz],[y+h*.41,rx,rz],[y+h*.5,rx*.95,rz*.95]],x,z,material);
   }
-  function egg(bone,color,x,y,z,rx,ry,rz,mat=cloth,steps=simple?8:14){
+  function egg(bone,color,x,y,z,rx,ry,rz,mat=cloth,steps=simple?8:10){
     grid(mat,steps,Math.ceil(steps*.625),(u,v)=>{
       const a=tau*u,b=(v-.5)*(PI-.001);
       return [x+rx*sin(a)*cos(b),y+ry*sin(b),z+rz*cos(a)*cos(b)];
@@ -110,9 +135,9 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
   band(neck,ink,0,1.228,0,.127,.123,.119);
   band(chest,trim,0,1.207,0,.155,.145,.052);
   band(pelvis,ink,0,.821,0,.217,.16,.065);
-  band(pelvis,trim,0,.845,0,.217,.158,.012);
+  band(pelvis,trim,0,.845,0,.221,.164,.012);
   if(!simple){
-    band(pelvis,rubber,0,.814,0,.218,.162,.021);
+    band(pelvis,rubber,0,.814,0,.221,.164,.021);
     const front=surface(torso,0,0,-.031,.031);
     grid(cloth,2,9,(u,v)=>{
       const [x,y,z]=front(u,.372+v*.57);
@@ -132,53 +157,69 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
     },bodyWeight,trim,s<0);
   }
   // Diagonal yoke follows the actual curvature of the chest.
-  for(const [low,hi,color] of [[.40,.482,trim],[.484,.498,sideColor]]){
+  for(const [low,hi,color] of [[.40,.477,trim],[.478,.525,sideColor]]){
     grid(cloth,n,3,(u,v)=>{
       const [x,y,z]=surface(torso)(u,low+(hi-low)*v+.118*(.5+.5*sin(tau*(u-.5))));
-      return [x*1.039,y,z*1.043];
+      return [x*1.077,y,z*1.071];
     },bodyWeight,color);
   }
   for(const limb of arms){
     const {s,arm,elbow,hand,hip,knee,foot}=limb;
     const x=s*.115,r=s*.246;
-    const legSkin=y=>y<.342?blend(foot,knee,ramp(y,.147,.247)):blend(knee,hip,ramp(y,.374,.517));
-    const sleeve=y=>blend(elbow,arm,ramp(y,.833,.952));
-    const leg=[[.14,.069,.078],[.212,.083,.088],[.283,.092,.094],[.369,.096,.104],
-      [.419,.101,.108,.006],[.469,.1,.102],[.591,.108,.119],[.697,.114,.128],[.744,.11,.123],[.78,.089,.1]];
-    lathe(legSkin,A,leg,x);
-    const strip=leg.slice(2,9).map(([y,w,d,z])=>[y,w+.003,d+.004,z]);
-    lathe(legSkin,trim,strip,x,0,cloth,4,s*1.47-.27,s*1.47+.27);
+    // One continuous tube from the outsole to the upper thigh. Each cuff
+    // ring is shared by shoe and cloth. The ankle rotates through six rings.
+    const legSkin=y=>y<.34?blend(foot,knee,ramp(y,.136,.273)):blend(knee,hip,ramp(y,.374,.517));
+    const leg=[[0,.093,.15,.048],[.013,.107,.163,.052],[.034,.108,.164,.052],
+      [.036,.108,.164,.052],[.056,.107,.162,.052],[.058,.107,.162,.052],[.095,.102,.156,.052],
+      [.119,.098,.14,.046],[.15,.09,.112,.013],[.17,.092,.094],[.178,.093,.094],
+      [.181,.096,.097],[.206,.096,.097],[.209,.099,.099],[.225,.099,.099],
+      [.228,.096,.096],[.23,.085,.085],[.237,.087,.089],[.248,.092,.093],
+      [.275,.094,.097],[.301,.095,.099],[.303,.095,.099],[.321,.096,.101],[.323,.096,.101],
+      [.369,.096,.104],[.419,.101,.108,.006],[.469,.10,.102],[.591,.108,.119],
+      [.697,.114,.128],[.744,.11,.123],[.78,.089,.1]];
+    const panelColor=(u,v,[,y])=>y>=.248&&y<=.697&&Math.abs(2*PI*(u-.5)-s*1.57)<.32?trim:y<.035?ink:y<.057?sideColor:y<.18?trim:y<.208?ink:
+      y<.229?trim:y<.237?rubber:y>.302&&y<.322?sideColor:A;
+    lathe(legSkin,panelColor,leg,x);
     if(!simple){
       egg(legSkin,rubber,x,.427,.074,.077,.09,.045);
-      band(knee,sideColor,x,.315,0,.097,.101,.019);
+      for(let j=0;j<3;j++)egg(legSkin,ink,x,.128+j*.012,.15-j*.02,.056,.008,.013);
     }
-    // Broad heels, white midsoles and a reinforced toe.
-    lathe(foot,ink,[[.003,.093,.15,.048],[.014,.106,.162,.053],[.035,.108,.164,.052]],x);
-    lathe(foot,sideColor,[[.034,.108,.163,.052],[.065,.105,.161,.051]],x);
-    lathe(foot,trim,[[.063,.105,.161,.051],[.087,.104,.158,.052],[.119,.098,.144,.044],
-      [.15,.092,.109,.012],[.187,.092,.093],[.235,.091,.091],[.24,.081,.082]],x);
-    band(foot,ink,x,.205,0,.095,.096,.044);
-    if(!simple){
-      band(foot,trim,x,.222,0,.097,.097,.012);
-      for(let j=0;j<3;j++)egg(foot,ink,x,.128+j*.012,.15-j*.02,.056,.008,.013);
-    }
+    const sleeve=y=>blend(elbow,arm,ramp(y,.833,.952));
     lathe(sleeve,mechanic?sideColor:A,[[.646,.063,.067],[.73,.072,.073],[.81,.086,.083],
       [.881,.079,.08],[.93,.081,.084],[1.043,.094,.092],[1.12,.099,.101],
       [1.167,.091,.094],[1.194,.067,.07],[1.207,.023,.025],[1.21,.001,.001]],r);
     band(arm,trim,r,1.042,0,.096,.097,.084);
     band(arm,ink,r,1.083,0,.101,.1,.017);
-    if(!simple)band(arm,sideColor,r,.985,0,.092,.091,.019);
+    if(!simple)band(arm,sideColor,r,.981,0,.093,.094,.034);
     band(elbow,ink,r,.73,0,.079,.081,.104);
     band(elbow,trim,r,.767,0,.084,.084,.024);
-    egg(hand,ink,r,.608,.013,.073,.106,.085);
-    egg(hand,trim,r+s*.027,.613,.012,.057,.085,.089);
-    if(!simple){
-      for(let i=0;i<4;i++){
-        const z=.078-.041*i;
-        egg(hand,rubber,r,.561+.009*Math.abs(i-1),z,.064,.044,.025);
-        egg(hand,sideColor,r+s*.055,.581,z,.022,.022,.017);
+    // Elastic wrist seal, thenar pad, knuckle guard and a leather palm.
+    const seam=y=>blend(hand,elbow,ramp(y,.653,.713));
+    band(seam,rubber,r,.684,0,.074,.075,.049);
+    lathe(seam,ink,[[.551,.012,.033],[.559,.028,.071],[.58,.043,.086],
+      [.615,.048,.084],[.648,.051,.069],[.679,.054,.063],[.705,.055,.064]],r);
+    egg(hand,trim,r-s*.019,.625,.039,.042,.054,.048);
+    const glovePanel=[[.574,.044,.073],[.592,.05,.085],[.625,.053,.081]];
+    if(!simple)glovePanel.push([.634,.054,.078],[.636,.054,.077],[.642,.054,.075],[.644,.054,.074],
+      [.647,.054,.073],[.649,.054,.072],[.654,.055,.07],[.656,.055,.069]);
+    glovePanel.push([.658,.055,.068],[.679,.059,.061]);
+    lathe(seam,(u,v,[,y])=>u>.14&&u<.86&&((y>=.636&&y<=.642)||(y>=.649&&y<=.654))?sideColor:trim,
+      glovePanel,r,0,cloth,simple?5:12,s*1.57-1.32,s*1.57+1.32);
+    for(const {first,mid,tip,thumb,rad,length} of limb.fingers){
+      const [x0,y0,z0]=bones[first-1].userData.rest;
+      const y1=bones[mid-1].userData.rest[1],y2=bones[tip-1].userData.rest[1];
+      const fingerSkin=y=>y<y2+.014?blend(tip,mid,ramp(y,y2-.011,y2+.012)):
+        y<y1+.016?blend(mid,first,ramp(y,y1-.013,y1+.014)):
+        blend(first,hand,ramp(y,y0-.017,y0+.018));
+      const f=y2-length;
+      const shape=[[f,.04],[f+.004,.59],[f+.01,.81],[y2-.003,.88],[y2+.002,.816],
+        [y2+.009,.933],[y1-.004,.966],[y1+.002,.89],[y1+.009,1.02],[y0-.01,1.04],[y0+.007,1.02],[y0+.018,.46]];
+      const tube=shape.map(([y,w])=>[y,w*rad*1.13,w*rad]);
+      lathe(fingerSkin,(u,v)=>v<.26?trim:Math.abs(u-.5*s*.5-.5)<.235?trim:rubber,tube,x0,z0,cloth,simple?5:10);
+      if(!simple&&!thumb){
+        egg(fingerSkin,trim,x0+s*.024,y0+.006,z0,.019,.023,rad*.84,cloth,8);
+        egg(fingerSkin,sideColor,x0+s*.041,y0+.006,z0,.006,.009,rad*.62,cloth,8);
       }
-      egg(hand,trim,r-s*.044,.622,.081,.041,.057,.042);
     }
   }
   // Integral helmet, chin spoiler, rolled lip, smoked half-wrap visor.
@@ -190,7 +231,7 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
   lathe(head,mechanic?sideColor:A,cap,0,0,shell,N);
   lathe(head,ink,[[1.224,.133,.149,.04],[1.238,.223,.243,.046],[1.256,.253,.273,.05]],0,0,shell);
   // From the visor brow over the crown to the back of the helmet.
-  for(const [l,r,color] of [[-.216,.216,trim],[-.329,-.256,mechanic?A:sideColor],[.256,.329,mechanic?A:sideColor]]){
+  for(const [l,r,color] of [[-.216,.216,trim],[-.427,-.254,mechanic?A:sideColor],[.254,.427,mechanic?A:sideColor]]){
     grid(shell,4,20,(u,v)=>{
       const at=(.40+.6*(1-Math.abs(2*v-1)));
       const a=(l+u*(r-l))*(v<.5?1:-1)+(v<.5?0:PI);
@@ -200,7 +241,7 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
   }
   for(const s of sides){
     // Sweep a paired ribbon from cheek to rear spoiler.
-    for(const [off,height,color] of [[0,.058,trim],[.068,.022,mechanic?A:sideColor]]){
+    for(const [off,height,color] of [[0,.058,trim],[.064,.037,mechanic?A:sideColor]]){
       grid(shell,simple?8:28,2,(u,v)=>{
         const a=s*(.29+2.86*u);
         const h=1.293+.146*ramp(u,.12,.78)+off+height*v;
@@ -241,9 +282,10 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
   });
   if(!simple){
     for(const [a,b,y,h] of [[.157,.364,.78,.033],[.433,.475,.825,.018],[.79,.884,.654,.019]]){
-      grid(lens,9,1,(u,v)=>{
+      grid(lens,9,3,(u,v)=>{
         const [x,j,z]=screen(a+u*(b-a),y+u*.03+h*v,0);
-        return [x*1.006,j,z*1.006];
+        const offset=1.008-.032*(2*v-1)**6;
+        return [x*offset,j,z*offset];
       },head,steel);
     }
     for(let i=0;i<2;i++)egg(head,ink,0,1.317+i*.035,.364-i*.012,.076-i*.011,.009,.005,shell);
@@ -264,11 +306,12 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
     bib.map=new T.CanvasTexture(c);bib.map.colorSpace=T.SRGBColorSpace;bib.map.anisotropy=4;
     textures.push(bib.map);
     for(const rear of [true,false]){
-      grid(bib,12,6,(u,v)=>{
+      grid(bib,12,10,(u,v)=>{
         const a=rear?PI+(u-.5)*1.15:(u-.5)*.656;
         const f=rear?.505+v*.271:.599+v*.169;
         const [x,y,z]=surface(torso,0,0,a,a)(0,f);
-        return [x*1.079,y,z*1.078];
+        const backing=1.104-.15*(2*v-1)**32;
+        return [x*backing,y,z*backing];
       },bodyWeight,white);
     }
   }
@@ -307,7 +350,7 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
     joints.Chest.rotation.set(.017*beat,(run?stride*.243:.076*cos(t*2.6)),win?.08*raise:0);
     joints.Neck.rotation.x=working?.155:0;
     joints.Helmet.rotation.set(.036*cos(t*3.4)+.14*windup-.157*raise,win?.24*raise+.13*beat:working?.064*beat:.24*sin(t*1.55),-.044*beat-.16*raise);
-    for(const {s,arm,elbow,hand,grip,hip,knee,foot,shoulder} of arms){
+    for(const {s,arm,elbow,hand,grip,hip,knee,foot,shoulder,fingers} of arms){
       const left=s===1;
       const angle=Math.acos(clamp((base-.128)/(.626*cos(.126)),.2,1));
       const strideAngle=stride*s;
@@ -321,10 +364,12 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
       if(working){
         const cycle=t*(action==='tool'?23:7.4)+s;
         x=-.62+.19*sin(cycle);bend=-.975+.265*cos(cycle);z=.144+.156*sin(t*3.5);
-        if(action==='lights'||action==='paint'){x-=.19;bend-=.083}
+        if(action==='lights'){x-=.19+.086*cos(t*6);bend-=.083;twist=.56*sin(t*13)}
+        if(action==='paint'){x=-.85+.093*sin(t*5);z=.043+.373*sin(t*3.68);bend=-1.03}
+        if(action==='wash'){x-=.23*cos(t*7);z=.29*sin(t*7);bend=-1.12+.27*sin(t*7)}
         if(!left){x=-.58+.09*beat;bend=-.899;z=-.15}
       }
-      if(wave&&left){x=-.253;z=1.916+.11*beat;bend=-.49;twist=.46+.29*sin(t*8.4)}
+      if(wave&&left){x=-.193;z=1.912+.14*beat;bend=-.31;twist=1.053+.159*sin(t*8.4)}
       if(win){
         if(left){
           z=.538+1.717*raise+.062*celebrate;x=-.802*(1-raise)-.278;bend=-.95+.723*raise;
@@ -337,6 +382,29 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
       armQ.rotation.set(x,0,s*z,'ZXY');
       elbowQ.rotation.set(bend,0,twist);
       wrist.rotation.set(0,0,twist*.52);
+      // Cupped relaxed hand, splayed salute, or a full wrap around the
+      // trophy stem and the impact wrench. Thumb angles oppose the fingers.
+      const salute=wave&&left,grasp=(win||working)&&left;
+      const close=grasp?1:salute?.024:run?.77:working?.64:win?.106:.264+.04*beat;
+      if(grasp||salute){
+        const parent=elbowQ.getWorldQuaternion(temp).invert();
+        const facing=salute
+          ?orientation.setFromEuler(order.set(0,PI*.5,PI+.324*sin(t*8),'ZYX'))
+          :orientation.setFromEuler(order.set(-PI*.51,win?.354+raise*.716:.1,0,'YXZ'));
+        wrist.quaternion.copy(parent).multiply(root.getWorldQuaternion(rootFrame)).multiply(facing);
+      }
+      for(const [j,{first,mid,tip,fan,thumb}] of fingers.entries()){
+        if(thumb){
+          bones[first-1].rotation.set(-.975+.493*close,0,-s*(.477+.99*close),'ZXY');
+          bones[mid-1].rotation.x=.196+.908*close;
+          bones[tip-1].rotation.x=.129+.309*close;
+        }else{
+          const k=close*(.994+.03*j);
+          bones[first-1].rotation.set(fan*(1.55-1.47*close),0,-s*(.042+k*.964),'ZXY');
+          bones[mid-1].rotation.z=-s*(.026+k*.938);
+          bones[tip-1].rotation.z=-s*(.021+k*.88);
+        }
+      }
       if(left&&cup){
         // Counter-rotate the trophy in hand space, keeping the bowl upright.
         const hold=bones[grip-1];
@@ -348,7 +416,41 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
     if(cup)cup.visible=win;
     root.updateMatrixWorld(true);
   }
-  const temp=new T.Quaternion();
+  const temp=new T.Quaternion(),orientation=new T.Quaternion(),rootFrame=new T.Quaternion(),order=new T.Euler();
+  // A short two-link IK pass for the service tools. The pole follows the
+  // outer elbow, the grip keeps its authored orientation at full reach.
+  const pole=v3(),p0=v3(),p1=v3(),p2=v3(),p3=v3(),dir=v3(),to=v3(),elbowAt=v3();
+  const correction=new T.Quaternion(),parentQ=new T.Quaternion(),wristQ=new T.Quaternion();
+  function aim(bone,child,destination,weight){
+    bone.getWorldPosition(p0);
+    child.getWorldPosition(p1).sub(p0).normalize();
+    to.copy(destination).sub(p0).normalize();
+    bone.parent.getWorldQuaternion(parentQ).invert();
+    correction.setFromUnitVectors(p1.applyQuaternion(parentQ),to.applyQuaternion(parentQ));
+    correction.multiply(bone.quaternion);
+    bone.quaternion.slerp(correction,weight);
+    bone.updateWorldMatrix(false,false);
+  }
+  function reach(target,weight=1,side='L'){
+    const arm=joints['UpperArm_'+side],elbow=joints['Forearm_'+side],wrist=joints['Hand_'+side];
+    wrist.getWorldQuaternion(wristQ);
+    joints['Grip_'+side].getWorldPosition(p2);
+    wrist.getWorldPosition(p3).sub(p2).add(target);
+    arm.getWorldPosition(p0);
+    const scale=arm.getWorldScale(p2).x,a=.249*scale,b=.221*scale;
+    dir.subVectors(p3,p0);
+    const d=clamp(dir.length(),Math.abs(a-b)+.001,a+b-.002);
+    dir.normalize();
+    const along=(a*a-b*b+d*d)/(2*d);
+    pole.set(side==='L'?1:-1,-1.25,-.42).applyQuaternion(root.getWorldQuaternion(temp));
+    pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+    elbowAt.copy(p0).addScaledVector(dir,along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)));
+    p3.copy(p0).addScaledVector(dir,d);
+    aim(arm,elbow,elbowAt,weight);
+    aim(elbow,wrist,p3,weight);
+    wrist.quaternion.copy(elbow.getWorldQuaternion(parentQ)).invert().multiply(wristQ);
+    wrist.updateWorldMatrix(false,true);
+  }
   function dispose(){
     root.removeFromParent();skeleton.dispose();
     for(const m of surfaces.keys())m.dispose();
@@ -361,7 +463,7 @@ export function createCharacter({mechanic=false,simple=false,paint='#1652b5',acc
     }
   }
   pose('idle',0);
-  return {root,pose,skeleton,joints,cup,dispose};
+  return {root,pose,reach,skeleton,joints,cup,dispose};
 }
 
 function createCup(){

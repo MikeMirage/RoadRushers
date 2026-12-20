@@ -161,7 +161,7 @@
 .pit-hub .pit-car.is-ready{border-color:var(--lime)}
 .pit-car.is-ready small,.pit-car.is-ready progress{color:var(--lime)}
 .pit-car-view{display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(175px,30vh,330px);border-radius:18px;border:1px solid #4d6f92;padding:14px;
- background:linear-gradient(#0e1e36a6,transparent 62%,#061527b8),url('/assets/prl/club/collectors-workshop.webp') center 57% /cover}
+ background:linear-gradient(#0e1e36a6,transparent 62%,#061527b8),url('/assets/prl/club/studio-backdrop.webp') center 57% /cover}
 .pit-car-view .pit-tag{padding:5px 9px;background:#0a1d35db;align-self:flex-start;border-radius:6px}
 .pit-car-view [data-league-thumbnail]{height:80%;top:8%;z-index:-1}
 .pit-car-view h1{text-shadow:0 2px 5px #05142c}

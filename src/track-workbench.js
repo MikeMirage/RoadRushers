@@ -16,6 +16,8 @@ import { MAX_MANUAL_PROPS,propRoadWarnings } from './prop-catalog.js';
 import { TrackEditorDocument,readEditorDocument,parseEditorFile,editorTrackConfig } from './track-editor-state.js';
 import { editorShell,trackPanel,propsPanel,environmentPanel,escapeHTML } from './track-editor-ui.js';
 import { SURFACES } from './config.js';
+import { stageType } from './rally-stage.js';
+import { buildVenueBackdrop } from './time-attack-venue.js';
 import { basicFloor } from './basic-scene.js';
 import { GameplayRenderer } from './gameplay-renderer.js';
 
@@ -228,13 +230,13 @@ export class TrackWorkbench {
   }
   placeAt(position){if(!this.placementType||this.document.value.props.length>=MAX_MANUAL_PROPS)return;this.finish();try{const id=this.document.addProp(this.placementType,position.toArray());this.selectedProp=id;this.cancelPlacement();this.transform.detach();this.layer.setRecords(this.document.value.props);this.selectProp(id);this.save();this.renderer.shadowMap.needsUpdate=true;}catch(error){this.error(error);}}
   rebuildCourse(){
-    this.activeDressing=null;this.courseDue=0;dispose(this.course);this.course=new THREE.Group();this.scene.add(this.course);this.roadMeshes=[];this.compiled=compileLayout(this.document.value.pieces,10,this.document.value.startHeight||0);this.circuit=this.document.value.pieces.length?new Circuit({...kitConfig(this.document.value.pieces,this.document.value.name),startHeight:this.document.value.startHeight||0,surface:this.document.value.environment.theme==='reunion'?'mud':'asphalt'}):null;
+    this.activeDressing=null;this.courseDue=0;dispose(this.course);this.course=new THREE.Group();this.scene.add(this.course);this.roadMeshes=[];this.compiled=compileLayout(this.document.value.pieces,10,this.document.value.startHeight||0);this.circuit=this.document.value.pieces.length?new Circuit({...kitConfig(this.document.value.pieces,this.document.value.name),editorEnvironment:this.document.value.environment,startHeight:this.document.value.startHeight||0,surface:this.document.value.environment.theme==='reunion'?'mud':'asphalt'}):null;
     this.atmosphereCircuit=this.circuit||new Circuit(kitConfig(['straight-short']));
     if(this.circuit){const c=this.circuit;
-      const recipe=this.document.value.circuitDressing;this.activeDressing=recipe?.sourceKey===dressingSourceKey(c.config)?recipe:null;
-      if(recipe&&!this.activeDressing)delete this.document.value.circuitDressing;
-      for(const section of c.layout.sections){const surfaceId=c.surfaceAt((section.from+.01)/c.length),surface=SURFACES[surfaceId]||SURFACES.asphalt,material=this.activeDressing&&surfaceId==='asphalt'?circuitAsphaltMaterial():new THREE.MeshStandardMaterial({color:surface.color,roughness:surface.roughness,side:THREE.DoubleSide});const mesh=roadRibbon(c,u=>-c.widthAt(u)/2,u=>c.widthAt(u)/2,.035,material,[section.from/c.length,section.to/c.length]);mesh.userData.sectionIndex=section.index;mesh.userData.baseColor=material.color.getHex();mesh.userData.surface=surfaceId;mesh.receiveShadow=true;this.course.add(mesh);this.roadMeshes.push(mesh);}
-      const stripe=new THREE.MeshStandardMaterial({color:'#e8e4cb',side:THREE.DoubleSide,roughness:.8});this.course.add(roadRibbon(c,u=>-c.widthAt(u)/2+.3,u=>-c.widthAt(u)/2+.45,.065,stripe),roadRibbon(c,u=>c.widthAt(u)/2-.45,u=>c.widthAt(u)/2-.3,.065,stripe),trackStructures(c),trackCurbs(c));
+      const recipe=this.document.value.circuitDressing;this.activeDressing=!stageType(c.config)&&recipe?.sourceKey===dressingSourceKey(c.config)?recipe:null;
+      if(recipe&&!this.activeDressing&&!stageType(c.config))delete this.document.value.circuitDressing;
+      for(const section of c.layout.sections){const surfaceId=c.surfaceAt((section.from+.01)/c.length),surface=SURFACES[surfaceId]||SURFACES.asphalt,material=this.activeDressing&&surfaceId==='asphalt'?circuitAsphaltMaterial():new THREE.MeshStandardMaterial({color:surface.color,roughness:surface.roughness,side:THREE.DoubleSide});const mesh=roadRibbon(c,u=>-c.widthAt(u)/2,u=>c.widthAt(u)/2,.035,material,[section.from/c.length,section.to/c.length]);mesh.visible=!stageType(c.config);mesh.userData.sectionIndex=section.index;mesh.userData.baseColor=material.color.getHex();mesh.userData.surface=surfaceId;mesh.receiveShadow=true;this.course.add(mesh);this.roadMeshes.push(mesh);}
+      this.course.add(trackStructures(c),trackCurbs(c));
       for(const [u,color]of [[0,'#b4e87c'],[1,'#efa86e']]){const p=c.at(u),marker=new THREE.Mesh(new THREE.SphereGeometry(.65,12,8),new THREE.MeshBasicMaterial({color}));marker.position.set(p.x,p.y+.9,p.z);this.course.add(marker);}
     }
     this.recolorRoad();this.configureEnvironment(false);this.status();this.renderer.shadowMap.needsUpdate=true;
@@ -242,6 +244,13 @@ export class TrackWorkbench {
   recolorRoad(){for(const mesh of this.roadMeshes||[]){mesh.material.color.set(mesh.userData.sectionIndex===this.focusSection?'#9ac67b':mesh.userData.baseColor);}}
   rebuildLandscape(){
     this.landscapeDue=0;dispose(this.landscape);this.landscape=new THREE.Group();this.scene.add(this.landscape);
+    if(this.circuit&&stageType(this.circuit.config)){
+      const venue=buildVenueBackdrop(this.circuit);
+      this.landscape.add(venue);
+      this.groundMeshes=[venue.getObjectByName('rally-terrain')];
+      this.renderer.shadowMap.needsUpdate=true;
+      return;
+    }
     if(this.basicOnly||this.activeDressing){
       if(this.basicOnly){
         this.renderer.shadowMap.enabled=Boolean(this.activeDressing);

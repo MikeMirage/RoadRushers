@@ -1,4 +1,4 @@
-import { TRACKS, VEHICLES, CHAMPIONSHIP, SURFACES } from './config.js';
+import { TRACKS, VEHICLES, CHAMPIONSHIP, SURFACES } from './game-catalog.js';
 
 import { Circuit } from './circuit.js';
 

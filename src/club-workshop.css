@@ -1,3 +1,4 @@
+@import '../studio/p2/cinema.css';
 /* One workspace for the model, the factory ratings and the paint controls.
    The panel takes the place of the lower controls, keeping the car interactive. */
 #garage-overlay #garage-content {
@@ -469,3 +470,176 @@
   #garage-content .studio-swatches button:active { transform: scale(.98) }
 }
 
+
+/* Mobile workshop. The car stays above the editor while one set of tools
+   scrolls underneath the section switcher. */
+#garage-content .garage-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 5px;
+  min-width: 85px;
+  min-height: 44px;
+  margin: 0 9px 0 auto;
+  padding: 0 9px;
+  border: 1px solid #ffa9447a;
+  color: #ffd383;
+  background: #322825;
+  font: 800 13px/1 'DM Sans',sans-serif;
+  border-radius: 13px;
+}
+#garage-content .garage-light[aria-pressed=true] {
+  color: #9de9ff;
+  background: #182953;
+  border-color:#68acffab;
+}
+@media(max-width:365px) {
+  #garage-content .garage-light { min-width:44px; margin-right:6px }
+  #garage-content .garage-light span {display:none}
+}
+#garage-content .kit-editor { color: var(--studio-ink); min-width: 0 }
+#garage-content .studio-panel-body:has(.kit-editor) { padding-top: 0; margin-top: 9px }
+#garage-content .kit-editor [hidden] { display: none !important }
+#garage-content .kit-nav {
+  position: sticky;
+  z-index: 3;
+  top: -1px;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+  padding-bottom: 7px;
+  background: #0e2037;
+}
+#garage-content .kit-nav button,
+#garage-content .kit-arrows button,
+#garage-content [data-kit-clear-wrap] {
+  padding: 0 6px;
+  min-height: 44px;
+  font: 700 14px/1.1 'DM Sans',sans-serif;
+  border-radius: 10px;
+  border: 1px solid var(--studio-line);
+  color: var(--studio-ink);
+  background: var(--studio-control);
+}
+#garage-content .kit-nav [aria-expanded=true] {
+  background: var(--studio-accent);
+  color: var(--studio-bg);
+  border-color: transparent;
+}
+#garage-content .kit-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#garage-content .kit-title strong { font: italic 800 21px/1.2 'Barlow Condensed',sans-serif }
+#garage-content .kit-title span { font: 700 13px/1 'DM Sans',sans-serif; color: var(--studio-cyan) }
+#garage-content .kit-strip {
+  display: flex;
+  position: relative;
+  gap: 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  overflow-x: auto;
+  padding: 1px;
+}
+#garage-content .kit-strip::-webkit-scrollbar { display: none }
+#garage-content .kit-strip button {
+  flex: 0 0 clamp(100px,34%,137px);
+  position: relative;
+  min-width: 0;
+  padding: 5px 1px 3px;
+  background: radial-gradient(ellipse at 53% 15%,#58779a,#253e5d 56%,#192e48);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: var(--studio-ink);
+  font: 700 12px/1.2 'DM Sans',sans-serif;
+  scroll-snap-align: center;
+}
+#garage-content .kit-strip img:not(.club-icon) {
+  display: block;
+  width: 100%;
+  height: clamp(56px,16vw,70px);
+  object-fit: contain;
+}
+#garage-content .kit-strip [aria-current=true] { color: var(--studio-accent); border-color: currentColor }
+#garage-content .kit-strip .club-icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  filter: none;
+  background: var(--studio-accent);
+}
+#garage-content .kit-strip [aria-current=false] .club-icon { display: none }
+#garage-content .kit-arrows { margin-top: 7px; display: flex; gap: 8px }
+#garage-content .kit-arrows button { display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1 }
+#garage-content .kit-arrows .club-icon { height: 15px; width: 15px; margin: 0 }
+#garage-content .kit-arrows button:first-child .club-icon { transform: rotate(180deg) }
+#garage-content .kit-section p { color: var(--studio-muted); margin: 0 0 8px; font: 500 13px/1.3 'DM Sans',sans-serif }
+#garage-content .kit-section details { border-top: 1px solid var(--studio-line) }
+#garage-content .kit-section summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  cursor: pointer;
+  list-style: none;
+  font: 700 15px/1.2 'DM Sans',sans-serif;
+}
+#garage-content .kit-section summary::-webkit-details-marker { display: none }
+#garage-content .kit-section summary .club-icon { width: 17px; height: 17px }
+#garage-content .kit-section details[open] summary .club-icon { transform: rotate(180deg) }
+#garage-content .kit-section .workshop-fields { align-items: start; margin-bottom: 12px }
+#garage-content .kit-section input[type=text] { font-size: 16px; text-transform: uppercase; padding: 5px 9px }
+#garage-content .kit-section .kit-opacity,
+#garage-content .kit-section .kit-label { grid-column: 1 / -1 }
+#garage-content .kit-section .kit-label input::placeholder { text-transform: none }
+#garage-content .kit-section .studio-files { padding-bottom: 8px }
+#garage-content .kit-section .studio-swatches { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 2px }
+#garage-content .kit-section .studio-swatches button { min-width: 0 }
+#garage-content .kit-editor #workshop-status { margin: 6px 0 2px; min-height: 18px }
+@media (max-height: 730px) {
+  #garage-content .kit-strip img:not(.club-icon) { height: 48px }
+  #garage-content .kit-strip button { flex-basis: 96px }
+  #garage-content .kit-title strong { font-size: 18px }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  #garage-content #garage-panel:has(.kit-editor) { height: 60dvh }
+  #garage-content #kit-section-0 {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 94px;
+    align-items: center;
+  }
+  #garage-content .kit-title { margin: 0 8px 0 0 }
+  #garage-content .kit-strip { grid-column: 1 / -1; grid-row: 2; margin-top: 3px }
+  #garage-content .kit-arrows { margin: 0; gap: 4px }
+  #garage-content .kit-arrows button { font-size: 0; gap: 0 }
+}
+
+
+#garage-content .garage-film{
+  flex:none;display:flex;align-items:center;justify-content:center;gap:5px;
+  min-height:44px;min-width:44px;margin:0 7px 0 auto;padding:0 8px;border-radius:13px;
+  color:#0a2141;border:1px solid #efffb6;background:#cefa54;font-size:14px;font-weight:800
+}
+#garage-content .garage-film + .garage-light{margin-left:0}
+#garage-content .garage-film:disabled{opacity:.45}
+@media(max-width:430px){
+  #garage-content .garage-film + .garage-light{min-width:44px;margin-right:6px}
+  #garage-content .garage-film + .garage-light span{display:none}
+}
+@media(max-width:355px){
+  #garage-content .garage-film span{display:none}
+}
+#garage-overlay #garage-content.in-film{display:block;padding:0}
+#garage-content.in-film > :not(.studio-body),#garage-content.in-film .studio-body > :not(.studio-showroom),
+#garage-content.in-film .studio-showroom > :not(#garage-stage){display:none!important}
+#garage-content.in-film .studio-showroom{position:absolute;inset:0;margin:0}
+#garage-content.in-film #garage-stage{position:absolute;inset:0}

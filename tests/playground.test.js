@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICLES,TRACKS } from '../src/config.js';
+import { VEHICLES,TRACKS } from '../src/game-catalog.js';
 import { Career,CAREER_KEY } from '../src/career.js';
 import { DEFAULT_PLAYGROUND,PLAYGROUND_KEY,loadPlayground,savePlayground,normalizePlayground,resolvePlayground,playgroundTracks } from '../src/playground.js';
 import { renderPlayground } from '../src/playground-ui.js';

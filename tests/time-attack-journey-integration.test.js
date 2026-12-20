@@ -28,7 +28,7 @@ function harness(){
     readJourney:()=>({journey:{objective:{eventId:'second',kind:'finish'}}}),
     timeAttackEvent:id=>['first','second'].includes(id)?{id}:null,
     createTimeAttackSettings:id=>({timeAttackEventId:id,vehicle:{id:'loaner'}}),
-    refreshPlayground:()=>calls.push('refresh'),
+    refreshPlayground:()=>calls.push('refresh'),mountMetaBars:()=>calls.push('mount-meta-bars'),
     closeSetup:()=>{},clearPointers:()=>{},syncNavigation:()=>{},paintPreferences:()=>{},
     console,toast:()=>{},
   });
@@ -81,6 +81,7 @@ test('opening settings during real pending launch prevents the old preload from 
   vm.runInContext(controller('launchTimeAttack'),c);
   const pending=c.launchTimeAttack('first');assert.equal(c.raceLaunching,true);
   c.openPreferences();assert.equal(c.preferencesOpen,true);assert.equal(c.raceLaunching,false);
+  assert.equal(calls.filter(call=>call==='mount-meta-bars').length,1);
   resolve();await pending;
   assert.equal(calls.includes('session'),false);assert.equal(calls.includes('start'),false);
   assert.equal(calls.includes('close-garage'),false);assert(calls.includes('interrupt'));

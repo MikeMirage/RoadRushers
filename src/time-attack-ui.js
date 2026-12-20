@@ -35,7 +35,7 @@ export function renderTimeAttackHub({events, selectedId, records = {}, ready = t
     <div class="ta-layout"><section class="ta-selected" aria-label="Prueba elegida">
       <div class="ta-track-art">${trackOutline(selected.trackId)}<span>01 LAP<br>STOCK CAR</span></div>
       <span class="eyebrow">${esc(selected.focus || 'BUSCA TU MEJOR TRAZADA')}</span><h2>${esc(selected.name)}</h2>
-      <p class="ta-rules">Truck Classic de serie prestado · Una vuelta desde parado</p>
+      <p class="ta-rules">Badlands R de serie prestado · Una vuelta desde parado</p>
       <div class="ta-medals" aria-label="Objetivos de medalla">${['bronze','silver','gold'].map(medal => `<div data-medal="${medal}"><span>${medalNames[medal]}</span><strong>${formatTime(selected.medals[medal])}</strong></div>`).join('')}</div>
       <div class="ta-personal"><span>Tu mejor intento</span><strong>${formatTime(record?.bestTime)}</strong>${personalMedal ? `<span class="ta-medal-label" data-medal="${personalMedal}">${medalNames[personalMedal]}</span>` : ''}</div>
       <button type="button" class="primary-button ta-start" data-time-attack-launch="${esc(selected.id)}" ${ready ? '' : 'disabled'}>${ready ? 'Salir a pista' : 'Preparando pista…'} <span aria-hidden="true">↗</span></button>

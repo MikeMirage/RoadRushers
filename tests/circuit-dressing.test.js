@@ -54,20 +54,23 @@ test('malformed or unbounded saved environment records are rejected',()=>{
   for(const broken of [{...d,version:99},{...d,tires:[[NaN,3]]},{...d,boards:[[.3,1000]]},{...d,segments:[[.8,.2,1,3,0,0]]},{...d,tires:Array(145).fill([.2,12])}])assert.throws(()=>normalizeCircuitDressing(broken));
 });
 
-test('original curbs retain their transforms with or without dressing and use red and white',()=>{
+test('the same red and white bevel follows the road with or without dressing',()=>{
   const c=new Circuit(kitConfig(KIT_PRESETS[0].pieces)),before=trackCurbs(c);
   c.config.circuitDressing=generateCircuitDressing(c);const after=trackCurbs(c);
-  assert.deepEqual(after.instanceMatrix.array,before.instanceMatrix.array);
-  assert.equal(after.count,Math.floor(c.length/2.3)*2);
-  const colors=after.instanceColor.array;
-  assert.ok(colors[0]>.8&&colors[1]>.8&&colors[2]>.8);
-  assert.ok(colors[6]>colors[7]*8&&colors[6]>colors[8]*8);
+  const points=after.geometry.getAttribute('position'),colors=after.geometry.getAttribute('color');
+  assert.deepEqual(points.array,before.geometry.getAttribute('position').array);
+  assert.deepEqual(colors.array,before.geometry.getAttribute('color').array);
+  assert.ok(points.count>=c.count*12);
+  assert.ok(colors.getY(2)>.8&&colors.getX(2)>.8);
+  let red=false;
+  for(let i=0;i<colors.count;i++)if(colors.getX(i)>colors.getY(i)*8)red=true;
+  assert.ok(red,'red panels alternate with the white panels');
   const group=buildCircuitDressing(c,c.config.circuitDressing);
   assert.ok(!group.children.some(o=>o.name.includes('curb')));
   for(const [u,offset]of c.config.circuitDressing.tires)assert.ok(Math.abs(Math.abs(offset)-c.widthAt(u)/2-1.65)<.001);
   const tireBatches=group.children.filter(o=>o.name.startsWith('club-tires-'));
   assert.ok(tireBatches.length);assert.ok(tireBatches.every(o=>o.instanceColor));
-  disposeSceneGroup(group);before.geometry.dispose();before.material.dispose();before.dispose();after.geometry.dispose();after.material.dispose();after.dispose();
+  disposeSceneGroup(group);before.geometry.dispose();before.material.dispose();after.geometry.dispose();after.material.dispose();
 });
 
 test('infrastructure controls persist and never move the existing curbs, margins or tires',()=>{

@@ -5,6 +5,13 @@ import {drivingMix,blendLoopEdges} from './driving-audio-mix.js';
 const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
 const approach=(p,v,t,s=.07)=>p.setTargetAtTime(v,t,s);
 const ROOT='./audio/magnific-v2/';
+// Cinema has an isolated bus, so game music and taps cannot enter a take.
+let screening=false;
+export function screenFilm(active){screening=active;}
+export function filmSamples(){
+  const base=import.meta.env.BASE_URL+ROOT.slice(2);
+  return [base+'v8-steady.mp3',base+'tire-scrub-r4.mp3'];
+}
 export const UI_SAMPLES={navigate:'ui-navigate',confirm:'ui-confirm-r3',back:'ui-back-r3'};
 const DRIVING_LOOPS=new Set(['v8-steady','tire-scrub-r4','gravel-roll','edge-scrape']);
 const SIGNALS=new Set(['contact-hit-a','contact-hit-b','edge-scrape','ui-confirm-r3','ui-back-r3','race-countdown-tick','race-start']);
@@ -13,7 +20,7 @@ export class EngineAudio {
   constructor(){this.options={soundEnabled:true,masterVolume:.8,musicVolume:.5,engineVolume:.8,effectsVolume:.8,ambientVolume:.6,uiVolume:.55};this.buffers=new Map();this.loops=new Map();this.music=new Map();this.musicDirector=new MusicDirector();this.lastImpact=0;this.lastLanding=0;this.lastImpactAt=-Infinity;this.lastLandingAt=-Infinity;this.contactEvents=new ContactAudioEvents();this.activeImpacts=new Set();this.hitVariant=0;this.lastUI=-Infinity;this.hidden=false;}
   setOptions(options={}){Object.assign(this.options,options);this.enabled=this.options.soundEnabled!==false;this.applyLevels();}
   setHidden(hidden){this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
-  applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);}
+  applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden&&!screening?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);}
   unlock(snapshot){
     if(snapshot)this.lastScene={...this.lastScene,...snapshot};
     if(!this.enabled||this.hidden||this.context?.state==='closed')return false;

@@ -1,9 +1,9 @@
-import { VEHICLES } from './config.js';
+import { VEHICLES } from './game-catalog.js';
 import { VEHICLE_BATCHES, collectionPage, vehiclesOnPage } from './vehicle-catalog.js';
 import { loadCustomization } from './vehicle-customization.js';
 import { clubIcon,clubWordmark } from './club-ui.js';
 import { vehiclePowerClass,vehicleOrigin,ORIGINS } from './vehicle-regulations.js';
-import { PRODUCTION_VEHICLES } from './vehicle-assets.js';
+import { workshopPanel, bindWorkshop } from './workshop-panel.js';
 import { vehicleAvailable } from './vehicles.js';
 
 export function renderGarageRoster(career,selectedId,page=collectionPage(selectedId),testing=false){
@@ -89,7 +89,8 @@ function studioPalette(v,config){
 
 // Use the native paint input for both paths so the preview, save and thumbnail
 // invalidation all go through the existing customization handler.
-export function bindStudioPalette(panel){
+export function bindStudioPalette(panel,garage,onSaved){
+  if(garage)bindWorkshop(panel,garage,onSaved);
   const input=panel.querySelector('[data-custom="color"]');
   if(!input)return;
   const swatches=panel.querySelectorAll('[data-studio-paint]');
@@ -118,6 +119,7 @@ function studioFacts(v){
   return `<div class="studio-sheet">
     <p class="studio-model-spec">${studioClass(v)}</p>
     <p>${v.description}</p>
+    <a class="vehicle-download" href="${import.meta.env?.BASE_URL||'/'}vehicle-review.html" target="_blank" rel="noopener">Ver los cuatro modelos del taller ↗</a>
     ${character?`<p class="studio-advice">${clubIcon('steering-wheel')}${character.technique}</p>`:''}
     <dl>
       <div><dt>Punto fuerte</dt><dd>${character?.strength||strength}</dd></div>
@@ -131,69 +133,13 @@ function studioFacts(v){
 export function renderStudioPanel(selectedId,mode,cfg){
   const v=VEHICLES.find(v=>v.id===selectedId)||VEHICLES[0];
   const customize=mode==='customize';
-  let content;
-  if(customize){
-    const config=cfg??loadCustomization(v);
-    const fields=PRODUCTION_VEHICLES[v.id]?productionWorkshop(v,config):v.prototype?workshop(v,config):`
-      <div class="workshop-fields">
-        <label>Pintura a medida<input type="color" data-custom="color" value="${config.color}"></label>
-        <label>Tinte de lunas<input type="color" data-custom="glass" value="${config.glass}"></label>
-        <label>Opacidad de lunas<input type="range" min=".2" max="1" step=".05" data-custom="glassOpacity" value="${config.glassOpacity}"></label>
-      </div>
-      <small id="workshop-status" role="status">Cada coche conserva su diseño.</small>`;
-    content=studioPalette(v,config)+fields;
-  }else content=studioFacts(v);
+  const content=customize?workshopPanel(v,cfg??loadCustomization(v),studioPalette):studioFacts(v);
   return `<header>
     <div><small>${v.name}</small><h2>${customize?'Personalizar':'Ficha del coche'}</h2></div>
     <button type="button" class="icon-button" data-studio-close-panel aria-label="Cerrar ${customize?'personalización':'ficha'}">${clubIcon('x')}</button>
   </header>
   <div class="studio-panel-body">${content}</div>
   <button type="button" class="primary-button" data-studio-close-panel>Listo ${clubIcon('check')}</button>`;
-}
-
-const options=(items,value)=>items.map(([id,label])=>`<option value="${id}" ${id===value?'selected':''}>${label}</option>`).join('');
-function workshopControls(fields,downloads){
-  return `<details class="vehicle-workshop">
-    <summary>${clubIcon('wrench')}<span>Personalizar</span>${clubIcon('caret-right')}</summary>
-    <div class="workshop-fields">${fields}</div>
-    <small id="workshop-status" role="status">Cada coche conserva su diseño.</small>
-    <details class="studio-files">
-      <summary>Texturas y archivos ${clubIcon('caret-down')}</summary>
-      <label class="wrap-upload">Cargar textura UV
-        <span>PNG, JPG o WEBP de hasta 8 MB. Solo para esta sesión.</span>
-        <input type="file" id="vehicle-wrap-file" accept="image/png,image/jpeg,image/webp">
-      </label>
-      ${downloads}
-    </details>
-  </details>`;
-}
-
-function workshop(v,cfg){
-  const base=import.meta.env?.BASE_URL??'/';
-  return workshopControls(`
-    <label>Pintura a medida<input type="color" data-custom="color" value="${cfg.color}"></label>
-    <label>Segundo color<input type="color" data-custom="secondary" value="${cfg.secondary}"></label>
-    <label>Vinilo<select data-custom="wrap">${options([['none','Sin vinilo'],['stripes','Doble franja'],['checkers','Cuadros'],['diagonal','Diagonal']],cfg.wrap)}</select></label>
-    <label>Llantas<select data-custom="rim">${options([['classic','Clásicas'],['sport','5 radios'],['mesh','Multirradio'],['rally','Rally'],['offroad','Todoterreno']],cfg.rim)}</select></label>
-    <label>Color de llanta<input type="color" data-custom="rimColor" value="${cfg.rimColor}"></label>
-    <label>Neumáticos<select data-custom="tire">${options([['road','Carretera'],['slick','Slick'],['all-terrain','Todoterreno']],cfg.tire)}</select></label>
-    <label>Tinte de lunas<input type="color" data-custom="glass" value="${cfg.glass}"></label>
-    <label>Opacidad de lunas<input type="range" min=".2" max="1" step=".05" data-custom="glassOpacity" value="${cfg.glassOpacity}"></label>`,`
-    <a class="vehicle-download" href="${base}${v.modelUrl}" download="${v.id}.glb">Descargar modelo GLB <span>↓</span></a>
-    <a class="vehicle-download" href="${base}models/collection/wrap-template.svg" download>Plantilla de vinilo UV <span>↓</span></a>`);
-}
-
-function productionWorkshop(v,cfg){
-  const path=`${import.meta.env?.BASE_URL??'/'}models/optimized/${PRODUCTION_VEHICLES[v.id]}/`;
-  return workshopControls(`
-    <label>Pintura a medida<input type="color" data-custom="color" value="${cfg.color}"></label>
-    <label>Acabado<select data-custom="finish">${options([['gloss','Brillante'],['satin','Satinado'],['matte','Mate']],cfg.finish)}</select></label>
-    <label>Vinilo<select data-custom="wrap">${options([['none','De fábrica'],['stripes','Doble franja'],['race','Competición']],cfg.wrap)}</select></label>
-    <label>Color de llanta<input type="color" data-custom="rimColor" value="${cfg.rimColor}"></label>
-    <label>Neumáticos<select data-custom="tire">${options([['street','Carretera'],['sport','Deportivos'],['slick','Slick']],cfg.tire)}</select></label>
-    <label>Altura de suspensión<input type="range" data-custom="rideHeight" min="-.045" max=".07" step=".005" value="${cfg.rideHeight}"></label>`,`
-    <a class="vehicle-download" href="${path}skin-template.png" download>Plantilla de textura UV <span>↓</span></a>
-    <a class="vehicle-download" href="${path}garage-package.zip" download>Modelo GLB y texturas <span>↓</span></a>`);
 }
 
 export function renderGarageConfirm(career,selectedId,{testing=false}={}){
@@ -204,11 +150,11 @@ export function renderGarageConfirm(career,selectedId,{testing=false}={}){
 function drivingCharacter(v){
   if(!v.character)return '';
   const h=v.handling;
-  return `<details class="driving-character"><summary>Carácter y conducción</summary><div class="driving-specs"><span>${h.drive==='AWD'?'Tracción integral':'Propulsión trasera'}</span><span>Reparto ${Math.round(h.frontWeight*100)}:${Math.round((1-h.frontWeight)*100)}</span></div><p><strong>A favor</strong> ${v.character.strength}</p><p><strong>A tener en cuenta</strong> ${v.character.compromise}</p><p class="driving-tip">${v.character.technique}</p><a href="${import.meta.env?.BASE_URL??'/'}vehicle-review.html" target="_blank" rel="noopener">Ver los tres modelos ↗</a></details>`;
+  return `<details class="driving-character"><summary>Carácter y conducción</summary><div class="driving-specs"><span>${h.drive==='AWD'?'Tracción integral':'Propulsión trasera'}</span><span>Reparto ${Math.round(h.frontWeight*100)}:${Math.round((1-h.frontWeight)*100)}</span></div><p><strong>A favor</strong> ${v.character.strength}</p><p><strong>A tener en cuenta</strong> ${v.character.compromise}</p><p class="driving-tip">${v.character.technique}</p></details>`;
 }
 
 export function renderGarageDetail(career,selectedId,mode,cfg,{testing=false,confirmInFooter=false}={}){
   const v=VEHICLES.find(v=>v.id===selectedId)||VEHICLES[0],available=testing||v.prototype||career.unlocked.includes(v.id),index=VEHICLES.indexOf(v);
   const choose=confirmInFooter?'':renderGarageConfirm(career,selectedId,{testing});
-  return `<div class="detail-category" style="--car-color:${v.color}"><i></i>${v.prototype?VEHICLE_BATCHES.find(b=>b.id===v.batch)?.name||v.category:v.category}<span>${String(index+1).padStart(2,'0')} / ${String(VEHICLES.length).padStart(2,'0')}</span></div><h3>${v.name}</h3><p class="detail-description">${v.description}</p><div class="vehicle-stats" style="--car-color:${v.color}">${['Velocidad','Control','Derrape'].map((label,i)=>`<div><span>${label}</span><i><b style="width:${v.stats[i]*10}%"></b></i></div>`).join('')}</div>${drivingCharacter(v)}<div class="collection-ownership ${available?'owned':''}"><span>${testing?'✓ DISPONIBLE PARA PRUEBAS':v.prototype?'◇ EDICIÓN DE TALLER':available?'✓ EN TU COLECCIÓN':'◇ PRÓXIMO DESBLOQUEO'}</span><p>${testing?'Elige el coche y compáralo con la misma configuración.':v.unlock}</p></div>${mode==='overview'?`${testing?choose:''}<button class="${testing?'text-button':'primary-button'}" data-garage-view="detail">Ver en detalle <span>↗</span></button>`:`${choose}${PRODUCTION_VEHICLES[v.id]?productionWorkshop(v,cfg??loadCustomization(v)):v.prototype?workshop(v,cfg??loadCustomization(v)):'<span class="detail-note">Serie base revisada · Pintura de fábrica.</span>'}`}<span class="detail-note">${testing?'Selección libre · Configuración conservada':mode==='overview'?(v.prototype?'Diez siluetas, una época que descubrir.':'Los tres coches oficiales de la copa.'):available?'Entrenamiento libre · Récords por coche':'Puedes girarlo y explorarlo antes de ganarlo.'}</span>`;
+  return `<div class="detail-category" style="--car-color:${v.color}"><i></i>${v.prototype?VEHICLE_BATCHES.find(b=>b.id===v.batch)?.name||v.category:v.category}<span>${String(index+1).padStart(2,'0')} / ${String(VEHICLES.length).padStart(2,'0')}</span></div><h3>${v.name}</h3><p class="detail-description">${v.description}</p><div class="vehicle-stats" style="--car-color:${v.color}">${['Velocidad','Control','Derrape'].map((label,i)=>`<div><span>${label}</span><i><b style="width:${v.stats[i]*10}%"></b></i></div>`).join('')}</div>${drivingCharacter(v)}<div class="collection-ownership ${available?'owned':''}"><span>${testing?'✓ DISPONIBLE PARA PRUEBAS':v.prototype?'◇ EDICIÓN DE TALLER':available?'✓ EN TU COLECCIÓN':'◇ PRÓXIMO DESBLOQUEO'}</span><p>${testing?'Elige el coche y compáralo con la misma configuración.':v.unlock}</p></div>${mode==='overview'?`${testing?choose:''}<button class="${testing?'text-button':'primary-button'}" data-garage-view="detail">Ver en detalle <span>↗</span></button>`:`${choose}${workshopPanel(v,cfg??loadCustomization(v),studioPalette)}`}<span class="detail-note">${testing?'Selección libre · Configuración conservada':mode==='overview'?('Cuatro modelos con diseños exclusivos.'):available?'Entrenamiento libre · Récords por coche':'Puedes girarlo y explorarlo antes de ganarlo.'}</span>`;
 }

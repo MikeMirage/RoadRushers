@@ -1,11 +1,39 @@
+import { setStopPower } from '../studio/p2/cars.js';
+import { CarFilm, bindFilm } from '../studio/p2/cinema.js';
+import { animeEdges } from '../studio/p2/edges.js';
+import { animeDefaults } from '../studio/p2/anime.js';
 import * as THREE from 'three';
+import {bindGarageLight,createHangar,garageLighting,garageNight} from '../studio/p2/hangar.js';
+import {serviceOnModel,serviceFor,serviceCamera,isCompleteKit} from './team-service.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { VEHICLES } from './config.js';
+import { VEHICLES } from './game-catalog.js';
 import { buildVehicle, preloadVehicles,vehicleAvailable } from './vehicles.js';
 import { collectionPage, vehiclesOnPage } from './vehicle-catalog.js';
 import { disposeVehicle } from './vehicle-modeler.js';
 import { updateCustomization, setCustomWrapping } from './vehicle-customization.js';
+
+// Neon spill and exhaust flames are camera-facing effects. Their bounds
+// would shrink the car on the turntable when a player mounts a new exhaust.
+function coachworkBounds(group){
+  const bounds=new THREE.Box3(),part=new THREE.Box3();
+  group.traverseVisible(o=>{
+    if(!o.isMesh||o.material.isShaderMaterial)return;
+    if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+    bounds.union(part.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
+  });
+  return bounds;
+}
+
+// The road has an opaque floor. A transparent studio canvas also needs a
+// coverage mask for the additive spill, including around exhaust flames.
+function studioLighting(model){
+  const spill=model.group.getObjectByName('Luz bajo el chasis')?.material;
+  if(!spill)return;
+  spill.premultipliedAlpha=true;
+  spill.fragmentShader=spill.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+    gl_FragColor.a=clamp(max(max(gl_FragColor.r,gl_FragColor.g),gl_FragColor.b),0.,1.);`);
+}
 
 /** Fit the actual model, including its depth, inside the perspective viewport. */
 export function garageCameraFrame(bounds,aspect,fov=40){
@@ -33,10 +61,11 @@ export class GarageView {
     this.onSelect=onSelect;
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-    this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.05;
+    this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.68;
     this.renderer.setClearColor('#15191e',0);this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFShadowMap;
     this.renderer.domElement.setAttribute('aria-label','Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
     this.scene=new THREE.Scene();this.camera=new THREE.PerspectiveCamera(36,1,.05,180);
+    this.drawCar=animeEdges(this.renderer,this.scene,this.camera);
     const room=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);
     this.environmentTarget=pmrem.fromScene(room,.06);this.scene.environment=this.environmentTarget.texture;this.scene.environmentIntensity=.5;
     room.dispose();pmrem.dispose();
@@ -50,13 +79,19 @@ export class GarageView {
     for(const light of [ambient,key,fill,rim]){this.scene.add(light);this.lights.push(light);}
     this.floor=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.ShadowMaterial({color:'#050a12',opacity:.28,depthWrite:false}));
     this.floor.rotation.x=-Math.PI/2;this.floor.position.y=-.015;this.floor.receiveShadow=true;this.scene.add(this.floor);
+    this.night=garageNight();this.film=new CarFilm();
+    this.inspection=new THREE.DirectionalLight('#ffeddb',3.95);
+    this.inspection.position.set(3,-6,3);this.inspection.visible=false;this.scene.add(this.inspection);
+    this.illuminate=garageLighting(this.scene,this.lights,this.floor.material);
+    this.cardLights=this.lights.map(light=>light.clone());
     this.lineup=new THREE.Group();this.scene.add(this.lineup);
     this.rowDirection=new THREE.Vector3(3.2,0,-2.8).normalize();this.spacing=3.6;this.slideTarget=new THREE.Vector3();
     this.models=new Map();this.displays=new Map();this.modelData=new Map();this.thumbnails=new Map();this.thumbnailPending=new Map();
     this.pendingModels=new Map();this.modelRequests=new Map();this.pageVersion=0;this.visible=false;this.page=null;this.mode='detail';this.presentation='garage';
     this.selectedId=VEHICLES[0].id;const motion=matchMedia('(prefers-reduced-motion: reduce)');this.reducedMotion=motion.matches;motion.addEventListener('change',e=>{this.reducedMotion=e.matches;});
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=true;this.controls.enablePan=false;
-    this.controls.minPolarAngle=.3;this.controls.maxPolarAngle=Math.PI/2-.07;this.controls.enabled=false;
+    this.controls.addEventListener('start',()=>{this.previewAngle=null;});
+    this.controls.minPolarAngle=.01;this.controls.maxPolarAngle=Math.PI*.992;this.controls.enabled=false;
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();
     let start;
     this.renderer.domElement.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;start=[e.clientX,e.clientY];this.renderer.domElement.setPointerCapture(e.pointerId);});
@@ -76,6 +111,7 @@ export class GarageView {
   }
   loadPage(page){
     if(this.page===page)return;
+    this.finishService();this.cancelPreview();
     this.pageVersion++;for(const data of this.modelData.values())disposeVehicle(data);
     this.lineup.clear();this.models.clear();this.modelData.clear();this.displays.clear();this.pendingModels.clear();this.modelRequests.clear();this.page=page;
     this.pageVehicles=(this.allowedIds?VEHICLES.filter(v=>this.allowedIds.includes(v.id)):vehiclesOnPage(VEHICLES,page)).filter(vehicleAvailable);
@@ -85,8 +121,8 @@ export class GarageView {
     }
     this.selectedId=this.pageVehicles[0].id;this.positionLineup(true);
   }
-  async ensureModel(id,quality='garage'){
-    const current=this.modelData.get(id);if(current&&current.group.userData.studioQuality===quality)return true;
+  async ensureModel(id,quality='garage',refresh=false){
+    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality)return true;
     const key=`${id}:${quality}`;if(this.pendingModels.has(key))return this.pendingModels.get(key);
     const version=this.pageVersion,request=Symbol(id);this.modelRequests.set(id,request);
     const promise=(async()=>{
@@ -94,16 +130,16 @@ export class GarageView {
       await preloadVehicles(vehicle,quality);
       if(this.pageVersion!==version||this.modelRequests.get(id)!==request)return false;
       const data=buildVehicle(vehicle,{quality,environment:this.scene.environment});
+      studioLighting(data);
       const old=this.modelData.get(id);if(old)disposeVehicle(old);
       const group=data.group;group.userData.studioQuality=quality;group.userData.vehicleId=id;group.rotation.y=-.22;
       group.updateWorldMatrix(true,true);
-      const bounds=new THREE.Box3().setFromObject(group),size=bounds.getSize(new THREE.Vector3());
-      // Asset pipelines use different units. Normalize for a coherent toy shelf.
+      const bounds=coachworkBounds(group),size=bounds.getSize(new THREE.Vector3());
       const scale=3.25/Math.max(size.x,size.z);group.scale.multiplyScalar(scale);group.updateWorldMatrix(true,true);
-      const fitted=new THREE.Box3().setFromObject(group),center=fitted.getCenter(new THREE.Vector3());
+      const fitted=coachworkBounds(group),center=fitted.getCenter(new THREE.Vector3());
       group.position.set(-center.x,-fitted.min.y,-center.z);
-      group.rotation.y=this.reducedMotion?-.22:-.42;
-      group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+      group.rotation.y=this.mode==='customize'?0:refresh||this.reducedMotion?-.22:-.42;
+      group.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial){o.castShadow=!o.material.transparent;o.receiveShadow=true;}});
       this.displays.get(id).add(group);this.models.set(id,group);this.modelData.set(id,data);return true;
     })();
     this.pendingModels.set(key,promise);
@@ -132,6 +168,7 @@ export class GarageView {
   }
   async showPage(page){this.loadPage(page);this.mode='detail';await this.ensureModel(this.selectedId);this.resize();this.loadNeighbors();}
   async select(id){
+    this.finishService();this.cancelPreview();
     if(!VEHICLES.some(v=>v.id===id))return;
     if(this.allowedIds&&!this.allowedIds.includes(id))return;
     const page=this.allowedIds?'owned':collectionPage(id),changed=this.page!==page;this.loadPage(page);this.selectedId=id;
@@ -140,7 +177,119 @@ export class GarageView {
   }
   customize(patch){
     const model=this.modelData.get(this.selectedId);if(!model?.materials&&!model?.setCustomization)return false;
-    this.thumbnails.delete(this.selectedId);return updateCustomization(model,patch);
+    if(this.trial){
+      Object.assign(this.trial.tint,patch);
+      model.setCustomization(patch);this.dressCrew(model);return false;
+    }
+    this.thumbnails.delete(this.selectedId);
+    const result=updateCustomization(model,patch);
+    if(this.mode==='customize')this.dressCrew(model);
+    return result;
+  }
+  bindCinema(button,light){
+    this.cinema?.stop();
+    const editor=this.host.closest('#garage-content');
+    this.cinema=bindFilm(this.film,button,{
+      host:this.host,model:()=>this.modelData.get(this.selectedId).serviceCar,light:()=>light.click(),draw:()=>this.resize(),
+      open:()=>{
+        if(this.mode!=='customize'||this.service||!this.visible||!this.modelData.get(this.selectedId)?.serviceCar)return false;
+        this.previewAngle=null;
+        editor.classList.add('in-film');
+      },
+      close:()=>editor.classList.remove('in-film')
+    });
+    this.filmButton=button;
+  }
+  bindBayLight(button){
+    bindGarageLight(button,this.night,night=>{this.night=night;});
+  }
+  dressCrew(model){
+    if(!model?.serviceCar)return;
+    const {paint,secondary,rims}=model.materials;
+    const palette={paint:'#'+paint.color.getHexString(),accent:'#'+secondary.color.getHexString(),rim:'#'+rims.color.getHexString()};
+    const id=[palette.paint,palette.accent,model.skin?.foil||palette.rim].join('/');
+    if(id===this.suitId)return;
+    this.hangar??=createHangar(this.scene,this.renderer,{contact:true});
+    this.hangar.suit(model.serviceCar,palette);
+    this.suitId=id;
+  }
+  finishService(){
+    if(this.filmButton)this.filmButton.disabled=false;
+    this.service?.dispose();this.service=null;
+    if(this.removed){disposeVehicle(this.removed);this.removed=null;}
+    const settled=this.onFitted;this.onFitted=null;settled?.();
+  }
+  startService(job,donor){
+    this.finishService();
+    if(this.reducedMotion||this.trial||this.mode!=='customize'||!this.visible)return;
+    const model=this.modelData.get(this.selectedId);
+    if(!model?.serviceCar)return;
+    this.previewRev=0;
+    if(this.filmButton)this.filmButton.disabled=true;
+    this.service=serviceOnModel(model,job,donor);this.serviceTime=0;
+    this.service.step(0);
+    const [yaw,pitch]=serviceCamera(job,model.serviceCar.opt,donor&&isCompleteKit(donor.kit,model.kit));
+    this.servicePitch=Math.PI/2-THREE.MathUtils.degToRad(pitch);
+    this.previewAngle=THREE.MathUtils.degToRad(yaw)+model.group.rotation.y;
+  }
+  // A trial has no persistent side effects. Retain the old assembly until
+  // the last removed wheel is out of view or the user cancels the fitting.
+  cancelPreview(){
+    if(!this.trial)return;
+    const {id,base}=this.trial;
+    this.trial=null;
+    const staged=this.modelData.get(id);
+    if(staged&&staged!==base)disposeVehicle(staged);
+    this.displays.get(id).add(base.group);
+    this.modelData.set(id,base);this.models.set(id,base.group);
+    this.dressCrew(base);
+  }
+  previewKit(key,kit,skinColors){
+    this.finishService();
+    const id=this.selectedId,shown=this.modelData.get(id);
+    if(!shown||this.mode!=='customize')return;
+    const data=buildVehicle(shown.vehicle,{quality:'garage',environment:this.scene.environment,previewKit:kit});
+    studioLighting(data);
+    const group=data.group;
+    group.position.copy(shown.group.position);
+    group.quaternion.copy(shown.group.quaternion);
+    group.scale.copy(shown.group.scale);
+    group.userData.vehicleId=id;
+    group.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial){o.castShadow=!o.material.transparent;o.receiveShadow=true;}});
+    this.trial??={id,base:shown,tint:{}};
+    if(key==='skin')this.trial.tint=skinColors??{};
+    if(this.trial.tint) data.setCustomization(this.trial.tint);
+    shown.group.removeFromParent();
+    if(this.trial.base!==shown)disposeVehicle(shown);
+    this.displays.get(id).add(group);
+    this.models.set(id,group);this.modelData.set(id,data);
+    this.dressCrew(data);
+    this.focusPiece(key);
+  }
+  installPreview(previous,kit,piece,settled){
+    if(!this.trial)return;
+    const {id,base,tint}=this.trial;
+    this.trial=null;
+    this.thumbnails.delete(id);
+    const data=this.modelData.get(id);
+    if(Object.keys(tint).length)updateCustomization(data,tint);
+    if(piece)this.startService(serviceFor(previous,kit,piece),base.serviceCar);
+    if(this.service){
+      this.removed=base;
+      this.onFitted=settled;
+    }else{
+      disposeVehicle(base);
+      settled?.();
+    }
+  }
+  focusPiece(key){
+    // Show the face that changed. User input cancels the short turntable move.
+    const rear=['plate','plateStyle','exhaust','flame','wing'].includes(key);
+    const side=['rims','tires','brakes','lettering','label','neon'].includes(key);
+    const theta=rear?(key.startsWith('plate')?2.72:2.28):side?1.28:.58;
+    const current=this.controls.getAzimuthalAngle();
+    this.previewAngle=current+Math.atan2(Math.sin(theta-current),Math.cos(theta-current));
+    this.previewRev=!this.reducedMotion&&['engine','turbo','exhaust','flame'].includes(key)?.62:0;
   }
   async uploadWrap(file){
     if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw new Error('Usa una imagen PNG, JPG o WEBP de hasta 8 MB.');
@@ -150,6 +299,7 @@ export class GarageView {
   }
   async mount(host,selectedId,{presentation='garage',allowedIds=null}={}){
     if(JSON.stringify(this.allowedIds)!==JSON.stringify(allowedIds))this.page=null;this.allowedIds=allowedIds;
+    this.finishService();this.cancelPreview();
     this.presentation=presentation;this.host=host;host.appendChild(this.renderer.domElement);
     this.renderer.domElement.setAttribute('aria-label',presentation==='home'?'Tu miniatura en 3D. Abrir garaje.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
     this.resizeObserver.disconnect();this.resizeObserver.observe(host);this.visible=true;
@@ -157,26 +307,45 @@ export class GarageView {
     await this.ensureModel(selectedId);if(this.host!==host||this.selectedId!==selectedId)return;
     this.positionLineup(true);this.resize();this.loadNeighbors();
   }
-  hide(){this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
+  hide(){this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
   setGraphics(policy){this.renderer.shadowMap.enabled=policy.shadowSize>0;}
   resize(){
     if(!this.host||!this.visible)return;
     const width=this.host.clientWidth,height=this.host.clientHeight;if(!width||!height)return;
-    this.renderer.setSize(width,height);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();this.setView(this.mode,true);
+    this.renderer.setSize(width,height);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();
+    // Rotating the phone or opening a panel must preserve the chosen angle.
+    if(this.mode!=='customize'||!this.controls.enabled)this.setView(this.mode);
   }
   setView(mode){
+    this.cinema?.stop();
+    if(mode!=='customize'){this.finishService();this.cancelPreview();}
+    this.previewAngle=null;this.previewRev=0;
     this.mode=mode;this.positionLineup(mode==='customize');
+    this.camera.fov=mode==='customize'?49:36;
+    this.camera.updateProjectionMatrix();
     const bounds=new THREE.Box3(new THREE.Vector3(-1.4,0,-1.65),new THREE.Vector3(1.4,1.65,1.65));
     const frame=mode!=='customize'?studioCameraFrame(this.camera.aspect,this.camera.fov):garageCameraFrame(bounds,this.camera.aspect,this.camera.fov);
+    if(mode==='customize'){
+      const model=this.modelData.get(this.selectedId);
+      if(model)model.group.rotation.y=0;
+      this.dressCrew(model);
+      frame.distance=THREE.MathUtils.clamp(frame.distance*.782,4.31,7.3);
+      frame.target.set(-.12,.8,.09);
+      frame.position.setFromSphericalCoords(frame.distance,1.27,.65).add(frame.target);
+    }
     this.camera.position.copy(frame.position);this.controls.target.copy(frame.target);this.camera.lookAt(frame.target);
-    this.controls.minDistance=frame.distance*.65;this.controls.maxDistance=frame.distance*2;
+    this.controls.minDistance=mode==='customize'?2.7:frame.distance*.65;
+    this.controls.maxDistance=mode==='customize'?8.1:frame.distance*2;
     this.controls.enabled=mode==='customize';this.controls.update();
+    if(this.presentation==='garage')this.renderer.domElement.setAttribute('aria-label',this.controls.enabled?
+      'Taller 3D. Arrastra para girar y pellizca para acercarte.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
     this.renderer.domElement.style.touchAction=mode==='customize'?'none':'pan-y';
     for(const [id,display]of this.displays)display.visible=mode==='customize'?id===this.selectedId:this.presentation==='garage'||id===this.selectedId;
   }
   async showView(mode){this.setView(mode);}
   orbit(x,y,dt){
     if(!this.visible||this.mode!=='customize'||Math.abs(x)+Math.abs(y)<.01)return;
+    this.previewAngle=null;
     const offset=this.camera.position.clone().sub(this.controls.target),spherical=new THREE.Spherical().setFromVector3(offset);
     spherical.theta-=x*dt*1.8;spherical.phi=THREE.MathUtils.clamp(spherical.phi+y*dt*1.3,this.controls.minPolarAngle,this.controls.maxPolarAngle);
     this.camera.position.copy(this.controls.target).add(offset.setFromSpherical(spherical));this.controls.update();
@@ -188,14 +357,16 @@ export class GarageView {
     const promise=(async()=>{
       const vehicle=VEHICLES.find(v=>v.id===id);await preloadVehicles(vehicle,'race');
       const model=buildVehicle(vehicle,{quality:'race',environment:this.scene.environment}),scene=new THREE.Scene();scene.environment=this.scene.environment;scene.environmentIntensity=.5;
-      for(const light of this.lights)scene.add(light.clone());
+      studioLighting(model);
+      for(const light of this.cardLights)scene.add(light.clone());
       scene.add(model.group);model.group.rotation.y=-.22;model.group.updateWorldMatrix(true,true);
       const width=384,height=220,camera=new THREE.PerspectiveCamera(36,width/height,.05,180);
-      const frame=garageCameraFrame(new THREE.Box3().setFromObject(model.group),width/height,36);
+      const frame=garageCameraFrame(coachworkBounds(model.group),width/height,36);
       camera.position.copy(frame.position);camera.lookAt(frame.target);camera.updateMatrixWorld();
       // Fit the visible silhouette, rather than empty corners of a world AABB.
       let extent=0;const projected=new THREE.Vector3();
       model.group.traverseVisible(node=>{
+        if(node.material?.isShaderMaterial)return;
         const positions=node.geometry?.attributes.position;if(!positions)return;
         for(let i=0;i<positions.count;i++){
           projected.fromBufferAttribute(positions,i).applyMatrix4(node.matrixWorld).project(camera);
@@ -216,12 +387,50 @@ export class GarageView {
   }
   update(dt){
     if(!this.visible)return;
+    if(this.previewAngle!=null&&this.controls.enabled){
+      const offset=this.camera.position.clone().sub(this.controls.target);
+      const orbit=new THREE.Spherical().setFromVector3(offset);
+      const delta=this.previewAngle-orbit.theta;
+      const step=this.reducedMotion?1:1-Math.exp(-10*dt);
+      orbit.theta+=Math.atan2(Math.sin(delta),Math.cos(delta))*step;
+      const pitch=this.service?this.servicePitch:1.28;
+      orbit.phi+=(pitch-orbit.phi)*step;
+      if(step===1||Math.abs(Math.sin(delta/2))<.001&&Math.abs(orbit.phi-pitch)<.002)this.previewAngle=null;
+      this.camera.position.copy(this.controls.target).add(offset.setFromSpherical(orbit));
+    }
+    const serviceCar=this.modelData.get(this.selectedId)?.serviceCar;
+    const lap=serviceCar&&this.film.advance(serviceCar,dt);
+    this.modelData.get(this.selectedId)?.power?.update(lap?.input??{dt:this.reducedMotion?0:dt,rev:this.service?.powerPulse(this.serviceTime)||(this.previewRev>0?.87:0)});
+    if(this.service&&!this.service.step(this.serviceTime+=dt))this.finishService();
+    this.previewRev=Math.max(0,(this.previewRev||0)-dt);
     this.lineup.position.lerp(this.slideTarget,this.reducedMotion?1:1-Math.exp(-9*dt));
     if(this.mode!=='customize')for(const [id,model]of this.models){
       const target=id===this.selectedId?-.22:-.42;
       model.rotation.y+=(target-model.rotation.y)*(this.reducedMotion?1:1-Math.exp(-8*dt));
     }
     this.host?.setAttribute('aria-busy',String(this.lineup.position.distanceTo(this.slideTarget)>.005||this.mode!=='customize'&&[...this.models].some(([id,model])=>Math.abs(model.rotation.y-(id===this.selectedId?-.22:-.42))>.005)));
-    if(this.controls.enabled)this.controls.update();this.renderer.render(this.scene,this.camera);
+    if(this.controls.enabled)this.controls.update();
+    const car=this.service?.displayedCar??serviceCar;
+    const view=this.film.active&&car?this.film.update(car,this.camera.aspect):this.camera;
+    car?.suspension?.update();
+    this.inspection.visible=this.mode==='customize'&&!this.film.active&&view.position.y<0;
+    if(this.hangar){
+      this.workshopTime=(this.workshopTime||0)+(this.reducedMotion?0:dt);
+      const enabled=this.mode==='customize'&&!this.inspection.visible;
+      const dark=enabled&&this.film.dark(this.night);
+      const tail=dark||lap?car?.materials.Pilotos:null;
+      if(this.nightTail!==tail){
+        if(this.nightTail)setStopPower(this.nightTail,this.tailPower);
+        this.nightTail=tail;
+        if(tail){this.tailPower=tail.emissiveIntensity;setStopPower(tail,.19);}
+      }
+      if(tail)setStopPower(tail,lap?.state.brake>.08?2.94:dark?.19:.055);
+      this.illuminate(dark,enabled,245,lap?.state);
+      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined,lap?.state);
+    }
+    try{
+      this.drawCar(animeDefaults,car,view);
+      this.cinema?.afterFrame();
+    }finally{lap?.restore();}
   }
 }

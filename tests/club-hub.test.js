@@ -41,7 +41,8 @@ test('garage starts with owned cars, distinguishes obtainable models, and retain
   const html=renderLeague({league,page,selection:'car:coda'});
   assert.match(html,/data-league-inspect="coda"/);
   assert.match(html,/data-pit-drive="coda"/);
-  assert.match(html,/Elegir como objetivo/);
+  assert.match(html,/data-league-quick data-earn-cards="coda" data-pit-drive="coda"/);
+  assert.doesNotMatch(html,/Elegir como objetivo|data-economy-focus/);
   league.transaction(s=>{s.cards.borough=10;});
   assert.ok(clubOverview(league).available.some(v=>v.id==='borough'));
   league.unlock('borough');

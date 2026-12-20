@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES,LEAGUE_KEY,acquisition} from '../src/league.js';
-import {VEHICLES} from '../src/config.js';
+import {VEHICLES} from '../src/game-catalog.js';
 import {vehiclePowerClass} from '../src/vehicle-regulations.js';
 import {calendarFor,localDay,trophyPrize} from '../src/club-calendar.js';
 import {nextDrive} from '../src/driver-journey.js';
@@ -24,7 +24,9 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
  const home=renderDriverHome(l,{});
  assert.equal((home.match(/data-pilot-go/g)||[]).length,1);
  assert.doesNotMatch(home,/data-league-launch|<details|data-pit-filter/);
- assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Borough Cooper'));
+ assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Cobra 427 #003'));
+ assert.match(home,/data-league-thumbnail="coda"[^>]*raptor-0-meta\.webp/);
+ assert.match(home,/data-league-thumbnail="borough"[^>]*velo-11-meta\.webp/);
  assert.match(dailyContents(l),/Recoger 60 CR/);
  assert.equal(before,JSON.stringify(l.state));
 });
@@ -145,7 +147,7 @@ test('the promotion screen follows the home objective, even after browsing locke
  assert.match(school,/Tu liga · Club/);
  assert.match(school,/Próximo ascenso[\s\S]*Bosque[\s\S]*Tu primera vuelta[\s\S]*Empezar a correr/);
  assert.match(route('tokyo'),/Ver tu próximo ascenso · Bosque/);
- assert.match(route(),/Siguiente paso[\s\S]*Borough Cooper[\s\S]*Correr gratis/);
+ assert.match(route(),/Siguiente paso[\s\S]*Cobra 427 #003[\s\S]*Correr gratis/);
  for(let i=0;i<3;i++)finish(league,quick(league),4);
  assert.match(route(),/Ver desbloqueo/);
  const receipt=league.unlock('borough');

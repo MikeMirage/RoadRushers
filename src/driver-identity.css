@@ -1,0 +1,170 @@
+/* Two independent marks: team livery and earned rank. Keep wallet and actions fixed. */
+.prl-team,.driver-strip .driver-pass .prl-team{
+  position:relative;display:block;flex:none;width:100%;aspect-ratio:1;overflow:hidden;color:#fff;
+  background:linear-gradient(0deg,#0007,transparent 55%),var(--livery);box-shadow:0 2px 4px #01040f70
+}
+.prl-team svg,.driver-strip .driver-pass .prl-team svg{display:block;width:100%;height:100%;box-sizing:border-box;padding:21%;filter:drop-shadow(0 1px 1px #000b) drop-shadow(0 0 2px #0006)}
+.prl-team[data-cloth]{aspect-ratio:8/5;display:grid;place-items:center}
+.prl-team[data-cloth] svg{width:38.75%;height:auto;padding:0}
+.prl-team::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 1px #fff9,inset 0 0 0 1px #ffffff38;background:linear-gradient(155deg,#fff2 5%,#ffffff08 48%,transparent 49%)}
+
+.pit-driver [data-current-team]{display:block;width:48px}
+body :is(#playground-hub,.meta-frame) .driver-strip button.driver-pass{
+  display:flex;align-items:center;gap:clamp(3px,1vw,6px);padding:0;container-type:inline-size;position:relative
+}
+.driver-strip .driver-pass [data-current-team]{display:block;flex:none;width:clamp(32px,24cqi,44px)}
+body :is(#playground-hub,.meta-frame) .driver-strip .driver-pass img.prl-rank-icon{
+  width:clamp(31px,23cqi,44px);height:auto;aspect-ratio:1;object-fit:contain;box-shadow:none;border:0;border-radius:0
+}
+body :is(#playground-hub,.meta-frame) .driver-pass .prl-id small{color:var(--metal);font:800 clamp(10px,6.5cqi,12px)/1.2 'DM Sans',sans-serif}
+body .driver-strip .driver-pass .prl-id{display:grid;min-width:0;flex:1;gap:2px}
+body .driver-strip .driver-pass .prl-id b{font:italic 800 18px/1 'Barlow Condensed',sans-serif}
+body .driver-strip .driver-pass .prl-id progress,.prl-rank-card footer progress{display:block;appearance:none;height:4px;width:100%;margin:0;border:0;border-radius:4px;overflow:hidden;background:#3b4357;accent-color:var(--metal)}
+.prl-id progress::-webkit-progress-bar,.prl-rank-card progress::-webkit-progress-bar{background:#3b4357}
+.prl-id progress::-webkit-progress-value,.prl-rank-card progress::-webkit-progress-value{background:linear-gradient(90deg,#0085ff,var(--metal))}
+@container (max-width:132px){
+  .driver-strip .driver-pass [data-current-team]{width:34px;margin-right:9px;align-self:flex-start}
+  body :is(#playground-hub,.meta-frame) .driver-strip .driver-pass img.prl-rank-icon{width:28px;position:absolute;left:18px;bottom:-1px;filter:drop-shadow(0 1px 2px #000)}
+}
+@container (max-width:175px){
+  body :is(#playground-hub,.meta-frame) .driver-pass .prl-id small{font:700 12px/1 'Barlow Condensed',sans-serif}
+}
+.pit-driver-profile .prl-name,.prl-rank-card footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pit-driver-profile .prl-name h1{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prl-name>*+*{flex:none}
+.pit-driver-profile .prl-rank-card,.pilot-dialog .prl-promotion{
+  position:relative;isolation:isolate;display:grid;align-items:center;gap:10px;overflow:hidden;
+  grid-template-columns:36% 1fr;padding:14px;border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--metal) 76%,#192442);
+  background:radial-gradient(ellipse at 7% 10%,color-mix(in srgb,var(--metal) 51%,transparent),transparent 58%),linear-gradient(130deg,#102746,#0a0c20 68%);
+  color:#fff;text-align:left
+}
+.prl-rank-card::before,.prl-promotion::before{
+  content:"";position:absolute;inset:0 0 0 -25%;z-index:-1;transform:skew(-24deg);
+  background:conic-gradient(#fff2 25%,transparent 0 50%,#fff2 0 75%,transparent 0) 0 0/26px 26px;mask-image:linear-gradient(95deg,#000,transparent 65%)
+}
+.prl-rank-card[data-rank="35"],.prl-promotion[data-rank="35"]{
+  background:radial-gradient(ellipse at 5% 0,#007e9a,transparent 54%),radial-gradient(ellipse at 42% 55%,#482487,transparent 52%),#0b0c23
+}
+.prl-rank-card .prl-rank-icon,.prl-promotion .prl-rank-icon{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 7px #0009)}
+.prl-rank-card>div,.prl-promotion>div{display:grid;justify-items:start;gap:5px}
+.prl-rank-card small,.pilot-dialog .prl-promotion small{display:block;font:italic 800 15px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;background:#0a0d18;color:white;border-left:4px solid #ff1134;padding:4px 7px}
+.prl-rank-card strong,.pilot-dialog .prl-promotion strong{font:italic 800 clamp(25px,8.4vw,36px)/1 'Barlow Condensed',sans-serif;color:var(--metal);text-transform:uppercase}
+[data-rank="35"]:is(.prl-promotion,.prl-rank-card) strong{background:linear-gradient(110deg,#71ffff,#debaff,#ff75c8,#71ffff) 0/170% auto;background-clip:text;color:transparent}
+.prl-rank-card span,.prl-promotion span{font:800 13px/1.2 'DM Sans',sans-serif;color:#dce9ff}
+.prl-rank-card footer{grid-column:1/-1;flex-wrap:wrap;border-top:1px solid #fff3;padding-top:10px;font-size:13px}
+.prl-rank-card footer b{color:var(--metal)}
+.prl-rank-card footer progress{height:7px}
+.pit-driver-profile prl-teams{scroll-margin-block-start:85px;display:block;background:#191e2a;border:1px solid #343d50;border-radius:8px}
+prl-teams summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:10px 12px;font:600 12px/1.3 'DM Sans',sans-serif;color:#bfd1eb}
+prl-teams summary::-webkit-details-marker{display:none}
+prl-teams summary .prl-team{width:46px}
+prl-teams summary b{display:block;font-size:17px;color:white}
+prl-teams summary em{margin-left:auto;color:#85e9ff;font:italic 800 17px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+prl-teams details[open] em{display:none}
+prl-teams details[open] summary::after{margin-left:auto}
+prl-teams details[open] summary .prl-team{width:78px}
+prl-teams [role=status]:not(:empty){display:block;padding:10px;color:#ffdf73}
+.pilot-dialog .prl-promotion{grid-template-columns:clamp(54px,8dvh,80px) 1fr auto;gap:8px;padding:5px 10px;margin:10px auto}
+.pilot-dialog .prl-promotion strong{font-size:clamp(22px,7vw,30px)}
+.pilot-dialog .prl-promotion small{font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+  .prl-promotion[data-shine] img{animation:prl-promote .65s .36s both}
+  .prl-promotion[data-shine]::after{content:"";position:absolute;inset:-20% 0;width:28%;pointer-events:none;background:linear-gradient(90deg,transparent,#fff7,transparent);animation:prl-sweep .68s .8s both}
+  .prl-rank-card[data-rank="35"][data-shine] strong{animation:prl-phase 4s infinite alternate ease-in-out}
+}
+@keyframes prl-promote{0%{transform:perspective(260px) rotateY(-80deg) scale(.4);opacity:0}65%{transform:perspective(260px) rotateY(10deg) scale(1.13);opacity:1}100%{transform:none}}
+@keyframes prl-sweep{from{transform:translateX(-160%) skew(-23deg)}to{transform:translateX(490%) skew(-23deg)}}
+@keyframes prl-phase{to{background-position:100%}}
+@media(max-width:355px){
+  body :is(#playground-hub,.meta-frame) header.driver-strip .pilot-wallet{font-size:16px;padding-inline:2px;gap:3px}
+  body :is(#playground-hub,.meta-frame) header.driver-strip{gap:4px;padding-inline:3px}
+}
+@container (max-width:118px){
+  body :is(#playground-hub,.meta-frame) .driver-pass .prl-id small{font-size:11px;letter-spacing:-.15px}
+}
+
+.prl-team text{font:italic 800 33px 'Barlow Condensed',sans-serif}
+[data-shape="Escudo"]{clip-path:polygon(50% 0,97% 12%,95% 60%,83% 78%,50% 100%,17% 78%,5% 60%,3% 12%)}
+[data-shape="Bandera"]{clip-path:polygon(0 12%,31% 4%,69% 12%,100% 4%,100% 87%,67% 96%,31% 88%,0 97%)}
+[data-shape="Emblema"]{clip-path:polygon(50% 0,95% 23%,95% 76%,50% 100%,5% 76%,5% 23%)}
+[data-shape="Redondo"]{border-radius:50%}
+[data-shape="Placa"]{border-radius:20%}
+prl-teams .prl-studio{display:grid;padding:0 12px 12px;gap:10px}
+prl-teams .prl-studio [hidden]{display:none}
+prl-teams .prl-studio>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+prl-teams .prl-studio :is(.prl-team-grid,.prl-shapes){grid-template-columns:repeat(5,minmax(0,1fr))}
+prl-teams .prl-studio .prl-team-grid{overflow-y:auto;max-height:150px;overscroll-behavior:contain;position:relative;scroll-snap-type:y proximity}
+:is(#playground-hub,dialog.pilot-dialog) prl-teams .prl-studio button:not(.pit-go),prl-teams .prl-studio label{
+  display:flex;align-items:center;justify-content:center!important;gap:6px;box-sizing:border-box;height:46px;min-width:0;width:100%;
+  margin:0;background:#101521;color:#d7e3f8!important;border:1px solid #354154;border-radius:7px;
+  padding:0;box-shadow:none;font:700 13px/1.1 'DM Sans',sans-serif;scroll-snap-align:start
+}
+:is(#playground-hub,dialog.pilot-dialog) prl-teams .prl-studio button[aria-pressed=true]{border-color:#44dfff;background:linear-gradient(#034f8e,#132853);color:white!important;box-shadow:inset 0 -3px #44dfff}
+prl-teams .prl-studio button svg,prl-teams .prl-shapes i{display:block;width:27px;height:27px}
+prl-teams .prl-shapes i{background:currentColor}
+prl-teams .prl-studio .prl-colors{grid-template-columns:repeat(3,minmax(0,1fr))}
+prl-teams .prl-studio .prl-colors label{font-size:clamp(11px,3.2vw,13px);gap:4px;cursor:pointer}
+prl-teams .prl-colors input[type=color]{cursor:pointer;width:clamp(22px,7vw,32px);height:34px;background:none;border:0;padding:0}
+prl-teams .prl-studio .prl-letter input{width:65px;margin:0;padding:0;height:36px;border:1px solid #73d9ff;border-radius:5px;text-transform:uppercase;font:italic 800 24px 'Barlow Condensed',sans-serif;text-align:center}
+prl-teams .prl-letter input:invalid{outline:2px solid #ff4358}
+prl-teams .prl-studio .prl-team-actions{grid-template-columns:1fr 2fr;align-items:center}
+#playground-hub prl-teams .prl-team-actions .pit-go{margin:0;min-height:52px;font-size:21px}
+prl-teams :is(button,summary,input):focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@media(max-width:355px),(max-height:680px){
+  prl-teams .prl-studio .prl-team-grid{max-height:98px}
+  prl-teams .prl-studio label{font-size:11px}
+  prl-teams details[open] summary .prl-team{width:60px}
+}
+
+
+prl-teams .team-views{display:flex;gap:3px;background:#080f20cb;border:1px solid #6681ac77;padding:2px;border-radius:7px}
+:is(#playground-hub,dialog.pilot-dialog) prl-teams .team-views button[data-view-team]{
+  flex:1;min-width:0;min-height:38px;padding:0 6px;border:0;border-radius:5px;background:transparent;color:#c1d3ed;
+  text-transform:none;box-shadow:none;font:700 clamp(11px,3.1vw,13px)/1 'DM Sans',sans-serif
+}
+:is(#playground-hub,dialog.pilot-dialog) prl-teams .team-views button[data-view-team][aria-pressed=true]{
+  color:white;background:linear-gradient(#1074bd,#024480);box-shadow:inset 0 -2px #43dbff
+}
+prl-teams .prl-input-feedback:empty{display:none}
+@media(max-height:620px){
+  .pit-driver-profile prl-teams{scroll-margin-block-start:66px}
+  prl-teams details[open] summary{padding-block:6px}
+  prl-teams .prl-studio{gap:6px;padding-bottom:8px}
+}
+
+/* The country replaces only the fabric. The emblem stays on the driver pass. */
+prl-teams .prl-studio label.flag-choice{justify-content:space-between!important;padding:0 8px;font-size:12px}
+.flag-choice select{width:62%;height:36px;padding:0 8px;color:white;background:#1b2942;border:1px solid #405575;border-radius:5px;font:700 14px 'DM Sans',sans-serif}
+.prl-team[data-national]{aspect-ratio:4/3}
+.debut-panel .prl-studio .prl-team-grid{max-height:98px}
+@media(max-height:735px){.debut-panel .prl-studio .prl-team-grid{max-height:46px}}
+@media(max-height:630px){.debut-panel .team-proof .prl-team[data-cloth]{max-width:57px}}
+body #club-setup.has-collection:not(.choosing-car) .setup-cars:has(.flag-duel) .race-photo{flex-basis:clamp(148px,25dvh,300px)}
+body #club-setup .preview-grid.flag-duel>:is(.chosen-racer,.grid-opponent){
+ position:relative;isolation:isolate;grid-template-rows:1fr 21px 23px;height:clamp(158px,29dvh,270px);
+ border:0;background:radial-gradient(ellipse at 50% 65%,#1456ad,transparent 70%);border-radius:4px
+}
+body #club-setup .preview-grid.flag-duel>.grid-opponent{background:radial-gradient(ellipse at 50% 65%,#b0243f,transparent 70%)}
+body #club-setup .flag-duel prl-showcase{position:absolute;top:0;width:min(100%,22dvh);aspect-ratio:4/3;z-index:-1}
+body #club-setup .flag-duel prl-showcase .prl-team{position:absolute;width:88%;background-color:transparent}
+body #club-setup .flag-duel>:is(.chosen-racer,.grid-opponent)>img{grid-row:1;align-self:end;height:65%;z-index:1}
+#club-setup .flag-duel strong{grid-row:2}
+#club-setup .flag-duel>*>span{grid-row:3}
+@media(max-height:650px){
+ body #club-setup .preview-grid.flag-duel>:is(.chosen-racer,.grid-opponent){height:137px}
+ body #club-setup .flag-duel prl-showcase{width:97px}
+}
+@media(max-height:620px) and (orientation:portrait){
+ body #club-setup.has-collection:not(.choosing-car) .setup-cars:has(.flag-duel) .race-photo{min-height:105px;flex:1 0 112px}
+}
+body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-silk){
+ height:clamp(155px,32dvh,300px);margin:0 auto 4px
+}
+.winner-silk>prl-showcase{position:absolute;inset:0 0 auto;width:auto;height:65%;aspect-ratio:4/3;margin:auto}
+.winner-silk .prl-fx-object{inset:39% 0 0}
+.winner-silk prl-victory-cup{display:contents}
+.winner-silk .prl-fx-object:has(prl-victory-cup.live)>:is(canvas,svg){display:none}
+.winner-silk .prl-fx-object prl-victory-cup canvas{height:112%;max-height:none;inset:-9% 0 auto}
+.winner-silk .prl-fx-object prl-victory-cup[data-tier="2"] canvas{height:118%;top:-12%}
+@media(max-height:730px){body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-silk){height:23dvh}}

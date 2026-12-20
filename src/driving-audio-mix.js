@@ -11,9 +11,13 @@ export const SURFACE_AUDIO={
 export function drivingMix(s={},active=true){
   const speed=Math.max(0,Number.isFinite(s.speed)?s.speed:0),v=clamp(speed/31),slip=clamp(s.slip),wet=clamp(s.wetness??(s.weather==='rain' ? .8 : 0));
   const surface=SURFACE_AUDIO[s.surface]||SURFACE_AUDIO.asphalt,ground=active&&s.grounded!==false,motion=ramp(speed,1,12),skid=ramp(slip,.18,.85);
-  const throttle=s.braking?0:clamp(s.throttle??1);
+  const box=s.transmission;
+  const throttle=s.braking?0:clamp(box?.load??s.throttle??1);
+  const rev=box?clamp((box.rpm-920)/6500):v;
+  const clutch=clamp(box?.clutch);
   return {
-    engine:active ? .13+v*.07+throttle*.055 : 0,engineRate:.76+v*.60+throttle*.04,engineHz:900+throttle*1300+v*450,
+    engine:active ? (.13+v*.07+throttle*.055)*(1-.36*clutch) : 0,
+    engineRate:.76+rev*.60+throttle*.04,engineHz:900+throttle*1300+rev*450,
     tire:ground?motion*skid*.14*surface.tire*(1-wet*.65):0,tireRate:.88+v*.08,tireHz:1250+skid*450,
     loose:ground?motion*surface.loose*(.65+slip*.35):0,looseRate:(s.surface==='dirt' ? .65 : .85)+v*.16,looseHz:surface.looseHz,
     road:ground?motion*(surface.road+(s.surface==='asphalt'?wet*.015:0)):0,roadHz:surface.hz,

@@ -162,7 +162,7 @@ test('all illustration and shared icon paths emitted by the three views exist lo
   const html = ['career', 'tracks', 'modes'].map(view => render({}, {view})).join('') + renderJourneyNavigation();
   const artworks=html+render(recordsAt())+render(Object.fromEntries(events.slice(0,3).map(e=>[e.id,{bestTime:40}])));
   const paths = new Set([...artworks.matchAll(/<img[^>]*src="([^"]+)"/g)].map(match => match[1]));
-  for(const art of ['club/coastal-paddock.webp','meta/category-p1.jpg','meta/home-suzuka.jpg']) assert.ok(paths.has('/assets/prl/'+art));
+  for(const art of ['club/coastal-paddock.webp','club/studio-backdrop.webp','meta/home-suzuka.jpg']) assert.ok(paths.has('/assets/prl/'+art));
   for (const path of paths) {
     assert.ok(path.startsWith('/assets/'));
     await access(new URL(`../public${path}`, import.meta.url));

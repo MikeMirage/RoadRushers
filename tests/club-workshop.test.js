@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VEHICLES } from '../src/config.js';
+import { VEHICLES } from '../src/game-catalog.js';
+import { options, keyFor, readKit, storeKit, validateKit } from '../studio/p2/fitment.js';
+import { skins } from '../studio/p2/liveries.js';
+import { resolveWorkshopKit, saveWorkshopKit } from '../src/workshop-vehicle.js';
 import { vehiclePowerClass } from '../src/vehicle-regulations.js';
 import { loadCustomization } from '../src/vehicle-customization.js';
 import { renderGarage, renderStudioPanel, renderStudioDetail, bindStudioPalette } from '../src/vehicle-collection-ui.js';
@@ -40,9 +43,38 @@ test('every car shows its factory ratings, class and original paint, with the co
     assert.equal((panel.match(/data-studio-paint=/g)||[]).length,6);
     assert.equal((panel.match(/data-custom="color"/g)||[]).length,1);
     assert.equal((panel.match(/id="workshop-status"/g)||[]).length,1);
-    assert.equal(panel.includes('id="vehicle-wrap-file"'),Boolean(v.prototype));
-    assert.equal(panel.includes('data-custom="secondary"'),Boolean(v.prototype));
+    assert.doesNotMatch(panel,/\.glb|\/models\/|vehicle-review|garage-package/);
+    assert.match(panel,/id="vehicle-wrap-file"/);
+    for(const key of ['secondary','rimColor','glass','glassOpacity'])assert.ok(panel.includes('data-custom="'+key+'"'));
+    for(const key of [...Object.keys(options),'plate','label'])assert.ok(panel.includes('data-kit="'+key+'"'));
+    assert.equal((panel.match(/data-kit-design=/g)||[]).length,21);
+    assert.ok(panel.includes('data-kit-design="'+v.skin+'" aria-current="true"'));
+    assert.equal((panel.match(/aria-current="true"/g)||[]).length,1);
+    for(const skin of skins[v.model])assert.ok(panel.includes('data-kit-design="'+skin.id+'"'));
   }
+});
+
+test('garage copies preserve their own parts and the starter pickup survives legacy slot migration',t=>{
+  const entries=new Map();
+  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>entries.get(key)??null,setItem:(key,val)=>entries.set(key,val)
+  }});
+  t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage;});
+  const pickup=validateKit('raptor',{plate:'PRL203',rims:3,skin:skins.raptor[3].id});
+  entries.set(keyFor('raptor'),JSON.stringify(pickup));
+  assert.match(resolveWorkshopKit('raptor').skin,/^stratos-/);
+  assert.equal(saveWorkshopKit('raptor',{skin:'',plate:'REPL01',wing:2}),true);
+  assert.deepEqual(resolveWorkshopKit('coda'),pickup);
+  assert.deepEqual(readKit('raptor'),pickup);
+  assert.equal(storeKit('raptor',{...pickup,rims:1}),true);
+  assert.equal(resolveWorkshopKit('coda').rims,1);
+  assert.deepEqual(resolveWorkshopKit('raptor'),validateKit('stratos',{skin:'',plate:'REPL01',wing:2}));
+  const untouched=resolveWorkshopKit('apex');
+  assert.equal(saveWorkshopKit('c7-sport',{skin:skins.apex[0].id,lettering:1,label:'GP',engine:2}),true);
+  assert.equal(resolveWorkshopKit('c7-sport').skin,skins.apex[0].id);
+  assert.equal(resolveWorkshopKit('c7-sport').engine,2);
+  assert.deepEqual(resolveWorkshopKit('apex'),untouched);
 });
 
 test('quick paint bubbles through the native input and a custom shade clears the selection',()=>{
