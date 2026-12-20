@@ -37,8 +37,9 @@ import { clubIcon,clubWordmark } from './club-ui.js';
 import { mountBrandUI } from './prl-brand.js';
 import {loadPreferences,savePreferences,normalizePreferences,selectGraphicsPreset,graphicsPolicy} from './preferences.js';
 import {renderPreferences,renderThirdPartyNoticesBody} from './preferences-ui.js';
-import { ResultRecords,resultContext,createReport } from './results.js';
-import { renderSessionResult, rallySummary } from './results-ui.js';
+import { resultContext } from './results.js';
+import { RaceRecords,continueRivalClocks } from './race-results.js';
+import { renderSessionResult, rallySummary, updateRivalClocks } from './results-ui.js';
 import { loadAILeaderboard } from './leaderboard.js';
 import { SURFACES, WEATHER, VEHICLES } from './game-catalog.js';
 import { Circuit } from './circuit.js';
@@ -600,7 +601,7 @@ let lastGarageVehicle=null,shop=null;
 function workshopCar(){
   return [lastGarageVehicle,playgroundOptions.vehicleId].find(id=>id&&league.owns(id))||defaultDriverCar();
 }
-const resultRecords=new ResultRecords(storage);
+const resultRecords=new RaceRecords(storage);
 const ghostRecords=new GhostRecords(storage);
 const timeAttackProgress=new TimeAttackProgress(storage),timeAttackCaptures=new TimeAttackCaptureStore(storage),timeAttackContexts=new Map();
 let competition=null,competitionView='local',competitionRun=null;
@@ -619,7 +620,7 @@ if((directPractice||linkedRace)&&['chase-rally','helicopter'].includes(launchPar
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
 let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
 let workbench,kitFocus,touchControls,mouseControls,rallyRescue,garageContext='session',garageSurface=null;
-let timingContext,previousPersonalLap=null,activeReport=null,leaderboardAbort;
+let timingContext,previousPersonalLap=null,previousLaps=null,activeReport=null,leaderboardAbort;
 let garageLoading=false,kitLoading=false;
 let vehicleLoadRequest=0;
 let race=null;
@@ -842,11 +843,14 @@ function recordKey() {
   return drive.rally?.type==='snow'?key+'.snow'+timingContext.category.stageRevision:key;
 }
 function readBest() {
+  previousLaps={track:null,car:null};
   if(practiceSection||developerRun){best=previousPersonalLap=null;$('best-time').textContent=formatTime(null);return;}
   if(timeAttackEventId){best=timeAttackProgress.get(timeAttackEventId,timingContext).bestTime;previousPersonalLap=best;$('best-time').textContent=formatTime(best);return;}
   best = resultRecords.get(timingContext).bestLap;
   if(settings.mode==='practice')try { const value = Number(storage?.getItem(recordKey())); if (value > 0 && value < 3600 && Number.isFinite(value)) best = Math.min(best??Infinity,value); } catch { /* Session-only records remain available. */ }
   previousPersonalLap=best;
+  previousLaps=resultRecords.lapBests(timingContext);
+  if(best!=null)for(const key of ['car','track'])previousLaps[key]=Math.min(best,previousLaps[key]??Infinity);
   $('best-time').textContent = formatTime(best);
 }
 
@@ -1956,7 +1960,8 @@ async function showTimingResults(complete){
   const totalTime=race?(race.player.finishTime??race.elapsed):laps.elapsed;if(totalTime<=0){resultsSettling=false;return;}
   const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
   const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
-  activeReport=createReport({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,records:practiceSection||developerRun?new ResultRecords(null):resultRecords,previousBestLap:previousPersonalLap});
+  const records=practiceSection||developerRun?new RaceRecords(null):resultRecords;
+  activeReport=records.report({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,previousBestLap:previousPersonalLap,previousLaps});
   if(practiceSection)activeReport.practiceSection=practiceSection.label;
   if(developerRun)activeReport.developerCourse=developerRun.title;
   if(race?.qualifying)activeReport.qualifying=true;
@@ -1966,6 +1971,8 @@ async function showTimingResults(complete){
   $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
   $('result-overlay').setAttribute('aria-label','Tiempos y clasificación');paintResult(true);setState('finished');updateHUD();
   $('result-content').querySelector('h2').focus({preventScroll:true});if(!practiceSection&&!developerRun)calculateRanking(activeReport);
+  const report=activeReport;
+  continueRivalClocks(race,report,settings,()=>activeReport===report,()=>updateRivalClocks($('result-content'),report));
   const award=()=>{if(activeReport?.leagueReceipt&&!activeReport.leagueReceipt.welcome)showClubPrize(activeReport.leagueReceipt);};
   if(complete&&film)film.play('arrival',award,activeReport);else award();
 }

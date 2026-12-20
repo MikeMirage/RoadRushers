@@ -146,3 +146,57 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
   .finish-rail{animation:finish-rail-in .42s cubic-bezier(.22,.72,.13,1) both}
 }
 @keyframes finish-rail-in{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+/* Timing strip over the replay. Keep the middle of the frame for the cars. */
+#result-overlay[data-finish]:has(.finish-timed){
+  background:linear-gradient(180deg,#07102187,transparent 18%),linear-gradient(to top,#050d20 0,#06112bec 175px,#051127a8 255px,transparent 365px)
+}
+.finish-rail:has(.finish-timed){gap:14px}
+#result-content .finish-timed h2{margin:0 0 9px}
+#result-content .finish-timed .finish-stat{margin-left:auto;flex-shrink:0;max-width:12ch;text-align:right}
+.finish-clocks,.finish-laps,.finish-records>div{font:600 13px/1.2 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;color:#c8e5ff}
+.finish-clocks{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.finish-clocks span,.finish-clocks b,.finish-clocks strong,.finish-clocks small,.finish-laps b{display:block}
+.finish-mine{flex:1;min-width:0}
+.finish-mine strong{font:italic 800 clamp(46px,14.2vw,68px)/1 'Barlow Condensed',sans-serif;letter-spacing:-.015em;color:white}
+.finish-rival{padding-left:14px;border-left:2px solid #74d8ff;width:44%;min-width:130px}
+.finish-rival span{overflow-wrap:anywhere}
+.finish-rival b{font:italic 800 clamp(28px,7.7vw,38px)/1.08 'Barlow Condensed',sans-serif;color:#fff}
+.finish-rival small{font-size:12px;margin-top:2px}
+.finish-records,.finish-laps{border-top:1px solid #badcfe52;padding-top:6px}
+.finish-records>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(6ch,auto) minmax(90px,26%);gap:8px;align-items:baseline}
+.finish-records b,.finish-laps b{font:italic 800 20px/1.2 'Barlow Condensed',sans-serif;color:white}
+.finish-records small{font:600 12px/1.2 'DM Sans',sans-serif;text-align:right}
+#result-content .finish-rival small{color:#92e6ff}
+#result-content .finish-records small{color:#c5d6ec}
+#result-content .finish-records .record-beaten :is(b,small),#result-content .finish-laps .fast-lap :is(span,b){color:#d6ff3a}
+.finish-laps{display:flex;gap:4px;margin-bottom:7px}
+.finish-laps>div{flex:1}
+.finish-laps span{white-space:nowrap;font-size:11px}
+.finish-laps b{font-size:clamp(16px,4.9vw,22px)}
+#result-content .report-body>.finish-records{margin:0 0 10px;padding:0 0 10px;border-top:0;border-bottom:1px solid #badcfe52}
+@media(max-width:365px){
+  .finish-mine strong{font-size:43px}
+  .finish-clocks,.finish-records>div{font-size:12px}
+  .finish-records small{font-size:11px}
+  .finish-rival{min-width:120px;padding-left:10px}
+  .finish-rival small{font-size:11px}
+}
+@media(min-width:720px),(orientation:landscape) and (max-height:550px){
+  .finish-rail .finish-timed{flex:1 1 51%;max-width:51%}
+  .finish-timed+.finish-actions{flex:1 1 44%}
+  .finish-mine strong{font-size:clamp(36px,7.6vw,62px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+  #result-overlay[data-finish]:has(.finish-timed){
+    background:linear-gradient(90deg,#050d20e8,#07102395 39%,transparent 70%),linear-gradient(to top,#060e21b8,transparent 46%)
+  }
+  #result-overlay[data-finish] #result-content{padding-block:env(safe-area-inset-top) max(8px,env(safe-area-inset-bottom))}
+  .finish-mark.finish-timed{padding-left:0}
+  #result-content .finish-timed h2{font-size:19px;margin-bottom:5px}
+  .finish-timed .finish-mine strong{font-size:40px}
+  .finish-timed .finish-rival b{font-size:24px}
+  .finish-clocks,.finish-records>div,.finish-rival small{font-size:12px}
+  .finish-records small{font-size:11px}
+  .finish-laps b,.finish-records b{font-size:17px}
+  .finish-laps{margin-bottom:4px}
+}
