@@ -18,6 +18,16 @@ const events=[
   ['norway-eight','Copa boreal','Ocho boreal','courses/norway-eight.webp']
 ];
 
+// A different rally for each of the first seven returns. The existing
+// once-a-day contract still owns the payout, including across midnight.
+const firstInvitations=[
+  events[0],['fuji-train','Último tren','Japón · Último tren','courses/fuji-train.webp'],
+  events[1],['sweden-mill','Lazos de Suecia','Suecia · Lazos del Aserradero ×2','courses/sweden-mill.webp'],
+  ['brasil-lama','Río de barro','Brasil · Río de barro','courses/brasil-lama.webp'],
+  ['sahara-macizo','Gran Macizo','Sáhara · Gran Macizo','courses/world-sahara.webp'],
+  events[2],['world-sahara','El regreso al oasis','Vuelta al oasis','courses/world-sahara.webp']
+];
+
 export function prizeCar(s,level=null){
   const ids=level?groups[level.id]:LEAGUES.filter(l=>s.opened.includes(l.id)).flatMap(l=>groups[l.id]);
   // Protect cars whose cards are complete. Prefer a different model from the
@@ -40,7 +50,8 @@ export function trophyPrize(s,level){
 export function calendarFor(s,day=localDay()){
   const c=readCalendar(s.calendar);
   const canClaim=day>c.day, index=canClaim?c.visits%7:Math.max(0,c.visits-1)%7;
-  const [trackId,title,track,art]=events[day%events.length];
+  const start=s.firstWeek?.start;
+  const [trackId,title,track,art]=(start!=null&&firstInvitations[day-start])||events[day%events.length];
   const gift=s.welcome?null:prizeCar(s);
   const rewards=[{credits:60},{cards:2},{credits:120},{cards:4},{credits:180},{cards:6},
     gift?{gift}:s.welcome&&s.owned.length<catalogSize?{cards:8}:{credits:800}];

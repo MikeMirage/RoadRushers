@@ -85,6 +85,12 @@ body #playground-hub:has(>.rally-welcome){
 }
 .rally-welcome .rw-secondary img:not(.club-icon){width:54px;height:36px;object-fit:contain}
 .rally-welcome .rw-panel .rw-home{color:#c3d8ef;background:none;border:none}
+.rally-welcome .rw-entry{border:1px solid #405575;background:#121e35;border-radius:6px}
+.rw-entry summary{padding:13px 6px;cursor:pointer;text-align:center;font-size:clamp(13px,3.6vw,16px)}
+.rw-entry summary:focus-visible{outline:3px solid white;outline-offset:2px}
+.rw-entry>div{display:grid;gap:7px;padding:0 9px 10px}
+.rw-entry>div>span{display:flex;align-items:center;gap:6px;color:var(--ice);font-size:14px}
+.rally-welcome .rw-entry .rw-secondary{background:#214369}
 .rally-welcome button:disabled{background:#242f44;color:#b2c4db;cursor:default}
 .rally-welcome button:focus-visible{outline:3px solid white;outline-offset:2px}
 .rally-welcome .rw-secondary:active:enabled{background:#234776}
