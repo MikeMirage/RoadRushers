@@ -190,7 +190,12 @@ function syncNavigation(){
  queueMicrotask(()=>{if(historyRemoving)return;const needed=canNavigateBack();if(needed&&!historyGuard){history.pushState({prlOverlay:true},'');historyGuard=true;}else if(!needed&&historyGuard){historyRemoving=true;historyGuard=false;history.back();}});
 }
 window.addEventListener('popstate',()=>{historyGuard=false;if(historyRemoving){historyRemoving=false;return;}if(canNavigateBack())backFromMenu();syncNavigation();});
-function raceSetupVehicles(){if(testSetup)return VEHICLES;const e=eventPreparation&&league.event(eventPreparation.id),run=e&&entryFor(league,e.id);return e?.loaner?VEHICLES.filter(v=>v.id===e.loaner):VEHICLES.filter(v=>league.owns(v.id)&&(!run?.vehicleId||v.id===run.vehicleId));}
+function raceSetupVehicles(){
+  if(testSetup)return VEHICLES;
+  const e=eventPreparation&&league.event(eventPreparation.id),run=e&&entryFor(league,e.id);
+  const locked=run?.vehicleId||e?.loaner;
+  return VEHICLES.filter(v=>locked?v.id===locked:league.owns(v.id)||v.id===e?.stock);
+}
 function rememberLeagueOrigin(selector){leagueOrigin=leaguePage;leagueReturn={scroll:$('playground-hub').scrollTop,selector};}
 function leaveLeagueDetail(){leaguePage=leagueOrigin;leagueSelection=null;refreshPlayground();if(leagueReturn){$('playground-hub').scrollTop=leagueReturn.scroll;document.querySelector(leagueReturn.selector)?.focus({preventScroll:true});}}
 function prepareQuick(vehicleId,practice=false,invite=null,direct=false,trackId){
@@ -332,7 +337,9 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
   if(kind==='race'&&primary){
     const row=document.createElement('div');
     row.className='race-actions';
-    primary.before(row);
+    // A fifth-race box can add another car panel. Keep both decisions
+    // above the navigation while the list of earned rewards can scroll.
+    d.querySelector('.pilot-scroll').after(row);
     back.removeAttribute('data-pilot-close');
     back.setAttribute('data-close-to-home','');
     back.setAttribute('aria-label','Salir a Inicio');
@@ -349,17 +356,17 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     if(b.hasAttribute('data-reset-progress')){openProgressPrompt(true);return;}
     if(b.hasAttribute('data-confirm-reset')&&kind==='reset'){await confirmProgressReset(d);return;}
     if(b.matches('[data-motor-target],[data-motor-detail],[data-free-drive]')){await motorAction(b);return;}
-    if(b.hasAttribute('data-collect-borough')){
+    if(b.hasAttribute('data-collect-car')){
       const next=nextDrive(league);
-      if(next.kind!=='unlock'||next.ref!=='borough')return;
-      await economyAction(()=>league.unlock('borough'));
+      if(next.kind!=='unlock'||next.ref!==b.dataset.collectCar)return;
+      await economyAction(()=>league.unlock(next.ref));
       return;
     }
     if(b.hasAttribute('data-league-enroll')){await enrollFromPreview(b);return;}
     if(b.hasAttribute('data-club-pass')||b.hasAttribute('data-club-setup')){
       const reviewed=b.hasAttribute('data-club-setup');
       dismissPilot();navigateJourney('career');
-      if(reviewed&&league.owns('borough')&&!league.state.mastery.club)playgroundOptions.vehicleId='borough';
+      if(reviewed&&!league.state.welcome&&league.owns('borough')&&!league.state.mastery.club)playgroundOptions.vehicleId='borough';
       prepareLeague('duel-club',reviewed);
       return;
     }
@@ -484,6 +491,8 @@ async function runRecommended(){
   }
   if(m.kind==='trials'){navigateJourney('trials');return;}
   if(m.kind==='trophy'){await economyAction(()=>league.claimTrophy(m.ref));return;}
+  if(m.second){await economyAction(()=>league.unlock(m.ref));return;}
+  if(m.kind==='target'&&m.garage){await economyAction(()=>league.setFocus(m.ref));return;}
   if(m.kind==='unlock'||m.kind==='target'){
     leagueOrigin=leaguePage='collection';leagueReturn=null;
     leagueSelection=null;showHub();await openGarage(m.ref,'hub',true);return;
@@ -1258,7 +1267,10 @@ function showSetup(step='circuit',focus=true){
   if(setupStep==='car'){
     const cars=availableEligibleVehicles(raceSetupVehicles(),playgroundOptions.carCategory);
     if(!cars.length){setupStep='rules';toast('No tienes coches de esta categoría. Elige otra o visita el garaje.');}
-    else if(!cars.some(v=>v.id===playgroundOptions.vehicleId)){playgroundOptions.vehicleId=cars[0].id;savePlayground(storage,playgroundOptions);}
+    else if(!cars.some(v=>v.id===playgroundOptions.vehicleId)){
+      playgroundOptions.vehicleId=cars[0].id;
+      if(!eventPreparation||league.owns(cars[0].id))savePlayground(storage,playgroundOptions);
+    }
     syncHomeCarSelection();
   }
   playgroundOptions.ownedVehicleIds=raceSetupVehicles().map(v=>v.id);
@@ -1356,7 +1368,8 @@ async function paintRaceCards(){
 }
 function chooseRaceCar(id){
   if(raceLaunching||!availableEligibleVehicles(raceSetupVehicles(),playgroundOptions.carCategory).some(v=>v.id===id))return;
-  playgroundOptions.vehicleId=id;savePlayground(storage,playgroundOptions);
+  playgroundOptions.vehicleId=id;
+  if(!eventPreparation||league.owns(id))savePlayground(storage,playgroundOptions);
     syncHomeCarSelection();
   for(const button of $('race-car-grid').querySelectorAll('[data-race-car]')){
     const selected=button.dataset.raceCar===id;button.setAttribute('aria-pressed',String(selected));button.querySelector('.race-card-check')?.remove();
@@ -1503,7 +1516,7 @@ async function launchPlayground(startNow=true,trial=null){
       return;
     }
     if(!leagueAttempt&&!workshopLoaner&&!testSetup){leagueAttempt=await league.execute(()=>league.begin('quick',prepared.options.vehicleId,{...prepared.options,invitationDay:invitedRace?.day}));}
-    if(!welcome){Object.assign(playgroundOptions,prepared.options);savePlayground(storage,playgroundOptions);}
+    if(!welcome&&!leagueAttempt?.loan){Object.assign(playgroundOptions,prepared.options);savePlayground(storage,playgroundOptions);}
     Object.assign(settings,prepared.settings);
     const effective=workshopLoaner?1:leagueAttempt?.level||1,cap=leagueAttempt?.cap||5;
     settings.vehicle=upgradedVehicle(settings.vehicle,effective,cap,leagueAttempt?.components);

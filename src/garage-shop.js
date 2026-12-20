@@ -242,9 +242,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       </button>`;
     });
     const unlock=goal.actionable?button('unlock','Desbloquear · 0 CR','bay-go')
-      :league.available(id)?button('earn','Ganar cartas')
+      :league.available(id)?button('earn',goal.gate?.remaining&&!goal.missing?'Correr gratis':'Ganar cartas')
       :`<strong>Liga ${esc(goal.source.name)}</strong>`;
-    const progress=`<div class="bay-unlock"><span>${goal.cards} / ${goal.need} cartas</span>
+    const progress=`<div class="bay-unlock"><span>${goal.cards} / ${goal.need} cartas${goal.gate?.remaining?' · '+goal.gate.count+' / '+goal.gate.goal+' carreras':''}</span>
       ${carMeter('Desbloqueo',goal.cards,goal.need)}</div>`;
     const actions=developer?button('custom','Customizar'):goal.owned?button('upgrade','Mejorar')+button('custom','Customizar'):unlock;
     tray.innerHTML=strip(cards.join(''))+(goal.owned?'':progress)+`<div class="bay-actions">

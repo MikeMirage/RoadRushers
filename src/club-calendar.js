@@ -1,4 +1,5 @@
 import {LEAGUES,groups,acquisition} from './economy-config.js';
+const catalogSize=Object.values(groups).flat().length;
 
 // Civil days use local midnight, including 23/25-hour days. The number of
 // collected gifts is cumulative. Time off never erases a stamp.
@@ -27,8 +28,11 @@ export function prizeCar(s,level=null){
 }
 
 export function trophyPrize(s,level){
-  const id=prizeCar(s,level);
-  return {gift:id,credits:id?0:level.fee*2,level:level.id,
+  const legacy=s.earnedTrophyCars?.[level.id];
+  const owed=legacy&&groups[level.id].includes(legacy)&&!s.owned.includes(legacy);
+  const id=s.welcome?(owed?legacy:null):prizeCar(s,level);
+  const cards=!id&&s.welcome&&s.owned.length<catalogSize?10*2**level.tier:0;
+  return {gift:id,cards,credits:id||cards?0:level.fee*2,level:level.id,
     earned:s.opened.includes(level.id)&&(s.mastery[level.id]||0)>=level.masteryCap,
     claimed:!!s.claims['trophy-'+level.id]};
 }
@@ -37,9 +41,9 @@ export function calendarFor(s,day=localDay()){
   const c=readCalendar(s.calendar);
   const canClaim=day>c.day, index=canClaim?c.visits%7:Math.max(0,c.visits-1)%7;
   const [trackId,title,track,art]=events[day%events.length];
-  const gift=prizeCar(s);
+  const gift=s.welcome?null:prizeCar(s);
   const rewards=[{credits:60},{cards:2},{credits:120},{cards:4},{credits:180},{cards:6},
-    gift?{gift}:{credits:800}];
+    gift?{gift}:s.welcome&&s.owned.length<catalogSize?{cards:8}:{credits:800}];
   return {day,index,canClaim,rewards,reward:rewards[index],visits:c.visits,
     invitation:{day,trackId,title,track,art,bonus:100,completed:c.event>=day,seen:c.invited>=day}};
 }

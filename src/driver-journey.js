@@ -1,8 +1,9 @@
 import { VEHICLES } from './game-catalog.js';
 import { LEAGUES, licenseTier, LICENSES } from './league.js';
 import { trophyPrize } from './club-calendar.js';
-import { acquisition, freeRacePrizes, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
+import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass } from './vehicle-regulations.js';
+import {garageProgress} from './economy-config.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
 export function modelName(id){return model(id)?.name||'Coche sorpresa';}
@@ -27,7 +28,7 @@ export function nextLesson(step,{steer,brake}){
 // or a player's own card target, and never assume the fifth box's contents.
 export function starterMotor(league){
   const s=league.state;
-  if(s.run||s.opened.length!==1||!league.owns('coda')||!league.owns('borough')||league.level('coda')!==1||
+  if(s.welcome||s.run||s.opened.length!==1||!league.owns('coda')||!league.owns('borough')||league.level('coda')!==1||
      !['borough','coda'].includes(s.focus))return null;
   const cards=s.cards.coda||0,need=UPGRADE_CARDS[0],cost=UPGRADE_COSTS[vehiclePowerClass(model('coda'))][0];
   const kind=cards>=need?(s.credits>=cost?'upgrade':'fund'):s.focus==='coda'?'collect':'target';
@@ -49,7 +50,9 @@ export function nextDrive(league,journey={}) {
   const s=league.state,level=currentLevel(s),next=LEAGUES[level.index+1];
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
   const destination=next?'Liga '+next.name:'Trofeo Bund';
-  const board={level,next,points,trophy,destination};
+  const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
+  const garage=s.owned.length<VEHICLES.length?garageProgress(s):null;
+  const board={level,next,points,trophy,destination,target,garage};
   const prices=freeRacePrizes(s);
   const quick=(why,label='Gana créditos')=>({...board,kind:'quick',title:label,why,
     reward:prices[3]+'–'+prices[0]+' CR por carrera',action:'Correr gratis',badge:'Recuperación · 1 vuelta'});
@@ -70,21 +73,23 @@ export function nextDrive(league,journey={}) {
     return {...board,kind:'trophy',title:'Trofeo de '+due.name,ref:due.id,car:p.gift,
       badge:'Dominio completo',why:'Has dominado la liga. Tu premio está listo.',reward:awardName(p),action:p.gift?'Recoger coche':'Recoger premio'};
   }
-  const ready=unlockCandidates(league)[0];
+  const ready=!garage?.remaining&&unlockCandidates(league)[0];
   if(ready){
-    return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,
+    const second=!!target&&s.owned.length===1&&ready.id===target.id;
+    return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,second,
       badge:'Todas las cartas',why:'Has reunido sus cartas. Añádelo al garaje para poder conducirlo.',
-      reward:'Desbloqueo gratis',action:'Ver desbloqueo'};
+      reward:'Desbloqueo gratis',action:second?'Desbloquear coche':'Ver desbloqueo'};
   }
   if(!journey.completedCount&&!s.stats.races&&!s.xp&&s.owned.length===2){
     return {...board,kind:'school',title:'Tu primera vuelta',ref:journey.recommendedEventId,
       badge:'Gratis · 1 vuelta',why:'El coche acelera solo. Practica el giro y el freno antes de la salida.',
       reward:'Badlands R · Curvas del Puerto',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
   }
-  // Never send a new driver into a paid duel by default.
-  const firstCar=s.owned.length<(s.welcome?2:3);
+  // The rally starter is already eligible for Club. Older profiles still
+  // have the original free Borough contract before their first duel.
+  const firstCar=!s.welcome&&s.owned.length<3;
   const canRace=s.owned.some(id=>vehiclePowerClass(model(id))===next?.category);
-  const needsCar=next&&(s.owned.length<next.owned||!canRace);
+  const needsCar=!s.welcome&&next&&(s.owned.length<next.owned||!canRace);
   const cupId=next?.tier===2?'sport':'club';
   if(!firstCar&&next&&points>0&&licenseTier(s)<next.tier){
     const cup=league.event(cupId);
@@ -98,31 +103,48 @@ export function nextDrive(league,journey={}) {
         return score(a)-score(b);
       });
     const id=choices[0]?.id;
-    if(id){
+    if(id&&(!s.welcome||s.focus!==id)){
       const need=acquisition(id).cards, count=s.cards[id]||0;
       const welcome=id==='borough'&&!s.claims.firstContract?4:0;
-      const steps=Math.ceil(Math.max(1,need-count-welcome)/2);
+      const steps=Math.ceil(Math.max(1,need-count-welcome)/FINISH_CARDS);
       const select=s.focus!==id;
       return {...board,kind:select?'target':'collect',ref:id,car:id,title:modelName(id),
-        badge:firstCar?(s.welcome?'Amplía tu garaje':'Gana tu primer coche'):'Colección · '+s.owned.length+' / '+next.owned,
-        why:select?'Consigue sus cartas en carreras gratis.':
+        badge:firstCar?'Gana tu primer coche':'Colección · '+s.owned.length+' / '+next.owned,
+        why:select?'Elige este coche como objetivo para conseguir sus cartas al competir.':
           'Termina '+steps+(steps===1?' carrera gratis':' carreras gratis')+' para completar sus cartas. Basta con llegar a meta.',
-        count,need,reward:'+'+(2+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',
+        count,need,reward:'+'+(FINISH_CARDS+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',
         then:firstCar?'Tu primer duelo en Club':'Rumbo a '+destination};
     }
   }
-  if(next&&licenseTier(s)<next.tier&&points>=level.masteryCap){
-    const xp=[0,240,850][next.tier];
-    return quick('Faltan '+Math.max(0,xp-s.xp)+' XP para la licencia '+LICENSES[next.tier]+'.','Completa tu licencia');
+  if(garage&&!garage.remaining&&!target){
+    const options=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
+      .map(v=>collectionTarget(s,v.id)).sort((a,b)=>a.missing-b.missing);
+    if(options.length){
+      const {id,need,count,missing}=options[0];
+      return {...board,kind:'target',car:id,ref:id,title:modelName(id),count,need,
+        badge:'Siguiente coche',why:'Ya has completado las carreras. Faltan '+missing+' cartas de este modelo.',
+        reward:'+'+FINISH_CARDS+' cartas al terminar',action:'Elegir como objetivo'};
+    }
   }
-  if(!next&&points>=level.masteryCap){
+  if(!next&&points>=level.masteryCap&&!garage){
     return {...board,kind:'trials',title:'Supera tu marca',badge:'9 ligas dominadas',why:'Vuelve a tus pistas. Persigue el oro o mejora tu récord.',
       reward:'Contrarreloj · Coche de serie',action:'Ir al contrarreloj'};
   }
-  if(s.credits<level.fee)return quick('Te faltan '+(level.fee-s.credits)+' CR para entrar en la liga '+level.name+'.');
-  return {...board,kind:'duel',ref:'duel-'+level.id,badge:'Tu liga · 1 contra 1 · IA',title:'Liga '+level.name,
-    why:points?'Gana dominio hasta llegar a '+level.masteryCap+'. Sumas 12 al ganar y 6 aunque pierdas.':
-    'Termina tu primer duelo en '+level.name+'. Incluso si pierdes sumas 6 de dominio.',
+  if(s.credits<level.fee){
+    const missing=level.fee-s.credits;
+    return quick((missing===1?'Te falta ':'Te faltan ')+missing+' CR para volver a '+level.name+'.','Recupera la entrada');
+  }
+  const capped=points>=level.masteryCap;
+  const xp=next&&licenseTier(s)<next.tier?[0,240,850][next.tier]-s.xp:0;
+  const left=level.masteryCap-points;
+  const why=capped&&!next?'Has dominado las nueve ligas. Sigue corriendo para ampliar el garaje.':
+    capped?(xp>0?'Te faltan '+xp+' XP para la licencia '+LICENSES[next.tier]+'.':
+    'Dominio completo. Amplía tu garaje para abrir '+destination+'.'):
+    left<=DUEL_MASTERY.finish?'Termina un duelo para completar el dominio de '+level.name+'.':
+    'Suma '+Math.min(left,DUEL_MASTERY.win)+' de dominio al ganar y '+DUEL_MASTERY.finish+' aunque pierdas.';
+  const loaner=league.event('duel-'+level.id)?.loaner;
+  return {...board,kind:'duel',ref:'duel-'+level.id,loaner,badge:'Tu liga · 1 contra 1 · IA',title:'Liga '+level.name,
+    why,
     reward:'Entrada '+level.fee+' CR · Victoria '+(level.fee*2)+' CR',action:'Preparar duelo',fee:level.fee,
     then:'Al alcanzar '+level.masteryCap+' de dominio'};
 }

@@ -98,7 +98,7 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
   if(!cards.length)return;
   for(const card of cards){
     const id=card.dataset.raceCar;
-    const level='Nivel '+rating(league,id);
+    const level=league.owns&&!league.owns(id)?'Préstamo de serie':'Nivel '+rating(league,id);
     card.setAttribute('aria-label',card.getAttribute('aria-label')+', '+level);
     card.querySelector('small').insertAdjacentHTML('beforeend',`<b>${level}</b>`);
   }
@@ -125,7 +125,8 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
 export function updateCarChoice(setup,id,league){
   const label=modelName(id);
   const brief=briefs.get(setup);
-  setup.querySelector('#race-car-selected-name').textContent=label+(brief?' · NV. '+rating(league,id):'');
+  const borrowed=league.owns&&!league.owns(id);
+  setup.querySelector('#race-car-selected-name').textContent=label+(brief?borrowed?' · Préstamo de serie':' · NV. '+rating(league,id):'');
   if(!brief)return;
   const {options,tracks,seed,many}=brief;
   const racers=previewRacers({...options,vehicleId:id},tracks,seed);
@@ -136,7 +137,7 @@ export function updateCarChoice(setup,id,league){
     const tag=r.isPlayer?'button':'div';
     const attrs=r.isPlayer?'type="button" class="chosen-racer" data-change-car '+(many?'':'disabled'):'class="grid-opponent"';
     return `<${tag} ${attrs}>${versus?duelFlag(r,league.state.animations):''}<strong>${esc(r.name)}${r.isPlayer?' · NV. '+rating(league,id):''}${r.isPlayer&&many?' · Cambiar':''}</strong>
-      <img src="${esc(workshopThumb(r.id,'meta'))}" alt=""><span>${esc(modelName(r.id))}</span></${tag}>`;
+      <img src="${esc(workshopThumb(r.id,'meta'))}" alt=""><span>${esc(modelName(r.id))}${r.isPlayer&&borrowed?' · Prestado':''}</span></${tag}>`;
   }).join('');
   row.scrollLeft=0;
   setup.classList.remove('choosing-car');
