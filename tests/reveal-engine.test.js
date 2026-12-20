@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {VEHICLES} from '../src/game-catalog.js';
+import {catalogSlot} from '../src/catalog-slot.js';
 import {revealEngine} from '../src/reveal-engine.js';
 
 const beats={lightsOn:.42,traceStart:1.75,closeUp:5.56,slideStart:6.42,parked:8.42};
 function fixture(){
   const sources=[];
   const param=()=>({
-    setValueAtTime(v){this.initial=v;},
-    linearRampToValueAtTime(){},cancelScheduledValues(){},setTargetAtTime(){}
+    set value(v){assert.ok(Number.isFinite(v),'Invalid Web Audio value '+v);},
+    setValueAtTime(v){this.value=v;this.initial=v;},
+    linearRampToValueAtTime(v){this.value=v;},cancelScheduledValues(){},setTargetAtTime(v){this.value=v;}
   });
   function source(){
     const node={connect(){},frequency:param(),playbackRate:param(),stops:[],
@@ -57,5 +60,19 @@ test('muted or hidden game does not start a reveal engine',()=>{
     else audio.options[option]=0;
     revealEngine(audio,{slot:{model:'velo'},kit:{}},beats);
     assert.equal(audio.sources.length,0);
+  }
+});
+
+test('every unlock schedules finite Web Audio parameters with warm and cold caches',()=>{
+  for(const {id} of VEHICLES){
+    const slot=catalogSlot(id);
+    for(const cached of [true,false]){
+      const audio=fixture();
+      if(!cached)audio.buffers.clear();
+      const stop=revealEngine(audio,{slot,kit:{}},beats);
+      assert.ok(audio.sources.length>0,slot.model);
+      if(slot.model==='volt')assert.ok(audio.sources.every(source=>!source.buffer));
+      stop();
+    }
   }
 });

@@ -342,9 +342,12 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     if(b.hasAttribute('data-get-gift')){
       economyBusy=true;b.disabled=true;
       try{
+        const prior=league.state;
         const r=await league.execute(()=>league.claimDaily(Number(b.dataset.getGift)));
+        if(d!==pilotDialog){refreshPlayground();return;}
+        const played=r.gift&&await presentDelivery(VEHICLES.find(v=>v.id===r.gift),r,prior);
         refreshPlayground();
-        if(d===pilotDialog)showPilotGift(r);
+        if(!played||r.leagues?.length)showPilotGift(r);
       }catch(error){b.disabled=false;d.querySelector('.pilot-error').textContent=error.message;}
       finally{economyBusy=false;}
     }
@@ -492,33 +495,42 @@ function showClubPrize(r){
   d.dataset.place=String(r.rank||r.position||'');
   presentPrize(d,r,reached?'league':art?'cup':'coin');
 }
+// Cards, daily gifts and league trophies all deliver a car through the same
+// film. Keep the original receipt for the reward summary and the ledger.
+async function presentDelivery(vehicle,receipt,prior){
+  dismissPilot();
+  garageLoading=true;
+  const stage=document.createElement('dialog');
+  try{
+    if(receipt.gift){
+      stage.className='delivery-studio delivery-loading';
+      stage.setAttribute('aria-label','Nuevo coche');
+      stage.oncancel=e=>e.preventDefault();
+      document.body.append(stage);
+      stage.showModal();
+    }
+    const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage()]);
+    if(garageSurface==='home'){view.hide();garageSurface=null;}
+    await presentCar({stage,vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
+      reduced:!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
+  }catch(error){
+    console.warn('Presentación de garaje',error);
+    return false;
+  }finally{stage.remove();garageLoading=false;}
+  return true;
+}
 async function economyAction(fn){
  if(economyBusy)return;economyBusy=true;
  try{
    const prior=league.state;
    const receipt=await league.execute(fn);
-   if(receipt?.type==='vehicle_upgraded'||receipt?.type==='vehicle_unlocked'){
+   if(receipt?.type==='vehicle_upgraded'||receipt?.gift){
      const vehicle=VEHICLES.find(v=>v.id===(receipt.vehicleId||receipt.gift));
      const collection=leaguePage==='collection';
-     dismissPilot();
-     garageLoading=true;
-     const stage=document.createElement('dialog');
-     try{
-       if(receipt.type==='vehicle_unlocked'){
-         stage.className='delivery-studio delivery-loading';
-         stage.setAttribute('aria-label','Nuevo coche');
-         stage.oncancel=e=>e.preventDefault();
-         document.body.append(stage);
-         stage.showModal();
-       }
-       const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage()]);
-       if(garageSurface==='home'){view.hide();garageSurface=null;}
-       await presentCar({stage,vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
-         reduced:!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
-     }catch(error){
-       console.warn('Presentación de garaje',error);
+     const played=await presentDelivery(vehicle,receipt,prior);
+     if(!played||receipt.type==='trophy'){
        refreshPlayground();showClubPrize(receipt);return;
-     }finally{stage.remove();garageLoading=false;}
+     }
      if(collection){
        refreshPlayground();
        const card=$('playground-hub').querySelector('[data-league-car="'+vehicle.id+'"]');

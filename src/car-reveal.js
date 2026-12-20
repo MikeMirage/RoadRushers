@@ -231,7 +231,7 @@ function studio(view,vehicle,host,unlock){
 }
 
 export async function presentCar({stage,vehicle,receipt,view,audio,reduced,priorScore}){
-  const unlock=receipt.type==='vehicle_unlocked',name=modelName(vehicle.id);
+  const unlock=Boolean(receipt.gift),name=modelName(vehicle.id);
   const part=parts[receipt.level-2];
   const specs=vehicle.stats.map((stat,i)=>`<div><b>${stat.toFixed(1).replace('.',',')}</b>${['Velocidad','Control','Derrape'][i]}</div>`).join('');
   const country=ORIGINS[vehicleOrigin(vehicle)];
@@ -249,8 +249,15 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
   const find=s=>stage.querySelector(s),host=find('.delivery-world');
   const accept=find('.delivery-accept'),skip=find('.delivery-skip');
   if(!stage.isConnected)document.body.append(stage);
-  const sound=packSound(audio);
-  const celebration=reduced?null:prepareCelebration(audio,unlock);
+  // The car is already owned. An unavailable audio node must never cancel
+  // the film, its controls or the return of the canvas to the garage.
+  function cue(play,...args){
+    try{return play?.(...args);}
+    catch(error){console.warn('Audio de presentación',error);}
+  }
+  const effects=cue(packSound,audio);
+  const sound=name=>cue(effects,name);
+  const celebration=reduced?null:cue(prepareCelebration,audio,unlock);
   let world,frame,stopEngine,final=false,accepted=false;
   try{
     if(!stage.open)stage.showModal();
@@ -273,12 +280,12 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
           final=true;
           stage.classList.remove('covering');stage.classList.add('unveiled');
           if(!immediate){
-            const played=celebration?.play();
+            const played=cue(celebration?.play);
             if(!unlock||!played)sound('reveal');
           }
         }
         if(immediate){
-          cancelAnimationFrame(frame);stopEngine?.();celebration?.cancel();
+          cancelAnimationFrame(frame);cue(stopEngine);cue(celebration?.cancel);
           if(!reduced&&world)sound('skip');
           stage.classList.add('settled');
           fireworksFrame(4);
@@ -315,15 +322,15 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
       if(reduced||!world){finish(true);return;}
       if(unlock){
         stage.classList.add('covering');
-        stopEngine=revealEngine(audio,world.car,{lightsOn,traceStart,closeUp,slideStart,parked});
+        stopEngine=cue(revealEngine,audio,world.car,{lightsOn,traceStart,closeUp,slideStart,parked});
       }else sound('burst');
       const start=performance.now();
       skip.hidden=false;
       frame=requestAnimationFrame(tick);
     });
   }finally{
-    cancelAnimationFrame(frame);stopEngine?.();sound(accepted?'close':'skip');
-    if(!accepted)celebration?.cancel();
+    cancelAnimationFrame(frame);cue(stopEngine);sound(accepted?'close':'skip');
+    if(!accepted)cue(celebration?.cancel);
     world?.dispose();stage.close();stage.remove();
   }
 }
