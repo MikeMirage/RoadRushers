@@ -200,7 +200,7 @@ function vehicleCard(v,league) {
     : !league.available(v.id)?'Liga '+g.source.name
     : g.need ? `${g.cards} / ${g.need} cartas` : 'Nivel máximo';
   return `<button type="button" class="pit-car${g.actionable?' is-ready':''}" data-league-car="${v.id}" aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+g.n:'Colección'} · ${state}">
-    <span class="pit-car-art"><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'N'+g.n:league.available(v.id)?'Cartas':'Bloqueado'}</b>${image(v.id)}</span>
+    <span class="pit-car-art"${g.owned?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'N'+g.n:league.available(v.id)?'Cartas':'Bloqueado'}</b>${image(v.id)}</span>
     <strong>${esc(carName(v.id))}</strong><small>${state}${clubIcon('caret-right')}</small>
     ${g.need?bar('Cartas '+esc(carName(v.id)),g.cards,g.need):''}
   </button>`;
@@ -232,7 +232,7 @@ function carDetail(v,league) {
   const {owned,n,need,price,cards,missing,blocked,actionable,source}=g;
   const has=league.available(id), focused=id===s.focus;
   let prompt='',action='';
-  const workshop=btn('Taller',`data-league-inspect="${id}" aria-label="${owned?'Personalizar en garaje':'Probar en taller'}"`,false,'wrench');
+  const workshop=btn('Taller',`data-league-inspect="${id}" aria-label="${owned?'Personalizar en garaje':'Ver en taller'}"`,false,'wrench');
   if(actionable)action=owned?btn(`Mejorar a nivel ${n+1} · ${cost(price)}`,`data-economy-upgrade="${id}"`,true):btn('Desbloquear coche · Gratis',`data-economy-unlock="${id}"`,true);
   else if(owned&&n===5){
     prompt='Has completado todas las mejoras.';
@@ -253,7 +253,7 @@ function carDetail(v,league) {
     action=btn('Carrera gratis · ganar CR',`data-league-quick data-pit-drive="${id}"`,true);
   }
   return `<div class="pit-split">
-    <section class="pit-car-view">
+    <section class="pit-car-view"${owned?'':' data-locked'}>
       ${workshop}
       ${tag(vehiclePowerClass(v).toUpperCase()+' · '+(owned?'En tu garaje':'Liga '+source.name))}${image(id)}
       <h1>${esc(carName(v.id))}</h1>
