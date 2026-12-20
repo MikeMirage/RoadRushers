@@ -18,7 +18,7 @@ test('the four shelves contain all models once, favorites float to their own she
   const db=memory(),league=new League(db),favorites=garageFavorites(db);
   const groups=()=>garageSections(VEHICLES,league,favorites.saved);
   assert.deepEqual(groups().map(g=>g.name),['Standard','Sports','Offroad','Supersports']);
-  assert.deepEqual(groups().map(g=>g.cars.length),[14,41,17,26]);
+  assert.deepEqual(groups().map(g=>g.cars.length),[14,41,17,28]);
   assert.ok(groups()[2].cars.some(v=>v.id==='coda'));
   assert.ok(groups()[1].cars.some(v=>v.model==='julia'));
   favorites.toggle('coda');favorites.toggle('apex');favorites.toggle('missing');

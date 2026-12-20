@@ -111,7 +111,9 @@ export const powertrains=Object.freeze({
   'flecha88':  tune('V6 TT',6,12500,'RWD',540,2.85,159,1.214,.456,1.062,.419),
   'corsa04':   tune('V10',7,18800,'RWD',605,2.64,164,1.248,.416,1.037,.44),
   'kurz17':    tune('F12',5,8400,'RWD',840,3.23,156,1.119,.526,1.077,.387),
-  'marano49':  tune('V6 TT',7,8300,'AWD',1040,2.88,162,1.207,.371,1.079,.462)
+  'marano49':  tune('V6 TT',7,8300,'AWD',1040,2.88,162,1.207,.371,1.079,.462),
+  'prisma74':  tune('EV',1,19100,'RWD',2110,4,148,1.117,.478,1.123,.47),
+  'onix-h':    tune('V8 D',6,5200,'RWD',1100,2.9,161,1.197,.448,1.066,.421)
 });
 export const studioPowertrains=powertrains;
 const templates=Object.fromEntries(ORIGINAL_VEHICLES.map(v=>[v.id,v.handling]));

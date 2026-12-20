@@ -12,6 +12,7 @@ import {jdmSpoke,jdmTrim,jdmHeight,jdmGlass} from './japon.js'
 import {grandSpoke,grandTrim,grandHeight,grandGlass} from './turismo.js'
 import {asiaSpoke,asiaTrim,asiaHeight,asiaGlass} from './oriente.js'
 import {paddockSpoke,paddockTrim,paddockHeight,paddockGlass} from './paddock.js'
+import {conceptSpoke,conceptTrim,conceptHeight,conceptGlass} from './laboratorio.js'
 import {compactTrim} from './compactos.js'
 const {PI,sin,cos,abs,max,min,exp}=Math
 const clamp=k=>max(0,min(1,k))
@@ -29,6 +30,7 @@ export function streetHeight(o,z,t,y,f){
   if(o.street==='stage')return stageHeight(o,z,t,y,f)
   if(o.street==='jdm')return jdmHeight(o,z,t,y,f)
   if(o.street==='paddock')return paddockHeight(o,z,t,y,f)
+  if(o.street==='concept')return conceptHeight(o,z,t,y,f)
   if(o.street==='coupe')return coupeHeight(o,z,t,y,f)
   const baby=o.id==='b95',wide=o.id==='suzuka',classic=o.id==='gulf-gt'
   const q=clamp((z-o.cabin.low[1]+.15)/(o.nose-o.cabin.low[1]+.15)),u=1-q
@@ -45,6 +47,7 @@ export function streetHeight(o,z,t,y,f){
 }
 export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
   if(o.street==='paddock')return paddockSpoke(o,surface,parent,m,s,x,R,i,black)
+  if(o.street==='concept')return conceptSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.grand)return grandSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.asia)return asiaSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='jdm')return jdmSpoke(o,surface,parent,m,s,x,R,i,black)
@@ -75,6 +78,7 @@ export function streetGlass(o,pane,frame,glass,surface,flank,s,accent){
   if(o.street==='stage')return stageGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='jdm')return jdmGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='paddock')return paddockGlass(o,pane,frame,glass,surface,flank,s,accent)
+  if(o.street==='concept')return conceptGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='coupe')return coupeGlass(o,pane,frame,glass,surface,flank,s,accent)
   const baby=o.id==='b95',fast=o.id==='suzuka',post=pillar(o)
   const q=baby?.118:fast?.145:.073, y=baby?.305:fast?.398:.246
@@ -141,6 +145,8 @@ export function streetBody(c,a){
     oval('Coquilla',ahead?ink:baby?A:o.id==='ingol'?metal:stern||sport?ink:paint,mirror,fore,0,0,.101,.054,.002,8,.084,g)
     oval('Junta de espejo',ink,mirror,aft,0,0,.101,.054,.002,7,-.011,g)
     oval('Espejo',glass,mirror,aft,0,0,.086,.041,-.012,6,-.007,g)
+    // The copper door skin has its own perimeter and a flush release.
+    if(o.id==='onix-h')continue
     const belt=z=>top(z,1)-.027,lo=o.base+.131
     const z1=min(to-.019,start-.211)
     // Shut lines meet the pillar centre, then follow the arch tangencies.
@@ -188,5 +194,6 @@ export function streetBody(c,a){
   if(o.street==='american')return americanTrim(c,tools)
   if(o.street==='stage')return stageTrim(c,tools)
   if(o.street==='jdm')return jdmTrim(c,tools)
+  if(o.street==='concept')return conceptTrim(c,tools)
   if(o.street==='compact')return compactTrim(c,tools)
 }
