@@ -1,7 +1,7 @@
 import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally-welcome.js';
 import {migrateCollection} from './catalog-slot.js';
 import {recordFinish} from './season.js';
-import {loadout,parts,partOffer,carLevel,aura} from './car-progression.js';
+import {starterMotor,loadout,parts,partOffer,carLevel,aura} from './car-progression.js';
 /** Local economic authority. UI animation never grants currency. */
 import {localDay,readCalendar,calendarFor,trophyPrize,deliverCar} from './club-calendar.js';
 import {VEHICLES} from './game-catalog.js';
@@ -201,13 +201,14 @@ export class League {
   });
  }
  upgrade(id){
-  const v=VEHICLES.find(v=>v.id===id),n=this.level(id),cost=v&&UPGRADE_COSTS[vehiclePowerClass(v)][n-1],cards=upgradeCardsFor(this.state,id)[n-1];
+  const v=VEHICLES.find(v=>v.id===id),n=this.level(id),gift=starterMotor(this.state,id);
+  const cost=gift?0:v&&UPGRADE_COSTS[vehiclePowerClass(v)][n-1],cards=gift?0:upgradeCardsFor(this.state,id)[n-1];
   if(!v||!this.owns(id)||n>=5)throw Error('Este coche no admite otra mejora');
   if(this.state.credits<cost||(this.state.cards[id]||0)<cards)throw Error('Faltan créditos o cartas');
   if(this.state.run?.vehicleId===id)throw Error('Termina la competición antes de mejorar este coche');
-  return this.transaction(s=>{s.credits-=cost;s.cards[id]-=cards;s.levels[id]=n+1;
+  return this.transaction(s=>{s.credits-=cost;if(cards)s.cards[id]-=cards;s.levels[id]=n+1;
    if(s.welcome?.step==='upgrade'&&id===s.welcome.starter)s.welcome.step='invite';
-   const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,score:carLevel(s,v),credits:-cost,cards:awards,balanceAfter:s.credits});});
+   const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,score:carLevel(s,v),credits:gift?0:-cost,cards:awards,balanceAfter:s.credits});});
  }
  buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}
  retire(){return this.transaction(s=>{s.run=null;s.pending=null;});}

@@ -42,12 +42,12 @@ function meter(label,value,from,to,max){
   return '<div class="fit-meter"><span>'+label+'</span><strong>'+value+'</strong>'+
     '<div style="--old:'+100*from/max+'%;--new:'+100*to/max+'%"><i></i><b></b></div></div>';
 }
-export async function showUpgrade({host,garage,audio,step,from,grade,before,after,reduced}){
+export async function showUpgrade({host,garage,audio,guided=false,step,from,grade,before,after,reduced}){
   const part=parts[step],job=part.key==='tires'?'tool':part.key;
   const title=part.name+' '+part.names[grade];
   const voice=reduced?null:prepareCelebration(audio,false,true);
   const modal=document.createElement('dialog');
-  modal.className='fit-show';
+  modal.className=guided?'fit-show guided-motor':'fit-show';
   modal.setAttribute('aria-label',title);
   modal.innerHTML=`<div class="fit-working"><small>PRL &nbsp; / &nbsp; TALLER</small><h2>Instalando</h2>
     <div>${title}</div></div>
@@ -55,13 +55,14 @@ export async function showUpgrade({host,garage,audio,step,from,grade,before,afte
     <section><div class="fit-stats"><div class="fit-art">${mechanicalArt(part.key,grade)}</div>
       <div>${meter('Nivel','NV. '+before+' → '+after,before,after,101)}
       ${meter(stat(step),percent(gain(step,from))+' → '+percent(gain(step,grade)),gain(step,from),gain(step,grade),gain(step,3))}</div></div>
-      <button type="button" class="fit-accept">Aceptar <span>»</span></button></section>
+      <button type="button" class="fit-accept">Aceptar ${guided?'<i class="coach-tap" aria-hidden="true"></i>':''}<span>»</span></button></section>
     <button type="button" class="fit-skip">Omitir »</button>`;
   const skip=modal.querySelector('.fit-skip'),accept=modal.querySelector('.fit-accept');
   let frame,timer,stopRev,finished=false;
   const sound=packSound(audio);
   try{
     host.classList.add('fitting');
+    if(guided)skip.hidden=true;
     document.body.append(modal);modal.showModal();
     garage.resize?.();
     if(!reduced)garage.startService(job,null,true);
@@ -79,12 +80,12 @@ export async function showUpgrade({host,garage,audio,step,from,grade,before,afte
           voice?.play();sound('final');
         }else stopRev?.();
         const ready=()=>{accept.hidden=false;accept.focus({preventScroll:true});};
-        if(instant)ready();else timer=setTimeout(ready,930);
+        if(instant)ready();else timer=setTimeout(ready,voice?1320:930);
       }
       accept.hidden=true;
       accept.onclick=resolve;
       skip.onclick=()=>reveal(true);
-      modal.oncancel=e=>{e.preventDefault();if(finished)resolve();else reveal(true);};
+      modal.oncancel=e=>{e.preventDefault();if(guided)return;if(finished)resolve();else reveal(true);};
       if(reduced||!garage.service){reveal(true);return;}
       const start=performance.now();
       let detail=false,returning=false;

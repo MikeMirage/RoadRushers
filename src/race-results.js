@@ -1,4 +1,4 @@
-import {ResultRecords,createReport,fingerprint,validTime} from './results.js';
+import {ResultRecords,createReport,fingerprint,validTime,centiseconds} from './results.js';
 
 // The same route, physics, weather and contact rules, across grid sizes
 // and cars. Certified timing, ghosts and leaderboard keys stay unchanged.
@@ -55,4 +55,25 @@ export function continueRivalClocks(race,report,settings,current,paint){
     setTimeout(advance,0);
   }
   setTimeout(advance,0);
+}
+
+// Compare each target against this lap alone. Event cuts are inclusive,
+// medals are awarded to the displayed centisecond, local records must improve.
+export function lapTarget(elapsed,targets,records,completed,reference){
+  if(!Number.isFinite(elapsed)||elapsed<0)return null;
+  let goal=null;
+  const now=centiseconds(elapsed);
+  for(const t of targets){
+    if(!validTime(t.time)||(t.medal?now>centiseconds(t.time):elapsed>t.time))continue;
+    if(!goal||t.time<goal.time)goal=t;
+  }
+  if(targets.length)return goal;
+  const consider=(label,time)=>{
+    if(validTime(time)&&now<centiseconds(time)&&(!goal||time<goal.time))goal={label,time};
+  };
+  consider('Pista',records?.track);
+  consider('Coche',records?.car);
+  consider('Rival',reference?.time);
+  for(const lap of completed)consider('Vuelta',lap);
+  return goal;
 }

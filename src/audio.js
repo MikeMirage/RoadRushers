@@ -1,6 +1,8 @@
 import {engineSignature,MotorVoice} from './engine-voice.js';
 import {ContactAudioEvents,bodyScrape} from './contact-audio.js';
 import {CrashPlayer} from './crash-audio.js';
+import {RaceRadio,finishCall} from './race-calls.js';
+import {arcadeHit} from './arcade-fx.js';
 import {playChips} from './chip-audio.js';
 import {RoadPlayer} from './road-audio.js';
 import {WashPlayer} from './wash-audio.js';
@@ -23,8 +25,9 @@ const DRIVING_LOOPS=new Set(['v8-steady','tire-scrub-r4','gravel-roll','edge-scr
 const SIGNALS=new Set(['road-foley','accident-foley','wash-foley','tool-foley','contact-hit-a','contact-hit-b','edge-scrape','ui-confirm-r3','ui-back-r3','race-countdown-tick','race-start']);
 export class EngineAudio {
   enabled=true;
-  constructor(){this.options={soundEnabled:true,masterVolume:.8,musicVolume:.5,engineVolume:.8,effectsVolume:.8,ambientVolume:.6,uiVolume:.55};this.buffers=new Map();this.loops=new Map();this.music=new Map();this.musicDirector=new MusicDirector();this.lastImpact=0;this.lastLanding=0;this.lastImpactAt=-Infinity;this.lastLandingAt=-Infinity;this.contactEvents=new ContactAudioEvents();this.activeImpacts=new Set();this.hitVariant=0;this.lastUI=-Infinity;this.hidden=false;}
+  constructor(){this.options={soundEnabled:true,masterVolume:.8,musicVolume:.5,engineVolume:.8,effectsVolume:.8,ambientVolume:.6,uiVolume:.55,voiceVolume:.8};this.radio=new RaceRadio(this);this.buffers=new Map();this.loops=new Map();this.music=new Map();this.musicDirector=new MusicDirector();this.lastImpact=0;this.lastLanding=0;this.lastImpactAt=-Infinity;this.lastLandingAt=-Infinity;this.contactEvents=new ContactAudioEvents();this.activeImpacts=new Set();this.hitVariant=0;this.lastUI=-Infinity;this.hidden=false;}
   selectCar(spec,kit){
+    this.radio.reset();
     this.roadPlayer?.reset();
     this.crash?.reset();
     this.contactEvents=new ContactAudioEvents();
@@ -35,9 +38,10 @@ export class EngineAudio {
   setOptions(options={}){
     Object.assign(this.options,options);this.enabled=this.options.soundEnabled!==false;this.applyLevels();
     if(!this.enabled||!this.options.masterVolume||!this.options.effectsVolume)this.stopWorkshop();
+    if(!this.enabled||!this.options.masterVolume||!this.options.voiceVolume)this.radio.stop();
   }
-  setHidden(hidden){if(hidden){this.stopWorkshop();this.crash?.reset();this.roadPlayer?.reset();}this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
-  applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden&&!screening?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);}
+  setHidden(hidden){if(hidden){this.radio.stop();this.stopWorkshop();this.crash?.reset();this.roadPlayer?.reset();}this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
+  applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden&&!screening?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);if(this.voiceBus)approach(this.voiceBus.gain,clamp(o.voiceVolume),t);}
   unlock(snapshot){
     if(snapshot)this.lastScene={...this.lastScene,...snapshot};
     if(!this.enabled||this.hidden||this.context?.state==='closed')return false;
@@ -46,7 +50,8 @@ export class EngineAudio {
       const c=this.context=new AC();this.master=c.createGain();this.master.gain.value=0;
       const limiter=c.createDynamicsCompressor();limiter.threshold.value=-10;limiter.knee.value=8;limiter.ratio.value=5;limiter.attack.value=.004;limiter.release.value=.18;
       this.master.connect(limiter);limiter.connect(c.destination);
-      for(const name of ['engineBus','fxBus','ambientBus','uiBus','musicBus']){this[name]=c.createGain();this[name].connect(this.master);}
+      for(const name of ['engineBus','fxBus','ambientBus','uiBus','musicBus','voiceBus']){this[name]=c.createGain();this[name].connect(this.master);}
+      this.radio.load();
       this.makeAtmosphere();this.applyLevels();
       for(const name of [...Object.values(UI_SAMPLES),'race-countdown-tick','race-start','v8-steady','tire-scrub-r4','gravel-roll','road-foley','accident-foley','wash-foley','tool-foley','contact-hit-a','contact-hit-b','edge-scrape'])this.load(name);
     }
@@ -151,7 +156,7 @@ export class EngineAudio {
       this.music.set(target,{element,gain,blocked:false,pending:false,retired:false});
     }
     const duck=1-clamp(Math.max((s.slip||0)*.22,(s.impact||0)*.35));
-    approach(this.musicBus.gain,clamp(this.options.musicVolume)*musicPresence(s.scene)*duck*(this.packFocus?.22:1),c.currentTime,.15);
+    approach(this.musicBus.gain,clamp(this.options.musicVolume)*musicPresence(s.scene)*duck*(this.packFocus ? .22 : this.radio.voice ? .62 : 1),c.currentTime,.15);
     for(const [name,track] of this.music){const audible=name===target&&this.enabled&&!this.hidden&&this.options.musicVolume>0&&this.options.masterVolume>0;
       track.element.loop=this.musicDirector.plan?.tracks.length===1;
       approach(track.gain.gain,audible?1:0,c.currentTime,.45);
@@ -161,11 +166,21 @@ export class EngineAudio {
     }
   }
   ui(kind='confirm'){
+    if(screening)return;
+    if(kind==='confetti'){
+      if(this.enabled&&!this.hidden&&this.options.masterVolume&&this.options.effectsVolume)arcadeHit(this,kind,.49);
+      return;
+    }
     if(!this.context||!this.enabled||this.hidden||!this.options.uiVolume||!this.options.masterVolume)return;
     const c=this.context,t=c.currentTime;if(t-this.lastUI<.065&&(kind==='navigate'||kind===this.lastUIKind))return;
     if(kind==='chip'||kind==='chip-stack'||kind==='gem-chip'){
       this.chipVariant=((this.chipVariant??0)+1)%5;
       playChips(c,this.uiBus,kind,this.chipVariant);
+      return;
+    }
+    if(['open','switch','select'].includes(kind)){
+      this.lastUI=t;this.lastUIKind=kind;
+      arcadeHit(this,kind,.64,this.uiBus);
       return;
     }
     // Short stingers use the existing UI bus, including its mute and volume settings.
@@ -192,7 +207,9 @@ export class EngineAudio {
     }
     // Interface samples use their own bus, independent of driving effects.
     if(UI_SAMPLES[kind]){
-      const name=UI_SAMPLES[kind];if(!this.buffers.has(name))return;
+      const name=UI_SAMPLES[kind];
+      if(kind==='back'||!this.buffers.has(name))arcadeHit(this,kind,.49,this.uiBus);
+      if(!this.buffers.has(name))return;
       this.lastUI=t;this.lastUIKind=kind;this.oneShot(name,kind==='navigate' ? .35 : .3,this.uiBus);return;
     }
     this.lastUI=t;this.lastUIKind=kind;
@@ -236,9 +253,21 @@ export class EngineAudio {
     });
   }
   countdown(step){
-    if(!this.context||!this.enabled||this.hidden||!this.options.masterVolume||!this.options.effectsVolume)return;
-    if(![0,1,2,3].includes(step))return;
-    this.oneShot(step===0?'race-start':'race-countdown-tick',.65);
+    if(!this.context||!this.enabled||this.hidden||screening||!this.options.masterVolume||![0,1,2,3].includes(step))return;
+    if(step===3)this.radio.reset();
+    this.radio.say(['go','one','two','three'][step],step===0 ? .12 : .055);
+    if(!this.options.effectsVolume)return;
+    const sample=step===0?'race-start':'race-countdown-tick';
+    this.oneShot(sample,step===0 ? .3 : .46);
+    if(step===0)arcadeHit(this,'horn',.32);
+    else if(!this.buffers.has(sample))arcadeHit(this,'lights',.6);
+  }
+  finishRace(race){
+    if(!this.context||!this.enabled||this.hidden||screening||!this.options.masterVolume)return;
+    const call=finishCall({position:race?.position,elapsed:race?.player.finishTime,
+      winner:race?.finishers[0]?.finishTime,field:race?.count,qualifying:race?.qualifying});
+    this.radio.say(call,.32);
+    if(this.options.effectsVolume)arcadeHit(this,['first','win'].includes(call)?'victory':'finish',.55);
   }
   update(value,running){
     const s=typeof value==='object'?value:{speed:value,running};
@@ -246,6 +275,11 @@ export class EngineAudio {
     this.lastScene=s;
     if(!this.context)return;this.applyLevels();this.updateMusic(s);
     const active=this.enabled&&!this.hidden&&s.running,t=this.context.currentTime,m=drivingMix(s,active);
+    if(m.tire<.04)this.sliding=false;
+    if(m.tire>.1&&!this.sliding&&!screening&&this.options.effectsVolume&&this.options.masterVolume){
+      this.sliding=true;
+      if(t>=(this.nextSlide||0)){arcadeHit(this,'slide',.34);this.nextSlide=t+.85;}
+    }
     const signature=s.transmission&&this.signature;
     if(active&&signature){
       this.motor??=new MotorVoice(this.context,this.engineBus,signature);

@@ -93,3 +93,37 @@ test('leaving the report cancels background timing and an unfinished rival never
   assert.equal(racers[1].finishTime,null);
   assert.match(rallySummary({...report,clocksClosed:true}),/Sin tiempo/);
 });
+
+test('midfield result shows the two actual neighbors, separate cup scores and nearby AI benchmarks',()=>{
+  const {context}=setup();
+  context.laps=3;context.count=4;
+  const racers=['Winner','Ahead','Tú','Behind'].map((name,i)=>({
+    id:'car'+i,name,isPlayer:i===2,finishTime:[60,71.5,72,null][i]
+  }));
+  const r=new RaceRecords(memory()).report({context,lapTimes:[25,24,23],totalTime:72,position:3,racers});
+  r.scores={car0:21,car1:14,car2:19,car3:17};
+  const html=rallySummary(r);
+  assert.match(html,/P2 · Ahead.*−0.50 s/);
+  assert.match(html,/P4 · Behind.*En pista/);
+  assert.match(html,/General.*21 pts.*19 pts.*17 pts/);
+  assert.doesNotMatch(html,/P1 · Winner/);
+  r.tab='ranking';
+  r.leaderboard={status:'ready',entries:[{name:'Ada',bestLap:22.88},{name:'Tim',bestLap:24}]};
+  assert.match(renderSessionResult(r),/near-ai.*Ada.*−0.12 s.*Tu marca.*Tim.*\+1.00 s/);
+});
+
+test('the red goal advances to the next attainable threshold and resets on the next lap',async()=>{
+  const {lapTarget}=await import('../src/race-results.js');
+  const cuts=[{time:29,label:'P1'},{time:33,label:'P2'}];
+  assert.equal(lapTarget(29,cuts,null,[]).label,'P1');
+  assert.equal(lapTarget(29.01,cuts,null,[]).label,'P2');
+  assert.equal(lapTarget(33.1,cuts,null,[]),null);
+  const medals=[{time:19,label:'Oro',medal:true},{time:21,label:'Plata',medal:true}];
+  assert.equal(lapTarget(19.009,medals,null,[]).label,'Oro');
+  assert.equal(lapTarget(19.01,medals,null,[]).label,'Plata');
+  const track={track:18,car:20};
+  assert.equal(lapTarget(18,[],track,[22]).time,20);
+  assert.equal(lapTarget(20,[],track,[22]).time,22);
+  assert.equal(lapTarget(0,[],track,[22]).time,18);
+  assert.equal(lapTarget(0,[],{},[]),null);
+});

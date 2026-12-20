@@ -231,7 +231,7 @@ body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#pause-overlay
  transition:transform .13s ease-out,filter .13s ease-out
 }
 body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#pause-overlay,#result-content,.economy-celebration,#ta-competition-hub)
- button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled) > :is(.club-icon,img,svg,[aria-hidden=true]){display:none}
+ button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled) > :is(.club-icon,img,svg,[aria-hidden=true]):not(.coach-tap){display:none}
 body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#pause-overlay,#result-content,.economy-celebration,#ta-competition-hub)
  button:is(.pilot-launch,.pit-go,.primary-button,.tac-button-primary):not(:disabled)::before{
  content:'';position:absolute;inset:2px auto 5px 0;z-index:-1;pointer-events:none;width:23%;

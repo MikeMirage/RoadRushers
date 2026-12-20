@@ -71,7 +71,9 @@ body #playground-hub:has(>.rally-welcome){
 .rally-welcome .club-icon{width:18px;height:18px}
 .rally-welcome .rw-facts strong{margin-left:auto;font:italic 800 21px/1 'Barlow Condensed',sans-serif;color:white}
 .rally-welcome .rw-facts .rw-wallet{color:#ffd465}
-.rally-welcome .rw-part{width:100%;gap:12px;font-size:18px;color:white}
+.rally-welcome .rw-part{width:100%;gap:clamp(6px,2.6vw,12px);font-size:clamp(14px,4vw,18px);color:white}
+.rally-welcome .rw-part .rw-wallet{white-space:nowrap}
+@media(max-width:359px){.rally-welcome .rw-part .rw-wallet small{display:block}}
 .rally-welcome .rw-part small{display:block;font-size:14px;color:var(--ice)}
 .rally-welcome .mechanical-part{height:60px}
 .rally-welcome .rw-panel p{font:600 clamp(14px,3.8vw,17px)/1.36 'DM Sans',sans-serif;color:#e1edfc;margin:4px 0 10px}
@@ -169,4 +171,32 @@ body #playground-hub:has(>.rally-welcome){
 @media(max-width:360px){
   .rally-welcome .rw-podium button.rw-profile{padding-inline:8px}
   .rally-welcome .rw-podium:has(.rw-profile) .rw-model{font-size:22px}
+}
+
+/* A single guided action. The fingertip only occupies the CTA's leading edge. */
+#garage-content.guided-motor .bay-grid button:disabled{opacity:.48}
+#garage-content.guided-motor .bay-grid button[aria-pressed=true]{opacity:1}
+#garage-content.guided-motor .bay-tools,.guided-motor .fit-skip{display:none}
+#playground-form.rally-welcome.rw-upgrade .rw-panel .rw-go,
+#garage-content.guided-motor .bay-actions .bay-go,
+.fit-show.guided-motor .fit-accept{position:relative;min-height:clamp(60px,7.6dvh,74px)}
+.coach-tap{
+  position:absolute;pointer-events:none;z-index:4;top:50%;left:clamp(8px,5%,28px);
+  width:clamp(45px,13vw,61px);aspect-ratio:96/104;transform:translateY(-50%) rotate(18deg);
+  background:center/contain no-repeat url('./coach-glove.svg');
+  filter:drop-shadow(0 2px 1px #04173d55)
+}
+.coach-tap::before{content:'';position:absolute;left:39%;top:7%;border:2px solid #061536;border-radius:50%;width:16px;height:16px;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) .coach-tap{animation:pilot-touch 1.42s ease-in-out infinite}
+  body:not([data-club-motion=off]) .coach-tap::before{animation:pilot-ring 1.42s ease-out infinite}
+}
+@keyframes pilot-touch{
+  0%,70%,100%{transform:translate(-6%,-46%) rotate(12deg) scale(1.02)}
+  36%,44%{transform:translate(14%,-54%) rotate(26deg) scale(.81,.76)}
+}
+@keyframes pilot-ring{
+  0%,33%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  40%{opacity:.92}
+  75%,100%{opacity:0;transform:translate(-50%,-50%) scale(2.3)}
 }

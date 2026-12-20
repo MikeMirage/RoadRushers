@@ -200,3 +200,19 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
   .finish-laps b,.finish-records b{font-size:17px}
   .finish-laps{margin-bottom:4px}
 }
+
+.finish-gap{display:flex;align-items:baseline;gap:6px;padding:4px 0}
+.finish-gap span,.finish-points span,.near-ai span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.finish-gap small{margin-left:auto;white-space:nowrap}
+.finish-points{
+  display:flex;align-items:center;gap:7px;border-top:1px solid #badcfe52;
+  margin-top:6px;padding-top:7px;font:600 12px/1.25 'DM Sans',sans-serif;color:#c8e5ff;
+}
+.finish-points strong{text-transform:uppercase;font-size:10px;letter-spacing:.06em}
+.finish-points span{flex:1;text-align:center}
+.finish-points b{display:block;color:white;font-variant-numeric:tabular-nums}
+.finish-points .mine,.finish-points .mine b{color:#d6ff3a}
+.finish-points.all{margin:6px 0 12px;flex-wrap:wrap}
+.finish-points.all strong{width:100%}
+.finish-laps{flex-wrap:wrap}
+.finish-laps>div{min-width:66px}

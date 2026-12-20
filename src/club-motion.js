@@ -400,6 +400,7 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
     {transform:'translateY(0) scale(1)',opacity:1}
   ],delivery?655:430,delivery?460:intro);
 
+  later((delivery?460:intro)+85,()=>sound('confetti'));
   // Confetti breaks away from the object and slows as it reaches the edges.
   for(let i=0;i<(special?32:18);i++){
     const bit=doc.createElement('i');

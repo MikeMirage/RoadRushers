@@ -57,7 +57,7 @@ export function shopShell(){
 }
 
 import {garageSections} from './garage-order.js';
-export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false}){
+export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false,guided=false}){
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
@@ -119,8 +119,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       return;
     }finally{busy=false;}
     saved(id);
-    const wallet=find('.pilot-wallet');
-    if(wallet)wallet.lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+    refreshWallet();
     // Payment is final even if WebGL is unavailable or the user skips.
     try{
       if(!flat&&showWash(dirt))return;
@@ -273,6 +272,10 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   let grade;
   const offer=g=>partOffer(league.state,id,step,g,UPGRADE_COSTS[vehiclePowerClass(vehicle)]);
   let direct=false;
+  function refreshWallet(){
+    const wallet=find('.pilot-wallet')?.lastChild;
+    if(wallet)wallet.textContent=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+  }
   function nextUpgrade(){
     if(!owned()||goal.n>parts.length)return;
     direct=true;
@@ -294,7 +297,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   function components(i,selection,message=''){
     if(!owned()||!parts[i])return;
     if(mode!=='component'||step!==i)frame(parts[i].key);
-    step=i;mode='component';
+    step=i;mode='component';washStatus();
     const slot=loadout(league.state,id)[i];
     const part=parts[i];
     grade=selection??Math.min(3,slot.owned+1);
@@ -304,17 +307,26 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       const tone=['#506077',part.tone,'#883be4','#d27815'][g];
       return `<button type="button" data-grade="${g}" aria-pressed="${g===grade}" style="--tone:${tone}">
         <span class="bay-art">${mechanicalArt(part.key,g)}</span><span>${name}</span>
-        <small>${item.installed?'Instalado':item.cost?credits(item.cost):'En propiedad'}</small></button>`;
+        <small>${item.installed?'Instalado':guided&&g===1?'Gratis':item.cost?credits(item.cost):'En propiedad'}</small></button>`;
     });
-    const missing=q.milestone&&!q.required&&goal.missing;
+    const missing=!guided&&q.milestone&&!q.required&&goal.missing;
     const short=q.cost-league.state.credits;
-    const hint=message||(q.installed?'Instalado':goal.blocked?'En competición':q.required?'Requiere '+q.required
+    const hint=message||(guided?'Regalo de PRL':q.installed?'Instalado':goal.blocked?'En competición':q.required?'Requiere '+q.required
       :missing?goal.cards+' / '+goal.need+' cartas':short>0?'Faltan '+short+' CR':q.milestone?goal.need+' cartas':'');
     const current=carLevel(league.state,vehicle),change=3*(grade-slot.grade);
     const rating=find('.bay-gauge.rating');
     rating.querySelector('em')?.remove();
     if(change)rating.querySelector('.car-meter').insertAdjacentHTML('beforebegin',`<em> → ${current+change}</em>`);
     const comparison=compareUpgrade(i,slot.grade,grade);
+    if(guided){
+      tray.innerHTML=`<div class="bay-heading"><h3>Motor Sport</h3></div>`+grid(cards)+
+        `<div class="bay-confirm"><div class="bay-note">${comparison} <strong>${esc(hint)}</strong></div>
+        <div class="bay-actions">${button('install','Instalar gratis<i class="coach-tap" aria-hidden="true"></i>','bay-go')}</div></div>`;
+      const installButton=find('[data-shop=install]');
+      for(const b of tray.querySelectorAll('[data-grade]'))b.disabled=true;
+      installButton.focus({preventScroll:true});
+      return;
+    }
     tray.innerHTML=header(part.name,direct?'exit':'upgrade',direct?'Volver a la colección':'Volver a mejoras')+grid(cards)+
       `<div class="bay-confirm" aria-live="polite"><div class="bay-note">${comparison} <strong>${esc(hint)}</strong></div>`+
       footer(q.installed?'Instalado':q.cost?'Instalar · '+q.cost+' CR':'Equipar gratis',q.installed||!!q.required||!!missing||short>0||goal.blocked)+
@@ -425,7 +437,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(!owned())return;
     if(mode==='component'){
       const q=offer(grade);
-      if(q.installed||q.required||(q.milestone&&!goal.actionable))return;
+      if(q.installed||q.required||(q.milestone&&!guided&&!goal.actionable))return;
+      if(guided&&(step!==0||grade!==1||q.cost!==0||!q.milestone))return;
       const from=loadout(league.state,id)[step].grade;
       const before=carLevel(league.state,vehicle);
       busy=true;
@@ -435,9 +448,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
         await league.execute(()=>league.fitComponent(id,step,grade));
         installed=true;
         saved(id);
-        find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+        refreshWallet();
         if(grade>from){
-          await showUpgrade({host,garage,audio,step,from,grade,before,after:carLevel(league.state,vehicle),
+          await showUpgrade({host,garage,audio,guided,step,from,grade,before,after:carLevel(league.state,vehicle),
             reduced:flat||garage.reducedMotion||!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
         }
       }catch(error){
@@ -456,7 +469,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       order=null;
       saved(id);
       if(!developer){
-        find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+        refreshWallet();
         find('[data-gem-balance]').textContent=league.state.gems;
       }
       if(flat){await garage.select(id);garage.setView('customize');}
@@ -476,7 +489,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     finally{busy=false;}
   }
   function backToCars(){
-    if(busy)return;
+    if(busy||guided)return;
     if(mode==='washing')return garage.finishService();
     if(!mode)return done();
     if(mode==='custom')return openCategories(true);
@@ -514,8 +527,13 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     preview(value);
   },{signal:abort.signal});
   overview();
-  return {select,neighbor,back:backToCars,upgrades,nextUpgrade,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
+  if(guided){
+    host.classList.add('guided-motor');
+    for(const child of host.children)if(child!==tray)child.inert=true;
+  }
+  return {guided,select,neighbor,back:backToCars,upgrades,nextUpgrade,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
     dispose(){
+      host.classList.remove('guided-motor');
       abort.abort();if(mode==='washing')garage.finishService();
       observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}

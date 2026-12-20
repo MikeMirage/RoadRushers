@@ -21,7 +21,7 @@ export function drivingMix(s={},active=true){
   return {
     engine:active ? (.13+v*.07+throttle*.055)*(1-.36*clutch) : 0,
     engineRate:box?.limit?Math.max(.37,box.rpm/5100):.76+rev*.60+throttle*.04,engineHz:900+throttle*1300+rev*450,
-    tire:ground?motion*skid*.14*surface.tire*(1-wet*.65):0,tireRate:.88+v*.08,tireHz:1250+skid*450,
+    tire:ground?motion*Math.min(.14,skid*(.14+.045*skid))*surface.tire*(1-wet*.65):0,tireRate:.88+v*.08,tireHz:1250+skid*450,
     loose:ground?motion*surface.loose*(.65+slip*.35):0,looseRate:(s.surface==='dirt' ? .65 : .85)+v*.16,looseHz:surface.looseHz,
     road:ground?motion*(surface.road+(s.surface==='asphalt'?wet*.015:0)):0,roadHz:surface.hz,
     wind:active?v*v*.073*(ground?1:1.2):0,rain:active&&s.weather==='rain' ? .025 : 0,

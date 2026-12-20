@@ -1,3 +1,4 @@
+import {starterMotor} from './car-progression.js';
 import {packExtras} from './season.js';
 import {carLevel,carTone,aura} from './car-progression.js';
 import {competitionCrest,duelShot,leagueArt,leagueCrest as crest,leagueLabel} from './league-art.js';
@@ -40,8 +41,9 @@ const stageName = (event,run) => {
 export function carGoal(league,id) {
   const s=league.state, owned=league.owns(id), n=league.level(id), a=acquisition(id);
   const need=owned ? upgradeCardsFor(s,id)[n-1] || 0 : a.cards;
-  const price=owned ? UPGRADE_COSTS[vehiclePowerClass(byId(id))][n-1] || 0 : 0;
-  const cards=s.cards[id]||0, missing=Math.max(0,need-cards);
+  const complimentary=starterMotor(s,id);
+  const price=owned&&!complimentary ? UPGRADE_COSTS[vehiclePowerClass(byId(id))][n-1] || 0 : 0;
+  const cards=s.cards[id]||0, missing=complimentary?0:Math.max(0,need-cards);
   const blocked=owned && activeEntries(league).some(run=>run.vehicleId===id);
   const actionable=need>0 && !missing && s.credits>=price && !blocked;
   return {owned,n,need,price,cards,missing,blocked,actionable,source:LEAGUES.find(l=>l.id===a.league)};
