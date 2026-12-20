@@ -1,7 +1,8 @@
+import {flagUrl} from '../../src/flag-countries.js'
 import * as T from 'three'
 import {FilmAudio,theme} from './film-audio.js'
 import {FlyingLap} from './film-lap.js'
-import {badges,crest,locations,filmPrefs,paintCard,saveFilmPrefs} from './film-card.js'
+import {badges,crest,locations,filmPrefs,paintCard,animateFilmFlag,saveFilmPrefs} from './film-card.js'
 import {captureFilm,fileName,movieFormat} from './film-export.js'
 
 // A cut is a change of lens, not a flight through the car. Each shot is
@@ -165,14 +166,14 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
   button.setAttribute('aria-label',button.title)
   button.setAttribute('aria-pressed','false')
   let ui,controller,prefs,request=new URLSearchParams(location.search).get('ubicacion')
-  let release,frame
+  let release,frame,updateFlag
   function stop(){
     if(!film.active)return
     film.active=false
     controller.abort()
     release();release=null
     film.audio.dispose();film.audio=null
-    ui.remove();ui=null;frame=null
+    ui.remove();ui=null;frame=null;updateFlag=null
     film.lap=null
     button.setAttribute('aria-pressed','false')
     close()
@@ -210,8 +211,18 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     }
     const name=action(ui,'name','Editar rótulo',edit)
     const card=part(name,'canvas','film-card')
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+    const motion=prefs.motion
+    updateFlag=()=>{
+      if(prefs.visible&&motion&&!reduced.matches)animateFilmFlag(card,film.time)
+    }
     const rankImage=new Image()
     rankImage.addEventListener('load',paint,{once:true,signal})
+    const countryImage=prefs.identity.team.country?new Image():null
+    if(countryImage){
+      countryImage.addEventListener('load',paint,{once:true,signal})
+      countryImage.src=flagUrl(prefs.identity.team.country)
+    }
     rankImage.src=prefs.identity.rankUrl
     const exit=action(ui,'exit','Salir de cine',stop)
     const music=action(ui,'music','Música de fondo',()=>{
@@ -248,7 +259,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       prefs.monitor=!(audio.audible&&audio.ready)
       listen();persist()
     })
-    action(bar,'edit','Editar piloto y escudería',edit)
+    action(bar,'edit','Editar rótulo de piloto',edit)
     action(bar,'save','Guardar foto o vídeo',save,'Guardar')
     const notice=part(ui,'div','film-tip')
     notice.setAttribute('role','status')
@@ -312,7 +323,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     function paint(){
       if(signal.aborted)return
       name.hidden=!prefs.visible
-      name.setAttribute('aria-label',paintCard(card,car,prefs,rankImage)+'. Editar rótulo')
+      name.setAttribute('aria-label',paintCard(card,car,prefs,rankImage,countryImage)+'. Editar rótulo')
     }
     function show(title){
       if(screen.hidden&&take.hidden){
@@ -360,11 +371,8 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       const pilot=field('Piloto',prefs.pilot,20,'Piloto')
       pilot.readOnly=prefs.profile
       if(prefs.profile)pilot.title='Nombre de tu perfil'
-      const team=field('Escudería',prefs.team,24,'Independiente')
-      team.readOnly=!!prefs.identity.team.name
-      if(team.readOnly)team.title='Se edita en tu perfil'
       const marks=part(sheet,'div','film-marks')
-      if(team.readOnly)marks.style.display='none'
+      if(prefs.identity.team.name||countryImage)marks.style.display='none'
       let chosen=prefs.badge
       const choices=badges.map((title,i)=>{
         const b=action(marks,'badge',title,()=>{chosen=i;render()})
@@ -379,7 +387,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       const check=part(visibility,'input','')
       check.type='checkbox';check.checked=prefs.visible
       const apply=action(sheet,'primary','Guardar rótulo',()=>{
-        prefs.team=team.value.trim();prefs.badge=chosen
+        prefs.badge=chosen
         if(!prefs.profile)prefs.pilot=pilot.value.trim()||'Piloto'
         prefs.visible=check.checked
         paint();cancel();persist()
@@ -472,5 +480,5 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     document.fonts?.ready.then(paint)
   }
   button.onclick=start
-  return {start,stop,afterFrame(){frame?.()}}
+  return {start,stop,afterFrame(){updateFlag?.();frame?.()}}
 }

@@ -8,7 +8,7 @@ import {countries,flagUrl} from '../src/flag-countries.js';
 import {cupGeometry} from '../src/victory-cup.js';
 import {trophyDesign} from '../src/league-art.js';
 import {EVENTS} from '../src/league.js';
-import {filmPrefs,saveFilmPrefs} from '../studio/p2/film-card.js';
+import {filmPrefs,saveFilmPrefs,paintCard,flagRib,animateFilmFlag} from '../studio/p2/film-card.js';
 
 test('cinema follows the active team, level and player without changing saved league or custom label',()=>{
  const raw={name:'Apex Racing',country:'jp',letter:'Ñ'};
@@ -51,4 +51,47 @@ test('each league or event maps to a local crest and each tier uses a distinct t
   const g=cupGeometry(i);g.computeBoundingBox();const h=g.boundingBox.max.y-g.boundingBox.min.y;g.dispose();return h;
  });
  assert.ok(heights[2]>heights[1]&&heights[1]>heights[0]);
+});
+
+test('film card leads with pilot, blends the flag on the left and reserves space for a large rank',()=>{
+ const texts=[],images=[];
+ const ctx={
+  scale(){},rect(){},fillRect(){},beginPath(){},lineTo(){},closePath(){},fill(){},save(){},restore(){},clip(){},
+  createLinearGradient(){return {addColorStop(){}};},measureText(){return {width:90};},
+  fillText(value,x,y,width){texts.push({value,x,y,width,font:this.font});},
+  drawImage(image,x,y,w,h){images.push({image,x,y,w,h});}
+ };
+ const canvas={getContext:()=>ctx,ownerDocument:{createElement:()=>({getContext:()=>ctx})}},flag={naturalWidth:640},rank={naturalWidth:256};
+ const identity=playerIdentity({name:'Miquel',xp:15000},{name:'Apex Racing',country:'jp'});
+ const label=paintCard(canvas,{name:'Orbite HF'},{pilot:identity.pilot,team:identity.team.name,identity},rank,flag);
+ assert.equal(label,'Miquel · Orbite HF · PHANTOM · Nivel 35');
+ assert.deepEqual(texts.map(t=>t.value),['MIQUEL','Orbite HF','NV. 35']);
+ assert.ok(parseInt(texts[0].font.match(/\d+px/)[0])>parseInt(texts[1].font.match(/\d+px/)[0]));
+ assert.equal(texts[0].x,texts[1].x);
+ const icon=images.find(i=>i.image===rank);
+ assert.equal(texts[2].x,icon.x+icon.w/2);
+ assert.ok(images.some(i=>i.image===flag));
+ assert.ok(icon.w>=56&&icon.x>texts[0].x);
+ const count=images.length;
+ animateFilmFlag(canvas,0);
+ assert.equal(images.length,count,'static at pause');
+ animateFilmFlag(canvas,1);
+ assert.ok(images.length>count);
+ assert.equal(texts.length,3,'only the fabric is animated');
+});
+
+test('cinematic cloth has a fixed hoist, foreshortening and ordered ribs throughout the loop',()=>{
+ assert.notEqual(flagRib(.6,0).y,flagRib(.6,1).y);
+ for(const width of [114,134])for(let i=0;i<=100;i++){
+  const t=i/40;
+  const start=flagRib(0,t,width),end=flagRib(1,t,width);
+  assert.deepEqual([start.x,start.y,start.height],[0,2,80]);
+  assert.ok(end.height<start.height&&end.x>=(width===114?96:114));
+  let prev=start.x;
+  for(let n=1;n<=120;n++){
+   const rib=flagRib(n/120,t,width);
+   assert.ok(rib.x>prev&&rib.height>0);
+   prev=rib.x;
+  }
+ }
 });

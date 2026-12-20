@@ -8,7 +8,7 @@ const outlines={
   Redondo:'M50 0A50 50 0 1 0 50 100A50 50 0 1 0 50 0Z',
   Placa:'M20 0H80Q100 0 100 20V80Q100 100 80 100H20Q0 100 0 80V20Q0 0 20 0Z'
 };
-export function paintTeam(ctx,config,x,y,size,cloth=false){
+export function paintTeam(ctx,config,x,y,size,cloth=false,mark=cloth?62:58){
   const team=normalizeTeam(config);
   ctx.save();
   ctx.translate(x,y);
@@ -33,7 +33,6 @@ export function paintTeam(ctx,config,x,y,size,cloth=false){
   }else{
     ctx.strokeStyle='#ffffff99';ctx.lineWidth=1.7;ctx.stroke(mask);
   }
-  const mark=cloth?62:58;
   ctx.translate((100-mark)/2,(100-mark)/2);ctx.scale(mark/32,mark/32);
   ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=size*.055;ctx.shadowOffsetY=size*.025;
   if(team.letter){
