@@ -33,9 +33,9 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 .bay-stats i{display:block;margin-top:6px;height:5px;border-radius:4px;background:linear-gradient(90deg,#008cff,#73faff var(--fill),#ffffff45 var(--fill))}
 #garage-content .bay-tray{grid-area:3/1;min-width:0;display:grid;gap:9px;padding:10px 0 13px;background:linear-gradient(135deg,#1b1e2b,#0c0e17);border-top:1px solid #516178}
 .bay-strip,.bay-actions,.bay-note,.bay-text{display:flex;align-items:center;gap:8px;padding-inline:12px;min-width:0}
-.bay-strip{overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scroll-padding-inline:12px}
+.bay-strip{overflow-x:auto;overscroll-behavior-inline:contain;user-select:none;touch-action:pan-x pan-y pinch-zoom;scroll-snap-type:x proximity;scrollbar-width:thin;scroll-padding-inline:12px}
 #garage-content .bay-tray button{border:1px solid #424957;box-shadow:none;background:#232837;color:white;margin:0;padding:0;flex:none;min-width:0;cursor:pointer;border-radius:8px;scroll-snap-align:start}
-#garage-content .bay-strip button{width:clamp(114px,32vw,175px);height:var(--card-height);display:grid;grid-template-rows:minmax(0,1fr) auto auto;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 55% 25%,#614f67,#302736)}
+#garage-content .bay-strip button{width:calc((100% - 16px)/2.6);height:var(--card-height);display:grid;grid-template-rows:minmax(0,1fr) auto auto;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 55% 25%,#614f67,#302736)}
 #garage-content .bay-strip button[aria-pressed=true]{border:2px solid #ff3048;box-shadow:0 0 10px #e9203933}
 .bay-strip img,.bay-strip i{height:100%;width:100%;object-fit:contain;min-height:0}
 .bay-strip .club-icon{width:29px;height:29px}
@@ -203,3 +203,70 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
     height:100%;grid-template-rows:auto minmax(0,1fr) auto
   }
 }
+
+/* The colour belongs to the installed build. Locked cars stay on black. */
+#playground-hub .pit-hub .pit-car-art,#garage-content .bay-strip button[data-bay-car]{
+  position:relative;background:linear-gradient(119deg,#ffffff10 12%,transparent 12% 85%,#ffffff0c 85%),
+    radial-gradient(ellipse at 55% 79%,color-mix(in srgb,var(--car-tone),white 26%),var(--car-tone) 52%,#10142b 122%);
+}
+#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{background:#000}
+#playground-hub .pit-hub .pit-car:has([data-locked]){background:#0c0e14;border-color:#30343f}
+#playground-hub .pit-hub .pit-car-art:not([data-locked]) b{
+  font:italic 900 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.015em;
+  padding:4px 9px 5px;background:#080d20ed;border-bottom:2px solid #35eaff;transform:skewX(-6deg)
+}
+.pit-car-art em{position:absolute;bottom:4px;right:6px;background:#120d21eb;color:#f7d5ff;padding:3px 6px;border-radius:4px;font:800 11px 'DM Sans',sans-serif}
+#playground-hub .pit-hub .pit-car:not(:has([data-locked])){border-color:color-mix(in srgb,var(--car-tone),white 26%)}
+#playground-hub .pit-hub .pit-car.is-ready{border-color:#caff38;box-shadow:0 0 10px #9eff2433}
+#playground-hub .pit-hub .pit-car:active,#garage-content .bay-grid button:active{transform:scale(.964)}
+#garage-content .bay-grid button[data-component]{height:clamp(106px,16dvh,152px)}
+#garage-content .bay-grid button[data-component] small{color:#a4ebff}
+#garage-content .bay-grid button[data-grade] small{font-size:clamp(10px,2.9vw,13px)}
+#garage-content .bay-tray:has([data-component]){grid-template-rows:auto auto}
+#garage-content .bay-grid button[data-component] span+span{font-size:clamp(12px,3.65vw,17px)}
+.bay-unlock .car-meter{flex:1}
+.pit-car .car-meter,.pit-award .car-meter,.bay-unlock .car-meter{
+  display:block;position:relative;overflow:hidden;height:16px;margin:7px 0 3px;border:2px solid #080d19;
+  border-radius:6px;background:#28364b;box-shadow:inset 0 2px 4px #0008,0 1px 0 #ffffff30
+}
+body .car-meter progress{opacity:0;position:absolute;inset:0}
+.car-meter i{position:absolute;inset:0;transform:scaleX(var(--to));transform-origin:left;
+  background:linear-gradient(#eaffff,#52fcff 25%,#0099ff 80%);border-right:2px solid #f3ffff}
+.car-meter i:last-child{background:linear-gradient(#efffa2,#bdff38 32%,#65dc0a 90%);border-right-color:#f4ffba}
+.car-meter:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(102deg,transparent 0 13px,#041c3636 13px 15px);pointer-events:none}
+@keyframes bay-fill{from{transform:scaleX(var(--from))}to{transform:scaleX(var(--to))}}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) .car-meter i{animation:bay-fill .51s cubic-bezier(.65,0,.35,1) both}
+  body:not([data-club-motion=off]) .car-meter i:last-child{animation-delay:.17s}
+  .pit-car,.bay-grid button{transition:transform .14s ease-in-out}
+}
+#garage-content .bay-stats i{height:10px;overflow:hidden;position:relative;background:#182234;border:1px solid #ffffff45}
+.bay-stats i:before,.bay-stats i:after{content:'';position:absolute;inset:0;width:var(--fill);background:#b9ff2d;transform-origin:left;--from:0;--to:1}
+.bay-stats i:after{background:linear-gradient(90deg,#0187ff,#66fdff)}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) .bay-stats i:before,body:not([data-club-motion=off]) .bay-stats i:after{animation:bay-fill .48s ease-in-out both}
+  body:not([data-club-motion=off]) .bay-stats i:after{animation-delay:.15s}
+}
+.bay-info>div{display:flex;align-items:center;gap:7px}
+.bay-gauge{display:block;min-width:76px;font:italic 800 16px/1 'Barlow Condensed',sans-serif;color:#fff;letter-spacing:.01em;white-space:nowrap}
+.bay-gauge.aura{color:#ffd8ff;min-width:68px}
+.bay-gauge .car-meter{display:block;position:relative;overflow:hidden;background:#061027;border:1px solid #53627a;border-radius:4px;margin-top:3px;height:10px}
+.bay-gauge .car-meter progress{width:100%;height:100%;margin:0}
+.bay-gauge .car-meter:after{background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#0a0c1955 calc(20% - 1px) 20%)}
+.bay-gauge.aura i{background:#ffc85c}
+.bay-gauge.aura i:last-child{background:linear-gradient(#ffe6ff,#ff72e7 30%,#a843ff);border-color:#fff}
+@keyframes bay-gain{45%{transform:scale(1.1);filter:drop-shadow(0 0 6px currentColor)}}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) .bay-gauge[data-changed]{animation:bay-gain .64s ease-in-out}
+}
+@media(max-width:370px){
+  .bay-info>div{gap:4px}.bay-info b{padding:4px 5px;margin:0}
+  .bay-gauge,.bay-gauge.aura{font-size:14px;min-width:58px}
+}
+
+#garage-content .bay-strip button[data-bay-car]{cursor:grab}
+#garage-content .bay-strip.dragging{scroll-snap-type:none}
+#garage-content .bay-strip.dragging button[data-bay-car]{cursor:grabbing}
+.bay-strip img{-webkit-user-drag:none;pointer-events:none}
+@media(min-width:560px){#garage-content .bay-strip button[data-bay-car]{width:calc((100% - 24px)/3.5)}}
+@media(min-width:800px){#garage-content .bay-strip button[data-bay-car]{width:calc((100% - 40px)/5.5)}}

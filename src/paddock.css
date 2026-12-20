@@ -1,0 +1,49 @@
+.pad-links,.store-grid,.pass-label{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.pad-links button,.paddock button{font:700 14px 'DM Sans',sans-serif;border:1px solid #38435a;background:#191e2a;color:white;border-radius:9px;cursor:pointer;min-height:44px}
+.pad-links button:active,.paddock button:active:not(:disabled){transform:scale(.98)}
+.paddock{max-width:660px;margin:16px auto 0;color:#fff;font:600 14px/1.3 'DM Sans',sans-serif}
+.paddock small{font-size:12px;color:#c1d7ed}
+.pad-title,.pad-sprint{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pad-title{margin-bottom:14px}
+.paddock .pad-title button{display:flex;align-items:center;gap:8px;padding-inline:16px}
+.paddock h1,.paddock h2,.paddock strong,.pad-race b,.store-pack button{font:italic 900 30px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.paddock h2{font-size:23px;margin:22px 0 10px}
+.paddock .pad-race,.store-pack{position:relative;isolation:isolate;width:100%;overflow:hidden;display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column;text-align:left;min-height:clamp(220px,34dvh,350px);padding:18px;border:1px solid #4074ae;background:#10305d;border-radius:14px;gap:6px}
+.pad-race img,.pad-race:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pad-race:after{content:"";background:linear-gradient(0deg,#050917 0%,#050a1bbf 39%,transparent 85%);z-index:-1}
+.pad-race span,.store-pack>small{background:#d41130;color:white;padding:4px 9px;transform:skew(-6deg);font-size:12px}
+.pad-race strong{font-size:clamp(26px,8vw,44px)}
+.pad-race b,.store-pack button,.pass-road button:enabled b{background:linear-gradient(110deg,#edff4b,#83ed19);color:#0c1520;padding:11px 16px;font-size:20px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);margin-top:6px}
+.paddock .pad-sprint{width:100%;text-align:left;padding:16px;margin-top:10px;background:linear-gradient(110deg,#163f84,#11192e 75%,#173d68)}
+.pad-sprint strong,.store-grid strong,.pass-road strong,.pass-top strong{display:block;font-size:22px;margin-bottom:4px}
+.paddock .practice{background:linear-gradient(110deg,#752138,#191927 75%,#482036)}
+.pass-top{padding:16px;background:linear-gradient(115deg,#0a438b,#0c182c);border-radius:12px;border-left:4px solid #20caff}
+.pass-top progress{display:block;width:100%;margin:6px 0;accent-color:#b7ff22}
+.pass-label{text-align:center;margin:18px 0 10px;align-items:center}
+.pass-label strong{font-size:21px}
+.pass-label strong+strong,.store-grid.paid strong{color:#ffce66}
+.pass-label small{display:block;margin-top:4px;font:700 12px 'DM Sans',sans-serif;text-transform:none}
+.pass-road{padding:0;margin:0;list-style:none}
+.pass-road li{display:grid;position:relative;grid-template-columns:1fr 48px 1fr;align-items:center;padding-block:5px}
+.pass-road li:before{content:"";position:absolute;background:#37435b;left:calc(50% - 2px);width:4px;top:0;bottom:0}
+.pass-road li:first-child:before{top:50%}
+.pass-road li:last-child:before{bottom:50%}
+.pass-road li:is(.next,.reached):before{background:linear-gradient(#0dd5ff 50%,#37435b 50%)}
+.pass-road li.reached:before{background:#0dd5ff}
+.pass-road li>span{justify-self:center;display:grid;place-items:center;border:2px solid #55617a;position:relative;border-radius:50%;background:#171e2d;width:34px;height:34px;font-weight:900}
+.pass-road .next>span,.pass-road .reached>span{background:#007bed;border-color:#3fdcff}
+.pass-road li>div,.pass-road button,.store-grid>*{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;background:linear-gradient(140deg,#203451,#111828);border:1px solid #364767;border-radius:10px;min-height:110px}
+.pass-road li>div,.store-grid.paid>div{background:linear-gradient(135deg,#553520,#241a24 70%);border-color:#71522e}
+.pass-road button:enabled{border-color:#aef624}
+.pass-road button:enabled b{padding:4px 14px;font-size:13px;margin:0}
+.pass-road button:disabled,.store-pack button:disabled{cursor:default}
+.pass-road button:disabled b{font-size:12px;color:#acc6dc}
+.store-pack{min-height:168px;background:linear-gradient(125deg,#301020,#a5113a 60%,#ff6831);border-color:#fc4062}
+.store-pack img{width:52%;position:absolute;right:-2%;top:8%;height:84%;object-fit:contain;z-index:-1}
+.store-pack button:disabled{background:#262337;color:#efedff}
+.store-grid img,.store-grid button svg{width:100%;height:75px;object-fit:contain}
+.store-grid strong{margin-top:6px}
+@media(max-width:360px){.store-pack img{width:46%;top:18%}.pad-links{gap:4px}.pad-links button{font-size:12px}.pass-road strong{font-size:18px}}
+@media(max-width:760px) and (orientation:portrait){
+  #playground-hub .pilot-mission[data-mission=school] .pilot-scene{height:clamp(156px,calc(100dvh - 490px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)),395px)}
+}

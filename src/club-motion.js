@@ -495,7 +495,7 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
   };
   const cashAt=intro+(special?435:255);
   const cardsAt=cashAt+(credits?840:30);
-  const complete=delivery?2310:cards?cardsAt+690:cashAt+1230;
+  const complete=delivery?2310:cards?cardsAt+790:cashAt+1230;
   if(credits&&wallet){
     const count=Math.min(8,Math.max(3,Math.ceil(credits/20)));
     const deposit=fraction=>{wallet.textContent=Math.round(end-credits*(1-fraction))+' CR';};
@@ -513,6 +513,14 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
       const bar=row.querySelector('progress');
       const amount=Number.parseInt(row.querySelector('.celebration-card-count')?.textContent,10);
       if(!bar||!amount)continue;
+      const fill=row.querySelector('.car-meter');
+      if(fill){
+        fill.style.animation='none';
+        for(const [i,layer] of fill.querySelectorAll('i').entries()){
+          layer.style.animation='none';
+          play(layer,[{transform:'scaleX(var(--from))'},{transform:'scaleX(var(--to))'}],430,cardsAt+190+i*135,'ease-in-out');
+        }
+      }
       const final=bar.value;
       meters.push([bar,final]);bar.value=Math.max(0,final-amount);
       const count=Math.min(amount,4);

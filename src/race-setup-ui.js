@@ -1,3 +1,4 @@
+import {carLevel} from './car-progression.js';
 import {duelFlag} from './duel-flags.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import { modelName } from './driver-journey.js';
@@ -89,6 +90,7 @@ export function previewRacers(options,tracks,seed){
   return [player,...session.rivals.map(r=>({name:r.name,id:r.drive.vehicle.id,isPlayer:false}))];
 }
 
+const rating=(league,id)=>carLevel(league.state,VEHICLES.find(v=>v.id===id));
 // Use the already filtered race grid. Choosing a card never starts a race.
 export function mountCarCollection(setup,options,league,progress,open,tracks,seed,duel=false){
   const grid=setup.querySelector('#race-car-grid');
@@ -96,7 +98,7 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
   if(!cards.length)return;
   for(const card of cards){
     const id=card.dataset.raceCar;
-    const level='Nivel '+league.level(id);
+    const level='Nivel '+rating(league,id);
     card.setAttribute('aria-label',card.getAttribute('aria-label')+', '+level);
     card.querySelector('small').insertAdjacentHTML('beforeend',`<b>${level}</b>`);
   }
@@ -123,7 +125,7 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
 export function updateCarChoice(setup,id,league){
   const label=modelName(id);
   const brief=briefs.get(setup);
-  setup.querySelector('#race-car-selected-name').textContent=label+(brief?' · N'+league.level(id):'');
+  setup.querySelector('#race-car-selected-name').textContent=label+(brief?' · NV. '+rating(league,id):'');
   if(!brief)return;
   const {options,tracks,seed,many}=brief;
   const racers=previewRacers({...options,vehicleId:id},tracks,seed);
@@ -133,7 +135,7 @@ export function updateCarChoice(setup,id,league){
   row.innerHTML=racers.map(r=>{
     const tag=r.isPlayer?'button':'div';
     const attrs=r.isPlayer?'type="button" class="chosen-racer" data-change-car '+(many?'':'disabled'):'class="grid-opponent"';
-    return `<${tag} ${attrs}>${versus?duelFlag(r,league.state.animations):''}<strong>${esc(r.name)}${r.isPlayer?' · N'+league.level(id):''}${r.isPlayer&&many?' · Cambiar':''}</strong>
+    return `<${tag} ${attrs}>${versus?duelFlag(r,league.state.animations):''}<strong>${esc(r.name)}${r.isPlayer?' · NV. '+rating(league,id):''}${r.isPlayer&&many?' · Cambiar':''}</strong>
       <img src="${esc(workshopThumb(r.id,'meta'))}" alt=""><span>${esc(modelName(r.id))}</span></${tag}>`;
   }).join('');
   row.scrollLeft=0;

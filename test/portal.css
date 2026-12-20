@@ -1,0 +1,52 @@
+@font-face{font-family:Race;src:url('../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2');font-style:italic;font-weight:900;font-display:swap}
+@font-face{font-family:DM;src:url('../node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d16;color:#fff;font:700 16px DM,sans-serif;color-scheme:dark}
+main,header div{max-width:1136px;margin:auto;padding-inline:clamp(16px,4vw,42px)}
+header{background:#111622;border-bottom:3px solid;border-image:linear-gradient(110deg,#fd1636 57%,white 57% 59%,#06aeff 59% 82%,transparent 82%) 1}
+header div{display:flex;align-items:center;gap:20px;padding-block:10px;font-size:14px}
+header img{width:90px}
+header span{border-left:1px solid #51596a;padding-left:18px}
+main{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+h1,h2,strong,b{font:italic 900 32px/1 Race,sans-serif;text-transform:uppercase;margin:0}
+h1{font-size:clamp(40px,5vw,60px);margin-block:28px 21px}
+h2{font-size:26px;margin-block:28px 12px}
+section,nav{display:grid;gap:14px}
+section{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+a{display:flex;position:relative;overflow:hidden;text-decoration:none;color:inherit;border-radius:13px;border:1px solid #ffffff26;isolation:isolate;touch-action:manipulation}
+section a{align-items:flex-start;justify-content:center;flex-direction:column;padding:clamp(18px,2vw,28px);min-height:146px}
+section strong{font-size:clamp(26px,3.1vw,38px)}
+section span{font:italic 900 16px/1.1 Race,sans-serif;text-transform:uppercase;padding:2px 8px;border-left:4px solid #ff244a;background:#090d19e6;margin-bottom:7px}
+.game{grid-row:1/3;justify-content:flex-end;background:linear-gradient(15deg,#080d1ef5 3%,#080e1c8a 34%,transparent 65%),url('/assets/prl/duels/club.webp') 56% center/cover}
+.game strong{font-size:clamp(42px,4.5vw,64px)}
+.game b{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(155deg,#f3ff8c,#bafc07 65%,#7de503);color:#080b1d;transform:skew(-10deg);padding-left:26px;box-shadow:0 3px #548e0c;margin:17px 0 3px 4px;font-size:25px;border:1px solid white;border-radius:4px;overflow:hidden}
+.game i{font:900 34px/1.35 system-ui;padding:0 15px;margin-left:24px;background:linear-gradient(#08caff,#00308c);border-left:3px solid white;color:white}
+.cars{background:linear-gradient(115deg,#102756,#0a427f 55%,#02aefa)}
+.track{background:linear-gradient(115deg,#421233,#a00b30 60%,#fd2f34)}
+.cars:before,.track:before{content:'';position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(119deg,transparent 0 77%,#ffffff17 77% 79%,transparent 79% 81%,#ffffff20 81% 89%,transparent 89% 100%)}
+section img{position:absolute;right:2%;width:43%;height:94%;object-fit:contain;z-index:-1;filter:drop-shadow(0 7px 6px #040a1f66)}
+.track img{width:39%;transform:rotate(-8deg);height:88%}
+small{display:block;color:#bac8dc;font:700 13px/1.3 DM,sans-serif;margin-top:5px}
+section small{color:#edf5ff}
+nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+nav a{align-items:center;gap:14px;padding:16px 36px 16px 14px;background:linear-gradient(125deg,#202839,#131826);min-height:65px}
+nav a:after{content:'›';position:absolute;right:14px;font:25px system-ui;color:#99c9fa}
+nav img{width:27%;max-width:90px}
+nav svg{width:25px;fill:none;stroke:#62dcff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+a:focus-visible{outline:3px solid #d5ff34;outline-offset:3px}
+@media(hover:hover){a:hover{border-color:#92dbff;filter:brightness(1.14)}}
+@media(max-width:850px){
+  section,nav{grid-template-columns:1fr;grid-template-rows:auto;gap:10px}
+  header div{padding-block:7px}header img{width:74px}
+  h1{margin-block:19px 14px}
+  h2{margin-block:22px 10px}
+  section a{min-height:115px;padding:16px}
+  .game{min-height:clamp(215px,52vw,285px);grid-row:auto}
+  .game b{font-size:21px;margin-top:9px}
+  .game i{font-size:29px}
+  section strong{font-size:clamp(25px,6.8vw,36px)}
+  section span{font-size:14px}
+  nav a{min-height:56px;padding-block:10px}
+  nav img{width:74px}
+}
+@media(max-width:364px){section small{font-size:11px}section img{width:39%}.track img{width:34%}nav a{gap:9px}}

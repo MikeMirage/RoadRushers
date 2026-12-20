@@ -170,6 +170,7 @@ function modes(club, flat) {
     <div class="pit-heading"><h1>Modos</h1><span class="pit-tag">Juego local</span></div>
     <div class="pit-mode-split">
       <section class="pit-stack">
+        ${card('Crono','Contrarreloj · Medallas y récords','timer','data-journey-nav="trials"')}
         <button type="button" class="pit-banner" data-league-quick>
           <img src="${base}assets/prl/meta/home-suzuka.jpg" alt="">
           <span class="pit-ribbon">Gratis · 1 vuelta</span>
@@ -209,10 +210,16 @@ export function renderJourneyHub({events = [], records = {}, journey, view = 'ca
 }
 
 export function renderJourneyNavigation({active = 'career',club} = {}) {
-  if(active==='trials')active='tracks';
-  const destinations = [['career','Inicio','flag-checkered'], ['tracks','Crono','timer'], ['leagues','Ligas','users-three'], ['garage','Garaje','garage'], ['modes','Modos','sliders-horizontal']];
+  if(['trials','tracks','modes'].includes(active))active='home';
+  if(active==='leagues')active='career';
+  const destinations = [['home','Inicio'],['career','Competir','flag-checkered'],['garage','Garaje','garage'],['pass','Pass'],['store','Tienda']];
+  const symbols={
+    home:'M2 11L12 3l10 8M5 9v12h5v-7h4v7h5V9',
+    pass:'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM15 6v2m0 3v2m0 3v2M7 15l4-6',
+    store:'M4 11v10h16V11M2 9l2-6h16l2 6q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM9 21v-6h6v6'
+  };
   return `<nav class="journey-navigation" data-journey-navigation aria-label="Navegación principal">${destinations.map(([id,label,icon]) => {
     const badge = id==='garage' && club?.available.length ? `<sup aria-label="${club.available.length===1?'1 acción disponible':club.available.length+' acciones disponibles'}">${club.available.length}</sup>` : '';
-    return `<button type="button" data-journey-nav="${id}" ${id===active?'aria-current="page"':''}>${clubIcon(icon)}<span>${label}</span>${badge}</button>`;
+    return `<button type="button" data-journey-nav="${id}" ${id===active?'aria-current="page"':''}>${icon?clubIcon(icon):`<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${symbols[id]}"/></svg>`}<span>${label}</span>${badge}</button>`;
   }).join('')}</nav>`;
 }

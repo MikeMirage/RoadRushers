@@ -1,3 +1,4 @@
+import {gain} from './car-progression.js';
 import {groups,band} from './economy-catalog.js';
 export {groups};
 export const BALANCE_VERSION='local-2.0';
@@ -18,10 +19,13 @@ export const UPGRADE_CARDS=[8,16,30,50];
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
 export const FREE_TRACKS=['puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
 /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
-export function upgradedVehicle(vehicle,level=1,cap=5){
+export function upgradedVehicle(vehicle,level=1,cap=5,components){
  const n=Math.max(1,Math.min(5,level,cap));
- const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*(n>=2?1.015:1),speed:vehicle.speed,grip:vehicle.grip*(n>=4?1.015:1),response:vehicle.response*(n>=5?1.015:1)};
- if(vehicle.handling)v.handling={...vehicle.handling,engineForce:vehicle.handling.engineForce*(n>=2?1.015:1),steeringRate:vehicle.handling.steeringRate*(n>=5?1.015:1)};
+ // A capped league admits only the grades covered by its regulation.
+ const boost=i=>n<i+2?0:gain(i,Math.min(components?.[i]??1,cap-i-1))/1000;
+ const force=1+boost(0)+boost(1),steer=1+boost(3);
+ const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed,grip:vehicle.grip*(1+boost(2)),response:vehicle.response*steer};
+ if(vehicle.handling)v.handling={...vehicle.handling,engineForce:vehicle.handling.engineForce*force,steeringRate:vehicle.handling.steeringRate*steer};
  return v;
 }
 

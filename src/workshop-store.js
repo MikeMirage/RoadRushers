@@ -1,3 +1,4 @@
+import {cosmetics,auraFamily} from './car-progression.js';
 // One selection per order. The race's power upgrades keep their own prices and cards.
 import {installation,keyFor,palette,validateKit} from '../studio/p2/fitment.js';
 import {catalogSlot} from './catalog-slot.js';
@@ -31,6 +32,20 @@ export function quotePart(league,id,base,tint,key,value){
   return {id,base,tint,key,value,kit,paint,patch,token,applied,price:applied||!fresh?0:prices[key],revision:league.state.revision};
 }
 
+// Use the original finish for each channel. Preview does not change the save.
+export function previewStyle(s,{id,key,base,tint,kit,patch}){
+  const active={...s.carStyle?.[id]},defaults={...s.styleDefaults?.[id]};
+  if(cosmetics.includes(auraFamily(key))){
+    const before={...base,...tint},after={...kit,...tint,...patch};
+    if(!Object.hasOwn(defaults,key))defaults[key]=before[key]??null;
+    for(const group of cosmetics){
+      const channels=Object.keys(defaults).filter(k=>auraFamily(k)===group);
+      if(channels.length)active[group]=channels.some(k=>(after[k]??null)!==defaults[k]);
+    }
+  }
+  return {active,defaults};
+}
+
 // Use the same cross-tab lock as race rewards. Write the fitment first and
 // restore the original records if the wallet cannot be persisted.
 export function installPart(league,order){
@@ -62,6 +77,9 @@ export function installPart(league,order){
           s.finishes??={};
           s.finishes[id]=[...new Set([...(s.finishes[id]||[]),key+'='+tint[key],next.token])];
         }
+        const style=previewStyle(s,next);
+        s.carStyle??={};s.carStyle[id]=style.active;
+        s.styleDefaults??={};s.styleDefaults[id]=style.defaults;
         s.credits-=next.price;
         if(next.price)league.receipt(s,{type:'workshop',id:'fit-'+(revision+1),vehicleId:id,part:key,credits:-next.price,balanceAfter:s.credits});
       });

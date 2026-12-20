@@ -1,3 +1,5 @@
+import {recordFinish} from './season.js';
+import {loadout,parts,partOffer,carLevel,aura} from './car-progression.js';
 /** Local economic authority. UI animation never grants currency. */
 import {localDay,readCalendar,calendarFor,trophyPrize,deliverCar} from './club-calendar.js';
 import {VEHICLES} from './game-catalog.js';
@@ -24,7 +26,7 @@ function clean(raw){
  const s={...extend(base),...raw};
  s.credits=number(raw.credits,600);s.xp=number(raw.xp);s.revision=number(raw.revision);
  s.owned=[...new Set(['coda','bambino',...(Array.isArray(raw.owned)?raw.owned.filter(validId):[])])];
- for(const key of ['cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
+ for(const key of ['components','carStyle','styleDefaults','cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
  s.cards=Object.fromEntries(VEHICLES.map(v=>[v.id,number(s.cards[v.id])]));
  s.levels=Object.fromEntries(s.owned.map(id=>[id,Math.max(1,Math.min(5,number(s.levels[id],1)))]));
  s.mastery=Object.fromEntries(LEAGUES.map(l=>[l.id,Math.min(l.masteryCap,number(s.mastery[l.id]))]));
@@ -126,12 +128,28 @@ export class League {
   if((this.state.cards[id]||0)<acquisition(id).cards)throw Error('Faltan cartas para desbloquear');
   return this.transaction(s=>{s.cards[id]-=acquisition(id).cards;const opened=[...s.opened];deliverCar(s,id);refreshUnlocks(s);return this.receipt(s,{id:uid(),type:'vehicle_unlocked',gift:id,credits:0,leagues:s.opened.filter(key=>!opened.includes(key)),balanceAfter:s.credits});});
  }
+ fitComponent(id,i,grade){
+  const v=VEHICLES.find(v=>v.id===id);
+  if(!v||!this.owns(id)||!Number.isInteger(i))throw Error('Coche o pieza no disponible');
+  if(this.state.run?.vehicleId===id||this.activeRuns?.().some(r=>r.vehicleId===id))throw Error('Termina la competición antes de mejorar este coche');
+  const offer=partOffer(this.state,id,i,grade,UPGRADE_COSTS[vehiclePowerClass(v)]);
+  if(offer.installed||offer.required)throw Error('Comprueba la pieza anterior');
+  if(offer.milestone)return this.upgrade(id);
+  if(this.state.credits<offer.cost)throw Error('Faltan créditos');
+  return this.transaction(s=>{
+   const old=loadout(s,id)[i];
+   s.components??={};s.components[id]??={};
+   s.components[id][parts[i].key]={owned:Math.max(grade,old.owned),grade};
+   s.credits-=offer.cost;
+   return this.receipt(s,{type:'workshop',id:uid(),vehicleId:id,part:parts[i].key,grade,credits:-offer.cost,balanceAfter:s.credits});
+  });
+ }
  upgrade(id){
   const v=VEHICLES.find(v=>v.id===id),n=this.level(id),cost=v&&UPGRADE_COSTS[vehiclePowerClass(v)][n-1],cards=UPGRADE_CARDS[n-1];
   if(!v||!this.owns(id)||n>=5)throw Error('Este coche no admite otra mejora');
   if(this.state.credits<cost||(this.state.cards[id]||0)<cards)throw Error('Faltan créditos o cartas');
   if(this.state.run?.vehicleId===id)throw Error('Termina la competición antes de mejorar este coche');
-  return this.transaction(s=>{s.credits-=cost;s.cards[id]-=cards;s.levels[id]=n+1;const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,credits:-cost,cards:awards,balanceAfter:s.credits});});
+  return this.transaction(s=>{s.credits-=cost;s.cards[id]-=cards;s.levels[id]=n+1;const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,score:carLevel(s,v),credits:-cost,cards:awards,balanceAfter:s.credits});});
  }
  buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}
  retire(){return this.transaction(s=>{s.run=null;s.pending=null;});}
@@ -153,6 +171,10 @@ export class League {
    const trackId=e?(qualifying?e.qualifiers[stage]:e.kind==='duel'?e.tracks[(s.stats.races||0)%e.tracks.length]:e.tracks[stage]):quick.trackId||'puerto';
    const eligibleFree=!e&&isFreeRaceEligible({...quick,trackId});
    const attempt={id:uid(),eventId:id,vehicleId:v.id,stage,qualifying,trackId,laps:e?(qualifying||e.kind==='challenge'?1:e.laps):quick.laps||1,count:e?(e.kind==='duel'?2:4):quick.count||4,category:e?.category||quick.carCategory||'any',mode:qualifying||e?.kind==='challenge'||!e&&quick.mode==='practice'?'practice':'race',difficulty:['novice','club','expert'][e?.tier||0],level:run?.level||this.level(v.id),cap:e?.cap||5,focus:s.focus,debit,entryPaid:run?.entryPaid||0,eligible:Boolean(e)||eligibleFree,balanceBefore:s.credits,seed:run?.seed||number(s.stats.races)+1};
+   if(!e?.loaner&&attempt.mode==='race'){
+    attempt.components=loadout(s,v.id).map(slot=>slot.grade);
+    attempt.aura=aura(s,v.id);
+   }
    if(quick.invitationDay!=null){
     const invite=calendarFor(s,this.today()).invitation;
     if(!eligibleFree||invite.completed||invite.day!==quick.invitationDay||invite.trackId!==trackId)
@@ -178,7 +200,7 @@ export class League {
     medal=e.targets.filter(t=>best<=t).length;const prior=number(s.medals[e.id]);credits=Math.max(0,medal-prior)*150+(medal?50:0);xp=medal?15+Math.max(0,medal-prior)*25:0;s.medals[e.id]=Math.max(prior,medal);s.run=null;finished=true;
    }else{
     s.stats.races++;s.stats.wins+=position===1?1:0;s.stats.podiums+=position<=3?1:0;
-    if(a.eligible){xp=40+(position===1||a.count>2&&position<=3?20:0);s.validFinishes++;this.addCards(s,a.focus,2,awards);
+    if(a.eligible){xp=40+(position===1||a.count>2&&position<=3?20:0);s.validFinishes++;recordFinish(s,this.today());this.addCards(s,a.focus,2,awards);
      if(!s.claims.firstContract){this.addCards(s,'borough',4,awards);s.claims.firstContract=true;}
      if(s.validFinishes%5===0){const pool=VEHICLES.filter(v=>this.available(v.id,s));const target=pool[s.boxIndex++%pool.length];this.addCards(s,target.id,4,awards);}
     }
@@ -202,6 +224,10 @@ export class League {
      }
     }else{credits=a.eligible?freeRacePrizes(s)[position-1]||freeRacePrizes(s)[3]:0;finished=true;}
    }
+   // Only the net winnings of a paid entry qualify, never the returned stake.
+   const auraBonus=a.eligible&&a.mode==='race'&&finished
+    ?Math.round(Math.max(0,credits-(a.entryPaid||0))*Math.min(5,number(a.aura))/100):0;
+   credits+=auraBonus;
    // Once started, an invited race can cross midnight without losing its bonus.
    let eventBonus=0;
    if(a.eventId==='quick'&&a.eligible&&a.invitationDay>s.calendar.event){
@@ -214,7 +240,7 @@ export class League {
    }
    s.credits+=credits;s.xp+=xp;s.pending=null;refreshUnlocks(s);
    const fee=finished?a.entryPaid||0:0;
-   return this.receipt(s,{id:a.id,eventId:a.eventId,credits,eventBonus,net:credits-fee,entry:fee,xp,cards:awards,cardBalances:Object.fromEntries(awards.filter(c=>c.id).map(c=>[c.id,s.cards[c.id]])),mastery,contract,record,medal,qualified,qualifying:a.qualifying,finished,rank,position,eligible:a.eligible,balanceBefore:a.balanceBefore,balanceAfter:s.credits,license:licenseTier(s)>oldTier?LICENSES[licenseTier(s)]:null,leagues:s.opened.filter(id=>!opened.includes(id))});
+   return this.receipt(s,{id:a.id,eventId:a.eventId,credits,eventBonus,auraBonus,net:credits-fee,entry:fee,xp,cards:awards,cardBalances:Object.fromEntries(awards.filter(c=>c.id).map(c=>[c.id,s.cards[c.id]])),mastery,contract,record,medal,qualified,qualifying:a.qualifying,finished,rank,position,eligible:a.eligible,balanceBefore:a.balanceBefore,balanceAfter:s.credits,license:licenseTier(s)>oldTier?LICENSES[licenseTier(s)]:null,leagues:s.opened.filter(id=>!opened.includes(id))});
   });
  }
 }
