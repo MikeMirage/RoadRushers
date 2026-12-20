@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
-import {season,collect,buyPack,recordFinish} from '../src/season.js';
+import {season,collect,buyPack,recordFinish,cardPacks,openCardPack,packPool} from '../src/season.js';
 import {paddock} from '../src/paddock-ui.js';
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};};
 const result={complete:true,position:1,lapTimes:[26]};
@@ -65,4 +65,51 @@ test('Turbo and paid credits have no purchase controls',()=>{
   assert.equal(pass.match(/data-pass-claim=/g).length,8);
   assert.doesNotMatch(store.split('Próximamente')[1],/<button|<a /);
   assert.match(paddock(l,'home'),/data-daily-race/);
+});
+
+test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=>{
+  const db=storage(),today=()=>2801,l=new League(db,{today});
+  for(const races of [0,1,4,5,29,30,31]){
+    l.state.season={races,id:100,claimed:[]};
+    const html=paddock(l,'pass');
+    const entries=[...html.matchAll(/data-pass-claim="(\d+)"|class="pass-here"/g)].map(m=>m[1]??'here');
+    const expected=[7,6,5,4,3,2,1,0].map(String);
+    expected.splice([30,21,15,10,7,4,2,1].filter(r=>r>races).length,0,'here');
+    assert.deepEqual(entries,expected);
+    assert.equal(html.match(/<small>Bloqueado<\/small>/g).length,8);
+  }
+  const gems=l.state.gems;
+  collect(l,2,100);
+  assert.throws(()=>collect(l,2,100));
+  assert.equal(new League(db,{today}).state.gems,gems+5);
+});
+
+test('Random packs pay in credits, draw distinct useful stacks and persist once',()=>{
+  for(const offer of cardPacks){
+    const db=storage(),l=new League(db);
+    l.transaction(s=>{s.credits=offer.cost;s.levels.coda=5;});
+    const {revision,gems}=l.state;
+    const r=openCardPack(l,offer.id,revision);
+    const restored=new League(db);
+    assert.equal(restored.state.credits,0);
+    assert.equal(restored.state.gems,gems);
+    assert.equal(new Set(r.cards.map(c=>c.id)).size,offer.models);
+    for(const c of r.cards){
+      assert(l.available(c.id)&&c.id!=='coda');
+      assert.equal(c.count,offer.each);
+      assert.equal(restored.state.cards[c.id],offer.each);
+    }
+    assert.throws(()=>openCardPack(l,offer.id,revision),/oferta/);
+    assert.throws(()=>openCardPack(l,offer.id,l.state.revision),/insuficientes/);
+  }
+});
+test('Packs never charge when a full roll is impossible or persistence fails',()=>{
+  const db=storage(),l=new League(db),p=cardPacks[0];
+  const prior=l.state;
+  db.setItem=()=>{throw Error('quota');};
+  assert.throws(()=>openCardPack(l,p.id,prior.revision),/guardar/);
+  assert.equal(l.state,prior);
+  for(const id of packPool(l,p))l.state.cards[id]=200;
+  assert.throws(()=>openCardPack(l,p.id,prior.revision),/suficientes coches/);
+  assert.equal(l.state.credits,600);
 });

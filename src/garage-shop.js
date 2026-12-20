@@ -6,13 +6,13 @@ import {inscription} from '../studio/p2/sidewall.js';
 import {catalogSlot} from './catalog-slot.js';
 import {resolveWorkshopKit} from './workshop-vehicle.js';
 import {workshopThumb,workshopLiveryThumb} from './workshop-thumbs.js';
-import {previewStyle,quotePart,installPart,paintKeys,prices} from './workshop-store.js';
+import {previewStyle,quotePart,installPart,partCurrency,paintKeys,prices} from './workshop-store.js';
 import {modelName} from './driver-journey.js';
 import {carGoal,esc,carMeter} from './league-ui.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {UPGRADE_CARDS,UPGRADE_COSTS} from './economy-config.js';
 import {emblem} from './club-motion.js';
-import {cardArt,cardMetals,paintBadges} from './garage-card-art.js';
+import {mechanicalArt,cardArt,cardMetals,paintBadges} from './garage-card-art.js';
 
 // One tile per part family. Related finishes stay with their part.
 const families=[
@@ -27,6 +27,7 @@ const families=[
 ];
 const sections={rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
 const grid=cards=>`<div class="bay-grid">${cards.join('')}</div>`;
+const costText=(price,currency)=>price+(currency==='gems'?' gemas':' CR');
 const credits=price=>`${emblem('coin',15)}${price} CR`;
 const header=(title,go,label,extra='')=>`<div class="bay-heading">
   <button type="button" data-shop="${go}" aria-label="${label}">‹</button>
@@ -194,7 +195,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     tray.dataset.catalog='parts';
     const build=loadout(league.state,id);
     const cards=parts.map(({key,name,tone,names},i)=>`<button type="button" data-component="${key}" style="--tone:${tone}">
-      <span class="bay-art">${cardArt(key,3)}</span><span>${name}</span>
+      <span class="bay-art">${mechanicalArt(key,3)}</span><span>${name}</span>
       <small>${build[i].grade?names[build[i].grade]:i===goal.n-1?'Mejorar':'Serie'} ›</small>
     </button>`);
     tray.innerHTML=header('Mejorar','back','Volver al taller')+grid(cards);
@@ -212,7 +213,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       const item=offer(g);
       const tone=['#506077',part.tone,'#883be4','#d27815'][g];
       return `<button type="button" data-grade="${g}" aria-pressed="${g===grade}" style="--tone:${tone}">
-        <span class="bay-art">${cardArt(part.key,g)}</span><span>${name}</span>
+        <span class="bay-art">${mechanicalArt(part.key,g)}</span><span>${name}</span>
         <small>${item.installed?'Instalado':item.cost?credits(item.cost):'En propiedad'}</small></button>`;
     });
     const missing=q.milestone&&!q.required&&goal.missing;
@@ -276,7 +277,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       const visual=factory?'<img alt="" src="'+workshopThumb(id,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
       return `<button type="button" data-option="${i}" aria-pressed="${q.applied}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${esc(name)}</span>
-        <small>${q.applied?'Instalado':credits(q.price)}</small></button>`;
+        <small>${q.applied?'Instalado':!q.price?'Gratis':q.currency==='gems'?' <i class="lilac-gem"></i>'+q.price+' gemas':credits(q.price)}</small></button>`;
     });
     const toggle=other?`<div class="bay-toggle">${[primary,other].map((k,i)=>
       `<button type="button" data-bay-key="${k}" aria-pressed="${k===key}">${sections[primary][i]}</button>`).join('')}</div>`:'';
@@ -293,13 +294,14 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
   }
   function confirm(message=''){
     const price=order?.price||0,selected=order&&!order.applied;
-    const status=message||(price>league.state.credits?'Faltan '+(price-league.state.credits)+' CR'
+    const currency=partCurrency(category),balance=league.state[currency];
+    const status=message||(price>balance?'Faltan '+costText(price-balance,currency)
       :flat&&category!=='skin'?'Vista de esta pieza solo en 3D'
       :selected?'En prueba · Gratis':choices.length?'Toca una tarjeta para probar gratis':'Escribe para probar gratis');
     const projected=selected?{carStyle:{[id]:previewStyle(league.state,order).active}}:league.state;
     const info=cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'Solo visual';
-    const label=!selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):(price?'Instalar':'Equipar')+' · '+price+' CR';
-    find('.bay-confirm').innerHTML=`<div class="bay-note">${esc(status)} <strong>${info}</strong></div>`+footer(label,!selected||!goal.owned||price>league.state.credits);
+    const label=!selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):price?'Instalar · '+costText(price,currency):'Equipar gratis';
+    find('.bay-confirm').innerHTML=`<div class="bay-note">${esc(status)} <strong>${info}</strong></div>`+footer(label,!selected||!goal.owned||price>balance);
   }
   function preview(value){
     if(!owned()||mode!=='custom')return;
@@ -354,9 +356,10 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       order=null;
       saved(id);
       find('.pilot-wallet').lastChild.nodeValue=league.state.credits+' CR';
+      find('[data-gem-balance]').textContent=league.state.gems;
       if(flat){await garage.select(id);garage.setView('customize');}
       else garage.installPreview(q.base,q.kit,piece);
-      identify();customize(category,'Instalado'+(q.price?' · −'+q.price+' CR':''));
+      identify();customize(category,'Instalado'+(q.price?' · −'+costText(q.price,q.currency):''));
     }catch(error){
       if(order)confirm(error.message);
       else{busy=false;done();notify('Guardado. Vuelve a abrir el taller para ver el cambio.');}

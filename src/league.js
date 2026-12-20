@@ -19,12 +19,13 @@ export const EVENTS=[...OLD_EVENTS.map(e=>({...e,fee:e.id==='club-open'?300:e.id
  ...LEAGUES.map(l=>({id:`duel-${l.id}`,name:`Duelo · ${l.name}`,kind:'duel',league:l.id,tier:l.tier,category:l.category,tracks:l.tracks,laps:1,fee:l.fee,prizes:[l.fee*2,0],cap:l.cap,description:'Duelo contra IA. Victoria: doble de la entrada. Derrota: pierdes la entrada. Cartas y dominio al terminar.'}))];
 export const eventById=id=>EVENTS.find(e=>e.id===id);
 export const carOffer=v=>({...acquisition(v.id),tier:{p1:0,p2:1,p3:2}[vehiclePowerClass(v)]});
-const extend=s=>({...s,version:2,balanceVersion:BALANCE_VERSION,revision:0,cards:{},levels:{},mastery:{},opened:['club'],focus:'borough',claims:{},calendar:readCalendar(),validFinishes:0,boxIndex:0,reserve:{series:0,special:0,icon:0},recordDetails:{},animations:true,telemetry:[]});
+const initialGems=15;
+const extend=s=>({...s,gems:initialGems,version:2,balanceVersion:BALANCE_VERSION,revision:0,cards:{},levels:{},mastery:{},opened:['club'],focus:'borough',claims:{},calendar:readCalendar(),validFinishes:0,boxIndex:0,reserve:{series:0,special:0,icon:0},recordDetails:{},animations:true,telemetry:[]});
 function clean(raw){
  if(raw?.version!==2)throw Error('Versión de guardado no compatible');
  const base=new LegacyLeague(null).state;
  const s={...extend(base),...raw};
- s.credits=number(raw.credits,600);s.xp=number(raw.xp);s.revision=number(raw.revision);
+ s.credits=number(raw.credits,600);s.gems=number(raw.gems,raw.gems===undefined?initialGems:0);s.xp=number(raw.xp);s.revision=number(raw.revision);
  s.owned=[...new Set(['coda','bambino',...(Array.isArray(raw.owned)?raw.owned.filter(validId):[])])];
  for(const key of ['components','carStyle','styleDefaults','cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
  s.cards=Object.fromEntries(VEHICLES.map(v=>[v.id,number(s.cards[v.id])]));

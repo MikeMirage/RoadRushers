@@ -97,8 +97,8 @@ import { loadPaint, savePaint, selectedPaint, newPaints, applyRacingPaint } from
 import { createShop,shopShell } from './garage-shop.js';
 import './garage-shop.css';
 import './paddock.css';
-import {paddock} from './paddock-ui.js';
-import {collect,buyPack} from './season.js';
+import {paddock,packSelection,positionPass} from './paddock-ui.js';
+import {collect,buyPack,openCardPack} from './season.js';
 import { renderStudioPanel } from './vehicle-collection-ui.js';
 import { renderPlayground,renderHomeCarLink } from './playground-ui.js';
 import { PLAYGROUND_KEY,loadPlayground,savePlayground,normalizePlayground,resolvePlayground,playgroundTracks } from './playground.js';
@@ -869,9 +869,14 @@ function refreshPlayground(){
     const ready=state!=='loading'&&!raceLaunching;
     renderedDay=league.today();
     const pad=['home','pass','store'].includes(journeyView);
+    const passOffset=hub.querySelector('.pass-road')?.scrollTop;
     hub.innerHTML=pad?paddock(league,journeyView):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
       : renderJourneyHub({club,flat:world?.flat,events:TIME_ATTACK_EVENTS,selectedId:selectedTimeAttackId,records,journey,view:journeyView,touchMode:preferences.touchMode,paintId,paintSaved,ready,saveAvailable:timeAttackProgress.saveAvailable});
+    if(pad&&journeyView==='pass'){
+      const road=hub.querySelector('.pass-road');
+      requestAnimationFrame(()=>positionPass(road,passOffset));
+    }
     // showSetup replaces this anchor on demand. Avoid building a hidden grid
     // of cars and circuits every time the player changes a paint or retries.
     hub.insertAdjacentHTML('beforeend',renderJourneyNavigation({active:journeyView,club}));
@@ -1704,17 +1709,40 @@ function setupInput(){
     }
     const link=e.target.closest('[data-shop-link]');
     if(link){await openGarage('coda','hub',link.dataset.shopLink);return;}
-    const item=e.target.closest('[data-pass-claim],[data-pack]');
+    if(e.target.closest('[data-pass-center]')){
+      positionPass($('playground-form').querySelector('.pass-road'));
+      return;
+    }
+    const offer=e.target.closest('[data-show-pack]');
+    if(offer){
+      if(economyBusy||offer.disabled)return;
+      const panel=offer.closest('[data-pack-panel]');
+      panel.innerHTML=packSelection(league,offer.dataset.showPack);
+      panel.querySelector('button:enabled')?.focus({preventScroll:true});
+      return;
+    }
+    const item=e.target.closest('[data-pass-claim],[data-pack],[data-buy-pack]');
     if(item){
       if(economyBusy||item.disabled)return;
       economyBusy=true;
       const d=item.dataset,form=$('playground-form'),offset=form.scrollTop;
       try{
+        if(d.buyPack){
+          const receipt=await league.execute(()=>openCardPack(league,d.buyPack,+d.revision));
+          if(form.isConnected){
+            refreshPlayground();
+            const panel=$('playground-form').querySelector('[data-pack-panel]');
+            panel.innerHTML=packSelection(league,d.buyPack,receipt);
+            panel.querySelector('button').focus({preventScroll:true});
+          }
+          audio.ui('confirm');
+          return;
+        }
         const r=await league.execute(()=>d.pack?buyPack(league,+d.pack):collect(league,+d.passClaim,+d.season));
         if(form.isConnected){refreshPlayground();$('playground-form').scrollTop=offset;}
         audio.ui('confirm');
         const cards=r.cards[0];
-        toast(r.credits>0?'+'+r.credits+' CR':'+'+cards.count+' cartas · '+(cards.id?modelName(cards.id):'Reserva'));
+        toast(r.credits>0?'+'+r.credits+' CR'+(r.gems?' · +'+r.gems+' gemas':''):'+'+cards.count+' cartas · '+(cards.id?modelName(cards.id):'Reserva'));
       }catch(error){toast(error.message);}finally{economyBusy=false;}
       return;
     }

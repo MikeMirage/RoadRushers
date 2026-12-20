@@ -83,3 +83,26 @@ test('aura follows the equipped livery, never its preview or purchase count',asy
   assert.equal(league.begin('quick','coda').aura,1);
   assert.equal(league.state.credits,480);
 });
+
+test('Gems survive migration and pay only for exotic finishes, never twice',async t=>{
+  const {storage,map,league,quote}=profile(t);
+  const old=JSON.parse(map.get(LEAGUE_KEY));
+  delete old.gems;
+  map.set(LEAGUE_KEY,JSON.stringify(old));
+  assert.equal(new League(storage).state.gems,15);
+  const order=quote('neon',1);
+  assert.equal(order.currency,'gems');
+  assert.equal(order.price,10);
+  assert.equal(quote('flame',1).currency,'gems');
+  assert.equal(quote('rims',1).currency,'credits');
+  await assert.rejects(installPart(league,{...order,currency:'credits'}));
+  await installPart(league,order);
+  assert.equal(league.state.credits,600);
+  assert.equal(league.state.gems,5);
+  assert.equal(league.state.ledger.at(-1).gems,-10);
+  await assert.rejects(installPart(league,quote('neon',2)),/Gemas insuficientes/);
+  await installPart(league,quote('neon',0));
+  assert.equal(quote('neon',1).price,0);
+  league.transaction(s=>{s.gems=0;});
+  assert.equal(new League(storage).state.gems,0);
+});

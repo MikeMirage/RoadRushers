@@ -4,6 +4,11 @@ import {plateColors} from '../studio/p2/plate.js';
 import {flameSwatches} from '../studio/p2/power.js';
 import {drawLivery} from '../studio/p2/liveries.js';
 
+export function mechanicalArt(key,grade){
+  const row=['engine','gears','tires','suspension'].indexOf(key);
+  return `<span class="mechanical-part" aria-hidden="true" style="background-position:${grade*100/3}% ${row*100/3}%"></span>`;
+}
+
 const metal='url(#bay-metal)',dark='url(#bay-steel)',gold='url(#bay-gold)';
 const path=(d,fill)=>`<path d="${d}" fill="${fill}"/>`;
 const disc=(r,fill,cx=0,cy=0)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;

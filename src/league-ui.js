@@ -344,7 +344,7 @@ function profile(league,selected,journey) {
       <label>Animación de premios<select data-economy-animations><option value="true" ${s.animations?'selected':''}>Activada</option><option value="false" ${s.animations?'':'selected'}>Reducida</option></select></label>
       ${btn('Exportar progreso de ligas IA','data-economy-export')}
       <h3>Últimos movimientos</h3>
-      ${s.ledger.slice(-8).reverse().map(r=>`<p>${esc(r.type==='pass'?'Season Pass':r.type==='pack'?'Pack diario':r.type==='daily'?'Premio diario':r.type==='trophy'?'Trofeo de liga':r.type==='vehicle_unlocked'?'Nuevo · '+carName(r.gift):r.type==='workshop'?'Taller · '+carName(r.vehicleId):r.type==='vehicle_upgraded'?'Mejora · '+carName(r.vehicleId):eventById(r.eventId)?.name||'Carrera libre')} · ${signed(r.credits)} CR${r.cards?.length?' · '+r.cards.reduce((n,c)=>n+c.count,0)+' cartas':''}</p>`).join('')||'<p>Tu primer premio aparecerá aquí.</p>'}
+      ${s.ledger.slice(-8).reverse().map(r=>`<p>${esc(r.type==='pass'?'Season Pass':r.type==='pack'?(r.pack?'Pack '+r.pack:'Pack diario'):r.type==='daily'?'Premio diario':r.type==='trophy'?'Trofeo de liga':r.type==='vehicle_unlocked'?'Nuevo · '+carName(r.gift):r.type==='workshop'?'Taller · '+carName(r.vehicleId):r.type==='vehicle_upgraded'?'Mejora · '+carName(r.vehicleId):eventById(r.eventId)?.name||'Carrera libre')}${r.credits||!r.gems?' · '+signed(r.credits)+' CR':''}${r.gems?' · '+signed(r.gems)+' gemas':''}${r.cards?.length?' · '+r.cards.reduce((n,c)=>n+c.count,0)+' cartas':''}</p>`).join('')||'<p>Tu primer premio aparecerá aquí.</p>'}
     </details>
   </section></div>`;
 }

@@ -1,10 +1,11 @@
 // Local calendar, no clock or store entitlement inferred from the UI.
+import {groups,acquisition,UPGRADE_CARDS} from './economy-config.js';
 const duration=28;
 export const rewards=[
   {races:1,cr:50,turbo:150},{races:2,cards:2,turbo:200},
-  {races:4,cr:100,turbo:300},{races:7,cards:4,turbo:350},
-  {races:10,cr:200,turbo:400},{races:15,cards:6,turbo:500},
-  {races:21,cr:300,turbo:650},{races:30,cr:500,turbo:1000}
+  {races:4,gems:5,cr:100,turbo:300},{races:7,cards:4,turbo:350},
+  {races:10,gems:10,cr:200,turbo:400},{races:15,cards:6,turbo:500},
+  {races:21,cr:300,turbo:650},{races:30,gems:15,cr:500,turbo:1000}
 ];
 export function season(state,day){
   const id=Math.floor(day/duration);
@@ -25,10 +26,11 @@ export function collect(league,index,expected){
     throw Error('Premio no disponible.');
   return league.transaction(s=>{
     s.season={id:pass.id,races:pass.races,claimed:[...pass.claimed,index]};
-    const credits=reward.cr||0,cards=[];
+    const credits=reward.cr||0,gems=reward.gems||0,cards=[];
+    s.gems+=gems;
     s.credits+=credits;
     if(reward.cards)league.addCards(s,'coda',reward.cards,cards);
-    return league.receipt(s,{id:`pass-${pass.id}-${index}`,type:'pass',credits,cards,balanceAfter:s.credits});
+    return league.receipt(s,{id:`pass-${pass.id}-${index}`,type:'pass',credits,gems,gemsAfter:s.gems,cards,balanceAfter:s.credits});
   });
 }
 export const pack={cost:120,cards:4};
@@ -44,4 +46,46 @@ export function buyPack(league,expectedDay){
     league.addCards(s,'coda',pack.cards,cards);
     return league.receipt(s,{id:'pack-'+day,type:'pack',credits:-pack.cost,cards,balanceAfter:s.credits});
   });
+}
+
+export const cardPacks=[
+  {id:'basic',name:'Básico',cost:150,models:1,each:4},
+  {id:'advanced',name:'Avanzado',cost:450,models:2,each:7},
+  {id:'premium',name:'Premium',cost:1200,models:3,each:14},
+  {id:'vip',name:'VIP',cost:3000,models:5,each:24}
+];
+
+// A full stack must be useful, including the cards still needed to unlock the car.
+export function packPool(league,offer){
+  const s=league.state;
+  return Object.values(groups).flat().filter(id=>{
+    if(!league.available(id))return false;
+    const unlock=league.owns(id)?0:acquisition(id).cards;
+    const upgrades=UPGRADE_CARDS.slice(league.level(id)-1).reduce((a,b)=>a+b,0);
+    return unlock+upgrades-(s.cards[id]||0)>=offer.each;
+  });
+}
+export function openCardPack(league,id,revision){
+  const offer=cardPacks.find(p=>p.id===id),prior=league.state;
+  if(!offer||prior.revision!==revision)throw Error('Revisa la oferta de nuevo.');
+  if(!league.saved||league.readOnly)throw Error('No se puede guardar la compra.');
+  if(prior.credits<offer.cost)throw Error('Créditos insuficientes.');
+  const pool=packPool(league,offer);
+  if(pool.length<offer.models)throw Error('No quedan suficientes coches para este pack.');
+  const receipt=league.transaction(s=>{
+    const cards=[];
+    for(let i=0;i<offer.models;i++){
+      const [car]=pool.splice(Math.floor(Math.random()*pool.length),1);
+      league.addCards(s,car,offer.each,cards);
+    }
+    s.credits-=offer.cost;
+    return league.receipt(s,{id:'cards-'+(revision+1),type:'pack',pack:offer.name,
+      cards,credits:-offer.cost,balanceAfter:s.credits});
+  });
+  if(!league.saved){
+    league.state=prior;
+    league.saved=true;
+    throw Error('Compra cancelada. No se ha podido guardar.');
+  }
+  return receipt;
 }

@@ -17,27 +17,86 @@
 .paddock .pad-sprint{width:100%;text-align:left;padding:16px;margin-top:10px;background:linear-gradient(110deg,#163f84,#11192e 75%,#173d68)}
 .pad-sprint strong,.store-grid strong,.pass-road strong,.pass-top strong{display:block;font-size:22px;margin-bottom:4px}
 .paddock .practice{background:linear-gradient(110deg,#752138,#191927 75%,#482036)}
-.pass-top{padding:16px;background:linear-gradient(115deg,#0a438b,#0c182c);border-radius:12px;border-left:4px solid #20caff}
-.pass-top progress{display:block;width:100%;margin:6px 0;accent-color:#b7ff22}
-.pass-label{text-align:center;margin:18px 0 10px;align-items:center}
-.pass-label strong{font-size:21px}
-.pass-label strong+strong,.store-grid.paid strong{color:#ffce66}
-.pass-label small{display:block;margin-top:4px;font:700 12px 'DM Sans',sans-serif;text-transform:none}
-.pass-road{padding:0;margin:0;list-style:none}
+/* A shared wallet also keeps the race credit animation target independent. */
+.pilot-balances{display:grid;justify-items:end;flex:none;gap:2px;line-height:1}
+body :is(#playground-hub,.meta-frame) header.driver-strip .pilot-balances .pilot-wallet{font-size:17px;line-height:1;padding:0;gap:3px}
+.pilot-gems,.paddock .gem-reward,.gem-hint{color:#deb6ff;font:800 12px/1.2 'DM Sans',sans-serif}
+.lilac-gem{display:inline-block;width:1.25em;height:1.08em;vertical-align:-.16em;background:conic-gradient(from 30deg at 50% 36%,#d77aff,#fcdbff 15%,#a32bfb 15% 35%,#db8dff 35% 52%,#7522cf 52% 69%,#f7d6ff 69% 80%,#b665ff 80%);clip-path:polygon(0 36%,22% 0,78% 0,100% 36%,50% 100%)}
+.pilot-gems i{margin-right:5px}
+.mechanical-part{display:block;height:100%;aspect-ratio:1;background:url('./mechanical-parts.jpg') 0 0/400% 400%;border-radius:6px}
+.bay-art:has(.mechanical-part){background:#111725}
+.parts-preview{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.parts-preview .mechanical-part{height:44px}
+.gem-hint{margin:0 0 10px}
+body #playground-hub #playground-form[data-journey-view=pass]{
+  display:flex;flex-direction:column;position:fixed;inset:0 0 calc(65px + env(safe-area-inset-bottom,0px));overflow:hidden;padding-bottom:0
+}
+[data-journey-view=pass]>.paddock{display:flex;flex-direction:column;width:100%;flex:1;min-height:0;margin-top:0}
+[data-journey-view=pass] .pad-title{margin-bottom:8px}
+.paddock .pass-top{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;padding:10px 12px;gap:5px;background:linear-gradient(105deg,#104582,#111e35);border-color:#255282}
+.pass-top strong{font-size:20px;margin:0}
+.pass-top progress{width:100%;height:9px;grid-column:1/-1;accent-color:#0dd5ff}
+.pass-label{padding:10px 0;text-align:center;gap:48px;align-items:center}
+.pass-label strong{color:#caff42;font-size:20px}
+.pass-label strong+strong{color:#acb6c7}
+.pass-label svg{vertical-align:-2px;width:14px;height:16px}
+.pass-label small{display:block;font:700 12px 'DM Sans',sans-serif;text-transform:none;margin-top:2px;color:inherit}
+.pass-road{padding:0;margin:0;position:relative;list-style:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1;min-height:0}
 .pass-road li{display:grid;position:relative;grid-template-columns:1fr 48px 1fr;align-items:center;padding-block:5px}
 .pass-road li:before{content:"";position:absolute;background:#37435b;left:calc(50% - 2px);width:4px;top:0;bottom:0}
 .pass-road li:first-child:before{top:50%}
 .pass-road li:last-child:before{bottom:50%}
-.pass-road li:is(.next,.reached):before{background:linear-gradient(#0dd5ff 50%,#37435b 50%)}
 .pass-road li.reached:before{background:#0dd5ff}
+.pass-road li.pass-here{display:flex;justify-content:center;padding:9px 0;background:linear-gradient(90deg,transparent,#008cff4a,transparent)}
+.pass-road .pass-here b{position:relative;color:#03132e;background:linear-gradient(110deg,#a0faff,#20d7ff);border-radius:20px;box-shadow:0 0 18px #08c6ff50;padding:6px 16px;font-weight:900;text-transform:uppercase}
 .pass-road li>span{justify-self:center;display:grid;place-items:center;border:2px solid #55617a;position:relative;border-radius:50%;background:#171e2d;width:34px;height:34px;font-weight:900}
-.pass-road .next>span,.pass-road .reached>span{background:#007bed;border-color:#3fdcff}
-.pass-road li>div,.pass-road button,.store-grid>*{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;background:linear-gradient(140deg,#203451,#111828);border:1px solid #364767;border-radius:10px;min-height:110px}
-.pass-road li>div,.store-grid.paid>div{background:linear-gradient(135deg,#553520,#241a24 70%);border-color:#71522e}
+.pass-road .next>span{border-color:#3fdcff}
+.pass-road .reached>span{background:#007bed;border-color:#3fdcff}
+.pass-road li>div,.pass-road button,.store-grid>*{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;background:linear-gradient(140deg,#203451,#111828);border:1px solid #364767;border-radius:10px;min-height:106px}
+.pass-road li>div{background:repeating-linear-gradient(-45deg,#171b25 0 5px,#151923 5px 10px);border-color:#2c3342;color:#9ca8bb}
+.pass-road li>div small{color:inherit}
+.pass-road strong{margin:0;font-size:20px}
 .pass-road button:enabled{border-color:#aef624}
 .pass-road button:enabled b{padding:4px 14px;font-size:13px;margin:0}
 .pass-road button:disabled,.store-pack button:disabled{cursor:default}
 .pass-road button:disabled b{font-size:12px;color:#acc6dc}
+.store-grid.paid strong{color:#ffce66}
+.store-grid.paid>div{background:linear-gradient(135deg,#553520,#241a24 70%);border-color:#71522e}
+.pack-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.basic{--foil:#1ea8ff}.advanced{--foil:#16e0ba}.premium{--foil:#be6aff}.vip{--foil:#ffbe39}
+.paddock .pack-list button,.pack-open{
+ display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;text-align:center;
+ border:1px solid color-mix(in srgb,var(--foil),#121722 50%);border-radius:12px;
+ background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--foil) 46%,#090d1c),transparent 62%),linear-gradient(130deg,#202a41,#0c1020 68%)
+}
+.pack-list strong{font-size:24px}
+.foil{height:88px;width:73px;margin:5px 0 9px;position:relative;transform:rotate(-7deg);display:block;
+ background:linear-gradient(135deg,#fff6,transparent 20% 42%,#15244b 43% 67%,#fff7 68% 70%,transparent 71%),linear-gradient(100deg,#0007,var(--foil),#fff6 73%,#0007),var(--foil);
+ border-block:5px solid #fff8;box-shadow:0 6px 9px #0507197a,5px 1px #172138,7px 1px var(--foil)}
+.foil img{position:absolute;width:145%;height:100%;object-fit:contain;left:-22%;top:15%;filter:drop-shadow(1px 5px 4px #0008)}
+.foil i{font:italic 900 23px/1 'Barlow Condensed',sans-serif;color:white;text-shadow:0 2px 2px #0008}
+.pack-list b{font-size:17px}
+.paddock .pack-list button:disabled{cursor:default;opacity:1}
+@media(max-height:740px){
+  [data-journey-view=store]>.paddock{margin-top:0}
+  .paddock .pack-list button{gap:2px;padding-block:8px}
+  .pack-list .foil{width:55px;height:67px}
+  .pack-list .foil i{font-size:18px}
+  .pack-list button>span:last-of-type{margin-top:0}
+}
+.pack-list button>span:last-of-type,.pack-open button{display:flex;align-items:center;justify-content:center;gap:5px;background:#c3fa36;color:#071122;border-radius:6px;margin-top:4px;width:90%;padding:7px;font-weight:900}
+.pack-list button:disabled>span:last-of-type{background:#242e47;color:white}
+.pack-open{padding:24px 12px;gap:12px}
+.pack-open p{margin:0}
+.pack-open button[data-buy-pack]+button{background:none;color:white}
+.pack-open>div{display:flex;align-items:center;text-align:left;gap:8px;width:95%;padding:3px 8px;background:#0a142aa8;border-radius:6px}
+.pack-open>div img{width:24%;height:54px;object-fit:contain}
+.pack-open b{margin-left:auto;color:#beff36;font-size:18px}
+@media(prefers-reduced-motion:no-preference){
+ .pack-open>div{animation:deal-card .32s ease-out both}
+ @keyframes deal-card{from{opacity:0;transform:translateY(10px) scale(.94)}}
+}
+@media(max-width:360px){.pass-top small,.pack-list small{font-size:11px}.pass-top strong{font-size:17px}}
 .store-pack{min-height:168px;background:linear-gradient(125deg,#301020,#a5113a 60%,#ff6831);border-color:#fc4062}
 .store-pack img{width:52%;position:absolute;right:-2%;top:8%;height:84%;object-fit:contain;z-index:-1}
 .store-pack button:disabled{background:#262337;color:#efedff}
