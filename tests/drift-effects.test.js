@@ -16,6 +16,23 @@ test('a grounded drift emits pooled smoke and persistent ground marks, then clea
  effect.reset();assert.equal(effect.trailGeometry.drawRange.count,0);assert.equal(effect.smoke.visible,false);assert.equal(effect.activeCount,0);
 });
 
+test('straight running on Brazilian beach sand leaves twin imprints, stopping at the surf and during airtime',()=>{
+ const fx=new DriftEffects(new Scene(),new Texture());
+ const d={x:0,y:0,z:0,heading:0,speed:19,grounded:true,packed:1,vx:0,vz:19,slip:0,forestSurface:'sand'};
+ const floor=x=>({d:-4,height:x*.08});
+ const tick=()=>{d.z+=.31;fx.update(1/60,d,true,'dirt',{brasil:'costa'},null,null,floor);};
+ for(let i=0;i<5;i++)tick();
+ assert.equal(fx.trailIndex,8);
+ assert.ok(fx.trailPositions[0]*fx.trailPositions[18]<0);
+ for(let i=0;i<36;i+=3)
+   assert.ok(Math.abs(fx.trailPositions[i+1]-fx.trailPositions[i]*.08-.034)<1e-5);
+ d.inWater=true;tick();tick();
+ d.inWater=false;d.grounded=false;tick();tick();
+ assert.equal(fx.trailIndex,8);
+ fx.reset();d.grounded=true;d.forestSurface='asphalt';tick();tick();
+ assert.equal(fx.trailIndex,0);
+});
+
 test('powder deepens the wheel cloud and climbing throws more snow at the same speed',()=>{
  const spray=(powder,vy)=>{
   const fx=new DriftEffects(new Scene(),new Texture());

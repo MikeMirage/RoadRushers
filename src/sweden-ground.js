@@ -37,6 +37,7 @@ function forestMaterial(u,roadPaint,map,wet){
       uniform sampler2D skogGrain;
       ${wet?poolUniforms:''}
       uniform float skogWet,skogRain,skogTime,skogYard;
+      ${roadPaint?.fragment??''}
       vec4 grit(vec2 p){return texture2D(skogGrain,p/256.)-.5;}
     `+s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
