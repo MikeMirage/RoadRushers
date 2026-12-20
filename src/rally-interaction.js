@@ -282,7 +282,7 @@ export class RallyInteraction {
       this.onDamage?.();
     }
     const {x,z,heading}=drive;
-    this.root.userData.watchCar?.(x,z);
+    this.root.userData.watchCar?.(x,z,drive,dt);
     const last=this.last,dist=last?Math.hypot(last.x-x,last.z-z):0;
     const contact=!drive.sink&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const continuous=contact&&last&&dist<Math.max(2,drive.speed*dt*1.65+.7);

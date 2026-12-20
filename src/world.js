@@ -301,7 +301,7 @@ export class World {
       if(running)this.vehicleModel.power?.update({dt,speed:drive.speed*3.6,transmission:drive.transmission,
         throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }
-    if(running)this.rally?.update(dt,drive,this.vehicleModel);
+    if(running&&!drive.hero)this.rally?.update(dt,drive,this.vehicleModel);
     this.underpassMarker.visible=!flip&&!drive.sink&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
     if(this.underpassMarker.visible){
       const road=this.circuit.at(drive.progress||0);
@@ -314,12 +314,13 @@ export class World {
     // At maximum impact shift the frame by ~0.65% of its height. Keep the
     // same screen-space response at portrait zoom and in the chase cameras.
     const shake=rig.position.distanceTo(rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;
-    const offset=rig.contactOffset;
+    const offset=this.cameraRig.drivingOffset(drive,running&&!this.rallyFilm?.mode,rig.contactOffset);
     this.camera.position.copy(rig.position).addScaledVector(offset,shake);
     this.camera.lookAt(rig.look.x+offset.x*shake,rig.look.y+offset.y*shake,rig.look.z+offset.z*shake);
     if(this.camera.fov!==rig.fov){this.camera.fov=rig.fov;this.camera.updateProjectionMatrix();}
     this.cameraReady=true;
     this.camera.updateMatrixWorld();
+    this.rallyFilm?.festival?.clearSight(this.camera,drive);
     if(this.scene.fog){
       // Keep the driving corridor clear at every zoom, including portrait.
       const haze=this.hazeScale??1;
@@ -337,7 +338,11 @@ export class World {
     this.ghost?.updateLOD?.(this.camera,height);
     if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId),this.circuit.config,this.sunOffset,this.sun.color,this.rally?.at,alpha);
     this.brakeEffects.update(drive,this.circuit,running);
-    this.fleet?.update(dt,alpha,running,this.camera,height,contact);
+    if(this.fleet){
+      if(this.fleet.fleets)for(const f of this.fleet.fleets)f.group.visible=!drive.hero;
+      else this.fleet.group.visible=!drive.hero;
+      if(!drive.hero)this.fleet.update(dt,alpha,running,this.camera,height,contact);
+    }
     contact.end();
     this.rivalNames.update(this.camera,width,height,alpha);
     this.occlusion?.update(dt,drive,this.camera,this.renderer);

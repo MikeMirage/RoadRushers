@@ -1,3 +1,4 @@
+import { accumulateDamage,impairedVehicle,steeringShake } from './race-damage.js';
 import { sandProfile } from './road-relief.js';
 import { releaseBank,rollTick } from './rally-roll.js';
 import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
@@ -85,6 +86,13 @@ export class LapTracker extends CircuitTimer {
 }
 
 class RaceDrive extends DriveModel {
+  applyImpact(hit){
+    const wear=accumulateDamage(this,hit);
+    if(wear===this.wear)return;
+    if(wear.severity>0&&this.wear?.severity!==wear.severity)
+      this.impaired=impairedVehicle(this.vehicle,wear.severity);
+    this.wear=wear;
+  }
   stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     return super.stepHandling(dt,input,surface,weather,activeSurface,pace,throttle);
@@ -114,6 +122,7 @@ class RaceDrive extends DriveModel {
   }
   reset(circuit,progress,offset){
     super.reset(circuit,progress,offset);
+    this.wear=this.impaired=null;
     this.transmission=new AutoBox(this.vehicle.powertrain);
     this.stopHold=0;this.reversing=false;
     this.contactPulse=null;this.pulseCooldown=0;
@@ -134,7 +143,21 @@ class RaceDrive extends DriveModel {
       this.reversing=false;this.stopHold=0;
     }
     if(this.reversing){throttle=pedal;brake=!pedal;}
-    super.step(dt,input,surface,weather,pace,brake,throttle);
+    const original=this.vehicle,wear=this.wear,impaired=this.impaired,hitId=this.edgeHitId;
+    if(impaired&&!this.homologated){
+      input=Math.max(-1,Math.min(1,input+steeringShake(this)));
+      this.vehicle=impaired;
+    }
+    try{super.step(dt,input,surface,weather,pace,brake,throttle);}
+    finally{this.vehicle=original;}
+    if(this.respawned){
+      this.wear=wear;this.impaired=impaired;
+    }else if(this.edgeHitId!==hitId){
+      const along=this.edgeNormalX*Math.sin(this.heading)+this.edgeNormalZ*Math.cos(this.heading);
+      const reach=Math.sign(along)*(original.handling?.wheelbase??2.1)*.5*Math.min(1,Math.abs(along)*4);
+      this.applyImpact({x:this.x+.8*this.edgeNormalX+reach*Math.sin(this.heading),
+        z:this.z+.8*this.edgeNormalZ+reach*Math.cos(this.heading),strength:this.edgeClosingSpeed/15});
+    }
     if(this.reversing){
       const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
       this.driftAngle=Math.atan2(this.vx*fz-this.vz*fx,Math.max(.1,-this.vx*fx-this.vz*fz));
@@ -149,6 +172,8 @@ class RaceDrive extends DriveModel {
     // The hit ID is discrete. Sample its normal and strength from the same tick.
     pose.edgeImpact=this.edgeImpact;pose.edgeNormalX=this.edgeNormalX;pose.edgeNormalZ=this.edgeNormalZ;
     pose.contactPulse=this.contactPulse;
+    pose.wear=this.wear;
+    pose.damageTravel=this.distance;
     pose.reversing=this.reversing;
     pose.transmission=this.transmission;
     pose.throttle=this.transmission.pedal;
@@ -180,6 +205,13 @@ class RallyDrive extends RaceDrive {
   }
 
   step(dt,input,surface,weather,pace,brake=false,throttle=1){
+    const before=this.rally.strike;
+    this.stepRally(dt,input,surface,weather,pace,brake,throttle);
+    const hit=this.rally.strike;
+    if(hit&&hit!==before)this.applyImpact(hit);
+    return this;
+  }
+  stepRally(dt,input,surface,weather,pace,brake,throttle){
     const state=this.rally;
     this.respawned=state.respawn=false;
     if(state.penaltyLeft>0){
@@ -255,7 +287,9 @@ class RallyDrive extends RaceDrive {
       const count=this.recoveries+1,travel=this.distance;
       // Progress was frozen on departure. An excursion cannot collect
       // split gates or finish the lap, and returning never rewinds twice.
+      const {wear,impaired}=this;
       super.reset(this.circuit,state.progress);
+      this.wear=wear;this.impaired=impaired;
       this.y=this.previousPose.y=this.renderPose.y=this.road.y;
       this.recoveries=count;this.distance=travel;
       this.respawned=state.respawn=true;

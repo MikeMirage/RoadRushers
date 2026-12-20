@@ -32,7 +32,7 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 294);
+  assert.equal(checked.checkedFiles, 303);
   for (const name of ["car-progression.js", "garage-card-art.js", "garage-shop.js", "garage-shop.css", "workshop-store.js", "crest-3d.js", "driver-identity.css", "driver-rank.js", "team-liveries.js", "driver-showcase.js", "driver-showcase.css", "team-debut.js", "podium-3d.js", "player-banner.js", "team-art.js", "flag-countries.js", "duel-flags.js", "victory-cup.js"]) assert.ok(MOBILE_RUNTIME_PINNED_FILES[`src/${name}`], name);
   assert.deepEqual(checked.publicHtml.actual, checked.publicHtml.expected);
   for(const f of ['studio/identity/PRL-Cierre.m4a','studio/identity/PRL-Cierre.mp4','studio/identity/PRL-Nieve.svg','studio/identity/PRL-Tinta.svg','studio/p2/film-outro.js','studio/p2/silvia.js','studio/p2/stingray.js','src/game-catalog.js','src/workshop-vehicle.js','src/team-service.js','studio/p2/cars.js','studio/p2/fitment.js','studio/p2/wheel-motion.js','studio/p2/hangar.js','studio/p2/foothills.js','studio/p2/bay-optics.js','src/workshop-shine.js','studio/p2/anime.js','studio/p2/edges.js','studio/p2/cinema.js','studio/p2/cinema.css','src/rally-car-damage.js','src/rally-anchors.js','src/rally-interaction.js','src/rally-boulders.js','studio/p2/gearbox.js','studio/p2/film-stage.js','studio/p2/film-card.js','studio/p2/film-export.js','studio/p2/film-lap.js','studio/p2/chassis.js','studio/p2/film-audio.js','src/rally-water.js','studio/p2/optics.js','src/rally-roll.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);

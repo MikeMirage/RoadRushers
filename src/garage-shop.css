@@ -271,3 +271,15 @@ body .car-meter progress{opacity:0;position:absolute;inset:0}
 .bay-strip img{-webkit-user-drag:none;pointer-events:none}
 @media(min-width:560px){#garage-content .bay-strip button[data-bay-car]{width:calc((100% - 24px)/3.5)}}
 @media(min-width:800px){#garage-content .bay-strip button[data-bay-car]{width:calc((100% - 40px)/5.5)}}
+
+/* Keep a clear touch target below the camera and bay lighting controls. */
+#garage-content .bay-wash{
+  position:absolute;top:64px;right:3%;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;min-width:94px;width:auto;margin:0;padding:5px 9px;border-radius:9px;
+  background:#092944eb;color:#d6faff;border:1px solid #7be3ff;box-shadow:0 2px 8px #00122942;
+  font:800 14px/1.05 'DM Sans',sans-serif;text-align:left;
+}
+#garage-content .bay-wash small{display:block;margin-top:3px;color:#ffdb75;font:800 12px/1 'DM Sans',sans-serif}
+#garage-content .bay-wash:disabled{background:#0b1224bb;color:#ceebf9;border-color:#c1dcff66;opacity:1;cursor:default}
+#garage-content .bay-wash[hidden],#garage-content.in-film .bay-wash{display:none}
+@media(max-height:520px){#garage-content .bay-wash{top:58px}}

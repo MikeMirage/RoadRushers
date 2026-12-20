@@ -51,6 +51,34 @@ export const celLayer=isGlass=>`
 
 `
 
+// The same dust mask is used on the Studio slider, garage and race body.
+// Body-local coordinates keep grains fixed when steering, changing the view
+// or swapping a wrap. Keep the glass, lamps and number plate clear.
+export const dustLayer=`
+  if(uDust>0.){
+    vec2 field=vec2(vCar.x+vCar.z*.62,vCar.y+vCar.z*.43);
+    vec3 grains=fract(floor(field*211.).xyx*.1031);
+    grains+=dot(grains,grains.yzx+33.33);
+    float speck=fract((grains.x+grains.y)*grains.z);
+    vec3 clumps=fract(floor(field*39.).xyx*.1031);
+    clumps+=dot(clumps,clumps.yzx+33.33);
+    float dab=fract((clumps.x+clumps.y)*clumps.z);
+    vec2 uv=vec2(vCar.x+.78*vCar.z,vCar.y*1.18-.49*vCar.z)*13.5;
+    vec3 fleck=fract(floor(uv).xyx*.1031);
+    fleck+=dot(fleck,fleck.yzx+33.33);
+    vec2 seed=fract((fleck.xy+fleck.yz)*fleck.zx);
+    float spot=length(fract(uv)-.5-.39*(seed-.5));
+    float drop=1.-smoothstep(.03,.29,spot-.09*dab);
+    float sill=1.-smoothstep(.18,1.21,vCar.y);
+    float deck=1.-smoothstep(.73,1.4,vCar.y);
+    float spray=clamp(.36+.44*abs(vCar.x)+.3*abs(vCar.z),0.,1.)*deck;
+    float grime=sill*(.58+speck*.68)+spray*(.13+.39*drop+.68*smoothstep(.73,1.,dab));
+    float mud=smoothstep(.35,.94,uDust);
+    vec3 earth=mix(vec3(.28,.182,.093),vec3(.095,.042,.015),mud)*(.48+.84*seed.y+.57*speck);
+    outgoingLight=mix(outgoingLight,earth,clamp((.73*uDust+.27*sqrt(uDust))*grime,0.,.96));
+  }
+`
+
 // The studio and garage outline the actual depth silhouette. On track, use
 // the same two colours on grazing normals, without a second scene render.
 const trackRim=`
@@ -68,7 +96,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
   const {materials:m}=car
   const angle=T.MathUtils.degToRad(animeDefaults.rimTurn)
   const uniforms={
-    uBodyH:{value:car.opt.h},
+    uBodyH:{value:car.opt.h},uDust:{value:0},
     uCel:{value:new T.Vector3(animeDefaults.celStrength*.01*(garage?1:.72),animeDefaults.vertical*.01,animeDefaults.bands)},
     uRimAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     uRimCold:{value:new T.Color(animeDefaults.rimBlue)},uRimWarm:{value:new T.Color(animeDefaults.rimPink)}
@@ -87,15 +115,17 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
         varying vec3 vCar;
         uniform vec3 uCel, uRimWarm, uRimCold;
         uniform vec2 uRimAxis;
-        uniform float uBodyH;
+        uniform float uBodyH,uDust;
       `+shader.fragmentShader.replace('#include <opaque_fragment>',`
         {
-          const float uCrack=0., uDust=0., uDamage=0.;
+          const float uCrack=0., uDamage=0.;
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
           ${cel?celLayer(glass):''}
+          ${glass?'':dustLayer}
           ${rim?trackRim:''}
         }
         #include <opaque_fragment>`)
     }
   }
+  return uniforms.uDust
 }

@@ -1,3 +1,4 @@
+import { damageEmitter,emitDamage } from './damage-plume.js';
 import { SEA } from './rally-water.js';
 import { stageType, smoothStep } from './rally-stage.js';
 import * as THREE from 'three';
@@ -71,7 +72,14 @@ function cloudVolume(){
 
 const dustShading=`
   vec2 q=gl_PointCoord-.5;
-  if(vCloud.w>0.){
+  if(vCloud.w<0.){
+    // Velocity-aligned hot core and a soft amber halo, in the same draw.
+    vec2 streak=vec2(dot(q,vCloud.xy),dot(q,vec2(-vCloud.y,vCloud.x)));
+    float core=1.-smoothstep(.07,.46,length(streak*vec2(1.,5.)));
+    float glow=1.-smoothstep(.04,.5,length(streak*vec2(1.,2.1)));
+    diffuseColor.rgb*=mix(vec3(.6,.22,.1),vec3(1.,1.7,5.),core);
+    diffuseColor.a*=max(core,.85*glow);
+  }else if(vCloud.w>0.){
     mat2 spin=mat2(vCloud.x,vCloud.y,-vCloud.y,vCloud.x);
     float tile=mod(vCloud.w-1.,4.);
     vec2 offset=vec2(mod(tile,2.),floor(tile*.5));
@@ -106,12 +114,32 @@ const dustShading=`
       shadow*=scale;
       shade*=mix(.23,1.,vSunlight);
     }
+    // Interleave a second drifting lobe with the first. Use optical
+    // thickness instead of hard sprite alpha. Successive source-over
+    // layers multiply transmittance even where the tyre plumes overlap.
+    if(vCloud.w<=4.){
+      vec2 curl=vec2(st.y,-st.x)*1.18+vec2(.084,-.064)+n*.036+.06*vCloud.z;
+      vec4 wisps=texture2D(dustVolume,(clamp(curl,vec2(-.48),vec2(.48))+.5+1.-offset)*.5);
+      float body=1.-smoothstep(.025,.51,length(q));
+      float mass=body*(.49+.32*lobe.b+.36*wisps.b);
+      float backlit=clamp(.58+dot(q,vSun.xy)-q.y*.28,0.,1.);
+      float glow=(1.-body)*backlit*(1.-.54*vCover);
+      vec3 rim=vec3(1.82,.76,.23)*mix(vec3(.29,.32,.63),vec3(1.),vSunlight);
+      front=mix(front,rim/vec3(1.113,.370,.087),.39*glow);
+      front*=mix(vec3(1.),vec3(.74,.56,.55),vCover*(.79-.27*backlit));
+      float thickness=mass*(1.48+.48*vCover)+.13*wisps.a*body;
+      float tail=1.-smoothstep(.0,.51,length(q+vSun.xy*.077-vec2(0.,.052)));
+      float ambient=tail*tail*(1.-smoothstep(.08,.46,vCloud.z))*.29;
+      diffuseColor.rgb=mix(shadow,front,thickness/max(.001,thickness+ambient*.43));
+      diffuseColor.a=1.-exp(-diffuseColor.a*(thickness+ambient));
+    }else{
     shade*=1.-smoothstep(.12,.7,vCloud.z);
     float density=mix(lobe.a,1.-smoothstep(.0,.47,length(q)),.14+.51*vCloud.z);
     density*=1.-smoothstep(.385,.5,length(q));
     float a=density+shade*(1.-density);
     diffuseColor.rgb=mix(shadow,front,density/max(a,.001));
     diffuseColor.a*=a;
+    }
   }else{
     #include <map_particle_fragment>
     diffuseColor.rgb*=mix(vec3(.26,.31,.66),vec3(1.),vSunlight);
@@ -148,23 +176,28 @@ function particleMaterial(texture,volume,sun,shading){
     if(shading)Object.assign(shader.uniforms,shading);
     shader.uniforms.dustVolume=volume;
     shader.uniforms.dustSun={value:sun};
-    const vars='varying float vSunlight; varying vec4 vCloud; varying vec3 vSun; varying float vOpacity;\n';
+    const vars='varying float vCover; varying float vSunlight; varying vec4 vCloud; varying vec3 vSun; varying float vOpacity;\n';
     shader.vertexShader=vars+dustShadow+`
       uniform vec3 dustSun;
+      attribute float aCover;
       attribute vec2 aDust;
       attribute float aOpacity;
       attribute float aSize;
     `+shader.vertexShader.replace('gl_PointSize = size;',`
       gl_PointSize=size*aSize;
       vOpacity=aOpacity;
+      vCover=aCover;
       vSunlight=1.;
       #if defined(PRL_DUST_SUN) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF)
-        if(aOpacity>0. && aDust.x!=0. && aDust.x<8.)
+        if(aOpacity>0. && aDust.x>=-1. && aDust.x!=0. && aDust.x<8.)
           vSunlight=visibility(position,clamp(aSize*.175,.064,.84));
       #endif
       vCloud=vec4(0.);
       vSun=vec3(0.);
-      if(aDust.x>0.){
+      if(aDust.x < -1.5){
+        vec3 flight=mat3(viewMatrix)*vec3(sin(aDust.y),-aDust.x-2.,cos(aDust.y));
+        vCloud=vec4(normalize(flight.xy*vec2(1.,-1.)+vec2(.0001,0.)),0.,-1.);
+      }else if(aDust.x>0.){
         float seed=mod(aDust.x,8.);
         float angle=seed+sign(sin(seed*4.))*1.28*aDust.y;
         vCloud=vec4(cos(angle),sin(angle),aDust.y,1.+mod(floor(seed*2.),4.)+4.*floor(aDust.x/8.));
@@ -225,6 +258,8 @@ export class DriftEffects {
       return this.spraySeed/4294967296;
     };
     const geometry = new THREE.BufferGeometry();
+    this.cover=new Float32Array(POINT_COUNT);
+    geometry.setAttribute('aCover',new THREE.BufferAttribute(this.cover,1).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('aDust',new THREE.BufferAttribute(this.dust,2).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3).setUsage(THREE.DynamicDrawUsage));
     geometry.setAttribute('color', new THREE.BufferAttribute(this.colors, 3).setUsage(THREE.DynamicDrawUsage));
@@ -255,6 +290,7 @@ export class DriftEffects {
   }
 
   bind(model) {
+    this.damage=damageEmitter(model);
     const left=model.sockets?.['trail-rear-left']?.position;
     this.rearOffset=left?-left.z:.77;this.halfTrack=left?Math.abs(left.x):.57;
     this.reset();
@@ -267,7 +303,7 @@ export class DriftEffects {
       const left=group.source.sockets?.['trail-rear-left']?.position;
       const track=left?Math.abs(left.x):.62,rear=left?-left.z:.87;
       for(const rival of group.session.rivals){
-        this.followers.push({rival,track,rear,time:0,point:new THREE.Vector3()});
+        this.followers.push({rival,track,rear,time:0,point:new THREE.Vector3(),damage:damageEmitter(group.source)});
       }
     }
     this.nearby=[];
@@ -280,18 +316,19 @@ export class DriftEffects {
     const near=this.nearby;
     near.length=0;
     for(const item of this.followers){
-      const r=item.rival.drive;
+      const r=item.rival.replayPose??item.rival.drive;
       const distance=(drive.x-r.x)**2+(drive.z-r.z)**2;
-      if(distance>38*38||r.speed<3||!r.grounded||r.rally?.penaltyLeft||!loose&&r.slip<.21)continue;
+      if(distance>38*38||r.rally?.penaltyLeft||!r.wear&&(r.speed<3||!r.grounded||!loose&&r.slip<.21))continue;
       item.distance=distance;
       let j=near.length;
       while(j&&near[j-1].distance>distance)j--;
       if(j<3){near.splice(j,0,item);if(near.length>3)near.length=3;}
     }
     for(const item of near){
-      item.time-=dt;
-      if(item.time>0)continue;
       const r=item.rival.replayPose??item.rival.drive.interpolated(alpha);
+      if(r.wear)emitDamage(this,item.damage,r,dt,.32);
+      item.time-=dt;
+      if(item.time>0||r.speed<3||!r.grounded||!loose&&r.slip<.21)continue;
       if(r.roadSupported===false)continue;
       if(this.terrain?.onDeck?.(r.x,r.z)||r.sink||r.rollover)continue;
       const speed=Math.min(1,r.speed/20),fx=Math.sin(r.heading),fz=Math.cos(r.heading);
@@ -306,7 +343,8 @@ export class DriftEffects {
   }
 
   reset() {
-    for(const entry of this.followers??[])entry.time=0;
+    this.damage?.step.fill(0);
+    for(const entry of this.followers??[]){entry.time=0;entry.damage.step.fill(0);}
     this.lastRockStrike=null;this.lastBodyHit=null;
     this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.activeCount = 0;
     this.trailGeometry.setDrawRange(0, 0);
@@ -383,7 +421,7 @@ export class DriftEffects {
       this.lastRockStrike=hit;
       this.lastBodyHit=drive.rollover?.hit;
     }
-    if(running&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
+    if(running&&!drive.hero&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
     if ((sliding||throwing) && this.hasLastTires) {
       if(sliding||onLooseGround)for(let side=0;side<2;side++){
         if(!tires[side].wet&&!this.lastTires[side].wet)
@@ -435,6 +473,7 @@ export class DriftEffects {
       for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y;this.lastTires[i].wet=tires[i].wet; }
       this.hasLastTires = touching;
     }
+    if(running&&drive.wear)emitDamage(this,this.damage??=damageEmitter(),drive,dt);
     if (!sliding && !throwing && !this.activeCount && !this.emitted) return;
     this.emitted=false;
     this.activeCount = 0;
@@ -458,10 +497,10 @@ export class DriftEffects {
         this.positions[i*3+2]+=wz*elapsed+z*travel;
         p.vx-=x*loss;p.vy-=y*loss;p.vz-=z*loss;
       }else{
-        this.positions[i * 3] += p.vx * dt;
-        this.positions[i * 3 + 1] += (p.vy-.5*p.gravity*dt)*dt;
-        p.vy-=p.gravity*dt;
-        this.positions[i * 3 + 2] += p.vz * dt;
+        this.positions[i * 3] += p.vx * elapsed;
+        this.positions[i * 3 + 1] += (p.vy-.5*p.gravity*elapsed)*elapsed;
+        p.vy-=p.gravity*elapsed;
+        this.positions[i * 3 + 2] += p.vz * elapsed;
       }
       this.opacities[i] = p.life > 0 ? (1-age)*p.opacity : 0;
       if(p.cloud){
@@ -469,7 +508,7 @@ export class DriftEffects {
         this.dust[2*i+1]=age;
         if(p.contact){
           // A dense low cone opens into the lofted cloud, then dissipates.
-          this.sizes[i]=p.size*(.43+1.19*Math.sqrt(age));
+          this.sizes[i]=p.size*(.48+1.28*Math.sqrt(age));
           this.opacities[i]=p.opacity*(1-age*age);
           continue;
         }
@@ -480,10 +519,13 @@ export class DriftEffects {
         p.vy+=(.13-p.vy)*drag;
         const grow=Math.sqrt(1-Math.exp(-seconds*2.1));
         this.sizes[i]=p.size*(p.jet?.16+1.43*grow+.5*age:.29+1.27*grow+.54*age);
+        if(p.sand)this.sizes[i]*=1.13;
+        if(p.fume)this.sizes[i]+=.25*(1-age);
         const density=p.core?1:.45+.55*Math.exp(-seconds*2.3);
-        this.opacities[i]*=density*Math.min(1,(1-age)*2.5)*Math.min(1,seconds*18);
+        this.opacities[i]*=density*Math.min(1,(1-age)*2.5)*Math.min(1,seconds*18+(p.fume?.7:0));
       }else this.sizes[i]=p.size*(p.gravity?1:.72+age*2.15);
     }
+    if(sand)this.plumeLight();
     for (const attr of Object.values(this.smoke.geometry.attributes)) attr.needsUpdate = true;
     const count=Math.min(this.smokeIndex,SMOKE_COUNT);
     const start=(this.smokeIndex-count)%SMOKE_COUNT;
@@ -574,6 +616,32 @@ export class DriftEffects {
     if(this.contactIndex&&!this.volume.value)this.volume.value=cloudVolume();
   }
 
+  // A bounded neighbourhood in the emission ring approximates optical
+  // depth along the sun ray. Only nearby, sunward dust can occlude a puff.
+  // No depth copy or second pass, including the low-power mobile renderer.
+  plumeLight(){
+    const sun=this.sun,inv=1/(sun.length()||1),sx=sun.x*inv,sy=sun.y*inv,sz=sun.z*inv;
+    const p=this.positions,rad=this.sizes;
+    for(let i=0;i<POINT_COUNT;i++){
+      this.cover[i]=0;
+      if(!this.pool[i].sand||!this.opacities[i])continue;
+      const start=i<SMOKE_COUNT?0:SMOKE_COUNT,n=start?CONTACT_COUNT:SMOKE_COUNT;
+      let depth=0;
+      for(let offset=-9;offset<=9;offset+=2){
+        const j=start+(i-start+offset+n)%n;
+        if(!this.pool[j].sand||!this.opacities[j])continue;
+        const x=p[3*j]-p[3*i],y=p[3*j+1]-p[3*i+1],z=p[3*j+2]-p[3*i+2];
+        const distance=x*x+y*y+z*z;
+        const along=x*sx+y*sy+z*sz;
+        const r=.33*rad[j]+.145*rad[i];
+        if(along<-.35*r||distance>r*r*4)continue;
+        const overlap=1-(distance-.79*along*along)/(r*r);
+        if(overlap>0)depth+=overlap*this.opacities[j]*Math.min(1,.48+along/r);
+      }
+      this.cover[i]=Math.min(1,depth*.62);
+    }
+  }
+
   dustRandom(){
     this.dustSeed=(Math.imul(this.dustSeed,1664525)+1013904223)>>>0;
     return this.dustSeed/4294967296;
@@ -610,6 +678,7 @@ export class DriftEffects {
     const sand=loose===ROOST.sand;
     const snow=loose===ROOST.ice;
     const rand=sand||snow||!loose?this.nextDust:Math.random;
+    p.fume=false;
     p.sand=sand&&!stone;
     p.jet=p.sand&&this.sandMode!=='classic';
     p.water=loose===ROOST.water;
@@ -685,5 +754,6 @@ export class DriftEffects {
       p.opacity=1;
       p.life=p.duration=.78*p.duration;
     }
+    return i;
   }
 }

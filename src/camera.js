@@ -21,7 +21,7 @@ export class CameraRig {
     this.delta = new Vector3(); this.offset = new Vector3(); this.desiredPosition = new Vector3();
     this.car=new Vector3();this.desiredLead=new Vector3();this.lookAhead=new Vector3();this.framedLead=new Vector3();
     this.smoothedOffset=new Vector3();this.framingOffset=new Vector3();this.rotation=new Matrix4();
-    this.contactOffset=new Vector3();this.contactVelocity=new Vector3();this.lastEdgeHitId=0;
+    this.shakenOffset=new Vector3();this.contactOffset=new Vector3();this.contactVelocity=new Vector3();this.lastEdgeHitId=0;
     this.right=new Vector3();this.up=new Vector3();this.backward=new Vector3();
   }
 
@@ -87,6 +87,19 @@ export class CameraRig {
     this.fov=initialize?46+4*pace:MathUtils.damp(this.fov,46+4*pace,4,dt);
     this.mode='chase-high';this.initialized=true;
     return this;
+  }
+
+  drivingOffset(drive,running,impact){
+    const damage=drive.wear?.severity;
+    if(!running||!damage||drive.speed<1||drive.grounded===false||drive.rollover||drive.sink||
+       drive.recovering||this.reducedMotionQuery?.matches)return impact;
+    // The same distance phase as steering shake, plus a quicker chassis
+    // harmonic. Never integrate the rattle into the collision spring.
+    const t=drive.damageTravel??0;
+    const k=.018*damage*MathUtils.smoothstep(drive.speed,1,24);
+    const lateral=k*(.79*Math.sin(t*1.19)+.27*Math.sin(t*1.99));
+    const h=drive.heading;
+    return this.shakenOffset.set(lateral*Math.cos(h),.62*k*Math.sin(1.63*t),-lateral*Math.sin(h)).add(impact);
   }
 
   queueContact(nx,nz,strength){

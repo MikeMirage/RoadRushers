@@ -165,6 +165,27 @@ export class EngineAudio {
     const notes={notify:[880,1100]}[kind]||[660];
     notes.forEach((frequency,i)=>{const o=c.createOscillator(),g=c.createGain(),start=t+i*.055;o.type='sine';o.frequency.value=frequency;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(kind==='navigate' ? .035 : .055,start+.004);g.gain.exponentialRampToValueAtTime(.0001,start+.065);o.connect(g);g.connect(this.uiBus);o.start(start);o.stop(start+.075);o.onended=()=>{o.disconnect();g.disconnect();};});
   }
+  flare(beat){
+    if(!this.context||!this.enabled||this.hidden||!this.options.effectsVolume||!this.options.masterVolume)return;
+    // One short pitch drop under the hiss of the rising fountain.
+    // Cache the two alternating voices only when a rally actually starts.
+    const key='flare-'+(beat%2);
+    if(!this.buffers.has(key)){
+      const c=this.context,b=c.createBuffer(1,Math.round(c.sampleRate*.46),c.sampleRate);
+      const samples=b.getChannelData(0),base=beat%2?79:68;
+      let low=0;
+      for(let i=0;i<samples.length;i++){
+        const t=i/c.sampleRate,n=Math.random()*2-1;
+        low+=(n-low)*.27;
+        const crack=low*1.51*Math.exp(-t*27);
+        const thud=Math.sin(2*Math.PI*(base*t+2.45*(1-Math.exp(-t*42))))*Math.exp(-t*14);
+        const hiss=(n-low)*.13*Math.exp(-t*9);
+        samples[i]=Math.min(1,t*480)*(.64*thud+crack+hiss);
+      }
+      this.buffers.set(key,b);
+    }
+    this.oneShot(key,.52);
+  }
   sector(delta){
     if(!this.context||!this.enabled||this.hidden||!this.options.effectsVolume||!this.options.masterVolume)return;
     const c=this.context,now=c.currentTime;

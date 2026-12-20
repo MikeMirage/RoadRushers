@@ -1,0 +1,50 @@
+// Impacts come from fixed simulation ticks, never from a render callback.
+// Replace the snapshot on a hit: earlier frames in RallyTape must stay clean.
+const clamp=x=>Math.max(0,Math.min(1,x));
+const rearEngines=new Set(['c992','midori','stratos','turbine','kafer','buggy','dune',
+  'jag','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro']);
+export const wheelZones=['wheelFL','wheelFR','wheelRL','wheelRR'];
+
+export function accumulateDamage(car,hit){
+  const force=clamp((hit.strength-.29)/.71);
+  if(!(force>0))return car.wear;
+  const v=car.vehicle,dx=hit.x-car.x,dz=hit.z-car.z;
+  const sn=Math.sin(car.heading),cs=Math.cos(car.heading);
+  const half=v.bodyLength/2||v.design?.halfLength||1.72;
+  const width=v.bodyWidth/2||v.design?.width||.86;
+  const x=hit.panel?.x??(cs*dx-sn*dz)/width;
+  const z=hit.panel?.z??(sn*dx+cs*dz)/half;
+  const prior=car.wear;
+  const amount=force**1.55;
+  const total=clamp((prior?.total||0)+amount);
+  const rear=rearEngines.has(v.model);
+  const wear={...prior,total,rear,severity:clamp((total-.53)/.47)};
+  const add=(zone,weight=1)=>{wear[zone]=clamp((wear[zone]||0)+amount*weight);};
+  // Roof strikes strain the chassis, but cannot damage an arbitrary tyre.
+  if(!(hit.panel?.y>.79)){
+    const lateral=Math.abs(x),end=Math.abs(z);
+    if(lateral>.55&&lateral>end*.93){
+      add(wheelZones[(z<0?2:0)+(x>0?1:0)]);
+    }else if(end>.24){
+      if(rear===(z<0))add('engine');
+      if(z<0&&v.powertrain?.engine!=='EV')add('exhaust',rear?.78:1);
+    }
+  }
+  return Object.freeze(wear);
+}
+
+// Rate changes affect the owner's solver only. The catalog, homologated
+// runs, brakes and steering lock retain their original calibration.
+export function impairedVehicle(v,k){
+  const h=v.handling;
+  return {...v,speed:v.speed*(1-.06*k),acceleration:v.acceleration*(1-.12*k),
+    handling:h&&{...h,engineForce:h.engineForce*(1-.12*k),
+      rollStiffness:h.rollStiffness*(1-.21*k),pitchStiffness:h.pitchStiffness*(1-.18*k),
+      dampingRatio:h.dampingRatio*(1-.42*k),springFrequency:h.springFrequency*(1-.12*k)}};
+}
+export function steeringShake(car){
+  if(!car.grounded||car.speed<1)return 0;
+  const k=car.wear.severity*clamp((car.speed-1)/15);
+  // Two harmonics over distance. No random walk, and no tug at a standstill.
+  return k*(.046*Math.sin(car.distance*1.19)+.015*Math.sin(car.distance*1.99));
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {supporterMaterial,roadsideFans} from './rally-fans.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const ink=0x192138,tyre=0x202033,white=0xfff6dc,blue=0x049ad8,red=0xf12037,gold=0xffb51b
@@ -7,7 +8,8 @@ const tau=2*Math.PI,up=new T.Vector3(0,1,0)
 // Small painted pieces share an indexed buffer per model. The camera head
 // has its own pivot, so the tripod never rotates with the lens.
 function kit(primitives){
-  const positions=[],indices=[],normals=[],colors=[]
+  const positions=[],indices=[],normals=[],colors=[],limbs=[]
+  let limb=0
   const p=new T.Vector3(),n=new T.Vector3(),m=new T.Matrix4(),normal=new T.Matrix3()
   const q=new T.Quaternion(),c=new T.Color(),axis=new T.Vector3(),scale=new T.Vector3()
   const origin=new T.Vector3(),rot=new T.Euler()
@@ -19,7 +21,7 @@ function kit(primitives){
       p.fromBufferAttribute(g.attributes.position,i).applyMatrix4(m)
       n.fromBufferAttribute(g.attributes.normal,i).applyNormalMatrix(normal)
       positions.push(p.x,p.y,p.z);normals.push(n.x,n.y,n.z)
-      colors.push(c.r,c.g,c.b)
+      colors.push(c.r,c.g,c.b);limbs.push(limb)
     }
     if(g.index)for(const k of g.index.array)indices.push(start+k)
     else for(let i=0;i<g.attributes.position.count;i++)indices.push(start+i)
@@ -35,28 +37,33 @@ function kit(primitives){
     g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
     g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
     g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    if(limbs.some(Boolean))g.setAttribute('limb',new T.Int8BufferAttribute(limbs,1))
     g.setIndex(indices);g.computeBoundingSphere()
     return g
   }
-  return {add,rod,finish}
+  return {add,rod,finish,joint(id){limb=id}}
 }
 
 // +Z faces the road. Keep the cap, jacket and hands big enough to read
 // from the chase camera. An operator wears a high-visibility media vest.
-export function rallySpectator({add,rod},{shirt=blue,skin=0xc17d50,cap=white,pose='wave',pants=ink}={}){
+export function rallySpectator({add,rod,joint},{shirt=blue,skin=0xc17d50,cap=white,pose='wave',pants=ink}={}){
   for(const s of [-1,1]){
+    joint?.(2*s)
     rod(pants,.106,s*.13,.68,0,s*.19,.11,s*.04)
     add('box',white,s*.19,.079,.035+s*.04,.21,.15,.33)
     const raised=pose==='cheer'||(pose==='wave'&&s===1)
     const filming=pose==='camera'
     const hand=filming?[s*.24,1.34,.4]:raised?[s*.53,1.84,s*.1]:[s*.39,.79,.15]
     const elbow=[s*(filming?.36:.49),filming?1.08:raised?1.41:.91,.06]
+    joint?.(filming?0:s)
     rod(shirt,.104,s*.22,1.19,0,...elbow)
     rod(skin,.076,...elbow,...hand)
     add('ball',skin,...hand,.091,.105,.092)
   }
+  joint?.(0)
   add('round',shirt,0,.94,0,.598,.689,.4)
   add('box',white,0,.75,0,.596,.073,.405)
+  add('box',white,0,1.095,.204,.57,.113,.019,0,0,.23)
   add('ball',skin,0,1.5,.03,.295,.302,.289)
   add('ball',cap,0,1.678,0,.333,.186,.335)
   add('ball',cap,0,1.662,.25,.284,.04,.23)
@@ -88,7 +95,7 @@ function tripod({add,rod}){
   add('tube',0x788399,0,1.36,0,.096,.27,.096)
 }
 
-function truck({add},paint){
+export function truck({add},paint){
   add('box',ink,0,.613,0,2.21,.49,6.12)
   add('round',paint,0,1.57,2.04,2.39,2.06,2.09)
   add('round',0x172947,0,2.023,2.076,2.421,.813,2.07)
@@ -133,8 +140,20 @@ function forms(){
   }
 }
 
+// One merged buffer for each reusable, procedurally painted event module.
+export function paintModule(draw){
+  const primitives=forms(),builder=kit(primitives)
+  draw(builder)
+  for(const shape of Object.values(primitives))shape.dispose()
+  return builder.finish()
+}
+
 export function crowdModel(i){
-  const shapes=forms(),b=kit(shapes)
+  // Contact-scale models stay detailed in the camps. With hundreds of
+  // spectators at the gate, each head spans only a few phone pixels.
+  const shapes={box:new T.BoxGeometry(),round:new T.BoxGeometry(),
+    ball:new T.SphereGeometry(1,6,4),tube:new T.CylinderGeometry(1,1,1,5,1,true)};
+  const b=kit(shapes)
   rallySpectator(b,{shirt:[gold,red,blue,white,ink,gold][i],skin:i%2?0x95513c:0xfbb781,
     cap:[ink,white,red,blue,gold,ink][i],pose:i===5?'camera':i%2?'wave':'cheer'})
   if(i===5){
@@ -151,6 +170,8 @@ export function addRallyCamps(root,circuit,ground,props){
   const shapes=forms()
   const mat=new T.MeshLambertMaterial({vertexColors:true})
   const camp=new T.Group(),models=new Map(),sites=[],cameras=[]
+  const fans=roadsideFans(ground.at,ground.isWet)
+  const fanPaint=supporterMaterial(fans.clock,false)
   camp.name='sahara-spectators'
   const obstacles=props.flat().map(row=>row[2]).filter(a=>a&&a.radius>.24)
   const half=u=>circuit.widthAt(u)*.5
@@ -203,8 +224,10 @@ export function addRallyCamps(root,circuit,ground,props){
     const p=locate(m,side,.49,1.62+.39*(i%3))
     if(!p)return
     reserve(p)
-    put(p,'fan-'+i%6,b=>rallySpectator(b,{shirt:jackets[i%6],skin:skin[i%3],
+    const fan=put(p,'fan-'+i%6,b=>rallySpectator(b,{shirt:jackets[i%6],skin:skin[i%3],
       cap:i%2?white:jackets[(i+3)%6],pose:['cheer','wave','watch'][i%3]}),p.yaw+.21*Math.sin(i))
+    fan.material=fanPaint
+    fans.add(fan,p.yaw)
   }
   function crew(m,side,i){
     const p=locate(m,side,.65,1.68)
@@ -251,7 +274,9 @@ export function addRallyCamps(root,circuit,ground,props){
   }
   for(const g of Object.values(shapes))g.dispose()
   root.getObjectByName('rally-terrain').add(camp)
-  root.userData.watchCar=(x,z)=>{
+  fans.reserve([...obstacles,...sites])
+  root.userData.watchCar=(x,z,drive,dt)=>{
+    if(drive)fans.update(drive,dt)
     for(const camera of cameras){
       const dx=x-camera.position.x,dz=z-camera.position.z
       if(dx*dx+dz*dz>55*55)continue

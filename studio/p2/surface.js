@@ -1,4 +1,4 @@
-import {celLayer} from './anime.js'
+import {celLayer,dustLayer} from './anime.js'
 import {setStopPower} from './cars.js'
 import {garageLighting} from './hangar.js'
 import {prepareWorkshopShine} from '../../src/workshop-shine.js'
@@ -188,7 +188,7 @@ function surfaceShader(material,uniforms,isGlass){
         float lift = smoothstep(.15,.97,vCar.y);
         outgoingLight *= mix(vec3(.56,.68,.87),vec3(.95,.99,1.04),lift);
         outgoingLight += vec3(.002,.004,.022)*(1.-lift);
-        if(uDust+uDamage+uFlake>0.){
+        if(uDamage+uFlake>0.){
           vec2 field=vec2(vCar.x+vCar.z*.62,vCar.y+vCar.z*.43);
           float speck=grain(floor(field*211.));
           float nearHit = 1.-smoothstep(.02,uFalloff,length(uImpact-vCar));
@@ -196,13 +196,12 @@ function surfaceShader(material,uniforms,isGlass){
           float gouge = sin(vCar.x*27.+vCar.y*37.+vCar.z*24.) * cos(vCar.y*31.-vCar.x*11.);
           float edgeWear = smoothstep(.78,1.19,scratch+.68*(speck-.52)+gouge*.71);
           vec3 bare=vec3(.52,.49,.44)*(.54+.65*speck);
-          float dirt = (1.-smoothstep(.11,1.1,vCar.y))*(.42+speck*.68);
-          outgoingLight=mix(outgoingLight,vec3(.205,.103,.043),clamp(uDust*dirt,0.,1.));
           outgoingLight=mix(outgoingLight,bare,clamp(edgeWear*uDamage*nearHit*2.,0.,1.));
           outgoingLight+=uFlake*vec3(.12,.11,.18)*pow(speck,10.)*(.2+catching);
         }
       `}
       ${celLayer(isGlass)}
+      ${isGlass?'':dustLayer}
       #include <opaque_fragment>`)
   }
 }

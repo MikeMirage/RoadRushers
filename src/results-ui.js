@@ -19,6 +19,44 @@ function rankingPanel(r){
 }
 function fieldPanel(r){return `<p class="report-note">${r.complete?'Orden al cruzar tu meta.':'Orden al detener la sesión.'} Los rivales señalados como «En pista» no habían terminado.</p><table class="report-table" aria-label="Clasificación de la carrera"><thead><tr><th>POS.</th><th>PILOTO</th><th>TOTAL</th></tr></thead><tbody>${r.racers.map((p,i)=>`<tr class="${p.isPlayer?'your-result':''}"><th>${i+1}</th><td><strong>${esc(p.name)}</strong><small>${p.isPlayer?'TÚ':`IA · ${esc(AI_LEVELS[p.level]?.name||'Club')}`}</small></td><td>${p.finishTime==null?'En pista':time(p.finishTime)}</td></tr>`).join('')}</tbody></table>`;}
 
+
+const icon=paths=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+
+export function rallySummary(r,retry,auto,paused){
+  const {context:c,leagueReceipt:receipt}=r;
+  const rank=c.mode==='race'&&r.position;
+  const title=r.practiceSection||r.developerCourse||c.track.name;
+  const kicker=receipt?.qualifying?(receipt.qualified?'Corte superado':'Corte pendiente'):
+    rank?'P'+rank+' / '+(r.racers.length||c.count):
+    r.developerCourse||r.practiceSection?'Práctica':r.newLapRecord?'Nuevo récord':'Entrenamiento';
+  const detail=!r.developerCourse&&!r.practiceSection;
+  const retryLabel=retry||(r.developerCourse?'Repetir tramo':r.practiceSection?'Repetir sector':rank?'Revancha':'Volver a probar');
+  return `<div class="finish-tools">
+      <button type="button" data-result="hub" aria-label="${r.developerCourse?'Volver a Developer':'Volver al menú'}">${icon('<path d="m14 5-7 7 7 7"/>')}</button>
+      <div class="finish-playback">
+        ${auto?`<button type="button" data-result="toggle" aria-label="${paused?'Reanudar':'Pausar'} repetición" aria-pressed="${paused}">
+          ${icon('<path class="hold" stroke-width="4" d="M8 6v12M16 6v12"/><path class="play" fill="currentColor" d="M6 4v16l13-8z"/>')}
+        </button>`:''}
+        <button type="button" data-result="replay" aria-label="Ver repetición completa">Repetición
+          ${icon('<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>')}
+        </button>
+      </div>
+    </div>
+    <div class="finish-rail">
+      <div class="finish-mark">
+        <h2 tabindex="-1">${esc(title)}</h2>
+        <div class="finish-score">
+          <strong aria-label="Tiempo total ${time(r.totalTime)}">${time(r.totalTime)}</strong>
+          <span class="finish-stat">${esc(kicker)}</span>
+        </div>
+      </div>
+      <div class="finish-actions">
+        ${detail?`<button class="finish-stats" data-result="details">${icon('<path d="M5 20v-7m7 7V4m7 16V9" stroke-width="3.4"/>')}Detalles</button>`:''}
+        <button type="button" class="primary-button" data-result="retry">${esc(retryLabel)}</button>
+      </div>
+    </div>`;
+}
+
 export function renderSessionResult(r){
   if(r.practiceSection||r.developerCourse)return `<div class="report-header"><button type="button" class="report-close" data-result="hub" aria-label="Cerrar resultados">×</button><div><span class="eyebrow">PRÁCTICA · ${esc(r.practiceSection||r.developerCourse)}</span><h2 tabindex="-1">${r.complete?r.practiceSection?'Sector completado':'Tramo completado':'Fin de práctica'}</h2></div><p>${r.practiceSection?'Salida lanzada':'Developer'} · Sin récords ni fantasma</p></div>
     <div class="report-summary"><div><span>TIEMPO</span><strong>${time(r.totalTime)}</strong></div></div>

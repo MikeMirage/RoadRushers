@@ -74,6 +74,10 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     if(closing<-.85){
       const strength=Math.min(1,-closing/13);
       a.contactKick?.(-nx,-nz,strength);b.contactKick?.(nx,nz,strength);
+      if(strength>.29){
+        a.applyImpact?.({x:p.x+p.dx*s-nx*p.radius,z:p.z+p.dz*s-nz*p.radius,strength});
+        b.applyImpact?.({x:q.x+q.dx*t+nx*q.radius,z:q.z+q.dz*t+nz*q.radius,strength});
+      }
     }
     if(closing<0){const impulse=Math.min(8,-closing*.51);a.vx+=nx*impulse;a.vz+=nz*impulse;b.vx-=nx*impulse;b.vz-=nz*impulse;a.impact=Math.max(a.impact,Math.min(1,-closing/12));b.impact=Math.max(b.impact,Math.min(1,-closing/12));}
     contacts++;

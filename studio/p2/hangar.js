@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {floorDirt} from './floor-dirt.js'
 import {createFilmStage} from './film-stage.js'
 import {buildValley} from './foothills.js'
 import {bayFocus,headlightAir} from './bay-optics.js'
@@ -256,6 +257,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
   function tube(g,color,x,y,z,r,d,rx=0){
     const o=piece(g,new T.CylinderGeometry(r,r,d,18),color,x,y,z);o.rotation.x=rx;return o
   }
+  const dirt=floorDirt(stage)
   const ground=painted(1536,1536,concrete)
   ground.repeat.setScalar(20.14/22);ground.offset.setScalar((1-ground.repeat.x)*.5)
   const floor=new T.Mesh(new T.PlaneGeometry(20.14,20.14),new T.MeshBasicMaterial({map:ground}))
@@ -593,6 +595,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
     suit,
     update(camera,enabled,assist,t,night=false,car=null,settings,motion){
       const onTrack=!!motion
+      if(dirt.update(enabled&&!onTrack?car:null,(settings?.dust??0)*.01,night))revision++
       const drift=motion?motion.distance/32:settings?.sweep?t*.16:0
       car?.reflection?.value.set(drift,Math.cos(motion?.yaw||0),night?1:0,Math.sqrt((settings?.gleam??23)/23))
       if(!enabled){
@@ -632,7 +635,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
       view.update(camera,night,car,revision,assist,settings?.tilt)
     },
     dispose(){
-      release();circuit?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()
+      dirt.dispose();release();circuit?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()
       stage.traverse(o=>{if(o.isMesh)o.geometry.dispose()})
       if(afterHours){
         afterHours.glints.dispose();afterHours.surface.dispose()
