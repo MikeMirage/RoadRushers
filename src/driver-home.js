@@ -4,8 +4,9 @@ import {duelShot,leagueCrest} from './league-art.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {clubIcon} from './club-ui.js';
 import {emblem} from './club-motion.js';
-import {awardName,modelName,nextDrive,starterMotor} from './driver-journey.js';
-import {LEAGUES,LICENSES,licenseTier} from './league.js';
+import {renderWeekRoute} from './week-route-ui.js';
+import {awardName,modelName,driverPlan,starterMotor} from './driver-journey.js';
+import {LEAGUES,LICENSES,licenseTier,duelTrack} from './league.js';
 import {eligibleScore,rangeLabel,garageScore} from './vehicle-regulations.js';
 import {scoreLabel} from './car-progression.js';
 import {trophyPrize} from './club-calendar.js';
@@ -54,7 +55,7 @@ export function motorCard(league,{primary=false,showMeter=true}={}){
 
 function milestone(league,m){
   const {trophy,level,next}=m;
-  if(m.garage&&['duel','quick','event'].includes(m.kind)){
+  if(m.garage&&['duel','quick','event','week'].includes(m.kind)){
     const {number,count,goal,remaining}=m.garage;
     const hint=m.target?modelName(m.target.id)+' · '+(m.target.missing?m.target.count+' / '+m.target.need+' cartas':'Cartas completas'):
       'Ver modelos y cartas';
@@ -64,7 +65,7 @@ function milestone(league,m){
       <small>${esc(remaining?hint:'Carreras completadas · '+hint)}</small>
     </div></button>`;
   }
-  if(m.target&&['duel','quick'].includes(m.kind)){
+  if(m.target&&['duel','quick','week'].includes(m.kind)){
     const {id,count,need,finishes}=m.target;
     return `<div class="pilot-next pilot-target">${car(id)}<div>
       ${badge(league.state.owned.length===1?'Tu segundo coche':'Objetivo de garaje')}
@@ -103,7 +104,7 @@ export function driverHeader(league,{wallet}={}){
 }
 
 export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',flat=false}={}){
-  const s=league.state, m=nextDrive(league,journey);
+  const s=league.state, m=driverPlan(league,journey);
   const why=m.kind==='school'&&touchMode==='trackpad'?'El coche acelera solo. Desliza para girar y vuelve al centro para ir recto.':m.why;
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const note=m.kind==='school'?'':m.reward;
@@ -133,8 +134,9 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
       </div>
     </section>
     <aside class="pilot-follow">
+      ${renderWeekRoute(m.week)}
       ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">Volver al Club Open de rally</button></nav>':''}
-      ${milestone(league,m)}
+      ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
       <nav class="pad-links" aria-label="Competiciones"><button data-league-page="home">Duelos</button><button data-league-page="events">Copas</button><button data-league-page="profile">Progreso</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}
       ${flat?'<small class="pilot-hint">Vista 2D</small>':''}
@@ -213,7 +215,7 @@ export function clubPass(league){
   const s=league.state,e=league.event('duel-club'),level=LEAGUES[0],next=LEAGUES[1];
   const points=s.mastery.club||0, cap=level.masteryCap;
   const trophy=trophyPrize(s,level),cost=league.quote(e.id).fee,profit=e.prizes[0]-cost;
-  const track=e.tracks[s.stats.races%e.tracks.length];
+  const track=duelTrack(s,e);
   const due=trophy.earned&&!trophy.claimed;
   const practice=starterMotor(league);
   const name=playerCourses().find(t=>t.id===track)?.name;
@@ -262,9 +264,19 @@ export function prizeActions(league,m,r){
   const same=r.cards?.some(c=>c.id==='coda');
   const garage=motorCard(league,{primary:training,showMeter:!same});
   if(training)return garage+secondary('Ver Liga Club','data-club-pass');
+  if(r.final)return launch('Ver mi ruta','data-week-home')+secondary('Repetir la final','data-week-final');
+  const shop=m.week?.options.find(o=>o.id==='shop');
+  const gained=shop&&r.cards?.filter(c=>c.id===shop.car).reduce((n,c)=>n+c.count,0);
+  const ready=shop&&gained&&league.state.cards[shop.car]-gained<shop.cards;
+  const detour=ready?secondary(esc(shop.label)+' · '+esc(shop.hint),'data-week-shop'):
+    m.week?secondary('Ver mi ruta','data-week-home'):'';
+  const tomorrow=r.eventBonus&&m.week?.tomorrow?'<p class="pilot-upnext">Mañana · '+esc(m.week.tomorrow)+'</p>':'';
+  if(m.kind==='week')return '<p class="pilot-upnext">'+esc(m.title)+' · '+esc(m.reward)+'</p>'+
+    launch(m.action,'data-prize-next')+detour+tomorrow;
   const title=club?(m.points?'Continuar en Club':'Ver invitación de Club'):m.action+(m.fee?' · '+m.fee+' CR':'');
   const hint=m.kind==='collect'||m.kind==='quick'?m.why:club?
     `Dominio · ${m.points} / ${m.level.masteryCap}`:'Siguiente paso · '+m.title;
   return `<p class="pilot-upnext">${esc(hint)}</p>`+launch(title,'data-prize-next')+
+    detour+tomorrow+
     (['quick','duel'].includes(m.kind)?garage:'');
 }

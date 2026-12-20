@@ -4,6 +4,7 @@ import {VEHICLES} from './game-catalog.js';
 import {resolvePlayground} from './playground.js';
 import {loadout,carLevel} from './car-progression.js';
 import {deliverCar} from './club-calendar.js';
+import {noteWeekRace,againstDebut} from './first-week.js';
 import {recordFinish} from './season.js';
 import {collectionTarget,FINISH_CARDS} from './economy-config.js';
 
@@ -69,6 +70,7 @@ export function welcomeView(league,ready,message=''){
     upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos'
   };
   return {step,carId:car,carName:carName(car),rivalId:rival,trackId,trackName:course.name,
+    debut:s.firstWeek?.debut,comparison:againstDebut(s.firstWeek?.debut,w.time),
     choices:welcomeCars,poleTime:qualifyingTargets(car)[0],
     credits:s.credits,cards:s.cards[car]||0,rating:carLevel(s,VEHICLES.find(v=>v.id===car)),place:w.place,
     grid:welcomeGrid(w,key),points:w.scores.player||0,qualified:w.qualified,challengeDone:w.challengeDone,
@@ -148,6 +150,7 @@ export function beginWelcome(league,action,uid){
       loan:!!round.loan,difficulty:open?'club':'novice',seed:38171,level:round.loan?1:league.level(car),cap:2,
       components:round.loan?undefined:loadout(s,car).map(part=>part.grade),
       startPosition:welcomeGrid(s.welcome,key),entryPaid:open?s.welcome.entry:0};
+    noteWeekRace(s,league.today(),attempt);
     s.pending=attempt;
     return {...attempt};
   });
@@ -240,6 +243,7 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
       }
     }
     s.credits+=credits;s.xp+=xp;progress.step=key==='challenge'?a.welcomeStep:round.next;
+    noteWeekRace(s,league.today(),a,{time:lapTimes[0],position});
     return league.receipt(s,{type:'welcome_finish',id:a.id,welcome:key,eventId:a.eventId,
       position:a.mode==='race'?position:null,rank,credits,xp,gift,cards,balanceAfter:s.credits,
       startPosition:key==='qualify'?progress.pole:undefined});
