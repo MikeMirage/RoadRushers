@@ -60,15 +60,19 @@ export function rainfall(u,rand){
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,uniforms:u,
     vertexShader:`
+      ${u.isWind?'uniform vec2 isWind;':''}
       uniform float skogTime;
       uniform vec3 skogFocus;
       varying float alpha;
       void main(){
         float tip=mod(float(gl_VertexID),2.);
-        vec3 fall=vec3(2.2,-18.,.66);
-        vec3 p=position+fall*skogTime;
+        vec3 fall=${u.isWind?'vec3(isWind.x*.77,-18.,isWind.y*.77)':'vec3(2.2,-18.,.66)'};
+        // Crosswind bends each drop over its own short flight. A gust
+        // late in a race must not move the field by the entire race time.
+        vec3 p=position+${u.isWind?'vec3(0.,-18.,0.)':'fall'}*skogTime;
         vec3 field=vec3(42.,25.,42.);
         vec3 d=mod(p-skogFocus+field*.5,field)-field*.5;
+        ${u.isWind?'d.xz=mod(d.xz+fall.xz*(12.5-d.y)/18.+21.,42.)-21.;':''}
         d.y+=9.;
         alpha=(.25+tip*.75)*smoothstep(-2.,.5,d.y)*(1.-smoothstep(12.,21.,length(d.xz)));
         gl_Position=projectionMatrix*viewMatrix*vec4(skogFocus+d+fall*tip*.028,1.);

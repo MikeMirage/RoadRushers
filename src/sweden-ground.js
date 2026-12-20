@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {swash} from './iceland-stage.js';
 import {attachWater,poolShape,poolLight,poolUniforms} from './forest-water.js';
 import {forestGround,forestSection,basin} from './sweden-stage.js';
 import {smoothStep} from './rally-stage.js';
@@ -146,7 +147,8 @@ function groundProbe(c,u){
     const section=forestSection(c,m),g=forestGround(section,side);
     const height=c.at(m/c.length,side).y+g.height;
     if(only)return height;
-    const depth=!g.dry&&!g.sheltered&&!g.wood&&g.edge<0?Math.max(0,basin(m,g.local,g.mud,u.skogWet.value)):0;
+    const pool=!g.dry&&!g.sheltered&&!g.wood&&g.edge<0?Math.max(0,basin(m,g.local,g.mud,u.skogWet.value)):0;
+    const depth=g.iceland==='arenas'?Math.max(pool,swash(g,m,u.swashTime.value)):pool;
     if(g.beach>.5&&color)color.setRGB(.93,.58,.24);
     return {d:g.edge,height:g.wood?height-DECK_TOP:height,wood:g.wood,surface:g.beach>.5?'sand':g.edge>0?'gravel':g.surface,
       pool:depth>0,depth};
@@ -158,7 +160,7 @@ function groundProbe(c,u){
 
 const roadType=id=>id==='gravel'?.43:id==='asphalt'?0:1;
 export function buildForestGround(c,root,u,roadPaint){
-  const wet=!c.config.japan||c.config.japan==='pass';
+  const wet=c.config.iceland!=='lava'&&(!c.config.japan||c.config.japan==='pass');
   const map=grain(),material=forestMaterial(u,roadPaint,map,wet),at=groundProbe(c,u);
   root.userData.rallyAt=at;
   const steps=Math.ceil(c.length/1.38);
@@ -203,7 +205,7 @@ export function buildForestGround(c,root,u,roadPaint){
         }
         pos.push(p.x+p.normal.x*x,y,p.z+p.normal.z*x);
         lanes.push(x,m,half,offset);
-        const district=section.brasil?section.beach-section.village:section.village??secondary;
+        const district=section.brasil?section.beach-section.village:section.district??section.village??secondary;
         bed.push(fork?.half??-2,primary,district,g.sheltered||section.dry?-1:lake>=0?1:0);
         if(i<end&&j+1<cols.length){
           const a=pos.length/3-1,b=a+cols.length;
