@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
 import {VEHICLES} from '../src/game-catalog.js';
-import {developerCourses,developerMenu,developerPractice,developerRace} from '../src/developer.js';
+import {developerCourses,developerMenu,developerPractice,developerRace,developerCollection,developerWorkshop} from '../src/developer.js';
 
 test('Developer offers every real car once without cheats or ownership changes',()=>{
   const league=new League(null);
@@ -10,10 +10,16 @@ test('Developer offers every real car once without cheats or ownership changes',
   const borrowed=VEHICLES.find(v=>!league.owns(v.id));
   assert.ok(borrowed);
   const menu=developerMenu(league,new Set([borrowed.id]),borrowed.id,false,'home');
-  const carMenu=menu.match(/<select id="dev-car"[\s\S]*?<\/select>/)[0];
-  const ids=[...carMenu.matchAll(/<option value="([^"]+)"/g)].map(match=>match[1]);
+  assert.doesNotMatch(menu,/<select id="dev-car"/);
+  assert.ok(menu.includes(`id="dev-car" value="${borrowed.id}"`));
+  assert.ok(menu.includes(`data-dev-shop="${borrowed.id}"`));
+  const picker=developerCollection(developerWorkshop(null),new Set([borrowed.id]),borrowed.id);
+  const ids=[...picker.matchAll(/data-dev-pick="([^"]+)"/g)].map(match=>match[1]);
+  const shops=[...picker.matchAll(/data-dev-shop="([^"]+)"/g)].map(match=>match[1]);
+  assert.deepEqual(shops,ids);
   assert.deepEqual(ids.sort(),VEHICLES.map(v=>v.id).sort());
-  assert.ok(menu.includes(`value="${borrowed.id}" selected>`));
+  assert.ok(picker.includes(`data-dev-pick="${borrowed.id}" aria-pressed="true"`));
+  assert.doesNotMatch(picker,/data-economy-|data-locked/);
   assert.doesNotMatch(menu,/data-dev-cheats/);
   for(const {id:track} of developerCourses()){
     for(const id of ids){

@@ -1,4 +1,4 @@
-import {profileStorage} from '../../src/test-profile.js';
+import {workshopStorage} from '../../src/test-profile.js';
 import * as T from 'three'
 import {buildCar,catalog} from './cars.js'
 import {skins,drawLivery,fittedSkin,priorBody} from './liveries.js'
@@ -29,15 +29,15 @@ const studioSlot=id=>id==='raptor'?'coda':id
 export function readKit(id){
   try{
     const key=keyFor(studioSlot(id))
-    const data=profileStorage().getItem(key)
+    const data=workshopStorage().getItem(key)
     if(!data&&id==='raptor'){
-      const old=JSON.parse(profileStorage().getItem(keyFor('raptor')))
+      const old=JSON.parse(workshopStorage().getItem(keyFor('raptor')))
       if(old&&typeof old==='object'&&!Array.isArray(old)&&old.model!=='stratos'&&
          old.plate!=='HF1975'&&!(typeof old.skin==='string'&&old.skin.startsWith('stratos-'))){
         const kit=validateKit(id,old)
         // Copy before the legacy key can be reused. Keep the original as a
         // backup until the player customizes that separate slot.
-        try{profileStorage().setItem(key,JSON.stringify(kit))}catch{}
+        try{workshopStorage().setItem(key,JSON.stringify(kit))}catch{}
         return kit
       }
     }
@@ -54,7 +54,7 @@ export function installation(slot,model,previous,next,preferred){
     for(const value of values)valid.add(k+'='+value)
   }
   let stored
-  try{stored=JSON.parse(profileStorage()?.getItem(keyFor(slot))||'null')}catch{}
+  try{stored=JSON.parse(workshopStorage()?.getItem(keyFor(slot))||'null')}catch{}
   if(priorBody[model]&&(!stored?.model||stored.model===priorBody[model])&&Array.isArray(stored?.acquired)){
     stored.acquired=stored.acquired.map(k=>typeof k==='string'&&k.startsWith('skin=')?
       'skin='+fittedSkin(model,k.slice(5)):k)
@@ -85,7 +85,7 @@ export function confirmInstallation(slot,model,previous,values,preferred){
   const next=validateKit(model,values,slot)
   const {piece,acquired}=installation(slot,model,previous,next,preferred)
   try{
-    profileStorage().setItem(keyFor(slot),JSON.stringify({...next,model,acquired}))
+    workshopStorage().setItem(keyFor(slot),JSON.stringify({...next,model,acquired}))
     return {saved:true,piece}
   }catch{return {saved:false}}
 }

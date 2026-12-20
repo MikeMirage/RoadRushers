@@ -2,8 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
 import {resolveWorkshopKit} from '../src/workshop-vehicle.js';
-import {CUSTOMIZATION_KEY} from '../src/vehicle-customization.js';
+import {CUSTOMIZATION_KEY,loadCustomization,saveCustomization} from '../src/vehicle-customization.js';
 import {keyFor} from '../studio/p2/fitment.js';
+import {developerWorkshop} from '../src/developer.js';
+import {useWorkshopStorage} from '../src/test-profile.js';
+import {VEHICLES} from '../src/game-catalog.js';
+import {workshopThumb} from '../src/workshop-thumbs.js';
 import {quotePart,installPart} from '../src/workshop-store.js';
 
 function profile(t){
@@ -121,4 +125,34 @@ test('Pack items apply to one new variant and are preserved on failed writes',as
   assert.equal(new League(storage).state.packItems.neon,undefined);
   assert.equal(quote('neon',1).price,10);
   assert.equal(league.state.gems,0);
+});
+
+test('Developer can fit a borrowed car without spending, saving or unlocking it in the player garage',async t=>{
+  const {storage,map,league}=profile(t);
+  const id='dune',car=VEHICLES.find(v=>v.id===id);
+  const snapshot=new Map(map),original=workshopThumb(id,'meta'),factory=loadCustomization(car);
+  const sandbox=developerWorkshop(storage);
+  const {credits,gems}=sandbox.state;
+  assert.equal(league.owns(id),false);
+  assert.equal(sandbox.owns(id),true);
+  t.after(()=>useWorkshopStorage(null));
+  useWorkshopStorage(sandbox.storage);
+  const install=async(key,value)=>{
+    const q=quotePart(sandbox,id,resolveWorkshopKit(id),loadCustomization(car),key,value);
+    assert.equal(q.price,0);
+    await installPart(sandbox,q);
+  };
+  await install('skin','dune-racing-nord');
+  await install('glass','#123456');
+  assert.notEqual(workshopThumb(id,'meta'),original);
+  assert.equal(loadCustomization(car).glass,'#123456');
+  assert.ok(saveCustomization(id,{...loadCustomization(car),color:'#bb4455'}));
+  assert.equal(loadCustomization(car).color,'#bb4455');
+  assert.equal(sandbox.state.credits,credits);
+  assert.equal(sandbox.state.gems,gems);
+  useWorkshopStorage(null);
+  assert.equal(workshopThumb(id,'meta'),original);
+  assert.deepEqual(loadCustomization(car),factory);
+  assert.equal(new League(storage).owns(id),false);
+  assert.deepEqual(map,snapshot);
 });

@@ -1,10 +1,10 @@
-import {profileStorage} from './test-profile.js';
+import {workshopStorage} from './test-profile.js';
 import {catalogSlot} from './catalog-slot.js';
 import {skins,fittedSkin} from '../studio/p2/liveries.js';
 
 function stored(id){
   try{
-    const kit=JSON.parse(profileStorage()?.getItem('prl.p2.garage.1.'+id)??'null');
+    const kit=JSON.parse(workshopStorage()?.getItem('prl.p2.garage.1.'+id)??'null');
     if(kit&&typeof kit==='object'&&!Array.isArray(kit))return kit;
   }catch{/* Private browsing and malformed saves use the awarded finish. */}
   return null;

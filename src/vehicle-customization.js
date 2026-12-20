@@ -1,19 +1,22 @@
-import {profileStorage} from './test-profile.js';
+import {workshopStorage} from './test-profile.js';
 import * as THREE from 'three';
 import { defaultCustomization, customizeVehicle, applyWrapTexture, WRAP_STYLES, RIM_STYLES, TIRE_STYLES } from './vehicle-modeler.js';
 import { PRODUCTION_VEHICLES } from './vehicle-assets.js';
 
 export const CUSTOMIZATION_KEY='roadrushers.customization.v1';
 const sessionTextures=new Map();
-const sessionConfigurations=new Map();
+// Failed writes stay in memory for this profile only.
+const sessionConfigurations=new WeakMap();
+const memoryOnly={};
 const color=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
 
 export function loadCustomization(vehicle,storage){
   const production=Boolean(PRODUCTION_VEHICLES[vehicle.id]);
   const cfg=production?{color:vehicle.color,finish:'gloss',wrap:'none',rimColor:'#252b31',tire:'street',rideHeight:0,trail:'none'}:vehicle.design?defaultCustomization(vehicle):{color:vehicle.color,glass:'#567681',glassOpacity:.85,wrap:'none',trail:'none'};
   try{
-    let saved=sessionConfigurations.get(vehicle.id);
-    if(!saved){storage??=profileStorage();saved=JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}')[vehicle.id];}
+    storage??=workshopStorage();
+    const saved=sessionConfigurations.get(storage??memoryOnly)?.get(vehicle.id)
+      ??JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}')[vehicle.id];
     if(!saved)return cfg;
     for(const key of ['color','secondary','rimColor','glass'])if(color(saved[key]))cfg[key]=saved[key];
     for(const [key,choices]of [['wrap',production?['none','stripes','race']:WRAP_STYLES],['rim',RIM_STYLES],['tire',production?['street','sport','slick']:TIRE_STYLES],['trail',['none','amber','cyan','violet']]])if(choices.includes(saved[key]))cfg[key]=saved[key];
@@ -27,12 +30,18 @@ export function loadCustomization(vehicle,storage){
 }
 
 export function saveCustomization(id,cfg,storage){
-  sessionConfigurations.set(id,{...cfg});
   try{
-    storage??=profileStorage();
-    const all=JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}');all[id]={...cfg};
-    storage?.setItem(CUSTOMIZATION_KEY,JSON.stringify(all));return Boolean(storage);
-  }catch{return false;}
+    storage??=workshopStorage();
+    const all=JSON.parse(storage.getItem(CUSTOMIZATION_KEY)||'{}');all[id]={...cfg};
+    storage.setItem(CUSTOMIZATION_KEY,JSON.stringify(all));
+    sessionConfigurations.get(storage)?.delete(id);
+    return true;
+  }catch{
+    const key=storage??memoryOnly;
+    if(!sessionConfigurations.has(key))sessionConfigurations.set(key,new Map());
+    sessionConfigurations.get(key).set(id,{...cfg});
+    return false;
+  }
 }
 
 export function wrapTexture(style){

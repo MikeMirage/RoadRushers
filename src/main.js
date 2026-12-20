@@ -51,6 +51,7 @@ import { cameraView,nextCameraMode } from './camera-views.js';
 import { EngineAudio } from './audio.js';
 import { roadFrame } from './road-audio.js';
 import {resolveWorkshopKit} from './workshop-vehicle.js';
+import {workshopThumb as garageThumb} from './workshop-thumbs.js';
 import { createHapticFeedback } from './haptic-feedback.js';
 import { createNativeHaptics } from './native-haptics.js';
 import {renderAudioSettings,AUDIO_LEVELS} from './audio-settings-ui.js';
@@ -62,7 +63,7 @@ import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import { winterPracticeSection } from './winter-pass.js';
 import {prepareRivalDetail} from './rival-detail.js';
 import {forestStudies,playerCourses} from './course-roster.js';
-import {developerMenu,developerPractice,developerRace} from './developer.js';
+import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop} from './developer.js';
 import './developer.css';
 import {RallyFilm} from './rally-film.js';
 import './rally-film.css';
@@ -139,7 +140,7 @@ const icons = {
 };
 const testingWithAI=testPilotEnabled(location.search);
 let testPilot=null;
-import {selectProfile,beginTest,endTest} from './test-profile.js';
+import {selectProfile,beginTest,endTest,useWorkshopStorage} from './test-profile.js';
 import {applyCheat,renderCheats} from './cheats.js';
 import {LEAGUE_KEY as driverSaveKey} from './league.js';
 let storage,testSession;
@@ -666,7 +667,10 @@ function backFromMenu(){
   if(state==='finished'||state==='ready'){leaveDrive();return;}
   if(state==='hub'&&raceLaunching){vehicleLoadRequest++;raceLaunching=false;competition?.cancel();refreshPlayground();return;}
   if(state==='hub'&&leaguePage==='time-attack'&&competitionView==='daily'){setCompetitionView('local');return;}
-  if(state==='hub'&&leaguePage==='time-attack'&&journeyView==='developer'){navigateJourney(developerBack);return;}
+  if(state==='hub'&&leaguePage==='time-attack'&&journeyView==='developer'){
+    if($('playground-hub').querySelector('.dev-collection'))return closeDeveloperCollection();
+    navigateJourney(developerBack);return;
+  }
   if(state==='hub'&&leaguePage==='time-attack'&&['tracks','trials','modes'].includes(journeyView)){
     navigateJourney(journeyView==='modes'?'home':'modes');return;
   }
@@ -999,7 +1003,35 @@ function openDriverProfile(editTeam=false){
   profile.focus({preventScroll:true});
   if(editTeam)profile.querySelector('prl-teams details').open=true;
 }
+let devWorkshop,devScroll=0;
+function openDeveloperCollection(){
+  const menu=$('playground-hub').querySelector('.dev-menu');
+  if(!menu||menu.hidden)return;
+  devScroll=$('playground-hub').scrollTop;
+  menu.hidden=true;
+  menu.insertAdjacentHTML('afterend',developerCollection(devWorkshop,favorites.saved,$('dev-car').value));
+  $('playground-hub').scrollTop=0;
+  menu.nextElementSibling.querySelector('[data-dev-back]').focus({preventScroll:true});
+}
+function closeDeveloperCollection(id){
+  const hub=$('playground-hub'),menu=hub.querySelector('.dev-menu');
+  if(!menu)return;
+  const picker=hub.querySelector('.dev-collection');
+  if(picker){
+    picker.remove();
+    menu.hidden=false;
+    hub.scrollTop=devScroll;
+  }
+  if(id){
+    developerCar=id;
+    menu.querySelector('.dev-car-bar').outerHTML=developerCarBar(id);
+  }
+  $('dev-car').focus({preventScroll:true});
+}
 function refreshPlayground(){
+  const inDeveloper=leaguePage==='time-attack'&&journeyView==='developer';
+  if(inDeveloper)devWorkshop??=developerWorkshop(storage);
+  useWorkshopStorage(inDeveloper?devWorkshop.storage:null);
   document.body.dataset.clubMotion=league.state.animations?'on':'off';
   competitionHubBinding?.();competitionHubBinding=null;
   if(garageSurface==='home'){garage?.hide();garageSurface=null;}
@@ -1199,6 +1231,7 @@ function closeRaceFacts(){
 
 function showHub(){
   if(!world||state==='loading')return;
+  if(developerRun)world.vehicleDirty=true;
   developerRun=null;
   competitionResultBinding?.();competitionResultBinding=null;
   timeAttackAttempt?.cancel();timeAttackAttempt=null;
@@ -1307,6 +1340,7 @@ async function launchPlayground(startNow=true,trial=null){
     if(trial){
       if(state!=='hub'||journeyView!=='developer'||!(trial.settings.mode==='practice'||trial.settings.mode==='race'))return;
       developerRun=trial;competitionRun=leagueAttempt=workshopLoaner=invitedRace=null;testSetup=false;
+      world.vehicleDirty=true;
       Object.assign(settings,trial.settings);
       makeSession(true,trial.sector);
       if(foregroundLaunch.mayStart(launchTicket))start();
@@ -1353,6 +1387,9 @@ async function openGarage(inspectId,context,upgrade=false) {
   garageLoading=true;
   try{await getGarage();}catch{toast('No se ha podido abrir el garaje.');return;}finally{garageLoading=false;}
   garageContext=context||(state==='hub'?'hub':'session');shop=null;
+  const developer=garageContext==='developer';
+  if(developer)garage.page=null; // Rebuild cached models using the test fitment.
+  useWorkshopStorage(developer?devWorkshop.storage:null);
   $('garage-content').toggleAttribute('data-flat',Boolean(world.flat));
   modalFocus=document.activeElement;
   if(state==='running')setState('paused');else if(state==='countdown')setState('ready');
@@ -1368,10 +1405,15 @@ async function openGarage(inspectId,context,upgrade=false) {
     await garage.mount(stage,selected,{presentation:'garage',allowedIds:VEHICLES.map(v=>v.id)});
     if(!stage.isConnected||!fullGarage())return;
     applyGraphics();garage.setView('customize');
-    shop=createShop(host,garage,league,{
+    shop=createShop(host,garage,developer?devWorkshop:league,{
+      developer,
       notify:toast,audio,favorites:favorites.saved,
       done(){
-        if(garageContext==='session'&&league.owns(garage.selectedId))selectVehicle(garage.selectedId);
+        if(developer){
+          const id=garage.selectedId;
+          closeGarage();
+          closeDeveloperCollection(id);
+        }else if(garageContext==='session'&&league.owns(garage.selectedId))selectVehicle(garage.selectedId);
         else closeGarage();
       },
       progress(id){
@@ -1383,6 +1425,13 @@ async function openGarage(inspectId,context,upgrade=false) {
         $('club-setup').dataset.earnCards=id;
       },
       saved(id){
+        if(developer){
+          const bar=$('dev-car');
+          if(bar?.value===id)bar.closest('.dev-car-bar').outerHTML=developerCarBar(id);
+          const card=$('playground-hub').querySelector('[data-dev-pick="'+id+'"]');
+          if(card)card.querySelector('img').src=garageThumb(id,'meta');
+          return;
+        }
         if(raceDust.id===id)raceDust.reload();
         cardGarage?.thumbnails?.delete(id);
         if(world.vehicleId===id)world.vehicleDirty=true;
@@ -1400,7 +1449,8 @@ function closeGarage() {
   if(shop?.busy)return;
   closeStyledSelect();
   const host=$('garage-content'),wasOpen=fullGarage();
-  if(shop&&league.owns(garage.selectedId))lastGarageVehicle=garage.selectedId;
+  if(wasOpen&&garageContext==='developer')garage.page=null;
+  else if(shop&&league.owns(garage.selectedId))lastGarageVehicle=garage.selectedId;
   shop?.dispose();shop=null;
   $('garage-overlay').classList.add('hidden');
   if(garageSurface==='garage'){garage?.hide();garageSurface=null;}
@@ -1549,6 +1599,7 @@ function makeSession(rebuild,sector=null) {
   film=world.rallyFilm=null;
   stopResultCalculation();
   restorePaint?.();restorePaint=null;
+  useWorkshopStorage(developerRun?devWorkshop?.storage:null);
   world.setVehicle(settings.vehicle);
   raceDust.attach(settings.vehicle.id,world.vehicleModel,!timeAttackEventId&&!developerRun&&!workshopLoaner);
   const spec=settings.vehicle.powertrain??VEHICLES.find(v=>v.id===settings.vehicle.id)?.powertrain;
@@ -2056,6 +2107,13 @@ function setupInput(){
       return;
     }
     if(e.target.closest('[data-dev-cheats]')){openCheats();return;}
+    const carControl=e.target.closest('#dev-car,[data-dev-pick],[data-dev-back],[data-dev-shop]');
+    if(carControl&&state==='hub'&&journeyView==='developer'&&!raceLaunching&&!garageLoading){
+      if(carControl.id==='dev-car')openDeveloperCollection();
+      else if(carControl.dataset.devShop)await openGarage(carControl.dataset.devShop,'developer');
+      else closeDeveloperCollection(carControl.dataset.devPick);
+      return;
+    }
     const route=e.target.closest('[data-dev-track],[data-dev-race]');
     if(route&&state==='hub'&&journeyView==='developer'&&!raceLaunching){
       developerCar=$('dev-car').value;developerField=Number($('dev-field').value);

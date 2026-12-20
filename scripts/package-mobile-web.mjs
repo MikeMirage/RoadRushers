@@ -28,7 +28,7 @@ const OPTIMIZED_REASON = 'modelos-optimizados-con-registro-vacio-y-consumidores-
 const OPTIMIZED_CONTRACT = {
   'src/vehicle-assets.js': '43a7a5275273504476797acc533bd31a421df5bd68f191660bb9f10476d5bc5a',
   'src/vehicles.js': 'a1c7d7e6ed0a606041f7417632d0f0aaff8439c70309a91d7665617ae373f60e',
-  'src/vehicle-customization.js': '317c642c0a94fda159832723fbfed69aa622da76cb62b2bf79c98a725e0912a0',
+  'src/vehicle-customization.js': '7542dcf9f153ce7aa2163eb95eaf6f4a6823d0f7cd17b935ec229ac0c2a468a0',
   'src/vehicle-collection-ui.js': '4a53f06df4d743283b53bc1195c3361b4a1475e619550a1ae2f9ec0ceb7bc585',
 };
 const ENVIRONMENT_PREFIX = 'assets/environment/';
