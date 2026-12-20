@@ -1,0 +1,716 @@
+[
+  {
+    "ruta": "src/catalog-slot.js",
+    "grupo": "vehiculo",
+    "antes": "7e2be33c7e0d91c2205f14e99e11fbb6c04e1cf43ff8833b7ca764a44f49bc78",
+    "despues": "f34d887436cc1be9968945ad47ae5ae8c382de203a1947908c2d32ed1c86c647"
+  },
+  {
+    "ruta": "src/time-attack-canvas.js",
+    "grupo": "vehiculo",
+    "antes": "412bd45d1ab7bdb10b85b4e03856c20d586f0a0800efc98911e8d7a9f4b31bf4",
+    "despues": "49c48268691cae37909015ea2c6859ce8f9f6f1564dd83294f1ecd3d205eab4d"
+  },
+  {
+    "ruta": "src/workshop-thumbs.js",
+    "grupo": "vehiculo",
+    "antes": "26ad65cb273d4605fa6b41172e62f21d97821eab2d17648becffaa631da2fc8b",
+    "despues": "199e2e2963a23a52910d36af3cb94391908b6cafd833b2d1db4bf52ba488e148"
+  },
+  {
+    "ruta": "src/workshop-vehicle.js",
+    "grupo": "vehiculo",
+    "antes": "7ea2d21beb399f2d91287e620fba41cdd10817870522deb9c3dd6a96d9c52727",
+    "despues": "118545076a52f0f84efedf2a9a89ebbbf5b5305c55cdb6ddf7d09d9664609b2f"
+  },
+  {
+    "ruta": "studio/p2/cars.js",
+    "grupo": "vehiculo",
+    "antes": "132aa9b489acf9c7a34af7827d57bdf7b05de7015e6ef1279eaab2e79239055d",
+    "despues": "83810012d7d4b5487c7e36e44291473efa4b83f466a2e1492d17aed9c8cd90b1"
+  },
+  {
+    "ruta": "studio/p2/chassis.js",
+    "grupo": "vehiculo",
+    "antes": "2537aa40feb61ddec0c9352987ed0fc2f5d7c82311dc79ccaef13df6bc2ff246",
+    "despues": "5e649a5e6e769515c1dd4f136e043dc82c604f7d823d44d597bb2fcfe7669d31"
+  },
+  {
+    "ruta": "studio/p2/film-audio.js",
+    "grupo": "vehiculo",
+    "antes": "112904668129ac24ba83b5158fd34cf6159804c30c987710a2fb8175db7ad7b7",
+    "despues": "246216f6ce4761055264290dcf642eb8175ed44b2507d0060ac02cda2f7cd09a"
+  },
+  {
+    "ruta": "studio/p2/fitment.js",
+    "grupo": "vehiculo",
+    "antes": "4a5dab48fb47f35e965cf72d1c76c6036a3bee3a87fbd6268c4bdd9d41135328",
+    "despues": "d8ce800ad10cafbc15ca8fef4a9e95740efdb631180a35ab779d336e00efa26b"
+  },
+  {
+    "ruta": "studio/p2/liveries.js",
+    "grupo": "vehiculo",
+    "antes": "5aca73535c72f51bf22ff6585f2113cb2023b5f856bedd6fa67d90a41bfaefe8",
+    "despues": "7cf5708d4af1b081e895697f5d2f249578a2f507446e34ed4e6fddc7b6aa96d6"
+  },
+  {
+    "ruta": "studio/p2/optics.js",
+    "grupo": "vehiculo",
+    "antes": "855bc353e4bd3a760127845854cb33dcd85569091fc0e1a3c423f76c5a8f65a2",
+    "despues": "71f9993b00587b6f5607dd2b7f362f8578ead160714186e4d6382448d21d262a"
+  },
+  {
+    "ruta": "studio/p2/panel.js",
+    "grupo": "vehiculo",
+    "antes": "009303b865d27dae17ff02aa410cf3c800fba3b85b64a3e906745a943a0bcdd4",
+    "despues": "a934596d9cdd5b82f2e155b3e546e1da251bee52a83a44ba3b0686b070c5b3f8"
+  },
+  {
+    "ruta": "studio/p2/parts.js",
+    "grupo": "vehiculo",
+    "antes": "eb2d82645fb55bcb6ee3cf0c236e6424ed6db44224b69c51ea38a00d56a04fac",
+    "despues": "2f6071ab7f8a9b368923ae449f6da93abb699514ac8b783475a2198bf7bf0458"
+  },
+  {
+    "ruta": "studio/p2/plate.js",
+    "grupo": "vehiculo",
+    "antes": "24704a73e5c27c9dcf5e20623ce094cf35db338c85f6b78b5b187e9f5693a329",
+    "despues": "cb0dafb8e2d028cf5cebdbb2eadd8445d6552145132abd72c6dfc8d0e77330b0"
+  },
+  {
+    "ruta": "studio/p2/power.js",
+    "grupo": "vehiculo",
+    "antes": "3368e574ea177ea4c22f6508c8178428ddcbd9a4d0af638717a7ec2416962218",
+    "despues": "42268fadb4059e48306e5aac9910ec1296fd85c6d9feda931797181e7a979071"
+  },
+  {
+    "ruta": "studio/p2/racing.js",
+    "grupo": "vehiculo",
+    "antes": "e1ca31fcf8e21a78abf302f5ebf33b01b3139c23d7a5e7017279368e10489af7",
+    "despues": "6e7b817289c773d55df0193a2a312046e8e34618d7b6d8c8f4f2edac828d22e9"
+  },
+  {
+    "ruta": "studio/p2/viewer.js",
+    "grupo": "vehiculo",
+    "antes": "d482daedb181c7fa134e2a4b5ef423132a9808d76c20f73531a5183dad4a9e5c",
+    "despues": "e380bfc634336808df2928b56c288aaedb7aa3c48e32142befefa993e3877252"
+  },
+  {
+    "ruta": "studio/p2/wheel-motion.js",
+    "grupo": "vehiculo",
+    "antes": "296adb394ff1792fe93addb997da034fb0bdc2690e2f8ee840c1182cc2ba3ef5",
+    "despues": "6770a60dfab9514f91675e891f3bf8a1333bff715bf00635c656d03a21433d6e"
+  },
+  {
+    "ruta": "studio/p2/studio.css",
+    "grupo": "vehiculo",
+    "antes": "062c834cf8386a4d8cf15ddac1b1a16147f0a0e89cb9392ae50e8be3a83daf69",
+    "despues": "420460c5b5a6e385f7e082a4725bd34525ff5578870a59b7f62877d79f8e98a1"
+  },
+  {
+    "ruta": "studio/atlas/bundle.mjs",
+    "grupo": "vehiculo",
+    "antes": "b1a26c5bc668bc1e2ef4d546638bce25e43d69cb2c0bb1533ab2aeda651c7038",
+    "despues": "0873b04f19c86fd16b19fd7061743645d9e5f782040a72d0f8deb4976565f6f3"
+  },
+  {
+    "ruta": "tests/automatic-gearbox.test.js",
+    "grupo": "vehiculo",
+    "antes": "01c7ed4fecdb700cd0a2ac2bd22cd72605cd36c59f5f20987f58a9f3d7986a85",
+    "despues": "cc94a3034c0b5557f7e58b4604f2f7a3dd0edd00ba0b28a3fd2f205edc84fec3"
+  },
+  {
+    "ruta": "tests/cinema.test.js",
+    "grupo": "vehiculo",
+    "antes": "df278a69cf96084e08fbf620bbb4b09f9769ad20bbc7fabe711026534ca77e2b",
+    "despues": "1ad54687024fc0c09050b5ae21ed5cb37ad8ec50b66805318b5092200192ee1b"
+  },
+  {
+    "ruta": "tests/club-workshop.test.js",
+    "grupo": "vehiculo",
+    "antes": "98f8ad34e5b5dd16ac7bba51b519b6a237c92ab0730c21a4b419a8d5adea6e82",
+    "despues": "74e7f37f862cbbd868df23285d0971e9d34ea0968d6874ece7c405be3608ee24"
+  },
+  {
+    "ruta": "tests/rally-canvas.test.js",
+    "grupo": "vehiculo",
+    "antes": "f6d2670c9551bfd894bce1493e1a2932ffc242bafbf2d629da94bc2ec51b7d9d",
+    "despues": "624d1029e0e15209c80541ccc1f2bdb30af17cfb8d1ac534f31533f36fd163a7"
+  },
+  {
+    "ruta": "tests/rally-car-damage.test.js",
+    "grupo": "vehiculo",
+    "antes": "fd49ae19f9797e2f12deca4272cad388b1a295bc0f081c3da3b8159665a3cb2a",
+    "despues": "813bab8e0b6fc0725a3e7d748f017e29c791a6af2ca10a39dbf47e3ea9092f6e"
+  },
+  {
+    "ruta": "tests/rear-lamps.test.js",
+    "grupo": "vehiculo",
+    "antes": "0047852a159afe740d584cc1b51c36baa64fbf18d0da5bf8a97a9a95a4268829",
+    "despues": "25935d371ba40378afa3ab4bc181b6e98c9075d6c78d6388f1d4db994d333140"
+  },
+  {
+    "ruta": "tests/starter-vehicles.test.js",
+    "grupo": "vehiculo",
+    "antes": "363513c7b408071c54b11bfc31e973f4d694b18977a3c005e7678a13a4b847bf",
+    "despues": "02544cdf2ad7c712165db40a8ce2ca8ca0b70bfb42d58d28af5ace3406c3b8e3"
+  },
+  {
+    "ruta": "tests/team-workshop.test.js",
+    "grupo": "vehiculo",
+    "antes": "9f3e568ac42badfe524e886100b13f0a3985d9055804319a9af3f71f18e04f80",
+    "despues": "91c43d8b231bf03b17865e3733b053f7beeca662131fba7524d7f20455d90f8f"
+  },
+  {
+    "ruta": "tests/wheel-motion.test.js",
+    "grupo": "vehiculo",
+    "antes": "fb1c37ba0b3e284a178bec93de3d05c2a6da6206e7bca5ba1a7064e30ea547cf",
+    "despues": "5629e392e683b4567d72b121ebc1b5ca0d563a536153c7af7301fa6b3b97403f"
+  },
+  {
+    "ruta": "scripts/mobile-runtime-contract-pins.json",
+    "grupo": "contrato-movil",
+    "antes": "50b801a441ba7ee9896d58509cc014a7daadcaefed988f35389964c22439c760",
+    "despues": "889b919afae40e83a30f363d27b233e70b4b811031e48b430cbb5e55c22e8d66"
+  },
+  {
+    "ruta": "tests/mobile-runtime-contract.test.js",
+    "grupo": "contrato-movil",
+    "antes": "9bfc9278f9b3f82507403bffa86642bd22617aef09bf79985bb0cd3e783c6d2c",
+    "despues": "083c4acf2a4b286a9f7ca2fb648cbcd070c413219184b4b986e37e781c1bc13c"
+  },
+  {
+    "ruta": "studio/p2/c7-sport.jpg",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "1474cf9e22730c2cfbcb051bdf21ba00e57873b940002b3921d0f36488989682"
+  },
+  {
+    "ruta": "studio/p2/stingray.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "56c0431d3bab2138d6ffdc38a0d665b961613c227bcc415a0b0744976c6fe069"
+  },
+  {
+    "ruta": "studio/p2/miniaturas/render.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "67fa3b679ba016e1201209ef08af50dd953d0785e454f0896ad9ea2278690dc5"
+  },
+  {
+    "ruta": "studio/p2/miniaturas/stingray.mjs",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "6e6e5a0e0d365ae40c60c48f085054427b5a60a8d5c0bcefb957de6ac4e1e789"
+  },
+  {
+    "ruta": "tests/stingray-gt.test.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a5be0eb1d9639c5df049374691bb0a084337c1d7d5dea35e37b3bfd7f9694b62"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-0-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "47ff799e5875e75b7f1748027e0e379d370cb93b1b82bb170212c5e67a8a897a"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-0-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "96ae417233e5b7dcbd10ae8c77ccf12499fed7010715581897ff996f975747b8"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-0-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "da3d5d0ec33ebe4fed45f8722be6fdd949935b8476e1ed75978d1dedaa9f4745"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-0.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "058f231be3e0e2fc42c378572787265eb71606a9a0296d11ad3d506276b0952b"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-1-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "edd2a7a6b14a0c4be478fd4f70f62d84750936d6ec4d6a1e713b8e7e1d3ee066"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-1-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "df3a2cd4811dfbca2b4099edb923637bc0ab3f4aaa9f9b32e1f0d286462ffadf"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-1-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b4965e88680dd7b5f1fd51ada76ec1b2f78c84a557ec302facc2c136dd958ce8"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-1.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "31b1b0db06c146123decd68a89a53f6df95d6c1d9a274a33e8e5390449544d51"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-10-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "2d3b568698c26c150745417b6aa2a59e98aed434df822c67c31a6511a87709ad"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-10-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "36d0398589f95f393025fc054ee76047da9c0ea53bb0778b131767c892047333"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-10-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "38b4f9a31c4bde0bec15ec247fd976956197220d9a22ba60d0dd77f644aea339"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-10.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "d576da71337a7683df1e2206f289d97e55e093a369b35761da861fb2dadaed9b"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-11-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "879139997a9236447c0791ad9d85ddc79786f0ec80b11427275d2b302e8a5919"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-11-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "35288a903e5567ef552634607015579ef7e6aec198a0d35dd050f29fa785e66d"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-11-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b61eddedf649ed9a92230297b9fc19b656c19bfd45d63526de7f76c2b85da7da"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-11.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "cb849ff0bee735a6ad0e167de66c1d4a26c0a2ae3e74b942ef37ba44ae3e6639"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-12-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3b243506e5354cc98139a66722a1b804c6436abc8e72a1e07b7fde6ed9ffe12f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-12-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "747f3d7370b19ae57a3b711361c66fe959125e61dc5ad4853fb6a662c6c692d2"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-12-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "708e4bb65b6b2c10e4c2dfd76e52e964bcab22cb253d6a5e7145e7c64a678645"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-12.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "05d8612cc04b3ac668c58181153e79728032695b72c8ce5ed37bd427a1930add"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-13-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f1692451df2af672f4f0c83e2cadc6d8f32c0c6f1da219b10dea990651e2c9be"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-13-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "d81e6997371abb464014d9c9a1fa601a72a35ecc8608b7b040e0a33de57f95b8"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-13-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "711ff39f98e53e4a132b87a4ba9b7f111d14d1ad1f6a3b3423d0db68d7b0c3a2"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-13.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "6084f29caf3bd0500525a1ef1c1e25ba2ed9abfd5bc73e639022ce3f4f63a66e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-14-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "5643b916b40f007dc40b539e4c0386545cd2eae0b88f4d20c34ad6b8cd33a26d"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-14-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "bbc2135c253c73de72483b9dd85a39564c9441492e3c9e984062c48b4a6c2844"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-14-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "14c70e1cb88ea4c7f89fa21ba9d35ec8b856eefa6875dfa8e2391d41f1ff4914"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-14.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3c072714d55a719e929c4c127a8050fb7e29641d9c6050ce5633841b8dff347f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-15-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "4e19ee7070d460c91875676daaefd368f5f230e01ed2f8a89d15367aa70fe7de"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-15-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "fc0f1442fea95709a980a326bad5120b01702a82e989b904453bc939e3efc635"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-15-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "005dcf296e395099d0e5d70c76012e9c433b5145164ce7927b9fdd9a084b6488"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-15.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a4d416f075776f4ed230c9dd757dea4bad5b7b5a736ede49d61ef6441a8f1b57"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-16-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0939732cb33b91326e13cf34eecea91773c3521b4571b76d346a078f44972fb4"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-16-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0f1b3e59a4f3f54973060be235e7a8fccc3e92748ccaef068eea116eef33bd18"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-16-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "4e920e3f1657a181e575f3a977b4a66a0b4f58d6226fd5b5d970719424fe7880"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-16.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8d3b8e195f2ea8e805c633a07006677d0328ea3751ac4056c4cecc3ff9b3a356"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-17-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b4f85541c1a6b1b18df939d6425f92f9faad9c1b6c3f740cf5d5e5603bec8330"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-17-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "59f8982de66fe8a02e5df95ca904a4057c786c4530db76fa077f12c0d2334c3a"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-17-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8f08bfcbf02529849a78803c885d16c56ba52b108d8cb95573a21e4645487b8f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-17.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "dffd860b188b0c5ecab11e709249fc47d965790a28cffac7b9d8678dbdb67790"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-18-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9768428796d706bcb6386314ba4bb2e51fcef6822ad9cfbcdc4bfabdadd80df5"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-18-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "536c4ba7d693b4465993b6daaa0ffcbd285712201daaaae16d9536b019d20a6c"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-18-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0e719c993c69257fd99c305e13b8523620de1a1488d56fb413577da42341f71c"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-18.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9beabfab5c5916b86d254737aabd00570e153ffc0222e578ca1d5d67ea69cc6a"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-19-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "7fea96deaf4db4e7baed10830ce34b009521228461db993b70651cdd760e5ba8"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-19-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "1776d1178d9962d44e18c32decc370f21b7c63c4698e21c14625ee0b17dbe195"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-19-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9fe2b9d13823ba83e4fddef58b903c73393c3c8cc3309869ade8332c3966b5d8"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-19.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "7ee885396b45cc3d6dd3d69cc37ce1c6d007a080c5e916933ed641365679bdce"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-2-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a0f54a3e4a8cb77a67adc4da5af434fc35d8818fdfbe41a5bb8c19abbdaf1250"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-2-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "02d2ab7d30c2d15a5fbedc63dd90cc1a97dd63e736be1c5286ba80ca042ce425"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-2-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0dba9341176a3f906c1868d71e5b9d3047147f843648c47c7c2b6135a5ef1db1"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-2.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "cdd82ad5a574cb0c7b8d74d278ee97f8dc93ba929e76993e1b831dfde5cd25e3"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-20-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3940a6c6c6ed0c90a1ede3ca78db8fe6514c18d4c0c854ef7be2ef6d4d4f162e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-20-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f88998ab26c731763752a04154f852d44c668d32a6024d7426d59368dbeef9e3"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-20-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "897f6b220bd50f6a4a90827d21971180128ae602680af8a6e2655cf2d20faecf"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-20.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f195ebfa0a639fc574b409e2a4711edada83395cae5b6d459b029f75908a990c"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-3-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "95067d76b00c688c0c512195976b530ca9e43d0042c39cd6dcc8cc880a60ddd7"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-3-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "67b76dfe6a4226d0a974f44f0542a7b4fa3d20f3576618f40e73de19033c7e28"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-3-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "98724d5c692263a442caf910dad9217d28fb28cc9e915474fda4ea92af8b0808"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-3.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "85c6c91504b6672e4141fb3416b79e10d3888e9274fb14bd4e786658ab98a7ee"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-4-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "03fbd4b6f3ef82d6fdc0760cd6700e3a7ad41cf55f877ced514bef607e70d394"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-4-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "601a5a44c9754062a6253b6c3b74c5d42e947f6da04f948e62ad78cb6d79db4a"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-4-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "85d02633fded5187c406783868ffadf593176352ae39ad8b76ed6e607e70c717"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-4.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "88bb3959b733867deed94613925efce98998e2faae5c6f8ca7ca6a3142a3f3d4"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-5-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "6b4e52f0544d020c6a2f71961a1d205e47f0adc04ca4b6b7e5341e81021f220f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-5-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "198966140b18be07406b6ba0d4b2b58c5dfb3d9e4b7d67ad54739a6b7be17edf"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-5-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a070f6ec59c0cb68af7bad09a0006d1beafa08400cafc34e9822d9693eee3380"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-5.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "df3d87ac227bd82fb4845beb6187a2d5f724a65a6ca1d88ec86380e2761bea05"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-6-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "25397ac6a86b30420de81b868c27d10f715a832dd1ded816eae910a3b51411fd"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-6-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0db3389d368cf21ac2b76dbdf3c2b42a82d455990c3843a579e68e6053b52dc4"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-6-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f9309b719351bc0b0a7d88edf17031e07b05adc782db400e7eb5e527ce4b1b15"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-6.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "7e3af0ff25418d10d0fae16ad7cb1d6d8e1b9e2222668966ad914c1133678769"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-7-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "338538aa9cb23aac4e76c2171722a8c5c60cd5acca0b8cd10690beb6c0e5e567"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-7-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "c46744baa2d6a3ab319b65fccb8da98ea9980b53a2674ea780e7d88f0317d678"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-7-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "d060b5d7cd8e9ce66df143cb03e85298982a9193b085677fcbb92c3a4db26ed7"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-7.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "762475497373794b8af61ed1bd4fd3339c1e83a9babed61730883c5fe5cc6371"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-8-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "60e4849f98fe8c77acce9106edc1ad888274ba6d16023201316ed9fdcec637b4"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-8-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "1e63ebc12ea984db6dc9bc9f1af1f0686d948dff736567430b8b593a15ecbb89"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-8-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "67163a429401e3dab9903fd104a2e63b1b11a6e64d946d2c1392aaca05a0d819"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-8.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "587c6353b12d1ec7cece82e71f2d047e32e633e82b2234e14277a76dc64a0a60"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-9-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "4672599235ca0efbe06f677e03163d042424c46c9fbac7857b675d9eab0f62b1"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-9-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f63684e2dc693410059114ef367a030a5ae90bd6acc7730cb67c9d72fcce4561"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-9-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8198e0cbccf71f1102821a1ba93123aa9bb445fea868056029faf094bccaf481"
+  },
+  {
+    "ruta": "src/workshop-thumbs/c7-sport-9.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a96adea071d3a8ed992adf8e61139d37077bf9d2f376c195c47651dace105e48"
+  }
+]

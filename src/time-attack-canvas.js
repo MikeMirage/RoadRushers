@@ -399,7 +399,7 @@ class WheelSpray {
 
 // The overhead renders have one common scale (96 px = 2.56 m). Keep the
 // lamp centres in the same pixel coordinates so braking follows each chassis.
-const rearLamps={apex:[26,162],stratos:[26,162],velo:[26,154],raptor:[35,173]};
+const rearLamps={apex:[26,162],stratos:[26,162],velo:[26,154],raptor:[35,173],'c7-sport':[23,166],s15:[25,163]};
 function sprite(id){
   const model=catalogSlot(id).model;
   return {...workshopImage(id,'top'),model,lamps:rearLamps[model]};
@@ -413,10 +413,10 @@ function drawCar(ctx,pose,car,ghost=false,marker=null,color=null){
   if(img.complete&&img.naturalWidth){
     const pulse=pose.transmission?.flash;
     if(!ghost&&pulse>.05){
-      const sidePipe=car.model==='velo',single=car.model==='apex'||car.model==='raptor';
+      const sidePipe=car.model==='velo',central=car.model==='c7-sport',single=car.model==='s15'||car.model==='apex'||car.model==='raptor';
       ctx.save();ctx.globalAlpha=pulse;
       for(const side of single?[1]:[-1,1]){
-        ctx.save();ctx.translate(side*(sidePipe?40:20),sidePipe?23:car.model==='raptor'?86:74);
+        ctx.save();ctx.translate(side*(sidePipe?40:central?6:20),sidePipe?23:car.model==='raptor'?86:74);
         ctx.rotate(sidePipe?-side*.55:0);
         ctx.fillStyle='#ff7624';ctx.beginPath();ctx.ellipse(0,7,4,17*pulse,0,0,tau);ctx.fill();
         ctx.fillStyle='#fff6a6';ctx.beginPath();ctx.ellipse(0,4,2,12*pulse,0,0,tau);ctx.fill();

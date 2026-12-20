@@ -40,8 +40,8 @@ export function workshopPalette(id) {
   return palette(catalogSlot(id).model,resolveWorkshopKit(id));
 }
 
-const scales={apex:.864,stratos:.855,velo:.935,raptor:.735};
-const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305};
+const scales={apex:.864,stratos:.855,velo:.935,raptor:.735,'c7-sport':.864,s15:.864};
+const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305,'c7-sport':-2,s15:-2};
 const rims={classic:0,sport:1,mesh:2,rally:3,offroad:1};
 const tires={road:0,street:0,sport:1,slick:2,'all-terrain':3};
 

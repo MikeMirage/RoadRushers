@@ -55,7 +55,7 @@ const colors={
 const switches={cel:'Sombreado anime',anime:'Rim light anime',lights:'Faros',brakes:'Frenos',blink:'Intermitentes',sweep:'Reflejo en movimiento',idle:'Motor al ralentí',bumps:'Carretera irregular',popup:'Faros escamoteables'}
 const rigValues=({label,rim,...other})=>({...other,rimPower:rim,limb:rim===34?12:Math.round(rim*.91)})
 export const pristine={damage:0,area:112,crack:0,dust:0,detach:0,zone:'front',hitX:0,hitY:0,hitZ:0,hitPane:-1,hitU:.5,hitV:.5}
-const baseFloor=({id})=>({apex:'#7d606e',stratos:'#725568',velo:'#735664',raptor:'#7c5f6c'})[id]
+const baseFloor=({id})=>({apex:'#7d606e',stratos:'#725568',velo:'#735664',raptor:'#7c5f6c','c7-sport':'#705567',s15:'#69576b'})[id]
 export function defaultState(car){
   const c=car.opt
   return {
@@ -63,6 +63,7 @@ export function defaultState(car){
     ...unlabeled(f),...rigValues(schemes.photo),...pristine,
     paint:c.paint,accent:c.accent,rim:c.rim,alloy:34,glass:'#'+car.materials.Cristal.color.getHexString(),
     floor:baseFloor(c),beam:'#ffef9c',tint:100,gleam:23,shadow:98,lights:true,intensity:96,glow:58,tilt:64,motes:68,
+    ...(c.id==='s15'?{beam:'#d8ebff',glow:24,intensity:69,metal:15,roughness:37,coat:54,flakes:13,alloy:32}:{}),
     brakes:false,blink:false,popup:true,sweep:false,speed:0,steer:0,height:0,spring:42,damping:52,idle:false,bumps:false
   }
 }

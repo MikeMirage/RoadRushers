@@ -1,0 +1,38 @@
+[
+  {
+    "ruta": "studio/atlas/bundle.mjs",
+    "grupo": "vehiculo",
+    "antes": "85a69913a91b325ed83d102811d484d6f4de04140454a919bd59efaf19ce6e49",
+    "despues": "cb74df4260a2b72dd1bcb057220da2a2e88b1119f5a540469918950a8b7a7d10"
+  },
+  {
+    "ruta": "studio/p2/index.html",
+    "grupo": "vehiculo",
+    "antes": "ece8f13717773335de8b988fa8645cc0903f40687c275a8f9bd3e1fab36a244a",
+    "despues": "950c7be9f3aead2ba7c0965feaf6bbe4426f4092fe6b21687b65af129b68a377"
+  },
+  {
+    "ruta": "studio/p2/studio.css",
+    "grupo": "vehiculo",
+    "antes": "c3ba4a869f4c21bcd69bc596b32f1891968b695a94e74ea639cc5577a5072268",
+    "despues": "346d5e0d099f6a30a966caad793d904512947b61d2945e65d33467858d38778c"
+  },
+  {
+    "ruta": "studio/p2/viewer.js",
+    "grupo": "vehiculo",
+    "antes": "a21f3dcc81651d4ef857f2fceb0993585c3c770f5547613461557fa12dd9f7c1",
+    "despues": "b9b32a58a6ea3a4a27f35937c5bfd609e58bac5ad315ed6b392e277a42ee48c8"
+  },
+  {
+    "ruta": "studio/p2/model-strip.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "4621e4a3bfabbdad361645e67e5e8400ddc84edafaaf88fbb0295442e279d89f"
+  },
+  {
+    "ruta": "studio/p2/referencias/selector.mjs",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "cf89a66c391a249246e05ef8e50642ef977b26f80839362d3db95119f2f5b675"
+  }
+]

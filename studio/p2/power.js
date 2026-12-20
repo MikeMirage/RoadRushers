@@ -405,6 +405,9 @@ export function installPower(car,kit={}){
           outlet(body,s*1.183,y,-.561,-s*.586,r)
         }
       }
+    }else if(opt.id==='c7-sport'){
+      const tips=exhaust===3?[-.258,-.086,.086,.258]:exhaust===2?[-.114,.114]:[0]
+      for(const x of tips)outlet(body,x,.234,rear-.154,0,exhaust===3?.073:.097)
     }else{
       const multiple=exhaust===3
       const radius=multiple?.073:exhaust===2?.097:.079

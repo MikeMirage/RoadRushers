@@ -128,7 +128,7 @@ function wheelSurface(opt,kit,disc,pressed){
 }
 
 function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
-  const stock={apex:10,velo:8,stratos:5,raptor:6}[opt.id]
+  const stock={apex:10,velo:8,stratos:5,raptor:6,'c7-sport':8,s15:6}[opt.id]
   const spokes=[stock,6,7,9][kit.rims]
   const width=[opt.id==='raptor'?.77:opt.id==='stratos'?.48:.5,.5,.38,.59][kit.rims]
   const wheel=new T.ShaderMaterial({

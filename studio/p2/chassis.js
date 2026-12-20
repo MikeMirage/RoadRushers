@@ -14,7 +14,7 @@ export function installChassis(car,back,nose,batch,roof){
   const full=car.serviceable!==false
   const material=materials.Bastidor=new T.MeshStandardMaterial({
     name:'Bastidor',vertexColors:true,roughness:.48,metalness:.26})
-  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4}
+  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4,'c7-sport':0xffda23,s15:0xc58952}
   const spring=accents[o.id]
   const g=new T.Group()
   g.name='Suspensión independiente'
@@ -118,13 +118,19 @@ export function installChassis(car,back,nose,batch,roof){
       // for the longitudinal front engine. Exit at the rear valance.
       for(const s of sides){
         const run=mid?-.78:1.04
-        const splits=car.kit?.exhaust>1||(!car.kit?.exhaust&&mid)
+        const c7=o.id==='c7-sport'
+        const splits=c7||car.kit?.exhaust>1||(!car.kit?.exhaust&&mid)
         const join=s<0&&!splits
-        const spread=truck?.692:mid?.478:.536
+        const spread=c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:mid?.478:.536
         const path=[[.165,run],[.27,run-.212],[.263,-1.18],[.31,-1.53]]
         if(join)path.push([.16,-1.648],[-.316,-1.68])
         else path.push([spread,back+.035])
         const points=path.map(([u,w],i)=>new V(s*u,y+.016+(i>3&&!join?.026:0),w))
+        if(c7){
+          points.at(-1).y=.234
+          if(!car.kit?.exhaust||car.kit.exhaust===3)for(const n of sides)
+            rod('Bifurcación central',steel,points.at(-1).toArray(),[s*spread+n*.08,.234,back-.054],.037)
+        }
         if(truck&&!join)points.at(-1).y=car.kit?.exhaust?.27:.318
         add(new T.TubeGeometry(new T.CatmullRomCurve3(points),22,.042,9,false),bronze,'Línea de escape')
         const resonator=mid?-1.46:-.39

@@ -1,0 +1,117 @@
+{
+  "plazas": 54,
+  "otrasPlazasIdenticas": 53,
+  "exportacionesPreviasCoincidentes": 8,
+  "carrera": {
+    "triangulos": 43310,
+    "primitivas": 25,
+    "dimensiones": [
+      1.9049,
+      1.1284,
+      3.6867
+    ],
+    "errores": []
+  },
+  "exportaciones": [
+    {
+      "id": "c7-sport",
+      "name": "Stingray GT",
+      "batch": true,
+      "dims": [
+        2.205,
+        1.306,
+        4.267
+      ],
+      "tris": 64038,
+      "meshes": 71,
+      "materials": [
+        "Aluminio",
+        "Bastidor",
+        "Caucho",
+        "Cerco",
+        "Cristal",
+        "Discos",
+        "Esmalte",
+        "Faros",
+        "Franjas",
+        "FrenoAlto",
+        "Grafito",
+        "Interior",
+        "Intermitente",
+        "Llantas",
+        "Marfil",
+        "Matrícula",
+        "Pilotos",
+        "Posición",
+        "Reflector",
+        "Visera"
+      ],
+      "breakables": 3,
+      "bytes": 2196628
+    },
+    {
+      "id": "c7-sport",
+      "name": "Stingray GT",
+      "batch": false,
+      "dims": [
+        2.205,
+        1.306,
+        4.267
+      ],
+      "tris": 64038,
+      "meshes": 407,
+      "materials": [
+        "Aluminio",
+        "Bastidor",
+        "Caucho",
+        "Cerco",
+        "Cristal",
+        "Discos",
+        "Esmalte",
+        "Faros",
+        "Franjas",
+        "FrenoAlto",
+        "Grafito",
+        "Interior",
+        "Intermitente",
+        "Llantas",
+        "Marfil",
+        "Matrícula",
+        "Pilotos",
+        "Posición",
+        "Reflector",
+        "Visera"
+      ],
+      "breakables": 3,
+      "bytes": 2569912
+    }
+  ],
+  "contratoMovil": {
+    "matched": true,
+    "reason": "matched",
+    "contractId": "two-entry-driver-journey-v1",
+    "pinnedFiles": 234,
+    "checkedFiles": 234,
+    "mismatches": [],
+    "publicHtml": {
+      "expected": [
+        "public/gp-world-tour/index.html",
+        "public/iridiscencia.html"
+      ],
+      "actual": [
+        "public/gp-world-tour/index.html",
+        "public/iridiscencia.html"
+      ]
+    }
+  },
+  "pruebas": [
+    "ℹ tests 943",
+    "ℹ suites 0",
+    "ℹ pass 943",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 40729.817208"
+  ]
+}

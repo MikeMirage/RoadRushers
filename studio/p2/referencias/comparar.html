@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRL · Coches del taller</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Pista;src:url(tipos/titular.woff2);font-style:italic;font-weight:800}
+@font-face{font-family:DM;src:url(tipos/lectura.woff2);font-weight:500}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--amber:#ffc44d;--carb:#191927;--cool:#becced;--paper:#fbfaf6;background:#121220;color:var(--paper);font:500 15px/1.35 DM,system-ui,sans-serif}
+body,h1,h2,figure,p{margin:0}
+main{max-width:1360px;margin:auto;padding:0 clamp(12px,2vw,28px) 20px}
+header,nav,figcaption,.group{display:flex;align-items:center;gap:12px}
+header{padding:18px 0;justify-content:space-between;flex-wrap:wrap}
+h1,h2,strong{font:italic 800 32px/.98 Pista,sans-serif}
+h1{display:flex;align-items:center;gap:14px}
+h1 b{color:var(--amber);font-size:1.16em}
+a,button,select{color:inherit;font:inherit}
+button,select{cursor:pointer;background:#30304a;border:0;min-height:42px;padding:0 14px}
+button:hover,select:hover{background:#424366}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.group{gap:2px}
+.group button{font:500 26px/1 system-ui;min-width:44px}
+.group button:first-child{border-radius:7px 0 0 7px}
+.group button:last-child{border-radius:0 7px 7px 0}
+select{padding:0 8px;min-width:200px}
+#toggle{background:var(--amber);color:var(--carb);border-radius:7px}
+#toggle:hover{background:#ffd887}
+#intro{margin:0 0 14px;color:var(--cool)}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+figure{background:var(--carb);margin:0;min-width:0}
+.photo,img{width:100%;display:block}
+.photo{cursor:zoom-in}
+figcaption{padding:10px 15px;gap:10px}
+h2{font-size:clamp(22px,2.4vw,36px)}
+h2 a{text-decoration:none}
+h2 a:hover{text-decoration:underline}
+.sub{color:var(--cool);font-size:14px;line-height:1.25;margin-top:4px}
+.go{margin-left:auto;font-size:14px;text-underline-offset:4px;color:var(--amber);padding:8px 0 8px 6px;white-space:nowrap}
+.strips{display:flex;gap:2px;transform:skew(-16deg);margin:0 5px 0 2px}
+i{width:9px;height:28px}
+#grid.phones,.line{grid-template-columns:repeat(4,minmax(0,1fr))}
+.phones figcaption,.line figcaption{padding:10px 12px;flex-wrap:wrap}
+.phones h2,.line h2{font-size:26px}
+.phones .strips,.phones .sub{display:none}
+.line{display:grid;gap:10px}
+section h2{margin:24px 0 12px;color:var(--amber)}
+.line .sub{font-size:13px}
+.line img{aspect-ratio:1200/896;object-fit:contain}
+.line .status{font-size:12px;margin-top:6px;color:var(--amber)}
+#sheet{display:none}
+[hidden]{display:none!important}
+.print nav,.print #intro,.print .go{display:none}
+.print #sheet{display:block;font-size:24px;color:var(--amber)}
+.print h1{font-size:38px}
+.print figcaption{padding:13px 19px}
+.print .sub{font-size:16px}
+.print i{width:12px;height:34px}
+@media(max-width:850px){
+ header{gap:14px}nav{width:100%;justify-content:space-between}
+ #grid.phones,.line{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .strips{display:none}figcaption{padding:10px}
+}
+@media(max-width:600px){
+ header{padding:14px 0}h1{font-size:26px}.group{flex:1;min-width:0}
+ nav{gap:6px}button,select{font-size:13px;padding:0 6px}.group button{min-width:34px}
+ select{min-width:0;width:100%}#toggle{padding:0 9px}
+ #grid{grid-template-columns:1fr;gap:12px}
+ #grid.phones,.line{gap:7px}h2{font-size:26px}.sub,#intro{font-size:13px}
+ .line h2,.phones h2{font-size:22px}.line figcaption,.phones figcaption{padding:8px;gap:2px}
+ .phones .go{font-size:12px}.line .go{margin:0;padding-left:0}
+}
+</style>
+<main>
+  <header>
+    <h1><b>PRL</b> <span id="title">Coches del taller</span></h1>
+    <nav aria-label="Vistas">
+      <div class="group" id="switcher">
+        <button id="prev" aria-label="Vista anterior">‹</button>
+        <select aria-label="Vista" id="view"></select>
+        <button id="next" aria-label="Vista siguiente">›</button>
+      </div>
+      <button id="toggle">Ver diseños</button>
+    </nav>
+    <strong id="sheet">Pocket Racing League · Serie de fábrica</strong>
+  </header>
+  <p aria-live="polite" id="intro"></p>
+  <div id="grid"></div>
+  <div id="designs" hidden></div>
+</main>
+<script>
+const cars=/*catalogo*/[]
+const art=/*conceptos*/[]
+const titles={dia:'Tres cuartos · día',noche:'Tres cuartos · noche',frente:'Frontal',perfil:'Perfil',cenital:'Cenital',trasera:'Trasera · posición',freno:'Trasera · frenada',bajos:'Bajos',muelle:'Suspensión',rueda:'Llanta y letras',disco:'Freno al rojo',race:'Competición',art:'Ilustrada',cine:'Cine · día','cine-noche':'Cine · noche',movil:'Conducción móvil'}
+const notes={
+  dia:'Acabado de serie con sombreado anime y luz de borde. Pulsa una foto para ampliarla.',
+  noche:'La misma cámara y la misma pintura con la iluminación nocturna del taller.',
+  frente:'Compara la forma de las ópticas, la anchura de las vías y la altura de las tomas.',
+  perfil:'Proyección ortográfica. Compara los voladizos y la altura de la cabina respecto a las ruedas.',
+  cenital:'Fíjate en el dibujo que une capó y techo y en la forma de la zaga.',
+  trasera:'Luces de posición en la nave de noche. Avanza una vista para comparar la frenada.',
+  freno:'Dos pilotos y una tercera luz de freno. Las guías de posición siguen encendidas.',
+  bajos:'Bastidor completo visto desde abajo. El morro queda a la izquierda.',
+  muelle:'Detalle del tren delantero. En el visor 3D, el modo Suspensión mueve el buje para comprobar los anclajes.',
+  rueda:'Llanta de seis palas, neumático semislick, rótulo PRL y frenos perforados.',
+  disco:'El banco de pruebas frena desde 170 km/h. El disco delantero se calienta tras la deceleración.',
+  race:'Una de las diez libreas de competición de cada coche. En el taller 3D puedes probar las demás.',
+  art:'Una de las diez libreas ilustradas de cada coche. En el taller 3D puedes probar las demás.',
+  cine:'Primera cámara de la vuelta de día en el circuito de Cine.',
+  'cine-noche':'Cuarta cámara de la vuelta nocturna en el circuito de Cine.',
+  movil:'Sáhara B al 23,5 % de la vuelta. Cámara alta del atlas a 18 m/s en una pantalla simulada de 390 × 844 puntos.'
+}
+const traits={apex:'Toma de techo, rayos y alerón alto',stratos:'Morro en cuña y faros escamoteables',velo:'Cabina abierta, doble franja y escapes laterales',raptor:'Barra de luces y repuesto en la caja'}
+const el=id=>document.getElementById(id)
+const view=el('view'),grid=el('grid')
+for(const [key,title] of Object.entries(titles))view.add(new Option(title,key))
+const params=new URLSearchParams(location.search)
+if(params.has('lamina'))document.body.classList.add('print')
+if(Object.hasOwn(titles,params.get('vista')))view.value=params.get('vista')
+function link(id,key){
+  const q={car:id,panel:'skins',estilo:'anime',ambiente:['noche','trasera','freno'].includes(key)?'noche':'dia',skin:0}
+  if(['trasera','freno'].includes(key))q.vista='trasera'
+  if(key==='bajos')q.vista='bajos'
+  if(key==='muelle')q.vista='suspension'
+  if(key==='perfil'||key==='cenital')q.fondo='liso'
+  if(key.startsWith('cine'))Object.assign(q,{vista:'cine',ubicacion:key==='cine'?'dia':'noche'})
+  if(key==='rueda'||key==='disco')Object.assign(q,{pieza:'lettering',rims:1,tires:2,brakes:2,lettering:1,label:'PRL'})
+  if(key==='race'||key==='art')q.skin=cars.find(c=>c.id===id)[key].id
+  if(key==='movil')return 'conducir.html?'+new URLSearchParams({tipo:'sahara',v:'b',coche:id,taller:'{}',regreso:'coches',estilo:'anime'})
+  return 'coches.html?'+new URLSearchParams(q)
+}
+function draw(){
+  const key=view.value
+  el('intro').textContent=notes[key]
+  grid.className=key==='movil'?'phones':''
+  grid.innerHTML=cars.map(c=>{
+    const color=c[key]||c,src='vistas/'+c.id+'-'+key+'.jpg'
+    const chips=[color.paint,color.accent,color.rim].map(v=>'<i style="background:'+v+'"></i>').join('')
+    const sub=c[key]?.name||traits[c.id]||c.type
+    return '<figure><a class="photo" href="'+src+'"><img alt="'+c.name+' · '+titles[key]+'" src="'+src+'"></a>'+
+      '<figcaption><span class="strips" aria-hidden="true">'+chips+'</span><div><h2>'+c.name+'</h2><div class="sub">'+sub+'</div></div>'+
+      '<a class="go" href="'+link(c.id,key)+'" aria-label="'+(key==='movil'?'Conducir ':'Abrir en el taller 3D ')+c.name+'">'+(key==='movil'?'Conducir':'Taller 3D')+'</a></figcaption></figure>'
+  }).join('')
+}
+function showArt(on){
+  el('designs').hidden=!on
+  grid.hidden=el('switcher').hidden=on
+  el('toggle').textContent=on?'Ver coches 3D':'Ver diseños'
+  el('title').textContent=on?'Diseños de Nano Banana Pro':'Coches del taller'
+  if(!on)return draw()
+  el('intro').textContent='Las tres láminas originales reunían doce diseños. Los enlaces al taller identifican las carrocerías que ya tienen modelo propio.'
+  el('designs').innerHTML=['P1 · Ligera','P2 · Sport','P3 · Alta'].map((name,i)=>{
+    const line=art.slice(i*4,i*4+4).map(([id,title,type])=>{
+      const src='conceptos/'+id+'.jpg'
+      const ready=cars.some(c=>c.id===id)
+      return '<figure><a class="photo" href="'+src+'"><img src="'+src+'" alt="'+title+'"></a><figcaption><div><h2>'+title+'</h2><div class="sub">'+type+'</div>'+
+        (ready?'</div><a class="go" href="'+link(id,'dia')+'">Taller 3D</a>':'<div class="status">Pendiente de modelado en el taller</div></div>')+'</figcaption></figure>'
+    }).join('')
+    return '<section><h2>'+name+'</h2><div class="line">'+line+'</div></section>'
+  }).join('')
+}
+function step(n){view.selectedIndex=(view.selectedIndex+n+view.length)%view.length;draw()}
+el('prev').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+view.onchange=draw
+el('toggle').hidden=!art.length
+el('toggle').onclick=()=>showArt(el('designs').hidden)
+document.addEventListener('keydown',e=>{
+  if(e.target===view||grid.hidden||e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.key==='ArrowRight')step(1)
+  if(e.key==='ArrowLeft')step(-1)
+})
+showArt(art.length>0&&params.has('conceptos'))
+</script>
+</html>

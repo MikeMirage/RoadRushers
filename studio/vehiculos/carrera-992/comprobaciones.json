@@ -1,0 +1,293 @@
+{
+  "coche": "c992",
+  "fuente": "P2 y Atlas",
+  "estado": "Candidato aislado. Calibración provisional del C7.",
+  "entrega": 118,
+  "webp": 84,
+  "acabados": 21,
+  "pruebasDeVehiculos": {
+    "pruebas": 86,
+    "correctas": 86,
+    "fallos": 0
+  },
+  "juegoConInterfazActual": {
+    "pruebas": 976,
+    "correctas": 968,
+    "fallos": 8
+  },
+  "contratoYPaqueteConInterfazRegistrada": {
+    "pruebas": 38,
+    "correctas": 38,
+    "fallos": 0
+  },
+  "archivosDeContrato": 246,
+  "diferenciasDeInterfazPreviasAlCoche": [
+    {
+      "ruta": "src/driver-home.js",
+      "contrato": "414fd8cc030910f1fa24ff93e73b12bb3980595d03d45d3de52ecd3ec4a81153",
+      "actual": "a6e3d7a344efb5b11f4f5a11eeaa63c1d233ae9e7b451658e421ac13dcf4f4d7"
+    },
+    {
+      "ruta": "src/league-art.js",
+      "contrato": "05c0cce1580bd46e86e9d34e4116c2c9cb7fd4533d6975d10e04fac2da3ea752",
+      "actual": "e65eb1444de1abd1ae43609d0a425cd65ef7adf16974bffef6350011e0736d59"
+    },
+    {
+      "ruta": "src/league-ui.js",
+      "contrato": "a6090c54a3956152338194a51c8aed979d45a55bc29765f8c1218204ffdc3f93",
+      "actual": "8c46790e8420df46ba26157bc60cfec38ecc689105a8b544c52811545c36c524"
+    }
+  ],
+  "compilacion": "Vite con copyPublicDir desactivado. Aviso de tamaño de algunos paquetes.",
+  "movil": "Chrome táctil 390 × 844 DPR 2 en Tokio A y Sáhara B",
+  "holguraSuperiorModeloMetros": {
+    "antes": 0.062,
+    "despues": 0.031
+  },
+  "geometriaDeCarrera": {
+    "id": "c992",
+    "name": "Carrera 992",
+    "axes": "+Y up, +Z forward",
+    "dimensions": [
+      1.8541,
+      1.1534,
+      3.6003
+    ],
+    "triangles": 41036,
+    "primitives": 32,
+    "materials": [
+      "windows",
+      "rubber",
+      "exterior-paint",
+      "headlights",
+      "Matrícula",
+      "Intermitente",
+      "Reflector",
+      "Posición",
+      "taillights",
+      "FrenoAlto",
+      "Bastidor",
+      "",
+      "rims",
+      "Bermellon"
+    ],
+    "wheelPivots": 4,
+    "steeringPivots": 2,
+    "sockets": [
+      "trail-rear-left",
+      "exhaust-left",
+      "trail-rear-right",
+      "exhaust-right"
+    ],
+    "uvLayout": "vehicle-space-planar",
+    "degenerateTriangles": 0,
+    "collapsedPaintUVs": 0,
+    "errors": [],
+    "meshes": [
+      {
+        "name": "Cristal",
+        "triangles": 1726
+      },
+      {
+        "name": "rubber",
+        "triangles": 11318
+      },
+      {
+        "name": "Esmalte",
+        "triangles": 17794
+      },
+      {
+        "name": "Faros",
+        "triangles": 1024
+      },
+      {
+        "name": "Matrícula",
+        "triangles": 160
+      },
+      {
+        "name": "Intermitente",
+        "triangles": 264
+      },
+      {
+        "name": "Reflector",
+        "triangles": 504
+      },
+      {
+        "name": "Posición",
+        "triangles": 184
+      },
+      {
+        "name": "Pilotos",
+        "triangles": 136
+      },
+      {
+        "name": "FrenoAlto",
+        "triangles": 320
+      },
+      {
+        "name": "Bastidor",
+        "triangles": 256
+      },
+      {
+        "name": "Halo de frenada",
+        "triangles": 6
+      },
+      {
+        "name": "rubber",
+        "triangles": 1016
+      },
+      {
+        "name": "Intermitente",
+        "triangles": 48
+      },
+      {
+        "name": "Llantas",
+        "triangles": 624
+      },
+      {
+        "name": "Pinza de serie",
+        "triangles": 108
+      },
+      {
+        "name": "rubber",
+        "triangles": 1016
+      },
+      {
+        "name": "Intermitente",
+        "triangles": 48
+      },
+      {
+        "name": "Llantas",
+        "triangles": 624
+      },
+      {
+        "name": "Pinza de serie",
+        "triangles": 108
+      },
+      {
+        "name": "rubber",
+        "triangles": 1016
+      },
+      {
+        "name": "Intermitente",
+        "triangles": 48
+      },
+      {
+        "name": "Llantas",
+        "triangles": 624
+      },
+      {
+        "name": "Pinza de serie",
+        "triangles": 108
+      },
+      {
+        "name": "rubber",
+        "triangles": 1016
+      },
+      {
+        "name": "Intermitente",
+        "triangles": 48
+      },
+      {
+        "name": "Llantas",
+        "triangles": 624
+      },
+      {
+        "name": "Pinza de serie",
+        "triangles": 108
+      },
+      {
+        "name": "Amortiguador TD",
+        "triangles": 40
+      },
+      {
+        "name": "Amortiguador DD",
+        "triangles": 40
+      },
+      {
+        "name": "Amortiguador TI",
+        "triangles": 40
+      },
+      {
+        "name": "Amortiguador DI",
+        "triangles": 40
+      }
+    ],
+    "pass": true
+  },
+  "inventariosPreviosIdenticos": 12,
+  "modelosGLB": [
+    {
+      "id": "c992",
+      "name": "Carrera 992",
+      "batch": true,
+      "dims": [
+        2.146,
+        1.335,
+        4.167
+      ],
+      "tris": 64084,
+      "meshes": 85,
+      "materials": [
+        "Aluminio",
+        "Bastidor",
+        "Bermellon",
+        "Caucho",
+        "Cerco",
+        "Cristal",
+        "Discos",
+        "Esmalte",
+        "Faros",
+        "FrenoAlto",
+        "Grafito",
+        "Interior",
+        "Intermitente",
+        "Llantas",
+        "Marfil",
+        "Matrícula",
+        "Pilotos",
+        "Posición",
+        "Reflector",
+        "Visera"
+      ],
+      "breakables": 3,
+      "bytes": 2212048
+    },
+    {
+      "id": "c992",
+      "name": "Carrera 992",
+      "batch": false,
+      "dims": [
+        2.146,
+        1.335,
+        4.167
+      ],
+      "tris": 64084,
+      "meshes": 421,
+      "materials": [
+        "Aluminio",
+        "Bastidor",
+        "Bermellon",
+        "Caucho",
+        "Cerco",
+        "Cristal",
+        "Discos",
+        "Esmalte",
+        "Faros",
+        "FrenoAlto",
+        "Grafito",
+        "Interior",
+        "Intermitente",
+        "Llantas",
+        "Marfil",
+        "Matrícula",
+        "Pilotos",
+        "Posición",
+        "Reflector",
+        "Visera"
+      ],
+      "breakables": 3,
+      "bytes": 2581876
+    }
+  ]
+}

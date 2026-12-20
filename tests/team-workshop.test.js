@@ -15,10 +15,10 @@ import {skins} from '../studio/p2/liveries.js';
 
 const profile={paint:'#1448be',accent:'#ffc523',foil:'#f44062'};
 
-test('four workshop chassis cover every saved slot without changing its stats',()=>{
-  assert.deepEqual(ORIGINAL_VEHICLES.map(v=>v.model).sort(),['apex','raptor','stratos','velo']);
-  assert.equal(NEW_VEHICLES.length,50);
-  assert.equal(new Set(NEW_VEHICLES.map(v=>v.name)).size,50);
+test('five workshop chassis cover every saved slot without changing its stats',()=>{
+  assert.deepEqual(ORIGINAL_VEHICLES.map(v=>v.model).sort(),['apex','c7-sport','raptor','stratos','velo']);
+  assert.equal(NEW_VEHICLES.length,49);
+  assert.equal(new Set(NEW_VEHICLES.map(v=>v.name)).size,49);
   assert.deepEqual(VEHICLES.map(v=>v.id),slots.map(v=>v.id));
   for(const v of VEHICLES){
     const item=slots.find(x=>x.id===v.id);
@@ -122,7 +122,7 @@ test('changing lights pulses their emission and cleanup restores its exact value
 });
 
 test('the crew carries the fitted plate texture and restores the original on skip',()=>{
-  for(const id of ['apex','stratos','velo','raptor']){
+  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15']){
     assert.equal(registration(id,'míke02'),'MIKE02');
     const car=customCar(id,validateKit(id,{plate:'MIKE02'}));
     const {face,y,z}=car.plateMount;
@@ -189,7 +189,7 @@ test('only a confirmed new part triggers service and ownership belongs to the sl
 });
 
 test('service moves the chosen wing and tailpipes and leaves side pipes on the body',()=>{
-  for(const id of ['apex','stratos','raptor','velo']){
+  for(const id of ['apex','stratos','raptor','velo','c7-sport','s15']){
     const car=customCar(id,validateKit(id,{wing:3,exhaust:3}));
     for(const [type,parts] of [['wing',[car.wingMount]],['exhaust',car.exhaustMounts]]){
       assert.equal(parts.length,type==='wing'?1:4);
@@ -304,7 +304,7 @@ test('a full kit uses one four-person stop and reveals all fitted parts when the
 });
 
 test('actual carried mounts survive rewinding and skipping a confirmed purchase',()=>{
-  for(const id of ['apex','stratos','velo','raptor']){
+  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15']){
     const old=customCar(id,validateKit(id,{wing:1,exhaust:1}));
     const car=customCar(id,validateKit(id,{wing:3,exhaust:3}));
     const scene=new Scene();scene.add(car.root);

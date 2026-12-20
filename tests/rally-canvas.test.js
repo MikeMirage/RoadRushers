@@ -60,7 +60,7 @@ test('all 54 progression slots use the same workshop livery in the garage and on
 
 test('all workshop finishes have a garage view, overhead sprite and paint mask',t=>{
   const {store}=studio(t);
-  for(const id of ['apex','stratos','velo','coda']){
+  for(const id of ['apex','stratos','velo','coda','c7-sport']){
     const {model}=catalogSlot(id);
     for(const [index,finish] of [null,...skins[model]].entries()){
       store.set('prl.p2.garage.1.'+id,JSON.stringify({skin:finish?.id||''}));

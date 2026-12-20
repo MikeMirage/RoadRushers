@@ -16,6 +16,8 @@ for (const vehicle of VEHICLES) {
     color:finish?.paint??spec.paint,modelName:spec.name,skin:finish?.id||''});
   if(vehicle.id==='coda')vehicle.description='Pick-up de rally raid. Dirección progresiva y derrape fácil de recoger.';
   if(vehicle.id==='apex')vehicle.description='Berlina de rally de tracción integral. Entra limpio y acelera a la salida.';
+  if(vehicle.id==='velo')vehicle.description='Roadster ligero de capó largo y propulsión. Gira con el gas y exige un contravolante fino.';
+  if(vehicle.id==='c7-sport')vehicle.description='Coupé deportivo de capó bajo, aletas anchas y habitáculo retrasado.';
   if(vehicle.prototype||slot.placeholder){
     vehicle.category=spec.type.toUpperCase();
     vehicle.inspiration=spec.name;

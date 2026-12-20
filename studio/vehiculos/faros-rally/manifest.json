@@ -1,0 +1,38 @@
+[
+  {
+    "ruta": "studio/p2/optics.js",
+    "grupo": "vehiculo",
+    "antes": "ca67cbfcc7dc5aac5f74dc8f371a2939ad8f57322f28aad7723613a3582bb5f1",
+    "despues": "5b89946edbc3d5a47d56c6f889c7920c7f03347d012472bcbb932d270f509183"
+  },
+  {
+    "ruta": "studio/p2/bay-optics.js",
+    "grupo": "vehiculo",
+    "antes": "a0c8ed2e68a24625fd49dc34bdd42c76f58885b5abb2bbd6e1f35b9431709822",
+    "despues": "4d05a1e14ac2112232fe5070b1bb4167031d6e6dfed593e4296e8530e80fbd59"
+  },
+  {
+    "ruta": "studio/p2/viewer.js",
+    "grupo": "vehiculo",
+    "antes": "b9b32a58a6ea3a4a27f35937c5bfd609e58bac5ad315ed6b392e277a42ee48c8",
+    "despues": "f5e5efb2772433ef33f2dc576e5ffcf06fbb3d659c52927f1b1d8c8abbb67756"
+  },
+  {
+    "ruta": "studio/p2/referencias/rally.mjs",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "801b7ac1208df10c14648e311ee0188f8e1dcc9485612c152823ff0be4a96adc"
+  },
+  {
+    "ruta": "tests/rally-pods.test.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "1bcff9e1f37fdcca11452b34a44d6201744c9d46ace0653001348aa98cb30191"
+  },
+  {
+    "ruta": "scripts/mobile-runtime-contract-pins.json",
+    "grupo": "contrato-movil",
+    "antes": "fafe3ad70a9d0f258e2f988211359f9ff61e178f7b4d8e523991cbe70e5b4550",
+    "despues": "b763d93667eda1c240ed299656292aff6c5759d0bb5f294a00af8d78b523cf6c"
+  }
+]

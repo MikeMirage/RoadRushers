@@ -72,7 +72,7 @@ test('garage copies preserve their own parts and the starter pickup survives leg
   assert.deepEqual(resolveWorkshopKit('raptor'),validateKit('stratos',{skin:'',plate:'REPL01',wing:2}));
   const untouched=resolveWorkshopKit('apex');
   assert.equal(saveWorkshopKit('c7-sport',{skin:skins.apex[0].id,lettering:1,label:'GP',engine:2}),true);
-  assert.equal(resolveWorkshopKit('c7-sport').skin,skins.apex[0].id);
+  assert.equal(resolveWorkshopKit('c7-sport').skin,skins['c7-sport'][0].id);
   assert.equal(resolveWorkshopKit('c7-sport').engine,2);
   assert.deepEqual(resolveWorkshopKit('apex'),untouched);
 });

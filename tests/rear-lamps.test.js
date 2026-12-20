@@ -10,7 +10,7 @@ import {RivalFleet} from '../src/rival-fleet.js';
 import {buildVehicle,setBrakeLights} from '../src/vehicles.js';
 
 test('each chassis has its own rear signature, two stop lenses and an elevated brake light',()=>{
-  const signatures={apex:'Freno de tres celdas',stratos:'Corona de posición',velo:'Tope cromado',raptor:'Freno de caja'};
+  const signatures={apex:'Freno de tres celdas',stratos:'Corona de posición',velo:'Tope cromado',raptor:'Freno de caja','c7-sport':'Freno GT',s15:'Freno Spec-R'};
   for(const {id} of catalog){
     const {body,stops,materials}=buildCar(id,{batch:false});
     assert.ok(body.getObjectByName(signatures[id]),id);
@@ -65,7 +65,7 @@ test('all three glints move with dented lenses, keep depth testing and release t
 });
 
 test('race batches retain the stop circuit separately from the steady rear position guides',()=>{
-  for(const id of ['apex','stratos','velo','coda']){
+  for(const id of ['apex','stratos','velo','coda','c7-sport']){
     const vehicle=VEHICLES.find(v=>v.id===id);
     const car=buildVehicle(vehicle,{quality:'race'});
     try{

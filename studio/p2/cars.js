@@ -4,11 +4,15 @@ import {installOptics} from './optics.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
+import {silvia,silviaHull,silviaCabin,buildSilvia} from './silvia.js'
+import {stingray,stingrayHull,stingrayCabin,buildStingray} from './stingray.js'
+
 export const catalog=[
   {id:'apex',name:'Evo Rally',type:'Berlina de rally',paint:'#235bc4',accent:'#ffce32',rim:'#dba355',radius:.394,width:.268,axle:.855,front:1.22,rear:-1.23,arch:.448,h:1.51,base:.145},
   {id:'stratos',name:'Orbite HF',type:'Cupé de rally',paint:'#ffe8c9',accent:'#008348',rim:'#ed2334',radius:.373,width:.272,axle:.865,front:1.19,rear:-1.17,arch:.43,h:1.264,base:.14},
-  {id:'velo',name:'Cobra 427',type:'Roadster',paint:'#5141a1',accent:'#ffd342',rim:'#827c83',radius:.388,width:.265,axle:.832,front:1.16,rear:-1.12,arch:.445,h:1.187,base:.166},
+  {id:'velo',name:'Kobra 427',type:'Roadster',paint:'#5141a1',accent:'#ffd342',rim:'#827c83',radius:.388,width:.265,axle:.832,front:1.16,rear:-1.12,arch:.445,h:1.187,base:.166},
   {id:'raptor',name:'Badlands R',type:'Rally raid',paint:'#ff7523',accent:'#55c3de',rim:'#ada1a4',radius:.447,width:.34,axle:.96,front:1.42,rear:-1.36,arch:.535,h:1.728,base:.36},
+  stingray,silvia
 ]
 const pi=Math.PI, {sin,cos,sqrt,abs,max,min,pow}=Math,V=T.Vector3
 const clamp=x=>min(1,max(0,x)), mix=(a,b,t)=>a+(b-a)*t
@@ -26,7 +30,8 @@ const hulls=[
 [[-2,.83,.919,.913],[-1.91,.913,.97,.974],[-1.34,.963,1.02,1.015],[-.75,.924,1.026,.995],[.2,.914,1.019,1],[.91,.942,.978,.977],[1.24,.976,.93,.956],[1.62,.948,.849,.875],[1.96,.901,.778,.77],[2.04,.87,.712,.704]],
 [[-2,.915,.965,.977],[-1.86,.954,.972,.98],[-1.18,.989,.94,.958],[-.52,.923,.916,.887],[.05,.895,.9,.85],[.65,.928,.806,.847],[1.18,.974,.731,.92],[1.5,.958,.67,.821],[1.9,.903,.539,.574],[2.05,.872,.413,.451]],
 [[-1.895,.724,.624,.685],[-1.76,.897,.756,.833],[-1.39,.978,.803,.954],[-1.12,1,.823,.97],[-.68,.933,.814,.886],[-.35,.868,.791,.812],[.12,.863,.812,.822],[.46,.884,.83,.88],[1.16,.969,.769,.951],[1.56,.945,.715,.871],[1.83,.866,.634,.762],[1.946,.759,.553,.674]],
-[[-2.305,.969,1.085,1.05],[-2.22,.996,1.105,1.071],[-1.42,1.027,1.104,1.105],[-.82,.982,1.105,1.093],[-.31,.98,1.126,1.094],[.93,.997,1.133,1.107],[1.41,1.041,1.118,1.137],[1.98,1.021,1.058,1.064],[2.21,.982,1.018,1.002],[2.29,.936,.957,.956]]
+[[-2.305,.969,1.085,1.05],[-2.22,.996,1.105,1.071],[-1.42,1.027,1.104,1.105],[-.82,.982,1.105,1.093],[-.31,.98,1.126,1.094],[.93,.997,1.133,1.107],[1.41,1.041,1.118,1.137],[1.98,1.021,1.058,1.064],[2.21,.982,1.018,1.002],[2.29,.936,.957,.956]],
+  stingrayHull,silviaHull
 ]
 
 // The high-mounted stop sits on the cabin, separately from the rear clusters.
@@ -41,7 +46,7 @@ export function buildCar(id,{batch=true,prepare}={}){
   const k=typeof id==='string'?catalog.findIndex(o=>o.id===id):id
   if(!catalog[k])throw new RangeError('Unknown car '+id)
   const opt=catalog[k], {radius:r,arch,front,rear,base}=opt
-  const evo=k===0,hf=k===1,road=k===2,truck=k===3
+  const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15'
   const root=new T.Group();root.name=opt.name
   const group=(parent,name,x=0,y=0,z=0)=>{const o=new T.Group();o.name=name;o.position.set(x,y,z);parent.add(o);return o}
   const body=group(root,'Carroceria')
@@ -56,6 +61,12 @@ export function buildCar(id,{batch=true,prepare}={}){
     rim=finish('Llantas',opt.rim,.45,.19),metal=finish('Aluminio','#a29aa1',.46,.41),rotor=finish('Discos','#514855',.71,.24),
     glass=finish('Cristal','#91a0b7',.4,.055),visor=finish('Visera','#22243e',.35),seat=finish('Asientos','#28223c',.86),
     lamp=finish('Faros','#fff7ba',.42,0,'#ffe974'),tail=finish('Pilotos','#a80723',.23,.16,'#ff674b'),amber=finish('Intermitente','#ff8f39',.52,0,'#b3490c')
+  if(sil){
+    paint.roughness=.36;paint.metalness=.115
+    rim.metalness=.37;rim.roughness=.38
+    amber.color.set('#de6225')
+    lamp.color.set('#e1f0ff');lamp.emissive.set('#daefff')
+  }
   lamp.emissiveIntensity=1.01;tail.emissiveIntensity=.14
   const repeater=materials.FrenoAlto=tail.clone()
   repeater.name='FrenoAlto'
@@ -245,7 +256,7 @@ export function buildCar(id,{batch=true,prepare}={}){
   // the same crown as the body so they stay seated through a three-quarter
   // turn. Position guides remain lit when the braking circuits go dark.
   const guide=finish('Posición','#f91636',.22,.15,'#ff153a')
-  guide.emissiveIntensity=1.07
+  guide.emissiveIntensity=sil?.45:1.07
   const ruby=finish('Reflector','#650927',.24,.24)
   const rearward=[0,0,-1]
   const rearPt=(x,y,d)=>capAt(back,x/width(back),y,d)
@@ -627,27 +638,31 @@ export function buildCar(id,{batch=true,prepare}={}){
         o.rotateY(.24*(i%2?1:-1))
       }
     }else{
-      const count=evo?10:hf?5:8,mat=road?ink:rim
+      const count=evo?10:hf?5:sil?6:8,mat=road?ink:rim
       for(let i=0;i<count;i++){
         const t=2*pi*i/count+.12
         const p=group(spin,'Radio');p.rotation.x=t
         // Tapered spokes set back from the outside lip.
-        const reach=R*.945,wide=R*(hf?.181:evo?.109:.163)
+        const reach=R*.945,wide=R*(hf?.181:evo?.109:gt?.116:sil?.157:.163)
         surface('Radio fundido',mat,2,3,(u,v)=>{
-          const x=mix(face*.954,face*.8,v)+.009*(1-abs(u*2-1))
+          const x=sil?face*(.794+.107*v*v):mix(face*.954,face*.8,v)+.009*(1-abs(u*2-1))
           return [s*x,mix(R*.154,reach,v),wide*(u*2-1)*mix(1.04,.74,v)]
         },[s,0,0],p)
         if(!evo)box('Nervio',mat,s*face*.713,R*.554,0,.032,R*.735,wide*1.36,0,p)
       }
     }
     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
+    if(sil){
+      shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
+      shaft('Centro de bronce',rim,face*1.04,face*1.055,R*.072,12)
+    }
     if(road)for(let i=0;i<3;i++){
       const t=i*2*pi/3-.19
       bar('Mariposa',metal,[s*face*1.04,0,0],[s*face*1.06,R*.588*cos(t),R*.588*sin(t)],R*.099,spin,6,R*.118)
     }
-    if(evo||hf)for(let i=0;i<5;i++){
+    if(evo||hf||gt||sil)for(let i=0;i<5;i++){
       const t=i*2*pi/5,dy=R*.178*cos(t),dz=R*.178*sin(t)
-      bar('Tuerca',evo?rotor:ink,[s*face,dy,dz],[s*face*1.052,dy,dz],R*.036,spin,6)
+      bar('Tuerca',gt||sil?metal:evo?rotor:ink,[s*face,dy,dz],[s*face*1.052,dy,dz],R*(sil?.044:.036),spin,6)
     }
   }
   for(const s of sides)for(const isFront of [false,true])wheel(s,isFront)
@@ -656,7 +671,7 @@ export function buildCar(id,{batch=true,prepare}={}){
   // The four roof corners are common to screen, side glass and roof. A
   // continuous shoulder hides all seams, including the HF wraparound visor.
   function greenhouse(){
-    const cfg=evo?{
+    const cfg=sil?silviaCabin:gt?stingrayCabin:evo?{
       low:[-1.444,.923,.788],high:[-.996,.346,.686],
       frontBend:[.073,.064],rearBend:[.117,.07],bow:.036,roof:.071,
     }:hf?{
@@ -710,7 +725,15 @@ export function buildCar(id,{batch=true,prepare}={}){
       function pane(m,shape,d){
         graphic('Ventanilla',m,shape,(u,v)=>flank(u,v,d),7,[s,0,0])
       }
-      if(hf){
+      if(sil){
+        pane(frame,[[.104,.25],[.161,.566],[.237,.807],[.329,.933],[.901,.933],[.989,.129],[.438,.146]],.009)
+        pane(glass,[[.154,.285],[.203,.542],[.27,.766],[.348,.858],[.371,.86],[.384,.216]],.017)
+        pane(glass,[[.419,.208],[.428,.869],[.871,.861],[.952,.191]],.017)
+      }else if(gt){
+        pane(frame,[[.22,.21],[.247,.51],[.31,.79],[.424,.934],[.933,.935],[.984,.114],[.418,.144]],.009)
+        pane(visor,[[.25,.241],[.276,.496],[.34,.754],[.413,.825],[.418,.214]],.016)
+        pane(glass,[[.455,.211],[.454,.863],[.903,.872],[.951,.18]],.016)
+      }else if(hf){
         pane(frame,[[.263,.159],[.213,.266],[.23,.561],[.292,.898],[.401,.955],[.98,.959],[.973,.123],[.403,.112]],.008)
         pane(glass,[[.29,.205],[.25,.302],[.267,.538],[.322,.845],[.408,.9],[.949,.904],[.942,.183],[.416,.168]],.016)
       }else if(evo){
@@ -997,11 +1020,16 @@ export function buildCar(id,{batch=true,prepare}={}){
     }
   }
 
-  ;[evoRally,orbite,roadster,badlands][k]()
+  if(gt||sil)(sil?buildSilvia:buildStingray)({
+    body,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,
+    box,bar,graphic,surface,relief,dorsal,roofPaint,mirror,detachable,light,stops,
+    nose,depth,deckPt,sidePt,capAt,rearPt,mix
+  })
+  else [evoRally,orbite,roadster,badlands][k]()
   if(!road)windowStop()
   if(road)boot()
   else if(truck)tailgate()
-  else aeroBumper()
+  else if(!gt&&!sil)aeroBumper()
 
   // Before batching, accessories can replace individual factory parts.
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}

@@ -1,0 +1,92 @@
+[
+  {
+    "ruta": "src/catalog-slot.js",
+    "grupo": "vehiculo",
+    "antes": "dd915345f47c11a8031a46cab5b823ecb4a943b9cbf7e44d390a920490465b58",
+    "despues": "33d0b23c84981ad25e3eba44428366c59bb916b56706ae9c35654a5c8d2f52ed"
+  },
+  {
+    "ruta": "src/game-catalog.js",
+    "grupo": "vehiculo",
+    "antes": "03b78e34914c1f6da427fb32e66c887d037e1ece465958bbe59f5e8d42cb8a51",
+    "despues": "2be29be9a42a769632138c6ab7d35f1445ba30f05667dcdb795e10e0f49ba95d"
+  },
+  {
+    "ruta": "src/career-ui.js",
+    "grupo": "vehiculo",
+    "antes": "d06b07e38dcef32cd4eb20ac65337d623d1fcf6ae88f393a21ff0dce64edd691",
+    "despues": "c993156d84569071973a225d580f9bea84bd3d9815200460eeef502298720b33"
+  },
+  {
+    "ruta": "src/league-legacy.js",
+    "grupo": "vehiculo",
+    "antes": "340b17af9af3ab3782125fabb84509dfd50555c4daf8dc923f612c7c464036c7",
+    "despues": "9bc6b08b02893d06024bf23c54119d21e1bee7161fafde5aa3a50e6c96c77939"
+  },
+  {
+    "ruta": "studio/p2/cars.js",
+    "grupo": "vehiculo",
+    "antes": "b6990842737b5ab52dd17b7c4151e904b596a3ba8c73be54c6ffb2e2cfac890c",
+    "despues": "0bfbc5c49a84b0407c77928700944100c1be112d3d3cf672ea1d9a39a36487f3"
+  },
+  {
+    "ruta": "studio/p2/stingray.js",
+    "grupo": "vehiculo",
+    "antes": "56c0431d3bab2138d6ffdc38a0d665b961613c227bcc415a0b0744976c6fe069",
+    "despues": "2499b87a6aa5ca7a86b23893af350be253e41b046a6520e21cb66065614d5cbf"
+  },
+  {
+    "ruta": "studio/p2/silvia.js",
+    "grupo": "vehiculo",
+    "antes": "ac045fba2b1f38251268b1ed5865bddfbd814e2575b23553548f11e7a590bba2",
+    "despues": "258224df0316559fb26e91298c71f33285e7ea2513b22bee7c5e6fbd1bb5d3ab"
+  },
+  {
+    "ruta": "studio/p2/referencias/generar.mjs",
+    "grupo": "vehiculo",
+    "antes": "d690962f6830de2d39537175b4eef0300e4e9cd1bde50b0f35c7d472908211c8",
+    "despues": "b4b4fb2237d39b6922061a904688d46bac28df2c522fb0ade258d6806abfbd00"
+  },
+  {
+    "ruta": "studio/p2/referencias/selector.mjs",
+    "grupo": "vehiculo",
+    "antes": "cf89a66c391a249246e05ef8e50642ef977b26f80839362d3db95119f2f5b675",
+    "despues": "5a60e6287114100bc793436395fefb33fbe4aff57a01a08dc0070215bbfd6a53"
+  },
+  {
+    "ruta": "studio/p2/referencias/silvia.html",
+    "grupo": "vehiculo",
+    "antes": "07f68a4fcc856440d99b12603bdf7deb2b4a5c11a03858f519bb1caa5e09bc5b",
+    "despues": "e64d16a59b5e4695b9ba18196a168c98aaf2744e67e45e50adeec0558b966a14"
+  },
+  {
+    "ruta": "studio/p2/referencias/stingray.html",
+    "grupo": "vehiculo",
+    "antes": "ac1af55fe5b8b325de282ea91a3bfed48860fd5b139f4b4a78f8e9bb627846f7",
+    "despues": "57d9917bad43e1601b3d33a6c838e1285c527368559edacfb3ac8c6e60b3fa98"
+  },
+  {
+    "ruta": "tests/driver-journey.test.js",
+    "grupo": "vehiculo",
+    "antes": "35fb231f36b58ea0eda945ea0536f1d60d34a576b7574bb2327538e3f6131445",
+    "despues": "4544513867f8cc5c5038507fdec22a3a719954f6bcad123d08510d5141881f49"
+  },
+  {
+    "ruta": "tests/stingray-gt.test.js",
+    "grupo": "vehiculo",
+    "antes": "a5be0eb1d9639c5df049374691bb0a084337c1d7d5dea35e37b3bfd7f9694b62",
+    "despues": "a41e221919c5a3d681322e2076cbe81caba2737011ee67ee06e55fdd6e65a1ea"
+  },
+  {
+    "ruta": "tests/vehicle-aliases.test.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "28c9f5859d5d72f059c80a37a99952b08a8aca2f2b3c07d7a6f58ddf7f92ada3"
+  },
+  {
+    "ruta": "scripts/mobile-runtime-contract-pins.json",
+    "grupo": "contrato-movil",
+    "antes": "29d189cda53db1a06ff5638dbff6e6d95feddd603d36b60c922c03f757debe31",
+    "despues": "3e7a043ed322ce8b00b8f9ade6a371d64e9411cbbf53b3500f64378c5efa9656"
+  }
+]

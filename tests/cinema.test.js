@@ -28,7 +28,7 @@ test('a film loop is one uninterrupted closed flying lap with acceleration, brak
   assert.deepEqual(coursePoint(length),coursePoint(0))
 })
 
-test('on both circuits all four chassis steer, roll, spin, brake and return to the untouched workshop pose',()=>{
+test('on both circuits all workshop chassis steer, roll, spin, brake and return to the untouched workshop pose',()=>{
   for(const {id} of catalog){
     const car=customCar(id,validateKit(id,{})),film=new CarFilm()
     const pose=()=>[...car.body.rotation.toArray(),car.body.position.y,...car.wheels.flatMap(w=>[w.spin.rotation.x,w.pivot.rotation.y])]

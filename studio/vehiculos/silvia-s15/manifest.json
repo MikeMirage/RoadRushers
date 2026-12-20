@@ -1,0 +1,710 @@
+[
+  {
+    "ruta": "src/catalog-slot.js",
+    "grupo": "vehiculo",
+    "antes": "f34d887436cc1be9968945ad47ae5ae8c382de203a1947908c2d32ed1c86c647",
+    "despues": "dd915345f47c11a8031a46cab5b823ecb4a943b9cbf7e44d390a920490465b58"
+  },
+  {
+    "ruta": "src/time-attack-canvas.js",
+    "grupo": "vehiculo",
+    "antes": "49c48268691cae37909015ea2c6859ce8f9f6f1564dd83294f1ecd3d205eab4d",
+    "despues": "e9033aa7e3633e1e8cd8c04d09b6ddcbd04595fd57dedc210276fe0599e0ca63"
+  },
+  {
+    "ruta": "src/workshop-vehicle.js",
+    "grupo": "vehiculo",
+    "antes": "118545076a52f0f84efedf2a9a89ebbbf5b5305c55cdb6ddf7d09d9664609b2f",
+    "despues": "c52c539d449905f4ec96e3ab6d24f52f01d0b56a11738146e2c6197897719814"
+  },
+  {
+    "ruta": "studio/p2/cars.js",
+    "grupo": "vehiculo",
+    "antes": "83810012d7d4b5487c7e36e44291473efa4b83f466a2e1492d17aed9c8cd90b1",
+    "despues": "b6990842737b5ab52dd17b7c4151e904b596a3ba8c73be54c6ffb2e2cfac890c"
+  },
+  {
+    "ruta": "studio/p2/chassis.js",
+    "grupo": "vehiculo",
+    "antes": "5e649a5e6e769515c1dd4f136e043dc82c604f7d823d44d597bb2fcfe7669d31",
+    "despues": "2c7abcd75b2b5180acbd417a1731fcabe6bd591eb348384bb1042089c84561d4"
+  },
+  {
+    "ruta": "studio/p2/film-audio.js",
+    "grupo": "vehiculo",
+    "antes": "246216f6ce4761055264290dcf642eb8175ed44b2507d0060ac02cda2f7cd09a",
+    "despues": "425f61abae573efc3729f490b35aaeca10c231b585a4007ad0574672d2b98af2"
+  },
+  {
+    "ruta": "studio/p2/fitment.js",
+    "grupo": "vehiculo",
+    "antes": "d8ce800ad10cafbc15ca8fef4a9e95740efdb631180a35ab779d336e00efa26b",
+    "despues": "1c3af6fafc43b25ca398f6e4b28810b216802ac97ce8a986ffde28a0994918a0"
+  },
+  {
+    "ruta": "studio/p2/liveries.js",
+    "grupo": "vehiculo",
+    "antes": "7cf5708d4af1b081e895697f5d2f249578a2f507446e34ed4e6fddc7b6aa96d6",
+    "despues": "62c3d20e7ff690ee12b63ea7296301161e2991f1c4227933d44f48e51a33c785"
+  },
+  {
+    "ruta": "studio/p2/optics.js",
+    "grupo": "vehiculo",
+    "antes": "71f9993b00587b6f5607dd2b7f362f8578ead160714186e4d6382448d21d262a",
+    "despues": "ca67cbfcc7dc5aac5f74dc8f371a2939ad8f57322f28aad7723613a3582bb5f1"
+  },
+  {
+    "ruta": "studio/p2/panel.js",
+    "grupo": "vehiculo",
+    "antes": "a934596d9cdd5b82f2e155b3e546e1da251bee52a83a44ba3b0686b070c5b3f8",
+    "despues": "43b58021c1d8f7189abb2bd6b9b84138c7cadd49ca242a04c2087035136e966f"
+  },
+  {
+    "ruta": "studio/p2/parts.js",
+    "grupo": "vehiculo",
+    "antes": "2f6071ab7f8a9b368923ae449f6da93abb699514ac8b783475a2198bf7bf0458",
+    "despues": "d5679a692ed7911f07a50b618a908dca0a082a36ed183fb7ded440b232b237c6"
+  },
+  {
+    "ruta": "studio/p2/plate.js",
+    "grupo": "vehiculo",
+    "antes": "cb0dafb8e2d028cf5cebdbb2eadd8445d6552145132abd72c6dfc8d0e77330b0",
+    "despues": "b509c9e968e48359bc846a0e0538a6c5a8f0c6e38f4bce83339b3afcbbeb6e90"
+  },
+  {
+    "ruta": "studio/p2/racing.js",
+    "grupo": "vehiculo",
+    "antes": "6e7b817289c773d55df0193a2a312046e8e34618d7b6d8c8f4f2edac828d22e9",
+    "despues": "cb2b4987e3eb83ddf1a19a59522d2672168cce720e2d546bf977609dea407b01"
+  },
+  {
+    "ruta": "studio/p2/viewer.js",
+    "grupo": "vehiculo",
+    "antes": "e380bfc634336808df2928b56c288aaedb7aa3c48e32142befefa993e3877252",
+    "despues": "a21f3dcc81651d4ef857f2fceb0993585c3c770f5547613461557fa12dd9f7c1"
+  },
+  {
+    "ruta": "studio/p2/wheel-motion.js",
+    "grupo": "vehiculo",
+    "antes": "6770a60dfab9514f91675e891f3bf8a1333bff715bf00635c656d03a21433d6e",
+    "despues": "77467ef30b8542f2d9c75d1efdb02f0674f47fa3717cd24ac5af2d3155b342fd"
+  },
+  {
+    "ruta": "studio/p2/silvia.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "ac045fba2b1f38251268b1ed5865bddfbd814e2575b23553548f11e7a590bba2"
+  },
+  {
+    "ruta": "studio/p2/s15.jpg",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "2d19e44004b429477eb92e537ddc4f8f084bd49bd356b73756b3a29aec720175"
+  },
+  {
+    "ruta": "studio/p2/studio.css",
+    "grupo": "vehiculo",
+    "antes": "420460c5b5a6e385f7e082a4725bd34525ff5578870a59b7f62877d79f8e98a1",
+    "despues": "c3ba4a869f4c21bcd69bc596b32f1891968b695a94e74ea639cc5577a5072268"
+  },
+  {
+    "ruta": "studio/p2/miniaturas/render.js",
+    "grupo": "vehiculo",
+    "antes": "67fa3b679ba016e1201209ef08af50dd953d0785e454f0896ad9ea2278690dc5",
+    "despues": "c8962b6cc4c73e96877be020537e64be6ac9130f861c3183f427ecf9260a86d3"
+  },
+  {
+    "ruta": "studio/p2/miniaturas/stingray.mjs",
+    "grupo": "vehiculo",
+    "antes": "6e6e5a0e0d365ae40c60c48f085054427b5a60a8d5c0bcefb957de6ac4e1e789",
+    "despues": "06ae0190510d809bce9d45593c3929b26cd2723b06dbeeddfa47d7bdd21fe516"
+  },
+  {
+    "ruta": "studio/p2/referencias/generar.mjs",
+    "grupo": "vehiculo",
+    "antes": "689459b1f9821564adf831d3d24b6af29e457024238c7fd3f1a28b420a1e7201",
+    "despues": "d690962f6830de2d39537175b4eef0300e4e9cd1bde50b0f35c7d472908211c8"
+  },
+  {
+    "ruta": "studio/p2/referencias/silvia.html",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "07f68a4fcc856440d99b12603bdf7deb2b4a5c11a03858f519bb1caa5e09bc5b"
+  },
+  {
+    "ruta": "studio/p2/referencias/silvia/antes.jpg",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "4a7e43297820d128f52ce7f7815aa2e410b6995deedaa1920474962e862c9afd"
+  },
+  {
+    "ruta": "studio/p2/referencias/silvia/referencia.png",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f9cff7e4eb84651d8a8c1cef184e79643199a7540b669bd4742646f6822455de"
+  },
+  {
+    "ruta": "studio/atlas/bundle.mjs",
+    "grupo": "vehiculo",
+    "antes": "6058651418a9ee8e282112b80f470ff30add3222597ae55e61fd9f24d1e7736b",
+    "despues": "85a69913a91b325ed83d102811d484d6f4de04140454a919bd59efaf19ce6e49"
+  },
+  {
+    "ruta": "studio/atlas/run.js",
+    "grupo": "vehiculo",
+    "antes": "72220f582fa1c0dd3eb36260ea0b1e6d67c05e12930592baf712ba611df80c6c",
+    "despues": "5592a931e70b18ea673957e4c503b25d6c67688eb09cea54af4acc98bb9439d2"
+  },
+  {
+    "ruta": "tests/automatic-gearbox.test.js",
+    "grupo": "vehiculo",
+    "antes": "cc94a3034c0b5557f7e58b4604f2f7a3dd0edd00ba0b28a3fd2f205edc84fec3",
+    "despues": "944a67cf59c058d5c631daf2181e96370182c7325950c7170895b319a0f7c1be"
+  },
+  {
+    "ruta": "tests/rally-car-damage.test.js",
+    "grupo": "vehiculo",
+    "antes": "813bab8e0b6fc0725a3e7d748f017e29c791a6af2ca10a39dbf47e3ea9092f6e",
+    "despues": "85bff319f229118af030ded91bf637948cb086bd144c5219d5386e0cdf08c273"
+  },
+  {
+    "ruta": "tests/rear-lamps.test.js",
+    "grupo": "vehiculo",
+    "antes": "25935d371ba40378afa3ab4bc181b6e98c9075d6c78d6388f1d4db994d333140",
+    "despues": "695807aa3b351520d2197be145b360d140cc401e2964580b70ed46bc496f2529"
+  },
+  {
+    "ruta": "tests/team-workshop.test.js",
+    "grupo": "vehiculo",
+    "antes": "91c43d8b231bf03b17865e3733b053f7beeca662131fba7524d7f20455d90f8f",
+    "despues": "b68a884a60f2fab0d746a32a61e40b41e49c1873f59382ce453e497bdc0f5197"
+  },
+  {
+    "ruta": "tests/wheel-motion.test.js",
+    "grupo": "vehiculo",
+    "antes": "5629e392e683b4567d72b121ebc1b5ca0d563a536153c7af7301fa6b3b97403f",
+    "despues": "532743dbf3aee29b81a82f848a582473998aca5828f7c1a44d13aaf2f40f100a"
+  },
+  {
+    "ruta": "tests/silvia-s15.test.js",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a644c09c17798eaf00f150a8e53ca9b703c86ae9a7268e967b0d320e2ef64995"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-0-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "49d84edf33728001631771646afb575b51bbe155e1a3d18a1db32dee59645c30"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-0-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3c3cbc0ce081c09a15f8489d4fb1e0d188058f98a4a6ed248da19ddabcb48ea0"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-0-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "df99ec95d4f58e867e62a1e9781f6faf6ba65955f724844c1774f40a598df36f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-0.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "02d02a19cda979dea4fc6547d1304c373914c430db6c8e2517ea4dcc1cac647e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-1-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "2ca605de252066d9d9db7e53f0e11d0567e3537caf0cdcd74977464f74d81b6f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-1-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a2e290d744fa7ac4cb19c740f883afde1cde305b42e90685a4114e78dbe7602d"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-1-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8f82c83afbcddf55c7502bab33147b8038eb5f80a35e6b841e03f7b62f108a7d"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-1.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9be532c1eafc8dfb4a12aa26bea31b4ce43c65edbd69c30cfe0a3f25a6c1eb89"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-10-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a893531e72c790836bfd746fb73be1127b39d644cf3a3e1934d26dcf97bac2d9"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-10-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "888b84d1d0dc60f74506a019f834a7311d545f297b97506cca4d75e0be068c98"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-10-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0ad74c2f6002d31d967106747d4ce98e2dbd94c920e340ad585e69a2071d4d0e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-10.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "43760ed22ef3e739df9fb616d4707dfd22872a53ce534e80cbb1e05a0a9b171a"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-11-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "e4462d9803c69dc45a7ca4a0df66493e0aa3c004fc209adc21725a871daa4810"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-11-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0da00d6defb016603b0c25242bc7870893bec605d4afc514b8f8cb4f6894ba5b"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-11-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "017849e979601a25ffc4c9d5829789f66bf8324278d55629cec41386809cd590"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-11.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f5db28318ca41cec2e0aba3973bb44aaff92da35023934f15230e36a52a7f813"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-12-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b47287e7a1e3870e1f4df670706b3ea1b3d1d3b2c3672c2d93b4fc6f19772c43"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-12-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "bc34d0e4bde35d12fa84699c56f1ef071274dbcb3d4cba08922b2f4fdf1e8af1"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-12-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "49b2de0af943ec142796314791f6429d11db0ffc1d26a685bb016eaa1696d597"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-12.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "2e037c55ab91f1a0de714cd8384d736523b5c3f515554142710ad66daef2cd92"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-13-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "7643627aa56bdd820ffb7239349c4bb5112b1aaefcf1cd8dc67ae2ac0a2b07cf"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-13-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "2ff5f96391fc086311bb8f0e5a0997f225200acd736d3c516798477a56a9eaaa"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-13-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8943a9bbbaac7b3481972c320390bc9ccc77b4f08123544bd07923e88047a5cd"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-13.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "97c78bbc47b28a8b681aa492b857ddf2c8d9d3302ccc875e9c5281a18617675f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-14-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8726003622f9154710f1e84094bb92144a515003694853500613a6bb5ccab2bd"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-14-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "6e0fd700c93b3e0ca93a529492e06d2116ed7d94b93faa0d4b3d4f66c926b112"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-14-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "35f074b0c3bc3ccaf84cc7fe82b3e28af7e37184b30d4a16dd6bddbd0907d983"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-14.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "670b60ee7973850cf9fe9b4879bab8cd265b0bb93cd417b11b9da7931a6c6538"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-15-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0e78eac808f583a06a6a7dfa4731b4d196d054625fb427bcc908a6a4d174d698"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-15-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "e77cce938dfc872f2d4f15fbe0b43de1cf646d0d847f158a6cac988cfacb1dcd"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-15-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3be81ac6e31c4907289b93766a81c1924dd7d27c3af0f4bb9c9e5522d88e6edc"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-15.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9662fb8a711dfd34c711f0fcd185829c1e25083f42972e7e3da78f28fbd887bc"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-16-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b0b4b8254ae63e36355540314d09b8cc26fcc074f239b733ebd70254297f4770"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-16-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "16aab6bc5004041dadefde98a96011ad917f0139b16713a6403158507bd0df11"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-16-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f42afb8f3b90bae10fd33d830b1bdcb5ceb459e05dc6a96903aaccb03951ee53"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-16.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "06de1e9e0386216262a5e95c05f9edd29145c02e25d80deba9415cb7ddf57add"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-17-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0f550e708b658aebc2beccec81573c65fca881cee2aad4485f626eda2127a6ad"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-17-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "05242757cd0a24761a6bba7b1726d0f63063de20fd661ef581789d15dbf9177e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-17-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "df1092c6615db5410adeb58e374585e2ffd1b2f99b0f457fcf71462e6cc7b64f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-17.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b47df33ee2833d03cef9d9307eafa2dbe2c8ce5a476b68b72496ff82ace50ac8"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-18-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "d72b1d6f4124ce32d16a2a0c176be41c7322d7c2110fc2d0c9f6ed085664fcf5"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-18-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "20d2e7997e665c4558d5e3558d3b72f2e7fee2fdf03086dff35f324c9064815e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-18-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "e93764083612a47b1d71f996f942c8feba55f4669cae8385873b138130c7ca6e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-18.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f6900db017277a5042ee2f4bcebb364f381dde987830b7873f1fd35238c27f3e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-19-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3c5992a83d5038b03196915fcddcf95cc0f00f8250a075a583e38a66e1c5ef78"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-19-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "fc0a7a2d61ad4ff38d91f11f5e4859e558ab802e6af488685c20d168e8915bf6"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-19-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "585194890844acf0103dc3f4631c9df7a59946278738781f87a7f8eee87e4197"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-19.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "e59190e50d570798d231f99ba98e7a4ca99a82e602221e62f8c8f357b78580d1"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-2-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9d2115e28ac63bcc68079d08c4930fa881cfc0214db13bb818c3d661b00cb7ed"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-2-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "80a3c7daf2e1e827c32440052f8ee812f8420cb8aed460bebcc0a9c188187284"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-2-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "472c08d44a51719c1cda041d8a89d921773680d9173185055958284d0969f9eb"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-2.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "c282c1494ad5244765fd50ed281062c97c960e54462eb1496f5e8aee0adc83c4"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-20-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0a4a956ea7def53f029722af37ba9c11c75266ebf974843d7ecf8d5f49e2f32e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-20-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "89d34f9394cee5412e06a4140876c49d0d363583baa7a69c6ec151fc073eb144"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-20-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "5845ef2841940229992b79e74c0d873bd800d5487eb4b5c80ad55de7b5a76a1f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-20.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b7c8ffd0cfd02230021c72772593738b0a065e34c93549eab862007c8d507db3"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-3-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0131b7eb1e22f56944f7391dd7bffe44e5b36404127d805a4bd4091aefaf1882"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-3-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "21c0b1b95ad96a76e67c163e44c4e0b0eb158ec01196798ecbd60767e0464e1c"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-3-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "618ec831799b31ee113bab73eade786661649b160309a329e11898a1fd41a124"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-3.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "a2aeb962c0f3aff3db178c23d2a213450c7f2faca7ffc8334461da47376a88ef"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-4-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "38e5627a7d912fd37dc2a505cb3686048ffc68a0cc508dd0a5b3b81631aca92a"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-4-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "3fa87cd6194cb6dc2a7a739c1f41e51252e2ba1d79e23d3baaf86a31b9905360"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-4-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "8960579c9cfabeb0c63616f32b7cc190c36c8118bde45e546d7f9bbe5534bef2"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-4.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0dfb8ca42778031f5463dc057a2410ec61fa02989a650ac7dd12c2e0f12278a4"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-5-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "21520f09ce78cc708aed39872e0570c8ab82543d31ec5102577e58a1c6770dce"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-5-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "0ac3ec52bcb6954855b896589ca1b1ef72d268319daeeefaf7d9bb1be267b34d"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-5-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "47c6bb5296acd7d020b5cd19185062ccccbd23ceabc8ffa6b76b4fc3713f8c9b"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-5.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "4a311e02e5c59fbdbada9d8ee0d3ed684b836a4a2d017e35a89baec2af66325f"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-6-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "36425ae8dc7136035ac5613c136ae6ff123a3d378378778e35538886af675809"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-6-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "119cd2533dd567f44e6be4f550890e0aacc5c3956f914499cbfe4fecf37d68c9"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-6-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "c7a052f25224cb17cbef2b78e9d24595989862ae14c0384f163f35f8731efdeb"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-6.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "71c88634784f1f076d2f13fdb2a9cba91fd75f65409d1cd401640b7869f33324"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-7-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "85d4c59bc11a836023aaf0e87748f6232356bcce0df66e5cb11d1379b0d6a310"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-7-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "9d4a4096cf9e59ed5e1cf0a29f2d6f41a5aeb089fb8b74a3f28eec168ada8786"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-7-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "c5d1a92d1fd65ecb1f896e1c4f961c16f01ad384b1c4c5a36557e9641479f2dd"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-7.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "f0c6830e21a4d9b9c9ab8edc68a7936217ea87509dec865ff0e32054d9863674"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-8-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "1d0565eeabe07a436fe8390fd2f4cc26f8321edbb7ab3a3737e1b570b21ad089"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-8-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "fc23d79043ffd3418110160d8b26952a176073a1a7bab6cad22960eed3767540"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-8-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "e74834fb61ca5e0af64ef39253297483da4d5007422ed8aecc176634b4f4bd24"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-8.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "cbb29940acd31ecd9bbf08c54240364815a77fa97b86703bb7c9bf68425ec792"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-9-mask.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "1a1d76060d9767e3ce9d5d7086a5fae4ac3d343e2e31684a78ca5eb4cd9cd460"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-9-meta.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "d58a5005d2fe70fcc35788b116ccf8d956f4b320bdf23be76fa7cd01487c666e"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-9-top.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "b6f7da243645456e6b7ea8bc1031d03949c720dba5e68c1eb0392b1b92df6953"
+  },
+  {
+    "ruta": "src/workshop-thumbs/s15-9.webp",
+    "grupo": "nuevo",
+    "antes": null,
+    "despues": "24cfe0aad4364f8412f7c22d12519ca185c4da2222ed360a3acedfe8c9ce9aea"
+  },
+  {
+    "ruta": "scripts/mobile-runtime-contract-pins.json",
+    "grupo": "contrato-movil",
+    "antes": "ec623521f42a04f642f4862a2f377feafdd9b2ff5e08a89bbb6d654ef30ef27f",
+    "despues": "335f551ef4ffd9a23462b44702ce9166c317fb9c4fa757d20a118182c416d3de"
+  },
+  {
+    "ruta": "tests/mobile-runtime-contract.test.js",
+    "grupo": "contrato-movil",
+    "antes": "d0d7caaa34cf7386833551b075f4e832f5f73d9cb62934c86f4e69a36f254090",
+    "despues": "6d1c10962ebcd9715b3d674dbf0a27c38a74abb6600e7640bfc88640289f6fec"
+  }
+]

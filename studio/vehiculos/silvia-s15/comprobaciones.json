@@ -1,0 +1,229 @@
+{
+  "coche": "s15",
+  "fuente": "P2 y Atlas",
+  "base": "C7 integrado con interfaz de 242 rutas",
+  "pruebas": 963,
+  "fallos": 0,
+  "compilacion": "Vite OK, aviso de tamaño",
+  "rutasEnPaquete": 118,
+  "webp": 84,
+  "movil": "Chrome táctil 390 × 844 DPR 2 en Tokio A y Sáhara B",
+  "modeloCarrera": {
+    "id": "s15",
+    "name": "Silvia S15",
+    "axes": "+Y up, +Z forward",
+    "dimensions": [
+      1.8236,
+      1.188,
+      3.6003
+    ],
+    "triangles": 40194,
+    "primitives": 25,
+    "materials": [
+      "windows",
+      "rubber",
+      "exterior-paint",
+      "headlights",
+      "secondary-paint",
+      "FrenoAlto",
+      "Matrícula",
+      "Intermitente",
+      "Reflector",
+      "taillights",
+      "Posición",
+      "Bastidor",
+      "",
+      "rims"
+    ],
+    "wheelPivots": 4,
+    "steeringPivots": 2,
+    "sockets": [
+      "trail-rear-left",
+      "exhaust-left",
+      "trail-rear-right",
+      "exhaust-right"
+    ],
+    "uvLayout": "vehicle-space-planar",
+    "degenerateTriangles": 0,
+    "collapsedPaintUVs": 0,
+    "errors": [],
+    "meshes": [
+      {
+        "name": "Cristal",
+        "triangles": 1844
+      },
+      {
+        "name": "rubber",
+        "triangles": 11194
+      },
+      {
+        "name": "Esmalte",
+        "triangles": 18894
+      },
+      {
+        "name": "Faros",
+        "triangles": 480
+      },
+      {
+        "name": "Franjas",
+        "triangles": 36
+      },
+      {
+        "name": "FrenoAlto",
+        "triangles": 40
+      },
+      {
+        "name": "Matrícula",
+        "triangles": 160
+      },
+      {
+        "name": "Intermitente",
+        "triangles": 188
+      },
+      {
+        "name": "Reflector",
+        "triangles": 520
+      },
+      {
+        "name": "Pilotos",
+        "triangles": 192
+      },
+      {
+        "name": "Posición",
+        "triangles": 112
+      },
+      {
+        "name": "Bastidor",
+        "triangles": 256
+      },
+      {
+        "name": "Halo de frenada",
+        "triangles": 6
+      },
+      {
+        "name": "rubber",
+        "triangles": 952
+      },
+      {
+        "name": "Llantas",
+        "triangles": 576
+      },
+      {
+        "name": "rubber",
+        "triangles": 952
+      },
+      {
+        "name": "Llantas",
+        "triangles": 576
+      },
+      {
+        "name": "rubber",
+        "triangles": 952
+      },
+      {
+        "name": "Llantas",
+        "triangles": 576
+      },
+      {
+        "name": "rubber",
+        "triangles": 952
+      },
+      {
+        "name": "Llantas",
+        "triangles": 576
+      },
+      {
+        "name": "Amortiguador TD",
+        "triangles": 40
+      },
+      {
+        "name": "Amortiguador DD",
+        "triangles": 40
+      },
+      {
+        "name": "Amortiguador TI",
+        "triangles": 40
+      },
+      {
+        "name": "Amortiguador DI",
+        "triangles": 40
+      }
+    ],
+    "pass": true
+  },
+  "inventariosAnterioresIdenticos": 10,
+  "inventarioS15": [
+    {
+      "id": "s15",
+      "name": "Silvia S15",
+      "batch": true,
+      "dims": [
+        2.111,
+        1.375,
+        4.167
+      ],
+      "tris": 60762,
+      "meshes": 76,
+      "materials": [
+        "Aluminio",
+        "Bastidor",
+        "Caucho",
+        "Cerco",
+        "Cristal",
+        "Discos",
+        "Esmalte",
+        "Faros",
+        "Franjas",
+        "FrenoAlto",
+        "Grafito",
+        "Interior",
+        "Intermitente",
+        "Llantas",
+        "Marfil",
+        "Matrícula",
+        "Pilotos",
+        "Posición",
+        "Reflector",
+        "Visera"
+      ],
+      "breakables": 3,
+      "bytes": 2123824
+    },
+    {
+      "id": "s15",
+      "name": "Silvia S15",
+      "batch": false,
+      "dims": [
+        2.111,
+        1.375,
+        4.167
+      ],
+      "tris": 60762,
+      "meshes": 386,
+      "materials": [
+        "Aluminio",
+        "Bastidor",
+        "Caucho",
+        "Cerco",
+        "Cristal",
+        "Discos",
+        "Esmalte",
+        "Faros",
+        "Franjas",
+        "FrenoAlto",
+        "Grafito",
+        "Interior",
+        "Intermitente",
+        "Llantas",
+        "Marfil",
+        "Matrícula",
+        "Pilotos",
+        "Posición",
+        "Reflector",
+        "Visera"
+      ],
+      "breakables": 3,
+      "bytes": 2466468
+    }
+  ]
+}

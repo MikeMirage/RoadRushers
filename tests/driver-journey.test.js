@@ -24,7 +24,7 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
  const home=renderDriverHome(l,{});
  assert.equal((home.match(/data-pilot-go/g)||[]).length,1);
  assert.doesNotMatch(home,/data-league-launch|<details|data-pit-filter/);
- assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Cobra 427 #003'));
+ assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Kobra 427 #003'));
  assert.match(home,/data-league-thumbnail="coda"[^>]*raptor-0-meta\.webp/);
  assert.match(home,/data-league-thumbnail="borough"[^>]*velo-11-meta\.webp/);
  assert.match(dailyContents(l),/Recoger 60 CR/);
@@ -147,7 +147,7 @@ test('the promotion screen follows the home objective, even after browsing locke
  assert.match(school,/Tu liga · Club/);
  assert.match(school,/Próximo ascenso[\s\S]*Bosque[\s\S]*Tu primera vuelta[\s\S]*Empezar a correr/);
  assert.match(route('tokyo'),/Ver tu próximo ascenso · Bosque/);
- assert.match(route(),/Siguiente paso[\s\S]*Cobra 427 #003[\s\S]*Correr gratis/);
+ assert.match(route(),/Siguiente paso[\s\S]*Kobra 427 #003[\s\S]*Correr gratis/);
  for(let i=0;i<3;i++)finish(league,quick(league),4);
  assert.match(route(),/Ver desbloqueo/);
  const receipt=league.unlock('borough');

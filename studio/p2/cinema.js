@@ -2,13 +2,15 @@ import {flagUrl} from '../../src/flag-countries.js'
 import * as T from 'three'
 import {FilmAudio,theme} from './film-audio.js'
 import {FlyingLap} from './film-lap.js'
-import {badges,crest,locations,filmPrefs,paintCard,animateFilmFlag,saveFilmPrefs} from './film-card.js'
+import {badges,crest,locations,filmPrefs,paintCard,animateFilmFlag,filmCardFrame,filmSignature,saveFilmPrefs} from './film-card.js'
 import {captureFilm,fileName,movieFormat} from './film-export.js'
+import {outroSeconds,prepareOutro} from './film-outro.js'
 
 // A cut is a change of lens, not a flight through the car. Each shot is
 // parameterised in body metres, then transformed by the actual display rig.
 const durations=[4.2,2.6,2.85,3.5,2.8,3.05,3.8]
 export const loopSeconds=durations.reduce((a,b)=>a+b,0)
+const filmSeconds=loopSeconds+outroSeconds
 const radians=T.MathUtils.degToRad
 const mix=T.MathUtils.lerp
 
@@ -213,8 +215,15 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     const card=part(name,'canvas','film-card')
     const reduced=matchMedia('(prefers-reduced-motion: reduce)')
     const motion=prefs.motion
+    const signature=filmSignature(ui,canvas,film,prefs,signal,draw)
     updateFlag=()=>{
-      if(prefs.visible&&motion&&!reduced.matches)animateFilmFlag(card,film.time)
+      signature.update()
+      if(!prefs.visible)return
+      const animated=motion&&!reduced.matches
+      if(animated&&!name.hidden)animateFilmFlag(card,film.time)
+      const layer=filmCardFrame(card,film.time,filmSeconds,animated)
+      if(name.hidden!==!layer)name.hidden=!layer
+      if(layer&&name.firstChild!==layer)name.replaceChildren(layer)
     }
     const rankImage=new Image()
     rankImage.addEventListener('load',paint,{once:true,signal})
@@ -283,7 +292,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
         noticeTimer=setTimeout(()=>notice.textContent='',3200)
       }
     }
-    let attempt=0
+    let attempt=0,preparing
     function listen(){
       const now=++attempt
       audio.music=prefs.music
@@ -343,6 +352,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     }
     function cleanup(){
       attempt++
+      preparing?.abort();preparing=null
       sheet.querySelector("video")?.pause()
       film.recording?.dispose();film.recording=null;frame=null
       if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
@@ -383,12 +393,24 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       })
       function render(){choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)))}
       render()
+      let placement
+      if(!countryImage&&!prefs.identity.team.name)marks.setAttribute('aria-label','Emblema del piloto')
+      if(film.location!=='noche'){
+        const row=part(sheet,'label','film-check','Logo PRL en vídeo')
+        placement=part(row,'select','film-placement')
+        for(const [value,text] of [['bottom','Abajo, centrado'],['left','Arriba, a la izquierda']]){
+          const option=part(placement,'option','',text)
+          option.value=value
+        }
+        placement.value=prefs.signature
+      }
       const visibility=part(sheet,'label','film-check','Mostrar rótulo')
       const check=part(visibility,'input','')
       check.type='checkbox';check.checked=prefs.visible
       const apply=action(sheet,'primary','Guardar rótulo',()=>{
         prefs.badge=chosen
         if(!prefs.profile)prefs.pilot=pilot.value.trim()||'Piloto'
+        if(placement)prefs.signature=placement.value
         prefs.visible=check.checked
         paint();cancel();persist()
       },'Guardar rótulo')
@@ -396,10 +418,11 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     }
     function save(){
       show('Guardar toma')
-      const filmOK=movieFormat(film.onTrack)
-      if(filmOK)action(sheet,'primary','Grabar vuelta completa',()=>record(true),film.onTrack?'Grabar vuelta · 23 s':'Grabar vídeo · 23 s')
+      const filmOK=movieFormat(true)
+      const label=(film.onTrack?'Grabar vuelta':'Grabar vídeo')+' · '+filmSeconds.toFixed(1).replace('.',',')+' s'
+      if(filmOK)action(sheet,'primary',label,()=>record(true),label)
       action(sheet,'photo','Guardar este plano',()=>record(false),'Foto del plano actual')
-      part(sheet,'p','',filmOK?(film.onTrack?(prefs.music?'Sonido del coche y música de '+theme.title+'.':'Coche y ambiente. Activa la nota musical para incluir '+theme.title+'.'):'Vídeo de exposición sin sonido.'):'Este navegador solo permite guardar fotos.')
+      part(sheet,'p','',filmOK?(film.onTrack?(prefs.music?'Sonido del coche y música de '+theme.title+'.':'Coche y ambiente. Activa la nota musical para incluir '+theme.title+'.'):'Garaje en silencio. El cierre de PRL lleva sonido.'):'Este navegador solo permite guardar fotos.')
     }
     function fail(message){
       cleanup()
@@ -435,16 +458,29 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       count.textContent=video?'Grabando…':'Preparando foto…'
       ui.classList.add('is-recording')
       const withSound=video&&film.onTrack
+      const now=++attempt
+      let outro
       if(withSound){
-        const now=++attempt
         count.textContent='Preparando sonido…'
         const ok=await audio.unlock(prefs.music)
         if(signal.aborted||attempt!==now)return
         if(!ok)return fail(prefs.music?'No se pudo preparar la música. Reintenta o desactiva la nota musical.':'No se pudo activar el audio. Pulsa el altavoz y vuelve a grabar.')
       }
-      const job=captureFilm({canvas,audio:withSound?audio:null,card:prefs.visible?card:null,video,seconds:loopSeconds,
-        complete:ready,error:fail,progress:value=>{
-          count.textContent='Grabando · '+Math.max(0,Math.ceil((1-value)*loopSeconds))+' s'
+      if(video){
+        count.textContent='Preparando cierre…'
+        preparing=new AbortController()
+        try{outro=await prepareOutro(withSound?audio.ctx:null,preparing.signal)}
+        catch{
+          if(!signal.aborted&&attempt===now)fail('No se pudo cargar el cierre de PRL. Vuelve a guardar la toma.')
+          return
+        }
+        if(signal.aborted||attempt!==now){outro.dispose();return}
+        preparing=null
+      }
+      const job=captureFilm({canvas,audio:withSound?audio:null,card:prefs.visible?card:null,video,outro,signature,seconds:loopSeconds,
+        motion:motion&&!reduced.matches,
+        complete:ready,error:fail,progress:(value,ending)=>{
+          count.textContent=(ending?'Cierre PRL':'Grabando')+' · '+Math.max(0,Math.ceil((1-value)*filmSeconds))+' s'
         }})
       film.recording=job;frame=job.frame
       if(video){film.time=0;film.paused=false;film.lap=null}

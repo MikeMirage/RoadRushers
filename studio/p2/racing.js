@@ -1,6 +1,30 @@
 // Team registry. Every row describes a works entry, in order of appearance.
 // Lettering, race numbers and partner marks below are entirely vector drawn.
 const entries={
+  s15:[
+    ['Hoshi','Suzuka',15,'f7f5e6','c61638','16366e','b47841'],
+    ['Kaido','Tokio',43,'2f2942','1cdfc0','fb476c','f2dc81'],
+    ['Kumo','Fuji',68,'1a64c1','16bed1','f9bc16','f5e4cb'],
+    ['Shima','Sprint',51,'fa6324','242637','fff0d8','313448'],
+    ['Asahi','Nikko',32,'fad534','33487a','e33b3d','d93753'],
+    ['Akari','Tsukuba',87,'da1949','f9eaad','1f2345','e3c076'],
+    ['Aoba','Motegi',24,'155346','f8f0d1','55d284','e9c581'],
+    ['Kirin','Sugo',39,'45357e','fd68a3','89eff8','27e5d1'],
+    ['Mori','Otari',73,'568dae','24244c','f9f8de','362c41'],
+    ['Sekai','Nocturna',99,'1b192d','d78a46','f8e8cb','cb8044']
+  ],
+  'c7-sport':[
+    ['Argent','Endurance',73,'ffce12','1a1c32','f73329','232338'],
+    ['Ventor','Sebring',29,'f5eee3','1d4896','ed3333','d5d8cf'],
+    ['Pelton','Oval',12,'2256bc','6fecc3','efffea','ffc640'],
+    ['Brant','Florida',65,'53d7e5','ec4c18','1d2943','fc6725'],
+    ['Caston','24 H',48,'99152a','f9eec8','e1a437','d2a44b'],
+    ['Sentry','Sprint',27,'172237','ff5226','8bcedc','ff5025'],
+    ['Vextor','Coast',81,'eee8e7','063e39','67c463','25564b'],
+    ['Lumex','Pacific',36,'44258a','f82f72','f7b02d','fff3dd'],
+    ['Roxen','Detroit',54,'242436','aee935','f2eeed','dce14e'],
+    ['Radian','Indy',97,'df2439','211f37','fff4dd','272332']
+  ],
   apex:[
     ['Kozan','Grupo A',12,'f3f3eb','ec1b30','101f40','f2ece1'],
     ['Veltra','Monte',32,'082c82','ffe41c','16aaf6','ffc133'],
@@ -168,7 +192,7 @@ const partners=['TEXAL','DUROX','NARIX','HELTO','AXOIL','KORVA','EXERA','VORIX',
 
 export function drawRacing(ctx,s,face,engine){
   const {car,layout:v,accent:A,foil:B,paint:P,team}=s
-  const raid=car==='raptor',gt=car==='velo',hf=car==='stratos'
+  const sil=car==='s15',c7=car==='c7-sport',raid=car==='raptor',gt=car==='velo',hf=car==='stratos'
   const style=raid?'raid':gt||hf&&v%3!==1?'round':'square'
   const W=gt?cream:paper
   const fill=(c,d)=>{ctx.fillStyle=c;ctx.fill(new Path2D(d))}
@@ -225,7 +249,7 @@ export function drawRacing(ctx,s,face,engine){
   // Keep all essential information inside the 128..269 door aperture.
   // Lines and two-tone paint can continue through the wheel openings.
   const sidePaint=()=>{
-    if(car==='apex'){
+    if(car==='apex'||c7||sil){
       switch(v){
         case 0:
           fill(A,'M0 8L140 80L282 0H400L243 100H0Z')
@@ -484,11 +508,11 @@ export function drawRacing(ctx,s,face,engine){
       partner(0,149,50,25,7,v%2!==0)
     }else{
       const rearPlate=[3,5,8].includes(v)
-      const x=rearPlate?234:158,t=rearPlate?164:229
-      number(ctx,s,x,y,raid?55:hf?55:54,style)
-      word(t,y-4,raid?68:71,raid?23:20)
-      partner(1,t-15,y+14,29,9,true)
-      partner(4,t+16,y+14,29,9)
+      const x=c7||sil?(rearPlate?227:173):rearPlate?234:158,t=c7||sil?(rearPlate?175:225):rearPlate?164:229
+      number(ctx,s,x,y,c7||sil?42:raid?55:hf?55:54,style)
+      word(t,y-4,c7||sil?51:raid?68:71,c7||sil?16:raid?23:20)
+      partner(1,t-(c7?12:15),y+14,c7?23:29,9,true)
+      partner(4,t+(c7?12:16),y+14,c7?23:29,9)
       partner(7,108,12,29,8,true)
       partner(3,291,10,26,7)
       if(!hf){
@@ -505,14 +529,14 @@ export function drawRacing(ctx,s,face,engine){
     // screen left, so reflect once here before composing oriented lettering.
     ctx.translate(100,0);ctx.scale(-1,1)
     topPaint()
-    const y=gt?165:hf?105:raid?103:119
-    number(ctx,s,50,y,gt?43:hf?35:raid?39:47,style)
+    const y=c7?128:gt?165:hf?105:raid?103:119
+    number(ctx,s,50,y,c7||sil?38:gt?43:hf?35:raid?39:47,style)
     const cut=engine!==0
-    placed(50,cut?(gt?18:14):gt?34:hf?31:27,Math.PI,()=>{
+    placed(50,cut?(gt?18:14):sil?33:c7?53:gt?34:hf?31:27,Math.PI,()=>{
       if(gt&&!cut){
         number(ctx,s,0,0,45,style)
       }else{
-        const w=hf?43:cut?47:66
+        const w=c7?44:hf?43:cut?47:66
         word(0,0,w,w*.24)
         if(!cut){
           partner(1,-9,12.8,16,5,true)
@@ -521,7 +545,7 @@ export function drawRacing(ctx,s,face,engine){
       }
     })
     if(hf||car==='apex')word(50,hf?175:182,43,10,true)
-    if(!gt)for(const x of [10,90]){
+    if(!gt&&!c7)for(const x of [10,90]){
       placed(x,hf?41:26,x===10?-Math.PI/2:Math.PI/2,()=>partner(v+2,0,0,hf?16:24,5,true))
     }
     return

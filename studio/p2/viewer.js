@@ -1,3 +1,4 @@
+import {modelStrip} from './model-strip.js'
 import {AutoBox} from './gearbox.js'
 import {CarFilm,bindFilm} from './cinema.js'
 import {animeEdges} from './edges.js'
@@ -16,7 +17,8 @@ import {mechanics} from './dynamics.js'
 import {withWheelMotion} from './wheel-motion.js'
 import {putIcons,icon,defaultState,checked,pristine,inspector} from './panel.js'
 
-const photos={apex:'./apex.jpg',stratos:'./stratos.jpg',velo:'./velo.jpg',raptor:'./raptor.jpg'}
+const factoryThumb=id=>'../../src/workshop-thumbs/'+id+'-0.webp'
+const photos={apex:'./apex.jpg',stratos:'./stratos.jpg',velo:'./velo.jpg',raptor:'./raptor.jpg','c7-sport':'./c7-sport.jpg',s15:'./s15.jpg'}
 const el=id=>document.getElementById(id)
 const degree=T.MathUtils.degToRad
 const clamp=T.MathUtils.clamp
@@ -223,7 +225,7 @@ function start(){
   function framing(opt){
     const [azimuth,elevation,width,target]={
       apex:[39.8,27.5,5.64,.59],stratos:[45,27,5.56,.59],
-      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8]
+      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606]
     }[opt.id]
     return {azimuth,elevation,width,target}
   }
@@ -456,6 +458,7 @@ function start(){
     el('reference').src=photos[id]
     el('comparison').style.setProperty('--bg',baseline.floor)
     for(const b of el('models').children)b.setAttribute('aria-pressed',b.dataset.id===id)
+    showCar()
     panel.render();resize();refresh(true);shop.show()
     comparison(wasComparing&&!preset)
     if(!keepCamera&&shop.mode!=='team')focus(shop.mode==='tune'?shop.piece:'hero')
@@ -471,7 +474,7 @@ function start(){
     const b=document.createElement('button')
     b.type='button';b.dataset.id=item.id;b.setAttribute('aria-label',item.name)
     const img=document.createElement('img'),name=document.createElement('span')
-    img.src=photos[item.id];img.alt='';img.draggable=false
+    img.src=factoryThumb(item.id);img.alt='';img.draggable=false
     name.textContent=item.name;b.append(img,name)
     b.onclick=()=>{
       const rear=el('camera').value==='rear'&&!team.active&&!live.on
@@ -480,6 +483,7 @@ function start(){
     }
     el('models').append(b)
   }
+  const showCar=modelStrip(el('models'))
   el('reset').onclick=()=>{
     if(live.on)bench.toggle(false)
     settings.delete(car.opt.id);comparison(false);clock=0;select(car.opt.id,undefined,true)
@@ -609,6 +613,16 @@ function start(){
   if(launch.get('vista')==='bajos'&&!team.active)positionView('under')
   if(launch.get('vista')==='suspension'&&!team.active)positionView('spring')
   if(launch.get('vista')==='trasera'&&!team.active)positionView('rear')
+  if(launch.get('vista')==='frente'&&!team.active)positionView('front')
+  if(id==='s15'&&!team.active){
+    const view=launch.get('vista')
+    const angles={perfil:'side',cenital:'top',bronce:'wheel'}
+    if(Object.hasOwn(angles,view))positionView(angles[view])
+    if(view==='angulo')setView(223,6,1.16,[0,framing(car.opt).target,0])
+    if(view==='zaga')setView(137,19,1.035,[0,framing(car.opt).target,0])
+    if(view==='estudio'){if(workshop)bayButton.click();positionView('hero')}
+    if(view==='trasera'&&launch.get('freno')==='1')el('brakePreview').click()
+  }
   if(launch.get('ampliar')==='1')expand()
   if(launch.get('conducir')==='1')bench.toggle(true)
   else if(launch.get('vista')==='cine'&&workshop&&!reduceMotion.matches)cinema.start()

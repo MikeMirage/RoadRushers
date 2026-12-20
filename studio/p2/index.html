@@ -73,7 +73,15 @@
         <p class="loading" id="state" role="status">Montando el coche…</p>
         <output id="notice" aria-live="polite" hidden></output>
       </div>
-      <nav id="models" aria-label="Cambiar de coche"></nav>
+      <div class="model-picker">
+        <button type="button" aria-label="Ver coches anteriores" aria-controls="models" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <nav id="models" aria-label="Cambiar de coche"></nav>
+        <button type="button" aria-label="Ver más coches" aria-controls="models">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
     </section>
     <aside id="inspector" aria-label="Ajustes del coche">
       <nav id="workModes" aria-label="Personalización">

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stingrai GT · Pocket Racing League</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Pista;src:url(tipos/titular.woff2);font-style:italic;font-weight:800}
+@font-face{font-family:DM;src:url(tipos/lectura.woff2);font-weight:500}
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#11111b;color:#faf8f2;--amarillo:#ffeb37;--suave:#bbbcd0;font:500 15px/1.42 DM,system-ui,sans-serif}
+body,figure,h1,h2,p{margin:0}
+main{max-width:1440px;margin:auto;padding:0 clamp(14px,3vw,42px) 24px}
+header,.tools,h1,nav,figcaption,footer{display:flex;align-items:center}
+header{justify-content:space-between;gap:18px;flex-wrap:wrap;padding:28px 0 22px}
+h1,h2,nav,.tools a,.index,.label{font:italic 800 22px/1 Pista,sans-serif}
+h1{font-size:clamp(40px,6vw,74px);text-transform:uppercase;gap:.21em;letter-spacing:-.02em}
+h1 i{display:inline-block;background:var(--amarillo);height:.76em;width:.11em;box-shadow:.165em 0 var(--amarillo),.33em 0 var(--amarillo);transform:skew(-15deg);margin:0 .42em 0 .12em}
+h1 span{color:var(--amarillo)}
+.label{font-size:19px;color:var(--amarillo);text-transform:uppercase}
+.tools,nav{gap:8px;flex-wrap:wrap}
+a{color:inherit;text-underline-offset:3px}
+.tools a,nav a{text-decoration:none;padding:12px 18px;border-radius:6px}
+.tools a{background:#333345}
+.tools a:first-child{background:var(--amarillo);color:#151522}
+nav{gap:0;border-top:1px solid #323142;border-bottom:1px solid #323142;font-size:20px}
+nav a{color:var(--suave);border-radius:0;padding:14px 0;margin-right:24px}
+nav a.active{color:var(--amarillo);box-shadow:inset 0 -3px var(--amarillo)}
+a:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+.tools a:hover,nav a:hover{color:#11111b;background:#fdfcf2}
+p,footer{color:var(--suave)}
+p{margin:16px 0}
+footer{gap:20px;justify-content:space-between;margin:22px 0 0;flex-wrap:wrap;font-size:14px}
+h2{font-size:30px;margin:20px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+figure{margin:0;min-width:0;background:#212130;overflow:hidden}
+.photo{display:block;cursor:zoom-in}
+.photo:hover img{filter:brightness(1.06)}
+img{width:100%;height:auto;display:block}
+figcaption{padding:12px 16px;gap:12px}
+figcaption span{font:italic 800 23px/1.05 Pista,sans-serif}
+figcaption a{margin-left:auto;font-size:14px;color:var(--amarillo)}
+.index{font-size:18px;color:var(--amarillo)}
+.arte .foto{background:#705567}
+.opticas .photo,.arte .foto{overflow:hidden}
+.opticas .photo img{transform:scale(1.53);transform-origin:50% 55%}
+.opticas figure:nth-child(even) .index{color:#151622;background:var(--amarillo);padding:4px 8px;transform:skew(-7deg)}
+.opticas figure:nth-child(odd) .index{color:var(--suave)}
+.arte .foto img{aspect-ratio:1.39;object-fit:cover;transform:scale(1.006)}
+.pista figure:last-child{grid-column:1/-1;max-width:510px;justify-self:center}
+@media(min-width:1000px){
+  .pista{grid-template-columns:1fr 1fr .62fr}
+  .pista figure:last-child{grid-column:3;grid-row:1 / span 2}
+  .pista figcaption{padding:11px 10px;gap:8px}
+  .pista figcaption span{font-size:20px}
+  .pista a{white-space:nowrap}
+}
+.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.swatches a{display:block;text-decoration:none;background:#262536;min-width:0}
+.swatches a:hover{box-shadow:0 0 0 2px var(--amarillo)}
+.swatches img{background:radial-gradient(ellipse at center 58%,#8e829a,#4f485f);aspect-ratio:416/250;object-fit:contain}
+.swatches strong{font:italic 800 20px/1.13 Pista,sans-serif}
+.finish{padding:10px;display:flex;gap:9px;align-items:center}
+.chip{height:19px;width:9px;transform:skew(-13deg);flex-shrink:0}
+.swatches.base{grid-template-columns:repeat(3,minmax(0,1fr))}
+.print .tools,.print nav,.print footer,.print p,.print figcaption a,.print .swatches.base{display:none}
+.print main{padding:0 22px 20px}.print .grid{gap:10px}.print header{padding:16px 0}
+.print h1{font-size:52px}.print figcaption{padding:9px 12px}
+.print header:after{content:"POCKET RACING LEAGUE";font:italic 800 26px/1 Pista;color:var(--suave)}
+@media(max-width:920px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+header{padding:18px 0 15px;gap:14px}h1{font-size:46px}
+.tools a{font-size:19px;padding:11px 15px}
+nav a{font-size:18px;margin-right:15px;padding:11px 0}
+.grid{grid-template-columns:1fr}
+.swatches,.swatches.base{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.swatches strong{font-size:18px}
+figcaption span{font-size:21px}figcaption{padding:11px}
+footer{gap:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="label">P3 &nbsp; / &nbsp; Gran turismo &nbsp; / &nbsp; Estados Unidos</div><h1><i></i>Stingrai <span>GT</span></h1></div>
+<div class="tools"><a href="coches.html?car=c7-sport&panel=skins&estilo=anime&skin=0">Abrir taller 3D ↗</a><a href="conducir.html">Conducir ↗</a><a href="coches.html?car=c7-sport&estilo=anime&panel=skins&vista=cine&ubicacion=dia">Cine ↗</a></div>
+</header>
+<nav aria-label="Hojas del taller"></nav>
+<p id="info"></p>
+<section id="panel"></section>
+<footer><a href="../taller-vehiculos/index.html">Cuatro coches de referencia</a><a href="../taller-vehiculos/index.html?conceptos=1">Colección de Nano Banana</a><span>Pocket Racing League · Taller de vehículos</span></footer>
+</main>
+<script>
+const groups={
+  portada:['Selección','Amarillo de serie, garras de grafito y escape cuádruple. Pulsa cualquier vista para ampliarla.',['dia','trasera','perfil','equipo']],
+  opticas:['Ópticas','Compara las dos versiones desde la misma cámara. Los faros siguen la curva de las aletas y los pilotos incorporan biseles, guías de posición y reflectores interiores.',['antes-frente','frente','antes-trasera','trasera']],
+  arte:['Diseño','El boceto de Nano Banana junto al modelo 3D del juego, con cámara ortográfica y fondo liso.',['original','estudio','frente','cenital']],
+  luz:['Luces','El mismo coche con luz de día y de noche. Compara la posición roja de los pilotos con el circuito de frenada.',['dia','noche','trasera','freno']],
+  taller:['Mecánica','Bajos de serie, suspensión y ruedas de competición. El kit de circuito incorpora doble plano, aletas y matrícula PRL007.',['bajos','muelle','rueda','disco','circuito','escape']],
+  pista:['Pista','Cámaras del juego y conducción en Sáhara B. La última toma corresponde a un visor táctil de 390 × 844 puntos a doble densidad.',['cine','cine-noche','race','art','movil']],
+  libreas:['Acabados','Pulsa un acabado para probarlo en el taller 3D. La partida solo se actualiza si confirmas una instalación.']
+}
+const labels={
+  'antes-frente':'Frontal','antes-trasera':'Trasera · posición',
+  dia:'Tres cuartos · día',trasera:'Trasera · posición',perfil:'Perfil',equipo:'Cambio de ruedas',
+  original:'Nano Banana · concepto C7',estudio:'Stingrai GT · modelo 3D',frente:'Frontal',cenital:'Cenital',
+  noche:'Tres cuartos · noche',freno:'Trasera · freno',bajos:'Bastidor y doble línea de escape',muelle:'Suspensión delantera',
+  rueda:'Llantas y neumáticos',disco:'Frenos al rojo',circuito:'Kit de circuito',escape:'Doble plano y escapes',
+  cine:'Cine · pista de día','cine-noche':'Cine · pista de noche',race:'Argent Endurance',art:'Mantarraya',movil:'Sáhara B · móvil'
+}
+const finishes=/*acabados*/[]
+const params=new URLSearchParams(location.search)
+const group=Object.hasOwn(groups,params.get('hoja'))?params.get('hoja'):'portada'
+if(params.has('lamina'))document.body.classList.add('print')
+document.querySelector('nav').innerHTML=Object.entries(groups).map(([key,[name]])=>
+  '<a href="?hoja='+key+'" '+(group===key?'class="active" aria-current="page"':'')+'>'+name+'</a>').join('')
+document.getElementById('info').textContent=groups[group][1]
+const panel=document.getElementById('panel')
+function workshop(key,skin=0){
+  if(key==='movil')return 'conducir.html'
+  const q={car:'c7-sport',panel:'skins',estilo:'anime',skin,ambiente:['noche','trasera','freno'].includes(key)?'noche':'dia'}
+  if(['trasera','escape','freno'].includes(key))q.vista='trasera'
+  if(key==='muelle')q.vista='suspension'
+  if(key==='bajos')q.vista='bajos'
+  if(key==='art'||key==='race')q.skin=key==='art'?1:11
+  if(key.startsWith('cine'))Object.assign(q,{vista:'cine',ubicacion:key==='cine'?'dia':'noche'})
+  if(key==='equipo')Object.assign(q,{panel:'team',act:'rims',rims:2,tires:2,brakes:3,lettering:1,label:'PRL'})
+  if(['circuito','escape'].includes(key))Object.assign(q,{bodykit:3,wing:3,engine:2,exhaust:3,brakes:3,rims:2,tires:2,lettering:1,label:'PRL',plate:'PRL007'})
+  if(['rueda','disco'].includes(key))Object.assign(q,{panel:'tune',pieza:'lettering',rims:1,tires:2,brakes:2,lettering:1,label:'PRL'})
+  return 'coches.html?'+new URLSearchParams(q)
+}
+function strip(list,base=false){
+  return '<div class="swatches'+(base?' base':'')+'">'+list.map(({name,index,paint,accent})=>
+    '<a href="'+workshop('skin',index)+'"><img alt="" src="acabados/'+index+'.webp"><div class="finish"><i class="chip" style="background:linear-gradient('+paint+' 58%,'+accent+' 58%)"></i><strong>'+name+'</strong></div></a>'
+  ).join('')+'</div>'
+}
+if(group==='libreas'){
+  panel.innerHTML=strip(finishes.slice(0,1),true)+'<h2>Competición</h2>'+strip(finishes.slice(11))+
+    '<h2>Ilustradas</h2>'+strip(finishes.slice(1,11))
+}else{
+  panel.className='grid '+group
+  panel.innerHTML=groups[group][2].map((key,i)=>{
+    const src=key==='original'?'concepto.jpg':'vistas/c7-sport-'+key+'.jpg'
+    const historical=key==='original'||key.startsWith('antes-')
+    const text=historical?'Ampliar':key==='movil'?'Conducir':'Taller 3D'
+    const link=historical?src:workshop(key)
+    const badge=group==='opticas'?(historical?'ANTES':'AHORA'):'0'+(i+1)
+    return '<figure><a class="photo '+(['original','estudio'].includes(key)?'foto':'')+'" href="'+src+'"><img src="'+src+'" alt="'+labels[key]+'"></a><figcaption><b class="index">'+badge+'</b><span>'+labels[key]+'</span><a href="'+link+'">'+text+' ↗</a></figcaption></figure>'
+  }).join('')
+}
+</script>
+</body>
+</html>

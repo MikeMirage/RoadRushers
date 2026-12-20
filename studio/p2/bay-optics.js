@@ -185,7 +185,8 @@ export function headlightAir(scene){
   const uniforms={clock,strength,colour,size,left:{value:left},right:{value:right},
     ahead:{value:ahead},up:{value:up},across:{value:across},
     spread:{value:0},air:{value:0},pixel:{value:1}}
-  const n=6,centres=new T.BufferAttribute(new Float32Array(n*12),3).setUsage(T.DynamicDrawUsage)
+  // Two main lights, four roof spots on the Badlands and four rally pods.
+  const n=2+4+4,centres=new T.BufferAttribute(new Float32Array(n*12),3).setUsage(T.DynamicDrawUsage)
   const glare=new T.BufferGeometry(),uv=[],indices=[],factors=[]
   for(let i=0;i<n;i++){
     const k=i*4

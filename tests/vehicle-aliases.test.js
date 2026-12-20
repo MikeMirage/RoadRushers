@@ -1,0 +1,25 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {catalog} from '../studio/p2/cars.js'
+import {catalogSlot,slotKeys} from '../src/catalog-slot.js'
+import {VEHICLES} from '../src/game-catalog.js'
+import {VEHICLES as physics} from '../src/config.js'
+import {silviaTrial} from '../studio/p2/silvia.js'
+
+test('garage, catalogue and preview use the same public names without altering saved keys or performance',()=>{
+  const expected={s15:'Silver S15','c7-sport':'Stingrai GT',velo:'Kobra 427',c992:'Karrera 992'}
+  for(const spec of catalog){
+    const slot=catalogSlot(spec.id==='raptor'?'coda':spec.id)
+    assert.equal(slot.name,spec.name)
+    if(spec.id in expected)assert.equal(spec.name,expected[spec.id])
+  }
+  const silver=silviaTrial(VEHICLES.find(v=>v.id==='c7-sport'))
+  assert.equal(silver.name,expected.s15)
+  assert.ok(!slotKeys.includes(silver.id))
+  assert.equal(slotKeys.length,54)
+  assert.deepEqual(VEHICLES.map(v=>v.id),physics.map(v=>v.id))
+  VEHICLES.forEach((car,i)=>{
+    assert.deepEqual(car.handling,physics[i].handling)
+    assert.doesNotMatch([car.name,car.modelName,car.description,car.inspiration].join(' '),/\b(?:Nissan|Silvia|Cobra|Corvette|Stingray|Porsche|Chevrolet|Lancer Evolution)\b/i)
+  })
+})

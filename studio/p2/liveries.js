@@ -3,6 +3,30 @@ import {racing,drawRacing} from './racing.js'
 // The collection is painted in normalized panel coordinates, independent
 // of texture resolution. All motifs, race marks and numerals are local art.
 const collection={
+  s15:[
+    ['sakura','Sakura nocturna',15,'29234d','ff86aa','d58a52','6056ca'],
+    ['tanuki','Tanuki turbo',55,'dc7242','f9ce70','573f4d','48bbad'],
+    ['ramen','Ramen de guardia',88,'fff4d9','f63c48','e33327','2f9db6'],
+    ['moon','Luna carmesí',37,'0c324e','f94454','d78848','30c2da'],
+    ['lantern','Farol de Kioto',64,'c3193b','ffbd52','ffbe51','532963'],
+    ['fold','Vuelo de papel',21,'66c9d7','f8eee3','fc6338','ff553a'],
+    ['mount','Nieve en Fuji',39,'193988','75f3ef','fff5cc','f7426b'],
+    ['vinyl','Radio Tokio',90,'901e6b','ffbe29','ffc153','36eed1'],
+    ['maple','Puerto de otoño',46,'fabe46','ea3528','394765','ad3250'],
+    ['golden-buddha','The Golden Buddha',8,'171226','f8c45a','d69c40','943031']
+  ],
+  'c7-sport':[
+    ['ray','Mantarraya',7,'024672','15d4d8','fff3d4','ff6458'],
+    ['helmet','Última vuelta',17,'ffbe0e','e63835','263557','1766b4'],
+    ['jet','Mach uno',64,'fff5d7','246db5','cf243e','fe403f'],
+    ['burn','Goma caliente',99,'2b2044','ff4250','f3ac24','ffc425'],
+    ['owl','Búho nocturno',31,'43327c','ba84fa','72e0e7','2cdeca'],
+    ['gator','Pantano',52,'3c9562','ffae38','ffd55d','b8ea47'],
+    ['tide','Marea roja',23,'b3193c','f99540','fff8dc','3ad6da'],
+    ['orbit7','Cabo lunar',8,'111d3e','e961ff','49ebff','30d5ff'],
+    ['cruise','Atardecer',56,'ffc5bf','f6356e','153651','ffac26'],
+    ['spark','Chispa V8',88,'f1ead6','cb293e','184da2','2d86ef']
+  ],
   apex:[
     ['wave','Mar de Japón',7,'07479c','ff492f','fff7dd','29cfee'],
     ['kitsune','Zorro de Inari',23,'d82c42','ffa527','ffce39','eb394a'],
@@ -58,6 +82,14 @@ export const skins=Object.fromEntries(Object.entries(collection).map(([car,list]
     paint:'#'+paint,accent:'#'+accent,rim:'#'+rim,foil:'#'+foil
   })).concat(racing[car])
 ]))
+// Saved placeholder finishes used the Evo list. Match within each collection,
+// retaining the old key on disk until the player installs a part.
+export function fittedSkin(model,value){
+  if(model!=='c7-sport'||typeof value!=='string'||!value.startsWith('apex-'))return value
+  const index=skins.apex.findIndex(item=>item.id===value)
+  return skins[model][index]?.id??value
+}
+
 const K='#101328',W='#fff5db',R='#f03b32',Y='#ffbf29',C='#39d7df',N='#32405c'
 const tau=Math.PI*2
 // Fill, keyline and reflection helpers keep each insignia editable. Positive
@@ -87,6 +119,193 @@ function emblem(ctx,s){
   const fang=(x,y,r=1)=>at(x,y,0,()=>{ctx.scale(r,r);p(W,'M0 0L8 0L4 12Z')})
   const eye=(color=Y)=>{p(color,'M20 42L43 51Q27 59 20 42Z',4);e(K,33,49,2,4)}
   switch(s.motif){
+    case 'sakura':
+      disc(B)
+      spin(5,()=>{
+        p(A,'M0 4Q-26 -18 -9 -40L0 -33L9 -40Q26 -18 0 4Z',5)
+        p(W,'M-2 -9Q-16 -17 -9 -31Q-9 -21 -2 -9Z')
+        l(K,'M0 -5V-18',2);e(Y,0,-18,3)
+      },.1)
+      e(Y,50,50,9,9,5);star(50,50,6);star(82,18,9);star(12,57,6);break
+    case 'tanuki':
+      disc(B)
+      pair(()=>{e(K,24,31,14);e(A,24,31,8)})
+      p(A,'M50 22Q79 21 88 61Q74 85 50 86Q26 85 12 61Q21 21 50 22Z',7)
+      pair(()=>{p(K,'M17 56Q21 30 47 48L47 60Q38 73 17 56Z');e(W,35,52,6);e(K,37,53,3)})
+      e(W,50,67,18,10);e(K,50,61,7,5)
+      p(B,'M45 24Q47 3 77 9Q71 30 45 24Z',5)
+      l(K,'M48 23L63 16M50 63V68Q58 76 61 67M50 68Q42 76 39 67',2);break
+    case 'ramen':
+      disc(A)
+      l(K,'M50 51L87 7M57 56L97 19',6)
+      l(Y,'M26 46C12 24 37 18 41 30S51 41 51 29S64 18 70 25',6)
+      p(W,'M9 43H91Q87 70 63 78V85H37V78Q13 70 9 43Z',7)
+      e(Y,52,44,36,7,3);e(W,42,41,13,9,4);e(R,42,41,6)
+      p(B,'M16 54H84L79 63H21Z');l(K,'M30 69Q50 80 70 69',3);star(23,15,8);break
+    case 'moon':
+      disc(A)
+      e(K,59,36,29);e(W,53,28,18);e(K,61,23,17)
+      p(K,'M3 75L17 51L24 62L44 36L68 63L83 46L98 75L52 94Z')
+      p(B,'M22 73L44 40L65 65L44 53L49 68L39 59Z')
+      l(W,'M7 76H53M41 83H79M59 70H94',4);star(21,36,9);star(73,34,6);break
+    case 'lantern':
+      disc(B)
+      p(K,'M37 9H63V21H37ZM35 72H65V81H35ZM43 81H57L60 97L50 92L40 97Z')
+      e(A,50,47,31,29,7)
+      for(let j=-2;j<=2;j++)l(K,'M23 '+(46+j*8)+'Q50 '+(53+j*7)+' 77 '+(46+j*8),1.7)
+      e(W,50,47,17,20,4)
+      p(R,'M48 31L39 51H48L44 63L61 43H52L57 31Z');star(13,38,8);star(86,62,8);break
+    case 'fold':
+      disc(B)
+      p(A,'M6 50L94 15L68 85L46 65L31 82L32 60Z',7)
+      p(K,'M92 18L32 61L32 80L46 64L68 83L46 59Z')
+      p(C,'M41 64L72 39L40 70Z');p(Y,'M9 51L32 54L60 36Z')
+      l(W,'M7 73L23 64M20 88L28 81M41 93L54 80',4);star(30,21,10);break
+    case 'mount':
+      disc(B)
+      e(Y,66,29,14)
+      p(K,'M-1 75Q19 68 38 26H57Q76 66 101 75L50 91Z',4)
+      p(W,'M26 53L41 29H55L71 55L55 44L53 52L46 43L37 56L38 45Z')
+      p(A,'M17 71L41 56L34 70L57 55L52 66L69 63L86 72L51 87Z')
+      l(W,'M4 67Q17 61 35 69M40 78Q60 68 91 78M10 34H31M64 39H91',4);break
+    case 'vinyl':
+      disc(A)
+      e(K,46,51,34)
+      for(const r of [18,23,28])l(B,'M'+(46-r)+' 51Q'+(46-r)+' '+(51-r)+' 46 '+(51-r),2)
+      e(R,46,51,13);e(W,46,51,5)
+      p(B,'M60 45V20L95 12V30L73 35V58Q73 69 57 69C37 67 43 45 60 45Z',6)
+      star(23,66,9);star(43,14,6);star(80,75,12);break
+    case 'maple':
+      disc(B)
+      p(A,'M48 75L16 79L25 66L2 47L20 49L16 27L36 41L36 18L43 24L50 3L57 24L64 18L64 41L84 27L80 49L98 47L75 66L84 79L52 75L50 98Z',6)
+      l(K,'M50 82V31M50 70L26 46M50 70L74 46M28 68H72',3)
+      p(Y,'M44 44L50 18L52 38L48 35Z');star(79,14,7);break
+    case 'golden-buddha': {
+      // Embossed portrait, concentric aureole and lacquered sun.
+      const deep='#431e23',gold='#ffcf60',shine='#ffefac',shade='#a95419'
+      const tone=ctx.createLinearGradient(19,15,71,83)
+      for(const [t,c] of [[0,shade],[.24,shine],[.46,gold],[.78,'#ec9326'],[1,shine]])tone.addColorStop(t,c)
+      e(K,50,50,47,47,2,gold);e(B,50,50,41,41,2,gold)
+      spin(24,j=>{p(j%2?gold:shine,'M-1 -40L0 -30L1 -40Z')})
+      e(deep,50,50,33,33,2,gold)
+      pair(()=>{
+        p(tone,'M49 60Q43 74 29 75L17 84Q28 91 50 94Z',3,deep)
+        p(gold,'M32 43C18 34 23 53 26 62Q28 70 34 63Z',3,deep)
+        l(shade,'M27 47L29 56',2)
+      })
+      p(tone,'M50 21Q27 20 31 49L34 62Q37 69 47 73H53Q63 69 66 62L69 49Q73 20 50 21Z',4,deep)
+      p('#e79322','M57 31Q69 40 62 59L54 69Q69 65 68 38Z')
+      p(shine,'M34 42Q39 34 50 34L41 32L34 35Z')
+      e(deep,50,17,9,9,2,gold)
+      p(deep,'M29 44C24 8 76 8 71 44L63 34Q50 29 37 34Z',2,gold)
+      for(const [y,n] of [[17,2],[23,4],[28,5]])for(let j=0;j<n;j++)
+        e(tone,50+(j-(n-1)/2)*6.8,y,2.3)
+      pair(()=>{
+        l(deep,'M34 44Q40 39 47 46',2.1)
+        p(deep,'M34 48Q40 51 46 49Q40 55 34 48Z')
+        l(shine,'M36 55L41 56',1.3)
+        l(deep,'M22 83Q34 85 41 76',1.7)
+      })
+      e(B,50,39,2.3);l(shade,'M50 47L47 56Q50 59 53 56',1.9)
+      p(deep,'M42 61Q50 65 58 61Q50 70 42 61Z')
+      l(shine,'M47 67L53 67',1.6)
+      l(deep,'M29 80Q50 89 70 75M45 92Q66 88 76 80',2.4)
+      star(15,32,6,shine);star(84,68,7,shine)
+      break
+    }
+    case 'golden-lotus':
+      e(K,50,50,45,45,2,A);e(B,50,50,39,39,1.4,A)
+      spin(8,()=>{
+        p(A,'M0 -36Q15 -20 0 -4Q-15 -20 0 -36Z',3,K)
+        p(W,'M0 -32Q9 -21 0 -11Z')
+      })
+      spin(8,()=>p(A,'M0 -45L3 -34L0 -29L-3 -34Z'),Math.PI/8)
+      e(K,50,50,10,10,2,A);star(50,50,7,W);break
+    case 'ray':
+      disc(B)
+      p(K,'M48 58Q70 74 53 97Q63 78 44 69Z')
+      p(A,'M4 24Q24 29 37 25L45 18L50 24L56 18L63 25Q76 30 96 24Q88 51 59 61L50 75L41 61Q10 50 4 24Z',7)
+      pair(()=>{
+        p(W,'M11 30Q24 38 39 31Q27 45 47 60Q25 55 11 30Z')
+        p(K,'M24 34L46 37Q32 45 24 34Z');e(Y,36,37,2)
+        l(K,'M22 44L33 50M29 52L38 56',2)
+      })
+      star(73,72,8);break
+    case 'helmet':
+      disc(B)
+      p(W,'M15 48C15 4 75 5 81 45L72 51L87 67L83 79H29L20 68Z',8)
+      p(A,'M19 39Q23 13 56 17L37 31L63 29L48 38Z')
+      p(K,'M36 43L84 40L79 56L44 64Z');p(B,'M45 47L79 44L72 52L56 56Z')
+      p(A,'M26 59L34 62L47 74H30Z');l(K,'M62 68H76M66 72H80',3)
+      e(Y,35,51,8,8,5);e(K,35,51,4);star(64,29,9)
+      break
+    case 'jet':
+      disc(B)
+      p(Y,'M14 87L28 58L43 75L10 95L20 81Z',6)
+      p(A,'M23 52L11 56Q16 38 39 36L65 62Q64 79 42 89L46 73Z',6)
+      p(W,'M23 57Q35 17 87 10Q83 64 43 76Z',7)
+      p(A,'M57 21Q74 14 84 13L78 39Z')
+      e(K,54,44,13);e(C,54,44,8);star(50,40,6);star(20,22,9);star(80,72,10)
+      break
+    case 'burn':
+      p(A,'M11 74Q3 50 35 25L35 45L56 6L62 35L90 11L83 49Q99 82 54 93Z',9,W)
+      p(B,'M19 64L33 39L43 55L57 27L61 51L82 34L80 62Z',4)
+      e(K,47,62,31,31,5);e(W,47,62,22)
+      at(47,62,0,()=>{
+        for(let i=0;i<6;i++)at(0,0,tau*i/6,()=>p(K,'M-3-5L-8-19L5-18L3-5Z'))
+        e(A,0,0,7,7,4)
+      })
+      star(68,48,9);break
+    case 'owl':
+      disc(A)
+      p(N,'M10 16L39 29L50 24L64 29L90 16L84 61L50 88L15 60Z',6)
+      pair(()=>{
+        p(W,'M16 36Q35 36 48 50L46 70Q25 67 16 36Z')
+        e(B,33,51,12,12,4);e(K,35,50,7);e(W,32,47,3)
+        p(K,'M13 31L49 47L48 51L20 40Z')
+      })
+      p(Y,'M42 62L50 54L58 62L50 74Z',4);star(48,15,9)
+      break
+    case 'gator':
+      disc(A)
+      p(B,'M9 55L16 30L25 34L27 18L40 29Q57 20 61 44L82 43L89 36L96 57L84 73L39 80L11 68Z',7)
+      p(K,'M21 49Q50 61 93 52L81 69L37 70Z')
+      for(let i=0;i<5;i++)fang(33+10*i,54+Math.sin(i)*2,.86)
+      e(W,45,39,10,10,4);e(K,49,39,3,6);e(K,84,47,3)
+      l(K,'M17 59L25 63M22 65L29 68',3);star(73,25,9)
+      break
+    case 'tide':
+      disc(A)
+      p(B,'M7 75Q24 68 30 43Q43 7 80 30L92 47L73 41L79 53Q62 39 57 55Q50 73 89 65L79 79Q48 99 7 75Z',7)
+      p(W,'M31 48Q44 17 77 32L85 42L72 37L69 45L62 40L57 47L49 43L49 55L41 50L36 62Z')
+      p(K,'M20 76Q42 72 47 58Q46 76 74 79Q53 87 20 76Z')
+      for(const [x,y,r] of [[21,32,5],[13,44,3],[72,58,4]])e(W,x,y,r,r,3)
+      star(62,17,9);break
+    case 'orbit7':
+      disc(K)
+      for(const [x,y] of [[27,21],[66,17],[28,82],[79,64]])star(x,y,6)
+      e(A,50,50,28,28,5,W)
+      l(B,'M28 47Q47 54 71 39M34 63L60 68',5)
+      p(B,'M20 49Q-18 83 50 54Q112 27 75 35L73 29Q127 17 56 62Q-23 99 18 43Z',4)
+      star(49,32,9);star(81,44,8);break
+    case 'cruise':
+      disc(A)
+      e(B,55,42,26)
+      for(let i=0;i<4;i++)l(A,'M23 '+(42+i*6)+'h60',2+i*.6)
+      p(K,'M16 67Q46 78 85 58L80 77Q55 93 32 82ZM21 75Q40 58 34 33L38 32Q46 59 30 77Z')
+      p(K,'M36 33Q20 15 8 41L26 32L16 49L37 37Q60 44 56 55L62 42L45 32L64 31Q51 14 37 29Q37 13 23 13Z')
+      l(W,'M63 20L68 23L75 18M49 79L68 75',3);star(75,47,7)
+      break
+    case 'spark':
+      disc(B)
+      pair(()=>{
+        p(W,'M11 27L41 20L47 44L17 53Z',6)
+        l(K,'M14 34L43 27M15 41L44 34',3)
+        l(K,'M30 46L56 76',13);l(W,'M30 46L56 76',6)
+        e(A,30,44,5,5,3)
+      })
+      p(Y,'M56 8L31 54H48L41 92L70 40L53 43Z',6);star(80,64,9)
+      break
     case 'wave':
       disc(A,55,47,38)
       p(Y,'M20 56L43 42L49 43L63 35L92 57Z')
@@ -522,9 +741,46 @@ function body(ctx,s,face,engine){
   const A=s.accent,B=s.foil,P=s.paint,v=s.layout
   function draw(c,d){ctx.fillStyle=c;ctx.fill(new Path2D(d))}
   const box=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
-  function stamp(x,y,width,tilt=0){
+  function stamp(x,y,width,tilt=0,motif=s.motif){
     ctx.save();ctx.translate(x,y);ctx.rotate(tilt);ctx.scale(width/100,width/100);ctx.translate(-50,-50)
-    emblem(ctx,s);ctx.restore()
+    emblem(ctx,motif===s.motif?s:{...s,motif});ctx.restore()
+  }
+  if(s.motif==='golden-buddha'){
+    // The ink changes with the panel. Keep the open lotus on the roof so
+    // the chase view reads as one mark, even at a few dozen pixels.
+    const foil=ctx.createLinearGradient(0,0,face==='side'?365:100,56)
+    for(const [t,c] of [[0,'#d88a22'],[.3,'#fff2a0'],[.55,A],[.82,'#c67b25'],[1,'#ffda62']])
+      foil.addColorStop(t,c)
+    function wave(x,y,r){
+      ctx.save();ctx.translate(x,y);ctx.scale(r,r)
+      draw(foil,'M-9 0C-15 -4 -7 -13 -2 -9C3 -22 19 -7 10 -1C16 -4 21 3 12 4H-25Q-26 0 -9 0Z')
+      draw(P,'M3 -3C11 -5 7 -12 2 -10C13 -14 15 -1 3 -3ZM-15 1H5L-7 2Z')
+      ctx.restore()
+    }
+    if(face==='side'){
+      draw(B,'M0 32Q92 7 150 54Q205 91 259 48Q322 -7 400 16L400 51Q346 12 275 61Q184 116 113 61Q54 25 0 69Z')
+      draw(foil,'M0 28Q79 6 151 46Q84 15 0 37ZM158 63Q217 91 280 37Q325 -4 400 6Q337 2 287 39Q212 104 158 63Z')
+      draw(foil,'M0 47Q60 24 113 52Q22 36 0 79ZM252 67Q324 17 398 34L400 63Q334 23 252 67Z')
+      box(foil,0,90,400,5);box(B,0,96,400,4);box(A,0,86,400,1)
+      wave(139,34,.87);wave(278,42,.85);wave(177,77,.52)
+      raceNumber(ctx,s,162,55,.69)
+      stamp(218,46,82)
+    }else if(face==='top'){
+      for(let k=0;k<2;k++){
+        ctx.save()
+        if(k){ctx.translate(100,0);ctx.scale(-1,1)}
+        draw(B,'M0 0Q26 44 10 102Q4 122 31 200H12L0 164Z')
+        draw(foil,'M2 0Q31 35 16 105Q12 144 45 200H32Q11 151 13 106Q26 38 0 13Z')
+        draw(foil,'M11 0Q27 32 23 63Q24 29 9 4ZM0 31Q12 54 4 94Z')
+        ctx.restore()
+      }
+      box(A,0,189,100,2)
+      if(engine)for(const x of [19,81])stamp(x,32,23,0,'golden-lotus')
+      else stamp(50,32,57,Math.PI)
+      stamp(50,119,43,0,'golden-lotus')
+      wave(29,172,.5);wave(68,174,.67)
+    }else stamp(50,50,98)
+    return
   }
   // Panels share a palette. The break in each graphic lands at a door seam
   // or glass edge, away from the wheel cutouts.
@@ -539,7 +795,15 @@ function body(ctx,s,face,engine){
     ctx.save();ctx.translate(0,7);draw(W,side);ctx.restore()
     draw(A,side)
     box(K,0,91,400,9);box(B,0,86,400,4)
-    if(s.car==='apex'){
+    if(s.car==='s15'){
+      draw(K,'M0 68L107 76Q215 68 295 29L400 11L400 24Q290 29 242 84L133 82Z')
+      draw(B,'M28 77Q173 81 339 32L304 51Q198 78 119 83Z')
+      for(let i=0;i<4;i++)draw(i%2?W:B,'M'+(257+i*13)+' 72l19 -19h7l-16 19Z')
+    } else if(s.car==='c7-sport'){
+      draw(K,'M3 76L159 62L293 26L396 8L225 68L132 74Z')
+      draw(B,'M81 91L193 61L366 29L308 49L212 61Z')
+      for(let j=0;j<3;j++)draw(j===1?W:B,'M'+(245+j*16)+' 84l39 -25h10l-34 25Z')
+    } else if(s.car==='apex'){
       draw(K,'M63 76L176 55L292 10L239 46L354 30L185 76Z')
       draw(B,'M180 66L290 11L268 31L386 9L236 55Z')
       for(let i=0;i<5;i++)draw(i%2?W:K,'M'+(265+i*11)+' 14l11 -9h7l-11 9Z')
@@ -554,12 +818,20 @@ function body(ctx,s,face,engine){
       for(let j=0;j<3;j++)for(let i=0;i<11;i++)box((i+j)%2?B:K,251+i*7+j*3,24+j*6,7,6)
     }
     for(let i=0;i<3;i++)draw(i===0?A:i===1?W:K,'M'+(98+i*13)+' 31l15 -14h9l-15 14Z')
-    raceNumber(ctx,s,151,47,.84)
-    stamp(211,s.car==='velo'?43:48,s.car==='velo'?81:91,-.055)
+    if(s.car==='s15'){
+      raceNumber(ctx,s,163,47,.74)
+      stamp(218,49,79,-.055)
+    }else if(s.car==='c7-sport'){
+      raceNumber(ctx,s,172,49,.67)
+      stamp(221,49,70,-.055)
+    }else{
+      raceNumber(ctx,s,151,47,.84)
+      stamp(211,s.car==='velo'?43:48,s.car==='velo'?81:91,-.055)
+    }
     draw(W,'M255 65L302 61L288 66L254 69Z')
     draw(K,'M254 71L286 68L278 73L253 75Z')
   } else if(face==='top'){
-    const inset=s.car==='velo'?31:s.car==='apex'?13:s.car==='stratos'?21:8
+    const inset=s.car==='c7-sport'?18:s.car==='velo'?31:s.car==='apex'?13:s.car==='stratos'?21:8
     for(const sign of [-1,1]){
       ctx.save();if(sign<0){ctx.translate(100,0);ctx.scale(-1,1)}
       box(W,inset,0,11,200);box(A,inset+2,0,7,200);box(B,inset-4,0,3,200)
@@ -573,13 +845,13 @@ function body(ctx,s,face,engine){
     // Bonnet reads from the front. Roof and tonneau read from chase view.
     const layouts={
       apex:   [29,50,116,55], stratos:[32,50,105,37],
-      velo:   [35,56,165,47], raptor: [28,49,102,42]
+      velo:   [35,56,165,47], raptor: [28,49,102,42], 'c7-sport':[51,38,128,39],s15:[33,47,119,40]
     }
     const [bonnet,size,roof,roofSize]=layouts[s.car]
     if(engine>=2 && s.car==='stratos'){
       // Stay in front of the scoop and between the retractable lamp hinges.
       stamp(50,18,30,Math.PI)
-    } else if(engine>=2 || (engine===1 && s.car==='apex')){
+    } else if(engine>=2 || (engine===1 && (s.car==='apex'||s.car==='c7-sport'||s.car==='s15'))){
       // The blower and its support displace the artwork onto both fenders.
       const width=s.car==='raptor'?23:25
       for(const x of [20,80])stamp(x,bonnet-2,width,Math.PI)

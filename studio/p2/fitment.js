@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {buildCar,catalog} from './cars.js'
-import {skins,drawLivery} from './liveries.js'
+import {skins,drawLivery,fittedSkin} from './liveries.js'
 import {partLabels,installParts} from './parts.js'
 import {powerLabels,installPower} from './power.js'
 
@@ -9,11 +9,14 @@ import {flanks,inscription,fitLettering,mountLettering} from './sidewall.js'
 
 export const options={...partLabels,plateStyle:plateStyles,lettering:flanks,...powerLabels}
 export const keyFor=id=>'prl.p2.garage.1.'+id
-export const findSkin=(id,kit)=>skins[id]?.find(row=>row.id===kit.skin)
+export function findSkin(id,kit){
+  const key=fittedSkin(id,kit.skin)
+  return skins[id]?.find(row=>row.id===key)
+}
 export function validateKit(id,values){
   const result={skin:findSkin(id,values||{})?.id||'',label:inscription(values?.label),plate:registration(id,values?.plate)}
   for(const [key,list] of Object.entries(options)){
-    const v=values?.[key]
+    const v=values?.[key]??(id==='s15'&&key==='plateStyle'?3:0)
     result[key]=Number.isInteger(v)&&v>0&&v<list.length?v:0
   }
   return result
@@ -50,6 +53,11 @@ export function installation(slot,model,previous,next,preferred){
   }
   let stored
   try{stored=JSON.parse(globalThis.localStorage?.getItem(keyFor(slot))||'null')}catch{}
+  if(slot==='c7-sport'&&model===slot&&(!stored?.model||stored.model==='apex')&&Array.isArray(stored?.acquired)){
+    stored.acquired=stored.acquired.map(k=>typeof k==='string'&&k.startsWith('skin=')?
+      'skin='+fittedSkin(model,k.slice(5)):k)
+    stored.model=model
+  }
   const list=Array.isArray(stored?.acquired)&&(!stored.model||stored.model===model)?stored.acquired:[]
   const owned=new Set(list.filter(k=>valid.has(k)))
   const fresh=[]
@@ -150,7 +158,8 @@ export function wrapCar(car,scale=1){
   const {body,opt,materials:m,skin}=car
   const [front,rear,width,belly,belt]={
     apex:[2.04,2,.96,.14,1.015],velo:[1.946,1.895,.98,.175,.815],
-    stratos:[2.05,2,.98,.14,.91],raptor:[2.29,2.305,1.04,.36,1.112]
+    stratos:[2.05,2,.98,.14,.91],raptor:[2.29,2.305,1.04,.36,1.112],
+    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928]
   }[opt.id]
   const top=wrapTexture(skin,'top',scale,car.kit.engine),side=wrapTexture(skin,'side',scale)
   body.updateWorldMatrix(true,true)

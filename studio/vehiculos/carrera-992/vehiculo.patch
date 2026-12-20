@@ -1,0 +1,982 @@
+diff --git a/src/catalog-slot.js b/src/catalog-slot.js
+--- a/src/catalog-slot.js
++++ b/src/catalog-slot.js
+@@ -19,5 +19,6 @@
+ slots.set('c7-sport',{id:'c7-sport',model:'c7-sport',name:'Stingray GT',placeholder:false,skin:0});
+ // P2 trial only. Keep it out of the ordered list of awards and purchases.
+ const preview={id:'s15',model:'s15',name:'Silvia S15',placeholder:false,skin:0};
+-export const catalogSlot=id=>id===preview.id?preview:slots.get(id)??slots.get('apex');
++const coupe={id:'c992',model:'c992',name:'Carrera 992',placeholder:false,skin:0};
++export const catalogSlot=id=>id===coupe.id?coupe:id===preview.id?preview:slots.get(id)??slots.get('apex');
+ export const slotKeys=[...slots.keys()];
+diff --git a/src/time-attack-canvas.js b/src/time-attack-canvas.js
+--- a/src/time-attack-canvas.js
++++ b/src/time-attack-canvas.js
+@@ -399,7 +399,7 @@
+ 
+ // The overhead renders have one common scale (96 px = 2.56 m). Keep the
+ // lamp centres in the same pixel coordinates so braking follows each chassis.
+-const rearLamps={apex:[26,162],stratos:[26,162],velo:[26,154],raptor:[35,173],'c7-sport':[23,166],s15:[25,163]};
++const rearLamps={apex:[26,162],stratos:[26,162],velo:[26,154],raptor:[35,173],'c7-sport':[23,166],s15:[25,163],c992:[27,167]};
+ function sprite(id){
+   const model=catalogSlot(id).model;
+   return {...workshopImage(id,'top'),model,lamps:rearLamps[model]};
+diff --git a/src/workshop-vehicle.js b/src/workshop-vehicle.js
+--- a/src/workshop-vehicle.js
++++ b/src/workshop-vehicle.js
+@@ -40,8 +40,8 @@
+   return palette(catalogSlot(id).model,resolveWorkshopKit(id));
+ }
+ 
+-const scales={apex:.864,stratos:.855,velo:.935,raptor:.735,'c7-sport':.864,s15:.864};
+-const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305,'c7-sport':-2,s15:-2};
++const scales={apex:.864,stratos:.855,velo:.935,raptor:.735,'c7-sport':.864,s15:.864,c992:.864};
++const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305,'c7-sport':-2,s15:-2,c992:-2};
+ const rims={classic:0,sport:1,mesh:2,rally:3,offroad:1};
+ const tires={road:0,street:0,sport:1,slick:2,'all-terrain':3};
+ 
+diff --git a/studio/p2/cars.js b/studio/p2/cars.js
+--- a/studio/p2/cars.js
++++ b/studio/p2/cars.js
+@@ -4,6 +4,7 @@
+ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+ 
++import {carrera,carreraHull,carreraCabin,carreraShoulder,carreraWidth,carreraFlank,buildCarrera} from './carrera.js'
+ import {silvia,silviaHull,silviaCabin,buildSilvia} from './silvia.js'
+ import {stingray,stingrayHull,stingrayCabin,buildStingray} from './stingray.js'
+ 
+@@ -12,7 +13,7 @@
+   {id:'stratos',name:'Orbite HF',type:'Cupé de rally',paint:'#ffe8c9',accent:'#008348',rim:'#ed2334',radius:.373,width:.272,axle:.865,front:1.19,rear:-1.17,arch:.43,h:1.264,base:.14},
+   {id:'velo',name:'Cobra 427',type:'Roadster',paint:'#5141a1',accent:'#ffd342',rim:'#827c83',radius:.388,width:.265,axle:.832,front:1.16,rear:-1.12,arch:.445,h:1.187,base:.166},
+   {id:'raptor',name:'Badlands R',type:'Rally raid',paint:'#ff7523',accent:'#55c3de',rim:'#ada1a4',radius:.447,width:.34,axle:.96,front:1.42,rear:-1.36,arch:.535,h:1.728,base:.36},
+-  stingray,silvia
++  stingray,silvia,carrera
+ ]
+ const pi=Math.PI, {sin,cos,sqrt,abs,max,min,pow}=Math,V=T.Vector3
+ const clamp=x=>min(1,max(0,x)), mix=(a,b,t)=>a+(b-a)*t
+@@ -31,7 +32,7 @@
+ [[-2,.915,.965,.977],[-1.86,.954,.972,.98],[-1.18,.989,.94,.958],[-.52,.923,.916,.887],[.05,.895,.9,.85],[.65,.928,.806,.847],[1.18,.974,.731,.92],[1.5,.958,.67,.821],[1.9,.903,.539,.574],[2.05,.872,.413,.451]],
+ [[-1.895,.724,.624,.685],[-1.76,.897,.756,.833],[-1.39,.978,.803,.954],[-1.12,1,.823,.97],[-.68,.933,.814,.886],[-.35,.868,.791,.812],[.12,.863,.812,.822],[.46,.884,.83,.88],[1.16,.969,.769,.951],[1.56,.945,.715,.871],[1.83,.866,.634,.762],[1.946,.759,.553,.674]],
+ [[-2.305,.969,1.085,1.05],[-2.22,.996,1.105,1.071],[-1.42,1.027,1.104,1.105],[-.82,.982,1.105,1.093],[-.31,.98,1.126,1.094],[.93,.997,1.133,1.107],[1.41,1.041,1.118,1.137],[1.98,1.021,1.058,1.064],[2.21,.982,1.018,1.002],[2.29,.936,.957,.956]],
+-  stingrayHull,silviaHull
++  stingrayHull,silviaHull,carreraHull
+ ]
+ 
+ // The high-mounted stop sits on the cabin, separately from the rear clusters.
+@@ -46,7 +47,7 @@
+   const k=typeof id==='string'?catalog.findIndex(o=>o.id===id):id
+   if(!catalog[k])throw new RangeError('Unknown car '+id)
+   const opt=catalog[k], {radius:r,arch,front,rear,base}=opt
+-  const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15'
++  const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15',rs=opt.id==='c992'
+   const root=new T.Group();root.name=opt.name
+   const group=(parent,name,x=0,y=0,z=0)=>{const o=new T.Group();o.name=name;o.position.set(x,y,z);parent.add(o);return o}
+   const body=group(root,'Carroceria')
+@@ -61,7 +62,7 @@
+     rim=finish('Llantas',opt.rim,.45,.19),metal=finish('Aluminio','#a29aa1',.46,.41),rotor=finish('Discos','#514855',.71,.24),
+     glass=finish('Cristal','#91a0b7',.4,.055),visor=finish('Visera','#22243e',.35),seat=finish('Asientos','#28223c',.86),
+     lamp=finish('Faros','#fff7ba',.42,0,'#ffe974'),tail=finish('Pilotos','#a80723',.23,.16,'#ff674b'),amber=finish('Intermitente','#ff8f39',.52,0,'#b3490c')
+-  if(sil){
++  if(sil||rs){
+     paint.roughness=.36;paint.metalness=.115
+     rim.metalness=.37;rim.roughness=.38
+     amber.color.set('#de6225')
+@@ -119,9 +120,10 @@
+     const g=group(body,name,x,y,z);loose.push(g);g.userData.breakable=true;return g
+   }
+   const rows=hulls[k],back=rows[0][0],nose=rows.at(-1)[0]
+-  const width=z=>curve(rows,z,1)
++  const width=rs?carreraWidth:z=>curve(rows,z,1)
+   function top(z,t){
+     t=abs(t)
++    if(rs)return carreraShoulder(z,t)
+     const crown=mix(curve(rows,z,2),curve(rows,z,3),clamp((t-(road?.28:.4))/(road?.56:.46))**2*(3-2*clamp((t-(road?.28:.4))/(road?.56:.46))))
+     const shape=u=>crown-(road?.047:.03)*u*u-(road?.095:truck?.052:.061)*pow(u,truck?15:10)
+     // Raise the wing smoothly above the tyre opening, leaving the bonnet
+@@ -140,12 +142,13 @@
+   const wheelDist=z=>min(abs(z-front),abs(z-rear))
+   function sill(z){
+     let t=wheelDist(z)/arch
+-    let round=truck?4:2.25
++    let round=truck?4:rs?2.04:2.25
+     let rise=clamp((1.047-t)/.052)
+     return t>1.047?base:mix(base,r+arch*pow(max(0,1-pow(t,round)),1/round),rise)
+   }
+   const shoulder=z=>top(z,1)
+   function sidePt(z,y,s,d=0){
++    if(rs)return [s*(width(z)+carreraFlank(z,shoulder(z)-y)+d),y,depth(z,1)]
+     const y0=sill(z),y1=shoulder(z),t=clamp((y-y0)/(y1-y0))
+     const flare=clamp((arch+.17-wheelDist(z))/.22)
+     const fender=(truck?.117:road?.05:.069)*flare*pow(1-t,1.6)
+@@ -155,6 +158,7 @@
+   }
+   const lipHeight=truck?.103:road?.115:.111
+   const lipDepth=(z,t)=>{
++    if(rs)return 0
+     const amount=truck?.079:road?.025:hf?.052:.043
+     return .001+clamp((1.16-wheelDist(z)/arch)/.119)*amount*(1-t*t)*(.7+.38*sin(pi*t))
+   }
+@@ -172,14 +176,37 @@
+     const cut=road?.106:.038
+     return [width(z)*t,y,depth(z,t)+Math.sign(z)*(d-cut*low**3*(1-t*t))]
+   }
++  // Sample the undivided panel to keep reflections smooth across doors,
++  // arches and the shoulder seam, independent of wheel-cut triangulation.
++  function carreraNormals(mesh,zAt,side=0){
++    const {uv,normal,position}=mesh.geometry.attributes
++    const d=.0002
++    const diff=(a,b)=>new V(a[0]-b[0],a[1]-b[1],a[2]-b[2])
++    const roof=(z,t)=>diff(deckPt(z+d,t),deckPt(z-d,t))
++      .cross(diff(deckPt(z,t+d),deckPt(z,t-d))).normalize()
++    for(let i=0;i<normal.count;i++){
++      const z=zAt(side?uv.getX(i):uv.getY(i))
++      let n
++      if(side){
++        const y=position.getY(i),depth=shoulder(z)-y
++        const down=diff(sidePt(z,y-d,side),sidePt(z,y-2*d,side))
++        const along=diff(sidePt(z+d,y,side),sidePt(z-d,y,side))
++        n=down.cross(along).normalize().multiplyScalar(side)
++        if(depth<.05)n.lerp(roof(z,side),clamp(1-depth/.05)**2).normalize()
++      }else n=roof(z,2*uv.getX(i)-1)
++      normal.setXYZ(i,n.x,n.y,n.z)
++    }
++    return mesh
++  }
+   const capPt=(z,t,v,offset=0)=>capAt(z,t,mix(base,top(z,t),v),offset)
+   const slice=(z0,z1,t0,t1,name='Cubierta')=>{
+     const cuts=[z0,...zs.filter(z=>z>z0+.0001&&z<z1-.0001),z1]
+     const start=typeof t0==='function'?t0:()=>t0,end=typeof t1==='function'?t1:()=>t1
+-    return surface(name,paint,max(6,Math.ceil(17*(end(z0)-start(z0)))),cuts.length-1,(u,v)=>{
++    const mesh=surface(name,paint,max(6,Math.ceil((rs?23:17)*(end(z0)-start(z0)))),cuts.length-1,(u,v)=>{
+       const z=cuts[Math.round(v*(cuts.length-1))]
+       return deckPt(z,mix(start(z),end(z),u))
+     },[0,1,0])
++    return rs?carreraNormals(mesh,v=>cuts[Math.round(v*(cuts.length-1))]):mesh
+   }
+   // Open cockpit / bed cut directly into the deck.
+   const hole=road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
+@@ -210,7 +237,11 @@
+     box('Fondo',voidM,0,wellFloor,(a+b)/2,road?1.315:1.739,.05,b-a+.027,.01)
+   }else slice(back,nose,-1,1)
+   for(const s of [-1,1]){
+-    surface('Aleta envolvente',paint,zs.length-1,10,(u,v)=>{const z=at(u);return sidePt(z,mix(sill(z),shoulder(z),v),s)},[s,0,0])
++    const flank=surface('Aleta envolvente',paint,zs.length-1,rs?13:10,(u,v)=>{
++      const z=at(u)
++      return sidePt(z,mix(sill(z),shoulder(z),rs?1-pow(1-v,1.57):v),s)
++    },[s,0,0])
++    if(rs)carreraNormals(flank,at,s)
+     // Extend the wheel well all the way to the lower edge of the flare.
+     // The lining and flare share one seam without a second overlapping lip.
+     surface('Guardabarros interior',ink,zs.length-1,1,(u,v)=>{
+@@ -218,7 +249,7 @@
+       const [x,y,d]=sidePt(z,sill(z),s,reach)
+       return [mix(x,s*.604,v),y-.022*v,d]
+     },[0,-1,0])
+-    if(!road){
++    if(!road&&!rs){
+       for(const a of [front,rear]){
+         surface('Labio de aleta',paint,56,3,(u,v)=>{
+           const ang=pi*u, z=a+arch*1.045*cos(ang),low=sill(z)
+@@ -231,7 +262,7 @@
+ 
+   // Sculpted bolt-on arches share an exact lower seam with the wheel tub.
+   // More overhang on the pickup, a soft flare on the roadster.
+-  for(const s of sides)for(const a of [front,rear]){
++  if(!rs)for(const s of sides)for(const a of [front,rear]){
+     const arc=zs.filter(z=>abs(z-a)<1.169*arch)
+     const band=(u,v)=>{
+       const z=arc[Math.round(u*(arc.length-1))],bottom=sill(z)
+@@ -610,7 +641,7 @@
+   // Lathed tyres and inset rims share the roll pivot. Steering is independent
+   // of spin; the raised sidewall does not change contact height.
+   function wheel(s,isFront){
+-    const pivot=group(root,(isFront?'Dirección ':'Mangueta ')+(s>0?'D':'I'),s*opt.axle,r,isFront?front:rear)
++    const pivot=group(root,(isFront?'Dirección ':'Mangueta ')+(s>0?'D':'I'),s*(isFront?opt.axle:opt.rearAxle??opt.axle),r,isFront?front:rear)
+     const spin=group(pivot,'Rodadura')
+     wheels.push({pivot,spin,s,front:isFront})
+     const w=opt.width,face=w*.5,R=r*(truck?.546:road?.654:.692)
+@@ -638,20 +669,26 @@
+         o.rotateY(.24*(i%2?1:-1))
+       }
+     }else{
+-      const count=evo?10:hf?5:sil?6:8,mat=road?ink:rim
++      const count=evo||rs?10:hf?5:sil?6:8,mat=road?ink:rim
+       for(let i=0;i<count;i++){
+-        const t=2*pi*i/count+.12
++        const t=2*pi*i/count+.12+(rs?(i%2?-.096:.096):0)
+         const p=group(spin,'Radio');p.rotation.x=t
+         // Tapered spokes set back from the outside lip.
+-        const reach=R*.945,wide=R*(hf?.181:evo?.109:gt?.116:sil?.157:.163)
++        const reach=R*.945,wide=R*(hf?.181:rs?.09:evo?.109:gt?.116:sil?.157:.163)
+         surface('Radio fundido',mat,2,3,(u,v)=>{
+-          const x=sil?face*(.794+.107*v*v):mix(face*.954,face*.8,v)+.009*(1-abs(u*2-1))
++          const x=sil||rs?face*(.794+.107*v*v):mix(face*.954,face*.8,v)+.009*(1-abs(u*2-1))
+           return [s*x,mix(R*.154,reach,v),wide*(u*2-1)*mix(1.04,.74,v)]
+         },[s,0,0],p)
+         if(!evo)box('Nervio',mat,s*face*.713,R*.554,0,.032,R*.735,wide*1.36,0,p)
+       }
+     }
+     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
++    if(rs){
++      box('Pinza de serie',red,s*face*.537,.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
++      turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
++      shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
++      shaft('Centro de llanta',amber,face*1.04,face*1.055,R*.064,12)
++    }
+     if(sil){
+       shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
+       shaft('Centro de bronce',rim,face*1.04,face*1.055,R*.072,12)
+@@ -660,9 +697,9 @@
+       const t=i*2*pi/3-.19
+       bar('Mariposa',metal,[s*face*1.04,0,0],[s*face*1.06,R*.588*cos(t),R*.588*sin(t)],R*.099,spin,6,R*.118)
+     }
+-    if(evo||hf||gt||sil)for(let i=0;i<5;i++){
++    if(evo||hf||gt||sil||rs)for(let i=0;i<5;i++){
+       const t=i*2*pi/5,dy=R*.178*cos(t),dz=R*.178*sin(t)
+-      bar('Tuerca',gt||sil?metal:evo?rotor:ink,[s*face,dy,dz],[s*face*1.052,dy,dz],R*(sil?.044:.036),spin,6)
++      bar('Tuerca',gt||sil||rs?metal:evo?rotor:ink,[s*face,dy,dz],[s*face*1.052,dy,dz],R*(sil?.044:.036),spin,6)
+     }
+   }
+   for(const s of sides)for(const isFront of [false,true])wheel(s,isFront)
+@@ -671,7 +708,7 @@
+   // The four roof corners are common to screen, side glass and roof. A
+   // continuous shoulder hides all seams, including the HF wraparound visor.
+   function greenhouse(){
+-    const cfg=sil?silviaCabin:gt?stingrayCabin:evo?{
++    const cfg=rs?carreraCabin:sil?silviaCabin:gt?stingrayCabin:evo?{
+       low:[-1.444,.923,.788],high:[-.996,.346,.686],
+       frontBend:[.073,.064],rearBend:[.117,.07],bow:.036,roof:.071,
+     }:hf?{
+@@ -686,13 +723,14 @@
+       const e=upper?1:0,q=upper?high:low
+       return [q[0]+t*t*rearBend[e],q[1]-t*t*frontBend[e]]
+     }
+-    const roofY=(t,v)=>opt.h-roof*pow(abs(t),5)-.044*pow(2*v-1,4)
++    const roofY=(t,v)=>opt.h-roof*pow(abs(t),rs?3:5)-.044*pow(2*v-1,rs?2:4)
+     const crown=(t,v,d=0)=>{
+       const [a,b]=span(t,true)
+       return [high[2]*t,roofY(t,v)+d,mix(a,b,v)]
+     }
+     const screen=(i,t,v,d=0)=>{
+-      const a=span(t,false)[i],b=span(t,true)[i],h=top(a,low[2]*t/width(a))-.027
++      const a=span(t,false)[i],b=span(t,true)[i]
++      const h=rs&&i?.818+.075*t*t:top(a,low[2]*t/width(a))-.027
+       return [
+         (mix(low[2],high[2],v)+.018*sin(pi*v))*t,
+         mix(h,roofY(t,i),v)+bow*.61*sin(pi*v)+d*.45,
+@@ -702,7 +740,7 @@
+     const side=(s,u,v,d=0)=>{
+       const a=screen(0,s,v),b=screen(1,s,v)
+       const [z0,z1]=span(1,false),z=mix(z0,z1,u)
+-      const y0=top(z,low[2]/width(z))-.029
++      const y0=rs?.893+.051*(1-u)**2:top(z,low[2]/width(z))-.029
+       const y=mix(y0,roofY(1,u),v)+bow*.61*sin(pi*v)
+       return [a[0]+s*(sin(pi*u)*.027+d),y,mix(a[2],b[2],u)]
+     }
+@@ -725,7 +763,11 @@
+       function pane(m,shape,d){
+         graphic('Ventanilla',m,shape,(u,v)=>flank(u,v,d),7,[s,0,0])
+       }
+-      if(sil){
++      if(rs){
++        pane(frame,[[.082,.195],[.114,.461],[.192,.719],[.29,.876],[.39,.946],[.86,.941],[.929,.806],[.982,.116],[.451,.137]],.01)
++        pane(glass,[[.141,.266],[.176,.476],[.228,.667],[.319,.819],[.388,.856],[.377,.225]],.018)
++        pane(glass,[[.416,.212],[.442,.88],[.844,.871],[.903,.746],[.944,.181]],.018)
++      }else if(sil){
+         pane(frame,[[.104,.25],[.161,.566],[.237,.807],[.329,.933],[.901,.933],[.989,.129],[.438,.146]],.009)
+         pane(glass,[[.154,.285],[.203,.542],[.27,.766],[.348,.858],[.371,.86],[.384,.216]],.017)
+         pane(glass,[[.419,.208],[.428,.869],[.871,.861],[.952,.191]],.017)
+@@ -1020,16 +1062,16 @@
+     }
+   }
+ 
+-  if(gt||sil)(sil?buildSilvia:buildStingray)({
++  if(gt||sil||rs)(rs?buildCarrera:sil?buildSilvia:buildStingray)({
+     body,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,
+     box,bar,graphic,surface,relief,dorsal,roofPaint,mirror,detachable,light,stops,
+-    nose,depth,deckPt,sidePt,capAt,rearPt,mix
++    nose,depth,deckPt,sidePt,capAt,rearPt,mix,repeater,width
+   })
+   else [evoRally,orbite,roadster,badlands][k]()
+-  if(!road)windowStop()
++  if(!road&&!rs)windowStop()
+   if(road)boot()
+   else if(truck)tailgate()
+-  else if(!gt&&!sil)aeroBumper()
++  else if(!gt&&!sil&&!rs)aeroBumper()
+ 
+   // Before batching, accessories can replace individual factory parts.
+   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
+@@ -1092,4 +1134,3 @@
+   root.updateMatrixWorld(true)
+   return car
+ }
+-
+diff --git a/studio/p2/chassis.js b/studio/p2/chassis.js
+--- a/studio/p2/chassis.js
++++ b/studio/p2/chassis.js
+@@ -10,11 +10,11 @@
+ // rim, carries the lower ball joint and damper eye.
+ export function installChassis(car,back,nose,batch,roof){
+   const {root,body,wheels,materials,opt:o}=car
+-  const truck=o.id==='raptor',roadster=o.id==='velo',mid=o.id==='stratos'
++  const truck=o.id==='raptor',roadster=o.id==='velo',mid=o.id==='stratos'||o.id==='c992'
+   const full=car.serviceable!==false
+   const material=materials.Bastidor=new T.MeshStandardMaterial({
+     name:'Bastidor',vertexColors:true,roughness:.48,metalness:.26})
+-  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4,'c7-sport':0xffda23,s15:0xc58952}
++  const accents={apex:0xffb82f,stratos:0xff4145,velo:0xffc82d,raptor:0x1abed4,'c7-sport':0xffda23,s15:0xc58952,c992:0x5d94ff}
+   const spring=accents[o.id]
+   const g=new T.Group()
+   g.name='Suspensión independiente'
+@@ -92,7 +92,10 @@
+     const guard=a+sign*.25,edge=(a>0?nose:back)-sign*.145
+     box('Cierre del faldón',carbon,0,y+.158,(edge+guard)/2,1.214,.174,Math.abs(edge-guard)-.05,.034)
+     box('Subchasis',steel,0,y+.048,a,.974,.076,.163,.014)
+-    if(!full)rod('Semiejes',steel,[-axle+.09,r,a],[axle-.09,r,a],.044)
++    if(!full){
++      const halfTrack=a===z?o.rearAxle??axle:axle
++      rod('Semiejes',steel,[-halfTrack+.09,r,a],[halfTrack-.09,r,a],.044)
++    }
+     box('Diferencial',steel,0,diffY,a,.318,.218,.297,.067)
+     if(full){
+       for(const s of sides){
+@@ -121,7 +124,7 @@
+         const c7=o.id==='c7-sport'
+         const splits=c7||car.kit?.exhaust>1||(!car.kit?.exhaust&&mid)
+         const join=s<0&&!splits
+-        const spread=c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:mid?.478:.536
++        const spread=c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:o.id==='c992'?.529:mid?.478:.536
+         const path=[[.165,run],[.27,run-.212],[.263,-1.18],[.31,-1.53]]
+         if(join)path.push([.16,-1.648],[-.316,-1.68])
+         else path.push([spread,back+.035])
+@@ -203,6 +206,23 @@
+   const inv=new T.Matrix4(),baseMatrix=new T.Matrix4(),direction=new V()
+   function update(){
+     g.updateMatrix();body.updateMatrix()
++    // The 992 has less spare travel above the tyres. Its bump stops arrest
++    // the visible shell before the turned shoulder breaks through the wing.
++    // Hub positions, ground contact and driving input are left intact.
++    if(o.id==='c992'){
++      inv.copy(body.matrix).invert()
++      let excess=0
++      for(const {pivot,front} of wheels){
++        direction.copy(pivot.position).applyMatrix4(inv)
++        const steer=front?Math.abs(Math.sin(pivot.rotation.y)):0
++        const reserve=.008+.019*steer
++        excess=Math.max(excess,direction.y-o.arch+reserve)
++      }
++      if(excess>1e-6&&inv.elements[5]>.1){
++        body.position.y+=excess/inv.elements[5]
++        body.updateMatrix()
++      }
++    }
+     inv.copy(g.matrix).invert();baseMatrix.multiplyMatrices(inv,body.matrix)
+     for(const {pivot} of wheels)pivot.updateMatrix()
+     for(const {mount,hub,pivot,span,mesh} of links){
+diff --git a/studio/p2/film-audio.js b/studio/p2/film-audio.js
+--- a/studio/p2/film-audio.js
++++ b/studio/p2/film-audio.js
+@@ -6,7 +6,7 @@
+ 
+ const clamp=v=>Math.min(1,Math.max(0,v))
+ const sat=(x,a,b)=>clamp((x-a)/(b-a))
+-const banks={apex:[4,1.01],stratos:[6,1.08],velo:[8,.79],raptor:[8,.72],'c7-sport':[8,.92],s15:[4,1.13]}
++const banks={apex:[4,1.01],stratos:[6,1.08],velo:[8,.79],raptor:[8,.72],'c7-sport':[8,.92],s15:[4,1.13],c992:[6,.975]}
+ export function voicing(id,{engine=0,exhaust=0,turbo=0,tires=0,brakes=0}={}){
+   const [cylinders,pitch]=engine===3?[8,.86]:banks[id]
+   return {cylinders,pitch,intake:[.62,1,1.3,1.15][engine],pipe:[.65,1.08,1.17,1.38][exhaust],
+diff --git a/studio/p2/fitment.js b/studio/p2/fitment.js
+--- a/studio/p2/fitment.js
++++ b/studio/p2/fitment.js
+@@ -159,7 +159,7 @@
+   const [front,rear,width,belly,belt]={
+     apex:[2.04,2,.96,.14,1.015],velo:[1.946,1.895,.98,.175,.815],
+     stratos:[2.05,2,.98,.14,.91],raptor:[2.29,2.305,1.04,.36,1.112],
+-    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928]
++    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928],c992:[2.04,2,1.019,.142,.958]
+   }[opt.id]
+   const top=wrapTexture(skin,'top',scale,car.kit.engine),side=wrapTexture(skin,'side',scale)
+   body.updateWorldMatrix(true,true)
+diff --git a/studio/p2/liveries.js b/studio/p2/liveries.js
+--- a/studio/p2/liveries.js
++++ b/studio/p2/liveries.js
+@@ -3,6 +3,18 @@
+ // The collection is painted in normalized panel coordinates, independent
+ // of texture resolution. All motifs, race marks and numerals are local art.
+ const collection={
++  c992:[
++    ['pass','Paso alpino',92,'123e98','8ee7ff','2f3345','ff5039'],
++    ['stallion','Corcel de Suabia',19,'f7e8cb','d22d44','ac7438','eab539'],
++    ['ibex','Rey del puerto',71,'184443','81e3bc','d59e52','ffe8b0'],
++    ['comet','Cometa de hielo',86,'382565','67ddff','56557b','fa5992'],
++    ['lynx','Lince ártico',43,'e3f6ff','31879d','2e344a','ff7456'],
++    ['bolt','Pulso eléctrico',64,'efbe13','363953','272837','f24a31'],
++    ['rose','Rosa del Rin',32,'561337','ffb095','c08854','ed3553'],
++    ['swallow','Costa azul',58,'31b6d7','eae9d8','eae9d8','ff5429'],
++    ['piston','Seis opuestos',6,'f43b32','ffdd89','343544','71889e'],
++    ['falcon','Halcón negro',11,'171b2b','dfac45','deb357','cc3657']
++  ],
+   s15:[
+     ['sakura','Sakura nocturna',15,'29234d','ff86aa','d58a52','6056ca'],
+     ['tanuki','Tanuki turbo',55,'dc7242','f9ce70','573f4d','48bbad'],
+@@ -480,6 +492,28 @@
+       })
+       p(K,'M40 77Q50 70 60 77L50 86Z')
+       break
++    case 'pass':
++      disc(A)
++      p(B,'M8 63L35 23L45 32L62 9L98 63L68 87L26 86Z',6)
++      p(W,'M11 62L35 23L45 32L62 9L86 45L66 32L58 46L51 34L30 57L35 38Z')
++      p(K,'M4 60L51 48L34 61L77 50L94 62L57 93L22 83Z')
++      p(W,'M20 80Q18 69 65 58Q66 53 47 54Q99 52 61 66Q33 74 44 90Z')
++      l(B,'M31 84Q24 74 62 63',3);star(14,31,8,Y)
++      break
++    case 'stallion':
++      disc(B)
++      p(K,'M67 12L71 32L91 55L83 66L68 61L60 55Q50 66 64 81L40 94L16 81L31 70L9 72L28 49L7 52L29 28L48 23L41 9L58 20Z',6,W)
++      p(A,'M17 46L35 30L54 26L35 35ZM20 65L39 42L52 34L36 58Z')
++      p(W,'M62 36L72 43L63 42ZM65 50L81 56L80 59Z')
++      l(B,'M72 41L62 50L49 56L42 66L43 80',3)
++      star(19,19,8);break
++    case 'comet':
++      disc(K)
++      p(B,'M5 71Q10 35 95 9L67 30L90 25L55 48L89 41L51 75Z',4)
++      p(A,'M10 67Q16 43 74 23L44 47L72 39L32 77Z')
++      e(W,33,64,22,22,4);e(A,33,64,15);e(W,28,58,5)
++      l(W,'M6 82Q32 97 78 60',4)
++      star(68,62,10,Y);star(27,25,9);break
+     case 'swallow':
+       disc(A)
+       p(K,'M2 40L35 39L16 8Q49 16 58 36L94 14L67 54L96 87L51 64L54 94L28 55Z',6,W)
+@@ -795,7 +829,11 @@
+     ctx.save();ctx.translate(0,7);draw(W,side);ctx.restore()
+     draw(A,side)
+     box(K,0,91,400,9);box(B,0,86,400,4)
+-    if(s.car==='s15'){
++    if(s.car==='c992'){
++      draw(K,'M0 69Q96 86 163 72Q221 64 258 39Q291 21 400 21L400 37Q321 25 283 48Q222 90 122 83L0 78Z')
++      draw(B,'M0 86Q210 92 262 57L305 43Q250 90 153 90L0 88Z')
++      for(let i=0;i<5;i++)draw(i%2?W:A,'M'+(243+i*10)+' 62l19 -16h6l-16 16Z')
++    }else if(s.car==='s15'){
+       draw(K,'M0 68L107 76Q215 68 295 29L400 11L400 24Q290 29 242 84L133 82Z')
+       draw(B,'M28 77Q173 81 339 32L304 51Q198 78 119 83Z')
+       for(let i=0;i<4;i++)draw(i%2?W:B,'M'+(257+i*13)+' 72l19 -19h7l-16 19Z')
+@@ -818,7 +856,7 @@
+       for(let j=0;j<3;j++)for(let i=0;i<11;i++)box((i+j)%2?B:K,251+i*7+j*3,24+j*6,7,6)
+     }
+     for(let i=0;i<3;i++)draw(i===0?A:i===1?W:K,'M'+(98+i*13)+' 31l15 -14h9l-15 14Z')
+-    if(s.car==='s15'){
++    if(s.car==='s15'||s.car==='c992'){
+       raceNumber(ctx,s,163,47,.74)
+       stamp(218,49,79,-.055)
+     }else if(s.car==='c7-sport'){
+@@ -845,13 +883,13 @@
+     // Bonnet reads from the front. Roof and tonneau read from chase view.
+     const layouts={
+       apex:   [29,50,116,55], stratos:[32,50,105,37],
+-      velo:   [35,56,165,47], raptor: [28,49,102,42], 'c7-sport':[51,38,128,39],s15:[33,47,119,40]
++      velo:   [35,56,165,47], raptor: [28,49,102,42], 'c7-sport':[51,38,128,39],s15:[33,47,119,40],c992:[33,43,113,34]
+     }
+     const [bonnet,size,roof,roofSize]=layouts[s.car]
+     if(engine>=2 && s.car==='stratos'){
+       // Stay in front of the scoop and between the retractable lamp hinges.
+       stamp(50,18,30,Math.PI)
+-    } else if(engine>=2 || (engine===1 && (s.car==='apex'||s.car==='c7-sport'||s.car==='s15'))){
++    } else if(engine>=2 || (engine===1 && (s.car==='apex'||s.car==='c7-sport'||s.car==='s15'||s.car==='c992'))){
+       // The blower and its support displace the artwork onto both fenders.
+       const width=s.car==='raptor'?23:25
+       for(const x of [20,80])stamp(x,bonnet-2,width,Math.PI)
+diff --git a/studio/p2/optics.js b/studio/p2/optics.js
+--- a/studio/p2/optics.js
++++ b/studio/p2/optics.js
+@@ -8,7 +8,7 @@
+   const round=opt.id==='velo'||opt.id==='stratos'
+   for(const {o,s,amplitude} of lights){
+     // The GT and the Spec-R keep the lens's continuous local UVs.
+-    if((opt.id==='c7-sport'||opt.id==='s15')&&amplitude===1)continue
++    if((opt.id==='c7-sport'||opt.id==='s15'||opt.id==='c992')&&amplitude===1)continue
+     const g=o.geometry,{uv,position:p}=g.attributes
+     // A fitted pod is a cylinder along local Y, even on a flat-lens car.
+     // Keep its XZ face in its own UV band through the race mesh merge.
+@@ -53,6 +53,17 @@
+         pupil*=1.17;
+         accent=1.-smoothstep(.012,.047,abs(housing-.936));
+         strip=(.5+.5*cos(49.*aperture.x))*(1.-smoothstep(.64,.87,housing));
++      `:opt.id==='c992'?`
++        // Same square-to-disc projection as the lens. The four DRL elements
++        // keep a constant distance to the central reflector at every angle.
++        vec2 disk=aperture*sqrt(max(vec2(0.),1.-.5*aperture.yx*aperture.yx));
++        housing=length(disk);
++        pupil=(disk-vec2(0.,.011))*2.53;
++        float square=length(max(abs(abs(disk)-vec2(.412,.314))-vec2(.054,.021),vec2(0.)));
++        float contour=1.-smoothstep(.009,.036,abs(housing-.884));
++        accent=.65*(1.-smoothstep(.014,.056,square))+.84*contour;
++        strip=.68*contour;
++        totalEmissiveRadiance*=.26;
+       `:opt.id==='s15'?`
+         // Independently centred projector dishes in a rising almond.
+         housing=max(abs(aperture.x),abs(aperture.y));
+@@ -109,6 +120,12 @@
+       outgoingLight=mix(surround,bezel+led+glint*.32,edgeMask)
+         +accent*(vec3(.46,.56,.73)+totalEmissiveRadiance*.88)
+         +vec3(.26,.33,.52)*beam+.035*outgoingLight;
++      ${opt.id==='c992'?`
++      if(!spot){
++        float card=abs(aperture.x-.24*aperture.y-.24*eyeDir.x-.17);
++        float coat=(1.-smoothstep(.043,.176,card))*(1.-smoothstep(.72,.98,housing));
++        outgoingLight=outgoingLight*.84+vec3(.097,.134,.188)*coat;
++      }`:''}
+       #include <opaque_fragment>`)
+   }
+ }
+diff --git a/studio/p2/panel.js b/studio/p2/panel.js
+--- a/studio/p2/panel.js
++++ b/studio/p2/panel.js
+@@ -55,7 +55,7 @@
+ const switches={cel:'Sombreado anime',anime:'Rim light anime',lights:'Faros',brakes:'Frenos',blink:'Intermitentes',sweep:'Reflejo en movimiento',idle:'Motor al ralentí',bumps:'Carretera irregular',popup:'Faros escamoteables'}
+ const rigValues=({label,rim,...other})=>({...other,rimPower:rim,limb:rim===34?12:Math.round(rim*.91)})
+ export const pristine={damage:0,area:112,crack:0,dust:0,detach:0,zone:'front',hitX:0,hitY:0,hitZ:0,hitPane:-1,hitU:.5,hitV:.5}
+-const baseFloor=({id})=>({apex:'#7d606e',stratos:'#725568',velo:'#735664',raptor:'#7c5f6c','c7-sport':'#705567',s15:'#69576b'})[id]
++const baseFloor=({id})=>({apex:'#7d606e',stratos:'#725568',velo:'#735664',raptor:'#7c5f6c','c7-sport':'#705567',s15:'#69576b',c992:'#57566b'})[id]
+ export function defaultState(car){
+   const c=car.opt
+   return {
+@@ -63,6 +63,7 @@
+     ...unlabeled(f),...rigValues(schemes.photo),...pristine,
+     paint:c.paint,accent:c.accent,rim:c.rim,alloy:34,glass:'#'+car.materials.Cristal.color.getHexString(),
+     floor:baseFloor(c),beam:'#ffef9c',tint:100,gleam:23,shadow:98,lights:true,intensity:96,glow:58,tilt:64,motes:68,
++    ...(c.id==='c992'?{beam:'#d6edff',glow:13,intensity:61,metal:18,roughness:39,coat:43,flakes:14,alloy:37,gleam:15}:{}),
+     ...(c.id==='s15'?{beam:'#d8ebff',glow:24,intensity:69,metal:15,roughness:37,coat:54,flakes:13,alloy:32}:{}),
+     brakes:false,blink:false,popup:true,sweep:false,speed:0,steer:0,height:0,spring:42,damping:52,idle:false,bumps:false
+   }
+diff --git a/studio/p2/parts.js b/studio/p2/parts.js
+--- a/studio/p2/parts.js
++++ b/studio/p2/parts.js
+@@ -126,6 +126,7 @@
+     }
+   }
+   if(rims){
++    if(opt.id==='c992')unmount(spin,['Labio diamantado','Tapón','Centro de llanta'])
+     unmount(spin,['Garganta','Radio','Acero prensado','Aligerado','Buje','Mariposa','Tuerca'])
+     const edge=rims===2?alloy:silver
+     turn('Barril',alloy,[[.87,.385],[.895,.787],[.925,.92]])
+@@ -157,6 +158,7 @@
+     shaft('Cierre central',edge,.993,1.104,.138,6,.113)
+   }
+   if(!brakes)return
++  if(opt.id==='c992')unmount(pivot,['Pinza de serie'])
+   unmount(spin,['Freno'])
+   if(truck&&!rims){
+     // The stock truck has painted holes. Punch through that same pressed
+@@ -336,7 +338,7 @@
+     return
+   }
+   const aero=level===3
+-  if(evo||opt.id==='c7-sport'||opt.id==='s15')unmount(body,['Labio delantero','Canto del splitter'])
++  if(evo||opt.id==='c7-sport'||opt.id==='s15'||opt.id==='c992')unmount(body,['Labio delantero','Canto del splitter'])
+   if(truck)unmount(body,['Estribo'])
+   const lipY=base-(aero?.06:.039)
+   const half=(road?.913:truck?1.069:.981)+(aero?.093:0)
+diff --git a/studio/p2/plate.js b/studio/p2/plate.js
+--- a/studio/p2/plate.js
++++ b/studio/p2/plate.js
+@@ -4,7 +4,7 @@
+ 
+ export const plateStyles=['Blanca','Clásica','Ámbar','Nipona']
+ export const plateColors=['#f5f4e9','#282129','#ffbe27','#d3e9cd']
+-const factory={apex:'PRL007',stratos:'HF1975',velo:'GT0427',raptor:'RAID01','c7-sport':'C7GT07',s15:'S15JPN'}
++const factory={apex:'PRL007',stratos:'HF1975',velo:'GT0427',raptor:'RAID01','c7-sport':'C7GT07',s15:'S15JPN',c992:'PRL992'}
+ export const plateInput=s=>typeof s==='string'?s.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6):''
+ export function registration(id,s){
+   const code=plateInput(s)
+@@ -15,7 +15,7 @@
+ // The HF must clear both its louvres and the twin exhausts.
+ const mounts={
+   apex:[.592,.507,-2.03],stratos:[.567,.383,-2.018],
+-  velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344],'c7-sport':[.551,.499,-2.035],s15:[.534,.477,-2.036]
++  velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344],'c7-sport':[.551,.499,-2.035],s15:[.534,.477,-2.036],c992:[.527,.461,-2.036]
+ }
+ export function fitPlate(car){
+   const {body,materials:m,opt}=car
+diff --git a/studio/p2/racing.js b/studio/p2/racing.js
+--- a/studio/p2/racing.js
++++ b/studio/p2/racing.js
+@@ -1,6 +1,18 @@
+ // Team registry. Every row describes a works entry, in order of appearance.
+ // Lettering, race numbers and partner marks below are entirely vector drawn.
+ const entries={
++  c992:[
++    ['Nord','Eifel',92,'f6f4ea','143794','ee2f30','383548'],
++    ['Adler','Weissach',33,'1a477f','feefca','db3838','c3cbd6'],
++    ['Alpen','Cup',12,'ff6620','182244','feefcb','33364e'],
++    ['Berg','Tirol',46,'d8e341','287249','192c45','f9efdf'],
++    ['Komet','Berlin',7,'44126d','ed3d77','fcdf51','eaba62'],
++    ['Silber','Hockenheim',68,'a7b0c7','f12e35','273473','323446'],
++    ['Blau','Spa',21,'39bddd','ed5724','fff3e7','e77122'],
++    ['Vektor','Sprint',28,'d72d44','ecad2b','f5ead9','342f42'],
++    ['Brix','Enduro',54,'114e4d','ffaa37','d6e8d6','e8b148'],
++    ['Nacht','24 H',99,'17182b','f7ca45','ff584c','35364c']
++  ],
+   s15:[
+     ['Hoshi','Suzuka',15,'f7f5e6','c61638','16366e','b47841'],
+     ['Kaido','Tokio',43,'2f2942','1cdfc0','fb476c','f2dc81'],
+@@ -192,7 +204,7 @@
+ 
+ export function drawRacing(ctx,s,face,engine){
+   const {car,layout:v,accent:A,foil:B,paint:P,team}=s
+-  const sil=car==='s15',c7=car==='c7-sport',raid=car==='raptor',gt=car==='velo',hf=car==='stratos'
++  const rs=car==='c992',sil=car==='s15'||rs,c7=car==='c7-sport',raid=car==='raptor',gt=car==='velo',hf=car==='stratos'
+   const style=raid?'raid':gt||hf&&v%3!==1?'round':'square'
+   const W=gt?cream:paper
+   const fill=(c,d)=>{ctx.fillStyle=c;ctx.fill(new Path2D(d))}
+@@ -529,14 +541,14 @@
+     // screen left, so reflect once here before composing oriented lettering.
+     ctx.translate(100,0);ctx.scale(-1,1)
+     topPaint()
+-    const y=c7?128:gt?165:hf?105:raid?103:119
+-    number(ctx,s,50,y,c7||sil?38:gt?43:hf?35:raid?39:47,style)
++    const y=rs?113:c7?128:gt?165:hf?105:raid?103:119
++    number(ctx,s,50,y,rs?33:c7||sil?38:gt?43:hf?35:raid?39:47,style)
+     const cut=engine!==0
+     placed(50,cut?(gt?18:14):sil?33:c7?53:gt?34:hf?31:27,Math.PI,()=>{
+       if(gt&&!cut){
+         number(ctx,s,0,0,45,style)
+       }else{
+-        const w=c7?44:hf?43:cut?47:66
++        const w=rs?48:c7?44:hf?43:cut?47:66
+         word(0,0,w,w*.24)
+         if(!cut){
+           partner(1,-9,12.8,16,5,true)
+diff --git a/studio/p2/viewer.js b/studio/p2/viewer.js
+--- a/studio/p2/viewer.js
++++ b/studio/p2/viewer.js
+@@ -18,7 +18,7 @@
+ import {putIcons,icon,defaultState,checked,pristine,inspector} from './panel.js'
+ 
+ const factoryThumb=id=>'../../src/workshop-thumbs/'+id+'-0.webp'
+-const photos={apex:'./apex.jpg',stratos:'./stratos.jpg',velo:'./velo.jpg',raptor:'./raptor.jpg','c7-sport':'./c7-sport.jpg',s15:'./s15.jpg'}
++const photos={apex:'./apex.jpg',stratos:'./stratos.jpg',velo:'./velo.jpg',raptor:'./raptor.jpg','c7-sport':'./c7-sport.jpg',s15:'./s15.jpg',c992:'./c992.jpg'}
+ const el=id=>document.getElementById(id)
+ const degree=T.MathUtils.degToRad
+ const clamp=T.MathUtils.clamp
+@@ -225,7 +225,7 @@
+   function framing(opt){
+     const [azimuth,elevation,width,target]={
+       apex:[39.8,27.5,5.64,.59],stratos:[45,27,5.56,.59],
+-      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606]
++      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606],c992:[40,23,5.63,.589]
+     }[opt.id]
+     return {azimuth,elevation,width,target}
+   }
+@@ -614,10 +614,11 @@
+   if(launch.get('vista')==='suspension'&&!team.active)positionView('spring')
+   if(launch.get('vista')==='trasera'&&!team.active)positionView('rear')
+   if(launch.get('vista')==='frente'&&!team.active)positionView('front')
+-  if(id==='s15'&&!team.active){
++  if((id==='s15'||id==='c992')&&!team.active){
+     const view=launch.get('vista')
+-    const angles={perfil:'side',cenital:'top',bronce:'wheel'}
++    const angles={perfil:'side',cenital:'top',bronce:'wheel',llanta:'wheel'}
+     if(Object.hasOwn(angles,view))positionView(angles[view])
++    if(id==='c992'&&view==='morro')setView(39,4,1.22,[0,framing(car.opt).target,0])
+     if(view==='angulo')setView(223,6,1.16,[0,framing(car.opt).target,0])
+     if(view==='zaga')setView(137,19,1.035,[0,framing(car.opt).target,0])
+     if(view==='estudio'){if(workshop)bayButton.click();positionView('hero')}
+diff --git a/studio/p2/wheel-motion.js b/studio/p2/wheel-motion.js
+--- a/studio/p2/wheel-motion.js
++++ b/studio/p2/wheel-motion.js
+@@ -128,7 +128,7 @@
+ }
+ 
+ function wheelFilm(opt,kit,m,axle,shutter,disc,pressed){
+-  const stock={apex:10,velo:8,stratos:5,raptor:6,'c7-sport':8,s15:6}[opt.id]
++  const stock={apex:10,velo:8,stratos:5,raptor:6,'c7-sport':8,s15:6,c992:10}[opt.id]
+   const spokes=[stock,6,7,9][kit.rims]
+   const width=[opt.id==='raptor'?.77:opt.id==='stratos'?.48:.5,.5,.38,.59][kit.rims]
+   const wheel=new T.ShaderMaterial({
+diff --git a/studio/p2/miniaturas/stingray.mjs b/studio/p2/miniaturas/stingray.mjs
+--- a/studio/p2/miniaturas/stingray.mjs
++++ b/studio/p2/miniaturas/stingray.mjs
+@@ -24,7 +24,7 @@
+   await p.addScriptTag({content:code})
+   assert.deepEqual(errors,[])
+   await mkdir(resolve(root,'src/workshop-thumbs'),{recursive:true})
+-  const id=process.argv.includes('--s15')?'s15':'c7-sport'
++  const id=process.argv.includes('--992')?'c992':process.argv.includes('--s15')?'s15':'c7-sport'
+   for(let i=0;i<=skins[id].length;i++){
+     const photos=await p.evaluate(([index,id])=>Mini.photos(index,id),[i,id])
+     assert.deepEqual(errors,[])
+diff --git a/studio/p2/referencias/generar.mjs b/studio/p2/referencias/generar.mjs
+--- a/studio/p2/referencias/generar.mjs
++++ b/studio/p2/referencias/generar.mjs
+@@ -13,10 +13,10 @@
+ const root=fileURLToPath(new URL('../../../',import.meta.url))
+ const preview=resolve(process.argv.slice(2).find(a=>!a.startsWith('--'))||resolve(root,'prototypes/rally-nocturno/preview'))
+ const {chromium}=createRequire(resolve(preview,'package.json'))('playwright')
+-const s15=process.argv.includes('--s15'),c7=s15||process.argv.includes('--c7')
+-const model=s15?'s15':'c7-sport'
++const rs=process.argv.includes('--992'),s15=process.argv.includes('--s15'),c7=rs||s15||process.argv.includes('--c7')
++const model=rs?'c992':s15?'s15':'c7-sport'
+ const trial=process.argv.includes('--prueba')
+-const dir=resolve(root,s15?'artifacts/silvia-s15':c7?'artifacts/stingray-gt':'artifacts/taller-vehiculos')
++const dir=resolve(root,rs?'artifacts/carrera-992':s15?'artifacts/silvia-s15':c7?'artifacts/stingray-gt':'artifacts/taller-vehiculos')
+ const local=(file,params={})=>pathToFileURL(resolve(dir,file)).href+'?'+new URLSearchParams(params)
+ const names=catalog.filter(o=>c7?o.id===model:['apex','stratos','velo','raptor'].includes(o.id)).map(({id,name,type,paint,accent,rim})=>{
+   const art=skins[id].filter(s=>s.collection!=='racing'),race=skins[id].filter(s=>s.collection==='racing')
+@@ -113,7 +113,14 @@
+   await snap('dia')
+   await camera('front')
+   await snap('frente')
+-  if(s15){
++  if(rs){
++    const r=await p.locator('#scene canvas').boundingBox()
++    const x=r.x+r.width/2,y=r.y+r.height/2
++    await p.mouse.move(x,y);await p.mouse.down()
++    await p.mouse.move(x-39*r.height/(360*.85),y-5*r.height/(360*.85))
++    await p.mouse.up();await snap('morro')
++  }
++  if(s15||rs){
+     await camera('rear');await snap('pilotos-dia')
+     await camera('rear',-1)
+     const rect=await p.locator('#scene canvas').boundingBox()
+@@ -125,7 +132,7 @@
+     await p.mouse.move(x,y);await p.mouse.down()
+     await p.mouse.move(x-43*rect.height/(360*.85),y-4*rect.height/(360*.85))
+     await p.mouse.up();await snap('angulo')
+-    await camera('wheel');await snap('bronce')
++    await camera('wheel');await snap(rs?'llanta':'bronce')
+   }
+   await press(p,'#hangar')
+   await camera('side')
+@@ -151,6 +158,15 @@
+   await press(p,'#brakePreview')
+   await snap('freno')
+   await press(p,'#bayLight')
++  if(rs){
++    await press(p,'[data-pane=studio]');await press(p,'[data-tab=ride]')
++    const slider=(id,value)=>p.locator('#set-'+id).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))},value)
++    await slider('height',-5);await slider('steer',29);await frames(p,33)
++    await camera('low');await snap('giro')
++    await slider('steer',-29);await frames(p,33);await snap('giro-opuesto')
++    await slider('height',0);await slider('steer',0);await frames(p,32)
++    await press(p,'[data-pane=skins]')
++  }
+   await camera('hero',1)
+   for(const key of ['race','art']){
+     await press(p,'[data-collection="'+key.replace('race','racing')+'"]')
+@@ -209,7 +225,7 @@
+     // La nueva selección reinicia el tramo en el punto de Atlas para esa pista.
+     await p.selectOption('#car',id,{force:true})
+     assert.equal(await p.locator('#car').inputValue(),id)
+-    await photo(p,id,s15&&!tokyo?'sahara':'movil','#canvas canvas')
++    await photo(p,id,(s15||rs)&&!tokyo?'sahara':'movil','#canvas canvas')
+     await press(p,'#pause')
+     await p.touchscreen.tap(80,400);await frames(p,4)
+     assert.match(await p.locator('#speed i').textContent(),/MAN/)
+@@ -221,13 +237,13 @@
+   if(!onlyBoard){
+     for(const item of names)await capture(item)
+     await road()
+-    if(s15)await road(true)
++    if(s15||rs)await road(true)
+   }
+   if(trial){console.log('Vistas preparadas')}
+   else if(c7){
+     assert.equal(names.length,1)
+     const sheet=await openPage()
+-    const finishes=[{name:s15?'Blanco perla':'Amarillo de serie',paint:names[0].paint,accent:names[0].accent},...skins[model]]
++    const finishes=[{name:rs?'Azul de serie':s15?'Blanco perla':'Amarillo de serie',paint:names[0].paint,accent:names[0].accent},...skins[model]]
+       .map(({name,paint,accent},index)=>({name,paint,accent,index}))
+     await mkdir(resolve(dir,'acabados'),{recursive:true})
+     if(s15){
+@@ -239,12 +255,14 @@
+       for(const file of ['antes.jpg','referencia.png'])await copyFile(
+         new URL('silvia/'+file,import.meta.url),resolve(dir,'vistas/s15-'+file))
+     }
+-    if(!s15)await copyFile(resolve(root,'studio/p2/c7-sport.jpg'),resolve(dir,'concepto.jpg'))
+-    if(!s15)for(const view of ['frente','trasera'])await copyFile(
++    if(rs)for(const label of ['antes','ruedas-antes','perfil-antes'])
++      await copyFile(new URL('carrera/'+label+'.jpg',import.meta.url),resolve(dir,'vistas/c992-'+label+'.jpg'))
++    if(!s15&&!rs)await copyFile(resolve(root,'studio/p2/c7-sport.jpg'),resolve(dir,'concepto.jpg'))
++    if(!s15&&!rs)for(const view of ['frente','trasera'])await copyFile(
+       new URL('antes/c7-sport-'+view+'.jpg',import.meta.url),resolve(dir,'vistas/c7-sport-antes-'+view+'.jpg'))
+     for(const {index} of finishes)
+       await copyFile(new URL(workshopLiveryThumb(model,index)),resolve(dir,'acabados/'+index+'.webp'))
+-    const template=await readFile(new URL(s15?'silvia.html':'stingray.html',import.meta.url),'utf8')
++    const template=await readFile(new URL(rs?'carrera.html':s15?'silvia.html':'stingray.html',import.meta.url),'utf8')
+     await writeFile(resolve(dir,'index.html'),template.replace('/*acabados*/[]',()=>JSON.stringify(finishes)))
+     const decode=async()=>sheet.evaluate(async()=>{
+       await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()))
+@@ -252,7 +270,7 @@
+     })
+     for(const width of [1280,390]){
+       await sheet.setViewportSize({width,height:880})
+-      for(const hoja of ['portada','opticas',...(s15?['buddha']:[]),'arte','luz','taller','pista','libreas']){
++      for(const hoja of ['portada','opticas',...(s15?['buddha']:[]),...(rs?['proporciones']:[]),'arte','luz','taller','pista','libreas']){
+         await sheet.goto(local('index.html',{hoja,...(width>400?{lamina:1}:{})}))
+         assert.ok(await decode(),hoja)
+         if(width>400)await sheet.locator('main').screenshot({path:resolve(dir,hoja+'.jpg'),quality:94})
+diff --git a/studio/p2/referencias/selector.mjs b/studio/p2/referencias/selector.mjs
+--- a/studio/p2/referencias/selector.mjs
++++ b/studio/p2/referencias/selector.mjs
+@@ -11,11 +11,11 @@
+ ]})
+ const errors=[]
+ try{
+-  for(const [width,height,touch,folder,start] of [
++  const extra=process.argv.slice(3).map(s=>[390,844,true,...s.split('/')])
++  for(const [width,height,touch,folder,start] of (extra.length?extra:[
+     [1366,840,false,'stingray-gt','c7-sport'],[390,844,true,'stingray-gt','c7-sport'],
+     [320,640,true,'silvia-s15','s15'],[844,390,true,'taller-vehiculos','apex'],
+-    ...process.argv.slice(3).map(s=>[390,844,true,...s.split('/')])
+-  ]){
++  ])){
+     if(process.env.PRLSIZE&&Number(process.env.PRLSIZE)!==width)continue
+     const p=await browser.newPage({offline:true,viewport:{width,height},hasTouch:touch,deviceScaleFactor:1})
+     p.on('pageerror',e=>errors.push(e.message))
+diff --git a/studio/atlas/bundle.mjs b/studio/atlas/bundle.mjs
+--- a/studio/atlas/bundle.mjs
++++ b/studio/atlas/bundle.mjs
+@@ -25,7 +25,7 @@
+  const snow=cars?'data:image/svg+xml;base64,'+await b64('studio/identity/PRL-Nieve.svg'):''
+  const closure=cars?'data:video/mp4;base64,'+await b64('studio/identity/PRL-Cierre.mp4'):''
+  const signature=cars?'data:audio/mp4;base64,'+await b64('studio/identity/PRL-Cierre.m4a'):''
+- const carIds=['apex','velo','stratos','raptor','c7-sport','s15']
++ const carIds=['apex','velo','stratos','raptor','c7-sport','s15','c992']
+  const thumbData=cars?Object.fromEntries(await Promise.all(carIds.map(async id=>[id,
+    'data:image/webp;base64,'+await b64('src/workshop-thumbs/'+id+'-0.webp')]))):{}
+  const compiled=await build({root,configFile:false,logLevel:'error',plugins:[{name:'inline-particle',enforce:'pre',transform(code,id){
+@@ -34,11 +34,11 @@
+      ()=> 'const factoryThumb=id=>('+JSON.stringify(thumbData)+')[id]')
+    // Optional offline entry point. The default game and P2 selection never change.
+    const model=process.argv[4]
+-   if(model==='c7-sport'||model==='s15'){
++   if(model==='c7-sport'||model==='s15'||model==='c992'){
+      if(cars&&id.endsWith('/p2/viewer.js'))return code.replace('const launch=new URLSearchParams(location.search)',
+        "const launch=new URLSearchParams(location.search||'?car="+model+"&panel=skins&estilo=anime')")
+      if(!cars&&id.endsWith('/atlas/run.js'))return code.replace('const params=new URLSearchParams(location.search)',
+-       "const params=new URLSearchParams(location.search||'?coche="+model+(model==='s15'?'&tipo=tokyo':'')+"&taller={}&regreso=coches&estilo=anime')")
++       "const params=new URLSearchParams(location.search||'?coche="+model+(model==='s15'?'&tipo=tokyo':model==='c992'?'&tipo=amalfi':'')+"&taller={}&regreso=coches&estilo=anime')")
+    }
+    if(cars&&id.endsWith('/p2/viewer.js'))return code
+    if(cars&&id.endsWith('/flag-countries.js'))return code.replace("(import.meta.env?.BASE_URL??'/')+'assets/prl/countries/'+code+'.svg'",()=>JSON.stringify(flags)+'[code]')
+diff --git a/studio/atlas/run.js b/studio/atlas/run.js
+--- a/studio/atlas/run.js
++++ b/studio/atlas/run.js
+@@ -9,6 +9,7 @@
+ import {applyDirection} from '../tramos/direccion.js'
+ import {useStudioCar} from '../tramos/vehiculo.js'
+ import {catalog} from '../p2/cars.js'
++import {carreraTrial} from '../p2/carrera.js'
+ import {silviaTrial} from '../p2/silvia.js'
+ import {styleFlags,styleName} from '../p2/anime.js'
+ import {readKit,validateKit} from '../p2/fitment.js'
+@@ -157,9 +158,9 @@
+ Array.from(el('abc').children).forEach((b,i)=>b.onclick=()=>{if(v!==i)appearance(i)})
+ for(const item of catalog)el('car').add(new Option(item.name,item.id))
+ el('car').value=trial?.id||'raptor'
+-// Trial only. Reuse the current FR calibration until the S15 is balanced.
++// Trial only. Reuse the current FR calibration until the workshop cars are balanced.
+ const fr=VEHICLES.find(v=>v.id==='c7-sport')
+-const previewCars=[...VEHICLES,silviaTrial(fr)]
++const previewCars=[...VEHICLES,silviaTrial(fr),carreraTrial(fr)]
+ el('car').onchange=()=>{car=previewCars.find(v=>v.id===el('car').value);useStudioCar(world,car.id,.753,trial?(trial.id===car.id?demoKit:readKit(car.id)):null,carStyle);restart()}
+ const down=code=>keys.has(code)||Array.from(fingers.values()).includes(code)
+ function frame(now){
+diff --git a/tests/automatic-gearbox.test.js b/tests/automatic-gearbox.test.js
+--- a/tests/automatic-gearbox.test.js
++++ b/tests/automatic-gearbox.test.js
+@@ -64,7 +64,7 @@
+ })
+ 
+ test('all stock and modified outlets burn only during a pulse, with separate tuning colours',()=>{
+- for(const id of ['apex','raptor','stratos','velo','c7-sport','s15'])for(const exhaust of [0,1,2,3]){
++ for(const id of ['apex','raptor','stratos','velo','c7-sport','s15','c992'])for(const exhaust of [0,1,2,3]){
+   const car=customCar(id,validateKit(id,{exhaust,flame:exhaust?2:0}))
+   const fx=car.power.mount()
+   const box=new AutoBox().step(.016,0,1)
+diff --git a/tests/rally-car-damage.test.js b/tests/rally-car-damage.test.js
+--- a/tests/rally-car-damage.test.js
++++ b/tests/rally-car-damage.test.js
+@@ -6,6 +6,7 @@
+ import { createRallyDamage } from '../src/rally-car-damage.js';
+ import { useStudioCar } from '../studio/tramos/vehiculo.js';
+ import { validateKit } from '../studio/p2/fitment.js';
++import { carreraTrial } from '../studio/p2/carrera.js';
+ import { silviaTrial } from '../studio/p2/silvia.js';
+ import { skins } from '../studio/p2/liveries.js';
+ 
+@@ -14,7 +15,7 @@
+   const world={car,brakeEffects:{bind(){}}};
+   const chassis=id==='coda'?'raptor':id;
+   const kit=validateKit(chassis,{wing:3,skin:skins[chassis][7].id,lettering:1});
+-  const spec=id==='s15'?silviaTrial(VEHICLES.find(v=>v.id==='c7-sport')):VEHICLES.find(v=>v.id===id);
++  const spec=id==='s15'||id==='c992'?(id==='s15'?silviaTrial:carreraTrial)(VEHICLES.find(v=>v.id==='c7-sport')):VEHICLES.find(v=>v.id===id);
+   const model=variant==='race'?buildVehicle(spec,{previewKit:kit}):
+     useStudioCar(world,chassis,.81,variant==='atlas'?kit:null);
+   const drive=Object.freeze({x:9,y:1.25,z:-24,heading:yaw,speed:16.4});
+@@ -64,7 +65,7 @@
+ });
+ 
+ test('the race and both atlas paths eject actual mounted parts, preserve skins and leave wheel pivots untouched',()=>{
+-  for(const variant of ['race','atlas','stock-atlas'])for(const id of ['apex','stratos','velo','coda','c7-sport','s15']){
++  for(const variant of ['race','atlas','stock-atlas'])for(const id of ['apex','stratos','velo','coda','c7-sport','s15','c992']){
+     const {model,damage,drive,panels,debris,hit,restored}=setup(id,variant,.72);
+     const wheels=model.wheels.map(w=>w.matrixWorld.clone());
+     const paint=panels.filter(({m})=>m===model.materials.Esmalte)
+diff --git a/tests/rear-lamps.test.js b/tests/rear-lamps.test.js
+--- a/tests/rear-lamps.test.js
++++ b/tests/rear-lamps.test.js
+@@ -10,7 +10,7 @@
+ import {buildVehicle,setBrakeLights} from '../src/vehicles.js';
+ 
+ test('each chassis has its own rear signature, two stop lenses and an elevated brake light',()=>{
+-  const signatures={apex:'Freno de tres celdas',stratos:'Corona de posición',velo:'Tope cromado',raptor:'Freno de caja','c7-sport':'Freno GT',s15:'Freno Spec-R'};
++  const signatures={apex:'Freno de tres celdas',stratos:'Corona de posición',velo:'Tope cromado',raptor:'Freno de caja','c7-sport':'Freno GT',s15:'Freno Spec-R',c992:'Freno Carrera'};
+   for(const {id} of catalog){
+     const {body,stops,materials}=buildCar(id,{batch:false});
+     assert.ok(body.getObjectByName(signatures[id]),id);
+diff --git a/tests/team-workshop.test.js b/tests/team-workshop.test.js
+--- a/tests/team-workshop.test.js
++++ b/tests/team-workshop.test.js
+@@ -122,7 +122,7 @@
+ });
+ 
+ test('the crew carries the fitted plate texture and restores the original on skip',()=>{
+-  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15']){
++  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15','c992']){
+     assert.equal(registration(id,'míke02'),'MIKE02');
+     const car=customCar(id,validateKit(id,{plate:'MIKE02'}));
+     const {face,y,z}=car.plateMount;
+@@ -189,7 +189,7 @@
+ });
+ 
+ test('service moves the chosen wing and tailpipes and leaves side pipes on the body',()=>{
+-  for(const id of ['apex','stratos','raptor','velo','c7-sport','s15']){
++  for(const id of ['apex','stratos','raptor','velo','c7-sport','s15','c992']){
+     const car=customCar(id,validateKit(id,{wing:3,exhaust:3}));
+     for(const [type,parts] of [['wing',[car.wingMount]],['exhaust',car.exhaustMounts]]){
+       assert.equal(parts.length,type==='wing'?1:4);
+@@ -304,7 +304,7 @@
+ });
+ 
+ test('actual carried mounts survive rewinding and skipping a confirmed purchase',()=>{
+-  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15']){
++  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15','c992']){
+     const old=customCar(id,validateKit(id,{wing:1,exhaust:1}));
+     const car=customCar(id,validateKit(id,{wing:3,exhaust:3}));
+     const scene=new Scene();scene.add(car.root);
+diff --git a/tests/wheel-motion.test.js b/tests/wheel-motion.test.js
+--- a/tests/wheel-motion.test.js
++++ b/tests/wheel-motion.test.js
+@@ -46,7 +46,7 @@
+ });
+ 
+ test('all chassis share the exposure mesh per car, leave the spare alone and release all effects',()=>{
+-  for(const [index,id] of ['apex','stratos','velo','raptor','c7-sport','s15'].entries()){
++  for(const [index,id] of ['apex','stratos','velo','raptor','c7-sport','s15','c992'].entries()){
+     const i=index%4;
+     const car=customCar(id,validateKit(id,{tires:i,rims:i,brakes:i,lettering:1}));
+     const motion=withWheelMotion(car,car.power.mount());

@@ -1,0 +1,191 @@
+import {World} from '../../src/world.js'
+import {Circuit} from '../../src/circuit.js'
+import {createDrive} from '../../src/rally-drive.js'
+import {updateStageNotice} from '../../src/rally-stage.js'
+import {VEHICLES} from '../../src/config.js'
+import {playgroundTracks} from '../../src/playground.js'
+import {TestPilot} from '../../src/test-pilot.js'
+import {FIXED_STEP as dt} from '../../src/timing.js'
+import {applyDirection} from '../tramos/direccion.js'
+import {useStudioCar} from '../tramos/vehiculo.js'
+import {catalog} from '../p2/cars.js'
+import {silviaTrial} from '../p2/silvia.js'
+import {styleFlags,styleName} from '../p2/anime.js'
+import {readKit,validateKit} from '../p2/fitment.js'
+import {variants} from './pistas.js'
+const el=s=>document.getElementById(s)
+const params=new URLSearchParams(location.search)
+const carStyle=styleFlags(params.get('estilo'))
+let lakeTest=false,rollTest=false
+const id=Object.hasOwn(variants,params.get('tipo'))?params.get('tipo'):'sahara'
+const choices=['a','b','c']
+const chosen={"sahara":"b","norway":"a","reunion":"a","woodland":"a","grandprix":"a","amalfi":"b","tokyo":"a","bund":"c","pyrenees":"b"}
+let v=Math.max(0,choices.indexOf(params.get('v')||chosen[id]))
+const canvas=el('canvas')
+const world=new World(canvas,{maximum:Math.min(2,devicePixelRatio),shadowSize:1536,shadowHz:30,samples:2,effects:true})
+const resize=()=>{
+  const {clientWidth:w,clientHeight:h}=canvas
+  world.renderer.setSize(w,h)
+  world.camera.aspect=w/h;world.camera.updateProjectionMatrix()
+  world.cameraReady=false;draw()
+}
+const track=playgroundTracks().find(t=>t.id==='world-'+id)
+const circuit=new Circuit(track),guide=new TestPilot(circuit)
+const views={
+  sahara:.235,norway:.363,reunion:.31,woodland:.064,grandprix:.169,amalfi:.225,tokyo:.781,bund:.544,pyrenees:.766
+}
+let blur=0,soft=0
+let car,driver,timer=0,manual=false,last=0,acc=0,paused=false,exposure=1,bed=null,initialColor=null,animate
+const keys=new Set(),fingers=new Map()
+el('back').href='./index.html?ver='+(params.get('ver')==='motor'?'motor':'concept')+'#'+id
+const trial=params.has('taller')&&catalog.find(c=>c.id===params.get('coche'))
+let demoKit
+if(trial){
+  try{demoKit=validateKit(trial.id,JSON.parse(params.get('taller')))}catch{demoKit=readKit(trial.id)}
+  const back=location.pathname.includes('/studio/atlas/')?'../p2/':params.get('regreso')==='index'?'./index.html':'./coches.html'
+  el('back').href=back+'?'+new URLSearchParams({car:trial.id,taller:JSON.stringify(demoKit),pieza:params.get('pieza')||'',panel:params.get('panel')==='tune'?'tune':'skins',estilo:styleName(carStyle)})
+  el('back').title='Volver al taller'
+}
+world.cameraRig.timeAttack=true
+function appearance(n){
+  v=n
+  world.build(circuit,'track',track.weather)
+  animate=applyDirection(world,choices[v])
+  blur=world.renderPipeline.aperture||0
+  soft=world.penumbra||0
+  el('blur').parentElement.hidden=!blur
+  el('soft').parentElement.hidden=!soft
+  applyLens()
+  bed=null
+  el('contrast').hidden=false
+  const ground=world.environment.children.findLast(g=>g.visible&&g.getObjectByName('rally-terrain'))?.getObjectByName('rally-terrain')
+  if(ground?.geometry.getAttribute('aTrail')){
+    const prior=ground.material.onBeforeCompile
+    ground.material.onBeforeCompile=shader=>{
+      prior(shader)
+      if(shader.uniforms.bedTint){
+        bed=shader.uniforms.bedTint.value
+        initialColor=bed.clone()
+        bed.multiplyScalar(+el('tone').value/100)
+      }
+    }
+  }else el('contrast').hidden=true
+  exposure=world.renderer.toneMappingExposure
+  world.renderer.toneMappingExposure=exposure*el('exposure').value/100
+  el('variation').textContent=variants[id][v].name
+  Array.from(el('abc').children).forEach((b,i)=>{b.classList.toggle('current',i===n);b.setAttribute('aria-pressed',n===i)})
+  last=0;draw()
+}
+function applyLens(){
+  if(blur)world.renderPipeline.setLens(blur*Number(el('blur').value)/100)
+  if(soft){
+    world.penumbra=Math.max(.001,soft*Number(el('soft').value)/100)
+    world.shadowReady=false
+  }
+}
+function draw(){
+  if(!driver||!world.circuit)return
+  const pose=driver.interpolated(Math.max(0,acc/dt))
+  world.update(0,pose,'chase-high',false,false)
+  updateStageNotice(el('notice'),driver,true)
+}
+function restart(){
+  driver=createDrive(circuit,car)
+  lakeTest=params.get('demo')==='lago'&&id==='sahara'
+  // Start on the timed route. Only the starting pose changes, so an
+  // early manual turn can still avoid the boulder or the water entirely.
+  rollTest=params.get('demo')==='vuelco'&&id==='sahara'
+  driver.reset(circuit,lakeTest?.746:rollTest?.2809135:views[id]);driver.y=driver.road.y
+  if(lakeTest)driver.previousPose.heading=driver.heading+=Math.PI*.5
+  if(rollTest)driver.previousPose.heading=driver.heading=.4872049
+  driver.speed=rollTest?27:18
+  driver.vx=driver.speed*Math.sin(driver.heading);driver.vz=driver.speed*Math.cos(driver.heading)
+  driver.pitch=Math.atan(driver.road.grade);driver.roll=driver.road.bank
+  driveMode(false);keys.clear();fingers.clear();acc=last=0;world.cameraReady=false;world.resetDrivingEffects();draw()
+}
+function driveMode(value){
+  manual=value
+  if(!manual)guide.reset()
+  el('auto').classList.toggle('active',!manual)
+  el('speed').querySelector('i').textContent=manual?'MAN':'AUTO'
+  el('hint').hidden=false
+  el('hint').textContent=manual?'Control manual · Pulsa la velocidad para volver':'Piloto automático · Toca para conducir'
+  clearTimeout(timer);timer=setTimeout(()=>el('hint').hidden=true,3000)
+}
+function pause(value){
+  paused=value;last=0
+  el('pause').textContent=paused?'▶':'Ⅱ'
+  el('pause').setAttribute('aria-label',paused?'Reanudar':'Pausa')
+}
+const press=e=>{
+  if(paused)return
+  const area=canvas.getBoundingClientRect()
+  if(!manual)driveMode(true)
+  e.currentTarget.setPointerCapture(e.pointerId)
+  fingers.set(e.pointerId,e.clientX<area.left+area.width/2?'ArrowLeft':'ArrowRight')
+}
+for(const control of [canvas,el('left'),el('right')]){
+  control.onpointerdown=press
+  control.onlostpointercapture=control.onpointerup=control.onpointercancel=e=>fingers.delete(e.pointerId)
+}
+window.onkeydown=e=>{
+  if(e.target.matches('input,select'))return
+  if(['ArrowLeft','ArrowRight','Space'].includes(e.code)){e.preventDefault();if(!manual)driveMode(true);keys.add(e.code)}
+  if(!e.repeat){
+    if(e.code==='KeyP')pause(!paused)
+    if(e.code==='KeyR')restart()
+    if(choices.includes(e.key.toLowerCase()))appearance(choices.indexOf(e.key.toLowerCase()))
+  }
+}
+window.onkeyup=e=>keys.delete(e.code)
+window.onblur=()=>{keys.clear();fingers.clear();last=0}
+window.addEventListener('resize',resize)
+const showMenu=open=>{el('settings').hidden=!open;el('panel').classList.remove('light');el('tune').textContent='Ajustes'}
+el('tune').onclick=()=>showMenu(el('settings').hidden)
+el('done').onclick=()=>showMenu(false)
+el('clear').onclick=()=>{showMenu(false);el('panel').classList.add('light');el('tune').textContent='+'}
+el('reset').onclick=()=>{for(const id of ['tone','exposure','blur','soft']){el(id).value=100;el(id).oninput()}restart();showMenu(false)}
+for(const key of ['blur','soft'])el(key).oninput=()=>{
+  applyLens()
+  el(key).nextElementSibling.value=el(key).value+'%'
+  draw()
+}
+el('tone').oninput=()=>{if(bed)bed.copy(initialColor).multiplyScalar(el('tone').value/100);el('tone').nextElementSibling.value=el('tone').value+'%';draw()}
+el('exposure').oninput=()=>{world.renderer.toneMappingExposure=exposure*el('exposure').value/100;el('exposure').nextElementSibling.value=el('exposure').value+'%';draw()}
+el('auto').onclick=el('speed').onclick=()=>{driveMode(!manual);showMenu(false)}
+el('pause').onclick=()=>pause(!paused)
+Array.from(el('abc').children).forEach((b,i)=>b.onclick=()=>{if(v!==i)appearance(i)})
+for(const item of catalog)el('car').add(new Option(item.name,item.id))
+el('car').value=trial?.id||'raptor'
+// Trial only. Reuse the current FR calibration until the S15 is balanced.
+const fr=VEHICLES.find(v=>v.id==='c7-sport')
+const previewCars=[...VEHICLES,silviaTrial(fr)]
+el('car').onchange=()=>{car=previewCars.find(v=>v.id===el('car').value);useStudioCar(world,car.id,.753,trial?(trial.id===car.id?demoKit:readKit(car.id)):null,carStyle);restart()}
+const down=code=>keys.has(code)||Array.from(fingers.values()).includes(code)
+function frame(now){
+  const delta=last?Math.min(.08,(now-last)*.001):0;last=now
+  requestAnimationFrame(frame)
+  if(paused||document.hidden)return
+  acc+=delta
+  const left=down('ArrowLeft'),right=down('ArrowRight')
+  el('left').classList.toggle('down',left);el('right').classList.toggle('down',right)
+  while(acc>=dt){
+    if(lakeTest&&(manual||driver.rally.penaltyLeft>0))lakeTest=false
+    if(rollTest&&(manual||driver.rally.roll||driver.rally.penaltyLeft>0))rollTest=false
+    const input=lakeTest||rollTest?{steer:0}:manual?{steer:Number(right)-Number(left),brake:keys.has('Space')||left&&right}:guide.input(dt,driver,{weather:track.weather})
+    driver.step(dt,input.steer,'track',track.weather,'normal',input.brake)
+    acc-=dt
+  }
+  const pose=driver.interpolated(acc/dt)
+  animate?.(delta,pose)
+  world.update(delta,pose,'chase-high',true,true)
+  updateStageNotice(el('notice'),driver,true)
+  el('speed').querySelector('i').textContent=(manual?'MAN':'AUTO')+' '+pose.transmission.gear
+  el('speed').firstElementChild.textContent=String(Math.round(pose.speed*3.6)).padStart(3,'0')
+}
+;(async()=>{
+  await world.loadCar(VEHICLES.find(v=>v.id==='raptor'))
+  el('car').onchange();appearance(v);resize()
+  requestAnimationFrame(frame)
+})().catch(error=>{el('variation').textContent='Error al cargar la escena';console.error(error)})
+

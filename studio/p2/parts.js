@@ -336,7 +336,7 @@ function fitBodykit(car,level){
     return
   }
   const aero=level===3
-  if(evo)unmount(body,['Labio delantero','Canto del splitter'])
+  if(evo||opt.id==='c7-sport'||opt.id==='s15')unmount(body,['Labio delantero','Canto del splitter'])
   if(truck)unmount(body,['Estribo'])
   const lipY=base-(aero?.06:.039)
   const half=(road?.913:truck?1.069:.981)+(aero?.093:0)

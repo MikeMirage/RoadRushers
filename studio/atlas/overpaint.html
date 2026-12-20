@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PRL · Dirección de arte</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Titular;src:url(tipos/titular.woff2);font-weight:800;font-style:italic}
+@font-face{font-family:DM;src:url(tipos/lectura.woff2);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#101215;color:#fcfbf5;font:14px/1.4 DM,sans-serif;--hot:#caff41;--rim:#383a3e;--pale:#afb3bd;--back:#212328;color-scheme:dark}
+a,button,select{color:inherit;text-decoration:none;font:inherit;cursor:pointer}button,select{border:none;background:none;padding:0;min-height:40px}button:hover,a:hover{color:var(--hot)}:focus-visible{outline:3px solid #47d7ff;outline-offset:2px}
+header,nav,.line,.tools,.open,.bar{display:flex;align-items:center;gap:12px}
+header{height:60px;max-width:1600px;margin:auto;padding:0 3vw;border-bottom:1px solid var(--rim);font-size:13px}
+.logo,h1,.num,#pilot{font:italic 800 32px/.96 Titular,Impact,sans-serif;text-transform:uppercase;margin:0}
+.logo{font-size:34px;letter-spacing:-1.5px;margin-right:12px}.logo i,.num,#tag{color:var(--hot)}
+header nav{margin-left:auto;gap:24px}.line a{color:var(--pale)}.line a:hover{color:var(--hot)}
+main{display:grid;grid-template-columns:200px auto minmax(310px,366px);max-width:1240px;width:94%;margin:auto;gap:clamp(15px,3vw,52px);align-items:center;justify-content:center;min-height:calc(100svh - 60px);padding:20px 0}
+aside{display:flex;flex-direction:column;gap:4px;width:100%}
+aside button{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid transparent;padding:5px 10px 5px 5px;min-height:44px;line-height:1.1;border-radius:9px}
+aside button img{height:clamp(37px,5.8vh,63px);width:44px;border-radius:5px;object-fit:cover}
+aside button span{margin-left:auto;font-weight:bold;color:#b7b8b6}
+aside button[aria-current=true]{background:#23272b;border-color:var(--hot)}aside button[aria-current=true] span{color:var(--hot)}
+h2,#tag,.label{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--pale);font-weight:700}
+h2{margin:9px 0 5px 6px}
+#screen{position:relative;aspect-ratio:390/844;isolation:isolate;overflow:hidden;background:#1b1e22;height:min(calc(100svh - 108px),935px,86vw);border-radius:15px;box-shadow:0 10px 56px #0005}
+#screen img,#swipe,#mask{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+#screen input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:none;margin:0}#screen:focus-within{outline:2px solid #69f8ff}
+#mask{clip-path:inset(0 0 0 var(--cut))}
+#swipe:after{content:"";position:absolute;top:0;bottom:0;width:2px;left:var(--cut);background:#fff;box-shadow:0 0 3px #0005}
+#swipe b{display:grid;place-items:center;position:absolute;top:45%;left:var(--cut);transform:translateX(-50%);width:42px;height:42px;background:white;color:#111;border-radius:50%;font-size:22px;z-index:2;box-shadow:0 3px 14px #0004}
+#swipe label{position:absolute;top:21%;left:9px;background:#101215cc;border-radius:4px;padding:4px 7px;font-size:11px;color:white}
+#swipe label:last-child{right:9px;left:auto}
+#panel{display:flex;flex-direction:column;gap:15px}
+.bar{justify-content:space-between}#pilot{font-size:26px}.num{font-size:23px}#mobile{display:none}
+h1{font-size:clamp(35px,3.2vw,53px);text-wrap:balance;line-height:1.02}p{margin:0;color:#c0c3c8;line-height:1.48;max-width:44ch}
+.line{flex-wrap:wrap;gap:10px 16px;font-size:12px}
+.part{display:flex;flex-direction:column;gap:7px}
+.tools{padding:4px;background:var(--back);border-radius:9px;gap:3px}
+.tools button{flex:1;min-width:0;border-radius:6px;font-size:13px}
+.tools [aria-pressed=true],#hud[aria-pressed=true]{background:var(--hot);color:#12151a}
+.bar button,#hud,.bar a{border:1px solid var(--rim);border-radius:7px;padding:0 14px;text-align:center;font-size:13px;display:flex;align-items:center;justify-content:center;min-height:39px}
+#open,.open{gap:7px}.open a{display:grid;place-items:center;height:46px;font-weight:700;background:#2b2e33;flex:1;border-radius:9px;font-size:13px}
+.open #drive{font:italic 800 21px Titular;text-transform:uppercase;background:#f7f7f2;color:#111}.open #drive:hover{background:var(--hot)}
+#blurb{font-size:12px;color:var(--pale)}#blurb strong{color:#fff}#full{font-size:13px}
+#stage{display:grid;justify-items:center}
+[hidden]{display:none!important}
+@media(max-width:1000px),(max-height:650px){aside,.kicker{display:none}main{grid-template-columns:auto minmax(268px,348px)}#mobile{display:block;max-width:150px;padding:0;font-size:15px;color:var(--hot)}#pilot{display:none}#screen{height:min(calc(100svh - 105px),87vw);min-height:480px}#panel{gap:9px}h1{font-size:33px}}
+@media(max-width:690px){header{height:44px;gap:7px;font-size:12px}header nav{gap:13px}.logo{font-size:25px;margin-right:4px}header>span,aside,#intro,#panel .label,#tag{display:none}
+main{display:flex;flex-direction:column;justify-content:flex-start;gap:9px;padding:8px 0 24px;width:94%;min-height:auto}#panel{display:contents}#stage{order:1;align-self:center}#screen{height:clamp(315px,calc(100svh - 238px),197vw);min-height:0;border-radius:9px}
+.bar:first-child{order:0}.part,.open,.line,.bar,#blurb{order:2;width:100%}h1{display:none}.num{font-size:18px}.bar{gap:5px}#mobile{font-size:13px;max-width:66%;min-height:31px}.bar button{min-height:33px;padding:0 12px}
+.tools{padding:3px}.tools button{font-size:12px;min-height:36px}#hud{min-height:34px}#blurb{font-size:11px}#navbox{display:flex;gap:4px;align-items:center}
+}
+</style></head>
+<body>
+<header><a class="logo" href="index.html">PR<i>L</i></a><span>Dirección de arte</span><nav><a href="sesiones/remontada.jpg">Las 9 pistas</a><a href="coches.html">Coches 3D</a><a id="atlas" href="index.html">Atlas ↗</a></nav></header>
+<main>
+<aside id="list" aria-label="Pistas seleccionadas"></aside>
+<div id="stage"><div id="screen" style="--cut:50%">
+ <img id="base" alt="Captura del juego">
+ <div id="mask"><img id="art" alt="Propuesta de arte"><img id="pack" alt="Tres oponentes" hidden></div>
+ <img id="ui" alt="Interfaz de la partida">
+ <div id="swipe" hidden><label id="from">Motor</label><b>↔</b><label id="to">Concepto</label></div>
+ <input type="range" value="50" id="cut" aria-label="Deslizar para comparar" min="0" max="100" hidden>
+</div></div>
+<section id="panel">
+ <div class="bar"><span id="pilot"></span><select id="mobile" aria-label="Pista"></select><div class="tools" id="navbox"><button id="prev" aria-label="Anterior">←</button><span class="num" id="num"></span><button id="next" aria-label="Siguiente">→</button></div></div>
+ <div id="tag"></div><h1 id="title"></h1><p id="intro"></p>
+ <div class="part"><span class="label">Vista</span><div class="tools" id="modes"><button>Antes</button><button>Motor</button><button>Comparar</button><button>Concepto</button></div></div>
+ <div class="part" id="delta" hidden><span class="label">Comparativa</span><div class="tools" id="pair"><button>Anterior · Actual</button><button>Actual · Concepto</button></div></div>
+ <div class="part" id="roles"><span class="label">Situación de carrera</span><div class="tools"><button>Solo</button><button>Remontada</button><button>Defensa</button></div></div>
+ <div class="bar"><button id="hud">HUD</button><a id="full">Abrir imagen ↗</a><a id="sheet">Tres tomas ↗</a></div>
+ <p id="blurb"></p>
+ <div class="open"><a id="drive">▶ Probar pista</a><a href="seleccion.json" download>Selección ↓</a></div>
+ <div class="line"><a href="originales.html">Historial</a><a id="source" target="_blank" rel="noopener">Nano Banana Pro ↗</a><a href="sesiones/solo.jpg">Solo</a><a href="sesiones/remontada.jpg">Remontada</a><a href="sesiones/defensa.jpg">Defensa</a></div>
+</section></main>
+<script>
+const tracks=[{"id":"sahara","v":"b","place":"Sáhara","title":"Cañón de cobre","note":"La estela nace bajo los neumáticos. El sol recorta la arena y proyecta sombras violetas sobre los surcos.","img":"sahara-v2","url":"https://www.magnific.com/app/creation/WD9UaChcXe?utm_source=mcp&utm_medium=ai_connector"},{"id":"norway","v":"a","place":"Noruega","title":"Casas del fiordo","note":"La nieve compactada abre paso entre dos taludes azules. La camioneta da la escala de la pista.","img":"norway-v3","url":"https://www.magnific.com/app/creation/MBRyFgVDCm?utm_source=mcp&utm_medium=ai_connector"},{"id":"reunion","v":"a","place":"Reunión","title":"Salto de agua","note":"La luz entra entre las palmas. El barro se oscurece alrededor del agua y los reflejos cambian al mover la cámara.","img":"reunion","url":"https://www.magnific.com/app/creation/Lwut3B4swO?utm_source=mcp&utm_medium=ai_connector"},{"id":"woodland","v":"a","place":"Bosque","title":"Pinar de mayo","note":"El asfalto cálido contrasta con la sombra azul de los pinos. Mira el desgaste de la pintura y cómo se suaviza el fondo en la siguiente curva.","img":"woodland","url":"https://www.magnific.com/app/creation/tC021Z9mZJ?utm_source=mcp&utm_medium=ai_connector"},{"id":"grandprix","v":"a","place":"Gran Premio","title":"Domingo de carreras","note":"Tribunas llenas de color, césped a dos alturas y una escapatoria despejada.","img":"grandprix","url":"https://www.magnific.com/app/creation/yirFcE8PW9?utm_source=mcp&utm_medium=ai_connector"},{"id":"amalfi","v":"b","place":"Amalfi","title":"Playa de coral","note":"La luz cálida de la playa se refleja en el agua. Palmeras y sombrillas dan ritmo a la costa.","img":"amalfi","url":"https://www.magnific.com/app/creation/8aWRkfzIrU?utm_source=mcp&utm_medium=ai_connector"},{"id":"tokyo","v":"a","place":"Tokio","title":"Distrito eléctrico","note":"Fachadas curvas, reflejos de neón sobre asfalto mojado y una línea de carrera despejada.","img":"tokyo","url":"https://www.magnific.com/app/creation/O61QnAtynm?utm_source=mcp&utm_medium=ai_connector"},{"id":"bund","v":"c","place":"Shanghái","title":"Perla de neón","note":"La torre se recorta sobre la bahía. Luces frías y reflejos del río a la entrada del puente.","img":"bund","url":"https://www.magnific.com/app/creation/79KEY35JAL?utm_source=mcp&utm_medium=ai_connector"},{"id":"pyrenees","v":"b","place":"Pirineos","title":"Puerto de otoño","note":"Luz rasante, hojas de cobre y góndolas al fondo para leer la altura del paso.","img":"pyrenees","url":"https://www.magnific.com/app/creation/tC02rQhmZJ?utm_source=mcp&utm_medium=ai_connector"}]
+const $=id=>document.getElementById(id)
+const set=(id,value)=>$(id).textContent=value
+function showImage(id,path){const img=$(id);if(img.getAttribute('src')!==path||img.complete&&!img.naturalWidth)img.src=path}
+const action=(id,i,fn)=>Array.from($(id).querySelectorAll('button')).forEach((b,k)=>{b.setAttribute('aria-pressed',i===k);b.onclick=()=>fn(k)})
+let ix=Math.max(0,tracks.findIndex(t=>t.id===location.hash.slice(1)))
+const params=new URLSearchParams(location.search)
+let changes=params.get('ver')==='detalle'
+let mode=({antes:0,motor:1,comparar:2,detalle:2})[params.get('ver')]??3,role=Math.max(0,['solo','remontada','defensa'].indexOf(params.get('modo'))),hud=params.get('hud')!=='0',before=false
+function change(i){ix=(i+tracks.length)%tracks.length;location.hash=tracks[ix].id;render()}
+tracks.forEach((t,i)=>{
+ if(i===0||i===3){let label=document.createElement('h2');label.textContent=i?'Circuitos':'Rally';$('list').append(label)}
+ const b=document.createElement('button')
+ b.innerHTML='<img alt="" loading="lazy" src="motor/'+t.id+'-'+t.v+'.jpg?rev=24">'+t.place+'<span>'+t.v.toUpperCase()+'</span>'
+ b.onclick=()=>change(i);$('list').append(b)
+ $('mobile').add(new Option(t.place+' '+t.v.toUpperCase()+' · '+t.title,i))
+})
+function render(){
+ const t=tracks[ix],v=t.v.toUpperCase(),id=t.id,art='overpaint/'+t.img+'.png'
+ const c=mode===2,photo='motor/'+id+'-'+t.v+'.jpg?rev=24',old='capturas/'+id+'.jpg'
+ const hasChange=['woodland','sahara','reunion'].includes(id)
+ const compareChanges=hasChange&&changes&&c
+ $('delta').hidden=!c||!hasChange
+ action('pair',compareChanges?0:1,i=>{changes=i===0;before=false;render()})
+ set('pilot',t.place+' '+v);set('num','0'+(ix+1));set('tag',(ix<3?'Rally':'Circuito')+'  /  '+['Solo','4º de 4','2º de 4'][mode===3?role:0])
+ set('title',t.title);set('intro',t.note);$('mobile').value=ix
+ Array.from($('list').querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-current',i===ix))
+ showImage('base',compareChanges?'detalle/'+id+'-'+t.v+'-antes.jpg?rev=24':mode===0||c&&before?old:photo);$('base').hidden=mode===3
+ showImage('art',compareChanges?photo:art);$('mask').hidden=mode<2;$('pack').hidden=mode!==3||!role
+ if(role)showImage('pack','capas/'+id+'-race'+role+'.png')
+ showImage('ui','capas/'+id+'-hud'+(mode===3?role:0)+'.png');$('ui').hidden=!hud
+ $('cut').hidden=$('swipe').hidden=!c;set('from',compareChanges?'Anterior':before?'Antes':'Motor');set('to',compareChanges?'Actual':'Concepto')
+ $('screen').style.setProperty('--cut',c?$('cut').value+'%':'0%')
+ $('roles').hidden=mode!==3
+ $('hud').setAttribute('aria-pressed',hud);set('hud',hud?'✓ HUD':'HUD')
+ $('sheet').href='sesiones/'+id+'.jpg';$('full').href=compareChanges?photo:mode>1?art:mode===1?photo:old
+ $('source').href=t.url;$('drive').href='conducir.html?tipo='+id+'&v='+t.v+'&ver=motor&rev=24';$('atlas').href='index.html?ver=motor#'+id
+ set('blurb',compareChanges?'Desliza para comparar las dos versiones del motor en la misma curva.':mode===3?(role?'Montaje con tres rivales 3D y datos de muestra. La prueba jugable es individual.':'Overpaint de la captura vertical. Los instrumentos muestran datos de ejemplo.'):c?'Arrastra sobre la imagen. La cámara del concepto puede variar ligeramente.':mode?'Captura del motor 3D en la versión de prueba.':'Captura inicial utilizada como base del overpaint.')
+ action('modes',mode,i=>{if(i===2&&mode!==2){before=mode===0;if(before)changes=false;$('cut').value=50}mode=i;render()})
+ action('roles',role,i=>{role=i;render()})
+}
+$('prev').onclick=()=>change(ix-1);$('next').onclick=()=>change(ix+1)
+$('cut').oninput=e=>$('screen').style.setProperty('--cut',e.target.value+'%')
+$('mobile').onchange=e=>change(Number(e.target.value))
+$('hud').onclick=()=>{hud=!hud;render()}
+addEventListener('hashchange',()=>{const i=tracks.findIndex(t=>t.id===location.hash.slice(1));if(i>=0&&ix!==i){ix=i;render()}})
+addEventListener('keydown',e=>{if(e.target.matches('select,input'))return;if(e.key==='ArrowRight')change(ix+1);if(e.key==='ArrowLeft')change(ix-1)})
+render()
+</script></body></html>

@@ -7,18 +7,24 @@ export function installOptics(car){
   const {opt,lights,materials:{Faros:lamp}}=car
   const round=opt.id==='velo'||opt.id==='stratos'
   for(const {o,s,amplitude} of lights){
+    // The GT and the Spec-R keep the lens's continuous local UVs.
+    if((opt.id==='c7-sport'||opt.id==='s15')&&amplitude===1)continue
     const g=o.geometry,{uv,position:p}=g.attributes
+    // A fitted pod is a cylinder along local Y, even on a flat-lens car.
+    // Keep its XZ face in its own UV band through the race mesh merge.
+    const cylinder=g.type==='CylinderGeometry'
+    const band=amplitude===1?0:cylinder?4:2
     g.computeBoundingBox()
     const {min:a,max:b}=g.boundingBox
     // Store a normalised projector aperture before geometry batching. Roof
     // spots share the lamp material, but occupy a separate strip in V.
     for(let i=0;i<p.count;i++){
       const u=(p.getX(i)-a.x)/(b.x-a.x)
-      const v=round?(b.z-p.getZ(i))/(b.z-a.z):(p.getY(i)-a.y)/(b.y-a.y)
+      const v=cylinder?(b.z-p.getZ(i))/(b.z-a.z):(p.getY(i)-a.y)/(b.y-a.y)
       // The rear cap is smaller in UV space so side faces retain area.
-      const depth=round?(p.getY(i)-a.y)/(b.y-a.y):(p.getZ(i)-a.z)/(b.z-a.z)
-      const scale=round||amplitude<1?.92+.08*depth:1
-      uv.setXY(i,.5+(s<0?.5-u:u-.5)*scale,.5+(v-.5)*scale+(amplitude<1?2:0))
+      const depth=cylinder?(p.getY(i)-a.y)/(b.y-a.y):(p.getZ(i)-a.z)/(b.z-a.z)
+      const scale=cylinder||amplitude<1?.92+.08*depth:1
+      uv.setXY(i,.5+(s<0?.5-u:u-.5)*scale,.5+(v-.5)*scale+band)
     }
   }
   lamp.roughness=.16
@@ -29,23 +35,52 @@ export function installOptics(car){
       '#include <begin_vertex>\nvBulb=uv;')
     shader.fragmentShader='varying vec2 vBulb;uniform vec4 uOptics;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       bool spot=vBulb.y>1.5;
-      vec2 aperture=vec2(vBulb.x,vBulb.y-(spot?2.:0.))*2.-1.;
+      bool pod=vBulb.y>3.5;
+      vec2 aperture=vec2(vBulb.x,vBulb.y-(pod?4.:spot?2.:0.))*2.-1.;
       vec2 pupil=aperture;
       vec3 eyeDir=normalize(vViewPosition);
       float accent=0.,strip=0.;
+      float housing;
+      if(pod){
+        housing=length(aperture);
+        pupil=aperture*1.08;
+        accent=1.-smoothstep(.018,.055,abs(housing-.913));
+        strip=(.6+.4*cos(35.*aperture.x))*(1.-smoothstep(.62,.85,housing));
+      }else{
       ${round?`
-        float housing=length(aperture);
+        housing=length(aperture);
         // Turned chrome retainer and a concentric, fluted reflector.
         pupil*=1.17;
         accent=1.-smoothstep(.012,.047,abs(housing-.936));
         strip=(.5+.5*cos(49.*aperture.x))*(1.-smoothstep(.64,.87,housing));
+      `:opt.id==='s15'?`
+        // Independently centred projector dishes in a rising almond.
+        housing=max(abs(aperture.x),abs(aperture.y));
+        float cx=aperture.x<-.24?-.55:aperture.x<.385?.069:.678;
+        float scale=cx<-.24?1.36:cx>.385?1.52:1.15;
+        pupil=vec2(3.88*(aperture.x-cx),aperture.y+.65*(aperture.x-cx))*scale;
+        accent=(1.-smoothstep(.02,.11,abs(aperture.y+.801)))
+          *(1.-smoothstep(.66,.9,abs(aperture.x)))*.48;
+        strip=(1.-smoothstep(.04,.15,abs(aperture.y-.67)))*.64;
+        totalEmissiveRadiance*=.53;
+      `:opt.id==='c7-sport'?`
+        // Compensate the swept lens so its projector stays circular in
+        // three-quarter view. A single curved DRL follows the outer lip.
+        vec2 optical=aperture+vec2(.075,.23);
+        pupil=vec2(1.67*optical.x+1.61*optical.y,2.57*optical.y);
+        housing=max(abs(aperture.x),abs(aperture.y));
+        float blade=length(max(vec2(aperture.x,-aperture.y)-vec2(.29,.38),0.));
+        accent=(1.-smoothstep(.041,.134,abs(blade-.44)))
+          *smoothstep(-.8,-.32,aperture.x)*(1.-smoothstep(.46,.94,aperture.y));
+        strip=(1.-smoothstep(.032,.105,abs(aperture.x+.74)))*(1.-smoothstep(.2,.85,aperture.y));
+        totalEmissiveRadiance*=.79;
       `:opt.id==='apex'?`
         aperture.y-=.14*aperture.x;
         pupil.y=aperture.y+.005;
         pupil.x=aperture.x*1.86+.12;
         pupil.x-=pupil.x>.10?.81:-.61;
         pupil*=1.32;
-        float housing=max(abs(aperture.x),abs(aperture.y));
+        housing=max(abs(aperture.x),abs(aperture.y));
         accent=(1.-smoothstep(.022,.086,abs(aperture.y-.613+.12*aperture.x)))
           *(1.-smoothstep(.73,.89,abs(aperture.x)));
         strip=1.-smoothstep(.02,.1,abs(aperture.y+.53+.12*aperture.x));
@@ -53,10 +88,11 @@ export function installOptics(car){
         pupil.x*=spot?1.86:1.52;
         pupil.x=abs(pupil.x)-.72;
         pupil*=1.36;
-        float housing=max(abs(aperture.x),abs(aperture.y));
+        housing=max(abs(aperture.x),abs(aperture.y));
         accent=1.-smoothstep(.01,.087,abs(max(abs(aperture.x)*.96,abs(aperture.y))-.79));
         strip=smoothstep(.65,.74,aperture.x);
       `}
+      }
       float apertureAA=min(.29,max(.022,fwidth(pupil.x)+fwidth(pupil.y)));
       float rho=length(pupil+.095*eyeDir.xy);
       float arc=1.-smoothstep(.037,.054+apertureAA,abs(rho-.756));
@@ -68,7 +104,7 @@ export function installOptics(car){
       vec3 glint=vec3(.54,.79,1.)*(1.-smoothstep(.07,.28,abs(prism-.36)));
       float edgeMask=1.-smoothstep(.84,1.02,housing);
       float glowEnergy=beam*2.65+arc*1.13+mix(.047,.22,dish)+strip*.31;
-      vec3 led=totalEmissiveRadiance*glowEnergy*(spot?.68:1.);
+      vec3 led=totalEmissiveRadiance*glowEnergy*(pod?1.25:spot?.68:1.);
       vec3 surround=vec3(.015,.021,.044)+accent*vec3(.35,.48,.65);
       outgoingLight=mix(surround,bezel+led+glint*.32,edgeMask)
         +accent*(vec3(.46,.56,.73)+totalEmissiveRadiance*.88)

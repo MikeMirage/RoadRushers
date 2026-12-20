@@ -1,0 +1,99 @@
+diff --git a/scripts/mobile-runtime-contract-pins.json b/scripts/mobile-runtime-contract-pins.json
+--- a/scripts/mobile-runtime-contract-pins.json
++++ b/scripts/mobile-runtime-contract-pins.json
+@@ -1,8 +1,8 @@
+ {
+   "schema": "prl.mobile-runtime-contract.v1",
+   "id": "two-entry-driver-journey-v1",
+-  "review": "Rally stages on a continuous terrain field, local recovery timer and tyre effects. Circuit kerbs and venue assets are generated locally. Includes desktop editor preview and closure improvements. No new entry point or external service. Official time trials retain their original drive model. Day 1: driver home, card target guidance, free grid and control rehearsal. Same runtime imports, loader graph, entry points and assets. Club thumbnails use the existing CanvasGarage on phones. Reviewed generated terrain shaders and instanced vegetation, landmarks and sandstone on the local race stages. The optional car studio is outside the mobile entry graph. Reviewed procedural canopy, surface shaders, pooled sand, race spare, lens and player silhouette pass. No new services, asset loaders or HTML entries. Race results and upgrades render local articulated characters. Grand Prix pit sites use the same rig, only on tracks with garages. Three.js, internal modules and existing vehicle assets only. FTUE: Club pass uses existing track, vehicle and reward data. Local CSS, existing gallery and car previews, Web Animations and in-game audio buses only. No new service, HTML, loader or simulation change. Driver pass and offline 3D credit flight. Reuses the trophy projection, local helmet and existing profile. All driver and rival vehicles use four workshop chassis, local artwork and procedural wheels. Reviewed assembly, colour saves, World and Canvas consumers, service choreography, the day and night lighting of the service hall, brake and position lights and driver rig. The static tuning artwork is bundled via Vite. No new network or HTML entry. No change to the approved driving rules. Reviewed the local garage scenery, camera depth pass, lamps and procedural particles. No additional external assets or gameplay state. Reviewed workshop fit timing and previous vehicle visibility for new purchases. Uses existing local ownership data. Reviewed car shading and rim defaults, the depth pass for workshop silhouettes and the timed fitting effect. No new data collection or external assets. Shared driver pass and nine local illustrated league posters. No external assets, storage keys or event rule changes. E2 Lima / Azul meta controls and player-facing model labels. No change to vehicle IDs or progression. Reviewed workshop camera, rally scenery, local collisions, driving effects, cosmetic damage and simulated shifts. No new network access, permissions or data collection. Reviewed the optional car film grid, procedural track, moving chassis, local team badge and location preference. Saves only a user-requested canvas photo or canvas recording with track audio when driving via local download or the device share sheet. No camera, microphone, new network service or league writes. Reviewed procedural underbody, optics, motion blur and local rally recovery from water and rock rollovers. Track film mixes packaged vehicle samples and optional music using Web Audio. No camera, microphone or new network service. The existing US P3 slot c7-sport now uses local procedural Stingray GT geometry. Reviewed the model, 20 finishes, 84 WebP assets through workshop-thumbs, 2D lamps and existing garage and race paths. Former Evo paint and part ownership resolve within the same slot. No new storage keys, entry points, loaders, services or rule changes. Cinema appends a local 2.4-second extract of the original movie and its matching AAC track on export. Reviewed the local S15 studio trial, rear strip, 20 finishes and 84 local WebP files. The preview is outside the 54 award slots and reuses the workshop save format on a separate S15 key. No new network loaders, entry points or progression rules. Reviewed rally lamps on all workshop cars. Corrected cylinder apertures and reserved ten halo sockets for the pickup with both light bars. No new assets or loaders. Cinema uses a full-bleed flag and local monochrome PRL signatures in social video safe areas.",
+-  "reviewedSourceFiles": 236,
++  "review": "Rally stages on a continuous terrain field, local recovery timer and tyre effects. Circuit kerbs and venue assets are generated locally. Includes desktop editor preview and closure improvements. No new entry point or external service. Official time trials retain their original drive model. Day 1: driver home, card target guidance, free grid and control rehearsal. Same runtime imports, loader graph, entry points and assets. Club thumbnails use the existing CanvasGarage on phones. Reviewed generated terrain shaders and instanced vegetation, landmarks and sandstone on the local race stages. The optional car studio is outside the mobile entry graph. Reviewed procedural canopy, surface shaders, pooled sand, race spare, lens and player silhouette pass. No new services, asset loaders or HTML entries. Race results and upgrades render local articulated characters. Grand Prix pit sites use the same rig, only on tracks with garages. Three.js, internal modules and existing vehicle assets only. FTUE: Club pass uses existing track, vehicle and reward data. Local CSS, existing gallery and car previews, Web Animations and in-game audio buses only. No new service, HTML, loader or simulation change. Driver pass and offline 3D credit flight. Reuses the trophy projection, local helmet and existing profile. All driver and rival vehicles use four workshop chassis, local artwork and procedural wheels. Reviewed assembly, colour saves, World and Canvas consumers, service choreography, the day and night lighting of the service hall, brake and position lights and driver rig. The static tuning artwork is bundled via Vite. No new network or HTML entry. No change to the approved driving rules. Reviewed the local garage scenery, camera depth pass, lamps and procedural particles. No additional external assets or gameplay state. Reviewed workshop fit timing and previous vehicle visibility for new purchases. Uses existing local ownership data. Reviewed car shading and rim defaults, the depth pass for workshop silhouettes and the timed fitting effect. No new data collection or external assets. Shared driver pass and nine local illustrated league posters. No external assets, storage keys or event rule changes. E2 Lima / Azul meta controls and player-facing model labels. No change to vehicle IDs or progression. Reviewed workshop camera, rally scenery, local collisions, driving effects, cosmetic damage and simulated shifts. No new network access, permissions or data collection. Reviewed the optional car film grid, procedural track, moving chassis, local team badge and location preference. Saves only a user-requested canvas photo or canvas recording with track audio when driving via local download or the device share sheet. No camera, microphone, new network service or league writes. Reviewed procedural underbody, optics, motion blur and local rally recovery from water and rock rollovers. Track film mixes packaged vehicle samples and optional music using Web Audio. No camera, microphone or new network service. The existing US P3 slot c7-sport now uses local procedural Stingray GT geometry. Reviewed the model, 20 finishes, 84 WebP assets through workshop-thumbs, 2D lamps and existing garage and race paths. Former Evo paint and part ownership resolve within the same slot. No new storage keys, entry points, loaders, services or rule changes. Cinema appends a local 2.4-second extract of the original movie and its matching AAC track on export. Reviewed the local S15 studio trial, rear strip, 20 finishes and 84 local WebP files. The preview is outside the 54 award slots and reuses the workshop save format on a separate S15 key. No new network loaders, entry points or progression rules. Reviewed rally lamps on all workshop cars. Corrected cylinder apertures and reserved ten halo sockets for the pickup with both light bars. No new assets or loaders. Cinema uses a full-bleed flag and local monochrome PRL signatures in social video safe areas. Reviewed the separate Carrera 992 workshop preview, lamp apertures, continuous fenders, wheel stops, 20 wraps and their local previews. No new award slots, loaders or game entry points.",
++  "reviewedSourceFiles": 237,
+   "entries": [
+     "index.html",
+     "vehicle-review.html"
+@@ -40,7 +40,7 @@
+     "src/camera.js": "4af6c646c97b44280db2f8d41d667857e196173c2f106c14564f357b3832f2b1",
+     "src/career.css": "fd6320c272cd7daf041bd2c1941f682d48e076c9343bd77454767bc1d4523d0b",
+     "src/career.js": "48f90345936049fc6e96f34902b1322337616bab892143055f3b415e9610d1b4",
+-    "src/catalog-slot.js": "dd915345f47c11a8031a46cab5b823ecb4a943b9cbf7e44d390a920490465b58",
++    "src/catalog-slot.js": "c3239a50934415fd92b2db6da94518af3204e3ebfcca7da1c85659fdfde1f567",
+     "src/circuit-advertising.js": "89879d96f58a6ff148b1930a8377618c38e764d2c1e9642f104ea11dccbdc0af",
+     "src/circuit-autotest.js": "e065d4e69d907196b307ac19003e5ef1105ea597399e3b5636e972105ddc42db",
+     "src/circuit-dressing-view.js": "8c1635170254d044320f2f7ad56433a4182eb4438be186bf8d6ffa66a0eb5fa6",
+@@ -169,7 +169,7 @@
+     "src/test-pilot.css": "8c402eb859597affa37d154fbd24124658a71077b55df07579d3b18cc33741e8",
+     "src/test-pilot.js": "e0073a3fd5c5747f2555a700161e7feb7617a4662a5f2d769747915bbc95bd0d",
+     "src/time-attack-attempt.js": "ea642d5d0bba5b00c48934327604b9668267471c72ca524d2af6abd13d7436d1",
+-    "src/time-attack-canvas.js": "e9033aa7e3633e1e8cd8c04d09b6ddcbd04595fd57dedc210276fe0599e0ca63",
++    "src/time-attack-canvas.js": "fa95bbfed284ff6f52e618159cf54878d5c60fa137aaef245258fe70afe75009",
+     "src/time-attack-capture-store.js": "e2e5921f7ee8d709418ba8f306b9af2516506ada8d1d3ecaffceac561ea07629",
+     "src/time-attack-catalog.js": "790237ef652061e9eb5ef3744664cd6752abd2b5d6fe2ee41a299e2f0bc905ab",
+     "src/time-attack-competition-config.js": "e608fde3ca6d4ca69fbab1e67016c2a9b63eb937cfcd82d6af3953991f4f6ec3",
+@@ -222,7 +222,7 @@
+     "src/workshop-panel.js": "19d190ce4a023ddf76f7622b208b04d4026d5cf5b6fdff9331c41ddbd14e738f",
+     "src/workshop-shine.js": "e38f854ae46965c20276c45f5c5c430d62f37addd0e437d110336fb8c09f3e32",
+     "src/workshop-thumbs.js": "199e2e2963a23a52910d36af3cb94391908b6cafd833b2d1db4bf52ba488e148",
+-    "src/workshop-vehicle.js": "c52c539d449905f4ec96e3ab6d24f52f01d0b56a11738146e2c6197897719814",
++    "src/workshop-vehicle.js": "65f943d6159551bcd51afc1c7971bf52b298cf40080f8358e3bc3c3724cd9834",
+     "src/world.js": "2fbf1a9bef869b3f43c9fa386a413418215fb8be8cd24a5fe560b9422d1c1033",
+     "studio/identity/PRL-Cierre.m4a": "5728b252f26d8d4308d858fa6ccd12371128f2b566eb841543bf7776b441a525",
+     "studio/identity/PRL-Cierre.mp4": "ccb3739c904074625f11d5f90c0c61ea2153af5b9d0987331ab44bc23fe0e9b0",
+@@ -230,31 +230,32 @@
+     "studio/identity/PRL-Tinta.svg": "39e1b9828cfde1539a223b87d252fd80459c0082a899eab8c73db16275eb8599",
+     "studio/p2/anime.js": "09a924678c0ecd0068960f64d7990d8d7aeacd3e1d5e7161e73299c7753a3c42",
+     "studio/p2/bay-optics.js": "4d05a1e14ac2112232fe5070b1bb4167031d6e6dfed593e4296e8530e80fbd59",
+-    "studio/p2/cars.js": "b6990842737b5ab52dd17b7c4151e904b596a3ba8c73be54c6ffb2e2cfac890c",
+-    "studio/p2/chassis.js": "2c7abcd75b2b5180acbd417a1731fcabe6bd591eb348384bb1042089c84561d4",
++    "studio/p2/carrera.js": "d8a264a11cdcde622a9323c11c9acd0a6d684de63b0d41ee547deb31510e6f9a",
++    "studio/p2/cars.js": "b27774f336767402f509e0f6e793b584a8ec92e41b343daae92728e2b2c777f6",
++    "studio/p2/chassis.js": "fe62f48b89b62282c67e896d1271059966214a509f4b892119b89ec4cb4a69c1",
+     "studio/p2/cinema.css": "039c94b5fd5840596ad7c02e13e87f65fe18d21a736206ad6a73a483401c24b2",
+     "studio/p2/cinema.js": "0c42c0aa4906504f39b34f6b359a70736d4e3a3fad3bd4e36d02047a4d21a040",
+     "studio/p2/edges.js": "ea4dc3a2a3ccc50900401b42b2e84690b7d57b330e56c9f517adad876691a61e",
+-    "studio/p2/film-audio.js": "425f61abae573efc3729f490b35aaeca10c231b585a4007ad0574672d2b98af2",
++    "studio/p2/film-audio.js": "96ae027c6674c3c902d08fa11ae64bcac8ca9410963da533b08a64ce38dbee91",
+     "studio/p2/film-card.js": "dcfa2a769a07831051030651a593219e1f1c563bd7f6cada715f6f46bc62f002",
+     "studio/p2/film-export.js": "8d7594818ceb41df151fa22cd9b8026abb36c1bc6e03c02baf251a23454f1895",
+     "studio/p2/film-lap.js": "7bfbcdbdf82b7ec57f3c9b5221a1d97a4c0e1b5ed069a8ad6fc5c2ec7ff9b255",
+     "studio/p2/film-outro.js": "d9d11f47b68be24d47e0eccf2ba11a84c1f7e5d4bd43e3880d8ed3e3a0eee756",
+     "studio/p2/film-stage.js": "e750b3f2dba5ca0cae41c498025ad518debbcb1cec749cf1f1b6695783ae37ef",
+-    "studio/p2/fitment.js": "1c3af6fafc43b25ca398f6e4b28810b216802ac97ce8a986ffde28a0994918a0",
++    "studio/p2/fitment.js": "c9db7bd2d53422ea3e66144fb0a716f3eaa263784ec7c97bf5d2687230e913c8",
+     "studio/p2/foothills.js": "1e2c2fc5478126b1b0641e4c19ec2f240367f215788565aae789b606418d0eed",
+     "studio/p2/gearbox.js": "522cb99b6f15c706f7fb756bedbce9af4ad6e2f4958a9dc0ce62be9e32b9185b",
+     "studio/p2/hangar.js": "c344df77c2dcb32fe726595c837e93c3579d702e93c88dcb51f68aa2b364540e",
+-    "studio/p2/liveries.js": "62c3d20e7ff690ee12b63ea7296301161e2991f1c4227933d44f48e51a33c785",
+-    "studio/p2/optics.js": "5b89946edbc3d5a47d56c6f889c7920c7f03347d012472bcbb932d270f509183",
+-    "studio/p2/parts.js": "d5679a692ed7911f07a50b618a908dca0a082a36ed183fb7ded440b232b237c6",
+-    "studio/p2/plate.js": "b509c9e968e48359bc846a0e0538a6c5a8f0c6e38f4bce83339b3afcbbeb6e90",
++    "studio/p2/liveries.js": "38c714d6eb139072b3c8721fdd699fd52e89d46ed8714fcbde47e0bcc1205fb0",
++    "studio/p2/optics.js": "4ba19afd9aebd1b1c879d1a7ab9bfaeb72d8a60ff5000d5a195ad6594d88b329",
++    "studio/p2/parts.js": "6a736b69a8b1457e667af43cf49d5a02d070c5fc08f946288e5c89703e1231f7",
++    "studio/p2/plate.js": "9fac0a56383bfa6a2a50c615d7b57b3c638e7aab7824b6bbdbbd95b6d2b86f64",
+     "studio/p2/power.js": "42268fadb4059e48306e5aac9910ec1296fd85c6d9feda931797181e7a979071",
+-    "studio/p2/racing.js": "cb2b4987e3eb83ddf1a19a59522d2672168cce720e2d546bf977609dea407b01",
++    "studio/p2/racing.js": "a4a781622a2fd04f8754381de28d59dd10299858fe3b4b0aadfdc44ff9eccc01",
+     "studio/p2/sidewall.js": "a042a4211facee66150476c1b9705e2c51ef5928a332b4fcb230266537184dc4",
+     "studio/p2/silvia.js": "ac045fba2b1f38251268b1ed5865bddfbd814e2575b23553548f11e7a590bba2",
+     "studio/p2/stingray.js": "56c0431d3bab2138d6ffdc38a0d665b961613c227bcc415a0b0744976c6fe069",
+-    "studio/p2/wheel-motion.js": "77467ef30b8542f2d9c75d1efdb02f0674f47fa3717cd24ac5af2d3155b342fd",
++    "studio/p2/wheel-motion.js": "a62d2b2492b9cf2de3ee74a8dbeb6d1f3718f06aa2ab377e085e6031cb3e6d91",
+     "vehicle-review.html": "3e0e77d1e3a6d45ba34c9e56df96cf7e27307a5b20cdeb2c659b059a3e5b27bd",
+     "vite.config.js": "66d39593e1846f4be77a35f6714ff5f61f899b1622204f45bf0821900a905efe"
+   }
+diff --git a/tests/mobile-runtime-contract.test.js b/tests/mobile-runtime-contract.test.js
+--- a/tests/mobile-runtime-contract.test.js
++++ b/tests/mobile-runtime-contract.test.js
+@@ -32,9 +32,9 @@
+ test('reviewed runtime and build configuration match the static pins', async () => {
+   const checked = await checkMobileRuntimeContract(repo);
+   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
+-  assert.equal(checked.checkedFiles, 245);
++  assert.equal(checked.checkedFiles, 246);
+   assert.deepEqual(checked.publicHtml.actual, checked.publicHtml.expected);
+-  for(const f of ['src/game-catalog.js','src/workshop-vehicle.js','src/team-service.js','studio/p2/cars.js','studio/p2/stingray.js','studio/p2/silvia.js','studio/p2/fitment.js','studio/p2/wheel-motion.js','studio/p2/hangar.js','studio/p2/foothills.js','studio/p2/bay-optics.js','src/workshop-shine.js','studio/p2/anime.js','studio/p2/edges.js','studio/p2/cinema.js','studio/p2/cinema.css','src/rally-car-damage.js','src/rally-anchors.js','src/rally-interaction.js','src/rally-boulders.js','studio/p2/gearbox.js','studio/p2/film-stage.js','studio/p2/film-card.js','studio/p2/film-export.js','studio/p2/film-outro.js','studio/identity/PRL-Nieve.svg','studio/identity/PRL-Tinta.svg','studio/identity/PRL-Cierre.mp4','studio/identity/PRL-Cierre.m4a','studio/p2/film-lap.js','studio/p2/chassis.js','studio/p2/film-audio.js','src/rally-water.js','studio/p2/optics.js','src/rally-roll.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);
++  for(const f of ['src/game-catalog.js','src/workshop-vehicle.js','src/team-service.js','studio/p2/cars.js','studio/p2/stingray.js','studio/p2/silvia.js','studio/p2/carrera.js','studio/p2/fitment.js','studio/p2/wheel-motion.js','studio/p2/hangar.js','studio/p2/foothills.js','studio/p2/bay-optics.js','src/workshop-shine.js','studio/p2/anime.js','studio/p2/edges.js','studio/p2/cinema.js','studio/p2/cinema.css','src/rally-car-damage.js','src/rally-anchors.js','src/rally-interaction.js','src/rally-boulders.js','studio/p2/gearbox.js','studio/p2/film-stage.js','studio/p2/film-card.js','studio/p2/film-export.js','studio/p2/film-outro.js','studio/identity/PRL-Nieve.svg','studio/identity/PRL-Tinta.svg','studio/identity/PRL-Cierre.mp4','studio/identity/PRL-Cierre.m4a','studio/p2/film-lap.js','studio/p2/chassis.js','studio/p2/film-audio.js','src/rally-water.js','studio/p2/optics.js','src/rally-roll.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);
+   for (const file of ['src/league-art.js','src/meta-leagues.css','src/team-character.js', 'src/team-service.js', 'src/team-portraits.js', 'src/pit-lane.js', 'src/vehicle-shadow.js', 'src/biome-art.js', 'src/biome-foliage.js', 'src/biome-landmarks.js', 'src/copper-canyon.js', 'src/rally-stage.js', 'src/rally-drive.js', 'src/rally-landscape.js', 'src/rally-road.js', 'src/venue-landmarks.js', 'src/automatic-closure.js', 'src/closure-worker.js', 'src/desktop-workbench.js', 'src/insertion-preview.js', 'src/editor-desktop.js', 'src/editor-desktop.css', 'src/editor-autotest.css', 'src/editor-autotest.js', 'src/autotest-worker.js', 'src/circuit-autotest.js', 'src/autotest-models.js', 'src/autotest-view.js','src/club-calendar.js','src/club-motion.css','src/club-motion.js','src/driver-home.css','src/driver-home.js','src/driver-journey.js','src/club-canvas-garage.js','src/club-hub.css','src/club-setup.css','src/club-workshop.css','src/time-attack-canvas.js','src/bronze-guide.js','src/bronze-lines.js','src/time-attack-driving.js','src/time-attack-driving.css','src/time-attack-paint.js','src/time-attack-venue.js','src/time-attack-debrief.css','src/time-attack-journey.js','src/time-attack-journey-ui.js','src/time-attack-journey.css','src/preferences-licenses.css','src/time-attack-competition-config.js','src/time-attack-competition-storage.js','src/time-attack-competition-ui.js','src/time-attack-competition.css','src/time-attack-competition.js','src/time-attack-service-client.js','src/haptic-feedback.js', 'src/native-haptics.js', 'src/main.js', 'src/vehicle-assets.js', 'src/vehicles.js', 'src/vehicle-customization.js', 'src/vehicle-collection-ui.js', 'vite.config.js', 'package.json', 'package-lock.json', 'mobile/capacitor.config.json']) assert.ok(MOBILE_RUNTIME_PINNED_FILES[file]);
+ });
+ 

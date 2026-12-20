@@ -20,7 +20,7 @@
 :is(#garage-content,#stage) .film-ui .film-name{
   position:absolute;left:var(--safe-x);top:var(--safe-y);height:auto;
   width:min(73.3%,35dvh,354px);filter:drop-shadow(0 3px 9px #03082142);
-  background:none;border-radius:0;animation:film-in .42s cubic-bezier(.16,1,.3,1) both
+  background:none;border-radius:0
 }
 :is(#garage-content,#stage) .film-ui canvas{width:100%;height:auto;display:block;pointer-events:none}
 :is(#garage-content,#stage) .film-ui .film-exit{
@@ -94,9 +94,20 @@
 :is(#garage-content,#stage) .film-ui .film-badge[aria-pressed=true]{background:#214baf;box-shadow:inset 0 0 0 2px var(--cine)}
 :is(#garage-content,#stage) .film-ui .film-badge canvas{width:36px}
 :is(#garage-content,#stage) .film-ui label.film-check{display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.film-placement{font:inherit;color:white;background:#182f58;border:1px solid #729ae366;padding:0 7px;max-width:58%;height:44px;border-radius:9px}
+:is(#garage-content,#stage) .film-ui .film-signature{
+  display:none;position:absolute;pointer-events:none;filter:drop-shadow(0 1px 3px #02071999)
+}
+:is(#garage-content,#stage) .film-ui .film-signature.dark-ink{filter:drop-shadow(0 1px 3px #ffffff70)}
+:is(#garage-content,#stage) .film-ui:is(.is-clean,.is-recording) .film-signature{display:block}
+:is(#garage-content,#stage) .film-ui.is-edge-card .film-name{
+  left:env(safe-area-inset-left,0px);top:max(var(--safe-y),var(--film-card-y))
+}
+:is(#garage-content,#stage) .film-ui:is(.is-clean,.is-recording) .film-name{
+  width:var(--film-card-w);top:var(--film-card-y);left:var(--film-card-x)
+}
 .film-check input{width:21px;height:21px;accent-color:var(--cine)}
 .film-preview{display:block;width:100%;max-height:42dvh;object-fit:contain;border-radius:12px;background:#040c1b}
-@keyframes film-in{from{transform:translateX(-38%);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:364px){
   :is(#garage-content,#stage) .film-ui .film-places button{padding-inline:7px;font-size:12px;gap:4px}
   :is(#garage-content,#stage) .film-ui .film-save{padding-inline:10px;font-size:13px}
@@ -114,7 +125,6 @@
   :is(#garage-content,#stage) .film-ui .film-sheet h2{font-size:23px;margin-bottom:7px}
   :is(#garage-content,#stage) .film-ui .film-input{grid-template-columns:90px 1fr;align-items:center}
 }
-@media(prefers-reduced-motion:reduce){:is(#garage-content,#stage) .film-ui .film-name{animation:none}}
 
 :is(#garage-content,#stage) .film-ui .film-blur[aria-pressed=true]{background:#254eaf;color:#dcf9ff}
 

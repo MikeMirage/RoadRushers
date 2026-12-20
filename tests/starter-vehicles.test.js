@@ -84,13 +84,13 @@ test('springs, load transfer and driving remain comparable at 60 and 120 Hz duri
   }
 });
 
-test('four workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
-  assert.equal(WORKSHOP.length,4);
+test('five workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
+  assert.equal(WORKSHOP.length,5);
   for(const v of WORKSHOP){
     const model=buildVehicle(v),qa=inspectVehicle(model);assert.deepEqual(qa.errors,[],v.id);
     assert.ok(qa.triangles>18000&&qa.triangles<45000);assert.ok(qa.primitives<38);
     const aspect=qa.dimensions[2]/qa.dimensions[0];
-    const reference={apex:1.92,coda:2.03,velo:1.76,stratos:1.89}[v.id];
+    const reference={apex:1.92,coda:2.03,velo:1.76,stratos:1.89,'c7-sport':1.94}[v.id];
     assert.ok(Math.abs(aspect-reference)<.04,'workshop silhouette including mirrors and side exhausts');
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);

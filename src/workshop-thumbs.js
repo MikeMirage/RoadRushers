@@ -1,5 +1,5 @@
 import {catalogSlot} from './catalog-slot.js';
-import {skins} from '../studio/p2/liveries.js';
+import {skins,fittedSkin} from '../studio/p2/liveries.js';
 
 function stored(id){
   try{
@@ -25,7 +25,7 @@ export function workshopSave(id){
 // with a painted livery. An unknown livery belongs to another chassis.
 export function resolveWorkshopSkin(slot,saved){
   const choices=skins[slot.model];
-  const value=saved?.skin;
+  const value=fittedSkin(slot.model,saved?.skin);
   if(value===''||choices.some(item=>item.id===value))return value;
   return choices[slot.skin-1]?.id||'';
 }

@@ -1,0 +1,216 @@
+diff --git a/src/catalog-slot.js b/src/catalog-slot.js
+--- a/src/catalog-slot.js
++++ b/src/catalog-slot.js
+@@ -1,7 +1,7 @@
+ // Save keys and event IDs are stable. The four workshop chassis are the
+ // source for the entire grid. Keep this order append-only for placeholder IDs.
+ const models=['apex','stratos','velo','raptor'];
+-const main={coda:['raptor','Badlands R'],apex:['apex','Evo Rally'],velo:['velo','Cobra 427'],stratos:['stratos','Orbite HF']};
++const main={coda:['raptor','Badlands R'],apex:['apex','Evo Rally'],velo:['velo','Kobra 427'],stratos:['stratos','Orbite HF']};
+ const copies=[
+   'c7-sport','bambino','borough','kafer','parisienne','bubble','montane','sovereign','gullwing',
+   'speedwell','deesse','deuce','belvedere','stingray','mustang','camaro','charger','challenger',
+@@ -16,8 +16,8 @@
+   slots.set(id,{id,model,skin,placeholder:true,name:'placeholder_'+String(i+1).padStart(3,'0')});
+ });
+ // Promote a slot in place. Removing it from copies would renumber all later awards.
+-slots.set('c7-sport',{id:'c7-sport',model:'c7-sport',name:'Stingray GT',placeholder:false,skin:0});
++slots.set('c7-sport',{id:'c7-sport',model:'c7-sport',name:'Stingrai GT',placeholder:false,skin:0});
+ // P2 trial only. Keep it out of the ordered list of awards and purchases.
+-const preview={id:'s15',model:'s15',name:'Silvia S15',placeholder:false,skin:0};
++const preview={id:'s15',model:'s15',name:'Silver S15',placeholder:false,skin:0};
+ export const catalogSlot=id=>id===preview.id?preview:slots.get(id)??slots.get('apex');
+ export const slotKeys=[...slots.keys()];
+diff --git a/src/game-catalog.js b/src/game-catalog.js
+--- a/src/game-catalog.js
++++ b/src/game-catalog.js
+@@ -16,6 +16,8 @@
+     color:finish?.paint??spec.paint,modelName:spec.name,skin:finish?.id||''});
+   if(vehicle.id==='coda')vehicle.description='Pick-up de rally raid. Dirección progresiva y derrape fácil de recoger.';
+   if(vehicle.id==='apex')vehicle.description='Berlina de rally de tracción integral. Entra limpio y acelera a la salida.';
++  if(vehicle.id==='velo')vehicle.description='Roadster ligero de capó largo y propulsión. Gira con el gas y exige un contravolante fino.';
++  if(vehicle.id==='c7-sport')vehicle.description='Coupé deportivo de capó bajo, aletas anchas y habitáculo retrasado.';
+   if(vehicle.prototype||slot.placeholder){
+     vehicle.category=spec.type.toUpperCase();
+     vehicle.inspiration=spec.name;
+diff --git a/src/career-ui.js b/src/career-ui.js
+--- a/src/career-ui.js
++++ b/src/career-ui.js
+@@ -14,7 +14,7 @@
+ 
+ export function renderHub(career, trackSVG, ready=true) {
+   const next=career.nextEvent(), full=career.completed===3;
+-  return `<div class="hub-intro"><span class="eyebrow">SERIE 01 / COSTA & PINAR</span><h1>${full?'La copa<br>ya es tuya.':'Tu primera<br>corona.'}</h1><p>${full?'Tres trazados dominados. Un Cobra en la colección.<br>Ahora ve a por las medallas de oro.':'Empieza con tu truck. Domina la trazada.<br>Gánate el siguiente coche, curva a curva.'}</p><div class="career-numbers"><div><strong>${career.completed}<small>/ 3</small></strong><span>PRUEBAS</span></div><div><strong>${career.points}<small>/ 9</small></strong><span>PUNTOS</span></div><div><strong>${career.unlocked.length}<small>/ 3</small></strong><span>COCHES</span></div></div><button class="primary-button hub-primary" data-event="${next.id}" ${ready?'':'disabled'}>${full?'Mejorar mis medallas':career.completed?'Continuar campeonato':'Comenzar campeonato'}<span>↗</span></button><span class="next-reward">${full?`${MEDALS[career.cupMedal].toUpperCase()} EN LA COPA · COBRA 427 DESBLOQUEADO`:career.completed===0?'Primer bronce → desbloquea el Evo Rally':'Completa la copa → desbloquea el Cobra 427'}</span><button class="race-launch-button" data-action="race"><span>Carrera IA</span><small>12 coches · Ghosts o contacto</small><b>↗</b></button><button class="practice-link" data-action="practice">Entrenamiento libre <span>→</span></button><div class="hub-garage"><div class="tiny-label">TU GARAJE <span>${career.unlocked.length} / 3</span></div><div class="garage-preview">${ORIGINAL_VEHICLES.map(v=>`<button data-action="garage" data-garage-car="${v.id}" aria-label="Ver ${v.name} en el garaje" class="garage-mini ${career.unlocked.includes(v.id)?'':'locked'}">${carIllustration(v)}<span>${v.name} ${career.unlocked.includes(v.id)?'':'· ◇'}</span></button>`).join('')}</div><button class="archive-launch" data-action="garage" data-garage-car="bambino">Explorar los 50 nuevos modelos <span>→</span></button></div></div><div class="championship-board glass"><div class="cup-heading"><div><span class="eyebrow">TU CARRERA EMPIEZA AQUÍ</span><h2>${CHAMPIONSHIP.name}</h2></div><svg class="cup-symbol" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M10 5H30V15C30 29 10 29 10 15V5ZM20 26V37M10 39H30M10 9H4V15C4 22 10 23 13 20M30 9H36V15C36 22 30 23 27 20" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><div class="championship-stages">${CHAMPIONSHIP.events.map((e,i)=>{
++  return `<div class="hub-intro"><span class="eyebrow">SERIE 01 / COSTA & PINAR</span><h1>${full?'La copa<br>ya es tuya.':'Tu primera<br>corona.'}</h1><p>${full?'Tres trazados dominados. Un Kobra en la colección.<br>Ahora ve a por las medallas de oro.':'Empieza con tu truck. Domina la trazada.<br>Gánate el siguiente coche, curva a curva.'}</p><div class="career-numbers"><div><strong>${career.completed}<small>/ 3</small></strong><span>PRUEBAS</span></div><div><strong>${career.points}<small>/ 9</small></strong><span>PUNTOS</span></div><div><strong>${career.unlocked.length}<small>/ 3</small></strong><span>COCHES</span></div></div><button class="primary-button hub-primary" data-event="${next.id}" ${ready?'':'disabled'}>${full?'Mejorar mis medallas':career.completed?'Continuar campeonato':'Comenzar campeonato'}<span>↗</span></button><span class="next-reward">${full?`${MEDALS[career.cupMedal].toUpperCase()} EN LA COPA · COBRA 427 DESBLOQUEADO`:career.completed===0?'Primer bronce → desbloquea el Evo Rally':'Completa la copa → desbloquea el Kobra 427'}</span><button class="race-launch-button" data-action="race"><span>Carrera IA</span><small>12 coches · Ghosts o contacto</small><b>↗</b></button><button class="practice-link" data-action="practice">Entrenamiento libre <span>→</span></button><div class="hub-garage"><div class="tiny-label">TU GARAJE <span>${career.unlocked.length} / 3</span></div><div class="garage-preview">${ORIGINAL_VEHICLES.map(v=>`<button data-action="garage" data-garage-car="${v.id}" aria-label="Ver ${v.name} en el garaje" class="garage-mini ${career.unlocked.includes(v.id)?'':'locked'}">${carIllustration(v)}<span>${v.name} ${career.unlocked.includes(v.id)?'':'· ◇'}</span></button>`).join('')}</div><button class="archive-launch" data-action="garage" data-garage-car="bambino">Explorar los 50 nuevos modelos <span>→</span></button></div></div><div class="championship-board glass"><div class="cup-heading"><div><span class="eyebrow">TU CARRERA EMPIEZA AQUÍ</span><h2>${CHAMPIONSHIP.name}</h2></div><svg class="cup-symbol" viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M10 5H30V15C30 29 10 29 10 15V5ZM20 26V37M10 39H30M10 9H4V15C4 22 10 23 13 20M30 9H36V15C36 22 30 23 27 20" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><div class="championship-stages">${CHAMPIONSHIP.events.map((e,i)=>{
+     const track=TRACKS.find(t=>t.id===e.track), vehicle=VEHICLES.find(v=>v.id===e.vehicle), medal=career.medal(e.id), available=career.eventAvailable(e.id);
+     return `<button class="stage-card ${available?'':'locked'} ${medal?'completed':''}" data-event="${e.id}" ${available&&ready?'':'disabled'} aria-label="Prueba ${i+1}: ${track.name}${available?'':', bloqueada'}"><span class="stage-index">0${i+1}</span>${trackSVG(track)}<span class="stage-copy"><span class="stage-region">${track.region}</span><strong>${track.name}</strong><span>${available?`${vehicle.name} · ${career.best(e.id)?formatTime(career.best(e.id)):e.name}`:'Consigue bronce en la prueba anterior'}</span></span><span class="stage-medal">${medal?medalIcon(medal):available?'↗':'◇'}</span></button>`;
+   }).join('')}</div><div class="cup-progress"><div><span>${full?`COPA DE ${MEDALS[career.cupMedal].toUpperCase()}`:'UN BRONCE EN CADA PRUEBA PARA GANAR LA COPA'}</span><strong>${career.points} / 9</strong></div><div class="cup-progress-track"><span style="width:${career.points/9*100}%"></span></div><p>Bronce · 1 punto &nbsp; Plata · 2 &nbsp; Oro · 3<br>Copa: bronce 3 · plata 6 · oro 8 puntos, completando las 3 pruebas.</p></div><div class="save-note">${career.saveAvailable?'Progreso guardado en este dispositivo':'Progreso de esta sesión · el navegador no permite guardarlo'}</div></div>`;
+diff --git a/src/league-legacy.js b/src/league-legacy.js
+--- a/src/league-legacy.js
++++ b/src/league-legacy.js
+@@ -12,7 +12,7 @@
+  {id:'club-open',name:'Club Open',kind:'tournament',tier:0,category:'p1',qualifiers:['puerto','aserradero'],targets:[45,55],tracks:['faro','kit-club-v1','puerto'],laps:1,fee:200,prizes:[950,650,450,200],description:'Dos clasificatorias de una vuelta y tres finales. Cada corte exige un tiempo objetivo.'},
+  {id:'sport-open',name:'Pacific Invitational',kind:'tournament',tier:1,category:'p2',qualifiers:['gp-suzuka-compact-v1','gp-silverstone-compact-v1'],targets:[130,125],tracks:['gp-suzuka-compact-v1','gp-interlagos-compact-v1','gp-monza-compact-v1'],laps:3,fee:500,prizes:[1900,1300,900,500],description:'Clasifica en dos GP. Inscripción solo al acceder a las finales; recuperada al completar las tres.'},
+  {id:'suzuka-record',name:'Tu próxima mejor vuelta',kind:'challenge',tier:0,category:'any',tracks:['gp-suzuka-compact-v1'],targets:[150,115,100],laps:1,fee:0,description:'Suzuka · Bronce 2:30 · Plata 1:55 · Oro 1:40. Cada medalla tiene premio único.'},
+- {id:'roadster',name:'Desafío roadster',kind:'challenge',tier:0,category:'same-model',loaner:'velo',tracks:['faro'],targets:[50,38,31],laps:1,fee:0,description:'Cobra 427 de préstamo · Bronce 0:50 · Plata 0:38 · Oro 0:31. Sin comprar ni mejorar el coche.'},
++ {id:'roadster',name:'Desafío roadster',kind:'challenge',tier:0,category:'same-model',loaner:'velo',tracks:['faro'],targets:[50,38,31],laps:1,fee:0,description:'Kobra 427 de préstamo · Bronce 0:50 · Plata 0:38 · Oro 0:31. Sin comprar ni mejorar el coche.'},
+ ];
+ export const eventById=id=>EVENTS.find(e=>e.id===id);
+ export function carOffer(v){const tier={p1:0,p2:1,p3:2}[vehiclePowerClass(v)],index=VEHICLES.filter(c=>vehiclePowerClass(c)===vehiclePowerClass(v)).findIndex(c=>c.id===v.id);return {tier,price:[900,2800,6500][tier]+index*[80,140,450][tier]};}
+diff --git a/studio/p2/cars.js b/studio/p2/cars.js
+--- a/studio/p2/cars.js
++++ b/studio/p2/cars.js
+@@ -10,7 +10,7 @@
+ export const catalog=[
+   {id:'apex',name:'Evo Rally',type:'Berlina de rally',paint:'#235bc4',accent:'#ffce32',rim:'#dba355',radius:.394,width:.268,axle:.855,front:1.22,rear:-1.23,arch:.448,h:1.51,base:.145},
+   {id:'stratos',name:'Orbite HF',type:'Cupé de rally',paint:'#ffe8c9',accent:'#008348',rim:'#ed2334',radius:.373,width:.272,axle:.865,front:1.19,rear:-1.17,arch:.43,h:1.264,base:.14},
+-  {id:'velo',name:'Cobra 427',type:'Roadster',paint:'#5141a1',accent:'#ffd342',rim:'#827c83',radius:.388,width:.265,axle:.832,front:1.16,rear:-1.12,arch:.445,h:1.187,base:.166},
++  {id:'velo',name:'Kobra 427',type:'Roadster',paint:'#5141a1',accent:'#ffd342',rim:'#827c83',radius:.388,width:.265,axle:.832,front:1.16,rear:-1.12,arch:.445,h:1.187,base:.166},
+   {id:'raptor',name:'Badlands R',type:'Rally raid',paint:'#ff7523',accent:'#55c3de',rim:'#ada1a4',radius:.447,width:.34,axle:.96,front:1.42,rear:-1.36,arch:.535,h:1.728,base:.36},
+   stingray,silvia
+ ]
+diff --git a/studio/p2/stingray.js b/studio/p2/stingray.js
+--- a/studio/p2/stingray.js
++++ b/studio/p2/stingray.js
+@@ -1,6 +1,6 @@
+-// Stingray GT. Stations in body metres, tail to nose (+Z).
++// Stingrai GT. Stations in body metres, tail to nose (+Z).
+ export const stingray={
+-  id:'c7-sport',name:'Stingray GT',type:'Gran turismo',paint:'#fff01a',
++  id:'c7-sport',name:'Stingrai GT',type:'Gran turismo',paint:'#fff01a',
+   accent:'#171329',rim:'#514859',radius:.39,width:.282,axle:.873,
+   front:1.236,rear:-1.22,arch:.451,h:1.298,base:.14
+ }
+diff --git a/studio/p2/silvia.js b/studio/p2/silvia.js
+--- a/studio/p2/silvia.js
++++ b/studio/p2/silvia.js
+@@ -1,6 +1,6 @@
+ // Street Spec-R. Body coordinates in metres, longitudinal axis +Z.
+ export const silvia={
+-  id:'s15',name:'Silvia S15',type:'Spec-R · Calle',paint:'#f0f8ff',
++  id:'s15',name:'Silver S15',type:'Sport R · Calle',paint:'#f0f8ff',
+   accent:'#aa713b',rim:'#c28a4b',radius:.373,width:.258,axle:.837,
+   front:1.218,rear:-1.181,arch:.433,h:1.375,base:.143
+ }
+diff --git a/studio/p2/referencias/generar.mjs b/studio/p2/referencias/generar.mjs
+--- a/studio/p2/referencias/generar.mjs
++++ b/studio/p2/referencias/generar.mjs
+@@ -308,7 +308,7 @@
+     ['coda','Truck Classic','Pickup clásica'],['hachiro','Hachiro 86','Cupé de derrape'],
+     ...names.slice(0,4).map(({id,name,type})=>[id,name,type]),
+     ['rosso','Rosso 40','Superdeportivo'],['enduro','Enduro 40','Resistencia'],
+-    ['c7-sport','Stingray GT','Gran turismo'],['volt','Volt N','Hipereléctrico']
++    ['c7-sport','Stingrai GT','Gran turismo'],['volt','Volt N','Hipereléctrico']
+   ]
+   const art=[]
+   await mkdir(resolve(dir,'conceptos'),{recursive:true})
+diff --git a/studio/p2/referencias/selector.mjs b/studio/p2/referencias/selector.mjs
+--- a/studio/p2/referencias/selector.mjs
++++ b/studio/p2/referencias/selector.mjs
+@@ -77,7 +77,7 @@
+     await settle()
+     post=await state()
+     assert.ok(post.id==='s15'&&post.inView&&!post.overflow)
+-    assert.equal(await p.locator('#name').textContent(),'Silvia S15')
++    assert.equal(await p.locator('#name').textContent(),'Silver S15')
+     await p.close()
+   }
+   assert.deepEqual(errors,[])
+diff --git a/studio/p2/referencias/silvia.html b/studio/p2/referencias/silvia.html
+--- a/studio/p2/referencias/silvia.html
++++ b/studio/p2/referencias/silvia.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+-<title>Silvia S15 · Pocket Racing League</title>
++<title>Silver S15 · Pocket Racing League</title>
+ <link rel="icon" href="data:,">
+ <style>
+ @font-face{font-family:Pista;src:url(tipos/titular.woff2);font-style:italic;font-weight:800}
+@@ -86,7 +86,7 @@
+ <body>
+ <main>
+ <header>
+-<div><div class="label">Spec-R &nbsp; / &nbsp; Calle &nbsp; / &nbsp; Japón</div><h1><i></i>Silvia <span>S15</span></h1></div>
++<div><div class="label">Sport R &nbsp; / &nbsp; Calle &nbsp; / &nbsp; Japón</div><h1><i></i>Silver <span>S15</span></h1></div>
+ <div class="tools"><a href="coches.html?car=s15&panel=skins&estilo=anime&skin=0">Abrir taller 3D ↗</a><a href="conducir.html">Conducir ↗</a><a href="coches.html?car=s15&estilo=anime&panel=skins&vista=cine&ubicacion=dia">Cine ↗</a></div>
+ </header>
+ <nav aria-label="Hojas del taller"></nav>
+@@ -106,11 +106,11 @@
+   libreas:['Acabados','Pulsa un acabado para probarlo en el taller 3D. La configuración se guarda en la clave de prueba del S15 al confirmar un montaje.']
+ }
+ const labels={
+-  referencia:'Foto de Miquel',angulo:'Silvia S15 · modelo 3D',antes:'Pilotos anteriores','pilotos-dia':'Pilotos · día',
++  referencia:'Foto de Miquel',angulo:'Silver S15 · modelo 3D',antes:'Pilotos anteriores','pilotos-dia':'Pilotos · día',
+   buddha:'The Golden Buddha','buddha-noche':'Taller · noche','buddha-perfil':'Perfil · dorsal 08','buddha-techo':'Cenital · loto',
+   zaga:'Tres cuartos · trasera',bronce:'Bronce · seis radios',
+   dia:'Tres cuartos · día',trasera:'Trasera · posición',perfil:'Perfil',equipo:'Cambio de ruedas',
+-  estudio:'Silvia S15 · modelo 3D',frente:'Frontal',cenital:'Cenital',
++  estudio:'Silver S15 · modelo 3D',frente:'Frontal',cenital:'Cenital',
+   noche:'Tres cuartos · noche',freno:'Trasera · freno',bajos:'Bastidor y escape',muelle:'Suspensión delantera',
+   rueda:'Llantas y neumáticos',disco:'Frenos al rojo',circuito:'Kit de circuito',escape:'Doble plano y escapes',
+   cine:'Cine · pista de día','cine-noche':'Cine · pista de noche',race:'Hoshi Suzuka',art:'Sakura nocturna',movil:'Tokio A · móvil'
+diff --git a/studio/p2/referencias/stingray.html b/studio/p2/referencias/stingray.html
+--- a/studio/p2/referencias/stingray.html
++++ b/studio/p2/referencias/stingray.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+-<title>Stingray GT · Pocket Racing League</title>
++<title>Stingrai GT · Pocket Racing League</title>
+ <link rel="icon" href="data:,">
+ <style>
+ @font-face{font-family:Pista;src:url(tipos/titular.woff2);font-style:italic;font-weight:800}
+@@ -84,7 +84,7 @@
+ <body>
+ <main>
+ <header>
+-<div><div class="label">P3 &nbsp; / &nbsp; Gran turismo &nbsp; / &nbsp; Estados Unidos</div><h1><i></i>Stingray <span>GT</span></h1></div>
++<div><div class="label">P3 &nbsp; / &nbsp; Gran turismo &nbsp; / &nbsp; Estados Unidos</div><h1><i></i>Stingrai <span>GT</span></h1></div>
+ <div class="tools"><a href="coches.html?car=c7-sport&panel=skins&estilo=anime&skin=0">Abrir taller 3D ↗</a><a href="conducir.html">Conducir ↗</a><a href="coches.html?car=c7-sport&estilo=anime&panel=skins&vista=cine&ubicacion=dia">Cine ↗</a></div>
+ </header>
+ <nav aria-label="Hojas del taller"></nav>
+@@ -105,7 +105,7 @@
+ const labels={
+   'antes-frente':'Frontal','antes-trasera':'Trasera · posición',
+   dia:'Tres cuartos · día',trasera:'Trasera · posición',perfil:'Perfil',equipo:'Cambio de ruedas',
+-  original:'Nano Banana · concepto C7',estudio:'Stingray GT · modelo 3D',frente:'Frontal',cenital:'Cenital',
++  original:'Nano Banana · concepto C7',estudio:'Stingrai GT · modelo 3D',frente:'Frontal',cenital:'Cenital',
+   noche:'Tres cuartos · noche',freno:'Trasera · freno',bajos:'Bastidor y doble línea de escape',muelle:'Suspensión delantera',
+   rueda:'Llantas y neumáticos',disco:'Frenos al rojo',circuito:'Kit de circuito',escape:'Doble plano y escapes',
+   cine:'Cine · pista de día','cine-noche':'Cine · pista de noche',race:'Argent Endurance',art:'Mantarraya',movil:'Sáhara B · móvil'
+diff --git a/tests/driver-journey.test.js b/tests/driver-journey.test.js
+--- a/tests/driver-journey.test.js
++++ b/tests/driver-journey.test.js
+@@ -24,7 +24,7 @@
+  const home=renderDriverHome(l,{});
+  assert.equal((home.match(/data-pilot-go/g)||[]).length,1);
+  assert.doesNotMatch(home,/data-league-launch|<details|data-pit-filter/);
+- assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Cobra 427 #003'));
++ assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Kobra 427 #003'));
+  assert.match(home,/data-league-thumbnail="coda"[^>]*raptor-0-meta\.webp/);
+  assert.match(home,/data-league-thumbnail="borough"[^>]*velo-11-meta\.webp/);
+  assert.match(dailyContents(l),/Recoger 60 CR/);
+@@ -147,7 +147,7 @@
+  assert.match(school,/Tu liga · Club/);
+  assert.match(school,/Próximo ascenso[\s\S]*Bosque[\s\S]*Tu primera vuelta[\s\S]*Empezar a correr/);
+  assert.match(route('tokyo'),/Ver tu próximo ascenso · Bosque/);
+- assert.match(route(),/Siguiente paso[\s\S]*Cobra 427 #003[\s\S]*Correr gratis/);
++ assert.match(route(),/Siguiente paso[\s\S]*Kobra 427 #003[\s\S]*Correr gratis/);
+  for(let i=0;i<3;i++)finish(league,quick(league),4);
+  assert.match(route(),/Ver desbloqueo/);
+  const receipt=league.unlock('borough');
+diff --git a/tests/stingray-gt.test.js b/tests/stingray-gt.test.js
+--- a/tests/stingray-gt.test.js
++++ b/tests/stingray-gt.test.js
+@@ -14,7 +14,7 @@
+ const id='c7-sport'
+ test('C7 uses the current US P3 slot without changing vehicle handling or reassigning other slots',()=>{
+   const c7=VEHICLES.find(v=>v.id===id)
+-  assert.deepEqual(catalogSlot(id),{id,model:id,name:'Stingray GT',placeholder:false,skin:0})
++  assert.deepEqual(catalogSlot(id),{id,model:id,name:'Stingrai GT',placeholder:false,skin:0})
+   assert.equal(vehicleOrigin(c7),'US')
+   assert.equal(vehiclePowerClass(c7),'p3')
+   assert.equal(c7.color,'#fff01a')

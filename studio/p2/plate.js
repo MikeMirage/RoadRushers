@@ -4,7 +4,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export const plateStyles=['Blanca','Clásica','Ámbar','Nipona']
 export const plateColors=['#f5f4e9','#282129','#ffbe27','#d3e9cd']
-const factory={apex:'PRL007',stratos:'HF1975',velo:'GT0427',raptor:'RAID01'}
+const factory={apex:'PRL007',stratos:'HF1975',velo:'GT0427',raptor:'RAID01','c7-sport':'C7GT07',s15:'S15JPN'}
 export const plateInput=s=>typeof s==='string'?s.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6):''
 export function registration(id,s){
   const code=plateInput(s)
@@ -15,7 +15,7 @@ export function registration(id,s){
 // The HF must clear both its louvres and the twin exhausts.
 const mounts={
   apex:[.592,.507,-2.03],stratos:[.567,.383,-2.018],
-  velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344]
+  velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344],'c7-sport':[.551,.499,-2.035],s15:[.534,.477,-2.036]
 }
 export function fitPlate(car){
   const {body,materials:m,opt}=car

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Tramos · Pocket Racing League</title>
+<style>html,body,main{height:100%;padding:0;margin:0;background:#090e1c;touch-action:none;overflow:hidden}canvas{display:block}</style>
+<main id="view" aria-label="Prueba de conducción. Usa las flechas o toca a izquierda y derecha para girar. Pulsa Espacio para frenar."></main>
+<script type="module">
+import {World} from '../../src/world.js';
+import {Circuit} from '../../src/circuit.js';
+import {createDrive} from '../../src/rally-drive.js';
+import {VEHICLES} from '../../src/config.js';
+import {playgroundTracks} from '../../src/playground.js';
+import {TestPilot} from '../../src/test-pilot.js';
+import {applyDirection} from './direccion.js';
+
+const params=new URLSearchParams(location.search);
+const world=new World(document.getElementById('view'),{
+  maximum:Math.min(2,devicePixelRatio),shadowSize:2048,shadowHz:30,samples:4,effects:true
+});
+const car=VEHICLES.find(v=>v.id===(params.get('coche')||'raptor'))||VEHICLES[0];
+await world.loadCar(car);
+import {useStudioCar} from './vehiculo.js';
+if(['raptor','apex','stratos','velo'].includes(car.id))useStudioCar(world,car.id);
+world.cameraRig.timeAttack=true;
+const tracks=playgroundTracks().filter(t=>t.id.startsWith('world-'));
+const views={
+  sahara:.235,norway:.363,reunion:.31,woodland:.064,grandprix:.169,amalfi:.225,tokyo:.781,bund:.544,pyrenees:.766
+};
+let driver,guide,route,animate;
+const dt=1/120;
+const inputs=new Set();
+const position=(id,letter='a',progress=views[id],side=0)=>{
+  route=tracks.find(t=>t.id==='world-'+id);
+  if(!route)throw Error(id);
+  const circuit=new Circuit(route);
+  world.build(circuit,'track',route.weather);
+  animate=applyDirection(world,letter);
+  driver=createDrive(circuit,car);
+  driver.reset(circuit,progress,side);driver.y=driver.road.y;
+  guide=new TestPilot(circuit);
+  const speed=18;
+  driver.vx=speed*Math.sin(driver.heading);driver.vz=speed*Math.cos(driver.heading);
+  driver.speed=speed;
+  driver.pitch=Math.atan(driver.road.grade);driver.roll=driver.road.bank;
+  const pose=driver.interpolated(1);
+  // In photo mode wind the same particle pool along the preceding stretch.
+  // No steering, camera or course state is advanced by the exposure.
+  if(params.has('foto')&&['sahara','reunion'].includes(id)){
+    for(let k=40;k>0;k--){
+      const u=progress-speed*k/(60*circuit.length),p=circuit.at(u,side);
+      world.driftEffects.update(1/60,{x:p.x,y:p.y,z:p.z,heading:p.heading,pitch:p.pitch,roll:p.bank,speed,slip:0},true,route.surface,route,world.sunOffset,world.sun.color);
+    }
+  }
+  world.update(1/60,pose,'chase-high',true,true);
+  return [route.id,letter,progress,world.renderer.info.render.calls,world.renderer.info.render.triangles];
+};
+const draw=(args)=>{
+  const stats=position(...args);
+  return {stats,photo:world.renderer.domElement.toDataURL('image/jpeg',.96)};
+};
+const sheet=(args,w=165,cols=5)=>{
+  const h=Math.round(w*844/390),canvas=document.createElement('canvas');
+  canvas.width=w*cols;canvas.height=h*Math.ceil(args.length/cols);
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const stats=[];
+  args.forEach((arg,i)=>{
+    const s=position(...arg);stats.push(s);
+    const x=(i%cols)*w,y=Math.floor(i/cols)*h;
+    ctx.drawImage(world.renderer.domElement,x,y,w,h);
+    ctx.fillStyle='#060d26d0';ctx.fillRect(x,y,w,16);
+    ctx.fillStyle='white';ctx.font='bold 11px system-ui';
+    ctx.fillText(s[0].slice(6)+' '+s[1]+'  '+s[2].toFixed(3),x+5,y+12);
+  });
+  return {stats,photo:canvas.toDataURL('image/jpeg',.93)};
+};
+const routeName=params.get('tipo')||'sahara';
+position(routeName,params.get('v')||'a',params.has('u')?Number(params.get('u')):undefined);
+window.tramos={draw,sheet,ids:Object.keys(views),telemetry:()=>({
+  frame:world.renderer.info.render.frame,progress:driver.road.progress,weather:route.weather,
+  car:world.vehicleId,autopilot:!manual,steer:driver.steer,x:driver.x,z:driver.z
+})};
+let last=0,acc=0,manual=false;
+function frame(now){
+  const delta=last?Math.min(.08,(now-last)*.001):0;last=now;acc+=delta;
+  while(acc>=dt){
+    const input=manual?{steer:Number(inputs.has('ArrowRight'))-Number(inputs.has('ArrowLeft')),brake:inputs.has('Space')}:
+      guide.input(dt,driver,{weather:route.weather});
+    driver.step(dt,input.steer,'track',route.weather,'normal',input.brake);
+    acc-=dt;
+  }
+  const pose=driver.interpolated(acc/dt);
+  animate?.(delta,pose);
+  world.update(delta,pose,'chase-high',true,true);
+  requestAnimationFrame(frame);
+}
+if(!params.has('foto')){
+  window.addEventListener('keydown',e=>{
+    if(e.code==='KeyP'){manual=false;guide.reset();inputs.clear();}
+    if(['ArrowLeft','ArrowRight','Space'].includes(e.code)){manual=true;inputs.add(e.code);}
+  });
+  window.addEventListener('keyup',e=>inputs.delete(e.code));
+  window.addEventListener('pointerdown',e=>{
+    manual=true;
+    inputs.add(e.clientX<innerWidth/2?'ArrowLeft':'ArrowRight');
+    if(inputs.has('ArrowLeft')&&inputs.has('ArrowRight'))inputs.add('Space');
+  });
+  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>inputs.clear());
+  requestAnimationFrame(frame);
+}
+</script></html>
