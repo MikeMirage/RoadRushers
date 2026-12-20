@@ -20,7 +20,7 @@ import { roadRibbon as ribbon,trackStructures,trackCurbs } from './road-geometry
 import { RivalFleet } from './rival-fleet.js';
 import { GhostView } from './ghost-view.js';
 import { basicFloor,disposeSceneGroup } from './basic-scene.js';
-import { createPlayerMarker,RivalNameTags } from './race-identifiers.js';
+import { RivalNameTags } from './race-identifiers.js';
 import { VehicleShadow,fitVenueShadow } from './vehicle-shadow.js';
 import { GameplayRenderer } from './gameplay-renderer.js';
 import { maskVehicle } from './gameplay-motion.js';
@@ -100,7 +100,6 @@ export class World {
   async loadCar(vehicle = VEHICLES[0]) {
     await preloadVehicles(vehicle);
     this.setVehicle(vehicle);
-    this.underpassMarker=createPlayerMarker();this.scene.add(this.underpassMarker);
   }
 
   setVehicle(vehicle) {
@@ -324,13 +323,6 @@ export class World {
         throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }
     if(running&&!drive.hero)this.rally?.update(dt,drive,this.vehicleModel,this.fleet?.session);
-    this.underpassMarker.visible=!flip&&!drive.sink&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
-    if(this.underpassMarker.visible){
-      const road=this.circuit.at(drive.progress||0);
-      this.underpassMarker.position.set(drive.x,(drive.groundY??drive.y??0)+.045,drive.z);
-      this.underpassMarker.rotation.set(-Math.PI/2-road.pitch,road.heading,road.bank||0,'YZX');
-      this.underpassMarker.rotateZ(drive.heading-road.heading);
-    }
     const motionSpeed=running&&this.cameraReady&&!this.rallyFilm?.mode&&!this.cameraRig.reducedMotionQuery?.matches
       &&!drive.hero&&!flip&&!sink&&!drive.respawned?drive.speed:0;
     const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit,this.rally?.at);

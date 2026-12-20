@@ -1,14 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
-import {createPlayerMarker,rivalLabelPlacement} from '../src/race-identifiers.js';
+import {RivalNameTags,rivalLabelPlacement} from '../src/race-identifiers.js';
 
-test('the player marker is a subtle road arc and is occluded by car geometry',()=>{
-  const marker=createPlayerMarker();
-  assert.equal(marker.material.depthTest,true);assert.equal(marker.material.depthWrite,false);
-  assert.ok(marker.material.opacity<=.3);assert.ok(marker.geometry.parameters.outerRadius-marker.geometry.parameters.innerRadius<.05);
-  assert.ok(marker.geometry.parameters.thetaLength<Math.PI);assert.equal(marker.renderOrder,1);
-  marker.geometry.dispose();marker.material.dispose();
+test('race HUD keeps visible rival labels and hides off-stage rivals',()=>{
+  const camera=new PerspectiveCamera(50,.5,.1,700);
+  camera.position.set(0,12,18);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+  const racer={name:'Mika',drive:{vehicle:{}},livePose:{x:0,y:0,z:0}};
+  const element={hidden:true,style:{}};
+  const tags=Object.create(RivalNameTags.prototype);
+  tags.labels=[{racer,element}];
+  tags.update(camera,390,780,1);
+  assert.equal(element.hidden,false);
+  racer.livePose.offStage=true;
+  tags.update(camera,390,780,1);
+  assert.equal(element.hidden,true);
 });
 test('rival names project above visible cars and disappear behind or far from the camera',()=>{
   const camera=new PerspectiveCamera(50,.5,.1,700);camera.position.set(0,12,18);camera.lookAt(0,0,0);camera.updateMatrixWorld();
