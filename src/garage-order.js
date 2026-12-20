@@ -1,7 +1,6 @@
 import {slotKeys} from './catalog-slot.js';
 
-// Presentation classes describe the body, independently of the homologated
-// timing profiles and their P1–P3 eligibility.
+// Body style and performance are independent. Keep ownership groups first.
 const models={
   Standard:['borough','kafer','classic','mustang','charger','hachiro','superbird'],
   Sports:['julia','apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992'],
@@ -31,7 +30,7 @@ export function garageFavorites(storage){
   };
 }
 
-export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=false}={}){
+export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=false,score=()=>0}={}){
   const names=ownedFirst?['Favoritos','Mis coches',...garageClasses]:['Favoritos',...garageClasses];
   const sections=new Map(names.map(name=>[name,[]]));
   const priority=id=>league.owns(id)?0:league.available(id)?1:2;
@@ -40,7 +39,7 @@ export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=f
     sections.get(group).push(v);
   }
   return [...sections].filter(([,list])=>list.length).map(([name,list])=>({
-    name,cars:list.sort((a,b)=>priority(a.id)-priority(b.id)||a.name.localeCompare(b.name,'es',{numeric:true}))
+    name,cars:list.sort((a,b)=>priority(a.id)-priority(b.id)||score(b)-score(a)||a.name.localeCompare(b.name,'es',{numeric:true}))
   }));
 }
 

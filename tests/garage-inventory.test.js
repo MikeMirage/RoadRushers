@@ -17,14 +17,14 @@ test('each model keeps a card balance even when the meter is replaced by an acti
   assert.match(row('coda'),/aria-label="Transmisión Corta · 16 cartas \+ 500 CR"/);
   assert.match(row('borough'),/data-card-count>11 cartas</);
   assert.match(row('borough'),/data-economy-unlock/);
-  assert.match(row('woking'),/data-card-count>7 \/ 40 cartas</);
+  assert.match(row('woking'),/data-card-count>7\/40</);
   s.credits=499;
   assert.match(row('coda'),/data-card-count>23 cartas</);
   assert.match(row('coda'),/Falta 1 CR/);
   assert.doesNotMatch(row('coda'),/data-economy-upgrade/);
   s.credits=500;
   league.fitComponent('coda',1,1);
-  assert.match(row('coda'),/data-card-count>7 \/ 30 cartas</);
+  assert.match(row('coda'),/data-card-count>7\/30</);
 });
 
 test('prices distinguish inventory, cost, missing resources and the balance after fitting',()=>{

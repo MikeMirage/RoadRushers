@@ -1,7 +1,7 @@
 import {voicing} from '../studio/p2/film-audio.js';
 import {motorLoops} from './engine-voice.js';
 import {garageIcon} from './garage-icons.js';
-import {parts,gain} from './car-progression.js';
+import {parts,gain,scoreLabel,scoreMax} from './car-progression.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {prepareCelebration} from './reveal-audio.js';
 import {packSound} from './pack-sound.js';
@@ -55,7 +55,7 @@ export async function showUpgrade({host,garage,audio,guided=false,step,from,grad
     <div>${title}</div></div>
     <header><small>¡Mejora instalada!</small><h2>${title}</h2></header>
     <section><div class="fit-stats"><div class="fit-art">${mechanicalArt(part.key,grade)}</div>
-      <div>${meter('Nivel','NV. '+before+' → '+after,before,after,101)}
+      <div>${meter('Puntos',scoreLabel(before)+' → '+scoreLabel(after),before,after,scoreMax)}
       ${meter(stat(step),percent(gain(step,from))+' → '+percent(gain(step,grade)),gain(step,from),gain(step,grade),gain(step,3))}</div></div>
       <button type="button" class="fit-accept">Aceptar ${guided?'<i class="coach-tap" aria-hidden="true"></i>':''}<span>»</span></button></section>
     <button type="button" class="fit-skip">Omitir »</button>`;

@@ -4,7 +4,7 @@ import {trophyDesign} from './league-art.js';
 import {clubIcon} from './club-ui.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {FINISH_CARDS} from './economy-config.js';
-import {gain} from './car-progression.js';
+import {gain,scoreLabel} from './car-progression.js';
 
 const cup=trophyDesign({id:'club',kind:'cup'}).key;
 const open=trophyDesign({id:'club-open',kind:'tournament'}).key;
@@ -102,7 +102,7 @@ export function renderRallyWelcome(vm){
       tag='¡Copa completada!';
       title='Motor Sport';
       summary='Tu primer motor es gratis. Ganas un '+(gain(0,1)/10).toLocaleString('es-ES')+' % de aceleración y conservas tus cartas y créditos.';
-      details=`<div class="rw-part">${mechanicalArt('engine',1)}<span>${carName}${vm.rating?` · Nv. ${count(vm.rating)}`:''}<small>${cards} cartas</small></span>${balance}</div>`;
+      details=`<div class="rw-part">${mechanicalArt('engine',1)}<span>${carName}${vm.rating?` · ${scoreLabel(vm.rating)}`:''}<small>${cards} cartas</small></span>${balance}</div>`;
       primary=main('upgrade','Ir al taller<i class="coach-tap" aria-hidden="true"></i>');
       break;
     }
