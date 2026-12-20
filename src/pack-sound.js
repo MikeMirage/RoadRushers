@@ -1,0 +1,91 @@
+// One transient mix per opening, routed through the player's existing UI bus.
+export function packSound(audio){
+  const c=audio?.context;
+  if(!c||!audio.enabled||!audio.uiBus||!audio.options.uiVolume||!audio.options.masterVolume)return ()=>{};
+  const mix=c.createGain();
+  mix.gain.value=.82;
+  mix.connect(audio.uiBus);
+  const noise=c.createBuffer(1,Math.ceil(c.sampleRate*1.5),c.sampleRate);
+  const data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const active=new Set();
+  let closed=false;
+  function voice(at,dur,attack,volume,start,end,type='sine'){
+    const filtered=type==='bandpass'||type==='lowpass';
+    const source=filtered?c.createBufferSource():c.createOscillator();
+    const gain=c.createGain();
+    let pitch=source.frequency;
+    if(filtered){
+      source.buffer=noise;
+      const filter=c.createBiquadFilter();
+      filter.type=type;filter.Q.value=type==='bandpass'?1.55:.65;
+      source.connect(filter);filter.connect(gain);
+      pitch=filter.frequency;
+    }else{
+      source.type=type;
+      source.connect(gain);
+    }
+    pitch.setValueAtTime(start,at);
+    pitch.exponentialRampToValueAtTime(end,at+dur*.8);
+    gain.gain.setValueAtTime(0,at);
+    gain.gain.linearRampToValueAtTime(volume,at+attack);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+dur);
+    gain.connect(mix);
+    active.add(source);
+    source.onended=()=>{
+      active.delete(source);source.disconnect();gain.disconnect();
+      if(closed&&!active.size)mix.disconnect();
+    };
+    source.start(at);source.stop(at+dur+.01);
+  }
+  // A major pentatonic. Inharmonic upper partials give each note a glassy attack.
+  const scale=[440,554.37,659.26,880,987.77,1318.51];
+  function chime(at,hz,v){
+    voice(at,.81,.008,v,hz*1.007,hz);
+    voice(at,.42,.003,v*.39,hz*2.002,hz*2);
+    voice(at,.18,.002,v*.2,hz*3.94,hz*3.9);
+    voice(at+.1,.55,.015,v*.18,hz*1.5,hz*1.5);
+  }
+  return (cue,i=0)=>{
+    const t=c.currentTime+.008;
+    if(cue==='close'||cue==='skip'){
+      closed=true;
+      if(cue==='skip'){
+        mix.gain.setTargetAtTime(0,t,.012);
+        for(const source of active)source.stop(t+.06);
+      }
+      if(!active.size)mix.disconnect();
+      return;
+    }
+    if(closed||audio.hidden||!audio.enabled)return;
+    if(cue==='buy'){
+      voice(t,.32,.004,.37,244,83);
+      voice(t,.14,.002,.32,4700,900,'bandpass');
+      chime(t+.05,554.37,.14);
+      voice(t+.06,1.2,.88,.19,240,3500,'bandpass');
+      voice(t+.15,1,.73,.09,110,220,'triangle');
+    }else if(cue==='tear'){
+      for(let j=0;j<12;j++)voice(t+j*.024,.064,.002,.16+(j%3)*.04,2700+j*240,1300,'bandpass');
+      voice(t,.4,.3,.34,760,6200,'bandpass');
+    }else if(cue==='burst'){
+      voice(t,.54,.006,.54,222,48);
+      voice(t,.94,.008,.47,8400,320,'lowpass');
+      for(const f of [110,164.81,220,277.18])voice(t,1.34,.047,.105,f*.98,f,'triangle');
+      voice(t+.16,1.24,.89,.3,420,5100,'bandpass');
+      scale.forEach((hz,j)=>chime(t+.15+j*.139,hz,.075));
+    }else if(cue==='reveal'){
+      [440,554.37,659.26,987.77].forEach((hz,j)=>chime(t+j*.068,hz,.162));
+      voice(t,.55,.008,.35,191,91);
+    }else if(cue==='launch'){
+      voice(t,.35,.24,.22,510,3820,'bandpass');
+    }else if(cue==='hit'||cue==='final'){
+      voice(t,.32,.003,.46,285,67);
+      voice(t,.19,.004,.28,4900,540,'lowpass');
+      chime(t+.016,scale[i%scale.length],.19);
+      if(cue==='final'){
+        voice(t,.64,.012,.17,110,109,'triangle');
+        chime(t+.09,880,.115);chime(t+.18,1318.51,.09);
+      }
+    }
+  };
+}

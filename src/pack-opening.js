@@ -1,3 +1,5 @@
+import {packSound} from './pack-sound.js';
+import {packEffects} from './pack-effects.js';
 import {packArt} from './paddock-ui.js';
 import {cardPacks,packExtras} from './season.js';
 import {modelName} from './driver-journey.js';
@@ -19,20 +21,6 @@ export function deliveries(receipt){
   return drops;
 }
 
-function burst(stage,x,y,color,n,distance){
-  for(let i=0;i<n;i++){
-    const a=i*2*Math.PI/n,r=distance*(.45+Math.random()*.55);
-    const fleck=document.createElement('i');
-    fleck.className='pack-spark';
-    Object.assign(fleck.style,{left:x+'px',top:y+'px',color});
-    stage.append(fleck);
-    const ray='rotate('+a+'rad) ';
-    const fx=fleck.animate([{transform:ray+'translateX(12px) scaleX(.1)'},{opacity:1,offset:.25},
-      {transform:ray+'translateX('+r+'px) scaleX(.35)',opacity:0}],
-      {duration:370+Math.random()*360,easing:'cubic-bezier(.16,.64,.35,1)',fill:'forwards'});
-    fx.onfinish=()=>fleck.remove();
-  }
-}
 function center(el){
   const r=el.getBoundingClientRect();
   return [r.left+r.width/2,r.top+r.height/2];
@@ -63,13 +51,17 @@ function prepare(hub,drop,league){
   el.classList.add('awaiting-drop');
   label.textContent=before+' / '+max+' cartas';
   return {el,finish(){
+    if(ready&&el.classList.contains('awaiting-drop')){
+      el.classList.add('charging');
+      setTimeout(()=>el.classList.remove('charging'),710);
+    }
     el.classList.toggle('is-ready',ready);
     el.classList.remove('awaiting-drop');
     label.textContent=final;
   }};
 }
 
-export async function playOpening(receipt,id,league,{hub,sound,showGarage}){
+export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,showGarage}){
   const offer=cardPacks.find(p=>p.id===id);
   const drops=deliveries(receipt);
   const garage=receipt.cards.length||receipt.extras?.length;
@@ -78,10 +70,11 @@ export async function playOpening(receipt,id,league,{hub,sound,showGarage}){
   stage.className='pack-cinema '+id+(reduced?' still':'');
   stage.setAttribute('aria-label',receipt.pack||'Pack diario');
   stage.innerHTML=`<div class="pack-show">
+    <div class="pack-thanks" role="status">¡GRACIAS DE PARTE DE PRL,<strong>ERES PARTE DEL JUEGO!</strong></div>
     <div class="pack-hero">${packArt(offer)}</div>
     <section class="pack-wins" aria-live="polite" hidden>
       <small>${receipt.pack||'Pack diario'}</small><h2>¡Todo tuyo!</h2>
-      <div class="pack-deal">${drops.map((d,i)=>`<div class="pack-loot" style="--deal:${i*95}ms">
+      <div class="pack-deal">${drops.map((d,i)=>`<div class="pack-loot" style="--deal:${i*100}ms">
         <span>${d.art}</span><strong>${d.label}</strong><b>+${d.count}</b></div>`).join('')}</div>
     </section></div>
     <button type="button" class="pack-skip">Omitir »</button>`;
@@ -95,25 +88,35 @@ export async function playOpening(receipt,id,league,{hub,sound,showGarage}){
   stage.oncancel=e=>{e.preventDefault();stop();};
   const wins=stage.querySelector('.pack-wins'),hero=stage.querySelector('.pack-hero');
   const cards=[...wins.querySelectorAll('.pack-loot')];
-  let pending=[];
+  let pending=[],wave,fx;
+  const sound=packSound(audio);
   document.body.append(stage);
   try{
     stage.showModal();
-    sound('ignition');
-    await wait(reduced?350:980);
+    if(!reduced)fx=packEffects(stage);
+    sound('buy');
+    await wait(reduced?1450:980);
     if(!skip&&!reduced){
+      sound('tear');
       hero.querySelector('prl-foil').tearAt=performance.now();
       await wait(360);
     }
     if(!skip&&!reduced){
       hero.classList.add('burst');
-      burst(stage,...center(hero),'#fff3a9',36,innerWidth*.7);
+      sound('burst');
+      fx.explode();
       await wait(220);
     }
+    if(!skip&&!reduced)wave=holdFoilRenderer();
     hero.remove();
+    stage.querySelector('.pack-thanks').remove();
     wins.hidden=false;
-    if(!skip)sound('podium');
-    await wait(1700+95*drops.length);
+    if(!skip&&!reduced){
+      fx.form(cards);
+      await wait(990);
+    }
+    if(!skip)sound('reveal');
+    await wait(1650+100*drops.length);
     if(garage)showGarage();
     if(skip||reduced)return;
     pending=drops.map(d=>prepare(hub,d,league));
@@ -145,6 +148,7 @@ export async function playOpening(receipt,id,league,{hub,sound,showGarage}){
       }
       if(skip)break;
       const dest=center(el);
+      sound('launch');
       const bolt=shoot(stage,drops[i],center(chip),dest);
       chip.style.visibility='hidden';
       await wait(350);
@@ -152,15 +156,25 @@ export async function playOpening(receipt,id,league,{hub,sound,showGarage}){
       finish?.();
       if(skip)break;
       const color=el.hasAttribute('data-charge-full')?'#ffd34e':'#acff35';
+      sound(i===pending.length-1?'final':'hit',i);
+      fx.edge(el,color);
+      wave?.impact(el,color);
+      el.classList.add('pack-struck');
+      el.style.setProperty('--impact',color);
       const halo='0 0 0 3px '+color+',0 0 32px '+color;
       el.animate([{transform:'scale(.94)',boxShadow:halo},{transform:'scale(1.035)',boxShadow:halo,offset:.25},{transform:'scale(1)'}],{duration:610,easing:'ease-out'});
-      burst(stage,...dest,color,16,105);
-      sound(drops[i].car?'settled':'coins');
-      await wait(300);
+      await wait(340);
     }
     await wait(420);
   }finally{
-    pending.forEach(d=>d.finish?.());
+    sound(skip?'skip':'close');
+    fx?.stop();
+    wave?.release();
+    for(const d of pending){
+      d.finish?.();
+      d.el?.classList.remove('pack-struck');
+      d.el?.style.removeProperty('--impact');
+    }
     stage.close();
     stage.remove();
   }

@@ -1,7 +1,8 @@
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
-import './pack-3d.js';
+import {carLevel} from './car-progression.js';
+import {holdFoilRenderer} from './pack-3d.js';
 import {gameAudioScene} from './music-library.js';
 import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/600.css';
@@ -445,7 +446,36 @@ function showClubPrize(r){
 }
 async function economyAction(fn){
  if(economyBusy)return;economyBusy=true;
- try{const receipt=await league.execute(fn);refreshPlayground();if(receipt?.id)showClubPrize(receipt);}
+ try{
+   const prior=league.state;
+   const receipt=await league.execute(fn);
+   if(receipt?.type==='vehicle_upgraded'||receipt?.type==='vehicle_unlocked'){
+     const vehicle=VEHICLES.find(v=>v.id===(receipt.vehicleId||receipt.gift));
+     const collection=leaguePage==='collection';
+     dismissPilot();
+     garageLoading=true;
+     try{
+       const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage()]);
+       if(garageSurface==='home'){view.hide();garageSurface=null;}
+       await presentCar({vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
+         reduced:!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
+     }catch(error){
+       console.warn('Presentación de garaje',error);
+       refreshPlayground();showClubPrize(receipt);return;
+     }finally{garageLoading=false;}
+     if(collection){
+       if(garageFilter==='goals'&&receipt.gift)garageFilter='all';
+       refreshPlayground();
+       const card=$('playground-hub').querySelector('[data-league-car="'+vehicle.id+'"]');
+       card?.scrollIntoView({block:'nearest',behavior:'instant'});
+     }else{
+       navigateJourney('career');
+       if(nextDrive(league).ref==='duel-club'&&!league.state.run)prepareLeague('duel-club');
+     }
+     return;
+   }
+   refreshPlayground();if(receipt?.id)showClubPrize(receipt);
+ }
  catch(error){leagueMessage=error.message;refreshPlayground();toast(error.message);}finally{economyBusy=false;}
 }
 
@@ -491,7 +521,7 @@ window.addEventListener('pointerdown',()=>{audioInput='pointer';audio.unlock({sc
 window.addEventListener('keydown',e=>{audioInput='keyboard';if(!e.repeat)audio.unlock({scene:audioScene()});},true);
 document.addEventListener('visibilitychange',()=>audio.setHidden(document.hidden));
 document.addEventListener('focusin',e=>{if((audioInput==='keyboard'||inputDevice==='gamepad')&&e.target.matches('button,select,summary,input'))audio.ui('navigate');});
-document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(!b||b.disabled||b.closest('#touch-steering'))return;const action=b.dataset.action||b.dataset.raceAction||b.dataset.editorAction||b.dataset.result||b.dataset.kit;const back=/close|back|cancel/.test((b.id+' '+Object.keys(b.dataset).join(' ')).toLowerCase())||['close','close-garage','hub','cancel-place'].includes(action);audio.ui(back?'back':'confirm');},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,summary');if(!b||b.disabled||b.closest('#touch-steering,[data-buy-pack],[data-pack],.pack-cinema'))return;const action=b.dataset.action||b.dataset.raceAction||b.dataset.editorAction||b.dataset.result||b.dataset.kit;const back=/close|back|cancel/.test((b.id+' '+Object.keys(b.dataset).join(' ')).toLowerCase())||['close','close-garage','hub','cancel-place'].includes(action);audio.ui(back?'back':'confirm');},true);
 document.addEventListener('input',e=>{
   const key=e.target.dataset.audioLevel;if(!AUDIO_LEVELS.some(([id])=>id===key))return;
   preferences=normalizePreferences({...preferences,[key]:Number(e.target.value)/100});audio.setOptions(preferences);savePreferences(storage,preferences);
@@ -1153,8 +1183,8 @@ async function getGarage(){
   return garage;
 }
 async function mountHomeGarage(){
-  const host=$('home-car-stage');if(!host||state!=='hub'||fullGarage()||setupOpen)return;
-  try{const view=await getGarage();if(!host.isConnected||state!=='hub'||fullGarage()||setupOpen)return;
+  const host=$('home-car-stage');if(garageLoading||!host||state!=='hub'||fullGarage()||setupOpen)return;
+  try{const view=await getGarage();if(garageLoading||!host.isConnected||state!=='hub'||fullGarage()||setupOpen)return;
     host.innerHTML='';garageSurface='home';await view.mount(host,playgroundOptions.vehicleId,{presentation:'home'});applyGraphics();
   }catch{/* The selected car illustration remains usable if the 3D preview fails. */}
 }
@@ -1726,7 +1756,7 @@ function setupInput(){
           if(form.isConnected){
             refreshPlayground();
             await playOpening(receipt,d.buyPack||'small',league,{
-              hub:$('playground-hub'),sound:cue=>audio.ui(cue),
+              hub:$('playground-hub'),audio,holdFoilRenderer,
               showGarage:()=>{garageFilter='all';navigateJourney('garage');}
             });
           }
@@ -1789,9 +1819,9 @@ function setupInput(){
       return;
     }
     if(e.target.closest('[data-league-back]')){leaveLeagueDetail();return;}
-    const carDetail=e.target.closest('[data-league-car]')?.dataset.leagueCar;if(carDetail){openGarage(carDetail,'hub');return;}
     const unlock=e.target.closest('[data-economy-unlock]')?.dataset.economyUnlock;if(unlock){economyAction(()=>league.unlock(unlock));return;}
     const upgrade=e.target.closest('[data-economy-upgrade]')?.dataset.economyUpgrade;if(upgrade){economyAction(()=>league.upgrade(upgrade));return;}
+    const carDetail=e.target.closest('[data-league-car]')?.dataset.leagueCar;if(carDetail){openGarage(carDetail,'hub');return;}
     if(e.target.closest('[data-economy-export]')){const url=URL.createObjectURL(new Blob([league.export()],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='prl-progreso-ligas-ia.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
     const event=e.target.closest('[data-league-event]')?.dataset.leagueEvent;
     if(event){rememberLeagueOrigin(`[data-league-event="${event}"]`);leagueSelection=event;leagueMessage='';refreshPlayground();$('playground-hub').scrollTop=0;return;}

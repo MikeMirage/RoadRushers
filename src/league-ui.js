@@ -202,14 +202,18 @@ function eventDetail(e,league,tracks,ready) {
 function vehicleCard(v,league,index) {
   const g=carGoal(league,v.id);
   const level=carLevel(league.state,v),style=aura(league.state,v.id);
-  const state=g.actionable ? g.owned?'Mejorar':'Desbloquear gratis'
+  const tagName=g.actionable?'article':'button';
+  const state=g.actionable ? g.owned?'Mejorar':'Desbloquear'
     : !league.available(v.id)?'Liga '+g.source.name
     : g.need ? `${g.cards} / ${g.need} cartas` : 'Nivel máximo';
-  return `<button type="button" class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned?carTone(level):'#000'}" data-league-car="${v.id}" ${g.need&&g.cards>=g.need?'data-charge-full':''} aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
-    <span class="pit-car-art"${g.owned?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'NV. '+level:league.available(v.id)?'Cartas':'Bloqueado'}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id)}</span>
+  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned||g.actionable?carTone(level):'#000'}" data-league-car="${v.id}" ${g.need&&g.cards>=g.need?'data-charge-full':''} aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
+    <span class="pit-car-art"${g.owned||g.actionable?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'NV. '+level:league.available(v.id)?'Cartas':'Bloqueado'}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id)}</span>
     <strong>${esc(carName(v.id))}</strong><small><span data-card-count>${state}</span>${clubIcon('caret-right')}</small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
-  </button>`;
+    ${g.actionable?`<button type="button" class="pit-inspect" aria-label="Ver ${esc(carName(v.id))} en el taller"></button>
+      <button type="button" class="pit-collect" data-economy-${g.owned?'upgrade':'unlock'}="${v.id}">
+      ${g.owned?`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 13 12 1l11 12h-7v6H8v-6zM8 21h8v2H8z"/></svg>Mejorar <em>${g.price} CR</em>`:'Desbloquear'}</button>`:''}
+  </${tagName}>`;
 }
 function garage(league,filter) {
   const s=league.state;

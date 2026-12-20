@@ -103,7 +103,7 @@ test('the grid previews the total including the welcome bonus or the fifth finis
   }
 });
 
-test('garage dims only unavailable art and clears the lock upon acquisition',()=>{
+test('garage reveals earned cards without granting workshop ownership before unlock',()=>{
   const league=fresh();
   const view=selection=>renderLeague({league,page:'collection',garageFilter:'all',selection});
   const thumb=id=>view().split('data-league-car="'+id+'"')[1].split('</button>')[0];
@@ -111,8 +111,25 @@ test('garage dims only unavailable art and clears the lock upon acquisition',()=
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);
   assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
   league.transaction(s=>{s.cards.borough=10;});
-  assert.match(thumb('borough'),/data-locked/);
+  assert.doesNotMatch(thumb('borough'),/data-locked/);
+  assert.match(view(),/data-economy-unlock="borough"/);
+  assert.equal(league.owns('borough'),false);
+  assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
   league.unlock('borough');
   assert.doesNotMatch(thumb('borough'),/data-locked/);
   assert.doesNotMatch(view('car:borough'),/class="pit-car-view" data-locked/);
+});
+
+test('collection exposes a separate upgrade action only for affordable eligible cars',()=>{
+  const league=fresh();
+  const view=()=>renderLeague({league,page:'collection',garageFilter:'all'});
+  league.transaction(s=>{s.cards.coda=8;s.credits=199;});
+  assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
+  league.transaction(s=>{s.credits=200;});
+  const html=view();
+  assert.match(html,/data-economy-upgrade="coda"[^]*?Mejorar <em>200 CR/);
+  assert.equal(league.state.credits,200);
+  league.upgrade('coda');
+  assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
+  assert.equal(league.state.credits,0);
 });
