@@ -290,7 +290,19 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     ${!league.saved||testingWithAI?'<p class="pilot-hint" role="status">Solo esta sesión</p>':''}
     ${content}<p role="status" class="pilot-error"></p></div>`;
   mountMetaBars(d,before,kind==='pass'?'leagues':undefined);
-  placeMetaBack(d.querySelector('[data-pilot-close]'),d.querySelector('.pilot-launch'));
+  const back=d.querySelector('[data-pilot-close]');
+  const primary=d.querySelector('.pilot-launch');
+  if(kind==='race'&&primary){
+    const row=document.createElement('div');
+    row.className='race-actions';
+    primary.before(row);
+    back.removeAttribute('data-pilot-close');
+    back.setAttribute('data-close-to-home','');
+    back.setAttribute('aria-label','Salir a Inicio');
+    back.className='finish-exit';
+    back.textContent='Salir';
+    row.append(back,primary);
+  }else placeMetaBack(back,primary);
   document.body.append(d);pilotDialog=d;
   d.addEventListener('cancel',e=>{e.preventDefault();dismissPilot();});
   d.addEventListener('click',async e=>{
@@ -335,7 +347,7 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     if(b.hasAttribute('data-prize-next')){dismissPilot();navigateJourney('career');void runRecommended();}
   });
   d.dataset.kind=kind;d.showModal();syncNavigation();
-  d.querySelector('[data-pilot-close]').focus({preventScroll:true});
+  back.focus({preventScroll:true});
   for(const image of d.querySelectorAll('[data-league-thumbnail],[data-bay]')){
     cardView().then(g=>g.thumbnail(image.dataset.leagueThumbnail||image.dataset.bay,'meta')).then(url=>{
       if(!image.isConnected)return;
@@ -652,7 +664,11 @@ function pollGamepad(now,dt){
   }
   if(inputDevice==='gamepad'&&gamepadState){
     if(garage?.visible&&!preferencesOpen&&!workbench?.visible)garage.orbit(gamepadState.orbitX,gamepadState.orbitY,dt);
-    else{const area=menuRoot()?.querySelector('.preferences-body,.report-body,.play-config-body,.editor-panel');if(area)area.scrollTop+=gamepadState.orbitY*dt*450;}
+    else{
+      const root=menuRoot();
+      const area=root?.id==='result-content'?root:root?.querySelector('.preferences-body,.pause-content,.play-config-body,.editor-panel');
+      if(area)area.scrollTop+=gamepadState.orbitY*dt*450;
+    }
   }
 }
 updateInputPrompts();
@@ -1182,19 +1198,9 @@ function finishTimeAttack(time){
   $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
   competitionResultBinding?.();competitionResultBinding=null;
   $('result-content').innerHTML=renderTimeAttackResult({event,time,receipt,valid,reason,journey:afterJourney,transition,nextEvent:timeAttackEvent(timeAttackNextEventId),
+    firstCar:!competitionRun&&!beforeJourney.completedCount&&!league.state.stats.races,
     splits:timeAttackSplits?.snapshot(),reference:timeAttackSplits?.reference,referenceKind:comparison?.kind,
     unlockedPaints:valid?newPaints(beforeJourney,afterJourney):[],saved:valid?Boolean(receipt?.saved&&ghostRecords.saveAvailable):true});
-  const returnButton=$('result-content').querySelector('[data-time-attack-result=career]');
-  if(returnButton)returnButton.textContent='Inicio';
-  if(valid&&!competitionRun&&!beforeJourney.completedCount&&!league.state.stats.races){
-    const primary=$('result-content').querySelector('[data-time-attack-result=next]');
-    if(primary&&returnButton){
-      primary.dataset.timeAttackResult='career';primary.textContent='Ir a por mi primer coche';
-      returnButton.dataset.timeAttackResult='next';returnButton.textContent='Seguir en crono';
-      const hint=$('result-content').querySelector('.ta-result-next');
-      if(hint)hint.textContent='Siguiente paso · Gana cartas en carreras gratis';
-    }
-  }
   if(competitionRun){const panel=document.createElement('div');panel.id='ta-competition-result';$('result-content').append(panel);competitionResultBinding=bindTimeAttackCompetition(panel,competitionAction);}
   $('result-overlay').setAttribute('aria-label','Resultado de contrarreloj');
   setState('finished');$('result-content').scrollTop=0;updateHUD();$('ta-result-title').focus({preventScroll:true});
@@ -1432,7 +1438,7 @@ function setState(next) {
       (paid?' · Al salir conservas la entrada y vuelves a la salida.':'');
     $('restart-pause-btn').querySelector('strong').textContent=race?'Reiniciar carrera':'Reiniciar sesión';
     replayLesson.hidden=!canRehearse()||resultsSettling;
-    $('end-session-btn').textContent=developerRun?'VOLVER A DEVELOPER':timeAttackEventId?'VOLVER A INICIO':league.state.run?'GUARDAR Y SALIR':'VOLVER AL MENÚ';
+    $('end-session-btn').setAttribute('aria-label',developerRun?'Salir a Developer':timeAttackEventId?'Salir a Inicio':league.state.run?'Guardar y salir':'Salir al menú');
     $('resume-btn').focus({preventScroll:true});
   }
   else if(previous==='paused'&&next==='running')$('pause-btn').focus({preventScroll:true});
@@ -1504,6 +1510,9 @@ const replayLesson=document.createElement('button');
 replayLesson.className='pause-option';replayLesson.type='button';replayLesson.hidden=true;
 replayLesson.innerHTML='<strong>Reiniciar con guía</strong><span>Practica el giro y el freno antes de salir</span>';
 $('restart-pause-btn').after(replayLesson);
+for(const [button,glyph] of [[$('environment-btn'),'sun'],[$('pause-preferences-btn'),'gear-six'],[$('restart-pause-btn'),'arrow-clockwise'],[replayLesson,'steering-wheel']]){
+  button.insertAdjacentHTML('afterbegin',clubIcon(glyph));
+}
 function canRehearse(){
   return !testingWithAI&&!timeAttackEventId&&leagueAttempt?.eventId==='quick'&&leagueAttempt.eligible;
 }
@@ -1640,25 +1649,20 @@ function paintResult(resetScroll=false){
     $('result-content').innerHTML=rallySummary(activeReport,retry,!film.reduced,!!film.paused);
     return;
   }
-  const scroll=$('result-content').querySelector('.report-body')?.scrollTop||0;
-  $('result-content').innerHTML=renderSessionResult(activeReport);
-  if(recorded){
-    const back=$('result-content').querySelector('.report-close');
-    back.dataset.result='summary';
-    back.setAttribute('aria-label','Volver al resumen');
-  }
+  const scroll=$('result-content').scrollTop;
+  $('result-content').innerHTML=renderSessionResult(activeReport,!!recorded);
   const config=$('result-content').querySelector('.report-header p');
   if(config)config.textContent=config.textContent.replace('Ghosts','Sin contacto');
   if(activeReport.leagueReceipt){$('result-content').querySelector('.report-summary').insertAdjacentHTML('beforebegin',renderReward(activeReport.leagueReceipt));$('result-content').querySelector('[data-result=retry]').textContent=retry;
     if(activeReport.leagueReceipt.qualifying){$('result-content').querySelector('h2').textContent=activeReport.leagueReceipt.qualified?'Clasificatoria superada':'Objetivo no alcanzado';$('result-content').querySelector('.report-header .eyebrow').textContent='CLASIFICATORIA · '+settings.track.name;}
-    else if(eventById(leagueAttempt?.eventId)?.kind==='challenge'){$('result-content').querySelector('h2').textContent=activeReport.leagueReceipt.medal?'Reto completado':'Objetivo no alcanzado';$('result-content').querySelector('.report-header .eyebrow').textContent='RETO · '+settings.track.name;}$('result-content').querySelector('.report-config-button').textContent=league.state.run?'Volver a ligas':'Volver al menú';
+    else if(eventById(leagueAttempt?.eventId)?.kind==='challenge'){$('result-content').querySelector('h2').textContent=activeReport.leagueReceipt.medal?'Reto completado':'Objetivo no alcanzado';$('result-content').querySelector('.report-header .eyebrow').textContent='RETO · '+settings.track.name;}$('result-content').querySelector('[data-result=hub]').setAttribute('aria-label',league.state.run?'Salir a ligas':'Salir al menú');
   }
   const reportBody=$('result-content').querySelector('.report-body');
   if(activeReport.tab==='times'&&activeReport.context.mode==='race'&&activeReport.complete&&activeReport.racers?.length){
     const finishers=activeReport.racers.filter(r=>Number.isFinite(r.finishTime)).slice(0,3);
     if(finishers.length)revealTeam(reportBody,{layout:'result',racers:finishers,model:world.vehicleModel});
   }
-  reportBody.scrollTop=resetScroll?0:scroll;
+  $('result-content').scrollTop=resetScroll?0:scroll;
 }
 function calculateRanking(report){
   leaderboardAbort?.abort();leaderboardAbort=new AbortController();report.leaderboard={status:'loading',entries:[]};

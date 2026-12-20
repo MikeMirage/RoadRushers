@@ -93,7 +93,7 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
 #result-content .finish-stat{font:italic 800 clamp(16px,4.3vw,21px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;
   color:var(--accent);letter-spacing:.014em;max-width:8ch}
 .finish-actions{gap:6px;align-items:stretch}
-#result-overlay[data-finish] #result-content .finish-exit{
+:is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) :is(.finish-actions,.pause-actions,.race-actions) button.finish-exit{
   display:flex;align-items:center;justify-content:center;gap:2px;
   flex:0 0 clamp(74px,21vw,94px);min-height:52px;margin:0;padding:0 4px 4px 1px;
   border:0;border-radius:0;clip-path:polygon(11% 10%,17% 0,96% 0,100% 9%,89% 90%,83% 100%,4% 100%,0 91%);
@@ -103,8 +103,21 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
   text-transform:uppercase;touch-action:manipulation;cursor:pointer
 }
 .finish-exit svg{width:18px;height:18px}
-#result-overlay[data-finish] #result-content .finish-exit:active{transform:translateY(2px);filter:brightness(1.17)}
-#result-overlay[data-finish] #result-content .finish-exit:focus-visible{box-shadow:inset 0 0 0 5px var(--accent)}
+:is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) button.finish-exit:not(:has(svg))::before{
+  content:'';width:14px;height:14px;margin-right:2px;
+  background:linear-gradient(45deg,transparent 43%,white 43% 57%,transparent 57%),
+             linear-gradient(-45deg,transparent 43%,white 43% 57%,transparent 57%);
+}
+.race-actions,.pause-actions{display:flex;align-items:stretch;gap:6px;min-width:0}
+.pilot-opening .race-actions{margin-top:13px}
+:is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) :is(.pause-actions,.race-actions) button.finish-exit{
+  min-width:0;width:auto;height:auto;text-shadow:none;letter-spacing:0;
+}
+:is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) :is(.pause-actions,.race-actions) button:is(.primary-button,.pilot-launch):enabled{
+  flex:1;min-width:0;--wing:clamp(32px,9vw,53px);padding-left:5%;margin:0;font-size:clamp(17px,5.2vw,25px);
+}
+:is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) :is(.finish-actions,.pause-actions,.race-actions) button.finish-exit:active{transform:translateY(2px);filter:brightness(1.17)}
+:is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) :is(.finish-actions,.pause-actions,.race-actions) button.finish-exit:focus-visible{box-shadow:inset 0 0 0 5px var(--accent)}
 #result-overlay[data-finish] #result-content .finish-actions button.primary-button:enabled{
   flex:1;--wing:clamp(32px,9vw,53px);padding-left:6%;font-size:clamp(18px,5.4vw,27px);
 }

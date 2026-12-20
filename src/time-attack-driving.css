@@ -3,19 +3,28 @@ body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=countdown
   --hud-left:max(10px,env(safe-area-inset-left,0px));
   --hud-right:max(10px,env(safe-area-inset-right,0px));
   --hud-top:calc(10px + env(safe-area-inset-top,0px));
-  --ta-panel:#071428e8;--ta-line:1px solid #bfddff44;--ta-lime:#d2ff51;
+  --hud-shadow:0 1px 2px #030920,0 2px 6px #030920aa;--ta-lime:#d2ff51;
   --ta-clock:clamp(146px,44vw,178px);--ta-bottom:calc(24px + env(safe-area-inset-bottom,0px));
 }
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .timing{
-  background:var(--ta-panel);border:var(--ta-line);border-bottom:0;
-  border-radius:14px 14px 0 0;width:var(--ta-clock);height:72px;max-width:none;
-  padding:8px 12px 6px;display:flex;align-items:center;box-shadow:none;backdrop-filter:none;
+  isolation:isolate;pointer-events:none;display:flex;align-items:center;
+  width:var(--ta-clock);height:54px;max-width:none;padding:0 0 0 11px;
+  border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;text-shadow:var(--hud-shadow);
+}
+/* Solo runs have no position column to carry the PRL stripe. */
+body:is([data-club-drive=true],[data-time-attack=true]):has(#race-hud.hidden) .timing::before{
+  content:'';position:absolute;inset:6px auto 6px 3px;width:4px;transform:skewX(-10deg);
+  background:linear-gradient(#f81238 0 56%,white 56% 66%,#00a4ff 66%);
+}
+body:is([data-club-drive=true],[data-time-attack=true]):has(#race-hud.hidden) .timing::after{
+  content:'';position:absolute;z-index:-1;inset:calc(-1 * var(--hud-top)) -65px -45px calc(-1 * var(--hud-left));
+  background:radial-gradient(ellipse 79% 74% at 20% 24%,#040a1d91,transparent);
 }
 body:is([data-time-attack=true],[data-club-drive=true]) .timing :is(.lap-counter,.tiny-label,.best-time),
 body:is([data-time-attack=true],[data-club-drive=true]) :is(.map-heading,.map-footer,#driving-status){display:none}
 body:is([data-time-attack=true],[data-club-drive=true]) .timing .current-time{padding:0;border:0;margin:0;text-align:left;align-items:flex-start}
 body:is([data-time-attack=true],[data-club-drive=true]) #lap-time{
-  font:italic 800 40px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
+  font:italic 800 clamp(29px,8vw,36px)/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
   color:white;font-variant-numeric:tabular-nums;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #ghost-status:not([hidden]){
@@ -23,9 +32,9 @@ body:is([data-time-attack=true],[data-club-drive=true]) #ghost-status:not([hidde
   margin-top:3px;color:#7ce8ff;white-space:nowrap;text-transform:none;letter-spacing:0;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-split{
-  top:calc(var(--hud-top) + 72px);left:var(--hud-left);right:auto;
-  width:var(--ta-clock);max-width:none;padding:3px 12px 9px;transform:none;
-  border:var(--ta-line);border-top:0;border-radius:0 0 14px 14px;background:var(--ta-panel);
+  top:calc(var(--hud-top) + 56px);left:var(--hud-left);right:auto;
+  width:var(--ta-clock);max-width:none;padding:3px 0 0 10px;transform:none;
+  border:0;border-radius:0;background:none;box-shadow:none;text-shadow:var(--hud-shadow);
 }
 .ta-bars{display:flex;gap:3px}
 .ta-bars i{flex:1;height:4px;background:#7d96b260;border-radius:1px}
@@ -46,7 +55,7 @@ body:is([data-time-attack=true],[data-club-drive=true])[data-minimap=false] .min
 body:is([data-time-attack=true],[data-club-drive=true]) .minimap-wrap canvas{width:100%;height:auto}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions :is(#camera-btn,#pause-btn),
 body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{
-  width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:#060d2566;color:white;
+  width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;color:white;filter:drop-shadow(0 1px 2px #02091e) drop-shadow(0 1px 5px #03092070);
   border:0;border-radius:50%;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 3px #08142e;
 }
 #camera-btn #camera-label{display:none}
@@ -60,7 +69,7 @@ body:is([data-time-attack=true],[data-club-drive=true]) #pause-btn::before{
 body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{inset:var(--hud-top) calc(var(--hud-right) + 104px) auto auto}
 #time-attack-restart span{display:none}
 #time-attack-restart .club-icon{display:block;margin:auto;filter:brightness(0) invert(1)}
-body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart:active{background:#40738c}
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart:active{transform:scale(.92)}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .speedometer{
   inset:auto auto var(--ta-bottom) 50%;width:104px;min-width:0;transform:translateX(-50%);padding:5px 10px;
   background:none;border:0;box-shadow:none;pointer-events:none;text-shadow:0 2px 3px #030b22,0 0 8px #030b22;
@@ -85,8 +94,8 @@ body[data-state=running]{touch-action:none;-webkit-touch-callout:none}
   position:fixed;z-index:18;left:50%;top:calc(5px + env(safe-area-inset-top,0px));
   transform:translateX(-50%);display:flex;align-items:center;gap:6px;
   width:max-content;max-width:calc(100vw - 16px);height:25px;box-sizing:border-box;
-  padding:0 10px;border-radius:8px;overflow:hidden;pointer-events:none;
-  background:rgba(7,17,34,.81);color:#fff;white-space:nowrap;
+  padding:0 6px 2px;border-radius:0;overflow:hidden;pointer-events:none;
+  background:none;text-shadow:var(--hud-shadow);color:#fff;white-space:nowrap;
   font:700 13px/1 'DM Sans',sans-serif;letter-spacing:-.015em;
 }
 #ta-guidance[data-side=warning]::before{
@@ -147,7 +156,7 @@ body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons]
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(86px + var(--ta-bottom));text-transform:none;letter-spacing:0}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide span{display:none}
-body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{justify-self:center;font:600 12px/1.3 'DM Sans',sans-serif;background:var(--ta-panel);padding:7px 12px;border-radius:16px;color:white}
+body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{justify-self:center;font:600 12px/1.3 'DM Sans',sans-serif;background:none;padding:7px 12px;text-shadow:var(--hud-shadow);color:white}
 body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=trackpad] #touch-guide span{display:block;font-size:11px}
 @media(max-height:520px) and (orientation:landscape){
   body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]){--ta-bottom:max(10px,env(safe-area-inset-bottom,0px));--ta-clock:154px}
@@ -157,10 +166,6 @@ body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=trackpad
 @media(min-width:1001px) and (pointer:fine){
   body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .speedometer{inset:auto var(--hud-right) var(--ta-bottom) auto;transform:none}
 }
-
-body:is([data-time-attack=true],[data-club-drive=true]) .pause-overlay .pause-card{background:#0b192bed;border:var(--ta-line);border-top:3px solid var(--ta-lime);border-radius:19px}
-body:is([data-time-attack=true],[data-club-drive=true]) .pause-card button{border-radius:10px}
-body:is([data-time-attack=true],[data-club-drive=true]) .pause-card .eyebrow{color:#7ce8ff;text-align:left}
 
 /* Hybrid devices can report a mouse even at phone sizes. Avoid covering the speedometer. */
 @media(max-width:1000px),(pointer:coarse){
