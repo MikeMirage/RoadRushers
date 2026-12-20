@@ -57,7 +57,7 @@ export function shopShell(){
 }
 
 import {garageSections} from './garage-order.js';
-export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites}){
+export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false}){
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
@@ -68,7 +68,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   let washRevision;
   function washStatus(){
     const dirt=dustLevel(league.state,id);
-    wash.hidden=!!mode||!owned();
+    wash.hidden=developer||!!mode||!owned();
     wash.disabled=!dirt;
     wash.querySelector('span').innerHTML=dirt?'Lavar<small>'+WASH_PRICE+' CR</small>':'Limpio';
     wash.setAttribute('aria-label',dirt?'Lavar por '+WASH_PRICE+' CR. Suciedad '+Math.ceil(dirt*100)+' %':'Coche limpio');
@@ -211,7 +211,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const prior=displayed?.id===id?displayed:null;
     const meter=(name,label,value,max,from)=>`<span class="bay-gauge ${name}" ${from!=null&&value!==from?'data-changed':''}>
       ${label}${carMeter(name==='rating'?'Nivel del coche':'Aura',value,max,from??0)}</span>`;
-    const badge=goal.owned?meter('rating','NV. '+level,level,101,prior?.level)+
+    const badge=developer?'Taller de pruebas':goal.owned?meter('rating','NV. '+level,level,101,prior?.level)+
       meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):'Sin desbloquear';
     displayed={id,level,bonus};
     const spec=vehicle.powertrain;
@@ -239,7 +239,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       return `<button type="button" style="--car-tone:${g.owned?carTone(level):'#000'}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
         <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
         <span>${esc(modelName(v.id))}</span>
-        <small>${g.owned?'NV. '+level+' · ':''}${g.need?g.cards+'/'+g.need+' cartas':'Máx.'}</small>
+        <small>${developer?'NV. '+level:(g.owned?'NV. '+level+' · ':'')+(g.need?g.cards+'/'+g.need+' cartas':'Máx.')}</small>
       </button>`;
     });
     const unlock=goal.actionable?button('unlock','Desbloquear · 0 CR','bay-go')
@@ -247,9 +247,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       :`<strong>Liga ${esc(goal.source.name)}</strong>`;
     const progress=`<div class="bay-unlock"><span>${goal.cards} / ${goal.need} cartas</span>
       ${carMeter('Desbloqueo',goal.cards,goal.need)}</div>`;
-    const actions=goal.owned?button('upgrade','Mejorar')+button('custom','Customizar'):unlock;
+    const actions=developer?button('custom','Customizar'):goal.owned?button('upgrade','Mejorar')+button('custom','Customizar'):unlock;
     tray.innerHTML=strip(cards.join(''))+(goal.owned?'':progress)+`<div class="bay-actions">
-      ${actions}${button('done','Listo',!goal.owned&&goal.actionable?'':'bay-go')}
+      ${actions}${button('done',developer?'Elegir coche':'Listo',!goal.owned&&goal.actionable?'':'bay-go')}
     </div>`;
     scrollToActive(find('.bay-strip'));
     focusCurrent();
@@ -369,7 +369,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const toggle=other?`<div class="bay-toggle">${[primary,other].map((k,i)=>
       `<button type="button" data-bay-key="${k}" aria-pressed="${k===key}">${sections[primary][i]}</button>`).join('')}</div>`:'';
     tray.innerHTML=header(title,'families','Volver a categorías',toggle)+
-      (cards.length?grid(cards):`<label class="bay-text">${title} · ${prices[key]} CR<input data-bay-input type="text" maxlength="${key==='plate'?6:12}" value="${esc(current)}"></label>`)+
+      (cards.length?grid(cards):`<label class="bay-text">${title} · ${developer?'Gratis':prices[key]+' CR'}<input data-bay-input type="text" maxlength="${key==='plate'?6:12}" value="${esc(current)}"></label>`)+
       '<div class="bay-confirm" aria-live="polite"></div>';
     if(key==='skin')paintBadges(tray,choices);
     confirm(message);
@@ -386,8 +386,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       :flat&&category!=='skin'?'Vista de esta pieza solo en 3D'
       :selected?'En prueba · Gratis':choices.length?'Toca una tarjeta para probar gratis':'Escribe para probar gratis');
     const projected=selected?{carStyle:{[id]:previewStyle(league.state,order).active}}:league.state;
-    const info=cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'Solo visual';
-    const label=!selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):order.included?'Usar pack · Instalar':price?'Instalar · '+costText(price,currency):'Equipar gratis';
+    const info=developer?'Solo en Developer':cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'Solo visual';
+    const label=developer?(selected||!choices.length?'Equipar gratis':'Instalado'):
+      !selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):order.included?'Usar pack · Instalar':price?'Instalar · '+costText(price,currency):'Equipar gratis';
     find('.bay-confirm').innerHTML=`<div class="bay-note">${esc(status)} <strong>${info}</strong></div>`+footer(label,!selected||!goal.owned||price>balance);
   }
   function preview(value){
@@ -454,8 +455,10 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       const piece=await installPart(league,q);
       order=null;
       saved(id);
-      find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
-      find('[data-gem-balance]').textContent=league.state.gems;
+      if(!developer){
+        find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+        find('[data-gem-balance]').textContent=league.state.gems;
+      }
       if(flat){await garage.select(id);garage.setView('customize');}
       else{
         // The receipt only identifies newly acquired hardware. Re-equipping

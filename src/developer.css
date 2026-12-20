@@ -79,3 +79,44 @@
 .dev-look label:has([data-study-art]){flex-basis:58%}
 .dev-look select{display:block;width:100%;margin-top:4px;font:700 13px "DM Sans",sans-serif;min-height:44px;padding:5px 8px;color:white;background:#1a293b;border:1px solid #3a5168;border-radius:7px}
 .dev-look .prl-select{display:flex;margin-top:4px}
+
+/* Car selection replaces only the Developer body. Keep the field and studies mounted. */
+#playground-hub .dev-menu[hidden]{display:none}
+.dev-car-bar{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;margin-top:12px}
+#playground-hub .dev-menu #dev-car{
+  display:grid;grid-template-columns:30% minmax(0,1fr) 20px;text-align:left;padding:3px 10px 3px 0;
+  background:linear-gradient(113deg,#17599c,#142843 46%,#151c2d);border-color:#3578b4}
+#dev-car>img:first-child{width:100%;height:68px;object-fit:contain}
+#dev-car small,.dev-collection>.dev-heading b{font-size:11px;font-weight:800;letter-spacing:.06em;color:#81dcff;text-transform:uppercase}
+#playground-hub #dev-car strong{display:block;font-size:clamp(18px,5.3vw,24px);margin-top:3px}
+#playground-hub .dev-car-bar [data-dev-shop]{flex-direction:column;background:linear-gradient(160deg,#293a59,#131b2f)}
+.dev-car-bar [data-dev-shop] .club-icon{width:24px;height:24px}
+#playground-hub .dev-collection{max-width:620px;margin:12px auto 0;text-align:left;color:white;font:600 14px/1.35 "DM Sans",sans-serif}
+#playground-hub .dev-collection h1{font:italic 800 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0;flex:1}
+#playground-hub .dev-collection p{font-size:13px;color:#bdcde4;margin:10px 0 16px;text-align:left}
+#playground-hub .dev-collection button,.dev-collection summary{
+  display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+  padding:0;min-height:44px;color:white;background:#192333;border:0;border-radius:0;font:700 14px/1 "DM Sans",sans-serif}
+#playground-hub .dev-collection [data-dev-back]{border-radius:8px;border:1px solid #36455e}
+.dev-collection details{margin:0 0 14px}
+.dev-collection summary{
+  list-style:none;background:linear-gradient(110deg,#175eb0,#12274c 65%);border-radius:7px;
+  padding:0 12px;text-transform:uppercase;font:italic 800 21px/1 "Barlow Condensed",sans-serif}
+.dev-collection summary::-webkit-details-marker{display:none}
+.dev-collection summary small{margin-left:auto;color:#a4e4ff}
+.dev-collection details:not([open]) summary .club-icon{transform:rotate(-90deg)}
+.dev-collection .club-icon{width:19px;height:19px}
+.dev-collection .pit-grid{margin-top:9px}
+.dev-card{border-radius:9px;border:1px solid #3e4a61;overflow:hidden;background:#111724}
+.dev-card:has([aria-pressed=true]){border-color:#a9fa30;box-shadow:0 0 0 1px #a9fa30}
+#playground-hub .dev-card [data-dev-pick]{
+  position:relative;display:block;width:100%;background:radial-gradient(ellipse at 45% 60%,var(--car-tone),#101623 115%)}
+.dev-card [data-dev-pick] img{width:100%;height:auto;aspect-ratio:1.42;object-fit:contain;display:block;padding-top:8px}
+.dev-card [data-dev-pick] :is(span,b){position:absolute;top:5px;left:6px;background:#0b1025cf;font-size:11px;border-radius:4px;padding:4px}
+.dev-card [data-dev-pick] b{left:auto;right:6px}
+.dev-card [data-dev-pick] strong{display:block;background:#101624;padding:6px 2px;font:800 18px/1.1 "Barlow Condensed",sans-serif}
+.dev-card [aria-pressed=true] strong{background:#b9f83f;color:#081022}
+.dev-card [aria-pressed=true] strong:before{content:'✓ ';font:800 14px/1 sans-serif}
+#playground-hub .dev-card [data-dev-shop]{width:100%;border-top:1px solid #35425a;color:#c2e7ff}
+#playground-hub .dev-card button:active{filter:brightness(1.35)}
+#playground-hub .dev-card button:focus-visible{outline:3px solid #7deaff;outline-offset:-3px}

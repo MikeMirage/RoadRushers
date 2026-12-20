@@ -2,8 +2,15 @@
 // a value is changed, including workshop kit, paint, ghost and profile keys.
 const prefix='prl.cheats.v1/';
 const flag=prefix+'active';
-let current;
+let current,workshop;
 export function profileStorage(){return current??globalThis.localStorage;}
+// Only the workshop and chassis renderer read the temporary fitment. Team,
+// progression and the rest of the game always keep the selected profile.
+export function workshopStorage(){
+  try{return workshop??profileStorage();}catch{return null;}
+}
+export function useWorkshopStorage(storage){workshop=storage;}
+
 export function testStorage(source,session){
   const path=k=>prefix+'save/'+k;
   return {

@@ -6,6 +6,12 @@ import {winterSections,springSections} from './winter-pass.js';
 import {circuitPreview} from './circuit-preview.js';
 import {clubIcon} from './club-ui.js';
 import {garageSections} from './garage-order.js';
+import {workshopThumb} from './workshop-thumbs.js';
+import {League} from './league.js';
+import {testStorage} from './test-profile.js';
+import {applyCheat} from './cheats.js';
+import {carLevel,carTone} from './car-progression.js';
+import {vehiclePowerClass} from './vehicle-regulations.js';
 import {VEHICLES} from './game-catalog.js';
 import {trialFields} from './race.js';
 import {START_INTERVAL} from './rally-qualifying.js';
@@ -68,9 +74,56 @@ export function developerLink(){
     ${clubIcon('road-horizon')}<strong>Developer</strong><span>Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
 }
 
+// Copy on write, held only for this page. No cheat flag or real wallet writes.
+export function developerWorkshop(source){
+  const changes=new Map();
+  const storage=testStorage(source,{
+    getItem:key=>changes.get(key)??null,
+    setItem:(key,value)=>changes.set(key,value)
+  });
+  const sandbox=new League(storage);
+  sandbox.transaction(s=>{
+    applyCheat(s,'cars');
+    s.testAccess=true;
+    s.packItems={};
+  });
+  return sandbox;
+}
+
+export function developerCarBar(id){
+  const car=VEHICLES.find(v=>v.id===id)??VEHICLES[0];
+  return `<div class="dev-car-bar">
+    <button type="button" id="dev-car" value="${car.id}" aria-label="Elegir coche · ${car.name}">
+      <img src="${workshopThumb(car.id,'meta')}" alt="">
+      <span><small>Elegir coche</small><strong>${car.name}</strong></span>${clubIcon('caret-right')}
+    </button>
+    <button type="button" data-dev-shop="${car.id}">${clubIcon('wrench')}Taller</button>
+  </div>`;
+}
+
+export function developerCollection(league,favorites,selected){
+  const sections=garageSections(VEHICLES,league,favorites);
+  return `<section class="dev-collection" aria-label="Garaje de pruebas">
+    <div class="dev-heading"><button type="button" data-dev-back aria-label="Volver a Developer">${clubIcon('arrow-right')}</button>
+      <h1>Elegir coche</h1><b>${VEHICLES.length} coches</b></div>
+    <p>Personaliza gratis en el taller. Los cambios duran hasta que recargues.</p>
+    ${sections.map(({name,cars})=>`<details open>
+      <summary>${name}<small>${cars.length}</small>${clubIcon('caret-down')}</summary>
+      <div class="pit-grid">${cars.map(v=>{
+        const level=carLevel(league.state,v);
+        return `<div class="dev-card" style="--car-tone:${carTone(level)}">
+          <button type="button" data-dev-pick="${v.id}" aria-pressed="${v.id===selected}" aria-label="Elegir ${v.name}">
+            <span>${vehiclePowerClass(v).toUpperCase()}</span><b>NV. ${level}</b>
+            <img src="${workshopThumb(v.id,'meta')}" alt="" loading="lazy">
+            <strong>${v.name}</strong>
+          </button>
+          <button type="button" data-dev-shop="${v.id}" aria-label="Taller · ${v.name}">${clubIcon('wrench')} Taller</button>
+        </div>`;
+      }).join('')}</div></details>`).join('')}
+  </section>`;
+}
+
 export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={}){
-  const cars=garageSections(VEHICLES,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
-    `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':r.track.singleLap?'1 vuelta':'3 vueltas'} ${clubIcon('arrow-right')}</button>
     <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button></div>`;
   const [atlas,pass,loop,sol,skog,mill,lake,passJP,train,...circuits]=developerCourses();
@@ -80,7 +133,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <h1>Developer</h1>
       ${cheats?`<button type="button" data-dev-cheats>${clubIcon('sliders-horizontal')} Cheats</button>`:''}
     </div>
-    <div class="dev-choice"><label for="dev-car">Coche</label><select id="dev-car" aria-label="Coche de prueba">${cars}</select></div>
+    ${developerCarBar(vehicleId)}
     <div class="dev-choice"><label for="dev-field">Parrilla</label><select id="dev-field">${trialFields.map(n=>`<option value="${n}" ${n===rivals?'selected':''}>${n} IA · ${n+1} coches</option>`).join('')}</select></div>
     <button type="button" class="dev-profiler" role="switch" aria-checked="${telemetry}" id="dev-profiler">
       <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
