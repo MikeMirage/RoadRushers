@@ -1,4 +1,4 @@
-import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally-welcome.js';
+import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome,openInProgress} from './rally-welcome.js';
 import {readFirstWeek,noteWeekRace,weekRace} from './first-week.js';
 import {migrateCollection} from './catalog-slot.js';
 import {keyFor} from '../studio/p2/fitment.js';
@@ -306,6 +306,8 @@ export class League {
  quote(id,vehicleId){const e=this.event(id);if(!e)throw Error('Evento desconocido');const fee=this.state.run?.eventId===id?(this.state.run.paid||this.state.run.qualifying?0:e.fee):e.qualifiers?0:e.fee;return {eventId:id,vehicleId,fee,revision:this.state.revision,balanceAfter:this.state.credits-fee};}
  beginWelcome(action){return beginWelcome(this,action,uid);}
  begin(id,vehicleId,quick={}){
+  if(id==='club-open'&&openInProgress(this.state.welcome))
+   throw Error('El Club Open ya está pagado. Retómalo desde Competir.');
   if(this.state.run?.legacyRules&&id===this.state.run.eventId)return LegacyLeague.prototype.begin.call(this,id,vehicleId,quick);
   const weekId=quick.weekRace;
   if(weekId){

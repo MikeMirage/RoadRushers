@@ -100,6 +100,37 @@ test('Club Open has a single entry cost, optional events retire independently an
   }
 });
 
+test('every paid Club Open heat can pause with a single secondary action and no new fee',()=>{
+  for(const step of ['open1','open2','open3']){
+    const open={paid:true,canLeave:true,credits:0,debut:28,points:step==='open1'?0:8};
+    const html=render(step,open);
+    assert.deepEqual(actions(html),['play','home']);
+    assert.ok(enabled(html,'home'));
+    assert.match(html,/data-welcome="home" class="rw-secondary rw-pause"/);
+    assert.match(html,/Pausar el torneo/);
+    assert.match(html,/Conservas la inscripción y los puntos/);
+    assert.doesNotMatch(html,/300 CR|Explorar mi ruta|Dejarlo para más tarde/);
+    assert.deepEqual(actions(render(step,{...open,canLeave:false})),['play']);
+    assert.deepEqual(actions(render(step,{...open,paid:false})),['play']);
+    assert.ok(!enabled(render(step,{...open,ready:false}),'home'));
+  }
+  assert.match(render('invite',{canLeave:true,debut:28}),/Explorar mi ruta/);
+  assert.match(render('invite',{canLeave:true}),/Dejarlo para más tarde/);
+  assert.doesNotMatch(render('done',{paid:true,canLeave:true}),/data-welcome="home"/);
+});
+
+test('owning the other starter retires unlock hints even with a stale target',()=>{
+  const rival={rivalName:'Borough K',target:{id:'borough',need:10,count:8,finishes:1},targetFocused:true};
+  assert.match(render('invite',rival),/cartas de Borough K por manga/);
+  assert.match(render('open2',rival),/Cartas de Borough K/);
+  assert.match(render('done',rival),/puedes completar sus cartas/);
+  for(const step of ['invite','open1','open2','open3','done']){
+    const html=render(step,{...rival,rivalOwned:true,paid:step!=='invite',canLeave:true});
+    assert.doesNotMatch(html,/rw-target|rw-per-heat|<progress|puedes completar sus cartas|desbloquear/i);
+    if(step.startsWith('open'))assert.deepEqual(actions(html),['play','home']);
+  }
+});
+
 test('The real rally image is selected from local assets and text fields cannot inject actions',()=>{
   const input='<button data-welcome="upgrade">x</button>';
   const html=render('duel',{carName:input,message:input,trackName:input});

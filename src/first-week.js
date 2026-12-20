@@ -77,12 +77,13 @@ export function routeStage(s){
 export function weekRace(s,id,invitation){
   const stage=routeStage(s);
   if(!stage||stage.step===1||s.run||!s.welcome.parked&&s.welcome.step!=='complete')return null;
-  const final=id==='final',today=id==='today';
-  if(final?stage.step!==last:today?!invitation||invitation.completed:id!=='sprint'||stage.step===last)return null;
+  const final=id==='final',today=id==='today',short=id==='short';
+  if(!final&&!today&&!short&&id!=='sprint')return null;
+  if(today?(!invitation||invitation.completed):final!==(stage.step===last))return null;
   const vehicleId=final?s.welcome.starter:s.firstWeek.testCar||
     (stage.step===3&&s.owned[1])||s.owned.at(-1);
   if(!s.owned.includes(vehicleId))return null;
-  const trackId=today?invitation.trackId:stage.trackId;
+  const trackId=today?invitation.trackId:short?shortTrack(s):stage.trackId;
   const course=playerCourses().find(t=>t.id===trackId);
   if(!course||course.pointToPoint)return null;
   const difficulty=final||stage.step>=4?'club':'novice';
@@ -91,6 +92,11 @@ export function weekRace(s,id,invitation){
     width:'original',interaction:final?'ghost':'contact',fieldLevels:'uniform',
     invitationDay:today?invitation.day:undefined};
 }
+
+// Both loops can be finished on a short break. The normal free-race
+// settlement is the sole source of rewards, never the paused championship.
+export const shortTracks=Object.freeze(['world-sahara','world-norway']);
+const shortTrack=s=>shortTracks[collectionFinishes(s)%shortTracks.length];
 
 // Temporary presets must never overwrite the player's saved free-race setup.
 export function prepareWeekRace(a,camera){

@@ -1,4 +1,5 @@
 import {againstDebut,lapLabel} from './first-week.js';
+import {openInProgress} from './rally-welcome.js';
 import {garageIcon} from './garage-icons.js';
 import {modelCards,partPrice} from './garage-price-ui.js';
 import {packExtras} from './season.js';
@@ -149,6 +150,14 @@ export function entryProgress(league,e){
 }
 
 const medalName=['Sin medalla','Bronce','Plata','Oro'];
+function savedOpen(s,e){
+  if(e.id!=='club-open'||!openInProgress(s.welcome))return '';
+  const step=s.welcome.step.at(-1);
+  return `<button type="button" data-welcome="resume" data-livery="club-open" class="pit-event is-active"${s.run?' disabled':''}>
+    ${competitionCrest(e)}<span>${tag('Entrada pagada')}<strong>Club Open · ${step}/3</strong>
+    <small>${s.run?'Termina primero la competición en curso':'Retomar la manga'}</small></span>${clubIcon('caret-right')}</button>`;
+}
+
 function eventsPage(league,chrono=false) {
   const s=league.state, order=['cup','tournament','challenge'];
   const entries=activeEntries(league).filter(run=>Boolean(league.event(run.eventId)?.chrono)===chrono);
@@ -158,6 +167,8 @@ function eventsPage(league,chrono=false) {
     if(r?.chrono&&Number.isFinite(r.time))best[r.chrono]=Math.min(best[r.chrono]??Infinity,r.time);
   }
   const tile=e=>{
+    const saved=savedOpen(s,e);
+    if(saved)return saved;
     const run=entryFor(league,e.id), locked=licenseTier(s)<e.tier;
     const detail=run ? stageName(e,run) : locked ? 'Licencia '+LICENSES[e.tier] : e.qualifiers ? 'Clasificación gratis' : e.kind==='challenge'?medalName[s.medals[e.id]||0]+(best[e.id]?' · Marca '+best[e.id].toFixed(2)+' s':' · Oro en '+e.targets[2]+' s'):`${e.tracks.length} mangas · ${cost(e.fee)}`;
     return `<button type="button" data-league-event="${e.id}" data-livery="${e.id}" class="pit-event${locked?' is-locked':''}${run?' is-active':''}">
@@ -178,6 +189,8 @@ function detailHeader(label,close) {
 
 function eventDetail(e,league,tracks,ready) {
   const s=league.state,run=entryFor(league,e.id);
+  const saved=savedOpen(s,e);
+  if(saved)return saved;
   const qualifies=run ? run.qualifying : !!e.qualifiers;
   const list=qualifies?e.qualifiers:e.tracks;
   const names=list.map(id=>esc(tracks.find(t=>t.id===id)?.name||id));
