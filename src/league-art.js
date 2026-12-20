@@ -1,15 +1,15 @@
 // Screen-printed destination posters. Only league ids select artwork. No profile
 // strings, random numbers or document-wide SVG ids.
 const destinations={
-  club:['#ff6048','#ffcd69','#174579','#131e44','Puerto y faro','M5 26h30l-4 6H10zM18 4h5l4 21H14zM14 9h13v4H14zM12 8l9-7 9 7z'],
+  club:['#ff6048','#ffcd69','#174579','#131e44','Oasis y fiordo','M5 26h30l-4 6H10zM18 4h5l4 21H14zM14 9h13v4H14zM12 8l9-7 9 7z'],
   forest:['#1cb791','#e4ed89','#136559','#082f37','Entre abetos','M15 1L5 15h5L1 26h12v7h5v-7h11l-9-11h5zM29 7l-5 7 10 13h5l-6-9h4z'],
-  mediterranean:['#2dc6dc','#ffdc89','#157cbc','#113767','Costa de Amalfi','M18 1v22H4zM21 5l14 18H21zM2 25h36l-7 7H10z'],
+  mediterranean:['#2dc6dc','#ffdc89','#157cbc','#113767','Lagos y fiordos','M18 1v22H4zM21 5l14 18H21zM2 25h36l-7 7H10z'],
   desert:['#ef7734','#fff4a4','#b0442f','#541e32','Dunas del Sáhara','M1 30L17 6l13 24zM24 16l4-6 11 20h-6zM16 30h8L16 13z'],
   winter:['#7edfff','#edfdff','#4463b2','#151d55','Fiordos noruegos','M18 0h4v13l11-7 2 4-11 7 11 7-2 4-11-7v13h-4V21L7 28l-2-4 11-7-11-7 2-4 11 7z'],
   pyrenees:['#9666eb','#ffbec9','#594383','#222248','Pasos de montaña','M0 30L16 3l8 12 5-7 11 22zM10 19l6-4 5 4-5-10z'],
-  reunion:['#fd435d','#ffbc52','#91314e','#271c3c','Isla volcánica','M2 31l12-17h11l13 17zM17 11L8 2l9 3 3 6zM22 11l3-10 7 3zM13 22l7-3 6 4-4-6h-5z'],
-  tokyo:['#ff4baa','#feb0ce','#583479','#19183e','Tokio nocturno','M1 4l19 3 19-3-3 7H4zM5 14h30v4H5zM9 12h5v21H9zM26 12h5v21h-5zM18 11h4v6h-4z'],
-  bund:['#ffbb46','#fff2aa','#245379','#0a1b39','Horizonte de Shanghái','M4 32V15h6v17zM15 32V8h4V1h2v7h4v24zM29 32V12l7-5v25z']
+  reunion:['#fd435d','#ffbc52','#91314e','#271c3c','Selva brasileña','M2 31l12-17h11l13 17zM17 11L8 2l9 3 3 6zM22 11l3-10 7 3zM13 22l7-3 6 4-4-6h-5z'],
+  tokyo:['#ff4baa','#feb0ce','#583479','#19183e','Monte Fuji','M1 4l19 3 19-3-3 7H4zM5 14h30v4H5zM9 12h5v21H9zM26 12h5v21h-5zM18 11h4v6h-4z'],
+  bund:['#ffbb46','#fff2aa','#245379','#0a1b39','Rally mundial','M4 32V15h6v17zM15 32V8h4V1h2v7h4v24zM29 32V12l7-5v25z']
 };
 const path=(d,c)=>`<path fill="${c}" d="${d}"/>`;
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
@@ -19,7 +19,7 @@ const competitionMarks={
   tournament:'M20 0l5 10 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2z',
   challenge:'M15 0h10v4H15zM20 5a14 14 0 1 1-.01 0M20 9a10 10 0 1 0 .01 0M18 12h4v6l6 4-2 3-8-5z'
 };
-const eventColors={'club':'club','sport':'forest','pro':'desert','club-open':'mediterranean','sport-open':'pyrenees','masters-open':'bund','suzuka-record':'tokyo','roadster':'reunion'};
+const eventColors={'club':'club','sport':'forest','pro':'desert','club-open':'mediterranean','sport-open':'pyrenees','masters-open':'bund','suzuka-record':'tokyo','roadster':'reunion','crono-oasis':'reunion','crono-fiordo':'tokyo','crono-macizo':'reunion'};
 export function trophyDesign(event){
   if(!event)return null;
   const league=event.kind==='duel';

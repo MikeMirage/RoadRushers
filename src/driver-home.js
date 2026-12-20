@@ -8,7 +8,8 @@ import {awardName,modelName,nextDrive,starterMotor} from './driver-journey.js';
 import {LEAGUES,LICENSES,licenseTier} from './league.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {trophyPrize} from './club-calendar.js';
-import {VEHICLES,TRACKS} from './game-catalog.js';
+import {VEHICLES} from './game-catalog.js';
+import {playerCourses} from './course-roster.js';
 import {FINISH_CARDS,DUEL_MASTERY,usefulCardsLeft} from './economy-config.js';
 
 const base=import.meta.env?.BASE_URL??'/';
@@ -214,7 +215,7 @@ export function clubPass(league){
   const track=e.tracks[s.stats.races%e.tracks.length];
   const due=trophy.earned&&!trophy.claimed;
   const practice=starterMotor(league);
-  const name=TRACKS.find(t=>t.id===track)?.name;
+  const name=playerCourses().find(t=>t.id===track)?.name;
   const remaining=cap-points;
   const win=Math.min(remaining,DUEL_MASTERY.win),finish=Math.min(remaining,DUEL_MASTERY.finish);
   const low=Math.ceil(remaining/DUEL_MASTERY.win),high=Math.ceil(remaining/DUEL_MASTERY.finish);

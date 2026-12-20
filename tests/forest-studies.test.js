@@ -8,10 +8,10 @@ import {RaceSession} from '../src/race.js';
 import {resultContext} from '../src/results.js';
 import {stageType} from '../src/rally-stage.js';
 
-test('the normal chooser retains only modern courses and player drafts',()=>{
+test('the normal chooser offers rally stages and keeps player drafts in the editor',()=>{
   const saved={...forestStudies()[0].track,id:'saved-custom',savedEditor:true};
   const pool=playgroundTracks(undefined,null);
-  assert.deepEqual(playerCourses([...pool,saved]).map(t=>t.id),[...currentCourses().map(t=>t.id),saved.id]);
+  assert.deepEqual(playerCourses([...pool,saved]).map(t=>t.id),currentCourses().map(t=>t.id));
   assert.ok(pool.some(t=>t.id==='world-reunion'));
 });
 

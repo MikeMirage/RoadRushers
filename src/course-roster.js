@@ -5,6 +5,7 @@ import {KIT_PRESETS,presetConfig} from './track-pieces.js';
 import {saharaStages} from './sahara-stages.js';
 import {winterPass,winterLoop,firstLight} from './winter-pass.js';
 import {TRACKS} from './config.js';
+import {stageType} from './rally-stage.js';
 
 const preset=id=>presetConfig(KIT_PRESETS.find(p=>p.id===id));
 const base=id=>({...preset(id),width:12});
@@ -36,11 +37,12 @@ export function studyLayout(study,width='12',art='a'){
   return {track,look:study.looks?look:null};
 }
 
-const modern=new Set(currentCourses().map(t=>t.id));
-
-// Filter the chooser, not the data used to resume a paid championship,
-// open a player's layout or check historical time-trial records.
-export function playerCourses(tracks){
-  return tracks.filter(t=>modern.has(t.id)||t.savedEditor||t.id.startsWith('saved-')||
-    (t.id.startsWith('kit-')&&!KIT_PRESETS.some(p=>p.id===t.id)));
+// The player calendar uses the shipped rally geometry, never an editor copy
+// with a matching id. The Pro lab and the editor keep their own catalogues.
+const rally=currentCourses().filter(t=>!t.savedEditor&&!t.pro&&stageType(t));
+export const rallyIds=Object.freeze(rally.map(t=>t.id));
+export const isRallyCourse=id=>rallyIds.includes(id);
+export function playerCourses(tracks=rally){
+  const available=new Set(tracks.filter(t=>!t.savedEditor&&!t.pro).map(t=>t.id));
+  return rally.filter(t=>available.has(t.id));
 }

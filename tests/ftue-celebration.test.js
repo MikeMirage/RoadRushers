@@ -34,11 +34,11 @@ test('Club preview is read-only, agrees with grid and survives restart and paid 
   const before=JSON.stringify(l.state);
   const pass=clubPass(l);
   one(pass);one(renderDriverHome(l,{}));
-  for(const text of ['Horquillas del Faro','20 puntos','40 puntos','Käffa 63','Entrada por duelo · 100 CR','200 CR (+100 netos)','+6 puntos','Bosque','data-club-setup'])
+  for(const text of ['Vuelta al oasis','20 puntos','40 puntos','Käffa 63','Entrada por duelo · 100 CR','200 CR (+100 netos)','+6 puntos','Bosque','data-club-setup'])
     assert.ok(pass.includes(text),text);
   assert.equal(JSON.stringify(l.state),before);
   const a=l.begin('duel-club','borough');
-  assert.equal(a.trackId,'faro');assert.equal(a.debit,100);
+  assert.equal(a.trackId,'world-sahara');assert.equal(a.debit,100);
   const resumed=load();
   assert.equal(nextDrive(resumed).kind,'event');
   assert.equal(resumed.begin('duel-club','borough').debit,0);

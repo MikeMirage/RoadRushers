@@ -12,7 +12,7 @@ const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(
 const fresh=()=>new League(storage());
 const intro={completedCount:1};
 const mission=l=>nextDrive(l,intro);
-const quick=(l,extra={})=>l.begin('quick','coda',{trackId:'puerto',mode:'race',count:4,laps:1,...extra});
+const quick=(l,extra={})=>l.begin('quick','coda',{trackId:'world-sahara',mode:'race',count:4,laps:1,...extra});
 const finish=(l,a,position=1)=>{
   const racers=Array.from({length:a.count},(_,i)=>({id:'p'+i,finishTime:28+i}));
   racers[position-1]={id:'player',isPlayer:true,finishTime:27+position};
@@ -159,7 +159,7 @@ test('the promotion screen follows the home objective, even after browsing locke
  assert.match(route(),/Recoger coche/);
  const r=league.claimTrophy('club');
  assert.match(giftContents(league,r,mission(league)),/¡Liga Bosque abierta!/);
- assert.match(route(),/Tu liga · Bosque[\s\S]*Próximo ascenso[\s\S]*Mediterráneo/);
+ assert.match(route(),/Tu liga · Bosque[\s\S]*Próximo ascenso[\s\S]*Lagos/);
 });
 
 test('portrait car sheet has one back action in the header and previews welcome cards',()=>{
