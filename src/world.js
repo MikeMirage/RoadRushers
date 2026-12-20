@@ -23,6 +23,7 @@ import { basicFloor,disposeSceneGroup } from './basic-scene.js';
 import { createPlayerMarker,RivalNameTags } from './race-identifiers.js';
 import { VehicleShadow,fitVenueShadow } from './vehicle-shadow.js';
 import { GameplayRenderer } from './gameplay-renderer.js';
+import { maskVehicle } from './gameplay-motion.js';
 import { LocalOcclusion,markPlayerOccluder } from './local-occlusion.js';
 
 const temp = new THREE.Object3D();
@@ -127,6 +128,7 @@ export class World {
     this.body = model.group; this.wheels = model.wheels; this.frontWheels = model.frontWheels;
     this.vehicleId = vehicle.id; this.car.add(this.body);
     this.body.traverse(node=>{if(node.isMesh)node.castShadow=!(Array.isArray(node.material)?node.material:[node.material]).some(material=>material.transparent);});
+    if(this.renderPipeline?.motion)maskVehicle(this.body,true);
     this.shadowReady=false;
     this.tyreContact?.atlas.bind(model,this.fleet);
     this.brakeEffects.bind(model);
@@ -137,6 +139,7 @@ export class World {
   setRivals(session) {
     if(session&&this.fleet?.session===session)return;
     this.fleet?.dispose();this.fleet=session?new RivalFleet(this.scene,session,this.brakeEffects.glow.material.map):null;
+    if(this.renderPipeline?.motion)this.maskFleet(true);
     this.tyreContact?.atlas.bind(this.vehicleModel,this.fleet);
     this.tyreContact?.bindFleet(this.fleet);
     this.driftEffects?.bindFleet(this.fleet);
@@ -147,6 +150,12 @@ export class World {
   setGhost(enabled) {
     this.ghost?.dispose();
     this.ghost = enabled ? new GhostView(this.scene, this.vehicleModel) : null;
+    if(this.renderPipeline?.motion)maskVehicle(this.ghost?.group,true);
+  }
+
+  maskFleet(enabled){
+    if(!this.fleet)return;
+    for(const fleet of this.fleet.fleets??[this.fleet])maskVehicle(fleet.group,enabled);
   }
 
   updateRoadGroups(surfaceId) {
@@ -227,7 +236,14 @@ export class World {
   }
 
   setGraphics(policy) {
-    this.renderPipeline.setGraphics(policy);
+    const masked=!!this.renderPipeline.motion;
+    this.renderPipeline.setGraphics(policy,policy.effects);
+    const moving=!!this.renderPipeline.motion;
+    if(masked!==moving){
+      maskVehicle(this.body,moving);
+      this.maskFleet(moving);
+      maskVehicle(this.ghost?.group,moving);
+    }
     this.occlusion?.invalidateMaterials();
     const enabled=policy.shadowSize>0,changed=this.renderer.shadowMap.enabled!==enabled;
     if(!enabled&&this.playerShadow){
@@ -315,6 +331,8 @@ export class World {
       this.underpassMarker.rotation.set(-Math.PI/2-road.pitch,road.heading,road.bank||0,'YZX');
       this.underpassMarker.rotateZ(drive.heading-road.heading);
     }
+    const motionSpeed=running&&this.cameraReady&&!this.rallyFilm?.mode&&!this.cameraRig.reducedMotionQuery?.matches
+      &&!drive.hero&&!flip&&!sink&&!drive.respawned?drive.speed:0;
     const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit,this.rally?.at);
     const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
     // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
@@ -384,11 +402,12 @@ export class World {
     probe?.mark('Sombra local');
     this.rallyFilm?.festival?.broadcast?.();
     probe?.mark('Pantalla de meta');
-    this.renderPipeline.render(dt,focus);
+    this.renderPipeline.render(dt,focus,motionSpeed,cameraMode);
     probe?.mark('Render y postprocesado');
   }
 
   resetDrivingEffects(recovery=false) {
+    this.renderPipeline?.motion?.reset();
     if(!recovery)this.rally?.reset();
     this.occlusion?.reset();
     if(!recovery)this.driftEffects?.reset();

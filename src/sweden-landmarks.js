@@ -1,3 +1,4 @@
+import {thawMaterial} from './rally-water-shader.js';
 import * as T from 'three';
 import {markPlayerOccluder} from './local-occlusion.js';
 import {bindRallyPiece,rallyAnchor} from './rally-anchors.js';
@@ -228,31 +229,7 @@ function lake(c,root,site,u,random){
   const g=new T.PlaneGeometry(232,site.to-site.from+18);
   g.rotateX(-Math.PI/2);
   const p=c.at(m/c.length);
-  const mat=new T.MeshPhongMaterial({color:0x287f8a,shininess:58,specular:0x519dba});
-  mat.customProgramCacheKey=()=>'skog-thaw';
-  mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,u);
-    s.vertexShader='varying vec2 lakeUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      lakeUV=position.xz;
-    `);
-    s.fragmentShader='varying vec2 lakeUV;uniform float skogTime;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-      vec2 uvLake=lakeUV*.137+.032*sin(lakeUV.yx*1.69)+.012*sin(lakeUV*4.61);
-      vec2 cell=floor(uvLake);
-      float d1=8.,d2=8.;
-      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
-        vec2 n=cell+vec2(float(i),float(j));
-        vec2 site=n+.5+.39*sin(vec2(dot(n,vec2(42.,21.)),dot(n,vec2(15.,37.))));
-        float d=length(uvLake-site);
-        d2=min(d2,max(d1,d));d1=min(d1,d);
-      }
-      float wave=sin(lakeUV.x*3.+lakeUV.y*7.+skogTime*1.9+sin(lakeUV.y*2.+lakeUV.x*.9)*6.);
-      float frosty=smoothstep(7.,18.,abs(lakeUV.x)+3.*sin(lakeUV.y*.42)+d1*4.);
-      float crack=1.-smoothstep(.003,.014,abs(d1-d2+.003*wave));
-      diffuseColor.rgb=mix(vec3(.008,.128,.196),vec3(.175,.49,.55),.12+.8*frosty+.19*d1);
-      diffuseColor.rgb+=vec3(.52,.7,.8)*crack*(.19+.71*frosty)+.004*wave;
-    `);
-  };
+  const mat=thawMaterial(u,w,(site.to-site.from)*.5,m);
   const water=new T.Mesh(g,mat);
   water.position.set(p.x,SEA,p.z);water.rotation.y=p.heading;water.name='skog-thaw';water.receiveShadow=true;root.add(water);
   for(const side of [-1,1]){

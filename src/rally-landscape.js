@@ -1,3 +1,4 @@
+import { shoreMaterial, waterDetail, iceGLSL } from './rally-water-shader.js';
 import { sandProfile } from './road-relief.js';
 import { rallyAnchor } from './rally-anchors.js';
 import { addTrestle,bridgeSite,timberCrossing,DECK_TOP } from './sahara-bridge.js';
@@ -199,48 +200,7 @@ function waterSheet(root,position,index,place,land) {
   g.setAttribute('position',new THREE.BufferAttribute(points,3));
   g.setAttribute('shoreDepth',new THREE.BufferAttribute(depth,1));
   g.setIndex(triangles);g.computeVertexNormals();
-  const mat=new THREE.MeshLambertMaterial({color:place.water});
-  if(place.kind==='bund')mat.defines={RIVER_LIGHTS:1};
-  if(place.kind==='desert'&&place.bankRelief!==false)mat.defines={OASIS:1};
-  const clock=root.userData.clock;mat.userData.waveTime=clock;
-  mat.onBeforeCompile=shader=>{
-    shader.uniforms.waveTime=clock;
-    shader.vertexShader='attribute float shoreDepth; varying vec3 vBay;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n vBay=vec3(position.xz,shoreDepth);');
-    shader.fragmentShader='varying vec3 vBay; uniform float waveTime;\n'+shader.fragmentShader.replace('#include <color_fragment>',
-      `#include <color_fragment>
-      // Break up the wave fronts in both axes. Fine ripples disappear in
-      // the distance instead of aliasing into an ordered grid of dots.
-      vec2 bay=vBay.xy;
-      float t=waveTime;
-      float bend=sin(dot(bay,vec2(.38,-.21))+.49*t)+.46*sin(dot(bay,vec2(.71,.54))-.37*t);
-      float smallWave=sin(bay.x*.61+bay.y*2.42+bend*2.52+t*1.72);
-      float swell=sin(bay.y*.97-bay.x*.17+1.52*bend-t*.89);
-      float grain=sin(bay.y*6.8+bay.x*.86+3.1*smallWave+swell*2.8+t*2.35);
-      float depth=vBay.z+.054*swell+.035*smallWave;
-      float shore=1.-smoothstep(.0,1.66,depth);
-      float foam=1.-smoothstep(.025,.116+.042*grain,depth);
-      foam+=.34*(1.-smoothstep(0.,.053,abs(depth-.26-.044*swell)))*smoothstep(-.63,.9,bend);
-      float shine=smoothstep(1.98,2.91,grain+swell+smallWave)*(1.-smoothstep(.13,.52,fwidth(bay.y)));
-      diffuseColor.rgb*=.72+.084*swell+.062*smallWave+.028*grain;
-      diffuseColor.rgb+=vec3(.028,.28,.17)*shore+vec3(.68,.89,.85)*(foam*.87+shine*.54);
-      #ifdef OASIS
-        // Moving facets in clear, shallow turquoise water. Pace each
-        // crest separately; fine foam thins to glints out in the bay.
-        float shoal=1.-smoothstep(.04,1.09,depth);
-        float caustic=abs(.53*swell+.35*smallWave+.27*grain);
-        float gleam=(1.-smoothstep(.0,.13+.19*fwidth(caustic),caustic))*smoothstep(.32,.86,bend);
-        vec3 lake=mix(vec3(.002,.292,.51),vec3(.018,.64,.7),shoal+.027*grain);
-        lake*=.94+.081*swell+.054*smallWave+.033*grain;
-        lake+=vec3(.12,.32,.25)*gleam*(.17+.45*shoal)+vec3(.77,.83,.79)*(.03*foam+.26*shine);
-        diffuseColor.rgb=lake;
-      #endif
-      #ifdef RIVER_LIGHTS
-        float tower=sin(bay.x*.64+swell*.39+smallWave*.18);
-        vec3 colour=mix(vec3(.06,.52,.89),vec3(1.,.18,.32),smoothstep(-.75,.7,tower));
-        diffuseColor.rgb+=colour*smoothstep(.42,.98,abs(tower))*(.12+.12*grain)*(.62+.38*smallWave);
-      #endif`);
-  };
+  const mat=shoreMaterial(place,root.userData.clock);
   const water=new THREE.Mesh(g,mat);water.name='rally-water';water.receiveShadow=true;
   root.add(water);
 }
@@ -459,6 +419,7 @@ function paintTrail(material,type,relief,wet,clock,ice,spring){
   const tint=new THREE.Color(sand?'#ff9c4f':wet?'#a45f37':'#9dc1e4');
   if(sand)material.userData.bedTint=tint;
   const pools=wet&&puddleMap();
+  const iceMap=ice&&waterDetail(material,clock);
   if(wet)material.addEventListener('dispose',()=>pools.dispose());
   material.customProgramCacheKey=()=> 'rally-ground-'+type+'-'+Number(relief)+'-'+Number(!!wet)+(ice?.lake?'-lake':spring?'-spring':'');
   material.userData.thaw=!!spring;
@@ -466,7 +427,8 @@ function paintTrail(material,type,relief,wet,clock,ice,spring){
     if(relief||wet)shader.uniforms.bedTint={value:tint};
     if(ice){
       shader.uniforms.iceBasin={value:new THREE.Vector4(ice.x,ice.z,ice.normal.x,ice.normal.z)};
-      shader.fragmentShader='uniform vec4 iceBasin;\n'+shader.fragmentShader;
+      shader.uniforms.waterDetail=iceMap;
+      shader.fragmentShader='uniform vec4 iceBasin; uniform sampler2D waterDetail;\n'+iceGLSL+shader.fragmentShader;
     }
     if(sand&&relief){
       shader.uniforms.waterTime=clock;
@@ -580,32 +542,17 @@ function paintTrail(material,type,relief,wet,clock,ice,spring){
         vec2 iceUV=vec2(dot(floe,iceBasin.zw),dot(floe,vec2(-iceBasin.w,iceBasin.z)));
         float distanceToSnow=length(iceUV*vec2(1.08,1.13))+.046*waves+.021*lens-.041*wind;
         float iceMask=(1.-smoothstep(.897,1.017,distanceToSnow))*smoothstep(1.01,1.41,edge);
-        ${ice?.lake?`
-        float cracks=0.;
-        if(iceMask>0.){
-          vec2 shard=iceUV*vec2(2.3,4.9)+.032*vec2(lens,wind);
-          vec2 cell=floor(shard),f=fract(shard);
-          float nearest=8.,second=8.;
-          for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-            vec2 b=vec2(float(i),float(j)),id=cell+b;
-            vec2 seed=fract(vec2(dot(id,vec2(51.37,15.91)),dot(id,vec2(35.86,73.4))));
-            vec2 delta=b+.09+.82*fract(seed.yx*seed*97.83+seed*3.3)-f;
-            float r=dot(delta,delta);
-            second=min(second,max(r,nearest));
-            nearest=min(nearest,r);
-          }
-          cracks=(1.-smoothstep(.0,.032,second-nearest))*smoothstep(-.39,.82,.54*waves+.46*wind+.19);
+        // Static glacial fractures, different scale for the high pass lake.
+        float iceMip=max(.0,log2(max(.01,8.45*max(length(dFdx(q)),length(dFdy(q))))));
+        if(iceMask>.0){
+          vec3 eye=normalize(cameraPosition-vec3(q.x,-.62,q.y));
+          float shelf=smoothstep(.43,.94,distanceToSnow);
+          vec3 glacier=icePlate(q*${ice?.lake?'1.':'2.42'},iceMip,shelf,eye);
+          glacier*=.98+.06*wind+.27*grit;
+          glacier*=1.-.51*smoothstep(.74,.985,distanceToSnow)*max(0.,direct);
+          glacier+=vec3(.20,.22,.27)*smoothstep(.86,.97,distanceToSnow);
+          worn=mix(worn,glacier,iceMask);
         }
-        `:`
-        float fracture=abs(sin(iceUV.x*5.67+iceUV.y*2.39+.19*wind+.043*lens));
-        float seam=abs(sin(iceUV.x*1.45-iceUV.y*4.07+.37*waves+.11*lens));
-        float cracks=1.-smoothstep(.0,.055+min(.16,fwidth(fracture))*.45,min(fracture,seam));
-        `}
-        float shelf=smoothstep(.41,.97,distanceToSnow);
-        vec3 glacier=mix(vec3(.039,.327,.61),vec3(.38,.751,.869),shelf);
-        glacier+=vec3(.17,.24,.24)*(cracks*(.63+.28*waves)+.12*wind+.063*lens+.39*grit);
-        glacier*=1.-.42*smoothstep(.71,1.,distanceToSnow)*max(0.,direct);
-        worn=mix(worn,glacier,iceMask);
         wear=1.;slope=0.;
       `:''}
       ${wet?jungleFloor:'diffuseColor.rgb=mix(diffuseColor.rgb,worn,wear)*(1.-slope*.052);'}

@@ -13,7 +13,8 @@ export const controls={
   haze:['Bruma',0,350,100],clouds:['Nubes',0,100,0],cloudSpeed:['Velocidad',0,200,50],
   wind:['Arena en suspensión',0,100,0],windSpeed:['Velocidad de ráfaga',0,150,55],direction:['Dirección del viento',-180,180,0,'°'],
   flurry:['Nevada',0,100,52],spindrift:['Nieve a ras de suelo',0,100,65],
-  vignette:['Viñeta',0,90,0],focus:['Desenfoque lejano',0,300,100]
+  vignette:['Viñeta',0,90,0],focus:['Desenfoque lejano',0,300,100],
+  motionBlur:['Desenfoque de velocidad',0,180,100]
 };
 export const colors={key:'Color del sol',sky:'Luz ambiente',bounce:'Rebote del suelo',shadow:'Color de sombra',mist:'Color de bruma',sand:'Color de la arena'};
 const rad=Math.PI/180;
@@ -219,6 +220,7 @@ export class EnvironmentLook{
     scene.fog?.color.set(data.mist);
     w.hazeScale=data.haze/100;
     w.renderPipeline.setLens(b.aperture*data.focus/100);
+    w.renderPipeline.motionStrength=data.motionBlur/100;
     renderer.domElement.parentElement?.style.setProperty('--stage-vignette',data.vignette/100);
     const a=data.direction*rad,wind=this.snowy?data.spindrift/100:this.sandy?data.wind/100:0;
     u.prlWind.value.set(Math.cos(a),Math.sin(a));

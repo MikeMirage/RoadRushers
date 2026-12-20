@@ -1,3 +1,4 @@
+import {waterDetail,wavesGLSL} from './rally-water-shader.js';
 import * as T from 'three';
 import {kit} from './sweden-landmarks.js';
 import {fujiSites} from './fuji-stage.js';
@@ -65,42 +66,87 @@ function backdrop(root){
   root.add(sky);
 }
 
-function inlet(c,root,u,start,end){
-  const positions=[],idx=[];
+// The portal is reflected by intersecting the mirrored ray with its
+// upright plane. Share the actual gate's road frame and scale, so a
+// different course width or a new camera angle does not detach the image.
+const shrine=`
+  uniform vec4 shrineFrame;
+  uniform float shrineScale;
+  vec3 reflectShrine(vec3 water,vec3 origin,vec3 ray){
+    vec2 across=shrineFrame.zw,forward=vec2(-across.y,across.x);
+    vec2 start=origin.xz-shrineFrame.xy;
+    float d=dot(forward,ray.xz);
+    if(abs(d)<.001)return water;
+    float t=-dot(start,forward)/d;
+    if(t<=.0||t>68.)return water;
+    vec2 q=vec2(abs(dot(start+ray.xz*t,across)),ray.y*t+.06)/shrineScale;
+    if(q.x>4.8||q.y>7.41||q.y<.0)return water;
+    float post=abs(q.x-(2.79-.038*q.y))-.254;
+    float lintel=abs(q.y-6.53)-.206;
+    float roof=abs(q.y-6.92-.16*max(0.,q.x-2.75))-.168;
+    float crossbar=max(q.x-3.77,abs(q.y-5.19)-.195);
+    float span=max(q.x-4.53,min(roof,lintel));
+    float gate=min(post,min(span,crossbar));
+    float fade=(1.-smoothstep(13.,68.,t))*(1.-smoothstep(-.02,.048+t*.006,gate));
+    vec3 paint=roof<0.||post<.01&&q.y<1.43?vec3(.025,.033,.065):vec3(.478,.022,.013);
+    return mix(water,paint,.78*fade);
+  }
+`;
+
+function inlet(c,root,u,start,end,gate){
+  const positions=[],banks=[],idx=[];
   for(let i=0;i<=120;i++){
-    const progress=(start+(end-start)*i/120)/c.length;
-    for(const x of [c.widthAt(progress)*.5,660]){
+    const m=start+(end-start)*i/120,progress=m/c.length;
+    const half=c.widthAt(progress)*.5;
+    for(const x of [half,660]){
       const p=c.at(progress,x);positions.push(p.x,SEA,p.z);
+      banks.push(x-half,m);
     }
     const a=i*2;
     if(i<120)idx.push(a,a+2,a+1,a+2,a+3,a+1);
   }
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setIndex(idx);
+  geo.setAttribute('bank',new T.Float32BufferAttribute(banks,2));
+  const p=c.at(gate.m/c.length,gate.x),angle=p.heading+gate.yaw;
   const material=new T.ShaderMaterial({
-    uniforms:u,
+    uniforms:{skogTime:u.skogTime,shrineScale:{value:gate.size},
+      shrineFrame:{value:new T.Vector4(p.x,p.z,Math.cos(angle),-Math.sin(angle))}},
     vertexShader:`
       varying vec3 point;
-      void main(){point=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:sunrise+`
+      attribute vec2 bank;
+      varying vec2 vBank;
+      void main(){point=position;vBank=bank;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:sunrise+wavesGLSL+shrine+`
       varying vec3 point;
+      varying vec2 vBank;
       uniform float skogTime;
       void main(){
-        vec3 ray=normalize(point-cameraPosition);
-        float t=skogTime;
-        vec2 p=point.xz;
-        float wave=sin(1.54*p.y+t+sin(.46*p.x))+.49*sin(2.72*p.y+.6*p.x-t*1.8);
-        float close=1.-smoothstep(27.,143.,distance(cameraPosition,point));
-        ray.y=-ray.y+wave*.005;
-        ray.x+=wave*.003;
-        vec3 col=mix(vec3(.026,.155,.244),horizon(ray),.87-.58*close);
-        col+=vec3(.083,.166,.214)*close*wave*.22;
-        col+=vec3(.72,.48,.15)*smoothstep(1.31,1.5,wave)*(.3+.7*close);
+        vec3 eye=normalize(cameraPosition-point);
+        vec4 wave=waveField(point.xz*.82,skogTime*.72);
+        float nearField=1.-smoothstep(16.,125.,distance(cameraPosition,point));
+        // Flatten distant facets so the snowy summit remains legible.
+        vec3 n=normalize(vec3(wave.x,0.,wave.y)*(.008+.053*nearField)+vec3(0.,1.,0.));
+        vec3 ray=reflect(-eye,n);
+        float fresnel=waterFresnel(eye,n);
+        float shelf=vBank.x+.45*sin(vBank.y*.3)+wave.z*.36;
+        float shore=1.-smoothstep(2.26,8.17,shelf);
+        float wash=1.-smoothstep(2.67,3.38,shelf+.22*sin(1.61*skogTime+vBank.y*.53));
+        vec3 depth=mix(vec3(.024,.151,.247),vec3(.055,.384,.489),shore);
+        depth*=.96+.205*wave.z+.088*wave.w;
+        vec3 sky=horizon(vec3(ray.x,abs(ray.y),ray.z));
+        float mirror=mix(.91,.207,nearField)+.39*fresnel*nearField;
+        vec3 col=mix(depth,sky,mirror);
+        float glitter=sunPath(ray,normalize(vec3(-.132,.048,.99)),wave.w+.14*wave.z);
+        col+=vec3(1.,.622,.336)*glitter*(.065+.65*nearField);
+        col+=vec3(.36,.49,.48)*wash*clamp(.61+.55*wave.w,.0,1.);
+        col=reflectShrine(col,point,ray);
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
   });
+  material.uniforms.waterDetail=waterDetail(material,u.skogTime);
   const water=new T.Mesh(geo,material);water.name='fuji-mirror';root.add(water);
 }
 
@@ -127,11 +173,11 @@ function torii(b,m,x,k,angle=0,y=0){
 export function fujiShore(c,root,u){
   const s=fujiSites(c);
   backdrop(root);
-  inlet(c,root,u,s.orilla-7,s.santuario+11);
-  inlet(c,root,u,s.muelle-16,s.muelle+248);
-  for(const [start,end] of [[s.orilla,s.santuario],[s.muelle,s.muelle+228]]){
+  for(const [start,end,lead,tail] of [[s.orilla,s.santuario,7,11],[s.muelle,s.muelle+228,16,20]]){
+    const gate={m:start+87,x:13.8,size:1.17,yaw:-.53};
+    inlet(c,root,u,start-lead,end+tail,gate);
     const b=kit(c,root,'fuji-inlet');
-    torii(b,start+87,13.8,1.17,-.53,SEA-.06);
+    torii(b,gate.m,gate.x,gate.size,gate.yaw,SEA-.06);
     const dock=end-49;
     b.frame(dock,0);
     for(let i=0;i<23;i++){

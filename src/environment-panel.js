@@ -7,7 +7,7 @@ const groups={
   Aire:['haze','mist','clouds','cloudSpeed','direction'],
   Arena:['wind','windSpeed','direction','sand'],
   Nieve:['flurry','spindrift','windSpeed','direction'],
-  Lente:['vignette','focus']
+  Lente:['vignette','focus','motionBlur']
 };
 
 export function mountEnvironmentPanel(host,look,notify){
@@ -39,12 +39,18 @@ export function mountEnvironmentPanel(host,look,notify){
     for(const button of nav.children)button.setAttribute('aria-pressed',String(button.textContent===id));
     list.innerHTML=groups[tab].map(key=>{
       if(key==='focus'&&(!look.base.aperture||!look.world.renderPipeline.composer||!look.world.effectsEnabled))return '';
+      if(key==='motionBlur'){
+        if(look.world.cameraRig.reducedMotionQuery?.matches)return '<p>El desenfoque de velocidad está desactivado por el ajuste de movimiento reducido del dispositivo.</p>';
+        if(!look.world.renderPipeline.motion)return '<p>Para activar el desenfoque de velocidad, usa Equilibrado o Nitidez con efectos y antialiasing.</p>';
+      }
       const v=draft[key],label=colors[key];
       if(label)return `<label class="env-color"><span>${label}</span><output>${v}</output><input type="color" data-value="${key}" value="${v}" aria-label="${label}"></label>`;
       const [name,min,max,,unit='%']=controls[key];
       return `<label><span>${name}</span><input type="range" min="${min}" max="${max}" step="1" data-value="${key}" value="${v}" aria-label="${name}"><output>${v}${unit}</output></label>`;
     }).join('');
     if(tab==='Aire')list.insertAdjacentHTML('beforeend','<p>En vista cenital verás la sombra de las nubes sobre la pista.</p>');
+    if(tab==='Lente'&&list.querySelector('[data-value="motionBlur"]'))
+      list.insertAdjacentHTML('beforeend','<p>El efecto aumenta al acelerar. Ponlo al 0 % para desactivarlo en esta pista.</p>');
     list.scrollTop=0;
   }
   function close(save=false){

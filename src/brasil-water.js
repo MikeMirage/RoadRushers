@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {kit} from './sweden-landmarks.js';
+import {waterDetail,wavesGLSL} from './rally-water-shader.js';
 import {SEA} from './rally-water.js';
 import {brasilSites} from './brasil-stage.js';
 import {frondMaterial,islandFoliage} from './biome-foliage.js';
@@ -38,33 +39,47 @@ function channel(c,root,u,from,to,side,ocean=false,river=false){
       const offshore=ocean&&x>4;
       pos.push(offshore?p.x+275:p.x+p.normal.x*x*side+run*p.tangent.x,SEA,
         p.z+(offshore?0:p.normal.z*x*side)+run*p.tangent.z);
-      uv.push(offshore?275:x,m-from);
+      // Match the bank and the wave front to the varying beach width.
+      const across=offshore?275:x;
+      const sandEdge=c.widthAt(m/c.length)*.5+5.83-.93*Math.sin(m*.098)-.4*Math.sin(m*.38);
+      uv.push(ocean?across-sandEdge:across,m-from);
     }
     if(i>0){const a=i*2;idx.push(a-2,a,a+1,a-2,a+1,a-1);}
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);
-  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:u,vertexShader:flowVertex,
-    defines:{SURF:ocean?1:0,STREAM:river?1:0},fragmentShader:flowPrelude+`
+  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{skogTime:u.skogTime},vertexShader:flowVertex,
+    defines:{SURF:ocean?1:0,STREAM:river?1:0},fragmentShader:flowPrelude+wavesGLSL+`
     void main(){
       float t=skogTime;
-      float ripple=folds(q*.67+vec2(t*.93,t*.27))+.33*folds(q*2.6-vec2(t*1.41,t*.5));
-      float sun=pow(max(0.,dot(normalize(cameraPosition-wp),normalize(vec3(-.62,.47,-1.)))),17.);
-      float flicker=smoothstep(.44,1.03,ripple);
+      vec4 wave=waveField(wp.xz,t);
+      vec3 eye=normalize(cameraPosition-wp);
+      vec3 normal=normalize(vec3(-.163*wave.x,1.,-.126*wave.y));
+      float fresnel=waterFresnel(eye,normal);
+      vec3 reflected=reflect(-eye,normal);
+      float flicker=smoothstep(.33,.79,wave.w);
+      float ripple=wave.z+.41*wave.w;
       #if SURF==1
-        float d=q.x+.62*sin(q.y*.25)+.48*sin(q.y*.56+t*.77)+ripple*.46;
-        float swell=fract(d*.118+t*.16);
-        float lace=1.-smoothstep(.008,.21,abs(swell-.65+ripple*.063));
-        float wash=1.-smoothstep(11.,15.3,d+sin(t*1.42)*1.44);
-        vec3 col=mix(vec3(.063,.62,.53),vec3(.024,.27,.41),smoothstep(12.,38.,d));
-        col=mix(col,vec3(.94,.99,.98),clamp(.74*wash+lace*(.44+.38*ripple)*(1.-smoothstep(13.,26.,d)),0.,1.));
-        col+=vec3(.91,.53,.24)*sun*(.38+1.54*flicker)+.17*flicker;
-        vec3 dir=normalize(wp-cameraPosition);
+        // Broad turquoise shoals give way to blue as the sand drops off.
+        // The sun follows the fixed disc in litoral(), including on replays.
+        float d=q.x+.38*sin(q.y*.42+t*.77)+ripple*.54;
+        float phase=d*.115+t*.147+.045*sin(q.y*.51);
+        float crest=1.-smoothstep(.013,.144,abs(fract(phase)-.65+ripple*.053));
+        float fringe=1.-smoothstep(.0,2.6,d+sin(t*1.42)*1.14);
+        vec3 shallow=mix(vec3(.25,.725,.55),vec3(.015,.44,.41),smoothstep(-.3,4.,d));
+        vec3 sea=mix(shallow,vec3(.009,.128,.225),smoothstep(3.,22.,d));
+        vec3 sunset=mix(vec3(.92,.405,.25),vec3(.307,.266,.595),smoothstep(.01,.29,reflected.y));
+        vec3 col=mix(sea,sunset,.035+.54*fresnel);
+        float foam=fringe*(.55+.55*wave.w)+crest*(.44+.81*ripple)*(1.-smoothstep(3.,15.,d));
+        col=mix(col,vec3(.89,.99,1.),clamp(foam,0.,1.));
+        float sun=sunPath(reflected,normalize(vec3(.245,.061,1.)),wave.w);
+        col+=vec3(1.09,.615,.271)*sun+vec3(.68,.69,.55)*flicker*.41;
+        vec3 dir=-eye;
         float az=atan(dir.x,dir.z);
-        vec3 farSea=mix(vec3(.47,.353,.432),vec3(.22,.39,.51),smoothstep(0.,.089,-dir.y));
-        farSea+=vec3(.89,.52,.233)*exp(-14.*abs(az-.245))*(.31+.13*sin(dir.y*1312.+sin(az*222.)));
-        col=mix(col,farSea,smoothstep(33.,110.,distance(cameraPosition,wp)));
+        vec3 farSea=mix(vec3(.47,.353,.432),vec3(.064,.292,.391),smoothstep(0.,.068,-dir.y));
+        farSea+=vec3(.85,.49,.211)*exp(-21.*abs(az-.245))*(.235+.077*sin(479.*dir.y+sin(az*101.)));
+        col=mix(col,farSea,smoothstep(51.,128.,distance(cameraPosition,wp)));
       #else
         float band=length(vec2(q.x-15.3,(q.y-${((to-from)*.5).toFixed(2)})*.43));
         float foam=1.-smoothstep(1.2,7.1,band+.81*ripple);
@@ -74,11 +89,14 @@ function channel(c,root,u,from,to,side,ocean=false,river=false){
           rings=flicker;
         #endif
         vec3 col=mix(vec3(.019,.132,.155),vec3(.031,.41,.37),.43+.24*ripple+.33*rings);
-        col+=vec3(.53,.72,.76)*foam*(.64+.5*rings)+.085*flicker;
+        vec3 canopy=mix(vec3(.012,.114,.068),vec3(.411,.615,.72),smoothstep(.12,.56,reflected.y+.15*wave.z));
+        col=mix(col,canopy,.068+.6*fresnel);
+        col+=vec3(.53,.72,.76)*foam*(.64+.5*rings)+.17*flicker;
         col=mix(col,vec3(.331,.479,.493),smoothstep(69.,128.,distance(cameraPosition,wp)));
       #endif
       gl_FragColor=vec4(col,1.);
     `+end});
+  mat.uniforms.waterDetail=waterDetail(mat,u.skogTime);
   const mesh=new T.Mesh(g,mat);mesh.name=ocean?'brasil-surf':'brasil-rio';root.add(mesh);
 }
 
@@ -226,8 +244,8 @@ function litoral(root,u){
         sky=mix(sky,vec3(.49,.281,.341),1.-smoothstep(hills,hills+.004,y));
         sky=mix(sky,vec3(.246,.188,.29)+.038*sin(63.*x+7.*y),1.-smoothstep(mass+crags,mass+.004+crags,y));
         sky=mix(sky,vec3(.102,.124,.209)+.027*sin(71.*x-4.*y),1.-smoothstep(coast+crags,coast+.004+crags,y));
-        vec3 sea=mix(vec3(.47,.353,.432),vec3(.22,.39,.51),smoothstep(0.,.089,-y));
-        sea+=vec3(.89,.52,.233)*exp(-14.*abs(x-.245))*(.31+.13*sin(y*1312.+sin(x*222.)));
+        vec3 sea=mix(vec3(.47,.353,.432),vec3(.064,.292,.391),smoothstep(0.,.068,-y));
+        sea+=vec3(.85,.49,.211)*exp(-21.*abs(x-.245))*(.235+.077*sin(479.*dir.y+sin(x*101.)));
         vec3 col=mix(sea,sky,smoothstep(-.002,.002,y));
         gl_FragColor=vec4(mix(vec3(.54,.61,.59),col,brasilDusk),1.);
         #include <tonemapping_fragment>
