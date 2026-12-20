@@ -1,6 +1,6 @@
 import {starterMotor} from './car-progression.js';
 import {packExtras} from './season.js';
-import {scoreLabel,carTone,aura,parts} from './car-progression.js';
+import {scoreLabel,carTone,carBand,aura,parts} from './car-progression.js';
 import {competitionCrest,duelShot,leagueArt,leagueCrest as crest,leagueLabel} from './league-art.js';
 import {rankCard,promotion} from './driver-rank.js';
 import {teamPicker,teamMark} from './team-liveries.js';
@@ -204,16 +204,28 @@ function eventDetail(e,league,tracks,ready) {
     </section></aside></div>`;
 }
 
+const cardsGlyph=`<svg viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="currentColor" d="M6 5 1 7l5 15 3-1H7L4 9l3-1zm2-3 10 1v2H9l-2 9-2-9z"/>
+  <path fill="currentColor" fill-rule="evenodd" d="M11 5 23 7 20 23 8 21zm5 5-4 3 3 5 4-4z"/>
+</svg>`;
 function vehicleCard(v,league,index,level) {
+  const band=carBand(level);
+  const foil=({'S+':'gold',S:'silver',A:'silver'})[band.name]||'pearl';
   const g=carGoal(league,v.id);
   const style=aura(league.state,v.id);
   const tagName=g.actionable?'article':'button';
+  const available=league.available(v.id);
+  const gated=g.gate?.remaining&&!g.missing;
+  const progress=g.need&&(g.actionable||(available&&!gated));
   const state=g.actionable ? g.owned?'Mejorar':'Desbloquear'
-    : !league.available(v.id)?'Liga '+g.source.name
-    : g.gate?.remaining&&!g.missing?garageHint(g.gate):g.need ? `${g.cards} / ${g.need} cartas` : 'Taller completo';
-  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned||g.actionable?carTone(level):'#000'}" data-league-car="${v.id}" ${g.need&&g.cards>=g.need?'data-charge-full':''} aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${state}">
-    <span class="pit-car-art"${g.owned||g.actionable?'':' data-locked'}><b class="car-rating" style="--band:${carTone(level)}">${scoreLabel(level)}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',!g.owned&&!g.actionable)}</span>
-    <strong>${esc(carName(v.id))}</strong><small><span data-card-count>${state}</span>${clubIcon('caret-right')}</small>
+    : !available?'Liga '+g.source.name
+    : gated?garageHint(g.gate):g.need ? `${g.cards} / ${g.need} cartas` : 'Taller completo';
+  const surface=g.owned||g.actionable
+    ?`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`:'';
+  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned||g.actionable?carTone(level):'#000'}" data-league-car="${v.id}" ${g.need&&g.cards>=g.need?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${state}">
+    <span class="pit-car-art"${g.owned||g.actionable?'':' data-locked'}>${surface}<b class="car-class">${band.name}</b><b class="car-rating">${level}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',!g.owned&&!g.actionable)}</span>
+    <strong>${esc(carName(v.id))}</strong>
+    <small${progress?' class="card-progress"':''}>${progress?cardsGlyph:''}<span data-card-count>${progress?g.cards+'/'+g.need:state}</span></small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
     ${g.actionable?`<button type="button" class="pit-inspect" aria-label="Ver ${esc(carName(v.id))} en el taller"></button>
       <button type="button" class="pit-collect" data-economy-${g.owned?'upgrade':'unlock'}="${v.id}">

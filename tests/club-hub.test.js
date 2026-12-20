@@ -111,10 +111,16 @@ test('garage reveals earned cards without granting workshop ownership before unl
   const view=selection=>renderLeague({league,page:'collection',selection});
   const thumb=id=>view().split('data-league-car="'+id+'"')[1].split('</button>')[0];
   assert.doesNotMatch(thumb('coda'),/data-locked/);
+  assert.match(thumb('coda'),/data-foil="pearl"/);
+  assert.match(thumb('coda'),/<prl-car-foil /);
+  assert.match(thumb('coda'),/class="car-class">C<\/b><b class="car-rating">256<\/b>/);
+  assert.match(thumb('coda'),/class="card-progress"><svg[\s\S]*data-card-count>0\/8</);
+  assert.doesNotMatch(thumb('borough'),/prl-car-foil/);
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);
   assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
   league.transaction(s=>{s.cards.borough=10;});
   assert.doesNotMatch(thumb('borough'),/data-locked/);
+  assert.match(thumb('borough'),/<prl-car-foil /);
   assert.match(view(),/data-economy-unlock="borough"/);
   assert.equal(league.owns('borough'),false);
   assert.match(view('car:borough'),/class="pit-car-view" data-locked/);

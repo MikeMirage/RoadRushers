@@ -119,6 +119,7 @@ import { loadPaint, savePaint, selectedPaint, newPaints, applyRacingPaint } from
 
 import { createShop,shopShell } from './garage-shop.js';
 import './garage-shop.css';
+import './garage-foil.js';
 import './paddock.css';
 import {playOpening} from './pack-opening.js';
 import {paddock,positionPass} from './paddock-ui.js';
