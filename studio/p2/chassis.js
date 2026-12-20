@@ -2,7 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 
-const V=T.Vector3,up=new V(0,1,0)
+const V=T.Vector3,up=new V(0,1,0),PI=Math.PI
 const carbon=0x161c2c,liner=0x0e1422,steel=0x556174,chrome=0xc2cbd1,bronze=0xb77a46
 const sides=[-1,1]
 
@@ -62,7 +62,7 @@ export function installChassis(car,back,nose,batch,roof){
   const pod=o.id==='neyo'?.135:o.street==='paddock'&&!o.formula?.128:0
   const rearBeam=a=>bubble&&a===z
   const wellX=a=>o.formula?.129:rearBeam(a)?.081:bubble?.314:.398+pod
-  const strutX=a=>o.formula?.167:rearBeam(a)?.129:compact?.436:.541+pod
+  const strutX=a=>o.orb?.616:o.formula?.167:rearBeam(a)?.129:compact?.436:.541+pod
   const length=nose-back
   // Clear the lowest point over the entire part, including the curved
   // bonnet, the rear deck and the floors of the open cockpit and bed.
@@ -74,7 +74,7 @@ export function installChassis(car,back,nose,batch,roof){
   }
   // The low prototype has room for the strut under its raised pods,
   // outside the central cooling ducts. Keep the cap and linkage together.
-  const mounting=a=>Math.min(r+(truck?.32:.277),clearance(strutX(a)-.015,a,.285,.27)-(o.formula?.13:.082))
+  const mounting=a=>Math.min(o.orb?.318:r+(truck?.32:.277),clearance(strutX(a)-.015,a,.285,.27)-(o.formula?.13:.082))
   const diffY=truck?r+.02:r-(o.id==='neyo'||o.id==='sangue'?.062:o.id==='vantor'||o.id==='kaze240'?.06:.074)
   // A shallow centre floor with an open bay on either side of each axle.
   function floorPanel(name,tint,centre,z,w,h,d,edge){
@@ -84,7 +84,27 @@ export function installChassis(car,back,nose,batch,roof){
     const height=Math.min(h,cap-bottom)
     if(height>0)box(name,tint,0,bottom+height*.5,z,w,height,d,Math.min(edge,height*.45))
   }
-  if(o.pram){
+  if(o.orb){
+    // Two independent crossmembers and a pair of curved sills leave the
+    // centre open, including the bottom of the rotating pressure shell.
+    for(const a of [z,f]){
+      const k=Math.sign(a)
+      box('Motor de eje',steel,0,r+.021,a,.407,.122,.208,.037)
+      box('Protector de eje',carbon,0,b+.006,a+ k*.053,.758,.059,.237,.018)
+      rod('Travesaño de eje',steel,[-.61,r,a],[.61,r,a],.045)
+      for(const s of sides){
+        rod('Soporte de trapecio',steel,[s*.329,.234,a-.218],[s*.329,.234,a+.218],.035)
+        box('Pasarruedas',liner,s*.477,.28,a,.057,.161,.131,.014)
+        box('Torretas',steel,s*.556,mounting(a)-.024,a,.153,.091,.139,.011)
+        const path=[]
+        for(let i=0;i<=10;i++){
+          const t=(PI*.5-.287)*i/10
+          path.push(new V(s*1.085*Math.cos(t),b+.004,k*1.085*Math.sin(t)))
+        }
+        add(new T.TubeGeometry(new T.CatmullRomCurve3(path),17,.029,8,false),chrome,'Cuna giroscópica')
+      }
+    }
+  }else if(o.pram){
     // Rigid crossed rails carry the basket. The four short outboard
     // dampers articulate independently with the steering knuckles.
     floorPanel('Bandeja del capazo',carbon,b-.014,.074,.798,.058,1.575,.021)
@@ -266,8 +286,8 @@ export function installChassis(car,back,nose,batch,roof){
     const a=front?f:z,knuckle=.5*(front?o.width:o.rearWidth??o.width)+(o.id==='hako71'?.048:.04)
     // Offset the inboard strut behind the upright on the mid-engine hybrids.
     // The eye still meets the knuckle without running through the CV joint.
-    const top=[s*strutX(a),mounting(a),a-(o.sculpted||o.street?.067:0)]
-    const foot=[-s*(knuckle+.018),-.092,o.sculpted||o.street?-.123:0]
+    const top=[s*strutX(a),mounting(a),a-(o.orb?.023:o.sculpted||o.street?.067:0)]
+    const foot=[-s*(knuckle+.018),o.orb?-.115:-.092,o.orb?-.073:o.sculpted||o.street?-.123:0]
     function link(name,from,to,style){
       const mount=new V(...from),hub=new V(...to)
       const span=mount.distanceTo(hub.clone().add(pivot.position))

@@ -11,7 +11,7 @@ const factoryEngines=new Set([
   'tridente','p1','spyder','zen','siete','yang','neyo','cyber','ingol-q','sangue',
   'jade-y','zeta-7x','neyo-el','avatar-11',
   'flecha88','corsa04','kurz17','marano49',
-  'prisma74','onix-h',
+  'prisma74','onix-h','axol',
   'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>
@@ -492,6 +492,17 @@ export function installPower(car,kit={}){
         box(body,'Perfil inferior',dark,s*.564,y+.021,-.034,.054,.047,.934,.011)
         box(body,'Tubo de neón',rails,s*.564,y,-.034,.033,.026,.886,.01)
         box(body,'Neón transversal',rails,0,y,-.034+s*.434,1.116,.024,.03,.01)
+      }
+      return
+    }
+    if(opt.orb){
+      for(const s of sides){
+        const arc=Array.from({length:23},(_,i)=>{
+          const a=(i/22-.5)*2.88
+          return [s*1.121*Math.cos(a),y,1.121*Math.sin(a)]
+        })
+        tube(body,'Tubo de neón',rails,arc,.015)
+        tube(body,'Perfil inferior',dark,arc.map(([x,t,z])=>[x,t+.026,z]),.022)
       }
       return
     }

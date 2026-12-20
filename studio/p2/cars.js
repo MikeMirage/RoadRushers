@@ -246,6 +246,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   }
   const zs=Array.from({length:99},(_,i)=>mix(back,nose,i/98))
   for(const a of [front,rear])for(const s of [-1,1])for(const t of [.8,.88,.93,.96,.98,.99,.995,1,1.023,1.047,1.07,1.15])zs.push(a+s*t*(a===rear?opt.rearArch??arch:arch))
+  if(opt.orb)zs.push(opt.cockpit[0],opt.cockpit[1])
   zs.sort((a,b)=>a-b)
   if(opt.shell)for(let i=zs.length-1;i>0;i--)if(zs[i]-zs[i-1]<.00001)zs.splice(i,1)
   const at=(t)=>zs[Math.round(t*(zs.length-1))]
@@ -322,17 +323,20 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   }
   // Open cockpit / bed cut directly into the deck.
   const hole=opt.cockpit??(opt.formula?[-.31,.444,.713]:opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null)
+  // A gyroscope has a through aperture. Its lower edge, inner wall and
+  // painted upper rail meet along the same circular cut, clear of the ball.
+  const aperture=z=>Math.sqrt(Math.max(0,hole[2]**2-z*z))
   const wellFloor=opt.wellFloor??(opt.formula?.371:opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527)
   if(hole){
     const [a,b,l]=hole
-    const interior=z=>road?l-.201*(1-clamp((z-a)/.319))**2-.063*(1-clamp((b-z)/.147))**2:l
+    const interior=z=>opt.orb?aperture(z)/width(z):road?l-.201*(1-clamp((z-a)/.319))**2-.063*(1-clamp((b-z)/.147))**2:l
     slice(back,a,-1,1);slice(b,nose,-1,1)
     for(const s of sides){
       const inner=z=>s*interior(z)
       slice(a,b,s<0?-1:inner,s<0?inner:1)
       surface('Pared interior',road||opt.sculpted?voidM:paint,44,3,(u,v)=>{
         const z=mix(a,b,u),[x,y,zp]=deckPt(z,inner(z))
-        return [x,mix(wellFloor+.008,y,v),zp]
+        return [x,mix(opt.orb?base:wellFloor+.008,y,v),zp]
       },[-s,0,0])
       if(road){
         const path=Array.from({length:14},(_,i)=>{
@@ -344,9 +348,9 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     }
     for(const z of [a,b])surface('Tabique',road||opt.sculpted?voidM:paint,28,3,(u,v)=>{
       const [x,y,d]=deckPt(z,(u*2-1)*interior(z))
-      return [x,mix(wellFloor+.008,y,v),d]
+      return [x,mix(opt.orb?base:wellFloor+.008,y,v),d]
     },[0,0,z<-.7?1:-1])
-    box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.floorWidth??(opt.formula?.539:opt.open?1.264:opt.bed?1.59:road?1.315:1.739),.05,b-a+.027,.01)
+    if(!opt.orb)box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.floorWidth??(opt.formula?.539:opt.open?1.264:opt.bed?1.59:road?1.315:1.739),.05,b-a+.027,.01)
   }else slice(back,nose,-1,1)
   for(const s of [-1,1]){
     // Split the enamel on a shared rail so the second colour follows even
@@ -361,6 +365,19 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       if(rs||opt.poster)carreraNormals(flank,station,s)
     }
     if(opt.formula||opt.exposed){
+      if(opt.orb){
+        const [a,b]=hole
+        for(const [start,end,open] of [[back,a,false],[a,b,true],[b,nose,false]]){
+          const row=zs.filter(z=>z>=start&&z<=end)
+          surface('Quilla del aro',ink,row.length-1,2,(u,v)=>{
+            const z=row[Math.round(u*(row.length-1))]
+            const [x,,d]=sidePt(z,base,s)
+            const inner=open?aperture(z)/width(z):0
+            return [mix(x,s*width(z)*inner,v),base-.011*sin(pi*v),mix(d,depth(z,inner),v)]
+          },[0,-1,0])
+        }
+        continue
+      }
       // Exposed wheels. Close the narrow tub instead of enclosing the axles.
       surface('Quilla inferior',ink,zs.length-1,1,(u,v)=>{
         const z=at(u),[x,y,d]=sidePt(z,base,s)
@@ -932,7 +949,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
     if(rs||opt.shell){
       box('Pinza de serie',red,s*face*(opt.tricycle||opt.pram?.681:opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
-      if(opt.id==='zeta-c'||opt.id==='suzuka')turned('Labio diamantado',red,[[R*.95,face*1.036],[R*1.014,face*1.036]])
+      if(opt.orb)turned('Labio de energía',white,[[R*.934,face*.998],[R*.941,face*1.048],[R*1.014,face*1.048]])
+      else if(opt.id==='zeta-c'||opt.id==='suzuka')turned('Labio diamantado',red,[[R*.95,face*1.036],[R*1.014,face*1.036]])
       else if(opt.street)turned('Labio diamantado',metal,[[R*.955,face*1.043],[R*.979,face*1.043]])
       else turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
       if(opt.id!=='burbuja'){
@@ -1445,6 +1463,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
 
   // Before batching, accessories can replace individual factory parts.
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
+  if(opt.orb)car.orb=root.getObjectByName('Esfera rodante')
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
   const anchors=prepare?.(car)||[]
   installOptics(car)
@@ -1469,6 +1488,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   // Batch within each rigid coordinate frame only. Leave headlamp nodes and
   // glass panels intact: the viewer drives light blooms and individual cracks.
   const moving=new Set([body,...loose,...anchors,...flaps,...wheels.map(w=>w.spin)])
+  if(car.orb)moving.add(car.orb)
   const individual=new Set([lamp,glass])
   root.updateMatrixWorld(true)
   if(batch)for(const anchor of moving){
@@ -1498,7 +1518,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     for(const group of wrappers)if(group.children.length===0)group.removeFromParent()
   }
   installChassis(car,back,nose,batch,(x,z)=>{
-    if(hole&&z>=hole[0]-.015&&z<=hole[1]+.015&&abs(x)<=hole[2])return wellFloor-.025
+    if(opt.orb&&z>=hole[0]&&z<=hole[1]&&abs(x)<aperture(z))return Infinity
+    if(hole&&!opt.orb&&z>=hole[0]-.015&&z<=hole[1]+.015&&abs(x)<=hole[2])return wellFloor-.025
     // An exposed hub has no fender above it. Only the safety cell bounds the inboard links.
     if((opt.formula||opt.exposed)&&abs(x)>width(z)+.04)return Infinity
     const t=opt.formula||opt.exposed?clamp(abs(x)/width(z)):x/width(z)

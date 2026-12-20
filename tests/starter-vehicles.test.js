@@ -109,14 +109,14 @@ test('all workshop production models pass mesh QA and keep braking confined to r
       'jade-y':2.26,'zeta-7x':2.14,'neyo-el':2.2,'avatar-11':2.22,
       'flecha88':2.08,'corsa04':2.55,'kurz17':2,'marano49':2.47,
       'prisma74':2.37,'onix-h':2.09,
-      'recreo':2.34,'sorbet':1.97,'metro-v8':2.38,sabai:1.87,landau:1.575}[v.id];
+      'recreo':2.34,'sorbet':1.97,'metro-v8':2.38,sabai:1.87,landau:1.575,axol:1.239}[v.id];
     assert.ok(Math.abs(aspect-reference)<.04,'workshop silhouette including mirrors and side exhausts');
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);
     const lights=new Box3();model.group.traverse(o=>{if(o.isMesh&&model.brakeMaterials.includes(o.material))lights.union(new Box3().setFromObject(o));});
     // The microcar's entire body is only 2.355 m long. Check both
     // extremities against the actual trailing edge in vehicle space.
-    if(v.id==='burbuja'||v.id==='landau'||v.handling.tricycle){
+    if(v.id==='burbuja'||v.id==='landau'||v.id==='axol'||v.handling.tricycle){
       assert.ok(lights.max.z<-.45*v.bodyLength&&lights.min.z>-.554*v.bodyLength);
     }else assert.ok(lights.max.z<-1.4);
     setBrakeLights(model.brakeMaterials,1);assert.ok(model.materials.brakes.emissiveIntensity>2);

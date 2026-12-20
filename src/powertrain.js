@@ -118,7 +118,8 @@ export const powertrains=Object.freeze({
   'sorbet':    tune('I4',4,5900,'RWD',1760,10.9,111,.993,.484,1.391,.556),
   'metro-v8':  tune('V8',4,6200,'RWD',1738,6.8,126,1.041,.621,1.268,.552),
   'sabai':     tune('I1',4,6650,'RWD',451,11.8,110,1.017,.591,1.332,.382),
-  'landau':    tune('F2',4,6100,'RWD',396,12.3,109,.977,.556,1.191,.421)
+  'landau':    tune('F2',4,6100,'RWD',396,12.3,109,.977,.556,1.191,.421),
+  'axol':      tune('EV',1,14600,'AWD',577,7.3,117,1.044,.492,1.23,.507)
 });
 export const studioPowertrains=powertrains;
 const templates=Object.fromEntries(ORIGINAL_VEHICLES.map(v=>[v.id,v.handling]));

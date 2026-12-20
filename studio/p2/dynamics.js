@@ -175,7 +175,7 @@ export function mechanics(car){
   let phase=0,rearPhase=0,lastImpact='',steer=0,speed=0
   const center=vec(),spray=impactSpray(root)
   let glassHit=false,skipSpray=false
-  const chassisZ=opt.tricycle?opt.nose:opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
+  const chassisZ=opt.tricycle||opt.orb?opt.nose:opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
   function apply(s,instant=false,onSound){
     glassHit=s.zone==='point'&&s.hitPane>=0
     skipSpray=instant
@@ -197,6 +197,7 @@ export function mechanics(car){
     })
     if(instant){
       steer=s.steer;speed=s.speed;phase=rearPhase=0;rotation.fill(0)
+      if(car.orb){car.orb.rotation.x=0;car.orb.position.y=opt.orb}
       for(const spring of [pitch,roll,heave]){spring.x=0;spring.v=0}
       open.x=s.popup?1:0;open.v=0
     }
@@ -226,6 +227,11 @@ export function mechanics(car){
     if(abs(steer-s.steer)<.01)steer=s.steer
     phase=(phase+speed*dt/(3.6*opt.radius))%(2*PI)
     rearPhase=opt.rearRadius?(rearPhase+speed*dt/(3.6*opt.rearRadius))%(2*PI):phase
+    if(car.orb){
+      car.orb.position.y=opt.orb+sag
+      const distance=drive?drive.advance:speed*dt/3.6
+      car.orb.rotation.x=(car.orb.rotation.x+distance/opt.orb)%(2*PI)
+    }
     const curve=Math.tan(yaw)/wheelbase
     for(const {pivot,spin,s:side,front} of wheels){
       const i=(front?0:2)+(side>0?0:1)

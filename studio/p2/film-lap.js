@@ -99,6 +99,10 @@ export class FlyingLap {
       // have different rolling radii as well as different lateral offsets.
       spin.rotation.x=(d-x*(yaw<-.1?yaw+tau:yaw))/radius
     }
+    if(car.orb){
+      this.orbAngle=car.orb.rotation.x
+      car.orb.rotation.x=d/o.orb
+    }
     root.updateWorldMatrix(true,true)
     this.state={...state,origin:this.origin,scale:this.scale.x}
     this.input={time,dt,speed:v*3.6,brake,throttle,transmission:transmissionAt(time,period,powertrains[o.id])}
@@ -110,6 +114,7 @@ export class FlyingLap {
     for(const [i,{spin,pivot}] of wheels.entries()){
       spin.rotation.x=this.rest[i].spin;pivot.rotation.y=this.rest[i].yaw
     }
+    if(this.car.orb)this.car.orb.rotation.x=this.orbAngle
     this.car.root.updateWorldMatrix(true,true)
   }
 }

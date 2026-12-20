@@ -48,7 +48,10 @@ export function footprint(model){
   const meshes=[];
   root.traverseVisible(node=>{
     // Omit luminous cards, transparent effects and the exhaust plume.
-    if(!node.isMesh||node.material?.transparent||node.material?.depthWrite===false)return;
+    // The clear sphere is load bearing. Its ground contact must remain
+    // in the projected shadow when the tread rotates past the opening.
+    if(!node.isMesh)return;
+    if((node.material?.transparent||node.material?.depthWrite===false)&&node.parent!==model.orb)return;
     const g=node.geometry,xyz=g.attributes.position,p=new Float32Array(xyz.count*2);
     local.multiplyMatrices(inv,node.matrixWorld);
     for(let i=0;i<xyz.count;i++){

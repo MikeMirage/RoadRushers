@@ -265,7 +265,7 @@ function fitWing(car,level){
   const twin=level===3
   const micro=opt.id==='burbuja'||opt.tricycle||opt.pram
   const zSeat=micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
-  const small=opt.street==='europe'||opt.tricycle
+  const small=opt.street==='europe'||opt.tricycle||!!opt.orb
   const mount=opt.pram?.326:opt.formula?.159:small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
   const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
   const seat=ray.intersectObjects(deck,false)[0].point.y
@@ -379,7 +379,7 @@ function fitBodykit(car,level){
     // rack unbolts in one piece on impact, including all four reflectors.
     const y=opt.tricycle?opt.h+.112:opt.pram?base+.126:fit?base+.207:truck?.444:evo?.366:road?.316:.371
     const pod=detachable(car,'Rampa de faros',0,y,opt.tricycle?opt.cabin.high[1]-.031:nose+(fit?.12:truck?.231:.136))
-    const factor=opt.pram?.698:opt.tricycle?.75:opt.formula?.625:opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
+    const factor=opt.orb?.804:opt.pram?.698:opt.tricycle?.75:opt.formula?.625:opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
     const size=fit?.092*factor:truck?.131:road?.094:.109
     const cross=-size-.024
     const half=fit?.717*factor:.896
@@ -414,7 +414,7 @@ function fitBodykit(car,level){
         const top=base+.169,at=z-(z===rear?opt.rearArch??arch:arch)*1.075
         const x=s*((z===rear?opt.rearAxle??axle:axle)+(fit?0:.029))
         const w=z===rear?opt.rearWidth??width:width
-        if(opt.pram){
+        if(opt.pram||opt.orb){
           const [px,py,pz]=fit.sidePt(at,top-.021,s,-.035)
           tube(body,'Tirante de faldilla',m.Aluminio,[px,py,pz],[x,py,at+.006],.021)
         }

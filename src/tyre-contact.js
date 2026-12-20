@@ -211,6 +211,19 @@ export class VehicleContacts {
     }
     const lift=clamp(Math.max(high-travel,Math.min(0,low+travel)),valid===wheels.length?-.115:0,.115);
     if(model.bodyRig)model.bodyRig.position.y+=lift;
+    // The rolling shell rides between the outriggers. On crests and planks
+    // the middle contact can be at a different height from all four tyres.
+    if(model.orb){
+      const r=model.orb.userData.rollingRadius;
+      let offset=0;
+      for(let j=0;j<3;j++){
+        pt.set(0,offset,0).applyMatrix4(matrix);
+        const floor=this.at.contactHeight(pt.x,pt.z,this.level);
+        if(floor<=SEA||Math.abs(floor-pt.y)>.18)break;
+        offset=clamp(offset+(floor-pt.y)/up,-.18,.18);
+      }
+      model.orb.position.y=r+offset;
+    }
     for(let i=0;i<wheels.length;i++){
       const c=corners[i];
       if(!c.valid)continue;

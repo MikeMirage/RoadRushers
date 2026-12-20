@@ -227,8 +227,8 @@ export function finishCar(car,studio){
     surfaceShader(coat,u,false)
   }
   const glass=[]
-  // Painted fork panels sit on a steering pivot outside the sprung body.
-  const panels=car.opt.tricycle?car.root:body
+  // The fork and the rotating fairings carry paint outside the sprung body.
+  const panels=car.opt.tricycle||car.orb?car.root:body
   panels.traverse(o=>{
     if(!o.isMesh)return
     if(replacements.has(o.material))o.material=replacements.get(o.material)

@@ -26,6 +26,12 @@ export function animateVehicle(model,pose,dt=0,running=true,distance=null){
     if(distance!=null)wheel.rotation.x=distance/rollingRadius;
     else if(running)wheel.rotation.x+=(pose.reversing?-1:1)*pose.speed*dt/rollingRadius;
   }
+  if(model.orb){
+    model.orb.position.y=model.orb.userData.rollingRadius;
+    const radius=model.orb.userData.rollingRadius*(model.visualScale||1);
+    if(distance!=null)model.orb.rotation.x=distance/radius;
+    else if(running)model.orb.rotation.x+=(pose.reversing?-1:1)*pose.speed*dt/radius;
+  }
   const steering=pose.steeringAngle??-pose.steer*.35,base=root.userData.wheelbase,track=root.userData.track;
   for(const pivot of model.frontWheels||[]){
     // The inside tire turns farther than the outside tire (Ackermann steering).

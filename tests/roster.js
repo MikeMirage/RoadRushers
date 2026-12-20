@@ -26,6 +26,6 @@ export const promoted=[
   'flecha88','corsa04','kurz17','marano49',
   'prisma74','onix-h',
   'recreo','sorbet','metro-v8','sabai',
-  'landau',
+  'landau','axol',
 ];
 export const productionCount=38+promoted.length;

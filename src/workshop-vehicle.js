@@ -130,6 +130,7 @@ function roadBatches(car,damage) {
   const trim=m.RoadTrim=new T.MeshStandardMaterial({name:'rubber',vertexColors:true,side:T.DoubleSide,roughness:.72});
   if(car.opt.shell)solid.add(m['Decoración']);
   packFrame(body,rigid,solid,trim,damage);
+  if(car.orb)packFrame(car.orb,rigid,solid,trim);
   if(car.opt.shell&&car.opt.popup){
     // Batch each rotating housing around its own hinge. Keep the lenses
     // separate for the projector and the damage index.
@@ -302,6 +303,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
     child.position.multiplyScalar(size);child.scale.multiplyScalar(size);
   }
   root.name=slot.id;body.name='sprung-body';
+  if(car.orb)car.orb.userData.rollingRadius=opt.orb*size;
   const wheelRadius=opt.radius*size;
   Object.assign(root.userData,{
     vehicleId:slot.id,chassis:slot.model,skin:kit.skin,studioQuality:quality,
@@ -320,6 +322,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       car.powder.value=T.MathUtils.clamp(snow,0,total);
       dust.value=total-car.powder.value;
     },
+    ...(car.orb?{orb:car.orb}:{}),
     visualScale:1,restBodyY:0,wheelRadius,wheels:wheels.map(w=>w.spin),
     frontWheels:wheels.filter(w=>w.front).map(w=>w.pivot),
     wheelSlots:wheelData(wheels,opt,materials,size),
