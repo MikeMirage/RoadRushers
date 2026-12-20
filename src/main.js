@@ -5,7 +5,7 @@ import {forestSites,forkOffset} from './sweden-stage.js';
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
-import {carLevel} from './car-progression.js';
+import {scoreLabel,carLevel} from './car-progression.js';
 import {holdFoilRenderer} from './pack-3d.js';
 import {gameAudioScene} from './music-library.js';
 import '@fontsource/barlow-condensed/500.css';
@@ -81,7 +81,7 @@ import {EconomyCelebration} from './economy-celebration.js';
 import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
 import {League,eventById,LEAGUES} from './league.js';
 import {renderLeague,renderReward,progressPrompt,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
-import {vehiclePowerClass} from './vehicle-regulations.js';
+import {eligibleScore,garageScore,fitsRange} from './vehicle-regulations.js';
 import {TestPilot,testPilotEnabled,testSessionStorage} from './test-pilot.js';
 import { PerformanceStats, AdaptiveResolution } from './performance.js';
 import { FixedStepClock, FIXED_STEP } from './timing.js';
@@ -120,6 +120,7 @@ import { loadPaint, savePaint, selectedPaint, newPaints, applyRacingPaint } from
 
 import { createShop,shopShell } from './garage-shop.js';
 import './garage-shop.css';
+import './garage-foil.js';
 import './paddock.css';
 import {playOpening} from './pack-opening.js';
 import {paddock,positionPass} from './paddock-ui.js';
@@ -192,6 +193,13 @@ function syncNavigation(){
  queueMicrotask(()=>{if(historyRemoving)return;const needed=canNavigateBack();if(needed&&!historyGuard){history.pushState({prlOverlay:true},'');historyGuard=true;}else if(!needed&&historyGuard){historyRemoving=true;historyGuard=false;history.back();}});
 }
 window.addEventListener('popstate',()=>{historyGuard=false;if(historyRemoving){historyRemoving=false;return;}if(canNavigateBack())backFromMenu();syncNavigation();});
+// Entries already in progress keep the signed-up car, even across changes
+// to the index. Never persist this exception in the free race settings.
+function gridState(){
+  if(testSetup)return null;
+  const enteredVehicle=eventPreparation&&entryFor(league,eventPreparation.id)?.vehicleId;
+  return enteredVehicle?{...league.state,enteredVehicle}:league.state;
+}
 function raceSetupVehicles(){
   if(testSetup)return VEHICLES;
   const e=eventPreparation&&league.event(eventPreparation.id),run=e&&entryFor(league,e.id);
@@ -507,7 +515,7 @@ function showClubPrize(r){
   if(r.type==='vehicle_upgraded'&&r.vehicleId==='coda'&&r.level===2){
     const offer=nextDrive(league).ref==='duel-club'&&!league.state.run;
     const upgrade=openPilot(`<div class="pilot-opening"><span class="pilot-kicker">Mejora instalada</span>
-      <h2 id="pilot-title">Badlands R · NV. ${r.score}</h2><p>Motor · +1,5 % de aceleración · ${r.credits} CR</p>
+      <h2 id="pilot-title">${modelName(r.vehicleId)} · ${scoreLabel(r.score)}</h2><p>Motor · +1,5 % de aceleración · ${r.credits} CR</p>
       ${offer?'<button class="pilot-launch" data-club-pass>Ver Liga Club</button>':''}
       <button class="${offer?'pilot-alt':'pilot-launch'}" data-free-drive="coda">Probar gratis en el Sáhara</button>
       <button data-close-to-home>Volver al inicio</button></div>`,{kind:'gift'});
@@ -561,7 +569,7 @@ async function presentDelivery(vehicle,receipt,prior){
       return null;
     })]);
     if(garageSurface==='home'){view?.hide();garageSurface=null;}
-    await presentCar({stage,vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
+    await presentCar({stage,vehicle,receipt,view,audio,priorScore:garageScore(prior,vehicle),
       reduced:!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
   }catch(error){
     console.warn('Presentación de garaje',error);
@@ -1038,7 +1046,7 @@ async function launchLeague(id,quoteRevision,selectedVehicle){
        eventPreparation.fee!==league.quote(id,selectedVehicle).fee){
       throw Error('La entrada ha cambiado. Vuelve a revisar la salida.');
     }
-    const chosen=e.loaner||(run?.vehicleId||selectedVehicle||$('league-event-car')?.value)||league.state.owned.find(id=>['any','same-model'].includes(e.category)||vehiclePowerClass(VEHICLES.find(v=>v.id===id))===e.category);
+    const chosen=e.loaner||(run?.vehicleId||selectedVehicle||$('league-event-car')?.value)||league.state.owned.find(id=>eligibleScore(league.state,VEHICLES.find(v=>v.id===id),e.category));
     leagueAttempt=await league.execute(()=>league.begin(id,chosen,{quoteRevision}));
     Object.assign(playgroundOptions,{vehicleId:leagueAttempt.vehicleId,trackId:leagueAttempt.trackId,mode:leagueAttempt.mode,laps:leagueAttempt.laps,count:leagueAttempt.count,carCategory:leagueAttempt.category,width:'original',theme:'basic',weather:'clear',surface:'track',pace:'normal',difficulty:leagueAttempt.difficulty,interaction:leagueAttempt.mode==='race'?'contact':'ghost',fieldLevels:'uniform'});
     await launchPlayground();
@@ -1273,7 +1281,7 @@ function showSetup(step='circuit',focus=true){
   if(!setupOpen)setupFocus=document.activeElement;
   setupStep=testSetup?'car':SETUP_STEPS.includes(step)?step:'circuit';setupOpen=true;
   if(setupStep==='car'){
-    const cars=availableEligibleVehicles(raceSetupVehicles(),playgroundOptions.carCategory);
+    const cars=availableEligibleVehicles(raceSetupVehicles(),playgroundOptions.carCategory,gridState());
     if(!cars.length){setupStep='rules';toast('No tienes coches de esta categoría. Elige otra o visita el garaje.');}
     else if(!cars.some(v=>v.id===playgroundOptions.vehicleId)){
       playgroundOptions.vehicleId=cars[0].id;
@@ -1283,7 +1291,7 @@ function showSetup(step='circuit',focus=true){
   }
   playgroundOptions.ownedVehicleIds=raceSetupVehicles().map(v=>v.id);
   const sheet=$('club-setup');if(!sheet)return;
-  sheet.outerHTML=renderRaceSetup(playgroundOptions,choices,{step:setupStep,ready:state!=='loading',all:testSetup});
+  sheet.outerHTML=renderRaceSetup(playgroundOptions,choices,{step:setupStep,ready:state!=='loading',all:testSetup,state:gridState()});
   const setup=$('club-setup');
   if(testSetup)setup.querySelector('#club-setup-title').textContent='Carrera personalizada';
   for(const option of setup.querySelectorAll('[data-playground=theme] option'))option.textContent=option.value==='grass'?'Hierba':'Clásico';
@@ -1327,7 +1335,7 @@ function showSetup(step='circuit',focus=true){
     const progress=event?entryProgress(league,event):'';
     const seed=(event&&entryFor(league,event.id)?.seed)||league.state.stats.races+1;
     const allowKit=!event||(!event.loaner&&playgroundOptions.mode==='race');
-    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit);
+    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit,gridState());
   }
   if(!testSetup){
     const previous=!eventPreparation&&!quickBriefing&&setupStep!=='circuit';
@@ -1376,7 +1384,7 @@ async function paintRaceCards(){
   }
 }
 function chooseRaceCar(id){
-  if(raceLaunching||!availableEligibleVehicles(raceSetupVehicles(),playgroundOptions.carCategory).some(v=>v.id===id))return;
+  if(raceLaunching||!availableEligibleVehicles(raceSetupVehicles(),playgroundOptions.carCategory,gridState()).some(v=>v.id===id))return;
   playgroundOptions.vehicleId=id;
   if(!eventPreparation||league.owns(id))savePlayground(storage,playgroundOptions);
     syncHomeCarSelection();
@@ -1506,8 +1514,11 @@ async function launchPlayground(startNow=true,trial=null){
   const welcome=leagueAttempt?.welcome;
   // Do not persist a borrowed car, a tutorial grid or a temporary course as free-play defaults.
   const prepared=trial??(welcome?prepareWelcome(leagueAttempt,playgroundOptions.camera):
-    resolvePlayground(playgroundOptions,setupCourses()));
+    resolvePlayground(playgroundOptions,setupCourses(),testSetup||leagueAttempt?.loan?null:gridState()));
   if(prepared.error){toast(prepared.error);return;}
+  if(!trial&&!welcome&&prepared.settings.vehicle.id!==playgroundOptions.vehicleId){
+    toast('El coche ya no cumple el reglamento. Vuelve a elegir.');return;
+  }
   raceLaunching=true;const button=$('club-setup')?.querySelector('[data-setup-next]');
   if(button){button.disabled=true;button.textContent='Preparando salida…';}
   const request=++vehicleLoadRequest,launchTicket=foregroundLaunch.capture();
@@ -1529,7 +1540,14 @@ async function launchPlayground(startNow=true,trial=null){
     Object.assign(settings,prepared.settings);
     const effective=workshopLoaner?1:leagueAttempt?.level||1,cap=leagueAttempt?.cap||5;
     settings.vehicle=playerVehicle(settings.vehicle,workshopLoaner||testSetup?null:leagueAttempt,resolveWorkshopKit);
-    settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed||38171,vehiclePool:settings.raceRules.vehiclePool.map(v=>upgradedVehicle(v,effective,cap))};
+    const vehiclePool=settings.raceRules.vehiclePool.map(v=>{
+      // The stock field already meets the window. Only mirror upgrades
+      // if the opponent still meets the upper limit after fitting them.
+      const level=Math.min(effective,cap);
+      const points=carLevel({levels:{[v.id]:level}},v);
+      return upgradedVehicle(v,fitsRange(settings.raceRules.carCategory,points)?level:1,cap);
+    });
+    settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed||38171,vehiclePool};
     raceLaunching=false;competitionRun=null;closeSetup(false);closeGarage();makeSession(true);if(startNow&&foregroundLaunch.mayStart(launchTicket))start();
   }catch(error){if(trial)showHub();console.error(error);toast(error.message||'No se ha podido preparar la salida. Vuelve a intentarlo.');}
   finally{if(request===vehicleLoadRequest)raceLaunching=false;if(trial&&state==='hub')refreshPlayground();if(button?.isConnected){button.disabled=false;button.innerHTML=`Salir a pista ${clubIcon('flag-checkered')}`;}}

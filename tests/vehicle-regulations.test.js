@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Scene,Texture,Vector3 } from 'three';
 import { VEHICLES,TRACKS } from '../src/game-catalog.js';
-import { vehicleOrigin,vehiclePowerClass,eligibleVehicles,availableEligibleVehicles } from '../src/vehicle-regulations.js';
+import { eligibleScore,vehicleOrigin,vehiclePowerClass,eligibleVehicles,availableEligibleVehicles } from '../src/vehicle-regulations.js';
 import { DEFAULT_PLAYGROUND,resolvePlayground,savePlayground,loadPlayground } from '../src/playground.js';
 import { RaceSession,makeRaceTrack,raceGridVehicles } from '../src/race.js';
 import { RivalFleet } from '../src/rival-fleet.js';
@@ -34,12 +34,12 @@ test('same-model is resolved after the final car choice and all opponents really
     assert.ok(race.racers.every(r=>r.drive.vehicle.id===vehicleId));
   }
 });
-test('power classes restrict both player and rivals without deriving fictitious horsepower',()=>{
-  for(const category of ['p1','p2','p3']){
+test('score windows restrict both player and rivals without deriving fictitious horsepower',()=>{
+  for(const category of ['p1','p2','p3','sprint']){
     const {settings}=resolvePlayground({...DEFAULT_PLAYGROUND,mode:'race',carCategory:category});
-    assert.equal(vehiclePowerClass(settings.vehicle),category);
+    assert.ok(eligibleScore(null,settings.vehicle,category));
     const grid=raceGridVehicles(settings.vehicle,settings.raceRules);
-    assert.ok(grid.every(v=>vehiclePowerClass(v)===category));
+    assert.ok(grid.every(v=>eligibleScore(null,v,category)));
     assert.deepEqual(grid,raceGridVehicles(settings.vehicle,settings.raceRules));
   }
 });

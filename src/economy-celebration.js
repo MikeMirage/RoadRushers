@@ -1,10 +1,11 @@
+import {scoreLabel} from './car-progression.js';
 import {animateCurrencies} from './club-motion.js';
 import {VEHICLES} from './game-catalog.js';
 import {esc} from './league-ui.js';
 const name=id=>VEHICLES.find(v=>v.id===id)?.name||id;
 export function celebrationContent(r){
  if(r.gift)return {title:'¡Nuevo coche!',vehicle:r.gift,body:`<h2>${esc(name(r.gift))}</h2><p>Ya está en tu garaje</p>`,action:'Ver en Cars',destination:'collection'};
- if(r.type==='vehicle_upgraded')return {title:r.level===5?'¡Taller completo!':'Mejora instalada',vehicle:r.vehicleId,body:`<h2>${esc(name(r.vehicleId))} · NV. ${r.score??r.level}</h2><p>${r.credits} CR · El reglamento limita tu nivel efectivo.</p>`,action:'Continuar'};
+ if(r.type==='vehicle_upgraded')return {title:r.level===5?'¡Taller completo!':'Mejora instalada',vehicle:r.vehicleId,body:`<h2>${esc(name(r.vehicleId))}${r.score?' · '+scoreLabel(r.score):''}</h2><p>${r.credits} CR · Mejora instalada.</p>`,action:'Continuar'};
  const title=r.license?`¡Licencia ${r.license}!`:r.leagues?.length?'¡Nueva liga!':r.rank===1&&r.finished?'¡Victoria!':r.record?'¡Nuevo récord!':r.position===1?'¡Victoria!':'Carrera completada';
  return {title,vehicle:r.record?.vehicleId,body:`<strong class="celebration-net">${(r.net??r.credits)>0?'+':''}${r.net??r.credits} CR netos</strong><p>Premio ${r.credits} CR${r.entry?` · Entrada −${r.entry} CR`:''}</p>${r.cards?.map(c=>`<p class="celebration-card-award">+${c.count} cartas · ${esc(c.id?name(c.id):'Reserva '+c.reserve)}${c.id&&r.cardBalances?`<strong class="celebration-card-count">${r.cardBalances[c.id]} cartas en colección</strong>`:''}</p>`).join('')||''}${r.mastery?`<p>+${r.mastery} dominio</p>`:''}${r.contract?`<p>${esc(name(r.contract))} listo para desbloquear en Cars</p>`:''}${r.record?`<p>Récord personal ${r.record.time.toFixed(3)} s · mejora ${(r.record.previous-r.record.time).toFixed(3)} s</p>`:''}${r.leagues?.length?'<p>Nuevas ligas disponibles en Career</p>':''}`,action:'Continuar'};
 }

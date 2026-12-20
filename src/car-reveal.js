@@ -3,8 +3,8 @@ import {driftingCar,canvasLogo,lightsOn,traceStart,closeUp,slideStart,parked} fr
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {buildVehicle} from './vehicles.js';
 import {modelName} from './driver-journey.js';
-import {vehiclePowerClass,vehicleOrigin,ORIGINS} from './vehicle-regulations.js';
-import {parts,gain} from './car-progression.js';
+import {garageScore,vehicleOrigin,ORIGINS} from './vehicle-regulations.js';
+import {parts,gain,scoreLabel} from './car-progression.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {prepareCelebration} from './reveal-audio.js';
 import {revealEngine} from './reveal-engine.js';
@@ -235,13 +235,13 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
   const part=parts[receipt.level-2];
   const specs=vehicle.stats.map((stat,i)=>`<div><b>${stat.toFixed(1).replace('.',',')}</b>${['Velocidad','Control','Derrape'][i]}</div>`).join('');
   const country=ORIGINS[vehicleOrigin(vehicle)];
-  const details=[vehiclePowerClass(vehicle).toUpperCase(),vehicle.category,country].filter(Boolean).join(' · ');
+  const details=[unlock?scoreLabel(garageScore(null,vehicle)):null,vehicle.category,country].filter(Boolean).join(' · ');
   stage.className='delivery-studio '+(unlock?'new-car':'tuned-car')+(reduced?' still':'');
   stage.setAttribute('aria-label',unlock?'Nuevo coche':'Mejora de nivel');
   stage.innerHTML=`<canvas class="garage-sky"></canvas><div class="delivery-world"></div>
     <header><small>${unlock?'Nuevo coche':'Mejora instalada'}</small>
       <h2>${name}</h2><p>${details}</p></header>
-    <div class="delivery-level">${unlock?'':`<b>NV. ${priorScore} → ${receipt.score}</b>
+    <div class="delivery-level">${unlock?'':`<b>${scoreLabel(priorScore)} → ${scoreLabel(receipt.score)}</b>
       <span>${part.name} · ${part.stat} +${(gain(receipt.level-2,1)/10).toLocaleString('es-ES')} %</span>`}</div>
     <footer><div class="delivery-specs">${specs}</div>
       <button class="delivery-accept${receipt.welcome==='grid'?' to-cup':''}" hidden>${receipt.welcome==='grid'?'Ir a la copa · Gratis':'Aceptar'} <span>»</span></button></footer>

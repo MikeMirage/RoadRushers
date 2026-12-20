@@ -12,8 +12,8 @@ import {workshopThumb} from './workshop-thumbs.js';
 import {League} from './league.js';
 import {testStorage} from './test-profile.js';
 import {applyCheat} from './cheats.js';
-import {carLevel,carTone} from './car-progression.js';
-import {vehiclePowerClass} from './vehicle-regulations.js';
+import {carLevel,carTone,scoreLabel} from './car-progression.js';
+
 import {VEHICLES} from './game-catalog.js';
 import {trialFields} from './race.js';
 import {START_INTERVAL} from './rally-qualifying.js';
@@ -119,10 +119,10 @@ export function developerCollection(league,favorites,selected){
     ${sections.map(({name,cars})=>`<details open>
       <summary>${name}<small>${cars.length}</small>${clubIcon('caret-down')}</summary>
       <div class="pit-grid">${cars.map(v=>{
-        const level=carLevel(league.state,v);
+        const level=carLevel({},v);
         return `<div class="dev-card" style="--car-tone:${carTone(level)}">
           <button type="button" data-dev-pick="${v.id}" aria-pressed="${v.id===selected}" aria-label="Elegir ${v.name}">
-            <span>${vehiclePowerClass(v).toUpperCase()}</span><b>NV. ${level}</b>
+            <b class="car-rating" style="--band:${carTone(level)}">${scoreLabel(level)}</b>
             <img src="${workshopThumb(v.id,'meta')}" alt="" loading="lazy">
             <strong>${v.name}</strong>
           </button>
