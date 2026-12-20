@@ -1,5 +1,8 @@
 /**
- * Run with node docs/economy/first-week.mjs [--compare] [profile index].
+ * Run with node docs/economy/first-week.mjs [--compare] [--strict] [--short] [profile indexes].
+ * --strict starts only with 45 seconds left and closes the app at the deadline.
+ * --short takes the short rally if offered and parks long Open heats on visits
+ * under 90 seconds. Example: node docs/economy/first-week.mjs --strict --short 0 5
  * One JSON line per synthetic profile. D0 is the first session, D7 the
  * seventh return window. Session budgets and choices are design assumptions.
  * No network, telemetry uploads, advertising or real-money purchases.
@@ -91,7 +94,8 @@ function driveAttempt(a,skill){
 
 // Resolve only the actions offered by progression. Every session reopens
 // the same local save, including an in-progress Open or licence cup.
-export function playProfile(index,{distanceOnly=false}={}){
+export function playProfile(index,{distanceOnly=false,hardStop=false,chooseShort=false}={}){
+  if(!Number.isInteger(index)||!profiles[index])throw Error('Perfil de prueba desconocido: '+index);
   const [name,minutes,skill,mode]=profiles[index];
   const starter=index%2?'borough':'fairwind';
   const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
@@ -116,6 +120,9 @@ export function playProfile(index,{distanceOnly=false}={}){
       observe();
       const s=league.state,w=s.welcome;
       if(!w.parked&&w.step!=='complete'){
+        if(chooseShort&&w.paid&&['open2','open3'].includes(w.step)&&minutes[day]*60<90){
+          welcomeAction(league,'home');continue;
+        }
         if(['gift','done'].includes(w.step)){welcomeAction(league,'play');continue;}
         if(w.step==='upgrade'){league.fitComponent(starter,0,1);continue;}
         if(w.step==='invite'){
@@ -137,9 +144,11 @@ export function playProfile(index,{distanceOnly=false}={}){
       }
       const alternate=id=>m.week?.options.some(o=>o.id===id);
       const pick=m.kind==='week'?m.ref:null;
+      const fast=chooseShort&&(m.week?.short?.id||m.week?.options.find(o=>o.short)?.id||
+        (pick==='short'&&pick));
       const detour=mode==='free'&&(alternate('today')||alternate('sprint'));
-      const featured=detour&&pick!=='final'?(alternate('today')?'today':'sprint'):pick;
-      if(featured&&!(mode==='league'&&alternate('league'))){
+      const featured=fast||(detour&&pick!=='final'?(alternate('today')?'today':'sprint'):pick);
+      if(featured&&(fast||!(mode==='league'&&alternate('league')))){
         const {vehicleId,invitationDay}=weekRace(s,featured,league.calendar().invitation);
         return ()=>league.begin('quick',vehicleId,{weekRace:featured,invitationDay});
       }
@@ -159,16 +168,25 @@ export function playProfile(index,{distanceOnly=false}={}){
     if(league.readOnly)throw Error(league.error);
     const from=log.length;
     let elapsed=0,start=plan();
-    // A player finishes the race in progress even if it runs over budget.
-    while(elapsed+overhead<minutes[day]*60){
+    const budget=minutes[day]*60;
+    while(hardStop?elapsed+45<=budget:elapsed+overhead<budget){
       const a=start();
       const result=driveAttempt(a,skill);
+      const seconds=result.lapTimes.reduce((sum,t)=>sum+t,0);
+      if(hardStop&&elapsed+overhead+seconds>budget){
+        // The forecast never reaches the wallet. The next day reopens the
+        // save with its paid entry, but no position, points or finish reward.
+        log.push({day,mode:a.welcome||a.weekRace||a.eventId,car:a.vehicleId,track:a.trackId,
+          seconds:Math.round(budget-elapsed-overhead),fullSeconds:Math.round(seconds),
+          interrupted:true,place:null,fee:a.debit||0,credits:league.state.credits,stage:routeStage(league.state).step});
+        elapsed=budget;
+        break;
+      }
       const r=league.settle(a.id,result);
       if(!r)throw Error('Sin resultado para '+a.eventId);
       // Counterfactual in volatile test storage only. Keep the exact same
       // controls, calendar, car pool and economy but remove the day credit.
       if(distanceOnly&&league.state.firstWeek.headStart)league.transaction(s=>{s.firstWeek.headStart=0;});
-      const seconds=result.lapTimes.reduce((sum,t)=>sum+t,0);
       elapsed+=seconds+overhead;
       log.push({day,mode:a.welcome||a.weekRace||a.eventId,car:a.vehicleId,
         track:a.trackId,seconds:Math.round(seconds),place:result.position,fee:a.debit||0,
@@ -179,15 +197,16 @@ export function playProfile(index,{distanceOnly=false}={}){
     sessions.push({day,seconds:Math.round(elapsed),starts:log.length-from,finishes:collectionFinishes(s),
       stage:routeStage(s).step,cars:s.owned.length,credits:s.credits,league:s.opened.at(-1)});
   }
-  return {index,name,minutes,mode,skill,starter,distanceOnly,models:VEHICLES.length,first,sessions,log};
+  return {index,name,minutes,mode,skill,starter,distanceOnly,hardStop,chooseShort,models:VEHICLES.length,first,sessions,log};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const args=process.argv.slice(2),compare=args.includes('--compare');
-  const subset=args.filter(v=>v!=='--compare');
+  const options={hardStop:args.includes('--strict'),chooseShort:args.includes('--short')};
+  const subset=args.filter(v=>!['--compare','--strict','--short'].includes(v));
   const indexes=subset.length?subset.map(Number):profiles.map((_,i)=>i);
   for(const i of indexes){
-    if(compare)console.log(JSON.stringify(playProfile(i,{distanceOnly:true})));
-    console.log(JSON.stringify(playProfile(i)));
+    if(compare)console.log(JSON.stringify(playProfile(i,{...options,distanceOnly:true})));
+    console.log(JSON.stringify(playProfile(i,options)));
   }
 }
