@@ -10,6 +10,7 @@ import {americanSpoke,americanTrim,americanHeight,americanGlass} from './america
 import {stageSpoke,stageTrim,stageHeight,stageGlass} from './tramo.js'
 import {jdmSpoke,jdmTrim,jdmHeight,jdmGlass} from './japon.js'
 import {grandSpoke,grandTrim,grandHeight,grandGlass} from './turismo.js'
+import {asiaSpoke,asiaTrim,asiaHeight,asiaGlass} from './oriente.js'
 import {compactTrim} from './compactos.js'
 const {PI,sin,cos,abs,max,min,exp}=Math
 const clamp=k=>max(0,min(1,k))
@@ -18,6 +19,7 @@ const bell=k=>exp(-k*k)
 export function streetHeight(o,z,t,y,f){
   if(o.street==='saloon')return saloonHeight(o,z,t,y,f)
   if(o.grand)return grandHeight(o,z,t,y,f)
+  if(o.asia)return asiaHeight(o,z,t,y,f)
   if(o.street==='suv')return suvHeight(o,z,t,y,f)
   if(o.street==='classic')return classicHeight(o,z,t,y,f)
   if(o.street==='ev')return evHeight(o,z,t,y,f)
@@ -41,6 +43,7 @@ export function streetHeight(o,z,t,y,f){
 }
 export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
   if(o.grand)return grandSpoke(o,surface,parent,m,s,x,R,i,black)
+  if(o.asia)return asiaSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='jdm')return jdmSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='stage')return stageSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='american')return americanSpoke(o,surface,parent,m,s,x,R,i,black)
@@ -60,6 +63,7 @@ function pillar(o){return o.post??(o.id==='b95'?.414:o.id==='gulf-gt'?.388:o.id=
 export function streetGlass(o,pane,frame,glass,surface,flank,s,accent){
   if(o.street==='saloon')return saloonGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.grand)return grandGlass(o,pane,frame,glass,surface,flank,s,accent)
+  if(o.asia)return asiaGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='suv')return suvGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='classic')return classicGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='ev')return evGlass(o,pane,frame,glass,surface,flank,s,accent)
@@ -173,6 +177,7 @@ export function streetBody(c,a){
   if(o.street==='coupe')return coupeTrim(c,tools)
   if(o.street==='saloon')return saloonTrim(c,tools)
   if(o.grand)return grandTrim(c,tools)
+  if(o.asia)return asiaTrim(c,tools)
   if(o.street==='suv')return suvTrim(c,tools)
   if(o.street==='ev')return evTrim(c,tools)
   if(o.street==='american')return americanTrim(c,tools)

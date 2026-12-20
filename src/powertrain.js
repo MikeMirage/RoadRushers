@@ -103,7 +103,11 @@ export const powertrains=Object.freeze({
   'ingol-q':   tune('EV',1,16700,'AWD',2325,5.9,137,1.102,.451,1.452,.497),
   'sangue':    tune('V12',8,8250,'AWD',2133,3.3,155,1.129,.454,1.389,.49),
   'stern-63':  tune('V8 TT',9,7000,'AWD',2380,3.8,148,1.083,.456,1.485,.551),
-  'levanto':   tune('V8 TT',8,7200,'AWD',2170,4.1,146,1.096,.445,1.42,.515)
+  'levanto':   tune('V8 TT',8,7200,'AWD',2170,4.1,146,1.096,.445,1.42,.515),
+  'jade-y':    tune('EV',1,22000,'AWD',2405,3.23,153,1.162,.424,1.342,.49),
+  'zeta-7x':   tune('EV',1,20000,'AWD',2535,3.8,146,1.132,.446,1.438,.494),
+  'neyo-el':   tune('EV',1,17000,'AWD',2560,4.1,142,1.104,.462,1.463,.484),
+  'avatar-11': tune('EV',1,18000,'AWD',2425,4.5,143,1.146,.442,1.36,.492)
 });
 export const studioPowertrains=powertrains;
 const templates=Object.fromEntries(ORIGINAL_VEHICLES.map(v=>[v.id,v.handling]));

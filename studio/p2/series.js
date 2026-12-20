@@ -11,6 +11,7 @@ import {muscleCars} from './america.js'
 import {stageCars} from './tramo.js'
 import {jdmCars} from './japon.js'
 import {grandCars} from './turismo.js'
+import {asiaCars} from './oriente.js'
 import {compactCars} from './compactos.js'
 import {registerRecords} from './records.js'
 const descriptions={
@@ -256,6 +257,7 @@ muscleCars(model)
 stageCars(model)
 jdmCars(model)
 grandCars(model)
+asiaCars(model)
 export const series=workshop.filter(o=>!o.candidate)
 export const studioSeries=workshop
 export const byId=Object.fromEntries(studioSeries.map(o=>[o.id,o]))
