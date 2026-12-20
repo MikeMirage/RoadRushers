@@ -244,7 +244,7 @@
     "src/track-workbench.js": "342402ee8c29098476e45308c79681de3848571043236041cfb3ceab49d1cb19",
     "src/tracks/gp-world-tour.json": "0437e53d94c6290ba2bc58ab2bbf1a5d4dacac7a4f93419ce4947038c84439e9",
     "src/tracks/lawson-superstar.json": "350befd98e0795e9201371b0307c5c3b946840d79a4e766b5f10fd255556c7b8",
-    "src/tyre-contact.js": "0b23046e6cb7bc4701a14a78451736958f532559e01ec7dcfef67104b2dc7019",
+    "src/tyre-contact.js": "8f10115fca36cde4816f3b92d19c8cada2ae1c4465735332a275425e5ec3cf72",
     "src/vehicle-assets.js": "43a7a5275273504476797acc533bd31a421df5bd68f191660bb9f10476d5bc5a",
     "src/vehicle-catalog.js": "75c460d9ea6e0def139d8576949150ab8cec5e23e57267d65656dd5c1e045160",
     "src/vehicle-collection-ui.js": "ad5fe81a67a1399c24f13befb75e3fa334d40764a5b60ba66f4edcceaf5ed04c",

@@ -6,6 +6,8 @@ import { DECK_TOP } from './sahara-bridge.js';
 // The tyre cuts into loose sand by one percent of its *diameter*. Its
 // rolling radius, the handling model and the recorded pose stay unchanged.
 const SINK=.01, N=4, POINTS=(N+1)**2, INDICES=N*N*6;
+// Scale both axes equally for 90% of the projected chassis area.
+const BODY_SCALE=Math.sqrt(.90);
 const {clamp,smoothstep}=T.MathUtils;
 
 function footprints(capacity){
@@ -51,8 +53,11 @@ export class VehicleContacts {
           }else{
             // Signed distance to the tread block, with a radiused shoulder
             // and two separate penumbrae for contact and proximity.
-            vec2 d=abs(vPatch.xy)-vec2(.185,.107);
-            float edge=length(max(d,0.))+min(max(d.x,d.y),0.)-.145;
+            // Enlarge the 75% patch by 35% in area, keeping the falloff
+            // independent of the size of the rounded rectangle.
+            const float treadScale=sqrt(.75*1.35);
+            vec2 d=abs(vPatch.xy)-vec2(.235,.155)*treadScale;
+            float edge=length(max(d,0.))+min(max(d.x,d.y),0.)-.195*treadScale;
             float tread=1.-smoothstep(-.24,.26,edge);
             float soft=1.-smoothstep(-.15,.56,edge);
             alpha=vPatch.z*(.40*tread+.24*soft*soft);
@@ -126,7 +131,7 @@ export class VehicleContacts {
     const px=pose.x+x*cos+z*sin,pz=pose.z-x*sin+z*cos;
     const y=this.floor(px,pz);
     if(this.at?.contactHeight&&(y<=SEA||Math.abs(y-pose.y)>.25))return;
-    this.patch(px,y,pz,pose.heading,width,length,-this.belly*opacity,slot);
+    this.patch(px,y,pz,pose.heading,width*BODY_SCALE,length*BODY_SCALE,-this.belly*opacity,slot);
   }
   tread(w,x,y,z,heading,opacity){
     this.patch(x,y,z,heading+w.parent.rotation.y,w.userData.treadWidth*1.31,w.userData.radius*.95,opacity);
