@@ -46,3 +46,28 @@ for(const [vehicleId,count,laps,difficulty,weather,carCategory,stop] of cases){
   }
 }
 assert.equal(failed,0,'Hay sesiones sin completar o con paradas fallidas');
+
+if(process.argv.includes('--garaje')){
+  const {VEHICLES}=await import('../../src/game-catalog.js');
+  const {lombardiaCourse}=await import('../../src/lombardia.js');
+  const {createDrive}=await import('../../src/rally-drive.js');
+  const circuit=raceCircuit(lombardiaCourse());
+  for(const weather of ['clear','rain']){
+    const peaks=[];
+    for(const car of VEHICLES){
+      const drive=createDrive(circuit,car),pilot=new TestPilot(circuit);
+      drive.reset(circuit,0);
+      let last=0,complete=false;
+      for(let tick=0;tick<400/dt;tick++){
+        const input=pilot.input(dt,drive,{weather});
+        drive.step(dt,input.steer,'track',weather,'normal',input.brake,input.throttle??1);
+        const u=drive.road.progress;
+        if(last>.98&&u<.02){complete=true;break;}
+        last=u;
+      }
+      assert.ok(complete&&drive.pit.phase==='track'&&!drive.wear,car.model+' '+weather);
+      peaks.push(Math.round(drive.pit.peak*3.6));
+    }
+    console.log({weather,llegadas:peaks.length,minKmh:Math.min(...peaks),maxKmh:Math.max(...peaks)});
+  }
+}

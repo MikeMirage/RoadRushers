@@ -31,7 +31,8 @@ export function bindPitButton(getDrive){
       requested?'Parada solicitada':critical?'¡Daño crítico!':'Daño '+Math.floor(100*damage)+' %');
     show(health,yielding?'Carril ocupado':phase==='service'?pit.remaining.toFixed(1)+' s':
       phase!=='track'?Math.round(drive.speed*3.6)+' / '+kmh+' km/h':
-      requested||critical?Math.ceil(pitDistance(drive))+' m':'Potencia '+Math.round(100*proPower(damage))+' %');
+      requested||critical?Math.ceil(pitDistance(drive))+' m':
+      damage?'Potencia '+Math.round(100*proPower(damage))+' %':'Punta '+Math.round(pit.peak*3.6)+' km/h');
     show(action,phase!=='track'?'AUTO':requested?'Cancelar · B':'Boxes · B');
   };
 }

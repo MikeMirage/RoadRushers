@@ -83,12 +83,13 @@ export function buildProVenue(scene,circuit){
   scene.add(beam);banners.push({s,face,beam});
  }
  spec.boards.forEach((s,i)=>{for(const side of [-1,1])sign(s,side*(proRail(circuit,s,side)+.36),1.66,10,1.25,brands[(i+1)%3],side*1.48)});
- const boards=new Map([150,100,50].map(m=>[m,print(String(m),'white','#0b1422',224)]));
- for(const s of [624,1836,2257,2576,3645,4884]){
-  for(const m of [150,100,50]){
+ const boards=new Map();
+ for(const [s,first] of spec.braking){
+  for(let m=first;m>=50;m-=50){
+   if(!boards.has(m))boards.set(m,print(String(m),'white','#0b1422',224));
    const x=proRail(circuit,s-m,1);
-   put(s-m,x,1.55,1.35,1,.16,white);
-   sign(s-m-.1,x,1.55,1.23,.74,boards.get(m));
+   put(s-m,x,1.9,2.12,1.36,.16,white);
+   sign(s-m-.1,x,1.9,2,1.20,boards.get(m));
   }
  }
  // Each rail connects its actual posts. Distances along the outside of

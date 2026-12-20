@@ -1,6 +1,10 @@
 // Abscisas en metros respecto al origen. Offset positivo a la izquierda.
 export const lombardia={
  name:'Lombardia Veloce', width:10, slope:.0065, pit:{entry:-285,wall:-175,box:-12,end:158,exit:265,lane:-12,fast:-9.1,limit:60},
+ // Orientación de las plazas de salida respecto a la recta tras la línea de meta.
+ grid:{back:45,aim:420},
+ // Posición de referencia y primer cartel PRL en metros.
+ braking:[[624,400],[1836,250],[2257,150],[2576,150],[3645,350],[4884,450]],
  // Anchos estimados dentro del intervalo publicado. Metros desde meta, ancho total.
  widths:[[0,12],[420,12],[565,10],[710,10],[940,11],[1620,11],[1770,10],[2690,10],
    [2940,11],[3440,11],[3580,10],[3910,10],[4090,11],[4610,11],[4740,10],[5040,10],[5250,12],[5793,12]],
@@ -14,7 +18,7 @@ export const lombardia={
  // [principio, fin, lado del piano interior]. El exterior recibe grava.
  curves:[[598,639,-1],[642,688,1],[935,1370,-1],[1799,1856,1],[1860,1926,-1],[2160,2335,-1],[2508,2630,-1],[3605,3688,1],[3693,3795,-1],[3800,3890,1],[4750,5060,-1]],
  tyres:[[-405,-333,1],[562,633,1],[1780,1840,-1],[2210,2300,1],[2520,2600,1],[3570,3655,-1],[4780,4930,1]],
- bridges:[32,455,1640,3420,4560],boards:[-460,320,490,830,1420,1710,2050,2420,2900,3480,4130,4650,5170],
+ bridges:[32,455,1640,3420,4560],boards:[-460,303,490,830,1420,1710,2050,2420,2900,3480,4130,4650,5170],
 };
 
 // Local WGS84 projection of it-1922 (Tomislav Bacinger, MIT).
