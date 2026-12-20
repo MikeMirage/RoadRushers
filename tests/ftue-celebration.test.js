@@ -22,7 +22,7 @@ function debut(l,win=true){
   for(let i=1;i<=3;i++){
     const r=complete(l,'quick',win),html=prizeActions(l,nextDrive(l),r);
     one(html);
-    assert.match(html,i===3?/data-collect-borough/:/data-prize-next/);
+    assert.match(html,i===3?/data-collect-car="borough"/:/data-prize-next/);
   }
   const r=l.unlock('borough'),html=giftContents(l,r,nextDrive(l));
   one(html);assert.match(html,/2 → 3 coches/);assert.match(html,/data-club-pass/);

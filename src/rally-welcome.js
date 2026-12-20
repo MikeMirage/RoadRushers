@@ -2,9 +2,10 @@ import {currentCourses} from './course-roster.js';
 import {stageType} from './rally-stage.js';
 import {VEHICLES} from './game-catalog.js';
 import {resolvePlayground} from './playground.js';
-import {loadout} from './car-progression.js';
+import {loadout,carLevel} from './car-progression.js';
 import {deliverCar} from './club-calendar.js';
 import {recordFinish} from './season.js';
+import {collectionTarget,FINISH_CARDS} from './economy-config.js';
 
 // A closed rally loop is required for the side-by-side starts. Never fall
 // through to the first playground track if a course is removed or replaced.
@@ -28,7 +29,7 @@ const carName=id=>VEHICLES.find(v=>v.id===id).name;
 export const qualifyingTargets=id=>id==='fairwind'?[26,33]:id==='borough'?[29,33]:[29,35];
 export const inWelcome=s=>Boolean(s.welcome&&!s.welcome.parked&&s.welcome.step!=='complete');
 export function beginNewDriver(s){
-  s.owned=[];s.credits=0;s.levels={};
+  s.owned=[];s.credits=0;s.levels={};s.collectionCredit=0;
   s.welcome={version:2,starter:welcomeCars[0],step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
   // The welcome championship replaces the older instant Borough bonus.
   s.claims.firstContract=true;
@@ -65,15 +66,16 @@ export function welcomeView(league,ready,message=''){
   const open=league.event('club-open'),car=w.starter,rival=otherCar(car);
   const hint={
     cup2:'Manga 1 · P'+w.place+' · '+(w.scores.player||0)+' puntos · +350 CR · +6 cartas',
-    upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos',
-    invite:'Premios del 1.º al 4.º · '+open.prizes.join(' / ')+' CR',
-    done:'P'+w.rank+' en la general · Premio '+(w.prize||0)+' CR · +6 cartas de '+carName(rival)
+    upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos'
   };
   return {step,carId:car,carName:carName(car),rivalId:rival,trackId,trackName:course.name,
     choices:welcomeCars,poleTime:qualifyingTargets(car)[0],
-    credits:s.credits,cards:s.cards[car]||0,level:league.level(car),place:w.place,
+    credits:s.credits,cards:s.cards[car]||0,rating:carLevel(s,VEHICLES.find(v=>v.id===car)),place:w.place,
     grid:welcomeGrid(w,key),points:w.scores.player||0,qualified:w.qualified,challengeDone:w.challengeDone,
-    entry:open.fee,time:w.time,paid:w.paid,ready,canLeave:step==='invite',
+    entry:w.paid?w.entry??open.fee:open.fee,prizes:open.prizes,rank:w.rank,prize:w.prize,
+    finalGoal:step==='open3'?openFinalGoal(w.scores,open.prizes):null,
+    target:collectionTarget(s,rival),rivalName:carName(rival),targetFocused:s.focus===rival,
+    time:w.time,paid:w.paid,ready,canLeave:step==='invite',
     showProfile:step!=='duel'&&step!=='upgrade'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
@@ -167,6 +169,25 @@ export function prepareWelcome(a,camera){
   return prepared;
 }
 const points=[12,9,7,5];
+// Pick the best prize the driver controls, then the lowest finish that
+// still secures it. Use the same last-heat tie break as settlement.
+export function openFinalGoal(scores,prizes){
+  const ids=Object.keys(scores);
+  if(ids.length!==points.length||!ids.includes('player'))return null;
+  const worst=Array(points.length).fill(1);
+  function classify(order,remaining){
+    if(remaining.length){
+      for(const id of remaining)classify([...order,id],remaining.filter(other=>other!==id));
+      return;
+    }
+    const index=order.indexOf('player');
+    const rank=scoreHeat({place:index+1,scores:{...scores}},order.map(id=>({id})));
+    worst[index]=Math.max(worst[index],rank);
+  }
+  classify([],ids);
+  const rank=worst[0];
+  return prizes[rank-1]>0?{place:worst.lastIndexOf(rank)+1,rank,prize:prizes[rank-1]}:null;
+}
 function scoreHeat(w,racers){
   racers.forEach((r,i)=>{w.scores[r.id]=(w.scores[r.id]||0)+points[i];});
   // A tie goes to the better finisher in the latest heat.
@@ -205,7 +226,7 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
         if(round.cup==='welcome'){
           credits=350;league.addCards(s,progress.starter,6,cards);
         }else{
-          league.addCards(s,otherCar(progress.starter),2,cards);
+          league.addCards(s,otherCar(progress.starter),FINISH_CARDS,cards);
           s.validFinishes++;recordFinish(s,league.today());
           xp=40+(position<=3?20:0);
           if(key==='open3'){credits=league.event('club-open').prizes[rank-1];xp+=100;}
