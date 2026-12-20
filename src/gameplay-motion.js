@@ -41,7 +41,7 @@ export class GameplayMotion {
     const exposure=shutter.value;
     exposure.set(0,0);
     const amount=T.MathUtils.clamp(strength,0,1.8);
-    if(!(speed>11&&dt>.002&&dt<.09&&amount>0)){
+    if(!(speed>7&&dt>.002&&dt<.09&&amount>0)){
       this.reset();
       return;
     }
@@ -52,8 +52,10 @@ export class GameplayMotion {
     if(continuous){
       // Compose in double precision before upload, including on long stages.
       oldClip.value.multiplyMatrices(this.previous,camera.matrixWorld).multiply(camera.projectionMatrixInverse);
-      const maximum=Math.min(22,amount*Math.min(15,.016*Math.min(width,height)));
-      exposure.set(amount/(72*dt),maximum*T.MathUtils.smoothstep(speed,11,34));
+      // Scale the streak with the short side so adaptive resolution doesn't
+      // change the perceived speed. Reach full travel at about 110 km/h.
+      const maximum=Math.min(72,amount*Math.min(60,.046*Math.min(width,height)));
+      exposure.set(amount/(24*dt),maximum*T.MathUtils.smoothstep(speed,7,31));
     }
     this.previous.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     this.position.copy(camera.position);
@@ -84,7 +86,9 @@ export const motionResolve=`
   if(gl_FragColor.a>.995&&(shutter.y>.5||lens.w>.0)){
     float rawDepth=texture2D(sceneDepth,vUv).r;
     vec2 ndc=2.*vUv-1.;
-    float edge=smoothstep(.23,1.04,max(abs(ndc.x),.94*abs(ndc.y)));
+    // Give nearby ground and the sides more travel than the vanishing point.
+    float edge=smoothstep(.10,.86,max(abs(ndc.x),max(-ndc.y,.55*ndc.y)));
+    edge*=1.-.50*smoothstep(.18,.94,ndc.y);
     vec2 travel=vec2(0.);
     float span=0.;
     if(shutter.y*edge>.5&&rawDepth<1.){
@@ -98,8 +102,23 @@ export const motionResolve=`
     }
     float metres=(lens.x*lens.y)/(lens.y-rawDepth*(lens.y-lens.x));
     float blur=smoothstep(.31,1.19,(metres-lens.z)/max(lens.z,1.))*lens.w;
-    if(blur>.015||span>15.){
-      vec2 r=pixel*blur;
+    if(span>18.){
+      // Longer streaks need closer taps to keep poles and lane markings
+      // continuous. Stagger the pairs in screen space, never over time.
+      float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+      vec4 sum=vec4(gl_FragColor.rgb,1.);
+      for(int i=1;i<=6;i++){
+        float t=(float(i)+jitter*.8)/6.;
+        float weight=1.-.45*t*t;
+        vec2 tap=travel*(.48*t);
+        gatherScene(sum,vUv+tap,weight);
+        gatherScene(sum,vUv-tap,weight);
+      }
+      gl_FragColor.rgb=sum.rgb/sum.a;
+    }else if(blur>.015||span>15.){
+      // Cross-fade the lens offsets out as the line kernel takes over.
+      // Wide, displaced disc samples would repeat road stripes on turns.
+      vec2 r=pixel*blur*(1.-smoothstep(2.,16.,span));
       vec4 sum=vec4(gl_FragColor.rgb,1.)*1.75;
       vec2 a=r*vec2(.82,.29)+travel*.38;
       vec2 b=r*vec2(-.29,.82)+travel*.50;

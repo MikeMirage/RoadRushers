@@ -25,7 +25,7 @@ body:is([data-time-attack=true],[data-club-drive=true]) :is(.map-heading,.map-fo
 body:is([data-time-attack=true],[data-club-drive=true]) .timing .current-time{padding:0;border:0;margin:0;text-align:left;align-items:flex-start}
 body:is([data-time-attack=true],[data-club-drive=true]) #lap-time{
   font:italic 800 clamp(29px,8vw,36px)/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
-  color:white;font-variant-numeric:tabular-nums;
+  color:#62d8ff;font-variant-numeric:tabular-nums;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #ghost-status:not([hidden]){
   display:block;font:700 clamp(10px,2.9vw,12px)/1.2 'DM Sans',sans-serif;
@@ -71,14 +71,16 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{ins
 #time-attack-restart .club-icon{display:block;margin:auto;filter:brightness(0) invert(1)}
 body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart:active{transform:scale(.92)}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .speedometer{
-  inset:auto auto var(--ta-bottom) 50%;width:104px;min-width:0;transform:translateX(-50%);padding:5px 10px;
+  inset:auto auto var(--ta-bottom) 50%;width:132px;min-width:0;transform:translateX(-50%);padding:26px 10px 0;
   background:none;border:0;box-shadow:none;pointer-events:none;text-shadow:0 2px 3px #030b22,0 0 8px #030b22;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) .speed-row{display:flex;justify-content:center;gap:6px;align-items:baseline}
 body:is([data-time-attack=true],[data-club-drive=true]) #speed{font:italic 800 36px/1.05 'Barlow Condensed',sans-serif;letter-spacing:0;color:white}
 body:is([data-time-attack=true],[data-club-drive=true]) .speed-row span{font:700 10px/1.25 'Barlow Condensed',sans-serif;color:white}
-body:is([data-time-attack=true],[data-club-drive=true]) .speed-track{margin-top:1px;height:3px;border-radius:0;background:#060e2377;transform:skewX(-22deg)}
-body:is([data-time-attack=true],[data-club-drive=true]) #speed-fill{background:linear-gradient(90deg,#00acff 70%,white 70% 76%,#fa173f 76%)}
+.speedometer .rpm-arc{
+  position:absolute;inset:auto 0 0 0;width:100%;height:auto;pointer-events:none;
+  filter:drop-shadow(0 1px 2px #030b22b3);
+}
 body:is([data-time-attack=true],[data-club-drive=true]) #drive-mode-label{color:var(--ta-lime)}
 body:is([data-club-drive=true],[data-time-attack=true]):not(:has(#driving-status.braking)) .speed-row :is(br,#drive-mode-label){display:none}
 body:is([data-time-attack=true],[data-club-drive=true]) #performance-stats{inset:calc(var(--hud-top) + 124px) auto auto var(--hud-left)}
@@ -118,41 +120,68 @@ body:is([data-time-attack=true],[data-club-drive=true]) #ta-guidance[data-turn=n
 #ta-guidance[data-side=left]::before{transform:rotate(-135deg)}
 body:is([data-time-attack=true],[data-club-drive=true]) #countdown{color:var(--ta-lime);text-shadow:0 4px 0 #0a1937,0 10px 30px #061424bf}
 body:is([data-time-attack=true],[data-club-drive=true]) #resume-btn{background:#cefa54;color:#071428}
-/* The whole lower half remains interactive. Only the ink hugs the thumb. */
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button{
-  --ink:#009afa;--dot:#48ceff;--thumb-x:clamp(50px,16vw,128px);
-  --thumb-y:calc(var(--ta-bottom) + clamp(40px,6dvh,68px));
-  position:relative;overflow:hidden;
+/* Screen-space halftone. The small aperture moves, the tile origin stays at (0,0). */
+@property --prl-x{syntax:'<length>';inherits:true;initial-value:0px}
+@property --prl-y{syntax:'<length>';inherits:true;initial-value:0px}
+body[data-touch-mode=buttons] #touch-steering{
+  top:min(20dvh,160px);
+  /* Two dots per tile. 10px / sqrt(1.30) keeps the original dot radius. */
+  --pitch:8.77px;
+  --half-pitch:calc(var(--pitch) / 2);
+  --radius:clamp(112px,37vw,178px);
+  --thumb:clamp(50px,16vw,128px);
+  --blue:#36c6ff;
 }
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering #steer-right{
-  transform:scaleX(-1);
+body[data-touch-mode=buttons] #touch-steering button{
+  --rest-x:var(--thumb);
+  --prl-x:var(--rest-x);
+  --prl-y:calc(100dvh - var(--ta-bottom,14px) - clamp(40px,6dvh,68px));
+  --ink:var(--blue);
+  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cpath d='M29 7L12 24l17 17' stroke='black' stroke-width='10' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  transition:--prl-x .62s cubic-bezier(.2,.65,.18,1),--prl-y .62s cubic-bezier(.2,.65,.18,1);
 }
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering :is(#steer-right,#steer-left.pressed:has(+ #steer-right.pressed)){
-  --ink:#f20538;--dot:#ff5168;
+body[data-touch-mode=buttons] #touch-steering #steer-right{
+  --rest-x:calc(100vw - var(--thumb));
+  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cpath d='M15 7l17 17-17 17' stroke='black' stroke-width='10' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
 }
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button::before{
-  content:'';position:absolute;pointer-events:none;bottom:0;left:0;
-  width:min(97%,330px);height:min(98%,26dvh,280px);
-  --grain:radial-gradient(circle,var(--dot) 0 1.7px,transparent 2.2px);
-  background:var(--grain) 0 0/8px 8px,var(--grain) 4px 4px/8px 8px,
-    radial-gradient(ellipse at left bottom,var(--ink),color-mix(in srgb,var(--ink) 44%,transparent) 55%,transparent 93%);
-  mask-image:radial-gradient(ellipse 99% 96% at 0% 100%,#000 2%,#000e 46%,#0006 74%,transparent 99%);
-  transform-origin:bottom left;opacity:.54;
+body[data-touch-mode=buttons] #touch-steering button.pressed{
+  --prl-x:var(--finger-x,var(--rest-x));
+  --prl-y:var(--finger-y,85dvh);
+  transition-duration:80ms;
 }
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button::after{
-  content:'';position:absolute;pointer-events:none;left:var(--thumb-x);bottom:var(--thumb-y);
-  width:clamp(16px,4.6vw,22px);aspect-ratio:1;border:solid #fff;border-width:5px 0 0 5px;
-  transform:translate(-33%,50%) rotate(-45deg);border-radius:3px;opacity:.9;
-  filter:drop-shadow(0 2px 3px #0008);
+body[data-touch-mode=buttons] #touch-steering:has(#steer-left.pressed + #steer-right.pressed) button{--ink:#ff354e}
+body[data-touch-mode=buttons] #touch-steering button::before,
+body[data-touch-mode=buttons] #touch-steering button::after{
+  content:'';position:fixed;pointer-events:none;
+  --dx:calc(var(--radius) - var(--prl-x));
+  --dy:calc(var(--radius) - var(--prl-y));
+  left:calc(-1 * var(--dx));top:calc(-1 * var(--dy));
+  width:calc(2 * var(--radius));height:calc(2 * var(--radius));
+  --dots:radial-gradient(circle,var(--ink) var(--grain),transparent calc(var(--grain) + .55px));
+  background:var(--dots) var(--dx) var(--dy)/var(--pitch) var(--pitch),
+    var(--dots) calc(var(--dx) + var(--half-pitch)) calc(var(--dy) + var(--half-pitch))/var(--pitch) var(--pitch);
+  mask-image:radial-gradient(ellipse closest-side,#000 10%,#000b 42%,transparent 98%),var(--cut);
+  mask-position:center;mask-size:100% 100%,44px 48px;mask-repeat:no-repeat;mask-composite:subtract;
+  transition:opacity .38s;
 }
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button.pressed::before{
-  opacity:.89;transform:scale(1.1);
-}
-body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=buttons] #touch-steering button.pressed::after{
-  transform:translate(-53%,50%) rotate(-45deg) scale(1.14);opacity:1;filter:drop-shadow(0 0 6px var(--ink));
+body[data-touch-mode=buttons] #touch-steering button::before{--grain:1.33px;opacity:.55}
+body[data-touch-mode=buttons] #touch-steering button::after{
+  --grain:2.32px;opacity:.13;
+  mask-size:68% 74%,44px 48px;
 }
 @media(prefers-reduced-motion:no-preference){
-  #touch-steering button::before,#touch-steering button::after{transition:opacity .1s,transform .12s ease-out}
+  body[data-touch-mode=buttons] #touch-steering button:not(.pressed)::after{animation:thumb-flow 4s ease-in-out infinite alternate}
+  body[data-touch-mode=buttons] #touch-steering #steer-right:not(.pressed)::after{animation-delay:-2s}
+}
+@keyframes thumb-flow{
+  from{opacity:.08;mask-size:57% 68%,44px 48px}
+  to{opacity:.24;mask-size:84% 76%,44px 48px}
+}
+body[data-touch-mode=buttons] #touch-steering button.pressed::before{opacity:.74}
+body[data-touch-mode=buttons] #touch-steering button.pressed::after{opacity:.86;transition-duration:.1s}
+@media(prefers-reduced-motion:reduce){
+  body[data-touch-mode=buttons] #touch-steering button,body[data-touch-mode=buttons] #touch-steering button::after,
+  body[data-touch-mode=buttons] #touch-steering button::before{transition:none}
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(86px + var(--ta-bottom));text-transform:none;letter-spacing:0}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide span{display:none}
@@ -194,3 +223,44 @@ body:has(#rally-notice:not([hidden])) :is(#touch-guide,#ta-guidance,#toast,#driv
 
 .setup-rally-rule{margin:10px 0 3px;font:500 13px/1.35 'DM Sans',sans-serif;color:#f1f5ff}
 .setup-rally-rule b{color:#ffdf65;margin-right:.3em}
+
+/* Sample the same screen lattice only in the narrow rim around the cutout. */
+body[data-touch-mode=buttons] #touch-steering button i{
+  position:fixed;pointer-events:none;
+  left:calc(var(--prl-x) - 26px);top:calc(var(--prl-y) - 28px);width:52px;height:56px;
+  --bead:radial-gradient(circle,color-mix(in srgb,var(--ink) 14%,white) 2.15px,var(--ink) 2.4px,transparent 3.1px);
+  --u:calc(26px - var(--prl-x));--v:calc(28px - var(--prl-y));
+  background:var(--bead) var(--u) var(--v)/var(--pitch) var(--pitch),
+    var(--bead) calc(var(--u) + var(--half-pitch)) calc(var(--v) + var(--half-pitch))/var(--pitch) var(--pitch);
+  mask-image:var(--rim),var(--cut);mask-repeat:no-repeat;mask-size:52px 56px,44px 48px;
+  mask-position:center;mask-composite:subtract;
+}
+#steer-left i{--rim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 52 56'%3E%3Cpath d='M29 7L12 24l17 17' stroke='black' stroke-width='24' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")}
+#steer-right i{--rim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 52 56'%3E%3Cpath d='M15 7l17 17-17 17' stroke='black' stroke-width='24' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:no-preference){
+  body[data-touch-mode=buttons] #touch-steering button:not(.pressed) i{animation:thumb-reminder 2.2s ease-in-out infinite}
+}
+@keyframes thumb-reminder{0%,100%{opacity:.55}45%,55%{opacity:1}}
+
+/* Last crossing holds until the next one. Keep the total and goal distinct. */
+.timing #lap-mark,.timing #lap-goal{
+  position:absolute;display:block;white-space:nowrap;
+  font:italic 800 clamp(16px,4.4vw,20px)/1.1 'Barlow Condensed',sans-serif;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #040a1d,0 1px 6px #020819;
+}
+.timing #lap-mark:empty,.timing #lap-goal:empty{display:none}
+.timing #lap-mark{left:11px;top:100%;color:white}
+.timing #lap-goal{left:11px;top:100%;color:#ff5365}
+.timing #lap-mark:not(:empty)+#lap-goal{top:calc(100% + 21px)}
+body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark{
+  top:6px;left:clamp(78px,20vw,92px);font-size:clamp(14px,4.1vw,18px)
+}
+@media(max-width:389px){
+  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark{
+    left:11px;top:calc(100% + 2px);font-size:16px
+  }
+  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark:not(:empty)+#lap-goal{top:calc(100% + 22px)}
+}
+body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-goal{top:calc(100% + 3px)}
+body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-time::before{background:currentColor}
+body[data-time-attack=true]:has(#lap-goal:not(:empty)) #time-attack-split{top:calc(var(--hud-top) + 79px)}

@@ -34,7 +34,7 @@
 
       <section class="timing glass" aria-label="Tiempos de vuelta">
         <div class="lap-counter"><span class="tiny-label">VUELTA</span><strong id="lap-number">01</strong></div>
-        <div class="current-time"><span class="tiny-label">TIEMPO ACTUAL</span><strong id="lap-time">0:00.00</strong><span id="ghost-status" class="ghost-status"></span></div>
+        <div class="current-time"><span class="tiny-label">TIEMPO ACTUAL</span><strong id="lap-time" aria-label="Tiempo total">0:00.00</strong><span id="lap-mark" aria-label="Última vuelta"></span><span id="lap-goal" aria-label="Objetivo de vuelta"></span><span id="ghost-status" class="ghost-status"></span></div>
         <div class="best-time"><span class="tiny-label">TU RÉCORD <span class="record-dot">●</span></span><strong id="best-time">—:—.——</strong><span id="last-time">Primera vuelta pendiente</span></div>
       </section>
 
@@ -78,9 +78,23 @@
         <div class="bottom-left"><span class="live-dot"></span><span id="footer-label">BUSCA TU PROPIA TRAZADA</span><button id="reset-btn" class="text-button" title="Reiniciar vuelta (R)"><span>↻</span> Reiniciar <kbd>R</kbd></button></div>
         <div class="controls-hint"><kbd>←</kbd><kbd>→</kbd><span>girar</span><i></i><kbd>← + →</kbd><span>frenar</span></div>
         <div class="driving-actions" role="group" aria-label="Cámara y pausa"><button id="camera-btn" class="camera-hud-button" aria-label="Cámara: Cenital 1×. Cambiar a Cenital 1,2× (C)" title="Cambiar cámara (C)"><span id="camera-icon" aria-hidden="true"></span><span id="camera-label" aria-hidden="true">1×</span></button><button id="pause-btn" class="pause-button" aria-label="Pausar" title="Pausa (Espacio)">Ⅱ</button></div>
-        <section class="speedometer" aria-label="Velocidad"><div class="speed-row"><strong id="speed">000</strong><span>KM/H<br><em id="drive-mode-label">AUTO</em></span></div><div class="speed-track"><div id="speed-fill"></div></div></section>
+        <section class="speedometer" aria-label="Velocidad"><div class="speed-row"><strong id="speed">000</strong><span>KM/H<br><em id="drive-mode-label">AUTO</em></span></div><svg class="rpm-arc" viewBox="0 0 128 66" aria-hidden="true">
+          <defs>
+            <clipPath id="rpm-taper"><path d="M3 64a61 61 0 0 1 122 0h-9a55.5 55.5 0 0 0-111 0Z"/></clipPath>
+            <linearGradient id="rpm-colors">
+              <stop stop-color="#0189ff"/><stop offset=".68" stop-color="#4fe3ff"/>
+              <stop offset=".78" stop-color="white"/><stop offset=".84" stop-color="white"/>
+              <stop offset=".84" stop-color="#ff2449"/><stop offset="1" stop-color="#ff1438"/>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#rpm-taper)">
+            <rect width="128" height="66" fill="#091733" opacity=".65"/>
+            <path id="speed-fill" pathLength="100" d="M7 64a57 57 0 0 1 114 0" fill="none"
+              stroke="url(#rpm-colors)" stroke-width="12" stroke-dasharray="100" stroke-dashoffset="100"/>
+          </g>
+        </svg></section>
       </footer>
-      <div id="touch-steering" class="touch-steering" role="group" aria-label="Dirección táctil: mitad inferior izquierda y derecha"><button id="steer-left" aria-label="Girar a la izquierda"></button><button id="steer-right" aria-label="Girar a la derecha"></button><div id="trackpad-feedback" hidden aria-hidden="true"><i></i><span></span></div></div><div id="touch-guide" class="mobile-touch-guide" aria-hidden="true"><span>← TOCA A LA IZQUIERDA</span><span>TOCA A LA DERECHA →</span><small>Las dos zonas a la vez para frenar</small></div>
+      <div id="touch-steering" class="touch-steering" role="group" aria-label="Dirección táctil: lado izquierdo y derecho"><button id="steer-left" aria-label="Girar a la izquierda"><i aria-hidden="true"></i></button><button id="steer-right" aria-label="Girar a la derecha"><i aria-hidden="true"></i></button><div id="trackpad-feedback" hidden aria-hidden="true"><i></i><span></span></div></div><div id="touch-guide" class="mobile-touch-guide" aria-hidden="true"><span>← TOCA A LA IZQUIERDA</span><span>TOCA A LA DERECHA →</span><small>Las dos zonas a la vez para frenar</small></div>
     </main>
       <section id="preferences-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Opciones de juego"><div id="preferences-content" class="preferences-modal"></div></section>
       <section id="garage-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Garaje"><div id="garage-content" class="garage-modal glass"></div></section>

@@ -27,7 +27,7 @@ export function renderRallyWelcome(vm){
     `<button type="button" data-welcome="${key}" class="${style}"${ready===false||!allowed?' disabled':''}>${label}</button>`;
   const main=(key,label,allowed)=>action(key,label,'primary-button rw-go',allowed);
   const fact=(icon,text)=>`<span>${clubIcon(icon)}${text}</span>`;
-  const balance=`<strong class="rw-wallet"><small>Saldo</small>${credits} CR</strong>`;
+  const balance=`<strong class="rw-wallet"><small>Saldo</small><span class="rw-total">${credits} CR</span></strong>`;
   const start=grid?`Sales en P${grid}`:'En parrilla';
   const score=`${points} ${points===1?'punto':'puntos'}`;
   let tag,title,summary,details='',primary,options='',crest='',showTrack=false;
@@ -67,17 +67,16 @@ export function renderRallyWelcome(vm){
       title=step==='cup1'?'Primera manga':'Última manga';
       crest=cup;
       summary=step==='cup1'?`Completa las dos mangas para ganar 700 CR y 12 cartas de tu ${carName}.`:'Termina la copa para ganar otros 350 CR y 6 cartas.';
-      details=fact('users-three','4 coches')+fact('flag-checkered',start);
+      details=fact('users-three','4 coches')+fact('flag-checkered',start)+(step==='cup2'?balance:'');
       primary=main('play','Correr gratis');
       showTrack=true;
       break;
     case 'upgrade':{
       tag='¡Copa completada!';
-      title='Mejora el motor';
-      summary='Has ganado 700 CR y 12 cartas. La mejora consume las 12 cartas y 200 CR.';
-      details=`<div class="rw-part">${mechanicalArt('engine',1)}<span>${carName}${vm.level?` · Nv. ${count(vm.level)}`:''}<small>${cards} / 12 cartas</small></span>${balance}</div>`;
-      primary=main('upgrade','Mejorar · 200 CR',credits>=200&&cards>=12);
-      options=action('later','Guardar para después');
+      title='Motor Sport';
+      summary='Tu primer motor es gratis. Instálalo en el taller y conserva tus cartas y créditos.';
+      details=`<div class="rw-part">${mechanicalArt('engine',1)}<span>${carName}<small>${cards} cartas</small></span>${balance}</div>`;
+      primary=main('upgrade','Ir al taller<i class="coach-tap" aria-hidden="true"></i>');
       break;
     }
     case 'invite':
@@ -111,7 +110,7 @@ export function renderRallyWelcome(vm){
       break;
     default:throw new RangeError('Paso de bienvenida desconocido');
   }
-  if(canLeave&&step!=='done')options+=action('home','Dejarlo para más tarde','rw-home');
+  if(canLeave&&step!=='done'&&step!=='upgrade')options+=action('home','Dejarlo para más tarde','rw-home');
   const loan=step==='grid';
   const track=showTrack&&course&&vm.trackName?clubIcon('map-pin')+escape(vm.trackName):'';
   const celebration=step==='done';
@@ -129,7 +128,7 @@ export function renderRallyWelcome(vm){
         ${step==='duel'?`<img class="rw-rival" src="${renderCar(vm.rivalId)}" alt="Rival · ${escape(catalogSlot(vm.rivalId).name)}">`: ''}
         <img class="rw-car" src="${renderCar(car)}" alt="" fetchpriority="high">
         ${step==='duel'?'':`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
-        ${vm.showProfile?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
+        ${vm.showProfile&&step!=='upgrade'?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
       </div>
     </div>
     <div class="rw-panel">

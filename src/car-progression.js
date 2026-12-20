@@ -16,11 +16,14 @@ export function loadout(state,id){
   return {owned,grade};
  });
 }
+// A single complimentary install during onboarding. Returning to the same
+// vehicle after the tutorial uses the regular catalogue again.
+export const starterMotor=(s,id)=>s.welcome?.step==='upgrade'&&s.welcome.starter===id&&(s.levels[id]||1)===1;
 export function partOffer(state,id,i,grade,prices){
  const slot=loadout(state,id)[i];
  if(!slot||!Number.isInteger(grade)||grade<0||grade>3)throw Error('Pieza desconocida');
  const milestone=!slot.owned&&grade===1;
- const cost=grade<=slot.owned?0:Math.round(prices[i]*[0,1,1.5,2][grade]);
+ const cost=grade<=slot.owned||i===0&&grade===1&&starterMotor(state,id)?0:Math.round(prices[i]*[0,1,1.5,2][grade]);
  const required=grade>slot.owned+1?parts[i].names[grade-1]
   :milestone&&i>(state.levels[id]||1)-1?parts[i-1].name:'';
  return {cost,required,milestone,installed:grade===slot.grade};

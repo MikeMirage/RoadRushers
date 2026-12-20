@@ -47,6 +47,18 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
   let primary=null;
   const paint=()=>{
     left.classList.toggle('pressed',[...pointers.values()].includes(-1));right.classList.toggle('pressed',[...pointers.values()].includes(1));
+    // Keep the steering decision immediate. Only the light over the grid eases.
+    let l,r;
+    for(const [id,side] of pointers){
+      if(side===-1)l=active.get(id);
+      if(side===1)r=active.get(id);
+    }
+    const aim=(button,p)=>{
+      if(!p||!button.style)return;
+      button.style.setProperty('--finger-x',p.x+'px');
+      button.style.setProperty('--finger-y',p.y+'px');
+    };
+    aim(left,l);aim(right,r);
     if(!feedback)return;
     const p=active.get(primary),input=pointers.get(primary),show=getOptions().touchMode==='trackpad'&&p&&input;
     feedback.hidden=!show;

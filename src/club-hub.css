@@ -334,7 +334,7 @@ body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing .current-time{
   display:flex;align-items:flex-start;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-time{
-  display:flex;align-items:center;gap:7px;margin:0;color:white;font:italic 800 19px/1 'Barlow Condensed',sans-serif;
+  display:flex;align-items:center;gap:7px;margin:0;color:#62d8ff;font:italic 800 21px/1 'Barlow Condensed',sans-serif;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #ghost-status{
   display:none;
@@ -343,7 +343,7 @@ body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing .lap-counter{
   display:flex;align-items:center;gap:7px;margin:0;padding:0;border:0;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) #lap-number{
-  margin:0;color:white;font:italic 800 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
+  margin:0;color:white;font:italic 800 clamp(24px,6.7vw,30px)/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing :is(#lap-time,.lap-counter)::before{
   content:'';width:16px;height:16px;background:white;

@@ -38,7 +38,7 @@ function roadMarkings(kind){
     bedColor=mix(paving,margins,smoothstep(.42,.8,a+.18*chip.b+(1.-town)*.44*mid.g));
     ${night?'':`
       float windrow=smoothstep(-1.52,-.14,a)*(.5+.5*sin(.22*m+x));
-      float debris=smoothstep(.25,.4,chip.b+.08*fine.r+.22*mid.g);
+      float debris=smoothstep(.25,.4,${autumn?'chip.b':'grit(vSkog.xz*8.1).b'}+.08*fine.r+.22*mid.g);
       debris*=clamp(.08+.26*smoothstep(-2.1,-.23,a)+windrow,0.,1.)*(1.-smoothstep(.4,1.3,a));
       vec3 petals=mix(${autumn?'vec3(.51,.032,.009),vec3(1.,.29,.021)':'vec3(.94,.38,.54),vec3(1.,.83,.82)'},fine.r+.5);
       bedColor=mix(bedColor,petals,debris*(1.-smoothstep(.1,.45,longAA)));

@@ -105,6 +105,13 @@ export class LapTracker extends CircuitTimer {
 }
 
 class RaceDrive extends DriveModel {
+  // A monotonic simulation clock keeps hit times valid across rescues,
+  // even while rolling or invisible. A fresh run clears the wear snapshot.
+  damageTime=0;
+  step(dt,input,surface,weather,pace,brake,throttle){
+    this.damageTime+=dt;
+    return this.stepVehicle(dt,input,surface,weather,pace,brake,throttle);
+  }
   applyImpact(hit){
     const wear=accumulateDamage(this,hit);
     if(wear===this.wear)return;
@@ -168,7 +175,7 @@ class RaceDrive extends DriveModel {
     if(!trunk&&this.pulseCooldown>0&&strength<=this.contactPulse.strength+.18)return;
     this.contactPulse={nx,nz,strength,trunk};this.pulseCooldown=.15;
   }
-  step(dt,input,surface,weather,pace,brake,throttle){
+  stepVehicle(dt,input,surface,weather,pace,brake,throttle){
     // Only a continued brake command at a complete stop selects reverse.
     // The short neutral interval lets a player stop without backing up.
     const pedal=Number(brake)||0;
@@ -212,6 +219,7 @@ class RaceDrive extends DriveModel {
     pose.contactPulse=this.contactPulse;
     pose.wear=this.wear;
     pose.damageTravel=this.distance;
+    pose.damageTime=this.damageTime;
     pose.reversing=this.reversing;
     pose.transmission=this.transmission;
     pose.throttle=this.transmission.pedal;
@@ -244,7 +252,7 @@ class RallyDrive extends RaceDrive {
     }
   }
 
-  step(dt,input,surface,weather,pace,brake=false,throttle=1){
+  stepVehicle(dt,input,surface,weather,pace,brake=false,throttle=1){
     if(this.rally.type==='forest')this.rally.forestTime+=dt;
     const before=this.rally.strike;
     this.stepRally(dt,input,surface,weather,pace,brake,throttle);
@@ -294,7 +302,7 @@ class RallyDrive extends RaceDrive {
       this.vx+=camber*this.road.nx;this.vz+=camber*this.road.nz;
     }
     state.vx=this.vx;state.vz=this.vz;state.skid=0;
-    super.step(dt,input,surface,weather,pace,brake,throttle);
+    super.stepVehicle(dt,input,surface,weather,pace,brake,throttle);
     if(this.respawned){ // Existing failed jump recovery on authored layouts.
       this.rally.penaltyTotal=state.penaltyTotal;
       return this;
