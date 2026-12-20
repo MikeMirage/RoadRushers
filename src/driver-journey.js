@@ -231,14 +231,21 @@ export function driverPlan(league,journey={}){
   if(shop&&stage.step>=3&&!final)options.splice(1,0,shop);
   if(stage.step>=3&&!final&&options.length<2)
     options.push({id:'chrono',label:'Contrarreloj',icon:'speed',hint:'Préstamo gratis'});
-  // A prize, a saved tournament and the final keep their own calls to action.
-  // Offer a short loop alongside a longer stage without adding a third choice.
+  week.options=options.slice(0,2);
+  // The short loop is a choice of race length. It must never displace
+  // a league entry, today's invitation or the next affordable part.
   if(!final&&primary.kind==='week'&&primary.ref!=='short'&&
      !shortTracks.includes(primary.ref==='today'?today.trackId:feature.trackId)){
-    const quick={id:'short',label:'Rally corto',icon:'speed',hint:'Gratis · 1 vuelta'};
-    const other=options.find(o=>o.id==='shop')||options[0];
-    options.splice(0,options.length,quick,...(other?[other]:[]));
+    const loop=weekRace(s,'short');
+    const same=week.options.find(o=>o.id==='today'&&today.trackId===loop.trackId||
+      o.id==='sprint'&&feature.trackId===loop.trackId);
+    // If the short drive is also the daily event, keep its bonus and
+    // one launch button. A duplicate quick entry would miss that bonus.
+    if(same){
+      same.short=true;
+      if(same.id==='today')same.hint='Corto · +'+invitation.bonus+' CR';
+      else same.label='Rally corto';
+    }else week.short={id:'short',track:loop.name};
   }
-  week.options=options.slice(0,2);
   return {...primary,week};
 }

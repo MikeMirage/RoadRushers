@@ -3,6 +3,7 @@ import {teamMark} from './team-liveries.js';
 import {duelShot,leagueCrest} from './league-art.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {clubIcon} from './club-ui.js';
+import {garageIcon} from './garage-icons.js';
 import {emblem} from './club-motion.js';
 import {renderWeekRoute} from './week-route-ui.js';
 import {awardName,modelName,driverPlan,starterMotor} from './driver-journey.js';
@@ -111,6 +112,13 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
   const invite=club&&!m.points;
   const rallyDuel=s.welcome&&m.kind==='duel';
   const action=rallyDuel?'Preparar duelo · '+m.fee+' CR':club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
+  const primary=launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'));
+  const short=m.week?.short;
+  const raceAction=short?`<div class="pilot-race-choice">${primary}
+    <button type="button" class="pilot-short" data-week-action="short" aria-label="Rally corto gratis · 1 vuelta en ${esc(short.track)}"${ready?'':' disabled'}>
+      <span>${garageIcon('speed',17)}Rally corto</span><small>Gratis · 1 vuelta</small>
+    </button>
+  </div>`:primary;
   const goal=m.kind==='collect'||m.second?meter('Cartas · '+modelName(m.car),m.second?m.target.count:m.count,m.second?m.target.need:m.need):
     m.kind==='duel'?meter('Dominio · '+m.level.name,m.points,m.level.masteryCap):'';
   const stakes=rallyDuel?`<div class="pilot-risk" aria-label="Balance del duelo sin extras">
@@ -130,7 +138,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
         ${club&&!rallyDuel?'':'<p>'+esc(why)+'</p>'}${goal}
         ${m.loaner?'<small>'+esc(modelName(m.loaner))+' · Préstamo de serie</small>':''}
         ${stakes||(note?`<div class="pilot-value">${emblem(m.fee?'coin':m.kind==='school'?'star':m.car?'card':'flag',20)}${esc(note)}</div>`:'')}
-        ${launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'))}
+        ${raceAction}
       </div>
     </section>
     <aside class="pilot-follow">
