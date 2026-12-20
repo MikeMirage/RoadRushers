@@ -1,8 +1,9 @@
 import * as T from 'three'
+import { makeFeatherFlags } from './feather-flags.js'
+import { LOOSE_RADIUS, stoneFootprint } from './rally-boulders.js'
 import { rallyAnchor, bindRallyPiece } from './rally-anchors.js'
 
-// All of the desert, including the foliage cutouts and the weathered arches,
-// fits in six instanced batches. All dimensions are in track metres.
+// Track metres throughout. Scenery is batched by material and silhouette.
 const tau=2*Math.PI
 
 function build(points,indices,colors,uv){
@@ -19,33 +20,42 @@ function ring(indices,start,i,n){
   indices.push(a-n,a,b,a-n,b,b-n)
 }
 
-// A tilted, eroded shelf, undercut on one face and slumping outwards on
-// the other. Unequal radii at every elevation break the stacked-disc shape.
-function sandstone(pebble){
+// Buried foot, battered wall, recessed bed and wind-polished cap. A broken
+// buttress and a wider shelf share the same stone, but have different ridges.
+const sections=22
+function sandstone(pebble,fin=false){
   const profile=pebble?
-    [[-.56,.38,0x783443],[.04,.52,0xb84a29],[.52,.49,0xeb7334],[.9,.31,0xffa553],[1,0,0xffc06b]]:
-    [[-.55,.49,0x7a3740],[-.01,.56,0xa43731],[.1,.56,0xc34b30],[.29,.47,0xec7334],
-     [.35,.41,0xc55030],[.41,.385,0xa03735],[.45,.406,0xd85127],
-     [.54,.422,0xe26d30],[.66,.392,0xe76c2e],[.77,.31,0xea7234],
-     [.91,.317,0xf48038],[.981,.26,0xffaa55],[1,0,0xffb95c]]
-  const n=pebble?10:19,positions=[],colors=[],indices=[]
+    [[-.56,.38,0x76363e],[.06,.52,0xa7462c],[.53,.49,0xe46b33],[.87,.38,0xff9c4e],[1,0,0xffba61]]:
+    fin?
+    [[-.53,.49,0x75323c],[0,.536,0x973132],[.16,.49,0xc95531],[.28,.475,0xe78343],
+     [.32,.416,0xa43f2c],[.37,.41,0xb14727],[.67,.39,0xe97735],[.74,.337,0xb9462c],
+     [.8,.348,0xe4642d],[.91,.319,0xf98e40],[.96,.275,0xffaa4f],[.994,.177,0xffbe68],[1,0,0xfda851]]:
+    [[-.54,.51,0x763044],[.01,.535,0x9a372e],[.19,.499,0xd76030],[.31,.442,0xeb7637],
+     [.43,.403,0xb84b2c],[.47,.376,0x99372d],[.53,.421,0xde5b29],[.61,.424,0xee7534],
+     [.8,.401,0xed7032],[.9,.37,0xfa8e40],[.959,.324,0xffae55],[.995,.235,0xffbb60],[1,0,0xffb057]]
+  const n=pebble?10:sections,positions=[],colors=[],indices=[]
   for(const [j,[v,r,tint]] of profile.entries()){
     const color=new T.Color(tint)
-    if(r===0){
-      // A common summit produces a continuous highlight across the crown.
+    const lean=fin?-.127:.066, drift=fin?.048:-.063
+    if(!r){
       const top=positions.length/3
-      positions.push(.096*v,v,-.15*v);colors.push(color.r,color.g,color.b)
+      positions.push(lean,v,drift);colors.push(color.r,color.g,color.b)
       for(let i=0;i<n;i++)indices.push(top-n+i,top,top-n+(i+1)%n)
       break
     }
     for(let i=0;i<n;i++){
-      const a=tau*i/n,cut=Math.sin(3*a+.6*v)+.61*Math.cos(5*a-.85)
-      const erosion=.13*cut+.074*Math.sin(2*a+v*2.7)+.09*Math.cos(a+v*4)
-      const wall=.5+.5*Math.sin(a-.84)
-      const radius=r*(1+erosion+(pebble?0:.26*(.51-wall)*Math.sin(v*12)))
-      const y=v+r*(.082*cut+.105*Math.cos(2*a+.18*v)+.06*Math.cos(a))+.095*r*Math.sin(3*a+v*5.)
-      positions.push(radius*Math.cos(a)+.096*v,y,radius*Math.sin(a)-.15*v)
-      const value=.97+.095*Math.cos(a*2+v*2)+.043*cut
+      const a=tau*i/n,x=Math.cos(a),z=Math.sin(a)
+      const cut=Math.sin(3*a+.6*v)+.61*Math.cos(5*a-.85)
+      const scarp=Math.max(0,Math.cos(a+(fin?.53:2.34)-.5*v))**10
+      const rib=Math.sin(3*a+v*.72+(fin?2.3:0))
+      const square=1/Math.pow(x**4+z**4,.25)
+      const edge=pebble?1+.076*cut+.064*Math.cos(a+v*3):
+        1+.057*rib+.037*cut+.72*(square-1)-.128*scarp+.033*Math.sin(a*7+v)
+      const radius=r*edge
+      const strata=.058*cut+.079*Math.cos(2*a+.2*v)+.073*Math.cos(a+(fin?1.8:0))
+      const y=v+r*strata+.025*Math.sin(v*3.8+2*a)*r
+      positions.push(radius*x+lean*v,y,radius*z+drift*v)
+      const value=1+.06*rib-.19*scarp+.035*cut
       colors.push(color.r*value,color.g*value,color.b*value)
       if(j)ring(indices,n*j,i,n)
     }
@@ -55,6 +65,8 @@ function sandstone(pebble){
 
 function rockMaterial(){
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  // Receiver top faces must not sample their own sunlit depth (striping).
+  mat.shadowSide=T.BackSide
   mat.customProgramCacheKey=()=> 'weathered-copper'
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec4 stone;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -63,17 +75,20 @@ function rockMaterial(){
     shader.fragmentShader='varying vec4 stone;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
         float curl=sin(7.6*stone.x+stone.w+2.7*stone.y)+.44*sin(12.6*stone.z+6.2*stone.y);
-        float bed=stone.y+.034*curl+.019*sin(14.2*stone.x+6.5*stone.z);
-        float section=fract(4.5*bed+.57*sin(stone.w));
-        float hair=abs(fract(section*3.+.41*curl)-.47);
-        float erosion=1.-smoothstep(.73,1.,stone.y);
-        float band=smoothstep(.02,.14,section)*(1.-smoothstep(.28,.53,section));
-        float line=1.-smoothstep(.02,.14+fwidth(bed)*7.,hair);
-        float split=sin(8.3*stone.x+5.*stone.z+stone.w+.2*curl+.35*bed);
-        float crack=(1.-smoothstep(.0,.088,abs(split)))*smoothstep(-.34,.66,sin(7.*bed+stone.w));
-        float grain=sin(dot(stone.xyz,vec3(34.,54.,32.)))*sin(dot(stone.xyz,vec3(24.,19.,36.)));
-        diffuseColor.rgb*=1.+.027*grain+.054*curl+erosion*(.03-.17*band-.13*line-.26*crack);
-        diffuseColor.g*=1.-.15*erosion*band;
+        float bed=stone.y+.021*curl+.022*sin(8.*stone.x+6.5*stone.z+stone.w);
+        float edge=abs(fract(3.4*bed+.24*sin(stone.w))-.36);
+        float wear=1.-smoothstep(.82,1.,stone.y);
+        float band=1.-smoothstep(.01,.091,edge);
+        float aa=max(fwidth(bed)*3.4,.004);
+        float lip=1.-smoothstep(.002,.016+aa,abs(edge-.088));
+        float joint=sin(8.*stone.x+3.6*stone.z+stone.w+.19*curl+.2*bed);
+        float fissure=(1.-smoothstep(.012,.064+fwidth(joint),abs(joint)))*
+          smoothstep(.08,.94,sin(6.*bed+stone.w));
+        float grit=sin(dot(stone.xyz,vec3(96.,84.,62.)))*sin(dot(stone.xyz,vec3(128.,51.,103.)));
+        float cap=smoothstep(.87,.993,bed+.016*grit);
+        diffuseColor.rgb*=1.+.019*grit+.043*curl+wear*(-.24*band+.15*lip)-.23*fissure;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.57,.18),.28*cap);
+        diffuseColor.rgb*=mix(vec3(.72,.59,.75),vec3(1.),smoothstep(-.09,.31,stone.y));
       `)
       .replace('#include <opaque_fragment>',`
         float shade=1.-smoothstep(.042,.76,reflectedLight.directDiffuse.r/max(diffuseColor.r,.001));
@@ -233,7 +248,10 @@ export function copperCanyon(root,circuit,ground,landmarks){
     return (x,y,z,w,h,l,_color,_shape,tilt=0)=>{
       pivot.position.set(p.x+x*c+z*s,p.height+y-h*.25,p.z+z*c-x*s)
       pivot.rotation.set(tilt,yaw,0,'YXZ');pivot.scale.set(w,h*.86,l);pivot.updateMatrix()
-      props[1].push([pivot.matrix.clone(),.82+.06*y])
+      // Only the two grounded abutments are solid. The lintel stays clear.
+      const pos=pivot.position
+      const pillar=y<1?rallyAnchor('rock',pos.x,p.height,pos.z,.46*Math.min(w,l),h):null
+      props[1].push([pivot.matrix.clone(),.82+.06*y,pillar])
     }
   })
   const palms=[]
@@ -344,7 +362,10 @@ export function copperCanyon(root,circuit,ground,landmarks){
     if(m>132&&m<185)continue
     shelf(m,rand()>.5?1:-1,.25+rand()*.4,1.8+rand()*1.81,1.15+rand()*.51)
   }
-  const shape=[sandstone(false),sandstone(true),cactus(),yucca(),grass(),datePalm()]
+  const outcrops=props[0]
+  props[0]=outcrops.filter((_,i)=>i%3!==1)
+  props.push(outcrops.filter((_,i)=>i%3===1))
+  const shape=[sandstone(false),sandstone(true),cactus(),yucca(),grass(),datePalm(),sandstone(false,true)]
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   mat.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
@@ -354,14 +375,42 @@ export function copperCanyon(root,circuit,ground,landmarks){
   const rock=rockMaterial(),leaves=foliageMaterial()
   props.forEach((items,i)=>{
     if(!items.length){shape[i].dispose();return}
-    const mesh=new T.InstancedMesh(shape[i],i<2?rock:i<4?mat:leaves,items.length)
+    const mesh=new T.InstancedMesh(shape[i],i<2||i===6?rock:i<4?mat:leaves,items.length)
     const c=new T.Color()
     items.forEach(([matrix,value,anchor],n)=>{
       mesh.setMatrixAt(n,matrix);mesh.setColorAt(n,value.isColor?value:c.setRGB(value,value,value))
+      if(anchor?.kind==='rock'&&anchor.radius>=LOOSE_RADIUS)
+        anchor.hull=stoneFootprint(shape[i],matrix,i===1?10:sections,anchor.y)
       bindRallyPiece(mesh,n,anchor)
     })
-    mesh.name=['sandstone','cobbles','saguaro','yucca','grass','venue-leaf'][i]
+    mesh.name=['sandstone','cobbles','saguaro','yucca','grass','venue-leaf','sandstone-buttress'][i]
     mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere()
     root.add(mesh)
   })
+  dressCanyon(root,circuit,ground)
+}
+
+// Short photo points at the gantry and the canyon lookout. Measure from
+// the usable shoulder, not a fixed centre-line offset on wider layouts.
+function dressCanyon(root,circuit,ground){
+  const sites=[]
+  const rows=[
+    [-10.8,1,'pulsora'],[-10.8,-1,'gripzen'],
+    [-5.2,1,'zumvia'],[-5.2,-1,'frozik'],
+    [-.64,1,'prl-blue'],[-.64,-1,'prl-red'],
+    [3.85,1,'prl'],[3.85,-1,'prl-night'],
+    [192,-1,'zumvia'],[197.3,-1,'prl-blue'],[202.6,-1,'pulsora'],
+  ]
+  for(const [m,side,brand] of rows){
+    const u=(1+m/circuit.length)%1,hero=brand.startsWith('prl')
+    // The spar sits on the left of the print as seen from the grid.
+    const offset=side*(circuit.widthAt(u)*.5+1.44)+.53
+    const q=circuit.at(u,offset),{height,d}=ground.at(q.x,q.z)
+    if(d<.7||height<-.25||ground.isWet?.(q.x,q.z))continue
+    sites.push({x:q.x,y:height-.035,z:q.z,brand,
+      heading:q.heading+Math.PI+side*.28,scale:hero?1.08:.95})
+    ground.shade(q.x,q.z,.54,.46)
+  }
+  const flags=makeFeatherFlags(sites,root.userData.clock)
+  if(flags)root.add(flags)
 }

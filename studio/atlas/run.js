@@ -16,7 +16,7 @@ import {variants} from './pistas.js'
 const el=s=>document.getElementById(s)
 const params=new URLSearchParams(location.search)
 const carStyle=styleFlags(params.get('estilo'))
-let lakeTest=false,rollTest=false
+let lakeTest=false,rollTest=false,flagTime=Infinity
 const id=Object.hasOwn(variants,params.get('tipo'))?params.get('tipo'):'sahara'
 const choices=['a','b','c']
 const chosen={"sahara":"b","norway":"a","reunion":"a","woodland":"a","grandprix":"a","amalfi":"b","tokyo":"a","bund":"c","pyrenees":"b"}
@@ -38,7 +38,12 @@ let blur=0,soft=0
 let car,driver,timer=0,manual=false,last=0,acc=0,paused=false,exposure=1,bed=null,initialColor=null,animate
 const keys=new Set(),fingers=new Map()
 el('back').href='./index.html?ver='+(params.get('ver')==='motor'?'motor':'concept')+'#'+id
-const trial=params.has('taller')&&catalog.find(c=>c.id===params.get('coche'))
+const library=location.pathname.endsWith('/advertising-library.html')
+if(library){
+  el('back').href='./advertising-library.html'
+  el('back').title='Volver a las marcas'
+}
+const trial=!library&&params.has('taller')&&catalog.find(c=>c.id===params.get('coche'))
 let demoKit
 if(trial){
   try{demoKit=validateKit(trial.id,JSON.parse(params.get('taller')))}catch{demoKit=readKit(trial.id)}
@@ -95,10 +100,13 @@ function restart(){
   // Start on the timed route. Only the starting pose changes, so an
   // early manual turn can still avoid the boulder or the water entirely.
   rollTest=params.get('demo')==='vuelco'&&id==='sahara'
-  driver.reset(circuit,lakeTest?.746:rollTest?.2809135:views[id]);driver.y=driver.road.y
+  const flags=params.get('demo')==='banderas'&&id==='sahara'
+  el('panel').classList.remove('intro')
+  flagTime=flags&&v===1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Infinity
+  driver.reset(circuit,lakeTest?.746:rollTest?.2809135:flags?.963:views[id]);driver.y=driver.road.y
   if(lakeTest)driver.previousPose.heading=driver.heading+=Math.PI*.5
   if(rollTest)driver.previousPose.heading=driver.heading=.4872049
-  driver.speed=rollTest?27:18
+  driver.speed=rollTest?27:flags?5:18
   driver.vx=driver.speed*Math.sin(driver.heading);driver.vz=driver.speed*Math.cos(driver.heading)
   driver.pitch=Math.atan(driver.road.grade);driver.roll=driver.road.bank
   driveMode(false);keys.clear();fingers.clear();acc=last=0;world.cameraReady=false;world.resetDrivingEffects();draw()
@@ -143,6 +151,13 @@ window.addEventListener('resize',resize)
 const showMenu=open=>{el('settings').hidden=!open;el('panel').classList.remove('light');el('tune').textContent='Ajustes'}
 el('tune').onclick=()=>showMenu(el('settings').hidden)
 el('done').onclick=()=>showMenu(false)
+el('stage').hidden=id!=='sahara'
+el('scene').value=params.get('demo')||'tramo'
+el('scene').onchange=()=>{
+  params.set('demo',el('scene').value)
+  if(v!==1)appearance(1)
+  restart();showMenu(false);pause(false)
+}
 el('clear').onclick=()=>{showMenu(false);el('panel').classList.add('light');el('tune').textContent='+'}
 el('reset').onclick=()=>{for(const id of ['tone','exposure','blur','soft']){el(id).value=100;el(id).oninput()}restart();showMenu(false)}
 for(const key of ['blur','soft'])el(key).oninput=()=>{
@@ -162,10 +177,41 @@ const fr=VEHICLES.find(v=>v.id==='c7-sport')
 const previewCars=[...VEHICLES,silviaTrial(fr)]
 el('car').onchange=()=>{car=previewCars.find(v=>v.id===el('car').value);useStudioCar(world,car.id,.753,trial?(trial.id===car.id?demoKit:readKit(car.id)):null,carStyle);restart()}
 const down=code=>keys.has(code)||Array.from(fingers.values()).includes(code)
+// Two establishing shots for the flag review only. No simulated time passes
+// during the insert. A steering input cuts straight to the normal chase rig.
+function flagShot(delta){
+  flagTime+=delta
+  const {camera,renderer,renderPipeline}=world
+  const first=flagTime<2.8
+  const u=first?flagTime/2.8:(flagTime-2.8)/2.4
+  if(first){
+    camera.position.set(10.4-1.7*u,5.05-1.05*u,-7.75+.24*u)
+    camera.lookAt(7.38,2.87,-.42)
+  }else{
+    camera.position.set(3.76+.78*u,4.75-.72*u,-17.27-.49*u)
+    camera.lookAt(5.96,2.69,-11.61)
+  }
+  camera.fov=first?46:53
+  camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  world.waveTime.value+=delta
+  renderer.shadowMap.needsUpdate=true
+  renderPipeline.render(delta,first?7:6.5)
+}
 function frame(now){
   const delta=last?Math.min(.08,(now-last)*.001):0;last=now
   requestAnimationFrame(frame)
   if(paused||document.hidden)return
+  const insert=flagTime<5.2&&!manual&&v===1
+  if(insert){
+    el('panel').classList.add('intro')
+    flagShot(delta)
+    return
+  }
+  if(flagTime!==Infinity){
+    flagTime=Infinity
+    el('panel').classList.remove('intro')
+    world.cameraReady=false
+  }
   acc+=delta
   const left=down('ArrowLeft'),right=down('ArrowRight')
   el('left').classList.toggle('down',left);el('right').classList.toggle('down',right)

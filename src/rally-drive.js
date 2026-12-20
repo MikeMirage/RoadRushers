@@ -71,6 +71,7 @@ class RallyDrive extends RaceDrive {
     }
     if(state.roll){
       rollTick(this,dt);
+      resolveBoulders(this,dt,true);
       if(!state.roll){
         if(this.road.edgeDistance<=0){
           state.offTime=0;state.progress=this.road.progress;

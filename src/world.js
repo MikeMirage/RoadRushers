@@ -293,6 +293,7 @@ export class World {
     this.car.rotation.set(attitude?.pitch||0,drive.heading,attitude?.roll||0,'YXZ');
     if(flip){
       this.car.position.y+=flip.lift;
+      if(this.rally)this.rally.centre.y=this.car.position.y+.55*Math.cos(flip.roll);
       drive={...drive,grounded:false};
     }
     if(sink)this.car.position.y-=sink.depth;

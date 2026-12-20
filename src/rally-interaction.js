@@ -171,7 +171,10 @@ export class RallyInteraction {
     }
     item.time=0;
     item.axis=new T.Vector3().crossVectors(up,new T.Vector3(ax,0,az));
-    if(p.kind==='rock'){
+    if(p.kind==='flag'){
+      // A spring-loaded base gives way but never impedes a rally excursion.
+      item.angle=Math.min(1.36,.48+speed*.046);
+    }else if(p.kind==='rock'){
       const v=Math.min(13,speed*(.72-p.radius*.64));
       item.vx=ax*v;item.vz=az*v;item.vy=v*.32;
       item.spin=v/Math.max(.14,p.radius);
@@ -211,6 +214,18 @@ export class RallyInteraction {
       pivot.quaternion.copy(item.turn);
       this.insert(item);
       if(!item.vy&&Math.abs(item.vx)+Math.abs(item.vz)<.08)this.active.delete(item);
+    }else if(p.kind==='flag'){
+      // Hold while a wheel is still on the base, then damp the return.
+      if(this.touching.has(item))item.time=Math.min(item.time,.14);
+      const released=Math.max(0,item.time-.14);
+      if(released>1.18){
+        setPiece(p.pieces[0],item.rest[0]);
+        this.active.delete(item);
+        this.moved.delete(item);
+        return;
+      }
+      const angle=item.angle*smoothstep(item.time,0,.14)*Math.cos(10*released)*Math.exp(-4.6*released);
+      pivot.quaternion.setFromAxisAngle(item.axis,angle);
     }else if(item.angle){
       const t=Math.min(1,item.time/.89);
       const tip=t*t*(1.52-.52*t);

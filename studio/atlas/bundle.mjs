@@ -54,6 +54,10 @@ async function standalone(page,input,dest,cars=false){
  }}],build:{target:'es2022',write:false,lib:{entry:resolve(root,input),name:'PRL',formats:['iife']}}})
  let code=(Array.isArray(compiled)?compiled:[compiled]).flatMap(b=>b.output).find(x=>x.type==='chunk').code
  let html=await fs.readFile(resolve(root,page),'utf8')
+ if(!cars)for(const font of ['lectura','titular']){
+   const path='tipos/'+font+'.woff2'
+   html=html.replace('../identity/'+path,'data:font/woff2;base64,'+await b64('studio/identity/'+path))
+ }
  if(cars){
    let css=await fs.readFile(resolve(root,'studio/p2/studio.css'),'utf8')
    css=css.replace("@import './cinema.css';",await fs.readFile(resolve(root,'studio/p2/cinema.css'),'utf8'))

@@ -250,6 +250,7 @@ export class DriftEffects {
 
   reset() {
     for(const entry of this.followers??[])entry.time=0;
+    this.lastRockStrike=null;this.wasRolling=false;
     this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.wasInWater=false; this.activeCount = 0;
     this.trailGeometry.setDrawRange(0, 0);
     this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;
@@ -296,6 +297,15 @@ export class DriftEffects {
     const strength=Math.min(1,Math.max(0,(drive.speed-2)/18)+(drive.slip||0)*.6);
     this.trailGeometry.attributes.position.clearUpdateRanges();
     this.trailGeometry.attributes.aPrint.clearUpdateRanges();
+    if(running&&sand&&stage){
+      const hit=drive.rockStrike;
+      if(!drive.recovering&&!drive.inWater){
+        if(hit&&this.lastRockStrike!==hit)this.sandBurst(drive,hit);
+        if(this.wasRolling&&!drive.rollover&&touching&&drive.landing>.2)this.sandBurst(drive);
+      }
+      this.lastRockStrike=hit;
+      this.wasRolling=!!drive.rollover;
+    }
     if(running&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
     if ((sliding||throwing) && this.hasLastTires) {
       if(!drive.inWater&&!this.wasInWater&&(sliding||onLooseGround))for(let side=0;side<2;side++)
@@ -383,6 +393,28 @@ export class DriftEffects {
   dustRandom(){
     this.dustSeed=(Math.imul(this.dustSeed,1664525)+1013904223)>>>0;
     return this.dustSeed/4294967296;
+  }
+
+  // Reuse the existing dust pool. Fan sand away from the contact patch
+  // on impact. Kick out a lower, bilateral puff when the tyres touch down.
+  sandBurst(drive,hit){
+    const strength=Math.min(1,hit?.strength??drive.landing);
+    const fx=hit?.nx??Math.sin(drive.heading),fz=hit?.nz??Math.cos(drive.heading);
+    const at={x:hit?.x??drive.x,y:drive.groundY??drive.y??0,z:hit?.z??drive.z};
+    const count=6+Math.floor(strength*12);
+    for(let i=0;i<count;i++){
+      const side=i%2?1:-1,stone=i%3!==0;
+      const angle=hit?(this.nextDust()-.5)*2.3:side*(1.16+this.nextDust()*.91);
+      const c=Math.cos(angle),s=Math.sin(angle),ax=fx*c+fz*s,az=fz*c-fx*s;
+      const index=this.smokeIndex%SMOKE_COUNT;
+      this.emit(at,at,0,ax,az,side,strength,ROOST.sand,stone,i%2===0);
+      const p=this.particles[index];
+      const kick=(stone?3.6:1.5)*(strength+.27+this.nextDust()*.66);
+      p.vx=-ax*kick;p.vz=-az*kick;
+      if(!hit)p.vy*=.74;
+      if(stone)p.life=p.duration=2*p.vy/p.gravity;
+      else {p.size*=.72;p.opacity*=.68;}
+    }
   }
 
   emit(tire,prev,mix,fx,fz,side,strength,loose,stone,inner=false,drift=0){

@@ -5,8 +5,11 @@ import {OFF_COURSE_LIMIT} from './rally-stage.js';
 export function trip(car,closing,side,halfWidth){
   const r=car.rally;
   const lateral=closing*Math.abs(side);
+  // A tyre caught almost side-on can trip the car at a slightly lower
+  // normal speed than a bumper strike. A scrape still needs real impulse.
+  const minimum=13-Math.max(0,Math.abs(side)-.6)*2.5;
   if(r.roll||r.sink||r.offTime>OFF_COURSE_LIMIT-1.5||car.speed<19||
-     closing<13||Math.abs(side)<.34||lateral<8.5)return;
+     closing<minimum||Math.abs(side)<.34||lateral<8.5)return;
   const energy=Math.min(1,(lateral-8.5)/6);
   r.roll={age:0,duration:1.02+.16*energy,sign:Math.sign(side),halfWidth,energy};
 }
@@ -15,9 +18,12 @@ export function trip(car,closing,side,halfWidth){
 // follows a ballistic arc, bounded below by the rotated support rectangle.
 export function rollPose(state){
   const u=Math.min(1,state.age/state.duration);
-  const roll=state.sign*2*Math.PI*u;
+  const phase=2*Math.PI*u;
+  // The tyre climbs first, the shell tucks in mid-air, the suspension
+  // takes the last part of the rotation. One full turn at any tick rate.
+  const roll=state.sign*(phase-.48*Math.sin(phase));
   const centre=.72*state.halfWidth;
-  const pitch=.095*Math.sin(2*Math.PI*u);
+  const pitch=(.13+.09*state.energy)*Math.sin(phase);
   const rise=4.905*state.duration**2*u*(1-u);
   const support=state.halfWidth*Math.abs(Math.sin(roll))+centre*(Math.abs(Math.cos(roll))-1);
   const lift=centre*(1-Math.cos(roll))+Math.max(rise,support);
@@ -46,6 +52,8 @@ export function rollTick(car,dt){
   if(spin.age+1e-9<spin.duration)return;
   r.roll=null;
   car.landing=.72+.26*spin.energy;
-  car.rollVelocity=spin.sign*.36;
+  car.heave=-.052*car.landing;
+  car.rollVelocity=spin.sign*.54;
+  car.pitchVelocity=-.32*car.landing;
   car.edgeCooldown=.19;
 }
