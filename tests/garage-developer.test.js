@@ -56,6 +56,12 @@ test('Developer includes four Norwegian, four desert, two Swedish and three Japa
   const view=developerMenu(league,new Set(),'coda',true,'home');
   assert.equal((view.match(/data-dev-track=/g)||[]).length,48);
   assert.match(view,/data-dev-track="norway-eight"/);
+  const studies=view.match(/<section[^>]*data-dev-study[^>]*>[\s\S]*?<\/section>/g)??[];
+  assert.equal(studies.length,3);
+  for(const study of studies){
+    assert.match(study,/data-study-width/);
+    assert.doesNotMatch(study,/sweden-mill/);
+  }
   assert.equal(developerPractice('norway-eight','cascada','coda'),null);
   assert.ok(developerPractice('norway-cascade','cascada','coda'));
   assert.equal(developerPractice('norway-cascade','barranco','coda'),null);

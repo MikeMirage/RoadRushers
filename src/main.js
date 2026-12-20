@@ -2118,7 +2118,7 @@ function setupInput(){
     const route=e.target.closest('[data-dev-track],[data-dev-race]');
     if(route&&state==='hub'&&journeyView==='developer'&&!raceLaunching){
       developerCar=$('dev-car').value;developerField=Number($('dev-field').value);
-      const card=route.closest('.dev-study');
+      const card=route.closest('[data-dev-study]');
       const id=route.dataset.devRace||route.dataset.devTrack;
       const options=card?devStudies[id]={
         art:card.querySelector('[data-study-art]')?.value,width:card.querySelector('[data-study-width]').value

@@ -161,7 +161,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       </button>
       ${raceButton(skog)}
     </section>
-    <section class="dev-atlas dev-study">
+    <section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${mill.id}">
         <img class="dev-art" src="${base}assets/prl/courses/${mill.id}.webp" alt="">
         <span>Suecia · ${mill.length} km</span>
@@ -176,7 +176,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       ${forestStudies().map(({track,label,description,looks})=>{
         const {id}=track,state=studies[id]??{};
         const {length}=circuitPreview(track);
-        return `<section class="dev-atlas dev-study">
+        return `<section class="dev-atlas dev-study" data-dev-study>
           <button type="button" data-dev-track="${id}">
             <img class="dev-art" src="${base}assets/prl/courses/${id}.webp" alt="">
             <span>${label} · ${length} km</span>
