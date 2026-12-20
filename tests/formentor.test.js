@@ -15,7 +15,7 @@ test('Formentor climbs to a single 180° turn and descends on an adjacent road',
   assert.deepEqual(c.layout.crossings,[]);
   assert.deepEqual(c.layout.errors,[]);
   const starts=Object.keys(formentorSections).map(key=>mallorcaPracticeSection(c,key).metres);
-  assert.deepEqual(starts,[s.creueta,s.colomer,s.albercutx,s.baixada,s.platja,s.fumat,s.ferestes,s.far]);
+  assert.deepEqual(starts,[s.creueta,s.colomer,s.albercutx,s.baixada,s.platja,s.fumat,s.ferestes,s.far,s.meta]);
   const hairpins=c.layout.sections.filter(part=>part.spec.angle===180);
   assert.equal(hairpins.length,1);
   const [turn]=hairpins;

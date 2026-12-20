@@ -14,7 +14,7 @@ import {buildVenueBackdrop} from '../src/time-attack-venue.js';
 const routes=mallorcaCourses().map(t=>new Circuit(t));
 const [city,serra,cape]=routes;
 
-test('all 23 Mallorca starts use the same course, clock and weather as a flying lap',()=>{
+test('all 24 Mallorca starts use the same course, clock and weather as a flying lap',()=>{
   let count=0;
   for(const c of routes){
     const {id,mallorca}=c.config;
@@ -39,13 +39,20 @@ test('all 23 Mallorca starts use the same course, clock and weather as a flying 
       assert.ok(Math.abs(p.progress-s.progress)<.001);
       assert.equal(p.forestTime,s.forestTime);
       const w=mallorcaWeather(mallorca,p.forestTime,p.progress);
-      if(key==='far')assert.ok(w.night>.95&&w.rain>.6);
+      if(key==='far'||key==='meta')assert.ok(w.night>.95&&w.rain>.6);
       if(key==='riera')assert.ok(w.rain>.6&&w.water>.65);
       if(key==='seu')assert.equal(w.rain,0);
+      // Even with the automatic throttle, drivers can take two seconds
+      // to check their surroundings before making the first input.
+      const {surface,weather,pace}=trial.settings;
+      for(let i=0;i<240;i++){
+        d.step(1/120,0,surface,weather,pace,false);
+        assert.ok(Math.abs(d.road.offset)<c.widthAt(d.road.progress)*.5-1,key);
+      }
       count++;
     }
   }
-  assert.equal(count,23);
+  assert.equal(count,24);
 });
 
 test('the fast wheel sampler matches road, camber, raised paving, ledges and water',()=>{

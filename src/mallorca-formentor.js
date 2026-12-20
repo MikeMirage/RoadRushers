@@ -4,7 +4,7 @@ import {smoothStep as smooth} from './rally-stage.js';
 export const formentorSections={
   creueta:'Coll de la Creueta',colomer:'Mirador des Colomer',albercutx:'Talaia d’Albercutx',
   baixada:'Baixada de la Talaia',platja:'Platja de Formentor',fumat:'Túnel del Fumat',
-  ferestes:'Penya-segats del cap',far:'Far de Formentor'
+  ferestes:'Penya-segats del cap',far:'Subida al faro',meta:'Far de Formentor'
 };
 
 // Distances compressed for a single stage. The two sides of the watchtower

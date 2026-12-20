@@ -13,8 +13,12 @@ const ground={palma:palmaGround,tramuntana:tramuntanaGround,formentor:formentorG
 export function mallorcaPracticeSection(c,key){
   const label=mallorcaSections[c.config.mallorca]?.[key];
   if(!label||!Object.hasOwn(c.config.markers,key))return null;
-  const metres=sites(c)[key];
-  return {label,metres,progress:metres/c.length,speed:17,turn:0,offset:0,forestTime:metres/24};
+  // Hand control over on a straight with room to look ahead. The cathedral
+  // and the stream come into view just beyond their entry bends.
+  const first=c.layout.sections[c.config.markers[key]];
+  const exit=key==='seu'||key==='riera';
+  const metres=exit?first.to+1:first.spec.angle?first.from-51:first.from;
+  return {label,metres,progress:metres/c.length,speed:key==='portella'?12:17,turn:0,offset:0,forestTime:metres/24};
 }
 export function mallorcaSection(c,m){
   const mallorca=c.config.mallorca,p=m/c.length;
