@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {AutoBox} from './gearbox.js'
-import {powertrains} from '../../src/powertrain.js'
+import {studioPowertrains as powertrains} from '../../src/powertrain.js'
 
 // A 512 m closed circuit, sampled by distance. Opposite half-laps share
 // a curvature profile so position and heading meet exactly at the cut.

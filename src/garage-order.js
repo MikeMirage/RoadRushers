@@ -3,10 +3,10 @@ import {slotKeys} from './catalog-slot.js';
 // Presentation classes describe the body, independently of the homologated
 // timing profiles and their P1–P3 eligibility.
 const models={
-  Standard:['borough','kafer','classic','mustang','charger','hachiro','superbird'],
-  Sports:['julia','apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992'],
-  Offroad:['raptor','buggy','trailmaster','titan','dune'],
-  Supersports:['jag','viper','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','volt']
+  Standard:['borough','kafer','classic','mustang','charger','hachiro','superbird','gulf-gt','b95','speed56','belle-57','paris-2','burbuja','d21'],
+  Sports:['julia','apex','velo','c7-sport','vier','hakone','aichi','rotor','midori','s15','delta','stratos','turbine','c992','stern-a','suzuka','ingol','fuji','azur','vantor','munich','crown','boxer-s','fiera','silber-300','sovereign-e','siete','cyber','montane-110','rocoso','fenix77','stinger63','tempesta','boreal22','selene4','ingol-s','lago37','kaze240','sakura-na','hako71','sen-2'],
+  Offroad:['raptor','buggy','trailmaster','titan','dune','stelva','ursa-sv','cayen','ranger-sv'],
+  Supersports:['jag','viper','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','volt','tridente','p1','spyder','zen','alsace16','zeta-c','iska','serpe','yang','neyo']
 };
 export const garageClasses=Object.keys(models);
 const classes=new Map(Object.entries(models).flatMap(([name,ids])=>ids.map(id=>[id,name])));

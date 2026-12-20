@@ -10,8 +10,9 @@ import {TestPilot} from '../../src/test-pilot.js'
 import {FIXED_STEP as dt} from '../../src/timing.js'
 import {applyDirection} from '../tramos/direccion.js'
 import {useStudioCar} from '../tramos/vehiculo.js'
-import {catalog} from '../p2/cars.js'
-import {silviaTrial} from '../p2/silvia.js'
+import {studioCatalog as catalog} from '../p2/cars.js'
+import {VEHICLES as approved} from '../../src/game-catalog.js'
+import {fitPowertrain} from '../../src/powertrain.js'
 import {styleFlags,styleName} from '../p2/anime.js'
 import {readKit,validateKit} from '../p2/fitment.js'
 import {variants} from './pistas.js'
@@ -211,10 +212,17 @@ el('pause').onclick=()=>pause(!paused)
 Array.from(el('abc').children).forEach((b,i)=>b.onclick=()=>{if(v!==i)appearance(i)})
 for(const item of catalog)el('car').add(new Option(item.name,item.id))
 el('car').value=trial?.id||'raptor'
-// Trial only. Reuse the current FR calibration until the S15 is balanced.
-const fr=VEHICLES.find(v=>v.id==='c7-sport')
-const previewCars=[...VEHICLES,silviaTrial(fr)]
-el('car').onchange=()=>{car=previewCars.find(v=>v.id===el('car').value);useStudioCar(world,car.id,.753,trial?(trial.id===car.id?demoKit:readKit(car.id)):null,carStyle);restart()}
+// A workshop ID need not be a save ID. Drive the exact selected body.
+const previewCars=catalog.map(o=>{
+  const stock=approved.find(v=>v.model===o.id)
+  if(stock)return {...stock,id:o.id}
+  const v={...VEHICLES.find(c=>c.id==='c7-sport'),id:o.id,model:o.id,name:o.name,color:o.paint}
+  fitPowertrain(v)
+  v.handling.wheelbase=(o.front-o.rear)*o.scale
+  v.handling.track=(o.axle+o.rearAxle)*o.scale
+  return v
+})
+el('car').onchange=()=>{car=previewCars.find(v=>v.id===el('car').value);useStudioCar(world,car.id,catalog.find(o=>o.id===car.id)?.scale??.753,trial?(trial.id===car.id?demoKit:readKit(car.id)):null,carStyle);restart()}
 const down=code=>keys.has(code)||Array.from(fingers.values()).includes(code)
 // Two establishing shots for the flag review only. No simulated time passes
 // during the insert. A steering input cuts straight to the normal chase rig.

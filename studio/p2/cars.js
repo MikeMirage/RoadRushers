@@ -1,4 +1,8 @@
-import {series} from './series.js'
+import {frontPanel} from './frentes-p10.js'
+import {vintageWheel} from './clasicos.js'
+import {streetHeight,streetSpoke,streetGlass} from './calle.js'
+import {hybridRail,hybridHeight,hybridSpoke,hybridGlass} from './hibridos.js'
+import {series,studioSeries} from './series.js'
 import {coachwork} from './coachwork.js'
 import * as T from 'three'
 import {installChassis} from './chassis.js'
@@ -17,6 +21,7 @@ export const catalog=[
   {id:'raptor',name:'Badlands R',type:'Rally raid',paint:'#ff7523',accent:'#55c3de',rim:'#ada1a4',radius:.447,width:.34,axle:.96,front:1.42,rear:-1.36,arch:.535,h:1.728,base:.36},
   stingray,silvia,carrera,...series
 ]
+export const studioCatalog=catalog.concat(studioSeries.slice(series.length))
 const pi=Math.PI, {sin,cos,sqrt,abs,max,min,pow}=Math,V=T.Vector3
 const clamp=x=>min(1,max(0,x)), mix=(a,b,t)=>a+(b-a)*t
 function curve(rows,z,i){
@@ -34,7 +39,7 @@ const hulls=[
 [[-2,.915,.965,.977],[-1.86,.954,.972,.98],[-1.18,.989,.94,.958],[-.52,.923,.916,.887],[.05,.895,.9,.85],[.65,.928,.806,.847],[1.18,.974,.731,.92],[1.5,.958,.67,.821],[1.9,.903,.539,.574],[2.05,.872,.413,.451]],
 [[-1.895,.724,.624,.685],[-1.76,.897,.756,.833],[-1.39,.978,.803,.954],[-1.12,1,.823,.97],[-.68,.933,.814,.886],[-.35,.868,.791,.812],[.12,.863,.812,.822],[.46,.884,.83,.88],[1.16,.969,.769,.951],[1.56,.945,.715,.871],[1.83,.866,.634,.762],[1.946,.759,.553,.674]],
 [[-2.305,.969,1.085,1.05],[-2.22,.996,1.105,1.071],[-1.42,1.027,1.104,1.105],[-.82,.982,1.105,1.093],[-.31,.98,1.126,1.094],[.93,.997,1.133,1.107],[1.41,1.041,1.118,1.137],[1.98,1.021,1.058,1.064],[2.21,.982,1.018,1.002],[2.29,.936,.957,.956]],
-  stingrayHull,silviaHull,carreraHull,...series.map(c=>c.hull)
+  stingrayHull,silviaHull,carreraHull,...studioSeries.map(c=>c.hull)
 ]
 
 // The high-mounted stop sits on the cabin, separately from the rear clusters.
@@ -44,11 +49,11 @@ export function setStopPower(lens,value){
   if(lens.stopRepeater)lens.stopRepeater.emissiveIntensity=value
 }
 
-export function buildCar(id,{batch=true,prepare,solar=false}={}){
+export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   const sides=[-1,1]
-  const k=typeof id==='string'?catalog.findIndex(o=>o.id===id):id
-  if(!catalog[k])throw new RangeError('Unknown car '+id)
-  const opt=catalog[k], {radius:r,arch,front,rear,base}=opt
+  const k=typeof id==='string'?studioCatalog.findIndex(o=>o.id===id):id
+  if(!studioCatalog[k])throw new RangeError('Unknown car '+id)
+  const opt=studioCatalog[k], {radius:r,arch,front,rear,base}=opt
   const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15',rs=opt.id==='c992'
   const root=new T.Group();root.name=opt.name
   const group=(parent,name,x=0,y=0,z=0)=>{const o=new T.Group();o.name=name;o.position.set(x,y,z);parent.add(o);return o}
@@ -122,10 +127,12 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     const g=group(body,name,x,y,z);loose.push(g);g.userData.breakable=true;return g
   }
   const rows=hulls[k],back=rows[0][0],nose=rows.at(-1)[0]
-  const width=rs?carreraWidth:z=>curve(rows,z,1)
+  const width=rs?carreraWidth:opt.sculpted||opt.street?hybridRail(opt)[0]:z=>curve(rows,z,1)
   function top(z,t,unbroken=false){
     t=abs(t)
     if(rs)return carreraShoulder(z,t)
+    if(opt.street){const [,a,b]=hybridRail(opt);return streetHeight(opt,z,t,a(z),b(z))}
+    if(opt.sculpted)return hybridHeight(opt,z,t)
     // A stamped landing for each retractable pair. Roll the crown into a
     // flatter shoulder under the complete pod, then blend out into the arch.
     // Both the hinged lid and the surrounding paint sample this same profile.
@@ -176,6 +183,9 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     if(rs)return carreraDepth(z,t)
     if(opt.tip){
       const l=clamp(1-(z<0?z-back:nose-z)/.78)
+      // Round the plan taper back to zero derivative at the bumper.
+      // On a narrow coupé this keeps the wing rail in front of the next row.
+      if((opt.street==='ev'||opt.street==='coupe'||opt.street==='suv')&&z>0){const k=clamp((z-front-arch+.036)/(nose-front-arch+.036));return z-opt.tip[1]*t*t*k*k*(3-2*k)}
       return z+(z<0?1:-1)*opt.tip[z<0?0:1]*pow(abs(t),3.28)*l*l
     }
     const inset=opt.id==='miura'?.153:opt.square?.075:opt.round?.239:road?.193:truck?.107:.167
@@ -197,12 +207,23 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     const flare=clamp((arch+.17-wheelDist(z))/.22)
     const fender=(truck?.117:opt.shell&&!opt.raid?.026:road?.05:.069)*flare*pow(1-t,1.6)
     const fade=clamp(min(nose-z,z-back)/.263)
-    if(opt.homologation){
+    if(opt.street){
+      const k=clamp(1-min(z-back,nose-z)/.381)**2,low=1-t
+      const edge=width(z)+fade*(.038*sin(t*pi)-.022*low+fender)
+      const roll=(opt.id==='b95'?.076:.055)*low**2-.015*sin(pi*low)
+      return [s*(edge+d-roll*k),y,depth(z,1)-Math.sign(z)*k*.081*low**2]
+    }
+    if(opt.homologation||opt.sculpted){
       // The actual intake trough fades into the beltline and both wheel arches.
       const station=clamp((z-rear-(opt.rearArch+.059))/(front-rear-arch-opt.rearArch-.119))
-      const drop=opt.id==='jag'?.107:opt.id==='woking'?.064:opt.id==='stern'?.039:.052
+      const drop=opt.channel??(opt.id==='jag'?.107:opt.id==='woking'?.064:opt.id==='stern'?.039:.052)
       const hollow=drop*pow(sin(pi*station),1.4)*Math.exp(-((t-(opt.id==='jag'?.382:.436))**2)/.045)
       const edge=width(z)+fade*(.027*sin(pi*t)-.015*(1-t)+fender-hollow)
+      if(opt.sculpted){
+        const end=z<0?back:nose
+        const k=clamp(1-abs(z-end)/.39)**2,low=1-t
+        return [s*(edge+d-k*(.06*low**2-.016*sin(pi*low))),y,depth(z,1)-Math.sign(z)*k*.067*low**2]
+      }
       return [s*(edge+d),y,depth(z,1)]
     }
     const edge=width(z)+fade*((.038+.035*road)*sin(t*pi)-.021*(1-t)+fender)
@@ -212,7 +233,7 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
   const lipDepth=(z,t)=>{
     if(rs)return 0
     const amount=truck?.079:opt.shell?(opt.raid?.057:.021):road?.025:hf?.052:.043
-    return .001+clamp((1.16-wheelDist(z)/arch)/.119)*amount*(1-t*t)*(.7+.38*sin(pi*t))
+    return (opt.sculpted||(opt.street&&opt.street!=='compact')?.0035:.001)+clamp((1.16-wheelDist(z)/arch)/.119)*amount*(1-t*t)*(.7+.38*sin(pi*t))
   }
   const outside=(z,y,s,lift)=>{
     const v=clamp((y-sill(z))/max(.01,min(shoulder(z)-sill(z)-.01,lipHeight)))
@@ -236,6 +257,22 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
       const rebate=.064*sin(pi*clamp((y-.441)/.345))*(1-t**6)
       return [width(z)*t,y,depth(z,t)-d+rebate+.038*low**3*(1-t*t)]
     }
+    if(opt.street){
+      const round=opt.id==='b95',rear=z<0
+      const roll=(round?.076:.055)*low**2-.015*sin(pi*low)
+      const dip=rear?.022*sin(pi*low*1.432):.029*sin(pi*low)**2
+      const depthLoss=.081*low**2*(.47+.53*t**2)+dip*(1-t*t)
+      return [(width(z)-roll*t**4)*t,y,depth(z,t)+Math.sign(z)*(d-depthLoss)]
+    }
+    if(opt.sculpted){
+      // A recessed middle section rolls into the painted edge without
+      // disturbing the fender seam. Both the trim and the panel follow it.
+      const edge=(1-t*t)**2
+      const waist=(z<0?.051:opt.id==='tridente'?.063:.047)*sin(pi*low)**2
+      const roll=.06*low**2-.016*sin(pi*low)
+      const setback=edge*(waist+.021*low**3)+(1-edge)*.067*low**2
+      return [(width(z)-roll*t**4)*t,y,depth(z,t)+Math.sign(z)*(d-setback)]
+    }
     const cut=road?.106:.038
     return [width(z)*t,y,depth(z,t)+Math.sign(z)*(d-cut*low**3*(1-t*t))]
   }
@@ -256,23 +293,30 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
         const along=diff(sidePt(z+d,y,side),sidePt(z-d,y,side))
         n=down.cross(along).normalize().multiplyScalar(side)
         if(depth<.05)n.lerp(roof(z,side),clamp(1-depth/.05)**2).normalize()
-      }else n=roof(z,2*uv.getX(i)-1)
+      }else n=roof(z,opt.sculpted?position.getX(i)/width(z):2*uv.getX(i)-1)
       normal.setXYZ(i,n.x,n.y,n.z)
     }
     return mesh
   }
   const capPt=(z,t,v,offset=0)=>capAt(z,t,mix(base,top(z,t),v),offset)
+  const duotone=opt.id==='alsace16',division=zs.find(z=>z>-.83)
   const slice=(z0,z1,t0,t1,name='Cubierta')=>{
+    if(duotone&&z0<division&&z1>division){slice(z0,division,t0,t1);return slice(division,z1,t0,t1)}
+    if(opt.sculpted&&z1===nose){
+      const seam=zs.find(z=>z>1.074)
+      slice(z0,seam,t0,t1)
+      return mesh(name,frontPanel(opt,service,deckPt,width,zs,seam,carreraNormals),paint)
+    }
     const cuts=[z0,...zs.filter(z=>z>z0+.0001&&z<z1-.0001),z1]
     const start=typeof t0==='function'?t0:()=>t0,end=typeof t1==='function'?t1:()=>t1
-    const mesh=surface(name,paint,max(6,Math.ceil((rs?23:17)*(end(z0)-start(z0)))),cuts.length-1,(u,v)=>{
+    const panel=surface(name,duotone&&z1<=division?accent:paint,max(6,Math.ceil((rs?23:17)*(end(z0)-start(z0)))),cuts.length-1,(u,v)=>{
       const z=cuts[Math.round(v*(cuts.length-1))]
       return deckPt(z,mix(start(z),end(z),u))
     },[0,1,0])
-    return rs||opt.poster?carreraNormals(mesh,v=>cuts[Math.round(v*(cuts.length-1))]):mesh
+    return rs||opt.poster?carreraNormals(panel,v=>cuts[Math.round(v*(cuts.length-1))]):panel
   }
   // Open cockpit / bed cut directly into the deck.
-  const hole=opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
+  const hole=opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
   const wellFloor=opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527
   if(hole){
     const [a,b,l]=hole
@@ -281,7 +325,7 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     for(const s of sides){
       const inner=z=>s*interior(z)
       slice(a,b,s<0?-1:inner,s<0?inner:1)
-      surface('Pared interior',road?voidM:paint,44,3,(u,v)=>{
+      surface('Pared interior',road||opt.sculpted?voidM:paint,44,3,(u,v)=>{
         const z=mix(a,b,u),[x,y,zp]=deckPt(z,inner(z))
         return [x,mix(wellFloor+.008,y,v),zp]
       },[-s,0,0])
@@ -293,24 +337,30 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
         pipe('Ribete de cabina',seat,path,.012)
       }
     }
-    for(const z of [a,b])surface('Tabique',road?voidM:paint,28,3,(u,v)=>{
+    for(const z of [a,b])surface('Tabique',road||opt.sculpted?voidM:paint,28,3,(u,v)=>{
       const [x,y,d]=deckPt(z,(u*2-1)*interior(z))
       return [x,mix(wellFloor+.008,y,v),d]
     },[0,0,z<-.7?1:-1])
     box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.open?1.264:opt.bed?1.59:road?1.315:1.739,.05,b-a+.027,.01)
   }else slice(back,nose,-1,1)
   for(const s of [-1,1]){
-    const flank=surface('Aleta envolvente',paint,zs.length-1,rs?13:10,(u,v)=>{
-      const z=at(u)
-      return sidePt(z,mix(sill(z),shoulder(z),rs?1-pow(1-v,1.57):v),s)
-    },[s,0,0])
-    if(rs||opt.poster)carreraNormals(flank,at,s)
+    // Split the enamel on a shared rail so the second colour follows even
+    // the tight vertical cuts of the arch without a floating painted sheet.
+    const pieces=duotone?[[zs.slice(0,zs.indexOf(division)+1),accent],[zs.slice(zs.indexOf(division)),paint]]:[[zs,paint]]
+    for(const [row,m] of pieces){
+      const station=u=>row[Math.round(u*(row.length-1))]
+      const flank=surface('Aleta envolvente',m,row.length-1,rs?13:10,(u,v)=>{
+        const z=station(u)
+        return sidePt(z,mix(sill(z),shoulder(z),rs?1-pow(1-v,1.57):v),s)
+      },[s,0,0])
+      if(rs||opt.poster)carreraNormals(flank,station,s)
+    }
     // Extend the wheel well all the way to the lower edge of the flare.
     // The lining and flare share one seam without a second overlapping lip.
     surface('Guardabarros interior',ink,zs.length-1,1,(u,v)=>{
       const z=at(u),reach=wheelDist(z)<1.169*arch?lipDepth(z,0):0
       const [x,y,d]=sidePt(z,sill(z),s,reach)
-      return [mix(x,s*.604,v),y-.022*v,d]
+      return [mix(x,s*.604,v),y-(opt.street?.01:.022)*v,d]
     },[0,-1,0])
     if(rs||opt.poster){
       // The 992 has an inset inner tub. The tyre must never reveal the
@@ -325,14 +375,14 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     }
     if(!road&&!rs){
       for(const a of [front,rear]){
-        surface('Labio de aleta',paint,56,3,(u,v)=>{
+        surface('Labio de aleta',duotone&&a<0?accent:paint,56,3,(u,v)=>{
           const ang=pi*u, z=a+(a===rear?opt.rearArch??arch:arch)*1.045*cos(ang),low=sill(z)
           return sidePt(z,mix(low,min(low+.032,shoulder(z)),v),s,.003+.006*(1-v))
         },[s,0,0])
       }
     }
   }
-  for(const z of [back,nose])surface(z>0?'Morro':'Cola',paint,42,12,(u,v)=>capPt(z,u*2-1,v),[0,0,z])
+  for(const z of [back,nose])surface(z>0?'Morro':'Cola',duotone&&z<0?accent:paint,42,12,(u,v)=>capPt(z,u*2-1,v),[0,0,z])
 
   // Sculpted bolt-on arches share an exact lower seam with the wheel tub.
   // More overhang on the pickup, a soft flare on the roadster.
@@ -343,7 +393,7 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
       const y=mix(bottom,min(shoulder(z)-.01,bottom+lipHeight),v)
       return sidePt(z,y,s,lipDepth(z,v))
     }
-    surface('Ensanche',paint,arc.length-1,6,band,[s,0,0])
+    surface('Ensanche',duotone&&a<0?accent:paint,arc.length-1,6,band,[s,0,0])
   }
   // Decals are fitted to the curved panels, including bonnet crown and fender flare.
   function strip(m,a,b,x0,x1,x2=x0,x3=x1,method=deckPt,lift=.006,hint=[0,1,0]){
@@ -721,9 +771,10 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     const spin=group(pivot,'Rodadura')
     wheels.push({pivot,spin,s,front:isFront,radius:r,width:w})
     const knobby=truck||opt.raid
-    const face=w*(rs&&!isFront?.472:.5),R=r*(knobby?.546:road?.654:.692)
+    const face=w*(rs&&!isFront?.472:.5),R=r*(knobby?.546:opt.street==='classic'||opt.street==='europe'||opt.street==='american'?.628:opt.street==='ev'?.744:opt.street==='suv'?.728:road?.654:.692)
     const profile=knobby?[[.46,-.445],[.74,-.49],[.88,-.46],[.942,-.35],[.942,.35],[.88,.46],[.75,.49],[.54,.467]]:
       [[.52,-.43],[.77,-.49],[.904,-.48],[.984,-.354],[1,-.24],[1,.24],[.984,.354],[.9,.484],[.795,rs?.5:.505],[R/r,rs&&!isFront?.46:.486]]
+    if(opt.street)wheels.at(-1).rimRadius=R
     function turned(label,m,points,n=32){
       const geo=new T.LatheGeometry(points.map(([rad,x])=>new T.Vector2(rad,x*s)),n)
       geo.rotateZ(-pi*.5)
@@ -747,10 +798,12 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
         o.rotateY(.24*(i%2?1:-1))
       }
     }else{
-      const count=opt.spokes??(evo||rs?10:hf?5:sil?6:8),mat=road?ink:rim
+      const count=opt.street==='classic'||opt.street==='europe'?0:opt.spokes??(evo||rs?10:hf?5:sil?6:8),mat=road?ink:rim
       for(let i=0;i<count;i++){
         const t=2*pi*i/count+.12+(rs||opt.pairs?(i%2?-.096:.096):0)
         const p=group(spin,'Radio');p.rotation.x=t
+        if(opt.street){streetSpoke(opt,surface,p,mat,s,face,R,i,ink);continue}
+        if(opt.sculpted){hybridSpoke(opt,surface,p,mat,s,face,R,i);continue}
         if(opt.homologation){
           if(opt.id==='jag'){
             // Shallow dished aero disc with six real, open cooling slots.
@@ -840,12 +893,17 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
         if(!evo)box('Nervio',mat,s*face*.713,R*.554,0,.032,R*.735,wide*1.36,0,p)
       }
     }
+    if(opt.street==='classic'||opt.street==='europe')vintageWheel(opt,turned,bar,spin,s,face,R,r,metal,white,rim)
     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
     if(rs||opt.shell){
-      box('Pinza de serie',red,s*face*.537,.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
-      turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
-      shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
-      shaft('Centro de llanta',amber,face*1.04,face*1.055,R*.064,12)
+      box('Pinza de serie',red,s*face*(opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
+      if(opt.id==='zeta-c'||opt.id==='suzuka')turned('Labio diamantado',red,[[R*.95,face*1.036],[R*1.014,face*1.036]])
+      else if(opt.street)turned('Labio diamantado',metal,[[R*.955,face*1.043],[R*.979,face*1.043]])
+      else turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
+      if(opt.id!=='burbuja'){
+        shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
+        shaft('Centro de llanta',amber,face*1.04,face*1.055,R*.064,12)
+      }
     }
     if(sil){
       shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
@@ -882,7 +940,7 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
       return [q[0]+t*t*rearBend[e],q[1]-t*t*frontBend[e]]
     }
     const roofY=(t,v)=>opt.h-roof*pow(abs(t),opt.round?3:5)-
-      (opt.homologation?opt.arc*(2*v-1)**2:opt.id==='julia'?.064*(2*v-1)**2+.014*(1-v)**3:(opt.id==='miura'?.059:opt.round?.095:opt.square?.025:.044)*pow(2*v-1,opt.round?2:4))
+      (opt.homologation||opt.sculpted||opt.street?opt.arc*(2*v-1)**2:opt.id==='julia'?.064*(2*v-1)**2+.014*(1-v)**3:(opt.id==='miura'?.059:opt.round?.095:opt.square?.025:.044)*pow(2*v-1,opt.round?2:4))
     const crown=(t,v,d=0)=>{
       const [a,b]=span(t,true)
       return [high[2]*t,roofY(t,v)+d,mix(a,b,v)]
@@ -904,25 +962,34 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
       return [a[0]+s*(sin(pi*u)*.027+d),y,mix(a[2],b[2],u)]
     }
     const wf=(u,v,d)=>screen(1,u,v,d),wr=(u,v,d)=>screen(0,u,v,d)
-    skin('Techo',opt.blackTop?ink:hf?red:paint,crown,-1,1,0,1,28,18,[0,1,0],0)
+    skin('Techo',opt.id==='belle-57'?accent:opt.blackTop?ink:hf?red:paint,crown,-1,1,0,1,28,18,[0,1,0],0)
     for(const [i,fn] of [[1,wf],[0,wr]]){
       const hint=[0,1,i?1:-1]
-      skin('Marco frontal',i&&hf?accent:paint,fn,-1,1,0,1,28,12,hint,0)
+      skin('Marco frontal',opt.sculpted&&opt.id!=='zen'&&i?ink:i&&hf?accent:paint,fn,-1,1,0,1,28,12,hint,0)
+      if(!i&&opt.sculpted&&opt.id!=='zen'){
+        const p1=opt.id==='p1'
+        const rearWindow=(t,v,d)=>fn(t*(p1?.64+.31*v:.59+.286*v),v,d)
+        skin('Junta de la cubierta',ink,rearWindow,-1,1,.046,.988,22,10,hint,.007)
+        skin('Cristal del motor',visor,rearWindow,-.95,.95,.093,.94,22,11,hint,.014)
+        skin('Luneta',glass,rearWindow,-.93,.93,p1?.708:.749,.943,20,3,hint,.022)
+        continue
+      }
       const edge=i?(hf?.981:.973):.917
-      skin('Junta',frame,fn,-edge,edge,.082,.975,26,10,hint,.004)
+      skin('Junta',frame,fn,-edge,edge,.082,.975,26,10,hint,opt.id==='neyo'?.006:.004)
       const inset=edge-.038
-      skin(i?'Parabrisas':'Luneta',glass,fn,-inset,inset,.132,i?.676:.917,26,10,hint,.009)
-      if(i)skin('Banda solar',visor,fn,-edge+.014,edge-.014,.678,.975,26,5,hint,.01)
+      skin(i?'Parabrisas':'Luneta',glass,fn,-inset,inset,.132,i?.676:.917,26,10,hint,opt.id==='neyo'?.012:.009)
+      if(i)skin('Banda solar',visor,fn,-edge+.014,edge-.014,.678,.975,26,5,hint,opt.id==='neyo'?.013:.01)
     }
     for(const s of sides){
       const flank=(u,v,d)=>side(s,u,v,d)
-      skin('Montantes',hf?accent:paint,flank,0,1,0,1,22,12,[s,0,0],0)
+      skin('Montantes',opt.id==='p1'?ink:hf?accent:paint,flank,0,1,0,1,22,12,[s,0,0],0)
       // Coordinates are fractions of the panel, not Cartesian points: curved
       // quarter-light corners remain tucked under the rolled gutter.
       function pane(m,shape,d){
         graphic('Ventanilla',m,shape,(u,v)=>flank(u,v,d),7,[s,0,0])
       }
-      if(opt.id==='julia'){
+      if(opt.street)streetGlass(opt,pane,frame,glass,surface,flank,s,accent)
+      else if(opt.id==='julia'){
         // The quarter-light sweeps up to meet the descending C pillar.
         pane(frame,[[.077,.268],[.117,.548],[.197,.796],[.299,.939],[.82,.944],[.925,.841],[.988,.097],[.344,.139],[.138,.209]],.008)
         pane(glass,[[.109,.304],[.139,.528],[.205,.732],[.229,.751],[.208,.279]],.016)
@@ -969,6 +1036,8 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
         pane(frame,[[0.059,0.241],[0.107,0.524],[0.286,0.91],[0.807,0.953],[0.948,0.212],[0.422,0.138]],.008)
         pane(glass,[[0.128,0.29],[0.196,0.543],[0.288,0.745],[0.298,0.226]],.16e-1)
         pane(glass,[[0.324,0.216],[0.332,0.86],[0.782,0.863],[0.907,0.256],[0.465,0.194]],.17e-1)
+      }else if(opt.sculpted){
+        hybridGlass(opt,pane,frame,glass,surface,flank,s)
       }else if(opt.homologation){
         const orange=opt.id==='woking',long=opt.id==='jag',et=opt.id==='stern'
         const post=orange?.32:et?.386:long?.274:.292
@@ -1323,7 +1392,7 @@ export function buildCar(id,{batch=true,prepare,solar=false}={}){
     }
   }
 
-  if(opt.shell)coachwork({opt,solar,body,cabin,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
+  if(opt.shell)coachwork({opt,solar,service,body,cabin,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
     box,bar,pipe,graphic,surface,relief,roofPaint,mirror,detachable,light,roundLight,stops,group,flaps,
     nose,back,top,sill,depth,deckPt,sidePt,capAt,rearPt,mix,width,strip,face})
   else if(gt||sil||rs)(rs?buildCarrera:sil?buildSilvia:buildStingray)({

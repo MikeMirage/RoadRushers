@@ -1,5 +1,5 @@
 import {CrashPlayer} from '../../src/crash-audio.js'
-import {powertrains} from '../../src/powertrain.js'
+import {studioPowertrains as powertrains} from '../../src/powertrain.js'
 import {loadPreferences} from '../../src/preferences.js'
 
 // Only explicit impact gestures arm the selected parts. Loading a damaged

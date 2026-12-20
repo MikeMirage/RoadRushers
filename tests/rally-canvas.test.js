@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -39,9 +40,9 @@ function studio(t){
   return {garage:new CanvasGarage(),road,drive,fills,strokes,images,store,reset(){fills.length=strokes.length=images.length=0;}};
 }
 
-test('all 38 progression slots use the same workshop livery in the garage and on the road',async t=>{
+test('all progression slots use the same workshop livery in the garage and on the road',async t=>{
   const {garage,drive,fills,images,reset}=studio(t),urls=new Set();
-  assert.equal(slotKeys.length,38);
+  assert.equal(slotKeys.length,productionCount);
   for(const id of slotKeys){
     reset();
     const {model,skin}=catalogSlot(id);

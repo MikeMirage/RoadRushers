@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {customCar,validateKit} from '../studio/p2/fitment.js'
@@ -11,12 +12,12 @@ import {Raycaster,Vector3} from 'three'
 import {mechanics} from '../studio/p2/dynamics.js'
 
 test('Original positions remain stable',()=>{
- assert.equal(slotKeys.length,38)
+ assert.equal(slotKeys.length,productionCount)
  assert.equal(catalogSlot('coda').model,'raptor')
  assert.ok(!slotKeys.includes('classic'))
  assert.ok(!slotKeys.includes('vector'))
- assert.equal(series.length,31)
- assert.equal(new Set(series.map(c=>JSON.stringify(c.hull))).size,31)
+ assert.equal(series.length,productionCount-7)
+ assert.equal(new Set(series.map(c=>JSON.stringify(c.hull))).size,productionCount-7)
 })
 for(const o of series)test(o.name,()=>{
  const {id}=o

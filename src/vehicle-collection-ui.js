@@ -1,5 +1,5 @@
-import { VEHICLES } from './game-catalog.js';
-import { VEHICLE_BATCHES, collectionPage, vehiclesOnPage } from './vehicle-catalog.js';
+import { VEHICLES, collectionPage } from './game-catalog.js';
+import { VEHICLE_BATCHES, vehiclesOnPage } from './vehicle-catalog.js';
 import { loadCustomization } from './vehicle-customization.js';
 import { clubIcon,clubWordmark } from './club-ui.js';
 import { vehiclePowerClass,vehicleOrigin,ORIGINS } from './vehicle-regulations.js';

@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3,Box3 } from 'three';
@@ -84,8 +85,8 @@ test('springs, load transfer and driving remain comparable at 60 and 120 Hz duri
   }
 });
 
-test('all 38 workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
-  assert.equal(WORKSHOP.length,38);
+test('all workshop production models pass mesh QA and keep braking confined to rear lenses',()=>{
+  assert.equal(WORKSHOP.length,productionCount);
   for(const v of WORKSHOP){
     const model=buildVehicle(v),qa=inspectVehicle(model);assert.deepEqual(qa.errors,[],v.id);
     assert.ok(qa.triangles>18000&&qa.triangles<45000);assert.ok(qa.primitives<38);
@@ -93,12 +94,27 @@ test('all 38 workshop production models pass mesh QA and keep braking confined t
     const reference={bambino:2.09,sovereign:2.24,gullwing:2.08,deuce:2.06,fairwind:1.97,boxer:2.23,
       neun:2.23,molsheim:2.09,modena:2.25,willy:1.61,gelande:1.98,apex:1.92,coda:2.03,velo:1.76,stratos:1.89,'c7-sport':1.94,
       borough:1.82,kafer:2,mustang:2.15,charger:2.18,viper:2.06,hakone:2.1,aichi:2.01,rotor:2.02,midori:1.97,
-      hachiro:1.94,delta:1.82,turbine:1.73,rosso:1.93,enduro:1.88,volt:2.06,trailmaster:1.95,dune:1.94,superbird:2.25,miura:2.05,cuneo:1.93,testa:2.05,woking:2.05}[v.id];
+      hachiro:1.94,delta:1.82,turbine:1.73,rosso:1.93,enduro:1.88,volt:2.06,trailmaster:1.95,dune:1.94,superbird:2.25,miura:2.05,cuneo:1.93,testa:2.05,woking:2.05,tridente:2.14,p1:2.12,spyder:2.21,zen:2.09,alsace16:2.16,'zeta-c':2.00,iska:2.20,serpe:2.29,
+      'stern-a':2.14,'gulf-gt':2.04,'b95':1.91,'suzuka':2.15,
+      'ingol':2.05,'fuji':2.14,'azur':2.09,'vantor':2.18,
+      'munich':2.31,'crown':2.37,'boxer-s':2.19,'fiera':2.27,
+      'stelva':2.14,'ursa-sv':2.34,'cayen':2.27,'ranger-sv':2.13,
+      'silber-300':2.41,'sovereign-e':2.58,'speed56':2.29,'belle-57':2.54,
+      'siete':2.43,'yang':2.32,'neyo':2.15,'cyber':2.22,
+      'paris-2':2.38,'burbuja':1.6,'montane-110':2.32,'d21':2.58,
+      'rocoso':2.26,'fenix77':2.42,'stinger63':2.34,'tempesta':2.44,
+      'boreal22':2.2,'selene4':2.24,'ingol-s':2.04,'lago37':2.02,
+      'kaze240':2.42,'sakura-na':2.06,'hako71':2.51,'sen-2':2.10}[v.id];
     assert.ok(Math.abs(aspect-reference)<.04,'workshop silhouette including mirrors and side exhausts');
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);
     const lights=new Box3();model.group.traverse(o=>{if(o.isMesh&&model.brakeMaterials.includes(o.material))lights.union(new Box3().setFromObject(o));});
-    assert.ok(lights.max.z<-1.4);setBrakeLights(model.brakeMaterials,1);assert.ok(model.materials.brakes.emissiveIntensity>2);
+    // The microcar's entire body is only 2.355 m long. Check both
+    // extremities against the actual trailing edge in vehicle space.
+    if(v.id==='burbuja'){
+      assert.ok(lights.max.z<-.45*v.bodyLength&&lights.min.z>-.554*v.bodyLength);
+    }else assert.ok(lights.max.z<-1.4);
+    setBrakeLights(model.brakeMaterials,1);assert.ok(model.materials.brakes.emissiveIntensity>2);
     assert.equal(model.materials.calipers.emissiveIntensity,1);assert.equal(model.materials.calipers.emissive.getHex(),0);
     disposeVehicle(model);
   }

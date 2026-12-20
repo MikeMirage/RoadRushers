@@ -1,7 +1,7 @@
 import {MUSIC_TRACKS} from '../../src/music-library.js'
 import {drivingAt,transmissionAt,length,lineOffset,gantries,isLampPost,isBoard} from './film-lap.js'
 import {filmSamples,screenFilm} from '../../src/audio.js'
-import {powertrains} from '../../src/powertrain.js'
+import {studioPowertrains as powertrains} from '../../src/powertrain.js'
 import {engineSignature,motorLoops,pressureLoop,shiftBuffer} from '../../src/engine-voice.js'
 import {allowsPart} from './power.js'
 import {drivingMix,blendLoopEdges} from '../../src/driving-audio-mix.js'
