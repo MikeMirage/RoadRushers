@@ -54,10 +54,12 @@ test('folding is independent of garage ownership and the temporary test profile'
 test('Developer includes three Mallorcan, four Icelandic, four Norwegian, four desert, two Swedish, three Brazilian and three Japanese courses plus three forest studies with separate sector starts without an entry fee',()=>{
   const league=new League(memory()),before=JSON.stringify(league.state);
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.equal((view.match(/data-dev-track=/g)||[]).length,112);
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,113);
   assert.match(view,/data-dev-track="mallorca-palma" data-sector="seu"/);
   assert.match(view,/data-dev-track="mallorca-tramuntana" data-sector="soller"/);
   assert.match(view,/data-dev-track="mallorca-formentor" data-sector="far"/);
+  assert.match(view,/data-dev-track="mallorca-formentor" data-sector="meta"/);
+  assert.equal((view.match(/data-dev-track="mallorca-[^"]+" data-sector=/g)||[]).length,24);
   assert.match(view,/data-dev-track="iceland-lava" data-sector="crater"/);
   assert.match(view,/data-dev-track="iceland-aurora" data-sector="glaciar"/);
   assert.match(view,/data-dev-track="norway-eight"/);
