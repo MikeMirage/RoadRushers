@@ -19,6 +19,7 @@ const locations = {
   puerto:            ['harbor',   '#5ea24e','#acd75f','#f7c680','#0783a5','#ff5934','#1b4c98'],
   aserradero:        ['sawmill',  '#488253','#99b946','#b58954','#225956','#ffb730','#193e50'],
   faro:              ['sunset',   '#759342','#d9b252','#dc8856','#295990','#ff725c','#51346b'],
+  iceland:           ['basalt',   '#273134','#99a93c','#47555a','#137781','#ffd356','#c13626'],
   brasil:            ['jungle',   '#134b39','#89ac48','#c57630','#12899e','#ffee3a','#de3729'],
   fuji:              ['forest',   '#24493d','#699251','#c37649','#427cb3','#f7a324','#ab2424'],
   'sweden-skog':     ['forest',   '#405e34','#98af50','#96714c','#287b89','#ffc36a','#8b3933'],
@@ -53,10 +54,11 @@ export function setRallyLight(world,weather) {
   const gold=weather==='sunset'||kind==='sunset'||kind==='pass'||kind==='cape';
   const snow=weather==='snow'||kind==='fjord';
   const haze=weather==='fog', overcast=weather==='rain'||haze;
+  const iceland=world.circuit?.config?.iceland;
   const dunes=kind==='desert',pines=kind==='forest',jungle=kind==='jungle';
   // The far field falls out of focus but the car and the next apex stay sharp.
-  world.renderPipeline?.setLens(pines?1.86:jungle?1.16:dunes?1.12:kind==='fjord'?1.06:0);
-  world.penumbra=pines?.245:jungle?.29:dunes?.104:kind==='fjord'?.118:0;
+  world.renderPipeline?.setLens(iceland?1.02:pines?1.86:jungle?1.16:dunes?1.12:kind==='fjord'?1.06:0);
+  world.penumbra=iceland?.19:pines?.245:jungle?.29:dunes?.104:kind==='fjord'?.118:0;
   // A comparison with a night or volcanic study may have changed the bias.
   sun.shadow.radius=1;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;
   Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,far:230});
@@ -64,6 +66,10 @@ export function setRallyLight(world,weather) {
   // Sun, upper and lower hemisphere, haze, key strength, fill, X/Y/Z, exposure.
   const [key,sky,bounce,mist,power,fill,x,y,z,exposure]=
     !place ? [0xffe3b2,0xe2f5ff,0x768254,0x8faaa1,3.1,2.6,-65,100,45,1.15] :
+    iceland==='aurora' ? [0xc3d0fa,0x94abe1,0x827996,0x263452,1.44,1.2,-70,49,42,1.02] :
+    iceland==='arenas' ? [0xffddb3,0xd2e5ff,0x9892a2,0xcbd0d7,2.8,2.12,-61,54,43,1.06] :
+    iceland==='valle' ? [0xffebcf,0xc4dcf9,0x8d8a90,0x8da3b5,2.41,1.96,-60,78,43,1.02] :
+    iceland==='lava' ? [0xffedc6,0xc1dbfa,0x6e7484,0xbac8ce,3.55,1.81,-78,48,42,1.07] :
     world.circuit?.config?.brasil==='quedas' ? [0xdfeafa,0xd2eff3,0x558479,0xa2beb5,2.14,2.42,-49,81,23,1.03] :
     world.circuit?.config?.brasil ? [0xffdfac,0xc4f2ff,0x968470,0xffddbb,3.81,2.07,-76,67,41,1.06] :
     world.circuit?.config?.japan==='lake' ? [0xffdba7,0xd4e5ff,0xc78986,0xffd2b1,3.98,2.06,-79,45,61,1.08] :

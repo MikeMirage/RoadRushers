@@ -7,6 +7,7 @@ import { sandProfile } from './road-relief.js';
 import { snowPatches, snowSurface, snowTyres } from './snowpack.js';
 import { releaseBank,rollTick } from './rally-roll.js';
 import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
+import {crosswindStep,swash} from './iceland-stage.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
 import { rockFloor } from './rally-stone.js';
 import { resolveBoulders } from './rally-boulders.js';
@@ -124,8 +125,10 @@ class RaceDrive extends DriveModel {
     let wet=weather===WEATHER.rain;
     if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
-      const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress).water;
-      const pool=!g.dry&&!g.wood&&!sheltered&&d<0&&basin(this.circuit.length*progress,g.local,g.mud,water)>0;
+      const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress,g.iceland).water;
+      const m=this.circuit.length*progress;
+      const pool=!g.dry&&!g.wood&&!sheltered&&d<0&&
+        (basin(m,g.local,g.mud,water)>0||swash(g,m,this.rally.forestTime)>.05);
       const bed=g.wood?SURFACES.asphalt:g.branch?SURFACES[g.surface]:surface;
       activeSurface=g.beach>.5?'sand':g.wood?'asphalt':g.branch?g.surface:activeSurface;
       wet||=pool||water>.2;
@@ -310,6 +313,7 @@ class RallyDrive extends RaceDrive {
         throttle=Math.min(throttle,1-.34*state.drag);
       }
     }
+    if(this.road.forest?.iceland&&!this.homologated)crosswindStep(this,dt);
     if(this.road.forest&&this.grounded&&this.road.bank){
       const camber=-9.81*Math.sin(this.road.bank)*dt;
       this.vx+=camber*this.road.nx;this.vz+=camber*this.road.nz;
