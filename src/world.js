@@ -60,6 +60,7 @@ export class World {
     this.renderer.toneMappingExposure = 1.15;
     this.renderer.domElement.setAttribute('aria-label', 'Circuito de carreras 3D');
     container.appendChild(this.renderer.domElement);
+    this.viewport=new THREE.Vector2();
     this.rivalNames=new RivalNameTags(container);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 700);
@@ -332,13 +333,16 @@ export class World {
     }
     if(animateWeather&&this.effectsEnabled&&this.waveTime&&!this.cameraRig.reducedMotionQuery?.matches)
       this.waveTime.value+=Math.min(.05,dt);
-    this.vehicleModel?.updateLOD?.(this.camera,this.renderer.domElement.clientHeight);
+    // setSize owns the canvas CSS dimensions. Read the same logical pixels
+    // without forcing layout after the HUD has written to the DOM.
+    const {x:width,y:height}=this.renderer.getSize(this.viewport);
+    this.vehicleModel?.updateLOD?.(this.camera,height);
     this.pitLane?.update(dt,drive,running,this.vehicleModel,this.cameraRig.reducedMotionQuery?.matches);
-    this.ghost?.updateLOD?.(this.camera,this.renderer.domElement.clientHeight);
+    this.ghost?.updateLOD?.(this.camera,height);
     if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId),this.circuit.config,this.sunOffset,this.sun.color,this.rally?.at,alpha);
     this.brakeEffects.update(drive,this.circuit,running);
-    this.fleet?.update(dt,alpha,running,this.camera,this.renderer.domElement.clientHeight);
-    this.rivalNames.update(this.camera,this.renderer.domElement.clientWidth,this.renderer.domElement.clientHeight,alpha);
+    this.fleet?.update(dt,alpha,running,this.camera,height);
+    this.rivalNames.update(this.camera,width,height,alpha);
     this.occlusion?.update(dt,drive,this.camera,this.renderer);
     if(this.renderer.shadowMap.enabled&&this.sunOffset&&this.vehicleModel){
       if(this.venueGround===null)this.venueGround=this.environment.getObjectByName('rally-terrain')||false;

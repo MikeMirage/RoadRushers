@@ -1476,17 +1476,28 @@ function finish(lap){
   toast(`${newRecord?'✦ Nuevo récord':'Vuelta completada'} · ${formatTime(lap)}${ghostNote}`);
 }
 
+let lastRaceBoard='';
+function hudText(id,value){
+  const el=$(id);
+  if(el.textContent!==value)el.textContent=value;
+}
 function updateHUD(){
   updateStageNotice($('rally-notice'),drive,state==='running');
-  $('lap-number').textContent=race?`${race.player.tracker.lapNumber(race.lapCount)}/${race.lapCount}`:String(laps.lap).padStart(2,'0');
+  hudText('lap-number',timeAttackEventId?'1/1':race?`${race.player.tracker.lapNumber(race.lapCount)}/${race.lapCount}`:String(laps.lap).padStart(2,'0'));
   $('lap-time').textContent=formatTime(finishedTime??(race?race.elapsed:laps.time));
-  if(race)$('race-hud').innerHTML=renderRaceHUD(race);
-  $('speed').textContent=String(Math.round(drive.speed*3.6)).padStart(3,'0');
+  if(race){
+    const board=renderRaceHUD(race);
+    if(board!==lastRaceBoard){
+      $('race-hud').innerHTML=board;
+      lastRaceBoard=board;
+    }
+  }
+  hudText('speed',String(Math.round(drive.speed*3.6)).padStart(3,'0'));
   const surface=circuit.surfaceAt(drive.road.progress,settings.surface);
   $('speed-fill').style.width=`${Math.min(100,drive.speed/(SURFACES[surface].speed*settings.vehicle.speed*PACES[settings.pace].speed)*100)}%`;
-  $('last-time').textContent=laps.last?`Última: ${formatTime(laps.last)}`:'Primera vuelta pendiente';
+  hudText('last-time',laps.last?`Última: ${formatTime(laps.last)}`:'Primera vuelta pendiente');
   if(timeAttackEventId){
-    $('lap-number').textContent='1/1';$('best-time').textContent=formatTime(best);
+    hudText('best-time',formatTime(best));
     raceHUD.update({splits:timeAttackSplits,reference:comparison,drive,circuit,laps,
       trackpad:preferences.touchMode==='trackpad',playing:state==='running'});
     const referenceLabel={bronze:'Guía de bronce',personal:'Tu récord',rival:'Rival'}[comparison?.kind];
@@ -1498,21 +1509,21 @@ function updateHUD(){
     }
   }else if(race){
     $('ghost-status').hidden=false;
-    $('ghost-status').textContent='Vuelta '+$('lap-number').textContent;
+    hudText('ghost-status','Vuelta '+$('lap-number').textContent);
     $('ghost-status').title='Vuelta actual';
     raceHUD.guide({drive,circuit,laps:race.player.tracker,trackpad:preferences.touchMode==='trackpad',playing:state==='running'});
   }else{
     $('ghost-status').hidden=false;
     raceHUD.guide({drive,circuit,laps,trackpad:preferences.touchMode==='trackpad',playing:state==='running'});
-    $('ghost-status').textContent=testingWithAI?'PRUEBA IA · SIN RÉCORDS':ghostLap?`◇ TU FANTASMA · ${formatTime(ghostLap.duration)}`:'Primera vuelta';
+    hudText('ghost-status',testingWithAI?'PRUEBA IA · SIN RÉCORDS':ghostLap?`◇ TU FANTASMA · ${formatTime(ghostLap.duration)}`:'Primera vuelta');
     $('ghost-status').title=testingWithAI?'La IA conduce esta prueba sin guardar récords ni fantasmas.':ghostLap?(ghostRecords.saveAvailable?'Tu mejor vuelta guardada en este navegador.':'Fantasma disponible durante esta sesión; no se ha podido guardar.'):'Tu primera vuelta completa creará el fantasma automáticamente.';
   }
   const wrongWay=race?race.player.tracker.wrongWay:laps.wrongWay;
   const status=$('driving-status');status.classList.toggle('warning',wrongWay||drive.impact>.15);
   status.classList.toggle('braking',drive.braking&&drive.grounded);
-  $('drive-mode-label').textContent=testingWithAI?'IA':drive.braking?'FRENO':'AUTO';
+  hudText('drive-mode-label',testingWithAI?'IA':drive.braking?'FRENO':'AUTO');
   const underpass=circuit.layout?.crossings.some(c=>drive.y<c.upperY-3&&Math.hypot(drive.x-c.x,drive.z-c.z)<circuit.config.width*.9);
-  $('status-text').textContent=wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`;
+  hudText('status-text',wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`);
 }
 function cacheMap(){
   const theme=getComputedStyle(document.documentElement);

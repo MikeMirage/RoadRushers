@@ -33,7 +33,8 @@ export class RivalNameTags{
     const candidates=[];
     for(const label of this.labels){
       const pose=label.racer.drive.interpolated(alpha),p=rivalLabelPlacement(pose,label.racer.drive.vehicle,camera,width,height);
-      label.element.hidden=true;if(p)candidates.push({...label,...p});
+      label.shown=false;
+      if(p)candidates.push(Object.assign(label,p));
     }
     candidates.sort((a,b)=>a.distance-b.distance);const occupied=[];
     for(const label of candidates){
@@ -41,9 +42,12 @@ export class RivalNameTags{
       const half=Math.min(42,label.racer.name.length*3.1+6),rect={left:label.x-half,right:label.x+half,top:label.y-18,bottom:label.y+2};
       if(rect.left<4||rect.right>width-4)continue;
       if(occupied.some(r=>rect.left<r.right+3&&rect.right>r.left-3&&rect.top<r.bottom+3&&rect.bottom>r.top-3))continue;
-      occupied.push(rect);label.element.hidden=false;
+      occupied.push(rect);label.shown=true;
       label.element.style.transform=`translate3d(${label.x.toFixed(1)}px,${label.y.toFixed(1)}px,0) translate(-50%,-100%)`;
       label.element.style.opacity=String(Math.min(.85,Math.max(.25,1-label.distance/220)));
     }
+    // Toggling display twice on every frame invalidates layout even when a
+    // label stayed visible. Commit only actual changes after overlap tests.
+    for(const label of this.labels)if(label.element.hidden===label.shown)label.element.hidden=!label.shown;
   }
 }
