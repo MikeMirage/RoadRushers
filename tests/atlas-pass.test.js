@@ -5,7 +5,7 @@ import {VEHICLES} from '../src/game-catalog.js'
 import {RaceSession} from '../src/race.js'
 import {scoringProgress,createDrive} from '../src/rally-drive.js'
 import {atlasPracticeSection,startAtlasSection} from '../src/sahara-stages.js'
-import {LapTracker} from '../src/physics.js'
+import {LapTracker} from '../src/rally-drive.js'
 import {registerBoulders,resolveBoulders} from '../src/rally-boulders.js'
 import {RallyInteraction} from '../src/rally-interaction.js'
 import {playgroundTracks,resolvePlayground} from '../src/playground.js'
@@ -133,4 +133,27 @@ test('a palm brakes the car once at contact and stays down until a restart',()=>
     clear.reset();resolveBoulders(car,dt)
     assert.equal(count,2)
   }finally{clear()}
+})
+
+test('nose-first and oblique Atlas drops tumble in 3D, damage panels and recover only at rest or the deadline',t=>{
+  const {circuit:c}=pass(t)
+  for(const turn of [1.35,1.75,.42]){
+    const car=createDrive(c,VEHICLES.find(v=>v.id==='raptor'))
+    startAtlasSection(c,car,new LapTracker(0,true),{...atlasPracticeSection(c,'barranco'),turn})
+    let spin,up=1,hits=new Set(),elapsed=0,lastClock=0,quiet=0
+    for(;elapsed<11&&!car.respawned;elapsed+=dt){
+      const s=car.rally
+      lastClock=s.crashTime||0;quiet=s.stillTime||0
+      car.step(dt,0,'track','clear')
+      if(s.strike?.panel)hits.add(s.strike)
+      if(!s.roll?.q)continue
+      spin=s.roll
+      up=Math.min(up,spin.up)
+      assert.ok(Math.abs(spin.q.lengthSq()-1)<1e-6)
+    }
+    assert.ok(up<-.55&&spin.travel>Math.PI*2)
+    assert.ok(hits.size>=2&&[...hits].some(h=>h.crush>0))
+    assert.ok(car.respawned&&lastClock<=10)
+    assert.ok(quiet+dt>=.45-1e-8||lastClock+dt>=10-1e-8)
+  }
 })

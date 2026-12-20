@@ -113,3 +113,16 @@ test('new players get effects and soft shadows without debug counters, legacy pr
  for(const id of ['performance','balanced','high']){const p=selectGraphicsPreset(DEFAULT_PREFERENCES,id);assert.equal(p.effects,true);assert.ok(graphicsPolicy(p,3).shadowSize>=1024);}
  const storage=memory(),custom={...DEFAULT_PREFERENCES,effects:false,showStats:false,shadows:'off'};savePreferences(storage,custom);assert.deepEqual(loadPreferences(storage),custom);
 });
+
+test('team customization is offered only in the hub settings, not mid-race',()=>{
+  assert.match(renderPreferences(DEFAULT_PREFERENCES,'game',{allowTeam:true}),/data-edit-team>Personalizar escudería/);
+  assert.doesNotMatch(renderPreferences(DEFAULT_PREFERENCES,'game'),/data-edit-team/);
+  assert.doesNotMatch(renderPreferences(DEFAULT_PREFERENCES,'controls',{allowTeam:true}),/data-edit-team/);
+});
+test('direct starts keep a stable 60 Hz window but still respond to overload',()=>{
+  const quality=new AdaptiveResolution(3,graphicsPolicy({...DEFAULT_PREFERENCES,targetFPS:120},3));
+  for(let i=0;i<800;i++)quality.sample(1/59.94);
+  assert.equal(quality.ratio,quality.maximum);
+  for(let i=0;i<300;i++)quality.sample(1/42);
+  assert.ok(quality.ratio<quality.maximum);
+});

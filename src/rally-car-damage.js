@@ -271,7 +271,7 @@ export function createRallyDamage(scene,model,ground){
   const parts=model?.damageParts??[];
   const flying=[],lost=new Set();
   let shell=null,spray=null,bursting=false,disposed=false;
-  function hit({x,z,strength,drive={}}={}){
+  function hit({x,z,strength,panel,crush=0,drive={}}={}){
     const force=clamp(finite(strength),0,1);
     if(disposed||!body||!car||!force||!Number.isFinite(x)||!Number.isFinite(z))return;
     body.updateWorldMatrix(true,true);
@@ -288,6 +288,11 @@ export function createRallyDamage(scene,model,ground){
     const edge=1/Math.max(Math.abs(dir.x)/width,Math.abs(dir.z)/length);
     const point=dir.clone().multiplyScalar(.962*edge);
     point.y=opt.base+(opt.h-opt.base)*.39;
+    if(panel){
+      // Body-local contacts survive a yawed, inverted or nose-first landing.
+      point.set(panel.x*width,opt.base+(opt.h-opt.base)*Math.max(.12,panel.y),panel.z*length);
+      dir.set(point.x*.7,(point.y-opt.h*.43)*1.45,point.z*.55).normalize();
+    }
     const inward=dir.negate();
     const side=Math.sign(point.x)||1;
     shell??=shellDamage(body);
@@ -304,7 +309,14 @@ export function createRallyDamage(scene,model,ground){
       candidates.sort((a,b)=>a.d-b.d);
     }
     shell.dent(point,inward,force);
-    const total=force>.91?2:1;
+    if(crush>.15){
+      // A high-energy landing folds the neighbouring panel as well.
+      const folded=point.clone();
+      folded.x*=.45;folded.z*=.72;
+      folded.y=Math.max(folded.y,opt.base+(opt.h-opt.base)*.36);
+      shell.dent(folded,inward,force*crush);
+    }
+    const total=crush>.55?3:force>.91?2:1;
     for(let i=0;i<Math.min(total,candidates.length);i++){
       const {piece,bounds}=candidates[i];
       if(flying.length>=4)flying.shift().dispose();
@@ -321,7 +333,7 @@ export function createRallyDamage(scene,model,ground){
   let scrapeTime=0;
   function update(dt,drive){
     const spin=drive?.rollover;
-    if(!disposed&&spin&&spin.gap<.08&&Math.cos(spin.angle)<.65&&drive.speed+Math.abs(spin.omega)>2.8&&dt>0){
+    if(!disposed&&spin&&spin.gap<.08&&(spin.up??Math.cos(spin.angle))<.65&&drive.speed+(spin.spinRate??Math.abs(spin.omega))>2.8&&dt>0){
       scrapeTime+=dt;
       if(scrapeTime>=.155){
         scrapeTime%=.155;

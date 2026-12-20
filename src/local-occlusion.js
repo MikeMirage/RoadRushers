@@ -52,6 +52,41 @@ bool isOcclusionOverhead(){
 }
 `;
 
+// World freezes the road before bind(). Long road ribbons and curbs have
+// circuit-sized bounding spheres. Split their index stream into small spatial
+// runs for picking only. Keep the original vertex IDs, groups, sides and
+// per-vertex route attributes so the narrow phase remains Three's raycast.
+function buildProbes(mesh){
+  const source=mesh.geometry,positions=source.attributes.position,index=source.index;
+  const start=source.drawRange.start,end=Math.min(index?.count??positions.count,start+source.drawRange.count);
+  const block=3*64;
+  if(mesh.isInstancedMesh||end-start<=block){
+    const bounds=new THREE.Box3().setFromObject(mesh).expandByScalar(1e-5);
+    return [{probe:mesh,bounds}];
+  }
+  // One reusable CPU-only proxy per source mesh. No cloned buffers,
+  // renderable children, or per-block Object3D matrices.
+  const geometry=new THREE.BufferGeometry();
+  geometry.index=index;
+  geometry.attributes=source.attributes;
+  geometry.boundingSphere=new THREE.Sphere();
+  const probe=new THREE.Mesh(geometry,mesh.material);
+  probe.matrixWorld.copy(mesh.matrixWorld);
+  probe.layers.mask=mesh.layers.mask;
+  const runs=[],point=new THREE.Vector3();
+  for(let offset=start;offset<end;offset+=block){
+    const limit=Math.min(end,offset+block);
+    const local=new THREE.Box3();
+    for(let i=offset;i<limit;i++){
+      point.fromBufferAttribute(positions,index?index.getX(i):i);
+      local.expandByPoint(point);
+    }
+    local.expandByScalar(1e-5);
+    runs.push({probe,mesh,offset,count:limit-offset,local,bounds:local.clone().applyMatrix4(mesh.matrixWorld)});
+  }
+  return runs;
+}
+
 /** Local transparency with a nearest-surface depth pass, never through an opaque deck. */
 export class LocalOcclusion {
   constructor(){
@@ -77,6 +112,7 @@ export class LocalOcclusion {
       mesh.layers.enable(LAYER);
     });
     this.meshes=this.records.map(record=>record.mesh);
+    this.probes=this.meshes.flatMap(buildProbes);
   }
 
   reset(){this.strength=0;this.covered=false;this.elapsed=0;this.hold=0;this.ready=false;}
@@ -89,7 +125,7 @@ export class LocalOcclusion {
   clear(){
     for(const record of this.records){record.mesh.material=record.original;record.mesh.layers.mask=record.layers;}
     this.invalidateMaterials();
-    this.records=[];this.meshes=[];this.enabled=false;this.reset();
+    this.records=[];this.meshes=[];this.probes=[];this.enabled=false;this.reset();
   }
 
   hitIsOverhead(hit,drive){
@@ -102,13 +138,28 @@ export class LocalOcclusion {
 
   detect(camera,drive,width){
     const origin=camera.getWorldPosition(this.direction);
+    const floor=(drive.groundY??drive.y??0)+CLEARANCE;
+    const hits=[];
     // Probe the body and the next few metres, including both sides of the lane.
     for(const [ahead,side]of [[0,0],[7,0],[3,-width*.42],[3,width*.42],[0,1]]){
       this.target.copy(this.position).addScaledVector(this.forward,ahead).addScaledVector(this.right,side);
       this.projected.copy(this.target).sub(origin);
       const distance=this.projected.length();if(distance<.1)continue;
       this.raycaster.set(origin,this.projected.multiplyScalar(1/distance));this.raycaster.far=distance-.1;
-      if(this.raycaster.intersectObjects(this.meshes,false).some(hit=>this.hitIsOverhead(hit,drive)))return true;
+      for(const {probe,mesh,bounds,local,offset,count} of this.probes){
+        if(bounds.max.y<=floor||!this.raycaster.ray.intersectsBox(bounds))continue;
+        if(mesh){
+          const geometry=probe.geometry;
+          // setConditions() can replace the road's material groups.
+          geometry.groups=mesh.geometry.groups;
+          geometry.setDrawRange(offset,count);
+          geometry.boundingBox=local;
+          local.getBoundingSphere(geometry.boundingSphere);
+        }
+        hits.length=0;
+        this.raycaster.intersectObject(probe,false,hits);
+        if(hits.some(hit=>this.hitIsOverhead(hit,drive)))return true;
+      }
     }
     return false;
   }

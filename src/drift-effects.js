@@ -356,8 +356,8 @@ export class DriftEffects {
         const contact=drive.rollover?.hit;
         if(contact&&contact!==this.lastBodyHit)this.sandBurst(drive,null,contact.strength);
         const spin=drive.rollover;
-        if(spin&&spin.gap<.12&&Math.cos(spin.angle)<.73){
-          const scrape=Math.min(1,(drive.speed+Math.abs(spin.omega)*1.2)/12);
+        if(spin&&spin.gap<.12&&(spin.up??Math.cos(spin.angle))<.73){
+          const scrape=Math.min(1,(drive.speed+(spin.spinRate??Math.abs(spin.omega))*1.2)/12);
           this.scrapeTime+=dt*scrape;
           if(this.scrapeTime>.078){this.scrapeTime%=.078;this.sandBurst(drive,null,scrape*.64,true);}
         }else this.scrapeTime=0;

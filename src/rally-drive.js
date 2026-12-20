@@ -3,7 +3,7 @@ import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
 import { rockFloor } from './rally-stone.js';
 import { resolveBoulders } from './rally-boulders.js';
-import { DriveModel } from './physics.js';
+import { DriveModel, LapTracker as CircuitTimer } from './physics.js';
 import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
 
 // Project the previous momentum onto the new tangent. Drive and braking
@@ -56,7 +56,60 @@ function terrainSupport(route,type){
 
 // Read the result of each fixed simulation step for sound and VFX. The
 // verified time-trial solver remains independent of the presentation state.
+const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+// Point-to-point events finish at progress 1, without wrapping the start.
+// Retain the certified lap clock and its ordered split checks for loops.
+export class LapTracker extends CircuitTimer {
+  constructor(progress=0,pointToPoint=false){
+    super(progress);this.pointToPoint=pointToPoint;
+  }
+  step(dt,progress){
+    if(!this.pointToPoint)return super.step(dt,progress);
+    const previous=this.previous;
+    if(progress>=1-1e-9&&previous>.94&&this.last===null&&progress>previous){
+      const result=super.step(dt,0);
+      this.previous=progress;
+      return result;
+    }
+    if(Math.abs(progress-previous)>.5){
+      this.time+=dt;this.elapsed+=dt;this.previous=progress;
+      this.wrongWay=progress<previous;
+      return null;
+    }
+    return super.step(dt,progress);
+  }
+}
+
 class RaceDrive extends DriveModel {
+  stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
+    if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
+    return super.stepHandling(dt,input,surface,weather,activeSurface,pace,throttle);
+  }
+  stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle){
+    if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
+    return super.stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle);
+  }
+  stepReverse(dt,input,surface,weather,pedal){
+    const v=this.vehicle,grip=Math.min(1.1,surface.grip/9.5*v.grip*weather.grip);
+    const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
+    const speed=this.vx*fx+this.vz*fz,side=this.vx*fz-this.vz*fx;
+    this.steer=damp(this.steer,input,9*v.response,dt);
+    this.steeringAngle=-.51*this.steer;
+    this.drift=0;
+    if(!this.grounded)return;
+    const wheelbase=v.handling?.wheelbase??2*(v.design?.wheelbase??1.12);
+    this.angularSpeed=damp(this.angularSpeed,Math.tan(this.steeringAngle)*speed/wheelbase,7*grip,dt);
+    this.heading=wrap(this.heading+this.angularSpeed*dt);
+    const forward=this.braking?Math.sign(speed)*Math.max(0,Math.abs(speed)-13*grip*dt):
+      damp(speed,-6.25*Math.min(1,pedal),1.75*grip,dt);
+    const lateral=side*Math.exp(-11*grip*dt);
+    this.vx=forward*Math.sin(this.heading)+lateral*Math.cos(this.heading);
+    this.vz=forward*Math.cos(this.heading)-lateral*Math.sin(this.heading);
+    this.longitudinalAcceleration=damp(this.longitudinalAcceleration,(forward-speed)/dt,12,dt);
+    this.lateralAcceleration=damp(this.lateralAcceleration,this.angularSpeed*speed,12,dt);
+  }
   reset(circuit,progress,offset){
     super.reset(circuit,progress,offset);
     this.transmission=new AutoBox();
@@ -80,6 +133,11 @@ class RaceDrive extends DriveModel {
     }
     if(this.reversing){throttle=pedal;brake=!pedal;}
     super.step(dt,input,surface,weather,pace,brake,throttle);
+    if(this.reversing){
+      const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
+      this.driftAngle=Math.atan2(this.vx*fz-this.vz*fx,Math.max(.1,-this.vx*fx-this.vz*fz));
+      this.slip=this.speed>3?Math.min(1,Math.abs(this.driftAngle)/.75):0;
+    }
     this.pulseCooldown=Math.max(0,this.pulseCooldown-dt);
     if(!this.respawned)this.transmission.step(dt,this.speed,throttle,this.braking);
     return this;
@@ -181,7 +239,7 @@ class RallyDrive extends RaceDrive {
       this.recoveries=count;this.distance=travel;
       this.respawned=state.respawn=true;
       state.sink=state.roll=null;
-      state.mesh=state.airborne=false;state.bankRate=state.skid=0;
+      state.mesh=state.airborne=false;state.noseRate=state.bankRate=state.skid=0;
       state.offTime=0;state.drag=0;state.escapeLeft=0;state.strike=null;
       state.stillTime=state.crashTime=0;state.rockSupport=false;
       // The wreck already cost real race time. Only an expired excursion
@@ -199,7 +257,7 @@ class RallyDrive extends RaceDrive {
     const d=road.edgeDistance;
     r.rockSupport=false;
     if(!at||road.wood||road.supported===false||this.activeGap||d<=0&&!r.airborne){
-      r.mesh=false;r.airborne=false;r.bankRate=0;
+      r.mesh=false;r.airborne=false;r.bankRate=r.noseRate=0;
       return super.stepHeight(dt);
     }
     const {x,z,heading,vehicle:v}=this,centre=at(x,z);
@@ -245,8 +303,17 @@ class RallyDrive extends RaceDrive {
     const exposed=highSide>.25&&airborne&&floor<roadBase-.34&&this.airTime<.10;
     const tip=highSide>.73&&!airborne&&d>1.45;
     const landing=falling&&!airborne&&Math.abs(bank-this.roll)>.22;
-    if(!channel&&(exposed||tip||landing)){
-      releaseBank(this,bank*blend,track,r.bankRate||0);
+    // Front and rear wheels can also lose support together. Detect that
+    // ledge while one axle is still loaded, before the flight assist has
+    // time to steer the nose towards the velocity vector.
+    const across=Math.abs(pitch-this.pitch)*blend;
+    const lip=airborne&&this.airTime<.12&&across>.27&&floor<roadBase-.38&&
+      roadBase-Math.max(SEA,at(x+this.vx*.22,z+this.vz*.22).height)>2.45;
+    const cliff=airborne&&this.y-floor>2.45&&floor<roadBase-2.2;
+    const heavy=falling&&!airborne&&this.vy< -9;
+    if(!channel&&(exposed||tip||landing||lip||cliff||heavy)){
+      const axles=lip||cliff||heavy||exposed?{base,pitch:pitch*blend,rate:r.noseRate||0}:null;
+      releaseBank(this,bank*blend,track,r.bankRate||0,axles);
       return;
     }
     if(airborne){
@@ -271,7 +338,10 @@ class RallyDrive extends RaceDrive {
       this.vy+=Math.max(-g*dt,(support-this.vy)*(this.grounded?1-Math.exp(-28*dt):1));
       this.airTime=0;this.grounded=true;
       const follow=1-Math.exp(-13*dt);
-      this.pitch+=(pitch-this.pitch)*follow;
+      const nose=(pitch-this.pitch)*follow;
+      const previous=r.noseRate||0,limit=Math.sqrt(2*g/base);
+      r.noseRate=Math.max(-limit,Math.min(limit,previous+(nose/dt-previous)*(1-Math.exp(-dt*8))));
+      this.pitch+=nose;
       const delta=(bank-this.roll)*follow;
       const rate=r.bankRate||0;
       const maxRate=Math.sqrt(2*g/track);

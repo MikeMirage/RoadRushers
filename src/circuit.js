@@ -100,11 +100,7 @@ export class Circuit {
   nearest(x, z, options = {}) {
     let best = Infinity, bestX = 0, bestY = 0, bestZ = 0, bestDx = 0, bestDz = 1, bestProgress = 0, bestDistance=0;
     const difference=(a,b)=>{const d=Math.abs(a-b);return this.closed?Math.min(d,1-d):d;};
-    const window=options.window??.08;
-    const local=!this.closed&&options.progress!=null;
-    const start=local?Math.max(0,Math.floor((options.progress-window)*this.count)):0;
-    const end=local?Math.min(this.count,Math.ceil((options.progress+window)*this.count)):this.count;
-    for (let i = start; i < end; i++) {
+    for (let i = 0; i < this.count; i++) {
       const progress=(i+.5)/this.count;
       if(options.progress!=null&&difference(progress,options.progress)>(options.window??.08))continue;
       if(options.exclude!=null&&difference(progress,options.exclude)<(options.window??.07))continue;

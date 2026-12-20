@@ -1,5 +1,6 @@
 import { terrainSampler,SEA } from './rally-water.js';
 
+import {freeChassis,tumbleStep} from './rally-tumble.js';
 const g=9.81;
 const roofHeight={raptor:1.92,apex:1.56,stratos:1.34,velo:1.18,'c7-sport':1.30,s15:1.37};
 const clamp=(x,b)=>Math.max(-b,Math.min(b,x));
@@ -17,7 +18,7 @@ function beginRoll(car,width,height,track,cg,inertia,angle,omega,yaw){
 // One pair of wheels runs out of droop before the other. Transfer the
 // measured bank rate to the free body, bounded by the potential energy
 // released by the unsupported side. A level departure adds no rotation.
-export function releaseBank(car,bank,track,rate){
+export function releaseBank(car,bank,track,rate,axles){
   const v=car.vehicle,h=v.handling
   const width=(v.bodyWidth??(v.design?.width??.85)*2)*.5
   const height=roofHeight[v.id]??width*1.65
@@ -34,7 +35,8 @@ export function releaseBank(car,bank,track,rate){
     car.rollVelocity+rate+fromSupport,car.angularSpeed)
   const spin=car.rally.roll
   spin.slope=true
-  spin.y+=cg*(Math.cos(angle)-1)
+  if(axles)freeChassis(car,spin,axles.base,track,axles.pitch,bank,axles.rate)
+  else spin.y+=cg*(Math.cos(angle)-1)
   car.y=spin.y-cg
   car.roll=car.bodyRoll=0
 }
@@ -146,6 +148,13 @@ export function placeWreck(group,drive,model){
   const opt=model?.serviceCar?.opt,scale=opt?model.wheelRadius/opt.radius:1;
   const w=opt?(opt.axle+opt.width*.5)*scale:undefined;
   const h=roofHeight[opt?.id]*scale||undefined;
+  const s=drive.rollover;
+  if(s.q){
+    group.quaternion.copy(s.prevQ).slerp(s.q,drive.rollAlpha??1);
+    group.position.y+=s.cg;
+    group.translateY(-s.cg);
+    return {...drive,pitch:0,roll:0,grounded:false};
+  }
   const {lift,offset,roll}=rollPose(drive.rollover,drive.rollAlpha,w,h);
   group.rotation.set(-drive.pitch,drive.heading,drive.rollover.slope?0:drive.roll,'YXZ');
   group.translateX(offset);group.translateY(lift);group.rotateZ(roll);
@@ -155,6 +164,7 @@ export function placeWreck(group,drive,model){
 export function rollTick(car,dt){
   const spin=car.rally.roll,at=terrainSampler(car.circuit.route);
   for(const k in car.previousPose)car.previousPose[k]=car[k];
+  spin.prevQ?.copy(spin.q);
   spin.previousAngle=spin.angle;spin.previousGap=spin.gap;
   const steps=Math.ceil(dt*240),h=dt/steps;
   let floor=car.y,landed=false;
@@ -163,7 +173,7 @@ export function rollTick(car,dt){
       const px=car.x+car.vx*h,pz=car.z+car.vz*h;
       floor=rockFloor(car.circuit.route,px,pz,spin.y+.1,Math.max(SEA,at(px,pz).height));
     }
-    landed=integrate(car,spin,h,floor,at);
+    landed=spin.q&&at?tumbleStep(car,spin,h,at):integrate(car,spin,h,floor,at);
   }
   car.speed=Math.hypot(car.vx,car.vz);
   car.road=car.circuit.nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
@@ -173,7 +183,7 @@ export function rollTick(car,dt){
     car.grounded=spin.gap<.015;
     car.airTime=car.grounded?0:car.airTime+dt;
     car.rally.airborne=!car.grounded;
-    car.pitch*=Math.exp(-dt*1.3);
+    if(!spin.q)car.pitch*=Math.exp(-dt*1.3);
   }
   car.impact=Math.max(0,car.impact-dt*4);
   car.edgeImpact=car.impact;
@@ -187,7 +197,8 @@ export function rollTick(car,dt){
     const rest=Math.atan2(Math.sin(spin.angle),Math.cos(spin.angle));
     if(spin.slope){
       car.roll=rest;car.previousPose.roll=rest;
-      car.rally.bankRate=0;car.vy=spin.vy;
+      car.rally.noseRate=car.rally.bankRate=0;car.vy=spin.vy;
+      if(spin.q)car.previousPose.heading=car.heading;
     }else car.bodyRoll=rest;
   }
   car.transmission.step(dt,car.speed,0);

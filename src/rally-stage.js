@@ -13,7 +13,7 @@ export function crashRecovery(car,dt){
   if(!roll&&!falling&&!s.crashTime)return false;
   s.crashTime=(s.crashTime||0)+dt;
   const quiet=roll
-    ?roll.gap<.045&&Math.abs(roll.vy)<.6&&Math.abs(roll.omega)<.45&&car.speed<.75
+    ?roll.gap<.045&&Math.abs(roll.vy)<.6&&(roll.spinRate??Math.abs(roll.omega))<.45&&car.speed<.75
     :car.grounded;
   s.stillTime=quiet?(s.stillTime||0)+dt:0;
   return s.crashTime>=CRASH_SECONDS-1e-9||s.stillTime>=SETTLE_SECONDS-1e-9;
