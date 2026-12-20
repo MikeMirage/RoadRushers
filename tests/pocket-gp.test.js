@@ -108,3 +108,33 @@ test('Étoile Express rejoin stays out of the way of cars passing at racing spee
   assert.equal(car.pit.stops,1);
   assert.equal(car.wear?.total??0,0);
 });
+
+test('rain at Bosque del Lobo keeps timing the back of the grid after the player finishes',async()=>{
+  const {continueRivalClocks}=await import('../src/race-results.js');
+  const {settings:s}=developerRace('gp-pocket-lobo','bambino',11);
+  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,s.raceRules);
+  const pilot=new TestPilot(c),weather='rain';
+  const team=race.racers.filter(r=>r.isPlayer||[4,7,8].includes(r.slot));
+  for(const r of team)assert.ok(requestPit(r.drive));
+  while(!race.finished&&race.elapsed<900){
+    race.step(dt,pilot.input(dt,race.player.drive,{race,weather}),'track',weather,'normal');
+  }
+  const {elapsed}=race, {finishTime,place}=race.player;
+  assert.ok(finishTime&&place);
+  const report={complete:true,racers:race.standings().map(({id,finishTime})=>({id,finishTime}))};
+  assert.ok(report.racers.some(r=>r.finishTime==null));
+  await new Promise(resolve=>continueRivalClocks(race,report,{weather},()=>true,()=>{
+    if(report.clocksClosed)resolve();
+  }));
+  assert.equal(race.elapsed,elapsed);
+  assert.equal(race.player.finishTime,finishTime);
+  assert.equal(race.player.place,place);
+  assert.ok(team.every(r=>r.drive.pit.stops>=1));
+  for(const r of race.racers){
+    const row=report.racers.find(entry=>entry.id===r.id);
+    assert.ok(Number.isFinite(row.finishTime),r.name+' has no finish time');
+    assert.equal(row.finishTime,r.finishTime);
+    assert.equal(r.tracker.lapTimes.length,3);
+    assert.ok(Math.abs(row.finishTime-r.tracker.lapTimes.reduce((a,b)=>a+b,0))<1e-6);
+  }
+});
