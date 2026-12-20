@@ -1,4 +1,4 @@
-import {catalog} from '../studio/p2/cars.js';
+import {studioCatalog as catalog} from '../studio/p2/cars.js';
 
 // The timing profiles retain their save IDs. Only a complete, distinct
 // chassis can appear in the collection. All awards start in factory trim.
@@ -7,10 +7,10 @@ const bodies={coda:'raptor',bambino:'julia',gullwing:'vier',deuce:'classic',
   modena:'nord',sovereign:'jag',boxer:'stern'};
 const profiles=new Map(Object.entries(bodies).map(([id,body])=>[body,id]));
 const slots=new Map(),previews=new Map();
-for(const {id:model,name} of catalog){
+for(const {id:model,name,candidate} of catalog){
   const id=profiles.get(model)??model;
   const slot={id,model,name,skin:0,placeholder:false};
-  slots.set(id,slot);
+  if(!candidate)slots.set(id,slot);
   previews.set(model,{...slot,id:model});
 }
 export const slotKeys=[...slots.keys()];

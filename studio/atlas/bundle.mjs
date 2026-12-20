@@ -1,5 +1,5 @@
 // Offline review version. Keep the game runtime separate from both art tools.
-import {series} from '../p2/series.js'
+import {studioSeries as series} from '../p2/series.js'
 import { build } from 'vite'
 import fs from 'node:fs/promises'
 import {resolve} from 'node:path'

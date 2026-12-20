@@ -76,20 +76,21 @@ test('headlight glare and suspended dust track the four actual lens rigs, power,
     camera.position.set(1,2,7);
     air.update(camera,car,0,true);
     assert.ok(group.visible&&dust.visible&&glare.visible);
-    const dual=id==='cuneo'||id==='testa';
+    const fixed=id==='testa'||id==='stinger63'||id==='sakura-na';
+    const dual=id==='cuneo'||fixed;
     assert.equal(glare.geometry.drawRange.count,(dual?2:car.lights.length)*6,id);
     if(dual){
       car.beamModes.value.set(1,0,1);
       air.update(camera,car,1,true);
-      assert.equal(glare.geometry.drawRange.count,4*6,id);
+      assert.equal(glare.geometry.drawRange.count,(id==='sakura-na'?2:4)*6,id);
       car.beamModes.value.y=1;
       air.update(camera,car,1,true);
-      assert.equal(glare.geometry.drawRange.count,(id==='cuneo'?6:4)*6,id);
+      assert.equal(glare.geometry.drawRange.count,(id==='cuneo'?6:id==='sakura-na'?2:4)*6,id);
       for(const f of car.flaps)f.rotation.x=f.userData.closedX;
       car.beamModes.value.set(0,0,0);
       air.update(camera,car,1,true);
-      assert.equal(glare.geometry.drawRange.count,id==='testa'?2*6:0,id);
-      assert.equal(group.visible,id==='testa',id);
+      assert.equal(glare.geometry.drawRange.count,fixed?2*6:0,id);
+      assert.equal(group.visible,fixed,id);
       car.beamModes.value.y=1;
       air.update(camera,car,1,true);
       assert.equal(glare.geometry.drawRange.count,2*6,id);

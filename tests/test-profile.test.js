@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY,licenseTier,LEAGUES} from '../src/league.js';
@@ -54,7 +55,7 @@ test('test profile scopes currency, unlocks and tuning to one tab, leaving the a
   t.after(()=>selectProfile(source,memory()));
   const league=new League(db);
   const use=action=>league.transaction(s=>applyCheat(s,action));
-  use('cars');assert.equal(league.state.owned.length,38);
+  use('cars');assert.equal(league.state.owned.length,productionCount);
   assert.equal(league.level('borough'),1);
   use('level');assert.equal(league.state.xp,100);
   use('funds');const unlimited=league.state.credits;

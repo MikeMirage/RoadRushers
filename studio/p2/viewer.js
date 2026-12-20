@@ -6,7 +6,7 @@ import {styleFlags,styleName} from './anime.js'
 import {driveBench} from './testroad.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {catalog,setStopPower} from './cars.js'
+import {studioCatalog as catalog,setStopPower} from './cars.js'
 import {skins} from './liveries.js'
 import {wrapCar,customCar,validateKit,readKit,palette,options} from './fitment.js'
 import {bindGarageLight,createHangar,garageNight} from './hangar.js'
@@ -628,13 +628,88 @@ function start(){
     const angles={perfil:'side',cenital:'top',bronce:'wheel',llanta:'wheel'}
     if(Object.hasOwn(angles,view))positionView(angles[view])
     if(id==='c992'&&view==='morro')setView(39,4,1.22,[0,framing(car.opt).target,0])
+    if(car.opt.sculpted||car.opt.street){
+      const {nose,back}=car.opt
+      if(view==='capo')setView(23,28,1.74,[0,.57,nose*.75])
+      if(view==='rasante')setView(58,10,1.81,[0,.57,nose*.75])
+      if(view==='faros'){
+        const lamp={
+          tridente:[41,21,[.66,.633,1.886]],p1:[18,28,[.61,.49,2.08]],
+          spyder:[29,27,[.667,.596,1.86]],zen:[22,28,[.624,.514,2.065]],
+          alsace16:[18,22,[.598,.593,2.017]],'zeta-c':[28,24,[.68,.684,1.806]],
+          iska:[31,26,[.715,.623,1.87]],serpe:[24,30,[.661,.554,2.125]],
+          'stern-a':[21,9,[0.613,0.651,2.2]],
+          'gulf-gt':[23,8,[0.565,0.703,2.111]],
+          'b95':[26,14,[0.525,0.668,1.803]],
+          'suzuka':[23,11,[0.635,0.635,2.258]],
+          'ingol':[26,17,[0.599,0.641,2.026]],
+          'fuji':[26,19,[0.619,0.637,2.026]],
+          'azur':[29,23,[0.611,0.667,1.906]],
+          'vantor':[25,19,[0.675,0.631,2.117]],
+          'munich':[19,9,[0.531,0.643,2.358]],
+          'crown':[24,10,[0.693,0.583,2.385]],
+          'boxer-s':[23,11,[0.585,0.643,2.149]],
+          'fiera':[26,12,[0.644,0.618,2.291]],
+          'stelva':[25,12,[0.631,0.779,2.284]],
+          'ursa-sv':[28,13,[0.678,0.751,2.451]],
+          'cayen':[29,21,[0.684,0.814,2.275]],
+          'ranger-sv':[25,9,[0.662,0.888,2.366]],
+          'silber-300':[24,11,[0.647,0.593,2.22]],
+          'sovereign-e':[28,23,[0.556,0.571,2.016]],
+          'speed56':[32,22,[0.581,0.6,1.836]],
+          'belle-57':[28,9,[0.74,0.781,2.513]],
+          'siete':[29,23,[0.682,0.654,2.374]],
+          'yang':[27,14,[0.701,0.538,2.349]],
+          'neyo':[29,15,[0.747,0.511,2.301]],
+          'cyber':[26,20,[0.663,0.682,2.07]],
+          'paris-2':[27,12,[0.463,0.893,1.759]],
+          'burbuja':[28,14,[0.569,0.644,1.059]],
+          'montane-110':[25,16,[0.579,0.584,1.844]],
+          'd21':[26,19,[0.678,0.61,2.331]],
+          'rocoso':[22,11,[0.664,0.603,2.299]],
+          'fenix77':[29,15,[0.585,0.608,2.446]],
+          'stinger63':[20,15,[0.576,0.769,1.899]],
+          'tempesta':[25,10,[0.692,0.709,2.554]],
+          'boreal22':[17,13,[0.565,0.629,2.147]],
+          'selene4':[24,17,[0.586,0.632,2.063]],
+          'ingol-s':[26,15,[0.595,0.667,2.054]],
+          'lago37':[23,14,[0.597,0.59,1.928]],
+          'kaze240':[30,17,[0.61,0.63,1.93]],
+          'sakura-na':[18,17,[0.529,0.675,1.7]],
+          'hako71':[26,13,[0.565,0.63,2.115]],
+          'sen-2':[26,18,[0.597,0.568,1.949]],
+          'ingol-q':[26,11,[0.653,0.746,2.32]],
+          'sangue':[27,14,[0.666,0.678,2.403]],
+          'stern-63':[22,12,[0.651,0.836,2.405]],
+          'levanto':[23,14,[0.656,0.776,2.43]],
+          'jade-y':[30,16,[0.652,0.932,2.32]],
+          'zeta-7x':[27,11,[0.636,0.717,2.333]],
+          'neyo-el':[27,12,[0.679,0.731,2.47]],
+          'avatar-11':[27,11,[0.678,0.717,2.391]]
+        }[id]
+        if(lamp){
+          change({lights:launch.get('luces')!=='0',sweep:false})
+          setView(lamp[0],lamp[1],3.91,lamp[2])
+        }
+      }
+      if(view==='pilotos'){
+        setView(-164,12,1.9,[0,.508,back*.75-.19])
+        if(launch.get('freno')==='1')el('brakePreview').click()
+      }
+    }
     if(view==='faros'&&car.opt.poster&&car.flaps.length){
       const {x,y,z}=car.flaps[1].position
       setView(20,car.opt.covers?23:8,3.91,car.opt.covers?[.673,.55,2.005]:[x,y+.012,z+.253])
     }
     if(view==='angulo')setView(223,6,1.16,[0,framing(car.opt).target,0])
     if(view==='zaga')setView(137,19,1.035,[0,framing(car.opt).target,0])
-    if(view==='estudio'){if(workshop)bayButton.click();positionView('hero')}
+    if(view==='estudio'){
+      if(workshop)bayButton.click()
+      if(car.opt.sculpted||car.opt.street){
+        change({cel:false,anime:false,paint:'#93959d',accent:'#93959d',coat:85,roughness:24,lights:false,sweep:false})
+        setView(16,32,1.73,[0,.57,car.opt.nose*.75])
+      }else positionView('hero')
+    }
     if(view==='trasera'&&launch.get('freno')==='1')el('brakePreview').click()
   }
   if(launch.get('ampliar')==='1')expand()

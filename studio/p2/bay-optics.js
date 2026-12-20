@@ -187,7 +187,7 @@ export function headlightAir(scene){
     ahead:{value:ahead},up:{value:up},across:{value:across},
     spread:{value:0},air:{value:0},pixel:{value:1}}
   // Up to six front emitters, six roof lamps and four rally pods on the Titan.
-  const n=6+6+4,centres=new T.BufferAttribute(new Float32Array(n*12),3).setUsage(T.DynamicDrawUsage)
+  const n=12+12+4,centres=new T.BufferAttribute(new Float32Array(n*12),3).setUsage(T.DynamicDrawUsage)
   const glare=new T.BufferGeometry(),uv=[],indices=[],factors=[]
   for(let i=0;i<n;i++){
     const k=i*4

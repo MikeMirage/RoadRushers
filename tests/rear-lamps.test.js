@@ -10,7 +10,7 @@ import {RivalFleet} from '../src/rival-fleet.js';
 import {buildVehicle,setBrakeLights} from '../src/vehicles.js';
 
 test('each chassis has its own rear signature, two stop lenses and an elevated brake light',()=>{
-  const signatures={stern:'Tulipa roja',apex:'Freno de tres celdas',stratos:'Corona de posición',velo:'Tope cromado',raptor:'Freno de caja','c7-sport':'Freno GT',s15:'Freno Spec-R',c992:'Freno Carrera'};
+  const signatures={alsace16:'Corona de freno', 'zeta-c':'Freno de racimo',iska:'Freno de espátula',serpe:'Freno en Y',tridente:'Aro de freno',p1:'Freno curvo',spyder:'Célula roja',zen:'Cuchilla de freno',stern:'Tulipa roja',apex:'Freno de tres celdas',stratos:'Corona de posición',velo:'Tope cromado',raptor:'Freno de caja','c7-sport':'Freno GT',s15:'Freno Spec-R',c992:'Freno Carrera'};
   for(const {id} of catalog){
     const {body,stops,materials}=buildCar(id,{batch:false});
     const circles=['hakone','aichi','rotor','buggy','kafer','classic','rosso','enduro'];

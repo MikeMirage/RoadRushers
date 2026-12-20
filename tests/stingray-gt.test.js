@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Vector3} from 'three'
@@ -7,8 +8,7 @@ import {skins} from '../studio/p2/liveries.js'
 import {catalogSlot,slotKeys} from '../src/catalog-slot.js'
 import {resolveWorkshopKit,purchaseWorkshopKit} from '../src/workshop-vehicle.js'
 import {workshopThumb} from '../src/workshop-thumbs.js'
-import {VEHICLES} from '../src/game-catalog.js'
-import {VEHICLES as profiles} from '../src/config.js'
+import {VEHICLES,garageProfiles as profiles} from '../src/game-catalog.js'
 import {vehicleOrigin,vehiclePowerClass} from '../src/vehicle-regulations.js'
 
 const id='c7-sport'
@@ -18,7 +18,7 @@ test('C7 uses the current US P3 slot without reassigning other slots or altering
   assert.equal(vehicleOrigin(c7),'US')
   assert.equal(vehiclePowerClass(c7),'p3')
   assert.equal(c7.color,'#fff01a')
-  assert.equal(new Set(slotKeys).size,38)
+  assert.equal(new Set(slotKeys).size,productionCount)
   assert.equal(catalogSlot('coda').model,'raptor')
   assert.equal(catalogSlot('raptor').model,'stratos')
   assert.equal(catalogSlot('bambino').name,'Júlia QV')

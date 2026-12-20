@@ -8,8 +8,9 @@ const factoryEngines=new Set([
   'midori','viper','rosso','enduro','volt',
   'miura','cuneo','testa','vector',
   'woking','stern','jag','nord',
-  'tridente','p1','spyder','zen',
-  'molsheim','modena','iska','veneno'
+  'tridente','p1','spyder','zen','siete','yang','neyo','cyber','ingol-q','sangue',
+  'jade-y','zeta-7x','neyo-el','avatar-11',
+  'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>
   (key!=='engine'&&key!=='turbo')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
@@ -237,7 +238,7 @@ export function installPower(car,kit={}){
       const matrix=inv.clone().multiply(o.matrixWorld)
       o.geometry.computeBoundingBox()
       const position=o.geometry.boundingBox.getCenter(new T.Vector3()).applyMatrix4(matrix)
-      const direction=new T.Vector3(road?.62*Math.sign(position.x):0,0,-1).normalize()
+      const direction=opt.id==='spyder'?new T.Vector3(0,.896,-.444).normalize():new T.Vector3(road?.62*Math.sign(position.x):0,0,-1).normalize()
       outlets.push({position:position.addScaledVector(direction,road?.014:.005),direction,r:road?.051:.063})
     })
   }
@@ -386,11 +387,11 @@ export function installPower(car,kit={}){
     for(const o of [...body.children]){
       if(['Escape lateral','Cola de escape','Embellecedor'].includes(o.name))remove(o)
     }
-    function outlet(parent,x,y,z,angle,r){
+    function outlet(parent,x,y,z,angle,r,rake=0){
       // Local -Z always exits the nozzle, including the roadster's splayed tips.
       const g=frame(parent,'Salida de escape',x,y,z,car.serviceable)
       if(car.serviceable)(car.exhaustMounts??=[]).push(g)
-      g.rotation.y=angle
+      g.rotation.x=rake;g.rotation.y=angle
       disc(g,'Silenciador',gunmetal,0,0,.204,r*.95,.267)
       for(const dz of [.211,.289])ring(g,'Abrazadera',alloy,0,0,dz,r*.954,.011)
       const shell=new T.CylinderGeometry(r*.87,r,.124,28,1,true)
@@ -421,10 +422,14 @@ export function installPower(car,kit={}){
           outlet(body,s*1.183,y,-.561,-s*.586,r)
         }
       }
+    }else if(opt.id==='spyder'){
+      for(const s of exhaust===1?[1]:sides)for(const dx of exhaust===3?[-.069,.069]:[0]){
+        outlet(body,s*(.402+dx),1.042,-1.403,0,exhaust===3?.057:.097,1.111)
+      }
     }else if(car.panels){
       const y=opt.outletY??.274
       const offset=opt.outletX??.467
-      const tips=opt.id==='woking'?(exhaust===3?[.059,.177]:[exhaust===1?0:.096]):
+      const tips=opt.id==='p1'||opt.id==='zen'||((opt.record||opt.street)&&offset<.1)?(exhaust===3?[.066,.197]:[exhaust===1?0:.099]):opt.id==='woking'?(exhaust===3?[.059,.177]:[exhaust===1?0:.096]):
         exhaust===3?[offset-.061,offset+.095]:[offset]
       for(const s of exhaust===1?[1]:sides)for(const x of tips){
         const r=exhaust===3?.06:.077

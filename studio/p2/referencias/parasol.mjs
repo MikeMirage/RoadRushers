@@ -4,7 +4,7 @@ import {createRequire} from 'node:module'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
-import {series} from '../series.js'
+import {studioSeries as series} from '../series.js'
 const root=fileURLToPath(new URL('../../../',import.meta.url))
 const dir=resolve(root,'artifacts/parrilla')
 const {chromium}=createRequire(resolve(process.argv[2]||resolve(root,'prototypes/rally-nocturno/preview'),'package.json'))('playwright')

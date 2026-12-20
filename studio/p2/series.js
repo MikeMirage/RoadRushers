@@ -1,7 +1,24 @@
 // P1, P3, P4–P7. Body coordinates in P2 metres, +Z forward.
 // Each car has an independent loft, glass footprint, axles and trim layout.
 // Length and axle centres are fixed first, followed by the sheet-metal stations.
+import {coupes} from './cupes.js'
+import {saloons} from './berlinas.js'
+import {sportUtilities} from './suv.js'
+import {vintage} from './clasicos.js'
+import {electricCars} from './electricos.js'
+import {smallClassics} from './europa.js'
+import {muscleCars} from './america.js'
+import {stageCars} from './tramo.js'
+import {jdmCars} from './japon.js'
+import {grandCars} from './turismo.js'
+import {asiaCars} from './oriente.js'
+import {compactCars} from './compactos.js'
+import {registerRecords} from './records.js'
 const descriptions={
+  tridente:'Nariz en flecha, ópticas verticales y dos grandes pilotos anulares.',
+  p1:'Cabina de cristal oscuro, branquias de carbono y un escape central elevado.',
+  spyder:'Biplaza abierto con dos jorobas y escapes orientados hacia arriba.',
+  zen:'Filo de aluminio, diez proyectores y un puente rojo sobre la zaga.',
   woking:'Biplanos en las puertas, toma de admisión sobre el puesto central y ala negra.',
   stern:'Cuatro faros ovalados, techo con toma de aire y ala envolvente de una pieza.',
   jag:'Cúpula alargada, tapas de faro descendentes y llantas de disco ventiladas.',
@@ -44,8 +61,13 @@ function model(id,name,type,colors,plate,dims,axles,points,glass,options={}){
   const cabin={low:[a,b,w],high:[A,B,W],bow,roof,
     frontBend:[options.round?.192:options.square?.041:.103,options.round?.132:.054],
     rearBend:[options.square?.042:.128,.061]}
+  if(options.bend){
+    cabin.frontBend=options.bend.slice(0,2)
+    cabin.rearBend=options.bend.slice(2)
+  }
   const hull=points.map(([z,w,y,o=y])=>[z,w,y,o])
   if(hull[0][0]!==back||hull.at(-1)[0]!==nose)throw Error(id+' endpoints')
+  if(options.street)options={rearArch:arch,...options}
   const maxW=Math.max(...hull.map(p=>p[1]))
   workshop.push({id,name,type,description:descriptions[id],paint,accent,rim,detail,plate,hull,cabin,back,nose,base,h,radius,width,axle,
     arch,front,rear,spokes:6,bank:[4,1],shell:true,plateY:.431,outletY:base+.092,
@@ -195,5 +217,47 @@ model('nord','Nord GT1','Homologación alemana','fff3dc e42639 cf1933 172155','E
  [[-2.355,.82,.803,.823],[-2.265,.928,.831,.854],[-2.131,.981,.851,.882],[-1.815,1.012,.849,.908],[-1.349,1.026,.89,.976],[-1.083,1.011,.886,.95],[-.8,.974,.836,.893],[-.422,.935,.753,.844],[.131,.921,.729,.787],[.667,.962,.712,.826],[1.012,.986,.691,.856],[1.269,.999,.629,.884],[1.458,.995,.555,.867],[1.763,.993,.451,.765],[1.959,.968,.405,.647],[2.158,.924,.379,.512],[2.281,.853,.333,.416],[2.355,.74,.311,.373]],
  [-1.605,1.009,.738,-.48,.241,.596,.049,.062],
  {...gt,spokes:16,pairs:true,bank:[6,1],plateY:.32,outletY:.299,outletX:.39,rearRadius:.369,rearWidth:.342,rearArch:.406,rearAxle:.843,seat:[1.909,.676,.613,.179,.558,1.45,.196],tip:[.189,.29],arc:.045})
-export const series=workshop
-export const byId=Object.fromEntries(series.map(o=>[o.id,o]))
+// Production is kept in its original order. Candidates use the same builder
+// and liveries but get no award slot until approved.
+// P10. References and approximate split of the overhangs in P10.md.
+// Longitudinal coordinates in metres. The third and fourth heights define
+// independent centreline and wing curves, leaving room for real wheel travel.
+const hybrid={sculpted:true,hybrid:true,poster:true,round:true,mid:true,rearArch:.404,
+ rearRadius:.369,rearWidth:.336,blackTop:true,spokes:10,pairs:true}
+model('tridente','Furia V12','Híbrido italiano','e3192b fff2ca 292b39 252331','FUR963',
+ [-2.351,2.351,1.182,.347,.269,.827,.105],[-1.394,1.256],
+ [[-2.351,.917,.792,.78],[-2.24,.955,.842,.851],[-2.02,.988,.862,.889],[-1.696,1.018,.875,.943],[-1.395,1.035,.887,.978],[-1.106,1.016,.884,.948],[-.751,.957,.851,.871],[-.24,.865,.797,.801],[.233,.862,.751,.794],[.704,.923,.706,.85],[1.014,.974,.665,.914],[1.275,.997,.61,.947],[1.51,.988,.547,.902],[1.804,.966,.478,.774],[2.055,.933,.425,.635],[2.218,.883,.39,.513],[2.351,.853,.349,.399]],
+ [-1.806,1.082,.763,-.669,.209,.584,.064,.05],
+ {...hybrid,bank:[12,1],plateY:.425,outletX:.574,outletY:.293,rearAxle:.846,tip:[.15,.207],arc:.048,channel:.103})
+model('p1','Woking P-One','Híbrido británico','ffcc12 181c2b 323245 fff2ce','PONE14',
+ [-2.294,2.294,1.212,.344,.265,.816,.111],[-1.434,1.236],
+ [[-2.294,.866,.828,.803],[-2.197,.895,.866,.854],[-1.994,.974,.893,.871],[-1.732,1.016,.925,.925],[-1.425,1.029,.953,.987],[-1.102,1.008,.931,.958],[-.789,.948,.864,.885],[-.293,.88,.824,.833],[.182,.854,.799,.805],[.607,.921,.764,.844],[.89,.963,.723,.883],[1.233,.981,.68,.919],[1.487,.975,.625,.873],[1.747,.955,.553,.748],[2.004,.917,.481,.613],[2.178,.885,.433,.505],[2.294,.854,.384,.416]],
+ [-1.595,1.167,.762,-.705,.18,.566,.086,.074],
+ {...hybrid,bank:[8,1],plateY:.389,outletX:.084,outletY:.624,rearAxle:.843,tip:[.165,.217],arc:.069,channel:.137})
+model('spyder','Silber 18','Híbrido descapotable','c1c6cb b6ee24 373845 292f38','SLB918',
+ [-2.3215,2.3215,1.196,.346,.265,.812,.115],[-1.4415,1.2885],
+ [[-2.3215,.866,.788,.8],[-2.206,.906,.848,.869],[-1.987,.975,.883,.914],[-1.749,1.002,.899,.94],[-1.439,1.011,.899,.97],[-1.163,.994,.889,.941],[-.838,.95,.865,.872],[-.538,.901,.822,.812],[-.054,.86,.785,.782],[.443,.888,.734,.79],[.954,.957,.669,.866],[1.279,.984,.624,.916],[1.539,.978,.577,.87],[1.851,.958,.511,.747],[2.093,.905,.46,.612],[2.236,.843,.413,.499],[2.3215,.822,.381,.435]],
+ [-.918,1.018,.749,-.653,.247,.629,.063,.061],
+ {...hybrid,open:true,blackTop:false,spokes:14,bank:[8,1],plateY:.452,outletX:.402,outletY:.891,rearAxle:.827,tip:[.148,.207],arc:.056,channel:.056})
+model('zen','Mirai X','Híbrido japonés','1259bc 12dfd6 fbf8ed f9f3e4','MRX573',
+ [-2.236,2.236,1.239,.342,.254,.808,.12],[-1.346,1.284],
+ [[-2.236,.896,.845,.842],[-2.11,.931,.887,.882],[-1.904,.969,.918,.922],[-1.631,.986,.933,.95],[-1.33,.999,.92,.975],[-1.042,.978,.885,.924],[-.664,.946,.863,.859],[-.351,.902,.848,.826],[.159,.886,.811,.817],[.577,.927,.788,.845],[.987,.963,.749,.893],[1.285,.978,.712,.912],[1.551,.975,.664,.87],[1.827,.961,.601,.789],[2.052,.925,.552,.681],[2.177,.873,.522,.599],[2.236,.855,.496,.546]],
+ [-1.759,1.134,.762,-.692,.211,.609,.047,.053],
+ {...hybrid,bank:[6,1],plateY:.447,outletX:.132,outletY:.237,rearAxle:.829,rearRadius:.356,rearArch:.391,rearWidth:.308,tip:[.137,.164],arc:.061,channel:.068})
+
+registerRecords(model)
+compactCars(model)
+coupes(model)
+saloons(model)
+sportUtilities(model)
+vintage(model)
+electricCars(model)
+smallClassics(model)
+muscleCars(model)
+stageCars(model)
+jdmCars(model)
+grandCars(model)
+asiaCars(model)
+export const series=workshop.filter(o=>!o.candidate)
+export const studioSeries=workshop
+export const byId=Object.fromEntries(studioSeries.map(o=>[o.id,o]))

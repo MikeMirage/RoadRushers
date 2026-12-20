@@ -1,5 +1,6 @@
 // Detail pass over the continuous loft. All trim is fitted in panel space.
 // Hinge, mirror, wing and spot assemblies are separate for service and damage.
+import {hybridBody} from './hibridos.js'
 import {homologation} from './homologacion.js'
 const {PI,sin,cos,abs,sqrt,min,max}=Math
 export function coachwork(c){
@@ -141,6 +142,7 @@ export function coachwork(c){
      if(h>.215&&arch===0)box('Deriva',m,s*w,h-.017,0,.034,.153,chord+.031,.012,p,.098)
    }
  }
+ if(o.sculpted||o.street)return hybridBody(c,{D,hood,frontPt,highStop,ductPanel,popEighties})
  if(o.homologation)return homologation(c,{D,hood,frontPt,disk,slot,highStop,ductPanel})
  // Lower shell, handles, panel gaps, body-colour mirrors and exhaust closures.
  for(const s of sides){
@@ -366,7 +368,7 @@ export function coachwork(c){
  }
  function popEighties(s,x,z,w){
    const y=hood(s*x,z)[1]-.004,p=group(body,'Faro escamoteable',s*x,y,z)
-   const closed=.78,r=cos(closed),t=sin(closed)
+   const single=id==='sakura-na',closed=single?.96:.78,r=cos(closed),t=sin(closed)
    flaps.push(p);Object.assign(p.userData,{openX:0,closedX:closed})
    // Inverse hinge transform of the real bonnet. In the down position its
    // surface and the surrounding panel have the same slope at all 4 edges.
@@ -381,13 +383,13 @@ export function coachwork(c){
    for(const edge of [0,1])for(const along of [false,true]){
      surface('Junta de tapa',ink,12,1,(u,v)=>{
        const t=edge===0?.015*v:1-.015*v
-       return along?lid(t,u,.013):lid(u,t,.013)
+       return along?lid(t,single?.015+.97*u:u,.013):lid(u,t,.013)
      },up,p)
    }
    // All four edges of the sloped front share their vertices with the
    // cheeks, the lid return and the recessed floor. The optical sockets
    // sit on the flat part below the reveal, inside the swept envelope.
-   const seat=id==='cuneo'?.254:.243,baseY=-.18
+   const seat=single?.233:id==='cuneo'?.254:.243,baseY=-.18
    function section(u,v,row){
      const [X,Y,Z]=lid(u,v,.011)
      const frontZ=mix(lid(u,0,.011)[2],seat,v)
@@ -407,9 +409,9 @@ export function coachwork(c){
 
    // Separate tapered rubber seat, spun retaining bezel and convex glass.
    // Raise the outer lamp with the shoulder so the bonnet clears both rims.
-   for(const k of sides){
-     const outer=s===k,dx=k*w*.226,R=w*.201
-     const cy=id==='cuneo'?(outer?.022:.019):(outer?.027:.02)
+   for(const k of single?[s]:sides){
+     const outer=s===k,dx=single?0:k*w*.226,R=w*(single?.323:.201)
+     const cy=single?.036:id==='cuneo'?(outer?.022:.019):(outer?.027:.02)
      const radial=(name,m,profile)=>surface(name,m,32,profile.length-1,(u,v)=>{
        const [radius,h]=profile[Math.round(v*(profile.length-1))]
        return [dx+cos(2*PI*u)*R*radius,cy+sin(2*PI*u)*R*radius,seat+h]

@@ -1,6 +1,6 @@
 import {workshopStorage} from '../../src/test-profile.js';
 import * as T from 'three'
-import {buildCar,catalog} from './cars.js'
+import {buildCar,studioCatalog as catalog} from './cars.js'
 import {skins,drawLivery,fittedSkin,priorBody} from './liveries.js'
 import {partLabels,installParts} from './parts.js'
 import {powerLabels,installPower,allowsPart} from './power.js'
@@ -118,7 +118,7 @@ function clearVinyl(car){
 
 export function customCar(id,kit,{service=true}={}){
   if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
-  return buildCar(id,{solar:!!kit.visorMode,prepare(car){
+  return buildCar(id,{service,solar:!!kit.visorMode,prepare(car){
     const skin=findSkin(id,kit)
     if(skin)clearVinyl(car)
     car.skin=skin

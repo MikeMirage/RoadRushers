@@ -5,7 +5,7 @@ const {chromium}=createRequire(resolve(process.argv[2]||'prototypes/rally-noctur
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-webgl','--use-angle=metal']})
 
 import {mkdir} from 'node:fs/promises'
-import {series} from '../series.js'
+import {studioSeries as series} from '../series.js'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 const folder=fileURLToPath(new URL('../../../artifacts/parrilla/',import.meta.url))
