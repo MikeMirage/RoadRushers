@@ -71,7 +71,7 @@ export function driverHeader(league,{wallet}={}){
         </span>
       </button>
       <span class="pilot-balances"><span class="pilot-wallet" data-economy-wallet>${emblem('coin',20)}${wallet===undefined?s.credits+' CR':'<span data-prize-wallet>'+wallet+' CR</span>'}</span>
-        <span class="pilot-gems"><i class="lilac-gem" aria-hidden="true"></i><span data-gem-balance>${s.gems}</span> gemas</span>
+        <span class="pilot-gems"><i class="lilac-gem" aria-hidden="true"></i><span><span data-gem-balance>${s.gems}</span> G</span></span>
       </span>
       <button type="button" class="pilot-gift" data-pilot-today aria-label="${canClaim?'Recoger premio diario':hasInvitation?'Ver invitación de hoy':'Ver premios diarios'}">
         ${emblem(canClaim?'gift':'invite',30)}<span>Hoy</span>${canClaim||hasInvitation&&!invitation.seen?'<i></i>':''}</button>

@@ -1,5 +1,5 @@
 // Run from the repository root with Playwright and Chrome installed.
-// The store samples one transparent atlas instead of spinning up ten WebGL scenes.
+// Bake the print, tangent-space relief and a static fallback from the same artwork.
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH?pathToFileURL(process.env.PLAYWRIGHT_PATH):'playwright');
@@ -9,12 +9,14 @@ try{
  await page.route('http://localhost/**',route=>{
    const file=new URL(route.request().url()).pathname.slice(1);
    if(file==='')return route.fulfill({contentType:'text/html',body:'<!doctype html><html></html>'});
+   if(file==='src/pack-model.js')return route.fulfill({contentType:'text/javascript',
+     body:fs.readFileSync(file,'utf8').replace("'three'","'/node_modules/three/build/three.module.js'")});
    if(!/^node_modules\/three\/build\/three\.(core|module)\.js$/.test(file))return route.abort();
    return route.fulfill({path:file,contentType:'text/javascript'});
  });
  await page.goto('http://localhost/');
  const data=(path,mime)=>'data:'+mime+';base64,'+fs.readFileSync('studio/identity/'+path).toString('base64');
- const atlas=await page.evaluate(async ({logo,font})=>{
+ const maps=await page.evaluate(async ({logo,font})=>{
    const T=await import('/node_modules/three/build/three.module.js');
    const brand=new Image();brand.src=logo;await brand.decode();
    const type=new FontFace('Race','url('+font+')');document.fonts.add(await type.load());
@@ -22,40 +24,42 @@ try{
    const result=canvas(5*384,2*512),out=result.getContext('2d');
    const renderer=new T.WebGLRenderer({alpha:true,antialias:true});
    renderer.setSize(768,1024);
-   const camera=new T.PerspectiveCamera(26,.75,.1,20);
-   camera.position.z=7.95;
-   const scene=new T.Scene();
-   // A curved packet of foil, narrowing to crimped, serrated heat seals.
-   const geometry=new T.PlaneGeometry(2,2.86,180,128);
-   const positions=geometry.attributes.position;
-   for(let i=0;i<positions.count;i++){
-     const x=positions.getX(i),y=positions.getY(i),a=Math.abs(y),b=Math.abs(x);
-     const seal=T.MathUtils.smoothstep(a,1.13,1.28);
-     const bulge=Math.pow(1-x*x,.29)*(.205-.045*y*y);
-     const folds=.015*Math.sin(32*x+5*y)*Math.pow(b,5)+
-       .032*Math.sin(49*x+7*y)*Math.pow(a/1.43,9)+.013*Math.sin(20*x+15*y)*b*b;
-     const z=(bulge+folds)*(1-seal)+seal*(.015+.009*Math.cos(90*Math.PI*x));
-     positions.setXYZ(i,x*(.965+.035*seal),y*(a>1.42?1-.008*(i%181%2):1),z);
+   const {packetModel}=await import('/src/pack-model.js');
+   const w=400,h=576,print=canvas(5*w,2*h);
+   const surface=print.getContext('2d',{willReadFrequently:true});
+   const normals=canvas(5*w,2*h),nc=normals.getContext('2d');
+   function emboss(left,top){
+     // Differentiate the ink height in UV space. Top and bottom carry
+     // machined ribs, while the centre has shallow raised lettering.
+     const pixels=surface.getImageData(left,top,w,h).data;
+     const relief=new Float32Array(w*h);
+     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+       const i=y*w+x;
+       const lum=(pixels[i*4]*.25+pixels[i*4+1]*.6+pixels[i*4+2]*.15)/255;
+       const edge=Math.min(y,h-1-y);
+       const pleat=edge<54?.36*Math.sin(x*2*Math.PI/5.5)+.12*Math.sin(y*.75):0;
+       const crease=Math.max(0,1-edge/157)*Math.sin(.29*x+.075*y+.53*Math.sin(y*.1));
+       relief[i]=.49*lum+pleat+.22*crease;
+     }
+     const map=nc.createImageData(w,h);
+     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+       const i=y*w+x;
+       const dx=relief[x?i-1:i]-relief[x<w-1?i+1:i];
+       const dy=relief[y<h-1?i+w:i]-relief[y?i-w:i];
+       const k=127.5/Math.hypot(dx,dy,1);
+       map.data[i*4]=127.5+dx*k;map.data[i*4+1]=127.5+dy*k;
+       map.data[i*4+2]=127.5+k;map.data[i*4+3]=255;
+     }
+     nc.putImageData(map,left,top);
    }
-   geometry.computeVertexNormals();
-   // Procedural studio reflection cards for the metallic laminate.
-   const env=canvas(1024,512),ec=env.getContext('2d');
-   ec.fillStyle='#24324b';ec.fillRect(0,0,1024,512);
-   for(const [x,y,w,h] of [[0,25,1024,70],[120,100,120,260],[360,120,32,340],[510,0,170,320],[800,80,34,350],[900,50,58,230],[0,430,1024,70]]){
-     ec.fillStyle='white';ec.fillRect(x,y,w,h);
-   }
-   scene.environment=new T.CanvasTexture(env);
-   scene.environment.mapping=T.EquirectangularReflectionMapping;
-   const light=new T.DirectionalLight(0xfff5ee,2.1);light.position.set(-3,5,4);scene.add(light);
-   const rim=new T.DirectionalLight(0xa0ddff,3);rim.position.set(4,1,1);scene.add(rim);
    const ink=canvas(1000,1430),c=ink.getContext('2d');
    const styles=[
-    ['SMALL','#1b63ec','#83edff',.32,.32],['MEDIUM','#00bc98','#87ffde',.42,.28],
-    ['BIG','#7222ea','#fc7aff',.48,.26],['SUPER','#d11127','#ff913e',.55,.22],
-    ['VIP','#111323','#ffcf57',.72,.18],
-    ['ASPHALT','#252c3d','#dbff22',.45,.34],['RALLY','#f24713','#fff4ce',.32,.38],
-    ['EXOTIC','#792ee2','#24faff',.64,.18],['COSMETICS','#eb208d','#8df7ff',.45,.22],
-    ['TUNING','#112454','#18beff',.6,.26]
+    ['SMALL','#1b63ec','#83edff'],['MEDIUM','#00bc98','#87ffde'],
+    ['BIG','#7222ea','#fc7aff'],['SUPER','#d11127','#ff913e'],
+    ['VIP','#111323','#ffcf57'],
+    ['ASPHALT','#252c3d','#dbff22'],['RALLY','#f24713','#fff4ce'],
+    ['EXOTIC','#792ee2','#24faff'],['COSMETICS','#eb208d','#8df7ff'],
+    ['TUNING','#112454','#18beff']
    ];
    function gradient(x,y,w,h,...colors){
      const g=c.createLinearGradient(x,y,w,h);
@@ -66,7 +70,7 @@ try{
      for(let i=0;i<xy.length;i+=2)c.lineTo(xy[i],xy[i+1]);
      c.closePath();c.fill();
    }
-   for(const [i,[name,base,accent,metalness,roughness]] of styles.entries()){
+   for(const [i,[name,base,accent]] of styles.entries()){
      c.fillStyle=gradient(0,0,1000,1430,accent,base,'#080c26',base);c.fillRect(0,0,1000,1430);
      const foil=gradient(0,0,1000,220,'#ffffff',accent,base,accent,'#ffffff');
      const gold=gradient(0,0,930,300,'#a65d12','#fff898','#eea32c','#fffdd0','#b57111','#ffdc50');
@@ -105,19 +109,22 @@ try{
        c.fillStyle='#0609157a';for(let j=0;j<=1000;j+=11)c.fillRect(j,offset,4,135);
        c.fillStyle='#eefcff';c.fillRect(0,offset+10,1000,6);c.fillRect(0,offset+120,1000,5);
      }
-     c.fillStyle=gradient(0,0,1000,0,'#010511b0','#ffffff60','#FFFFFF00','#03062620','#ffffff00','#ffffff75','#00030a9a');
-     c.fillRect(0,0,1000,1430);
-     const map=new T.CanvasTexture(ink);map.colorSpace=T.SRGBColorSpace;
-     const mat=new T.MeshPhysicalMaterial({map,metalness,roughness,clearcoat:.35,clearcoatRoughness:.31,envMapIntensity:.81});
-     const bag=new T.Mesh(geometry,mat);
-     bag.rotation.set(-.1,.29,-.12);scene.add(bag);
-     renderer.render(scene,camera);
-     out.drawImage(renderer.domElement,i%5*384,Math.floor(i/5)*512,384,512);
-     scene.remove(bag);mat.dispose();map.dispose();
+     const left=i%5*w,top=Math.floor(i/5)*h;
+     surface.drawImage(ink,left,top,w,h);
+     emboss(left,top);
    }
-   renderer.dispose();
-   return result.toDataURL('image/webp',.94);
+   const bag=packetModel(new T.CanvasTexture(print),new T.CanvasTexture(normals));
+   for(let i=0;i<styles.length;i++){
+     bag.draw(renderer,i);
+     out.drawImage(renderer.domElement,i%5*384,Math.floor(i/5)*512,384,512);
+   }
+   bag.dispose();renderer.dispose();
+   return {'card-packs.webp':result.toDataURL('image/webp',.94),
+     'foil-print.webp':print.toDataURL('image/webp',.97),
+     'foil-normal.webp':normals.toDataURL('image/webp',.99)};
  },{logo:data('PRL-Nieve.svg','image/svg+xml'),font:data('tipos/titular.woff2','font/woff2')});
- if(!atlas.startsWith('data:image/webp;'))throw Error('WebP export unavailable');
- fs.writeFileSync('src/card-packs.webp',Buffer.from(atlas.split(',')[1],'base64'));
+ for(const [name,dataUrl] of Object.entries(maps)){
+   if(!dataUrl.startsWith('data:image/'+name.split('.')[1]+';'))throw Error('Export failed: '+name);
+   fs.writeFileSync('src/'+name,Buffer.from(dataUrl.split(',')[1],'base64'));
+ }
 }finally{await browser.close()}

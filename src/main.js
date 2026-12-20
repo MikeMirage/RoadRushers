@@ -1,6 +1,7 @@
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
+import './pack-3d.js';
 import {gameAudioScene} from './music-library.js';
 import '@fontsource/barlow-condensed/500.css';
 import '@fontsource/barlow-condensed/600.css';
@@ -97,7 +98,8 @@ import { loadPaint, savePaint, selectedPaint, newPaints, applyRacingPaint } from
 import { createShop,shopShell } from './garage-shop.js';
 import './garage-shop.css';
 import './paddock.css';
-import {paddock,packSelection,positionPass} from './paddock-ui.js';
+import {playOpening} from './pack-opening.js';
+import {paddock,positionPass} from './paddock-ui.js';
 import {collect,buyPack,openCardPack} from './season.js';
 import { renderStudioPanel } from './vehicle-collection-ui.js';
 import { renderPlayground,renderHomeCarLink } from './playground-ui.js';
@@ -1713,43 +1715,24 @@ function setupInput(){
       positionPass($('playground-form').querySelector('.pass-road'));
       return;
     }
-    const offer=e.target.closest('[data-show-pack]');
-    if(offer){
-      if(economyBusy||offer.disabled)return;
-      const panel=offer.closest('[data-pack-panel]');
-      const hub=$('playground-hub'),id=offer.dataset.showPack;
-      if(id){
-        panel.dataset.origin=id;
-        panel.dataset.offset=hub.scrollTop;
-      }
-      panel.innerHTML=packSelection(league,id);
-      hub.scrollTop=id?0:Number(panel.dataset.offset||0);
-      const target=id?panel.querySelector('button:enabled'):panel.querySelector('[data-show-pack="'+panel.dataset.origin+'"]');
-      target?.focus({preventScroll:true});
-      return;
-    }
     const item=e.target.closest('[data-pass-claim],[data-pack],[data-buy-pack]');
     if(item){
       if(economyBusy||item.disabled)return;
       economyBusy=true;
       const d=item.dataset,form=$('playground-form'),offset=form.scrollTop;
       try{
-        if(d.buyPack){
-          const receipt=await league.execute(()=>openCardPack(league,d.buyPack,+d.revision));
+        if(d.buyPack||d.pack){
+          const receipt=await league.execute(()=>d.buyPack?openCardPack(league,d.buyPack,+d.revision):buyPack(league,+d.pack));
           if(form.isConnected){
-            const offset=item.closest('[data-pack-panel]').dataset.offset;
             refreshPlayground();
-            const panel=$('playground-form').querySelector('[data-pack-panel]');
-            panel.dataset.origin=d.buyPack;
-            panel.dataset.offset=offset;
-            panel.innerHTML=packSelection(league,d.buyPack,receipt);
-            $('playground-hub').scrollTop=0;
-            panel.querySelector('button').focus({preventScroll:true});
+            await playOpening(receipt,d.buyPack||'small',league,{
+              hub:$('playground-hub'),sound:cue=>audio.ui(cue),
+              showGarage:()=>{garageFilter='all';navigateJourney('garage');}
+            });
           }
-          audio.ui('confirm');
           return;
         }
-        const r=await league.execute(()=>d.pack?buyPack(league,+d.pack):collect(league,+d.passClaim,+d.season));
+        const r=await league.execute(()=>collect(league,+d.passClaim,+d.season));
         if(form.isConnected){refreshPlayground();$('playground-form').scrollTop=offset;}
         audio.ui('confirm');
         const cards=r.cards[0];

@@ -1,6 +1,6 @@
 import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
 import {options} from '../studio/p2/fitment.js';
-import {skins,drawLivery} from '../studio/p2/liveries.js';
+import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
 import {inscription} from '../studio/p2/sidewall.js';
 import {catalogSlot} from './catalog-slot.js';
@@ -12,7 +12,7 @@ import {carGoal,esc,carMeter} from './league-ui.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {UPGRADE_CARDS,UPGRADE_COSTS} from './economy-config.js';
 import {emblem} from './club-motion.js';
-import {mechanicalArt,cardArt,cardMetals,paintBadges} from './garage-card-art.js';
+import {mechanicalArt,customArt,cardArt,cardMetals,paintBadges} from './garage-card-art.js';
 
 // One tile per part family. Related finishes stay with their part.
 const families=[
@@ -235,16 +235,12 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     if(!owned())return;
     discard();frame('hero');identify();mode='categories';tray.dataset.catalog='categories';
     if(!restore)menuScroll=0;
-    const {model}=catalogSlot(id);
     const cards=families.map(([key,name,sample,tone])=>{
-      const visual=key==='skin'?'<canvas width="192" height="192" aria-hidden="true"></canvas>'
-        :cardArt(key,sample);
+      const visual=customArt(key,sample,true);
       return `<button type="button" data-bay-key="${key}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${name}</span>${league.state.packItems?.[key]===true?'<small>En tu pack</small>':''}</button>`;
     });
     tray.innerHTML=header('Customizar','back','Volver al taller')+grid(cards);
-    const canvas=find('.bay-grid canvas');
-    drawLivery(canvas.getContext('2d'),skins[model].find(s=>s.collection==='racing')||skins[model][0],'badge');
     find('.bay-grid').scrollTop=menuScroll;
     const selected=restore?find('[data-bay-key="'+family[0]+'"]'):find('[data-bay-key]');
     selected.focus({preventScroll:true});

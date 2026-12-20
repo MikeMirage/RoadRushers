@@ -94,8 +94,25 @@ function part(key,n){
   }
 }
 
+// The first four rows are the upgrade variants, three per family.
+// The final rows contain category art and the stock parts.
+const variants={
+  rims:[32,0,1,2],tires:[33,3,4,5],brakes:[34,6,7,8],wing:[null,9,10,11],
+  bodykit:[null,12,13,14],engine:[null,15,16,17],turbo:[null,18,19,20],exhaust:[35,21,22,23]
+};
+const categories={neon:24,flame:25,color:26,glass:27,skin:28,secondary:29,plateStyle:30,lettering:31};
+export function customArt(key,value,category=false){
+  const index=(category?categories[key]:null)??variants[key]?.[value];
+  return index==null?'':`<span class="custom-part" aria-hidden="true" style="background-position:${index%6*20}% ${Math.floor(index/6)*20}%"></span>`;
+}
+
 const lights=['#515468','#14ddff','#fa23dc','#8cff28','#ffb316','#9556ff'];
 export function cardArt(key,value,skin){
+  // The illustrated family icons show five spokes and two tailpipes.
+  // Keep the exact six-spoke and quad variants in the purchase grid.
+  const exact=(key==='rims'&&value===1)||(key==='exhaust'&&value===3);
+  const sprite=!exact&&customArt(key,value);
+  if(sprite)return sprite;
   if(skin)return '<canvas width="192" height="192" aria-hidden="true"></canvas>';
   if(key==='color'||key==='secondary'||key==='rimColor'||key==='glass'||key==='glassOpacity'){
     const glass=key.startsWith('glass');

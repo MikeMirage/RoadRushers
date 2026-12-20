@@ -1,3 +1,4 @@
+import {packExtras} from './season.js';
 import {carLevel,carTone,aura} from './car-progression.js';
 import {competitionCrest,duelShot,leagueArt,leagueCrest as crest,leagueLabel} from './league-art.js';
 import {rankCard,promotion} from './driver-rank.js';
@@ -198,15 +199,15 @@ function eventDetail(e,league,tracks,ready) {
     </section></aside></div>`;
 }
 
-function vehicleCard(v,league) {
+function vehicleCard(v,league,index) {
   const g=carGoal(league,v.id);
   const level=carLevel(league.state,v),style=aura(league.state,v.id);
   const state=g.actionable ? g.owned?'Mejorar':'Desbloquear gratis'
     : !league.available(v.id)?'Liga '+g.source.name
     : g.need ? `${g.cards} / ${g.need} cartas` : 'Nivel máximo';
-  return `<button type="button" class="pit-car${g.actionable?' is-ready':''}" style="--car-tone:${g.owned?carTone(level):'#000'}" data-league-car="${v.id}" aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
+  return `<button type="button" class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned?carTone(level):'#000'}" data-league-car="${v.id}" ${g.need&&g.cards>=g.need?'data-charge-full':''} aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
     <span class="pit-car-art"${g.owned?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'NV. '+level:league.available(v.id)?'Cartas':'Bloqueado'}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id)}</span>
-    <strong>${esc(carName(v.id))}</strong><small>${state}${clubIcon('caret-right')}</small>
+    <strong>${esc(carName(v.id))}</strong><small><span data-card-count>${state}</span>${clubIcon('caret-right')}</small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
   </button>`;
 }
@@ -216,12 +217,15 @@ function garage(league,filter) {
   const goals=VEHICLES.filter(v=>!league.owns(v.id)&&(league.available(v.id)||carGoal(league,v.id).actionable));
   const all=[...VEHICLES].sort((a,b)=>Number(league.owns(b.id))-Number(league.owns(a.id))||Number(league.available(b.id))-Number(league.available(a.id)));
   const options=[['owned','Mis coches',s.owned.map(byId)],['goals','Por ganar',goals],['all','Todos',all]];
+  const extras=Object.keys(packExtras).filter(k=>s.packItems?.[k]===true);
   const models=options.find(([id])=>id===filter)?.[2] || options[0][2];
   return `<div class="pit-heading"><h1>Garaje</h1>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
+    ${extras.length?`<div class="garage-drops"><small>Disponibles en Customizar</small>
+      ${extras.map(k=>`<span data-pack-part="${k}">${packExtras[k]}</span>`).join('')}</div>`:''}
     <div class="pit-garage">
     <section>
       <div class="pit-tabs" role="group" aria-label="Filtrar coches">${options.map(([id,label,list])=>`<button type="button" data-pit-filter="${id}" aria-pressed="${id===filter}">${label} ${list.length}</button>`).join('')}</div>
-      <div class="pit-grid">${models.map(v=>vehicleCard(v,league)).join('')}</div>
+      <div class="pit-grid">${models.map((v,i)=>vehicleCard(v,league,i)).join('')}</div>
       ${!models.length?`<p>Ya tienes todos los coches disponibles.</p>${btn('Ver la próxima liga','data-league-page="profile"')}`:''}
       <details class="pit-info pit-paddock"><summary>Caja de paddock · ${s.validFinishes%5} / 5</summary>
       <small>${!s.claims.firstContract?'Primera carrera gratis · +6 cartas':'Carrera gratis · +2 cartas'}</small>

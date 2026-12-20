@@ -141,3 +141,33 @@ test('Thematic packs respect garage access, vehicle category and item inventory'
   restored.transaction(s=>{s.gems=0;s.packItems={};});
   assert.throws(()=>openCardPack(restored,'cosmetics',restored.state.revision),/Faltan 12 gemas/);
 });
+
+import {renderLeague} from '../src/league-ui.js';
+import {deliveries} from '../src/pack-opening.js';
+
+test('Store goes straight to a revision-bound purchase and routes only positive rewards',()=>{
+  const league=new League(storage());
+  const html=paddock(league,'store');
+  assert.doesNotMatch(html,/data-show-pack/);
+  for(const p of cardPacks){
+    assert.ok(html.includes('data-buy-pack="'+p.id+'" data-revision="'+league.state.revision+'"'));
+  }
+  const drops=deliveries({cards:[{id:'coda',count:4}],extras:['neon'],credits:-120,gems:3});
+  assert.deepEqual(drops.map(d=>d.target),['[data-league-car="coda"]','[data-pack-part="neon"]','.pilot-gems']);
+  assert.deepEqual(drops.map(d=>d.count),[4,1,3]);
+  assert.deepEqual(deliveries({cards:[],credits:30,gems:-12}).map(d=>d.target),['[data-economy-wallet]']);
+});
+
+test('A full garage meter shines even when the player cannot pay for the upgrade',()=>{
+  const league=new League(storage());
+  const garage=()=>renderLeague({league,page:'collection',garageFilter:'all'});
+  league.state.credits=0;
+  league.state.cards.coda=7;
+  assert.doesNotMatch(garage(),/data-league-car="coda" data-charge-full/);
+  league.state.cards.coda=8;
+  league.state.packItems={neon:true,flame:false};
+  const html=garage();
+  assert.match(html,/data-league-car="coda" data-charge-full/);
+  assert.match(html,/data-pack-part="neon"/);
+  assert.doesNotMatch(html,/data-pack-part="flame"/);
+});

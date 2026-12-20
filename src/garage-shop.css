@@ -129,6 +129,8 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 .bay-art:after{content:'';position:absolute;inset:0;box-shadow:inset 0 1px #ffffff5c,inset 0 -8px 10px -7px #07132899;pointer-events:none}
 .bay-art :is(img,canvas,svg){position:absolute;width:100%;height:100%;object-fit:contain}
 .bay-art canvas{object-fit:fill}
+.bay-art:has(.custom-part){background:#191f31}
+.custom-part{display:block;height:100%;aspect-ratio:1;background:url('./custom-parts.jpg') 0 0/600% 600%}
 .bay-part{filter:drop-shadow(0 3px 2px #03071b99)}
 .bay-art .bay-finish,.bay-light-sample{position:absolute;inset:0}
 .bay-art .bay-finish{
