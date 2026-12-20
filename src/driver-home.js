@@ -103,6 +103,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
       </div>
     </section>
     <aside class="pilot-follow">
+      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">Volver al Club Open de rally</button></nav>':''}
       ${milestone(league,m)}
       <nav class="pad-links" aria-label="Competiciones"><button data-league-page="home">Duelos</button><button data-league-page="events">Copas</button><button data-league-page="profile">Progreso</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}

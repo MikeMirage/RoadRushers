@@ -137,7 +137,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
 }
 
 export class RaceSession {
-  constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',qualifying=false,vehiclePool=[vehicle]}={}){
+  constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',qualifying=false,vehiclePool=[vehicle],startPosition}={}){
     if(!circuit.closed&&!circuit.config.pointToPoint)throw new Error('La carrera requiere un circuito cerrado.');
     this.circuit=circuit;this.vehicle=vehicle;this.count=gridSize(count);
     this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=circuit.config.pointToPoint||circuit.config.singleLap?1:[1,3,5].includes(laps)?laps:3;this.seed=seed;
@@ -150,7 +150,12 @@ export class RaceSession {
       const isPlayer=index===this.count-1,controller=isPlayer?null:new RivalDriver(random,index,levels[index],guide);
       return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index],color:isPlayer?vehicle.color:COLORS[index],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
     });
-    this.player=this.racers.at(-1);this.rivals=this.racers.slice(0,-1);this.reset();
+    this.player=this.racers.at(-1);this.rivals=this.racers.slice(0,-1);
+    if(!this.qualifying&&Number.isInteger(startPosition)&&startPosition>0&&startPosition<this.count){
+      const other=this.racers[startPosition-1];
+      [other.slot,this.player.slot]=[this.player.slot,other.slot];
+    }
+    this.reset();
   }
   reset(){
     this.elapsed=0;this.finishers=[];this.contacts=0;this.finished=false;

@@ -1,5 +1,5 @@
 // Local calendar, no clock or store entitlement inferred from the UI.
-import {groups,acquisition,UPGRADE_CARDS} from './economy-config.js';
+import {groups,acquisition,upgradeCardsFor} from './economy-config.js';
 import {VEHICLES} from './game-catalog.js';
 import {garageClass} from './garage-order.js';
 const duration=28;
@@ -87,7 +87,7 @@ export function packPool(league,offer){
   return Object.values(groups).flat().filter(id=>{
     if(!league.available(id)||!matchesPack(league,id,offer))return false;
     const unlock=league.owns(id)?0:acquisition(id).cards;
-    const upgrades=UPGRADE_CARDS.slice(league.level(id)-1).reduce((a,b)=>a+b,0);
+    const upgrades=upgradeCardsFor(s,id).slice(league.level(id)-1).reduce((a,b)=>a+b,0);
     return unlock+upgrades-(s.cards[id]||0)>=offer.each;
   });
 }

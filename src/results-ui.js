@@ -27,7 +27,7 @@ export function rallySummary(r,retry,auto,paused){
   const {context:c,leagueReceipt:receipt}=r;
   const rank=c.mode==='race'&&r.position;
   const title=r.practiceSection||r.developerCourse||c.track.name;
-  const kicker=receipt?.qualifying?(receipt.qualified?'Corte superado':'Corte pendiente'):
+  const kicker=receipt?.welcome==='qualify'?'Sales en P'+receipt.startPosition:receipt?.qualifying?(receipt.qualified?'Corte superado':'Corte pendiente'):
     rank?'P'+rank+' / '+(r.racers.length||c.count):
     r.developerCourse||r.practiceSection?'Práctica':r.newLapRecord?'Nuevo récord':'Entrenamiento';
   const detail=!!rank||!r.developerCourse&&!r.practiceSection;

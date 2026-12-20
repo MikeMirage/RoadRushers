@@ -1,0 +1,141 @@
+/* Full-bleed rally poster. The bottom row uses the shared PRL launch button. */
+body #playground-hub:has(>.rally-welcome){
+  inset:0;display:flex;align-items:stretch;overflow:auto;overscroll-behavior:contain;
+  padding:0;background:radial-gradient(ellipse at 50% 15%,#16334b,#080b13 72%);
+  touch-action:pan-y pinch-zoom
+}
+#playground-form.rally-welcome{
+  --gutter:clamp(16px,5vw,30px);--asphalt:#090d19;--ice:#94eaff;
+  display:flex;flex-direction:column;flex:1 0 auto;position:relative;isolation:isolate;
+  width:min(100%,560px);min-height:100%;margin:0 auto;padding:0;
+  background:var(--asphalt);color:white;text-align:left;font:600 16px/1.35 'DM Sans',sans-serif;
+  overflow-wrap:anywhere
+}
+.rally-welcome *{box-sizing:border-box}
+.rally-welcome .rw-stage{
+  flex:1 0 auto;min-height:0;position:relative;isolation:isolate;overflow:hidden;display:flex;
+  flex-direction:column;background:linear-gradient(150deg,#0057a1,#069edd 44%,#06294f 72%,var(--asphalt))
+}
+.rally-welcome .rw-scenery{
+  position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:center 40%
+}
+.rally-welcome .rw-stage::before{
+  content:'';position:absolute;inset:0;z-index:-2;
+  background:linear-gradient(165deg,#05091dec,transparent 48%),
+    linear-gradient(180deg,#060c21ad,transparent 37%,#08182c2e 48%,#0d1729ba 70%,var(--asphalt) 99%)
+}
+.rally-welcome .rw-stage::after{
+  content:'';position:absolute;z-index:-1;bottom:6%;left:-10%;width:120%;height:16%;
+  transform:skewY(-12deg);opacity:.75;
+  background:linear-gradient(90deg,#167ff5,transparent 44%,transparent 60%,#fa123d);
+  clip-path:polygon(0 41%,100% 16%,100% 25%,0 47%,0 65%,100% 41%,100% 42%,0 67%)
+}
+.rally-welcome header{
+  position:relative;z-index:1;padding:calc(env(safe-area-inset-top,0px) + clamp(18px,4dvh,48px)) var(--gutter) 0;
+  text-shadow:0 2px 9px #000a
+}
+.rally-welcome header:has(.rw-crest){padding-right:25%}
+.rally-welcome .rw-tag{
+  display:inline-block;background:linear-gradient(112deg,#ed1437,#c8072c);padding:5px 12px 6px;
+  transform:skewX(-11deg);font:700 clamp(16px,4.8vw,23px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;letter-spacing:.035em;text-shadow:none;box-shadow:4px 0 white,10px 0 #128bea
+}
+.rally-welcome #rw-title{
+  color:white;font:italic 800 clamp(36px,min(12.2vw,7.4dvh),69px)/.98 'Barlow Condensed',sans-serif;
+  margin:9px 0 0;text-transform:uppercase;letter-spacing:-.025em;text-wrap:balance
+}
+.rally-welcome .rw-crest{position:absolute;right:3%;bottom:0;width:21%;max-height:min(104px,90%);object-fit:contain;filter:drop-shadow(0 4px 7px #020820aa)}
+.rally-welcome .rw-track{
+  display:flex;align-items:center;gap:5px;margin-top:10px;font-size:clamp(13px,3.8vw,18px);color:white
+}
+.rally-welcome .rw-podium{position:relative;flex:1 0 clamp(143px,26dvh,240px);margin:0 0 8px}
+.rally-welcome .rw-car{
+  position:absolute;inset:auto 3% 3%;width:94%;height:94%;object-fit:contain;object-position:50% 85%;
+  filter:drop-shadow(0 15px 12px #0206178c);pointer-events:none
+}
+.rally-welcome .rw-model{
+  position:absolute;bottom:0;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;gap:10px;
+  text-transform:uppercase;font:italic 800 clamp(24px,7.5vw,36px)/1 'Barlow Condensed',sans-serif;
+  color:white;text-shadow:0 2px 8px #000
+}
+.rally-welcome .rw-model small{color:var(--ice);font-size:.6em}
+.rally-welcome .rw-panel{
+  flex:none;padding:clamp(8px,1.7dvh,18px) var(--gutter) max(16px,env(safe-area-inset-bottom,0px));
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px
+}
+.rally-welcome .rw-facts{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px clamp(10px,4vw,22px);
+  font-size:clamp(13px,3.6vw,16px);padding-block:10px;border-block:1px solid #9dceff38;color:var(--ice)
+}
+.rally-welcome .rw-facts>span,.rally-welcome .rw-part{display:flex;align-items:center;gap:6px}
+.rally-welcome .club-icon{width:18px;height:18px}
+.rally-welcome .rw-facts strong{margin-left:auto;font:italic 800 21px/1 'Barlow Condensed',sans-serif;color:white}
+.rally-welcome .rw-facts .rw-wallet{color:#ffd465}
+.rally-welcome .rw-part{width:100%;gap:12px;font-size:18px;color:white}
+.rally-welcome .rw-part small{display:block;font-size:14px;color:var(--ice)}
+.rally-welcome .mechanical-part{height:60px}
+.rally-welcome .rw-panel p{font:600 clamp(14px,3.8vw,17px)/1.36 'DM Sans',sans-serif;color:#e1edfc;margin:4px 0 10px}
+.rally-welcome .rw-panel [role=status]{color:#ffd465;margin:0 0 6px}
+.rally-welcome .rw-panel button{
+  width:100%;min-height:46px;display:flex;justify-content:center;align-items:center;gap:9px;
+  border-radius:6px;border:1px solid #405575;background:#17243b;color:#f6faff;
+  font:700 clamp(14px,3.7vw,17px)/1.15 'DM Sans',sans-serif;padding:6px;touch-action:manipulation
+}
+.rally-welcome .rw-secondary img:not(.club-icon){width:54px;height:36px;object-fit:contain}
+.rally-welcome .rw-panel .rw-home{color:#c3d8ef;background:none;border:none}
+.rally-welcome button:disabled{background:#242f44;color:#b2c4db;cursor:default}
+.rally-welcome button:focus-visible{outline:3px solid white;outline-offset:2px}
+.rally-welcome .rw-secondary:active:enabled{background:#234776}
+.rally-welcome:is(.rw-gift,.rw-done) .rw-stage{
+  background:radial-gradient(ellipse at 50% 49%,#fff1a5,#d58925 17%,#81254c 42%,#291942 70%,var(--asphalt))
+}
+.rally-welcome:is(.rw-gift,.rw-done) .rw-scenery{opacity:.18;mix-blend-mode:luminosity}
+.rally-welcome:is(.rw-gift,.rw-done) .rw-car{object-position:center}
+.rally-welcome .rw-confetti{
+  position:absolute;inset:0;background:
+    repeating-conic-gradient(from 16deg,#ffc951 0 5deg,transparent 5deg 22deg,#91eaff 22deg 25deg,transparent 25deg 49deg);
+  mask-image:radial-gradient(closest-side,transparent 65%,#000 66% 71%,transparent 72%,transparent 90%,#000 90% 96%,transparent 97%);
+  transform:rotate(-9deg)
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) .rally-welcome:is(.rw-gift,.rw-done) .rw-confetti{animation:rw-burst .85s cubic-bezier(.09,.72,.2,1) both}
+  body:not([data-club-motion=off]) .rw-gift .rw-car{animation:rw-award .65s cubic-bezier(.13,.9,.23,1.08) both}
+}
+@keyframes rw-burst{from{transform:scale(.1) rotate(-36deg);opacity:0}to{transform:scale(1.1) rotate(-9deg)}}
+@keyframes rw-award{from{opacity:0;transform:scale(.75) translateX(10%)}}
+@media(max-height:620px){
+  .rally-welcome.rw-invite .rw-podium{flex-basis:119px}
+}
+@media(max-height:710px){
+  .rally-welcome header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .rally-welcome .rw-panel{gap:5px;padding-block:4px max(8px,env(safe-area-inset-bottom,0px))}
+  .rally-welcome .rw-panel p{margin:2px 0 5px}
+  .rally-welcome .rw-facts{padding-block:6px}
+}
+@media(min-aspect-ratio:6/5) and (min-width:640px){
+  #playground-form.rally-welcome{width:min(100%,1260px);display:grid;grid-template-columns:56% 44%}
+  .rally-welcome .rw-panel{align-self:center;padding:18px max(16px,env(safe-area-inset-right,0px)) 18px 16px}
+  .rally-welcome .rw-stage{padding-left:env(safe-area-inset-left,0px)}
+  .rally-welcome .rw-stage::before{background:linear-gradient(90deg,transparent 68%,var(--asphalt)),linear-gradient(#060920ed,transparent 50%,var(--asphalt))}
+  .rally-welcome .rw-podium{margin-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .rally-welcome .rw-facts{gap:8px}
+}
+/* Use the dunes above the horizon. The lower half of this photo has unrelated vehicles. */
+.rally-welcome .rw-scenery.rw-dunes{
+  height:123%;object-position:22% top;
+  mask-image:linear-gradient(#000 0 35%,transparent 40%)
+}
+.rally-welcome .rw-rival{
+  position:absolute;left:2%;bottom:42%;width:46%;height:46%;object-fit:contain;object-position:50% bottom;
+  filter:drop-shadow(0 6px 7px #0008)
+}
+.rally-welcome.rw-duel .rw-car{width:79%;height:72%;inset:auto 1% 6% auto;object-position:center bottom}
+.rally-welcome .rw-wallet small{
+  display:inline-block;font:600 12px/1 'DM Sans',sans-serif;color:#ccd6ea;margin-right:5px
+}
+.rally-welcome .rw-stage:has(.rw-dunes){
+  background:linear-gradient(177deg,#be6956 32%,#bf6841 44%,#533635 51%,#292632 58%,var(--asphalt) 94%)
+}
+.rally-welcome .rw-stage:has(.rw-dunes)::before{
+  background:linear-gradient(158deg,#140d29df,transparent 47%),linear-gradient(#17163966,transparent 39%,#1d0d200d 53%,var(--asphalt))
+}

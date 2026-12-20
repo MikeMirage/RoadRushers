@@ -9,7 +9,7 @@ import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
 import { workshopThumb, workshopLiveryThumb } from './workshop-thumbs.js';
 import { EVENTS, eventById, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
-import { UPGRADE_CARDS, UPGRADE_COSTS, freeRacePrizes } from './economy-config.js';
+import { upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes } from './economy-config.js';
 import { vehiclePowerClass } from './vehicle-regulations.js';
 import { clubIcon } from './club-ui.js';
 import { renderJourneyNavigation } from './time-attack-journey-ui.js';
@@ -39,7 +39,7 @@ const stageName = (event,run) => {
 
 export function carGoal(league,id) {
   const s=league.state, owned=league.owns(id), n=league.level(id), a=acquisition(id);
-  const need=owned ? UPGRADE_CARDS[n-1] || 0 : a.cards;
+  const need=owned ? upgradeCardsFor(s,id)[n-1] || 0 : a.cards;
   const price=owned ? UPGRADE_COSTS[vehiclePowerClass(byId(id))][n-1] || 0 : 0;
   const cards=s.cards[id]||0, missing=Math.max(0,need-cards);
   const blocked=owned && activeEntries(league).some(run=>run.vehicleId===id);

@@ -1,0 +1,207 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {League,LEAGUE_KEY} from '../src/league.js';
+import {carGoal} from '../src/league-ui.js';
+import {nextDrive} from '../src/driver-journey.js';
+import {renderDriverHome} from '../src/driver-home.js';
+import {renderRallyWelcome} from '../src/rally-welcome-ui.js';
+import {inWelcome,welcomeRounds,welcomeView,welcomeAction,welcomeCourse} from '../src/rally-welcome.js';
+import {currentCourses} from '../src/course-roster.js';
+import {stageType} from '../src/rally-stage.js';
+import {RaceSession} from '../src/race.js';
+import {TestPilot} from '../src/test-pilot.js';
+import {FIXED_STEP} from '../src/timing.js';
+import {Circuit} from '../src/circuit.js';
+import {loadout} from '../src/car-progression.js';
+import {resolvePlayground} from '../src/playground.js';
+
+function store(){
+  const records=new Map();
+  return {getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v)};
+}
+const fresh=(db=store())=>new League(db,{welcome:true});
+function report(a,position=1,time=31){
+  const racers=Array.from({length:a.count-1},(_,i)=>({id:'rival-'+i,isPlayer:false}));
+  racers.splice(position-1,0,{id:'player',isPlayer:true});
+  return {complete:true,position,lapTimes:[time],racers:a.mode==='practice'?[]:racers};
+}
+function finish(l,a,position=1,time=31){
+  const r=l.settle(a.id,report(a,position,time));
+  assert.equal(r?.welcome,a.welcome);
+  return r;
+}
+function run(l,key,action='play',place=1,time=31){
+  const a=l.beginWelcome(action);
+  assert.equal(a.welcome,key);
+  return finish(l,a,place,time);
+}
+function invite(l,upgrade=true){
+  run(l,'duel');run(l,'grid');
+  welcomeAction(l,'play');
+  run(l,'cup1');run(l,'cup2');
+  welcomeAction(l,upgrade?'upgrade':'later');
+}
+test('welcome is opt-in for fresh profiles and leaves legacy, saved, and test garages alone',()=>{
+  const db=store(),old=new League(db);
+  old.rename('Rally');
+  assert.deepEqual(fresh(db).state.owned,old.state.owned);
+  assert.equal(fresh(db).state.name,'Rally');
+  assert.ok(!inWelcome(fresh(db).state));
+  for(const [id,value] of [['prl.league.v1',{version:1,owned:['woking']}],['roadrushers.career.v1',{unlocked:['woking']}]]){
+    const previous=store();previous.setItem(id,JSON.stringify(value));
+    const l=fresh(previous);
+    assert.ok(!inWelcome(l.state));assert.ok(l.owns('woking'));
+  }
+  assert.ok(!inWelcome(fresh({...store(),testMode:true}).state));
+  const bad=store();bad.setItem(LEAGUE_KEY,'bad');
+  assert.ok(fresh(bad).readOnly);assert.equal(bad.getItem(LEAGUE_KEY),'bad');
+});
+test('every welcome drive is a current closed rally loop, never an old circuit or a fallback track',()=>{
+  const current=currentCourses();
+  for(const [key,round] of Object.entries(welcomeRounds)){
+    const t=welcomeCourse(round.trackId);
+    assert.ok(stageType(t)&&!t.pointToPoint,key);
+    assert.ok(current.some(c=>c.id===t.id));
+    const {settings,error}=resolvePlayground({trackId:t.id,mode:round.count===1?'practice':'race',
+      vehicleId:key==='challenge'?'woking':'kafer',count:round.count,laps:1,carCategory:'same-model'},[t]);
+    assert.ok(!error);assert.equal(settings.track.id,t.id);assert.equal(settings.raceRules.laps,1);
+    if(round.count>1){
+      const grid=new RaceSession(new Circuit(t),settings.vehicle,settings.raceRules);
+      assert.equal(grid.count,round.count);assert.equal(grid.lapCount,1);
+    }
+  }
+  for(const id of ['puerto','faro','aserradero','gp-spa-compact-v1','missing'])assert.throws(()=>welcomeCourse(id));
+});
+test('in-game steering AI reaches both real finish lines before the first car is delivered',()=>{
+  const league=fresh();
+  for(const count of [2,8]){
+    assert.deepEqual(league.state.owned,[]);
+    const a=league.beginWelcome('play'),track=welcomeCourse(a.trackId);
+    const {settings}=resolvePlayground({...a,carCategory:a.category,fieldLevels:'uniform',
+      interaction:count===2?'ghost':'contact'},[track]);
+    const road=new Circuit(settings.track),pilot=new TestPilot(road);
+    const race=new RaceSession(road,settings.vehicle,{...settings.raceRules,startPosition:a.startPosition,seed:a.seed});
+    pilot.reset();
+    while(!race.finished&&race.elapsed<120){
+      const command=pilot.input(FIXED_STEP,race.player.drive,{race});
+      race.step(FIXED_STEP,command);
+    }
+    assert.equal(race.finished,true,a.trackId);
+    assert.equal(race.count,count);assert.ok(race.player.finishTime>0);
+    const reward=league.settle(a.id,{complete:race.finished,position:race.position,
+      lapTimes:race.player.tracker.lapTimes,racers:race.standings()});
+    assert.equal(reward.gift,count===8?'kafer':undefined);
+  }
+  assert.deepEqual(league.state.owned,['kafer']);
+});
+test('a loss still qualifies, P3/P6 survive restart, the last finisher also earns exactly one car',()=>{
+  for(const place of [1,2]){
+    const db=store(),l=fresh(db);
+    assert.deepEqual(l.state.owned,[]);assert.equal(l.state.credits,0);
+    assert.throws(()=>l.beginWelcome('enter'));assert.throws(()=>welcomeAction(l,'home'));
+    const a=l.beginWelcome('play');assert.ok(a.loan);assert.equal(a.count,2);
+    assert.equal(a.difficulty,'novice');assert.equal(a.startPosition,1);
+    assert.equal(l.settle(a.id,{...report(a),complete:false}),null);
+    assert.equal(l.settle(a.id,{...report(a),racers:[]}),null);
+    assert.equal(l.settle(a.id,report(a,place,Number.NaN)),null);
+    finish(l,a,place);assert.equal(l.settle(a.id,report(a)),null);
+    const loaded=fresh(db);assert.deepEqual(loaded.state.owned,[]);
+    const b=loaded.beginWelcome('play');
+    assert.equal(b.startPosition,place===1?3:6);assert.equal(b.count,8);
+    const t=welcomeCourse(b.trackId);
+    const {settings}=resolvePlayground({...b,carCategory:b.category},[t]);
+    const race=new RaceSession(new Circuit(t),settings.vehicle,{...settings.raceRules,startPosition:b.startPosition});
+    race.reset();
+    assert.equal(race.player.slot,b.startPosition-1);assert.equal(new Set(race.racers.map(r=>r.slot)).size,8);
+    const broken=report(b,8);broken.racers[0].id=broken.racers[1].id;
+    assert.equal(loaded.settle(b.id,broken),null);assert.equal(loaded.owns('kafer'),false);
+    assert.equal(finish(loaded,b,8).gift,'kafer');
+    assert.equal(loaded.settle(b.id,report(b,8)),null);
+    assert.deepEqual(fresh(db).state.owned,['kafer']);assert.equal(fresh(db).state.welcome.step,'gift');
+    assert.equal(fresh(db).state.credits,0);
+  }
+});
+test('the cup gives two instalments and the optional Sport engine costs the same if postponed',()=>{
+  const db=store(),l=fresh(db);
+  run(l,'duel');run(l,'grid');welcomeAction(l,'play');
+  run(l,'cup1','play',4);
+  assert.equal(l.state.credits,350);assert.equal(l.state.cards.kafer,6);
+  const loaded=fresh(db);run(loaded,'cup2','play',4);
+  assert.equal(loaded.state.credits,700);assert.equal(loaded.state.cards.kafer,12);
+  assert.equal(loaded.state.welcome.rank,4);assert.equal(loaded.state.welcome.scores.player,10);
+  assert.equal(carGoal(loaded,'kafer').need,12);
+  welcomeAction(loaded,'upgrade');assert.throws(()=>welcomeAction(loaded,'upgrade'));
+  const after=fresh(db);
+  assert.equal(after.state.credits,500);assert.equal(after.state.cards.kafer,0);
+  assert.equal(after.level('kafer'),2);assert.equal(loadout(after.state,'kafer')[0].grade,1);
+  const other=fresh();invite(other,false);welcomeAction(other,'home');
+  assert.equal(other.state.credits,700);assert.equal(other.level('kafer'),1);
+  other.fitComponent('kafer',0,1);assert.equal(other.state.credits,500);assert.equal(other.state.cards.kafer,0);
+});
+test('challenge is a one-off free loan and the timed lap improves only the first Open grid',()=>{
+  for(const [time,start] of [[29,1],[29.01,2],[35,2],[35.01,3]]){
+    const l=fresh();invite(l);
+    const a=l.beginWelcome('challenge');assert.equal(a.vehicleId,'woking');assert.equal(a.count,2);
+    assert.ok(a.loan);finish(l,a,2);assert.ok(!l.owns('woking'));assert.throws(()=>l.beginWelcome('challenge'));
+    const q=l.beginWelcome('qualify');assert.equal(q.mode,'practice');assert.equal(q.count,1);
+    assert.equal(finish(l,q,1,time).startPosition,start);
+    assert.throws(()=>l.beginWelcome('qualify'));assert.equal(l.state.credits,500);
+    assert.equal(welcomeView(l,true).grid,start);
+    const first=l.beginWelcome('enter');assert.equal(first.startPosition,start);assert.deepEqual(first.components,[1,0,0,0]);
+    finish(l,first);assert.equal(l.beginWelcome('play').startPosition,4);
+  }
+});
+test('Open is optional, can be resumed from home, and requires sufficient CR before entry',()=>{
+  const db=store(),l=fresh(db);invite(l,false);welcomeAction(l,'home');
+  const next=fresh(db);
+  assert.ok(!inWelcome(next.state));assert.match(renderDriverHome(next,{}),/data-welcome="resume"/);
+  assert.throws(()=>next.beginWelcome('enter'));welcomeAction(next,'resume');
+  assert.ok(inWelcome(next.state));
+  next.transaction(s=>{s.credits=299;});
+  assert.throws(()=>next.beginWelcome('enter'));assert.equal(next.state.credits,299);
+  assert.equal(next.state.welcome.paid,false);
+  assert.match(renderRallyWelcome(welcomeView(next,true)),/Faltan 1 CR/);
+  assert.equal(next.beginWelcome('qualify').entryPaid,0);
+});
+test('Open charges once across reloads, rejects stale finishes and pays aggregate place once',()=>{
+  for(const position of [1,2,3,4]){
+    const db=store(),l=fresh(db);invite(l);
+    const stale=fresh(db),original=l.beginWelcome('enter');
+    assert.equal(original.startPosition,4);assert.equal(l.state.credits,200);
+    assert.throws(()=>stale.beginWelcome('enter'),/otra pestaña/);
+    const resumed=fresh(db);
+    assert.equal(resumed.settle(original.id,report(original)),null);
+    assert.throws(()=>resumed.beginWelcome('enter'));
+    run(resumed,'open1','play',position);
+    const after=fresh(db);run(after,'open2','play',position);assert.equal(after.state.credits,200);
+    const last=run(after,'open3','play',position);
+    assert.equal(last.rank,position);assert.equal(after.state.credits,200+[1000,450,150,0][position-1]);
+    assert.equal(after.state.ledger.filter(r=>r.type==='entry_paid').length,1);
+    assert.equal(after.state.season.races,3);assert.equal(after.state.cards.borough,6);
+    assert.equal(after.state.cups['club-open'].completions,1);assert.equal(after.state.welcome.step,'done');
+    assert.equal(after.settle(last.id,report(original)),null);
+    welcomeAction(after,'play');
+    const career=fresh(db);
+    assert.ok(!inWelcome(career.state));assert.deepEqual(career.state.owned,['kafer']);
+    assert.equal(nextDrive(career).kind,'collect');
+    assert.throws(()=>career.beginWelcome('play'));
+  }
+});
+test('an unused Woking invitation survives the Open without re-awarding its prizes',()=>{
+  const l=fresh();invite(l);
+  run(l,'open1','enter');run(l,'open2');run(l,'open3');
+  const results=welcomeView(l,true);
+  assert.match(renderRallyWelcome(results),/data-welcome="challenge"/);
+  run(l,'challenge','challenge',2);
+  assert.equal(l.state.welcome.step,'done');assert.equal(l.state.credits,results.credits);
+  assert.equal(l.state.welcome.scores.player,results.points);assert.deepEqual(l.state.owned,['kafer']);
+  assert.doesNotMatch(renderRallyWelcome(welcomeView(l,true)),/data-welcome="challenge"/);
+});
+test('standings use points from all heats with the last classification as tie breaker',()=>{
+  const l=fresh();invite(l);
+  run(l,'open1','enter',1);run(l,'open2','play',1);
+  assert.equal(run(l,'open3','play',3).rank,1);
+  const t=fresh();run(t,'duel');run(t,'grid');welcomeAction(t,'play');
+  run(t,'cup1','play',1);run(t,'cup2','play',2);
+  assert.equal(t.state.welcome.rank,2);
+});

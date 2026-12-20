@@ -27,7 +27,7 @@ export function nextLesson(step,{steer,brake}){
 // or a player's own card target, and never assume the fifth box's contents.
 export function starterMotor(league){
   const s=league.state;
-  if(s.run||s.opened.length!==1||!league.owns('borough')||league.level('coda')!==1||
+  if(s.run||s.opened.length!==1||!league.owns('coda')||!league.owns('borough')||league.level('coda')!==1||
      !['borough','coda'].includes(s.focus))return null;
   const cards=s.cards.coda||0,need=UPGRADE_CARDS[0],cost=UPGRADE_COSTS[vehiclePowerClass(model('coda'))][0];
   const kind=cards>=need?(s.credits>=cost?'upgrade':'fund'):s.focus==='coda'?'collect':'target';
@@ -82,7 +82,7 @@ export function nextDrive(league,journey={}) {
       reward:'Badlands R · Curvas del Puerto',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
   }
   // Never send a new driver into a paid duel by default.
-  const firstCar=s.owned.length<3;
+  const firstCar=s.owned.length<(s.welcome?2:3);
   const canRace=s.owned.some(id=>vehiclePowerClass(model(id))===next?.category);
   const needsCar=next&&(s.owned.length<next.owned||!canRace);
   const cupId=next?.tier===2?'sport':'club';
@@ -104,7 +104,7 @@ export function nextDrive(league,journey={}) {
       const steps=Math.ceil(Math.max(1,need-count-welcome)/2);
       const select=s.focus!==id;
       return {...board,kind:select?'target':'collect',ref:id,car:id,title:modelName(id),
-        badge:firstCar?'Gana tu primer coche':'Colección · '+s.owned.length+' / '+next.owned,
+        badge:firstCar?(s.welcome?'Amplía tu garaje':'Gana tu primer coche'):'Colección · '+s.owned.length+' / '+next.owned,
         why:select?'Consigue sus cartas en carreras gratis.':
           'Termina '+steps+(steps===1?' carrera gratis':' carreras gratis')+' para completar sus cartas. Basta con llegar a meta.',
         count,need,reward:'+'+(2+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',

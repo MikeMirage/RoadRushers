@@ -1,3 +1,4 @@
+import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally-welcome.js';
 import {migrateCollection} from './catalog-slot.js';
 import {recordFinish} from './season.js';
 import {loadout,parts,partOffer,carLevel,aura} from './car-progression.js';
@@ -6,7 +7,7 @@ import {localDay,readCalendar,calendarFor,trophyPrize,deliverCar} from './club-c
 import {VEHICLES} from './game-catalog.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {League as LegacyLeague,EVENTS as OLD_EVENTS,licenseTier,nextLicense,LICENSES} from './league-legacy.js';
-import {LEAGUES,leagueById,acquisition,UPGRADE_CARDS,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
+import {LEAGUES,leagueById,acquisition,upgradeCardsFor,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 export {licenseTier,nextLicense,LICENSES,LEAGUES,acquisition};
 export const LEAGUE_KEY='prl.league.v2';
 const clone=x=>JSON.parse(JSON.stringify(x));
@@ -28,7 +29,9 @@ function clean(raw){
  const base=new LegacyLeague(null).state;
  const s={...extend(base),...raw};
  s.credits=number(raw.credits,600);s.gems=number(raw.gems,raw.gems===undefined?initialGems:0);s.xp=number(raw.xp);s.revision=number(raw.revision);
- s.owned=[...new Set(['coda','bambino',...(Array.isArray(raw.owned)?raw.owned.filter(validId):[])])];
+ const starters=raw.welcome?[]:['coda','bambino'];
+ s.owned=[...new Set([...starters,...(Array.isArray(raw.owned)?raw.owned.filter(validId):[])])];
+ if(s.welcome)validateWelcome(s);
  for(const key of ['components','packItems','carStyle','styleDefaults','cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
  s.cards=Object.fromEntries(VEHICLES.map(v=>[v.id,number(s.cards[v.id])]));
  s.levels=Object.fromEntries(s.owned.map(id=>[id,Math.max(1,Math.min(5,number(s.levels[id],1)))]));
@@ -48,7 +51,7 @@ function refreshUnlocks(s){
  }
 }
 export class League {
- constructor(storage,{legacyVehicle,today=localDay}={}){
+ constructor(storage,{legacyVehicle,today=localDay,welcome=false}={}){
   this.today=today;
   this.storage=storage;this.saved=true;this.readOnly=false;
   try{
@@ -60,6 +63,7 @@ export class League {
     if(storage?.getItem('prl.league.v1')){const old=JSON.parse(storage.getItem('prl.league.v1'));if(old.version!==1)throw Error('Guardado anterior incompatible');}
     this.state=extend(legacy.state);this.state.migratedFrom=storage?.getItem('prl.league.v1')?'v1':null;
     if(this.state.run)this.state.run.legacyRules=true;
+    if(welcome&&!storage?.testMode&&!this.state.migratedFrom&&!storage?.getItem('roadrushers.career.v1'))beginNewDriver(this.state);
     for(const id of this.state.owned)this.state.levels[id]=1;
     this.persist(this.state);
    }
@@ -150,15 +154,18 @@ export class League {
   });
  }
  upgrade(id){
-  const v=VEHICLES.find(v=>v.id===id),n=this.level(id),cost=v&&UPGRADE_COSTS[vehiclePowerClass(v)][n-1],cards=UPGRADE_CARDS[n-1];
+  const v=VEHICLES.find(v=>v.id===id),n=this.level(id),cost=v&&UPGRADE_COSTS[vehiclePowerClass(v)][n-1],cards=upgradeCardsFor(this.state,id)[n-1];
   if(!v||!this.owns(id)||n>=5)throw Error('Este coche no admite otra mejora');
   if(this.state.credits<cost||(this.state.cards[id]||0)<cards)throw Error('Faltan créditos o cartas');
   if(this.state.run?.vehicleId===id)throw Error('Termina la competición antes de mejorar este coche');
-  return this.transaction(s=>{s.credits-=cost;s.cards[id]-=cards;s.levels[id]=n+1;const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,score:carLevel(s,v),credits:-cost,cards:awards,balanceAfter:s.credits});});
+  return this.transaction(s=>{s.credits-=cost;s.cards[id]-=cards;s.levels[id]=n+1;
+   if(id==='kafer'&&s.welcome?.step==='upgrade')s.welcome.step='invite';
+   const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,score:carLevel(s,v),credits:-cost,cards:awards,balanceAfter:s.credits});});
  }
  buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}
  retire(){return this.transaction(s=>{s.run=null;s.pending=null;});}
  quote(id,vehicleId){const e=this.event(id);if(!e)throw Error('Evento desconocido');const fee=this.state.run?.eventId===id?(this.state.run.paid||this.state.run.qualifying?0:e.fee):e.qualifiers?0:e.fee;return {eventId:id,vehicleId,fee,revision:this.state.revision,balanceAfter:this.state.credits-fee};}
+ beginWelcome(action){return beginWelcome(this,action,uid);}
  begin(id,vehicleId,quick={}){
   if(this.state.run?.legacyRules&&id===this.state.run.eventId)return LegacyLeague.prototype.begin.call(this,id,vehicleId,quick);
   const e=id==='quick'?null:eventById(id),v=VEHICLES.find(v=>v.id===(e?.loaner||vehicleId));
@@ -192,6 +199,7 @@ export class League {
  settle(attemptId,{complete,lapTimes=[],position=4,racers=[],contextSignature=''}={}){
   const a=this.state.pending;
   if(!a||a.id!==attemptId||!complete||lapTimes.length!==a.laps||lapTimes.some(t=>!Number.isFinite(t)||t<=0)||a.mode==='race'&&(!Number.isInteger(position)||position<1||position>a.count))return null;
+  if(a.welcome)return settleWelcome(this,a,{position,lapTimes,racers});
   if(this.state.run?.legacyRules&&a.eventId===this.state.run.eventId)return LegacyLeague.prototype.settle.call(this,attemptId,{complete,lapTimes,position,racers});
   return this.transaction(s=>{
    const e=eventById(a.eventId),run=e?s.run:null,oldTier=licenseTier(s),opened=[...s.opened],awards=[];
