@@ -187,7 +187,7 @@ function modes(club, flat) {
         ${row('data-league-quick',emblem('flag',32),'Carrera rápida','1 vuelta gratis',`3 rivales · ${reward} + ${cards} cartas`)}
         ${current?row('data-league-page="home"',clubIcon('steering-wheel'),'Continuar',run.paid&&event.fee?'Entrada pagada':entry,event.name+stage)
           :row('data-league-page="home"',duel,'Duelo de liga',fee?'Arriesgas '+entry:entry,`1 contra 1 · Dominio de ${level?.name||'Club'}`)}
-        ${row('data-league-page="events"',cup,'Copas y torneos','Copas gratis','Puntos por manga · Final con entrada')}
+        ${row('data-league-page="events"',cup,'Copas y torneos','Por puntos','Copa gratis · Torneo con entrada')}
         ${row('data-journey-nav="trials"',timer,'Crono','Gratis','Tiempo objetivo · CR por medalla')}
       </section>
       <section>

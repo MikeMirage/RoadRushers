@@ -141,6 +141,11 @@ function duel(league,ready,tracks) {
 }
 
 export function entryProgress(league,e){
+  if(e.kind==='challenge'){
+    const medal=league.state.medals[e.id]||0;
+    const target=medal>=3?'Mejora tu marca':medalName[medal+1]+' · '+e.targets[medal]+' s';
+    return `<div class="entry-progress"><span>Crono · ${esc(e.name)}</span><small>${target}</small>${bar('Medallas conseguidas',medal,3)}</div>`;
+  }
   const run=entryFor(league,e.id);
   const level=LEAGUES.find(l=>l.id===e.league);
   const qualifying=run?run.qualifying:!!e.qualifiers;
