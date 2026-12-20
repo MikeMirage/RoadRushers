@@ -1,3 +1,5 @@
+import {ServiceFoley} from './service-foley.js';
+
 // Mono field recordings, in seconds, with 25 ms of guard space between cuts.
 export const washCuts={
   jet:[0,3.57],rubA:[3.595,.35],rubB:[3.97,.35],rubC:[4.345,.35],
@@ -26,55 +28,17 @@ cues.sort((a,b)=>a[0]-b[0]);
 
 // Driven only by the paid service's animation clock. Never queue a sound
 // past a skip, a trip to the background or the next car.
-export class WashPlayer {
-  constructor(context,bus){
-    this.context=context;
-    this.bus=bus;
-    this.active=new Set();
-    this.last=-1;
-  }
-  reset(){
-    const now=this.context.currentTime;
-    for(const {source,gain} of this.active){
-      gain.gain.setTargetAtTime(0,now,.004);
-      source.stop(now+.02);
-    }
-    this.active.clear();
-    this.last=-1;
+export class WashPlayer extends ServiceFoley {
+  filter(name){
+    if(name!=='jet')return;
+    const low=this.context.createBiquadFilter();
+    low.type='lowpass';low.frequency.value=5300;low.Q.value=.52;
+    return low;
   }
   step(buffer,t,side=1){
-    const c=this.context,now=c.currentTime;
-    // Recover in phase if a stalled frame left the audio clock ahead.
-    if(t<this.last||this.last>=0&&Math.abs(now-t-this.epoch)>.16)this.reset();
-    if(this.last<0)this.epoch=now-t;
-    for(const [at,name,pan,level,rate] of cues){
-      if(at>t)break;
-      if(at<=this.last)continue;
-      const [start,length]=washCuts[name],offset=(t-at)*rate;
-      // A late load can join running water, never a backlog of old splashes.
-      if(offset>=length-.02||name!=='jet'&&offset>.09)continue;
-      const source=c.createBufferSource(),gain=c.createGain(),panner=c.createStereoPanner?.();
-      source.buffer=buffer;source.playbackRate.value=rate;
-      const low=name==='jet'?c.createBiquadFilter():null;
-      if(low){
-        low.type='lowpass';low.frequency.value=5300;low.Q.value=.52;
-        source.connect(low);low.connect(gain);
-      }else source.connect(gain);
-      gain.gain.value=offset>.04?0:level;
-      if(!low&&offset>.04)gain.gain.setTargetAtTime(level,now,.008);
-      gain.connect(panner||this.bus);
-      if(panner){panner.pan.value=side*pan;panner.connect(this.bus);}
-      const voice={source,gain,panner,low,pan,level};
-      this.active.add(voice);
-      source.onended=()=>{
-        this.active.delete(voice);
-        for(const node of [source,gain,panner,low])node?.disconnect();
-      };
-      source.start(now,start+offset,length-offset);
-    }
-    this.last=t;
-    for(const {gain,panner,low,pan,level} of this.active){
-      panner?.pan.setTargetAtTime(side*pan,now,.04);
+    super.play(buffer,washCuts,cues,t,side);
+    const now=this.context.currentTime;
+    for(const {gain,low,pan,level} of this.active){
       if(!low)continue;
       // Leave space for the sponge, then open the jets for the rinse.
       const rinse=Math.max(0,Math.min(1,(t-2.39)/.69));

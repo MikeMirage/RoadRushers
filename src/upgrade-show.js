@@ -1,4 +1,5 @@
 import {voicing} from '../studio/p2/film-audio.js';
+import {motorLoops} from './engine-voice.js';
 import {parts,gain} from './car-progression.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {prepareCelebration} from './reveal-audio.js';
@@ -11,69 +12,30 @@ export function compareUpgrade(i,from,to){
   return '<span>'+stat(i)+' '+(from===to?a:a+' → <b>'+b+'</b>')+'</span>';
 }
 
-function revMotor(audio,car){
-  const c=audio?.context,buffer=audio?.buffers.get('v8-steady');
-  if(!c||!buffer||!car||audio.hidden||!audio.enabled||!audio.options.engineVolume||!audio.options.masterVolume)return;
-  const {pitch,pipe}=voicing(car.slot.model,car.kit);
+// Use the same crank loop as Cinema and driving, including the electric motor.
+export function revMotor(audio,car){
+  const c=audio?.context;
+  if(!c||!car||audio.hidden||!audio.enabled||!audio.options.engineVolume||!audio.options.masterVolume)return;
+  const {signature,powertrain}=voicing(car.slot.model,car.kit);
+  const [buffer]=motorLoops(c,signature);
   const motor=c.createBufferSource(),gain=c.createGain(),t=c.currentTime;
+  const rate=signature.electric?4.4:powertrain.limit/3600;
   motor.buffer=buffer;motor.loop=true;
-  motor.playbackRate.setValueAtTime(.51*pitch,t);
-  motor.playbackRate.linearRampToValueAtTime(1.14*pitch,t+.24);
-  motor.playbackRate.linearRampToValueAtTime(.54*pitch,t+.79);
+  motor.playbackRate.setValueAtTime(.18*rate,t);
+  motor.playbackRate.linearRampToValueAtTime(.72*rate,t+.25);
+  motor.playbackRate.linearRampToValueAtTime(.19*rate,t+.77);
   gain.gain.setValueAtTime(0,t);
-  gain.gain.linearRampToValueAtTime(.67+.25*pipe,t+.18);
+  gain.gain.linearRampToValueAtTime(.36*signature.pipe,t+.19);
   gain.gain.linearRampToValueAtTime(0,t+.78);
   motor.connect(gain);gain.connect(audio.engineBus);
   motor.onended=()=>{motor.disconnect();gain.disconnect();};
   motor.start(t);motor.stop(t+.8);
-  return ()=>motor.stop(c.currentTime+.01);
-}
-
-function tools(audio,step){
-  const c=audio?.context;
-  if(!c||!audio.enabled||audio.hidden||!audio.options.effectsVolume||!audio.options.masterVolume)return ()=>{};
-  const bus=c.createGain();
-  bus.connect(audio.fxBus);
-  const start=c.currentTime;
-  function pulse(when,hz,end,duration,volume,type='sine'){
-    const t=start+when,o=c.createOscillator(),g=c.createGain();
-    o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.004);
-    g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    o.connect(g);g.connect(bus);o.start(t);o.stop(t+duration+.01);
-  }
-  const air=c.createBuffer(1,Math.ceil(c.sampleRate*.55),c.sampleRate);
-  const samples=air.getChannelData(0);
-  for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1;
-  function spray(at,hz,duration,volume){
-    const source=c.createBufferSource(),filter=c.createBiquadFilter(),g=c.createGain();
-    source.buffer=air;
-    filter.type='bandpass';filter.Q.value=.84;
-    filter.frequency.setValueAtTime(hz,start+at);
-    filter.frequency.exponentialRampToValueAtTime(hz*.55,start+at+duration);
-    g.gain.setValueAtTime(0,start+at);
-    g.gain.linearRampToValueAtTime(volume,start+at+.002);
-    g.gain.exponentialRampToValueAtTime(.0001,start+at+duration);
-    source.connect(filter);filter.connect(g);g.connect(bus);
-    source.start(start+at,Math.random()*.07,duration);
-  }
-  const strikes=[[.53,.84,1.19,1.52,1.86],[.59,.76,1.04,1.23,1.41,1.72],[.54,.69,1.58,1.8],[.57,1.05,1.67]][step];
-  for(const t of strikes){
-    spray(t,1360,.138,.68);
-    spray(t+.012,6100,.102,.38);
-    pulse(t,181,89,.076,.17);
-    const ring=1480+step*194;
-    pulse(t,ring,ring,.16,.066);
-    pulse(t,ring*1.61,ring*1.61,.097,.036);
-    if(step===0||step===2){
-      for(let j=0;j<6;j++)spray(t+j*.018,step===2?1560:3640,.034,.39);
-      if(step===2)spray(t+.012,5400,.32,.35);
-    }
-    if(step===1)spray(t+.052,2850,.08,.48);
-    if(step===3)spray(t+.076,6300,.42,.39);
-  }
-  pulse(2.03,173,52,.32,.39);
-  return ()=>{bus.disconnect();};
+  return ()=>{
+    if(c.currentTime>=t+.8)return;
+    gain.gain.cancelScheduledValues(c.currentTime);
+    gain.gain.setTargetAtTime(0,c.currentTime,.005);
+    motor.stop(c.currentTime+.025);
+  };
 }
 
 function meter(label,value,from,to,max){
@@ -96,7 +58,7 @@ export async function showUpgrade({host,garage,audio,step,from,grade,before,afte
       <button type="button" class="fit-accept">Aceptar <span>»</span></button></section>
     <button type="button" class="fit-skip">Omitir »</button>`;
   const skip=modal.querySelector('.fit-skip'),accept=modal.querySelector('.fit-accept');
-  let frame,timer,stopTools,stopRev,finished=false;
+  let frame,timer,stopRev,finished=false;
   const sound=packSound(audio);
   try{
     host.classList.add('fitting');
@@ -115,7 +77,7 @@ export async function showUpgrade({host,garage,audio,step,from,grade,before,afte
         skip.hidden=true;
         if(!instant){
           voice?.play();sound('final');
-        }else{stopTools?.();stopRev?.();}
+        }else stopRev?.();
         const ready=()=>{accept.hidden=false;accept.focus({preventScroll:true});};
         if(instant)ready();else timer=setTimeout(ready,930);
       }
@@ -124,13 +86,13 @@ export async function showUpgrade({host,garage,audio,step,from,grade,before,afte
       skip.onclick=()=>reveal(true);
       modal.oncancel=e=>{e.preventDefault();if(finished)resolve();else reveal(true);};
       if(reduced||!garage.service){reveal(true);return;}
-      stopTools=tools(audio,step);
       const start=performance.now();
       let detail=false,returning=false;
       function tick(){
         if(finished)return;
         const t=garage.serviceTime;
         if(!garage.service||performance.now()-start>6000){reveal(false);return;}
+        frame=requestAnimationFrame(tick);
         if(!detail&&t>1.36){
           detail=true;
           garage.focusPiece(step===1?'gearbox':part.key);
@@ -140,13 +102,12 @@ export async function showUpgrade({host,garage,audio,step,from,grade,before,afte
           garage.previewRev=.65;
           stopRev=revMotor(audio,garage.modelData.get(garage.selectedId));
         }
-        frame=requestAnimationFrame(tick);
       }
       frame=requestAnimationFrame(tick);
     });
   }finally{
     clearTimeout(timer);cancelAnimationFrame(frame);
-    stopTools?.();stopRev?.();voice?.cancel();sound('close');
+    stopRev?.();voice?.cancel();sound('close');
     garage.finishService?.();
     modal.close();modal.remove();host.classList.remove('fitting');
   }

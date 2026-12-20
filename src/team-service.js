@@ -23,7 +23,8 @@ export function isCompleteKit(previous,next){
   return ['rims','tires'].some(changed)&&['wing','bodykit'].some(changed)&&['engine','turbo','exhaust'].some(changed);
 }
 export function serviceFor(previous,next,piece){
-  if(isCompleteKit(previous,next))return 'rims';
+  if(isCompleteKit(previous,next)||piece==='rimColor')return 'rims';
+  if(piece==='color'||piece==='secondary')return 'paint';
   const changed=k=>previous?.[k]!==next?.[k];
   if(piece==='bodykit'&&next.bodykit===2&&changed(piece))return 'lights';
   if(stations[piece]&&changed(piece))return stations[piece];
@@ -501,7 +502,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
   }
   const newInk=new T.Color(0xffffff).multiplyScalar(1.7),blue=new T.Color(0xc2eeff),amber=new T.Color(0xffc832);
   root.userData.crew=seats.length;
-  return {root,step,powerPulse,get displayedCar(){return shown;},dispose(){
+  return {root,step,job,fitAt,powerPulse,get displayedCar(){return shown;},dispose(){
     sheen?.dispose();
     if(body)body.position.y=y0;
     if(light&&lamp)lamp.emissiveIntensity=lampStart;

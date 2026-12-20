@@ -58,8 +58,8 @@ export function studioCameraFrame(aspect,fov=36){
 
 /** One renderer shared by the home car, studio lineup and cached card images. */
 export class GarageView {
-  constructor(onSelect,readDust=()=>0,onWashSound,readSnow=()=>0) {
-    this.onSelect=onSelect;this.readDust=readDust;this.onWashSound=onWashSound;this.readSnow=readSnow;
+  constructor(onSelect,readDust=()=>0,onWashSound,readSnow=()=>0,onToolSound) {
+    this.onSelect=onSelect;this.readDust=readDust;this.onWashSound=onWashSound;this.onToolSound=onToolSound;this.readSnow=readSnow;
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.68;
@@ -218,6 +218,7 @@ export class GarageView {
   finishService(){
     if(this.filmButton)this.filmButton.disabled=false;
     if(this.wash)this.onWashSound?.(null);
+    else if(this.service)this.onToolSound?.(null);
     this.wash?.dispose();this.wash=null;this.washFrame=null;
     this.service?.dispose();this.service=null;
     if(this.removed){disposeVehicle(this.removed);this.removed=null;}
@@ -237,7 +238,7 @@ export class GarageView {
   }
   startService(job,donor,upgrade=false){
     this.finishService();
-    if(this.reducedMotion||this.trial||this.mode!=='customize'||!this.visible)return;
+    if(this.reducedMotion||this.trial||this.mode!=='customize'||!this.visible||document.body.dataset.clubMotion==='off')return;
     const model=this.modelData.get(this.selectedId);
     if(!model?.serviceCar)return;
     this.previewRev=0;
@@ -486,8 +487,8 @@ export class GarageView {
         // Project the car's lateral axis onto the camera's right vector.
         this.onWashSound?.(t,this.camera.matrixWorld.elements[0]);
         this.washFrame(t);
-      }
-      if(!this.service.step(t)||this.wash&&(this.reducedMotion||document.body.dataset.clubMotion==='off'))this.finishService();
+      }else this.onToolSound?.(this.service,t,this.camera.matrixWorld.elements[0],this.serviceRate);
+      if(!this.service.step(t)||this.reducedMotion||document.body.dataset.clubMotion==='off')this.finishService();
     }
     this.previewRev=Math.max(0,(this.previewRev||0)-dt);
     this.lineup.position.lerp(this.slideTarget,this.reducedMotion?1:1-Math.exp(-9*dt));

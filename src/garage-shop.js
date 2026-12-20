@@ -138,11 +138,12 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   let cameraPart;
   function frame(key){
     cameraPart=key;
-    garage.focusPiece?.(key);
+    // Keep the crew visible until the installation finishes.
+    if(!garage.service)garage.focusPiece?.(key);
   }
   const observer=new ResizeObserver(()=>{
     if(flat||!stage.clientHeight||abort.signal.aborted)return;
-    if(host.classList.contains('fitting'))return;
+    if(garage.service||host.classList.contains('fitting'))return;
     if(cameraPart&&garage.focusPiece)return garage.focusPiece(cameraPart);
     const ratio=stage.clientWidth/stage.clientHeight;
     garage.camera.zoom=initialZoom*Math.min(1.55,Math.max(1,ratio*1.75));
@@ -456,7 +457,14 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
       find('[data-gem-balance]').textContent=league.state.gems;
       if(flat){await garage.select(id);garage.setView('customize');}
-      else garage.installPreview(q.base,q.kit,piece);
+      else{
+        // The receipt only identifies newly acquired hardware. Re-equipping
+        // an owned part and buying paint also send the crew to the car.
+        const job=piece??(q.key==='glass'||q.key==='glassOpacity'?null:q.key);
+        garage.installPreview(q.base,q.kit,job,()=>{
+          if(!abort.signal.aborted&&cameraPart)frame(cameraPart);
+        });
+      }
       identify();customize(category,'Instalado'+(q.price?' · −'+costText(q.price,q.currency):''));
     }catch(error){
       if(order)confirm(error.message);

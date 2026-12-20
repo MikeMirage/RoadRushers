@@ -32,7 +32,7 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 342);
+  assert.equal(checked.checkedFiles, 345);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/rally-standings.js']);
   for(const f of ['src/rival-shadow.js','src/sweden-ground.js','src/sweden-grove.js','src/sweden-landmarks.js','src/sweden-stage.js','src/swedish-forest.js','src/league-art.js','src/helicopter-camera.js','studio/tramos/direccion.js','src/render-profiler.js','src/render-probe-gpu.js','src/perf-panel.js','src/perf-panel.css','src/rival-detail.js','src/drive-light.js','src/rally-qualifying.js','src/league-art.js','src/winter-pass.js','src/sol-scenery.js','src/ski-party.js','src/snowpack.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);
   for (const file of ['src/car-wash.js', 'src/wash-audio.js', 'src/wash-effects.js', 'studio/p2/floor-dirt.js']) assert.ok(MOBILE_RUNTIME_PINNED_FILES[file]);
