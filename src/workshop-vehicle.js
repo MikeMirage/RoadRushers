@@ -281,7 +281,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const damage=rival?null:indexRallyParts(car);
   if(!garage)roadBatches(car,damage);
   const materials=setupMaterials(car,quality,environment);
-  applyCarStyle(car,{garage});
+  const dust=applyCarStyle(car,{garage});
   coatPane(car.materials.Cristal,car);
   if(garage)prepareWorkshopShine(car);
   // An uploaded texture replaces the livery only. Preserve workshop lighting.
@@ -306,6 +306,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const model={
     vehicle,quality,kit,skin:car.skin,slot,serviceCar:car,group:root,bodyRig:body,materials,power,
     damageParts:damage?.parts,
+    setDust(value){if(dust&&!rival)dust.value=T.MathUtils.clamp(value,0,1);},
     visualScale:1,restBodyY:0,wheelRadius,wheels:wheels.map(w=>w.spin),
     frontWheels:wheels.filter(w=>w.front).map(w=>w.pivot),
     wheelSlots:wheelData(wheels,opt,materials,size),

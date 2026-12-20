@@ -1,4 +1,6 @@
 import {showUpgrade,compareUpgrade} from './upgrade-show.js';
+import {serviceDuration} from './team-service.js';
+import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
 import {options} from '../studio/p2/fitment.js';
@@ -45,6 +47,11 @@ export function shopShell(){
   return `<div class="studio-body"><section class="studio-showroom">
     <div id="garage-stage" class="garage-stage"></div>
     <div class="bay-info"></div>${cardMetals}<div class="bay-tools"></div>
+    <button type="button" class="bay-wash" hidden>
+      <svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 3C8 7 3 12 3 16a7 7 0 0 0 14 0c0-2-1-4-2-5M7 16c0 1.5 1 2.7 2.5 3M19 2v6m-3-3h6"/>
+      </svg><span></span>
+    </button>
     <div class="bay-stats"></div>
   </section></div><div class="bay-tray"></div>`;
 }
@@ -57,7 +64,73 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   let family,menuScroll=0;
   const flat=!garage.previewKit;
   const owned=()=>id===garage.selectedId&&league.owns(id);
-  const tools=find('.bay-tools');
+  const tools=find('.bay-tools'),wash=find('.bay-wash');
+  let washRevision;
+  function washStatus(){
+    const dirt=dustLevel(league.state,id);
+    wash.hidden=!!mode||!owned();
+    wash.disabled=!dirt;
+    wash.querySelector('span').innerHTML=dirt?'Lavar<small>'+WASH_PRICE+' CR</small>':'Limpio';
+    wash.setAttribute('aria-label',dirt?'Lavar por '+WASH_PRICE+' CR. Suciedad '+Math.ceil(dirt*100)+' %':'Coche limpio');
+  }
+  wash.addEventListener('click',()=>{
+    if(busy||mode||!owned()||!dustLevel(league.state,id))return;
+    mode='wash';wash.hidden=true;
+    const s=league.state;
+    washRevision=s.revision;
+    const percent=Math.ceil(dustLevel(s,id)*100);
+    const short=WASH_PRICE-s.credits;
+    tray.innerHTML=header('Lavado','back','Volver al taller')+
+      '<div class="bay-note" role="status">'+esc(modelName(id))+' · '+percent+' % de suciedad</div>'+
+      '<div class="bay-actions">'+button('back','Cancelar')+
+      button('wash',short>0?'Faltan '+short+' CR':'Lavar · '+WASH_PRICE+' CR','bay-go',short>0)+'</div>';
+    tray.querySelector('[data-shop="back"]').focus({preventScroll:true});
+  },{signal:abort.signal});
+  function washComplete(){
+    if(abort.signal.aborted)return;
+    overview();
+    notify('Coche lavado · −'+WASH_PRICE+' CR');
+  }
+  function showWash(dirt){
+    mode='washing';
+    tray.innerHTML='<div class="bay-rinse"><div class="bay-rinse-status">'+
+      '<span>Lavado</span><strong role="status">Preparando</strong><i></i></div>'+
+      button('skip-wash','Omitir')+'</div>';
+    const label=tray.querySelector('strong'),bar=tray.querySelector('i');
+    const progress=t=>{
+      const phase=t<.89?'Preparando':t<2.46?'Enjabonando':t<3.99?'Aclarando':'Secando';
+      if(label.textContent!==phase)label.textContent=phase;
+      bar.style.setProperty('--progress',Math.min(1,t/serviceDuration));
+    };
+    if(!garage.playWash?.(id,dirt,progress,washComplete))return false;
+    cameraPart='wash';
+    tray.querySelector('button').focus({preventScroll:true});
+    return true;
+  }
+  async function payWash(){
+    if(busy||mode!=='wash'||!owned())return;
+    const dirt=dustLevel(league.state,id);
+    busy=true;
+    find('[data-shop=wash]').disabled=true;
+    try{
+      await washCar(league,id,washRevision);
+    }catch(error){
+      find('.bay-note').textContent=error.message;
+      return;
+    }finally{busy=false;}
+    saved(id);
+    const wallet=find('.pilot-wallet');
+    if(wallet)wallet.lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+    // Payment is final even if WebGL is unavailable or the user skips.
+    try{
+      if(!flat&&showWash(dirt))return;
+    }catch(error){
+      console.warn('Lavado sin animación',error);
+      garage.finishService?.();
+    }
+    garage.modelData?.get(id)?.setDust(0);
+    washComplete();
+  }
   // Match the collection order and keep the camera framing when the tray resizes.
   const roster=garageSections(garage.pageVehicles,league,favorites).flatMap(s=>s.cars);
   const initialZoom=garage.camera?.zoom;
@@ -158,7 +231,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(cameraPart)frame('hero');
     host.toggleAttribute('data-locked',!goal.owned);
     tray.removeAttribute('data-catalog');
-    showTools();
+    showTools();washStatus();
     const cards=roster.map(v=>{
       const g=carGoal(league,v.id);
       const level=carLevel(league.state,v);
@@ -207,7 +280,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   function upgrades(){
     if(!owned())return;
-    direct=false;discard();mode='upgrade';identify();frame('hero');
+    direct=false;discard();mode='upgrade';washStatus();identify();frame('hero');
     tray.dataset.catalog='parts';
     const build=loadout(league.state,id);
     const cards=parts.map(({key,name,tone,names},i)=>`<button type="button" data-component="${key}" style="--tone:${tone}">
@@ -249,7 +322,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   function openCategories(restore=false){
     if(!owned())return;
-    discard();frame('hero');identify();mode='categories';tray.dataset.catalog='categories';
+    discard();frame('hero');identify();mode='categories';washStatus();tray.dataset.catalog='categories';
     if(!restore)menuScroll=0;
     const {model}=catalogSlot(id);
     const cards=families.filter(([key])=>allowsPart(model,key,id)).map(([key,name,sample,tone])=>{
@@ -393,12 +466,13 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   function backToCars(){
     if(busy)return;
+    if(mode==='washing')return garage.finishService();
     if(!mode)return done();
     if(mode==='custom')return openCategories(true);
     if(mode==='component')return direct?done():upgrades();
     const previous=mode==='categories'?'custom':mode;
     overview();
-    find('[data-shop='+previous+']')?.focus({preventScroll:true});
+    (previous==='wash'?wash:find('[data-shop='+previous+']'))?.focus({preventScroll:true});
   }
   tray.addEventListener('click',e=>{
     const b=e.target.closest('button');
@@ -417,6 +491,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       case 'unlock':if(!goal.owned&&goal.actionable)progress(id);return;
       case 'upgrade':return upgrades();
       case 'earn':return earn(id,goal.owned);
+      case 'wash':return payWash();
+      case 'skip-wash':if(mode==='washing')garage.finishService();return;
       case 'install':return install();
     }
   },{signal:abort.signal});
@@ -429,7 +505,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   overview();
   return {select,neighbor,back:backToCars,upgrades,nextUpgrade,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
     dispose(){
-      abort.abort();observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
+      abort.abort();if(mode==='washing')garage.finishService();
+      observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}
     }};
 }

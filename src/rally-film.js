@@ -1,5 +1,8 @@
 import {Vector3} from 'three';
+import {AutoBox} from '../studio/p2/gearbox.js';
+import {FINISH_CROSS,FINISH_CUT,FINISH_DURATION,slideToBoard,finishCamera} from './rally-finish.js';
 import {RallyTape} from './rally-tape.js';
+import {flareBeats} from './rally-jets.js';
 import {rallyFestival} from './rally-festival.js';
 import {smoothStep} from './rally-stage.js';
 
@@ -7,7 +10,8 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const label=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 
 export class RallyFilm{
-  constructor(world,circuit,race){
+  constructor(world,circuit,race,onFlare){
+    this.onFlare=onFlare;this.volley=0;
     this.world=world;this.circuit=circuit;this.race=race;
     this.rivals=race?.rivals||[];
     this.tape=new RallyTape();
@@ -24,9 +28,15 @@ export class RallyFilm{
     panel.querySelector('[data-film=close]').onclick=()=>this.stop();
     document.body.append(panel);
   }
+  get foreground(){return !!this.mode&&this.mode!=='backdrop';}
+  backdrop(){
+    this.mode='backdrop';this.arrival=false;this.paused=false;this.anchor=null;
+    this.time=Math.min(this.tape.duration*.17,2.32);
+    this.world.resetDrivingEffects();this.world.cameraReady=false;
+  }
   capture(t,drive,force=false){this.tape.record(t,drive,this.rivals,force);}
-  start(drive){this.tape.clear();this.capture(0,drive);}
-  play(mode,onEnd){
+  start(drive){this.volley=0;this.tape.clear();this.capture(0,drive);}
+  play(mode,onEnd,report){
     if(!this.tape.duration||mode==='arrival'&&this.reduced){onEnd?.();return;}
     this.mode=mode;this.time=0;this.paused=false;this.done=onEnd;this.anchor=null;
     this.arrival=mode==='arrival';this.panel.hidden=false;
@@ -37,8 +47,12 @@ export class RallyFilm{
     this.world.cameraReady=false;
     // Discard the live trail from beyond the cut, keeping existing damage
     // for the short finish shot. A full replay starts from a clean grid.
-    if(this.arrival)this.world.driftEffects?.reset();
-    else this.world.resetDrivingEffects();
+    this.screenAge=-1;
+    if(this.arrival){
+      this.end=this.circuit.at(1);
+      this.festival.prepareResult(report??{totalTime:this.tape.duration});
+      this.world.driftEffects?.reset();
+    }else this.world.resetDrivingEffects();
     this.panel.querySelector('[data-film=close]').focus({preventScroll:true});
   }
   toggle(){
@@ -47,52 +61,83 @@ export class RallyFilm{
   }
   stop(silent=false){
     if(!this.mode)return;
+    this.screenAge=-1;this.slideBox=null;this.festival.hideResult();
     this.mode=null;this.panel.hidden=true;delete document.body.dataset.rallyFilm;
     for(const rival of this.rivals)delete rival.replayPose;
     this.world.cameraReady=false;
     const done=this.done;this.done=null;
     if(!silent){
+      if(!this.reduced)this.backdrop();
       document.querySelector('#result-content h2')?.focus({preventScroll:true});
       done?.();
     }
   }
   dispose(){this.stop(true);this.festival.dispose();this.panel.remove();delete document.body.dataset.rallyGrid;}
-  frame(dt,normal,countdown){
+  frame(dt,normal,countdown,raceClock){
     const duration=this.tape.duration;
     this.grid=!this.reduced?countdown:0;
     let pose=normal,fx=-1;
     this.delta=dt;
     if(this.mode){
-      this.delta=this.paused?0:dt;
+      this.delta=this.paused?0:dt*(this.foreground?1:.82);
       this.time+=this.delta;
-      const t=this.time;
-      const length=this.arrival?3.15:duration;
-      if(t>=length)this.stop();
-      else {
-        const motion=this.arrival?duration-.65+Math.min(t,3)*.36:t;
+      if(this.time>=(this.arrival?FINISH_DURATION:duration)){
+        if(this.foreground)this.stop();
+        else{
+          this.time%=duration;this.anchor=null;
+          this.world.resetDrivingEffects();this.world.cameraReady=false;
+        }
+      }
+      if(this.mode){
+        const t=this.time;
+        const motion=this.arrival?duration+(Math.min(t,FINISH_CUT)-FINISH_CROSS)*.48:t;
         const sample=Math.min(duration,Math.max(0,motion));
         pose=this.tape.sample(sample,this.rivals);
         if(this.arrival){
-          this.delta*=.36;
-          // Coast beyond the timing line for the reverse angle. These
-          // transforms exist only on copies of the rendered poses.
-          const coast=Math.max(0,motion-duration);
-          for(const p of [pose,...this.rivals.map(r=>r.replayPose)]){
-            p.x+=p.vx*coast;p.z+=p.vz*coast;
+          fx=t-FINISH_CROSS;
+          if(t>=FINISH_CUT){
+            if(this.screenAge<0){
+              this.world.driftEffects?.reset();
+              // Release the pedal and downshift independently of the recorded
+              // crossing. Never leave the engine at the finish-line RPM.
+              this.slideBox=Object.assign(new AutoBox(),pose.transmission);
+            }
+            this.screenAge=t-FINISH_CUT;
+            pose=slideToBoard(this.end,pose,this.screenAge);
+            pose.transmission=this.slideBox.step(this.delta,pose.speed,0,pose.braking);
+          }else{
+            // Continue the recorded crossing just beyond the timing line.
+            this.delta*=.48;
+            const coast=Math.max(0,motion-duration);
+            for(const p of [pose,...this.rivals.map(r=>r.replayPose)]){
+              p.x+=p.vx*coast;p.z+=p.vz*coast;
+            }
           }
-          fx=t-.47;
-        }else{
+        }else if(this.foreground){
           this.meter.value=t/duration;
           this.timer.textContent=label(t)+' / '+label(duration);
-          fx=t-duration+1.65;
+          fx=t-duration+.22;
         }
       }
     }
-    this.festival.update(pose,this.delta,this.reduced?-1:fx);
+    const elapsed=this.mode==='backdrop'?-1:this.mode&&!this.arrival?this.time:raceClock??(this.tape.duration||-1);
+    if(!this.mode&&!this.reduced&&raceClock>=0){
+      while(this.volley<flareBeats.length&&raceClock>=flareBeats[this.volley]){
+        if(raceClock-flareBeats[this.volley]<.28)this.onFlare?.(this.volley);
+        this.volley++;
+      }
+    }
+    this.opening=!this.mode&&!this.reduced&&(!pose.progress||pose.progress<.06||pose.progress>.91)
+      ?countdown?1:elapsed>=0?1-smoothStep(.85,2.98,elapsed):0:0;
+    this.festival.update(pose,this.delta,fx,countdown,elapsed,this.reduced,this.screenAge,this.launchHeight);
     return pose;
   }
   camera(normal,p,aspect){
-    if(!this.mode&&!this.grid||this.reduced)return normal;
+    if(this.reduced)return normal;
+    if(!this.mode||this.time<.15)this.launchHeight=normal.position.y-p.y;
+    // Keep the crowd and jets in frame for the first few metres only.
+    const launchFov=normal.fov*(1+.35*(this.opening||0)*smoothStep(1.06,.44,aspect));
+    if(!this.mode&&!this.grid)return launchFov===normal.fov?normal:{...normal,fov:launchFov};
     const pos=this.eye,look=this.target;
     const f=Math.sin(p.heading),g=Math.cos(p.heading);
     const portrait=Math.max(1,Math.min(1.35,.57/aspect));
@@ -105,30 +150,27 @@ export class RallyFilm{
       const shot=Math.ceil(this.grid);
       const u=shot-this.grid,zoom=.64*u+.36*smoothStep(0,1,u);
       if(shot===3){
-        move(pos,2.15*portrait,1.13,5.25*portrait);
-        move(look,0,.69,.66);
-        fov=mix(53,46,zoom);
+        move(pos,4.7*portrait,3.32,17.4*portrait);
+        move(look,0,2.32,1.9);
+        fov=mix(61,51,zoom);
       }else if(shot===2){
-        move(pos,-3.5*portrait,1.66,-5.12*portrait);
-        move(look,0,.79,-.46);
-        fov=mix(55,48,zoom);
+        move(pos,-1.44*portrait,1.58,-6.61*portrait);
+        move(look,0,2.36,.39);
+        fov=mix(57,50,zoom);
       }else{
         // Pull back along the selected gameplay optical axis. Both
         // framing and its derivative match the playing camera at GO.
         pos.copy(normal.position);
         look.copy(normal.look);
-        fov=mix(.73*normal.fov,normal.fov,smoothStep(0,.99,u));
+        fov=mix(.73*normal.fov,launchFov,smoothStep(0,.99,u));
       }
     }else if(this.arrival){
       const t=this.time;
-      if(t<1.65){
+      if(this.screenAge>=0)fov=finishCamera(this.end,this.screenAge,aspect,pos,look);
+      else{
         const end=this.circuit.at(1,Math.min(5,this.circuit.widthAt(1)*.37));
         pos.set(end.x+end.tangent.x*6.5,end.y+1.9,end.z+end.tangent.z*6.5);
         fov=46+7*smoothStep(0,1.65,t);
-      }else{
-        const k=(t-1.65)/1.5;
-        move(pos,(-4-k*2)*portrait,2.4+k*3,(-6-k*6)*portrait);
-        move(look,0,1.08,.85);fov=48;
       }
     }else{
       const t=this.time,index=Math.floor(t/3.8),u=t/3.8-index;
@@ -150,9 +192,17 @@ export class RallyFilm{
       }else if(shot===4){
         move(pos,6-12*u,13+3*u,-9);move(look,0,0,3);
       }else{
-        move(pos,(3.2-4*u)*portrait,2.12+1.72*u,(-6.2-3*u)*portrait);
+        if(this.mode==='backdrop')move(pos,(4.65-4.5*u)*portrait,3.6+1.38*u,(-6.2-3*u)*portrait);
+        else move(pos,(3.2-4*u)*portrait,2.12+1.72*u,(-6.2-3*u)*portrait);
         move(look,0,.84,1.1);fov=51;
       }
+    }
+    if(this.mode==='backdrop'){
+      // Hold the action clear of the lower result rail. A higher lens also
+      // keeps the crest of a dune from masking the tyres in the opening cut.
+      pos.y=Math.max(pos.y,p.y+3.22);
+      look.y-=.44;
+      if(aspect<.71)fov=Math.min(64,fov*1.09);
     }
     const ground=this.world.rally?.at?.(pos.x,pos.z)?.height;
     if(Number.isFinite(ground))pos.y=Math.max(pos.y,ground+.78);

@@ -1,3 +1,8 @@
+/* Keep the audible count and accessible text. Only show the overlay if
+   the real LED countdown lies outside the current player's view. */
+body[data-rally-grid="led"] #countdown:not(.hidden){opacity:0!important}
+body[data-rally-grid] #touch-steering{opacity:.15}
+body[data-rally-grid] #camera-btn{visibility:hidden}
 /* Vehicle previews and replays render directly into the game canvas. */
 body[data-rally-film] :is(#result-overlay,.rival-name-layer,#game-input-prompts,#race-hud,#toast),
 body[data-rally-grid] :is(.rival-name-layer,.mobile-touch-guide,.timing,.minimap-wrap,.speedometer,#race-hud,#game-input-prompts){display:none!important}
@@ -9,8 +14,9 @@ body[data-rally-grid] #countdown:not(.hidden){
   position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:auto;
   z-index:1600;color:#fff;font:700 14px 'DM Sans',sans-serif;user-select:none;
   padding:calc(16px + env(safe-area-inset-top)) max(17px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(17px,env(safe-area-inset-left));
-  background:linear-gradient(180deg,#07101b83,transparent 17% 82%,#030918a1)
+  background:linear-gradient(180deg,#07101b24,transparent 12% 82%,#030918a1)
 }
+body[data-rally-film="arrival"] .rally-screen>div{visibility:hidden}
 .rally-screen>div{display:flex;align-items:center;gap:12px;text-shadow:0 1px 5px #142539}
 .rally-screen b{font:italic 800 20px/1 'Barlow Condensed',sans-serif;background:#ea1537;padding:5px 12px;transform:skew(-6deg)}
 .rally-screen time{font-variant-numeric:tabular-nums}
@@ -24,3 +30,73 @@ body[data-rally-grid] #countdown:not(.hidden){
  #result-content .report-actions:has(.rally-replay) button{flex:1 1 auto;min-width:0;width:auto;font-size:13px;padding:8px}
  #result-content .report-actions:has(.rally-replay) button.primary-button{flex-basis:100%;font-size:20px}
 }
+
+/* Live broadcast. Compact results share the replay canvas. */
+#result-overlay[data-finish]{
+  padding:0;background:linear-gradient(180deg,#07102180,transparent 15%,transparent 56%,#07112466 70%,#050d20ec 95%);
+  backdrop-filter:none;-webkit-backdrop-filter:none
+}
+body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-layer,#game-input-prompts){display:none!important}
+#result-overlay[data-finish] #result-content{
+  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
+  width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;
+  padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  color:#fff;overflow:auto;--accent:#d6ff3a
+}
+#result-overlay[data-finish] #result-content::before,#result-overlay[data-finish] #result-content::after{display:none}
+.finish-tools,.finish-playback,.finish-actions,.finish-score,.finish-mark h2{display:flex;align-items:center}
+.finish-tools,.finish-rail{width:min(100%,950px);margin-inline:auto}
+.finish-tools{justify-content:space-between}
+#result-overlay[data-finish] :is(.finish-playback,.finish-tools>button,.finish-stats){
+  background:#07132cda;color:#fff;border:1px solid #ffffff54;box-shadow:0 3px 10px #01081a22;
+  border-radius:13px
+}
+#result-content .finish-tools button,#result-content .finish-stats{
+  color:white;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
+  min-width:46px;font:800 14px 'DM Sans',sans-serif;cursor:pointer;
+  padding:0;touch-action:manipulation
+}
+#result-content .finish-playback button{background:none;border:none;border-radius:12px}
+#result-content .finish-playback button[data-result=replay]{padding:0 13px;font-size:13px}
+.finish-playback button+button::before{content:'';height:20px;width:1px;background:#ffffff50;margin-left:-13px;margin-right:3px}
+.finish-playback [data-result=replay] svg{width:16px;height:16px}
+.finish-playback [aria-pressed=true] .hold,.finish-playback [aria-pressed=false] .play{display:none}
+#result-content .finish-tools button:active,#result-content .finish-stats:active{background:#0d65a5}
+.finish-rail{display:flex;flex-direction:column;gap:22px;align-items:stretch}
+.finish-mark{min-width:0;text-align:left;padding-left:4px;filter:drop-shadow(0 2px 4px #04102a63)}
+#result-content .finish-mark h2{
+  gap:10px;line-height:1.1;margin:0 0 6px;letter-spacing:.015em;outline:0;
+  font:italic 800 clamp(20px,5.65vw,26px)/1.05 'Barlow Condensed',sans-serif;color:#fff;text-transform:uppercase
+}
+.finish-mark h2::before{
+  content:'';display:block;flex:0 0 29px;height:16px;transform:skewX(-15deg);
+  background:repeating-conic-gradient(var(--accent) 0 25%,transparent 0 50%) 0 0 / 15px 16px
+}
+.finish-score{gap:16px;flex-wrap:wrap}
+.finish-score strong{font:italic 800 clamp(60px,17.6vw,91px)/.98 'Barlow Condensed',sans-serif;color:white;letter-spacing:-.017em}
+#result-content .finish-stat{font:italic 800 clamp(16px,4.3vw,21px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;
+  color:var(--accent);letter-spacing:.014em;max-width:8ch}
+.finish-actions{gap:10px;justify-content:space-between}
+#result-content .finish-actions .finish-stats{height:clamp(52px,7.5dvh,67px);padding-inline:14px}
+.finish-actions .finish-stats svg{color:#88e5ff;width:18px}
+#result-overlay[data-finish] #result-content .finish-actions button.primary-button:enabled{
+  flex:1;--wing:clamp(32px,9vw,53px);padding-left:6%;font-size:clamp(18px,5.4vw,27px);
+}
+@media(max-width:365px){
+  #result-overlay[data-finish] #result-content{padding-inline:12px}
+  #result-content .finish-actions .finish-stats{font-size:13px;padding-inline:10px}
+  .finish-actions .finish-stats svg{display:none}
+  .finish-score{gap:10px}
+}
+@media(min-width:720px),(orientation:landscape) and (max-height:550px){
+  .finish-rail{flex-direction:row;align-items:flex-end}
+  .finish-actions{flex:1;max-width:415px;margin-left:auto}
+  .finish-score strong{font-size:clamp(46px,13vh,81px)}
+  .finish-mark{max-width:51%}
+  #result-overlay[data-finish] #result-content .finish-actions button.primary-button:enabled{font-size:clamp(17px,2.48vw,23px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .finish-rail{animation:finish-rail-in .42s cubic-bezier(.22,.72,.13,1) both}
+}
+@keyframes finish-rail-in{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}

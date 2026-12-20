@@ -4,6 +4,7 @@ import { animeEdges } from '../studio/p2/edges.js';
 import { animeDefaults } from '../studio/p2/anime.js';
 import * as THREE from 'three';
 import {bindGarageLight,createHangar,garageLighting,garageNight} from '../studio/p2/hangar.js';
+import {washCycle} from './wash-effects.js';
 import {serviceOnModel,serviceFor,serviceCamera,isCompleteKit} from './team-service.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -57,8 +58,8 @@ export function studioCameraFrame(aspect,fov=36){
 
 /** One renderer shared by the home car, studio lineup and cached card images. */
 export class GarageView {
-  constructor(onSelect) {
-    this.onSelect=onSelect;
+  constructor(onSelect,readDust=()=>0) {
+    this.onSelect=onSelect;this.readDust=readDust;
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.68;
@@ -122,7 +123,7 @@ export class GarageView {
     this.selectedId=this.pageVehicles[0].id;this.positionLineup(true);
   }
   async ensureModel(id,quality='garage',refresh=false){
-    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality)return true;
+    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality){current.setDust?.(this.readDust(id));return true;}
     const key=`${id}:${quality}`;if(this.pendingModels.has(key))return this.pendingModels.get(key);
     const version=this.pageVersion,request=Symbol(id);this.modelRequests.set(id,request);
     const promise=(async()=>{
@@ -130,6 +131,7 @@ export class GarageView {
       await preloadVehicles(vehicle,quality);
       if(this.pageVersion!==version||this.modelRequests.get(id)!==request)return false;
       const data=buildVehicle(vehicle,{quality,environment:this.scene.environment});
+      data.setDust?.(this.readDust(id));
       studioLighting(data);
       const old=this.modelData.get(id);if(old)disposeVehicle(old);
       const group=data.group;group.userData.studioQuality=quality;group.userData.vehicleId=id;group.rotation.y=-.22;
@@ -215,9 +217,22 @@ export class GarageView {
   }
   finishService(){
     if(this.filmButton)this.filmButton.disabled=false;
+    this.wash?.dispose();this.wash=null;this.washFrame=null;
     this.service?.dispose();this.service=null;
     if(this.removed){disposeVehicle(this.removed);this.removed=null;}
     const settled=this.onFitted;this.onFitted=null;settled?.();
+  }
+  playWash(id,dirt,progress,settled){
+    const model=this.modelData.get(id);
+    if(!dirt||id!==this.selectedId||!model?.serviceCar?.washTime||
+       this.reducedMotion||document.body.dataset.clubMotion==='off')return false;
+    this.cinema?.stop();
+    this.startService('wash');
+    if(!this.service)return false;
+    this.wash=washCycle(model,dirt);
+    this.washFrame=progress;
+    this.onFitted=settled;
+    return true;
   }
   startService(job,donor,upgrade=false){
     this.finishService();
@@ -229,6 +244,7 @@ export class GarageView {
     this.service=serviceOnModel(model,job,donor,upgrade);
     this.serviceRate=upgrade?2:1;this.serviceTime=0;
     this.service.step(0);
+    if(job==='wash'&&!donor){this.focusPiece('wash');return;}
     const [yaw,pitch]=serviceCamera(job,model.serviceCar.opt,donor&&isCompleteKit(donor.kit,model.kit));
     this.focusPiece('hero');
     if(upgrade&&this.pieceView){
@@ -262,6 +278,7 @@ export class GarageView {
     const id=this.selectedId,shown=this.modelData.get(id);
     if(!shown||this.mode!=='customize')return;
     const data=buildVehicle(shown.vehicle,{quality:'garage',environment:this.scene.environment,previewKit:kit});
+    data.setDust?.(this.readDust(id));
     studioLighting(data);
     const group=data.group;
     group.position.copy(shown.group.position);
@@ -304,6 +321,7 @@ export class GarageView {
     const part=({rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'turbo'})[key]||key;
     const view={
       gearbox:[66,12,1.56,[c.axle,.43,.27]],
+      wash:[35,28,.792,[0,c.h*.47,0]],
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
       plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],
       lettering:[79,6,stage.clientHeight<420?3.06:3.6,[c.axle,c.radius,c.front]],
@@ -460,7 +478,14 @@ export class GarageView {
     const serviceCar=this.modelData.get(this.selectedId)?.serviceCar;
     const lap=serviceCar&&this.film.advance(serviceCar,dt);
     this.modelData.get(this.selectedId)?.power?.update(lap?.input??{dt:this.reducedMotion?0:dt,rev:this.service?.powerPulse(this.serviceTime)||(this.previewRev>0?.87:0)});
-    if(this.service&&!this.service.step(this.serviceTime+=dt*this.serviceRate))this.finishService();
+    if(this.service){
+      const t=this.serviceTime+=dt*this.serviceRate;
+      if(this.wash){
+        this.wash.step(t);
+        this.washFrame(t);
+      }
+      if(!this.service.step(t)||this.wash&&(this.reducedMotion||document.body.dataset.clubMotion==='off'))this.finishService();
+    }
     this.previewRev=Math.max(0,(this.previewRev||0)-dt);
     this.lineup.position.lerp(this.slideTarget,this.reducedMotion?1:1-Math.exp(-9*dt));
     if(this.mode!=='customize')for(const [id,model]of this.models){
@@ -485,7 +510,9 @@ export class GarageView {
       }
       if(tail)setStopPower(tail,lap?.state.brake>.08?2.94:dark?.19:.055);
       this.illuminate(dark,enabled,245,lap?.state);
-      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined,lap?.state);
+      const selected=this.presentation==='garage'&&enabled&&!this.film.active&&car===serviceCar;
+      const bay=selected?{dust:100*(this.wash?.floor??this.readDust(this.selectedId))}:this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined;
+      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state);
     }
     try{
       this.drawCar(animeDefaults,car,view);

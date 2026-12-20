@@ -51,6 +51,34 @@ export const celLayer=isGlass=>`
 
 `
 
+// The same dust mask is used on the Studio slider, garage and race body.
+// Body-local coordinates keep grains fixed when steering, changing the view
+// or swapping a wrap. Keep the glass, lamps and number plate clear.
+export const dustLayer=`
+  if(uDust>0.){
+    vec2 field=vec2(vCar.x+vCar.z*.62,vCar.y+vCar.z*.43);
+    vec3 grains=fract(floor(field*211.).xyx*.1031);
+    grains+=dot(grains,grains.yzx+33.33);
+    float speck=fract((grains.x+grains.y)*grains.z);
+    vec3 clumps=fract(floor(field*39.).xyx*.1031);
+    clumps+=dot(clumps,clumps.yzx+33.33);
+    float dab=fract((clumps.x+clumps.y)*clumps.z);
+    vec2 uv=vec2(vCar.x+.78*vCar.z,vCar.y*1.18-.49*vCar.z)*13.5;
+    vec3 fleck=fract(floor(uv).xyx*.1031);
+    fleck+=dot(fleck,fleck.yzx+33.33);
+    vec2 seed=fract((fleck.xy+fleck.yz)*fleck.zx);
+    float spot=length(fract(uv)-.5-.39*(seed-.5));
+    float drop=1.-smoothstep(.03,.29,spot-.09*dab);
+    float sill=1.-smoothstep(.18,1.21,vCar.y);
+    float deck=1.-smoothstep(.73,1.4,vCar.y);
+    float spray=clamp(.36+.44*abs(vCar.x)+.3*abs(vCar.z),0.,1.)*deck;
+    float grime=sill*(.58+speck*.68)+spray*(.13+.39*drop+.68*smoothstep(.73,1.,dab));
+    float mud=smoothstep(.35,.94,uDust);
+    vec3 earth=mix(vec3(.28,.182,.093),vec3(.095,.042,.015),mud)*(.48+.84*seed.y+.57*speck);
+    outgoingLight=mix(outgoingLight,earth,clamp((.73*uDust+.27*sqrt(uDust))*grime,0.,.96));
+  }
+`
+
 // The studio and garage outline the actual depth silhouette. On track, use
 // the same two colours on grazing normals, without a second scene render.
 const trackRim=`
@@ -62,40 +90,110 @@ const trackRim=`
   outgoingLight+=rim*edge*(.18+.61*abs(direction));
 `
 
+// A continuous film over the real meshes, anchored in the sprung body's
+// coordinate frame, including separately positioned glass and painted parts.
+const washLayer=`
+  if(uWash>0. && uWash<4.2){
+    vec3 panel=vWash;
+    float height=clamp(panel.y/uBodyH,0.,1.);
+    vec2 field=vec2(panel.x+.76*panel.z,panel.y-.64*panel.z);
+    float beads=sin(field.x*12.+sin(field.y*9.))*sin(field.y*10.+.61*sin(field.x*16.));
+    float drip=sin(29.*field.x+1.25*sin(16.*field.x));
+    float wave=.07*beads+.043*drip;
+    float cover=.95+.31*abs(panel.z-.25)+.41*height+wave;
+    float pass=2.42+.27*(panel.z+1.34)+.49*(1.-height)+wave;
+    float lather=smoothstep(cover,cover+.36,uWash)*(1.-smoothstep(pass,pass+.34,uWash));
+    float rinse=smoothstep(pass-.15,pass+.09,uWash)*(1.-smoothstep(pass+.12,pass+.44,uWash));
+    float wet=smoothstep(cover-.14,cover+.21,uWash)*(1.-smoothstep(3.57,4.15,uWash));
+    // Dripping scallops with a bright lip and a blue shadow at their base.
+    vec2 uv=(field+vec2(0.,.16*uWash*(1.-abs(nShop.y))))*13.;
+    vec3 hash=fract(floor(uv).xyx*.1031);
+    hash+=dot(hash,hash.yzx+33.33);
+    vec2 offset=fract((hash.xx+hash.yz)*hash.zy);
+    vec2 cell=fract(uv)-.5-.34*(offset-.5);
+    float r=length(cell);
+    float aa=min(.12,fwidth(r)+.014);
+    float rim=1.-smoothstep(.016,.055+aa,abs(r-.31));
+    float dotLight=1.-smoothstep(.035,.085+aa,length(cell-vec2(-.105,.136)));
+    float flow=sin(6.3*field.x+2.7*sin(4.2*field.y+uWash))*
+      cos(5.2*field.y+1.65*field.x+1.5*sin(4.1*field.x));
+    float density=lather*(.53+.28*beads+.067*drip+.12*offset.x+.52*flow);
+    float soap=smoothstep(.16,.74,density);
+    float lip=smoothstep(.07,.28,density)-smoothstep(.29,.55,density);
+    vec3 suds=mix(vec3(.31,.56,.71),vec3(1.08,1.33,1.48),clamp(.33+.34*nShop.y+.39*beads,0.,1.));
+    suds+=rim*.25+dotLight*.53+lip*.36;
+    float sheen=pow(1.-abs(clamp(normal.z,-1.,1.)),2.);
+    outgoingLight+=vec3(.19,.47,.59)*(wet*(.4*sheen+.42*dotLight*offset.y)+rinse*(.22+.43*rim));
+    outgoingLight=mix(outgoingLight,suds,clamp(soap*.87+lip*.41,0.,.965));
+  }
+`
+
 export function applyCarStyle(car,{garage=false,style=animeDefaults}={}){
   const cel=style.cel,rim=style.anime&&!garage
   if(!cel&&!rim)return
   const {materials:m}=car
   const angle=T.MathUtils.degToRad(animeDefaults.rimTurn)
   const uniforms={
-    uBodyH:{value:car.opt.h},
+    uBodyH:{value:car.opt.h},uDust:{value:0},
     uCel:{value:new T.Vector3(animeDefaults.celStrength*.01*(garage?1:.72),animeDefaults.vertical*.01,animeDefaults.bands)},
     uRimAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     uRimCold:{value:new T.Color(animeDefaults.rimBlue)},uRimWarm:{value:new T.Color(animeDefaults.rimPink)}
   }
+  if(garage){
+    uniforms.uWash=car.washTime={value:0}
+    uniforms.uWashBasis=car.washBasis={value:new T.Matrix4()}
+  }
   for(const mat of new Set([m.Esmalte,m.Franjas,m.Contraste,m.Bermellon,m.Marfil,m.Cristal])){
     const before=mat.onBeforeCompile,cache=mat.customProgramCacheKey(),glass=mat===m.Cristal
     mat.userData.carAnime=true
-    mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')
+    mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')
     mat.onBeforeCompile=function(shader,renderer){
       before.call(this,shader,renderer)
       Object.assign(shader.uniforms,uniforms)
       // The game batches its panels in the chassis's local coordinate frame.
       shader.vertexShader='varying vec3 vCar;\n'+shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\n vCar=position;')
+      if(garage){
+        shader.vertexShader='uniform mat4 uWashBasis; varying vec3 vWash;\n'+shader.vertexShader.replace(
+          '#include <begin_vertex>','#include <begin_vertex>\n vWash=(uWashBasis*modelMatrix*vec4(position,1.)).xyz;')
+      }
+      // Dirt dulls the existing lacquer. Clean paint uses the exact finish
+      // already on the vehicle, without overwriting any material properties.
+      if(!glass)shader.fragmentShader=shader.fragmentShader
+        .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+          roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),.86*uDust);`)
+        .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+          #ifdef USE_CLEARCOAT
+            material.clearcoat*=1.-.91*uDust;
+          #endif`)
       shader.fragmentShader=`
         varying vec3 vCar;
         uniform vec3 uCel, uRimWarm, uRimCold;
         uniform vec2 uRimAxis;
-        uniform float uBodyH;
+        uniform float uBodyH,uDust;
+        ${garage?'uniform float uWash; varying vec3 vWash;':''}
       `+shader.fragmentShader.replace('#include <opaque_fragment>',`
         {
-          const float uCrack=0., uDust=0., uDamage=0.;
+          const float uCrack=0., uDamage=0.;
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
           ${cel?celLayer(glass):''}
+          ${glass?'':dustLayer}
+          ${garage&&!glass?washLayer:''}
           ${rim?trackRim:''}
         }
         #include <opaque_fragment>`)
+      // coatPane shades the glazing at opaque_fragment. Leave its tint intact
+      // and put a thinner layer of suds on top, before tone mapping.
+      if(garage&&glass)shader.fragmentShader=shader.fragmentShader.replace(
+        '#include <tonemapping_fragment>',`
+        if(uWash>0.){
+          vec3 nShop=inverseTransformDirection(normal,viewMatrix);
+          vec3 pane=gl_FragColor.rgb;
+          ${washLayer.replaceAll('outgoingLight','pane')}
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,pane,.47);
+        }
+        #include <tonemapping_fragment>`)
     }
   }
+  return uniforms.uDust
 }

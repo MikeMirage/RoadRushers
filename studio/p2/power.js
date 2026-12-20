@@ -243,7 +243,7 @@ export function installPower(car,kit={}){
   }
   if(neon)underbody()
   const mount=()=>withStopLamps(car,powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,rails,fans,valves,outlets,front,rear}))
-  return {anchors,mount}
+  return {anchors,mount,outlets}
 
   function bonnet(){
     // Sample only the bare fitted bonnet. Roof scoops, open lamps and decals

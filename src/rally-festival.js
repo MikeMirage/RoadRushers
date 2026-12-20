@@ -1,141 +1,163 @@
 import * as T from 'three';
 import {makeFeatherFlags} from './feather-flags.js';
 import {crowdModel} from './rally-camp.js';
+import {supporterMaterial,roadsideFans} from './rally-fans.js';
+import {eventPortal,eventPrints,grandstand,servicePark,inflatable,launchers} from './rally-event-kit.js';
+import {raceMessage} from './rally-led.js';
+import {resultWall} from './rally-finish.js';
+import {eventJets} from './rally-jets.js';
 import {disposeSceneGroup} from './basic-scene.js';
 
-const colors=[0x018eea,0xf42742,0xffcf38,0xf9fcff,0x1251c5,0xff572d];
-function texture(width,height,paint){
-  const c=document.createElement('canvas');c.width=width;c.height=height;
-  paint(c.getContext('2d'));
+function flashMap(){
+  if(typeof document==='undefined')return null;
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g=c.getContext('2d'),grad=g.createRadialGradient(64,64,0,64,64,64);
+  for(const [d,a] of [[0,1],[.08,.92],[.24,.32],[.48,.12],[1,0]])grad.addColorStop(d,'rgba(255,255,255,'+a+')');
+  g.fillStyle=grad;g.fillRect(0,0,128,128);
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map;
 }
-function arch(width,title){
-  const gate=new T.Group(),span=width+2.2;
-  const fabric=texture(1536,160,g=>{
-    g.fillStyle='#0b1938';g.fillRect(0,0,1536,160);
-    g.textBaseline='middle';g.textAlign='center';g.fillStyle='#ffffff';
-    g.font='italic 1000 116px system-ui';g.fillText(title,768,75,610);
-    for(const x of [0,1176]){
-      g.fillStyle=x?'#f22438':'#0079ed';g.fillRect(x,0,360,160);
-      g.fillStyle='white';g.font='italic 1000 88px system-ui';g.fillText('PRL',x+180,78);
-    }
-    for(const x of [365,1051])for(let i=0;i<3;i++)for(let j=0;j<4;j++)if((i+j)%2===0)g.fillRect(x+i*40,j*40,40,40);
-  });
-  const dark=new T.MeshStandardMaterial({color:0x17223f,roughness:.5});
-  const board=new T.MeshBasicMaterial({map:fabric});
-  board.addEventListener('dispose',()=>fabric.dispose());
-  const box=new T.BoxGeometry();
-  function block(x,y,z,w,h,l,mat){
-    const m=new T.Mesh(box,mat);m.position.set(x,y,z);m.scale.set(w,h,l);
-    gate.add(m);
-  }
-  block(0,5.15,0,span+.7,1.4,.52,[dark,dark,dark,dark,board,board]);
-  for(const sign of [-1,1]){
-    const x=sign*span/2;
-    block(x,1.9,0,.62,5.7,.62,dark);
-    block(x,.64,0,.96,1.78,.96,new T.MeshLambertMaterial({color:colors[sign===1?0:1]}));
-    block(x,3.82,0,.7,.13,.7,board);
-  }
-  return gate;
-}
-function flashMap(){
-  return texture(128,128,g=>{
-    const grad=g.createRadialGradient(64,64,0,64,64,64);
-    for(const [d,a] of [[0,1],[.08,.92],[.24,.32],[.48,.12],[1,0]])grad.addColorStop(d,'rgba(255,255,255,'+a+')');
-    g.fillStyle=grad;g.fillRect(0,0,128,128);
-  });
-}
-// Every crowd variant is instanced across both banks. Only the two small
-// event areas and the pooled burst take part in rendering near the line.
+
 export function rallyFestival(world,circuit){
-  const scene=new T.Group(),clock={value:0};
+  const scene=new T.Group(),clock={value:0},map=flashMap();
   scene.name='rally-festival';world.scene.add(scene);
-  const terrain=world.environment.getObjectByName('time-attack-venue')?.userData.rallyAt;
-  const own=[];
+  const venue=world.environment.getObjectByName('time-attack-venue');
+  const terrain=venue?.userData.rallyAt;
+  const own=[],models=new Map(),local={};
+  function glow(parent,color){
+    const sprite=new T.Sprite(new T.SpriteMaterial({map,color,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
+    parent.add(sprite);return sprite;
+  }
   function site(p,finish){
     const area=new T.Group();area.position.set(p.x,p.y,p.z);area.rotation.y=p.heading;scene.add(area);
     const half=circuit.widthAt(finish?1:0)/2;
-    const gate=arch(2*half,circuit.closed?'PRL RALLY':finish?'META':'SALIDA');
-    gate.position.z=finish?-1:-4;
-    area.add(gate);
-    const floor=(x,z)=>{
-      const h=terrain?.(p.x+x*p.normal.x+z*Math.sin(p.heading),p.z+x*p.normal.z+z*Math.cos(p.heading))?.height;
-      return Number.isFinite(h)?h-p.y:0;
+    const gateZ=finish?0:6.6,gate=eventPortal(area,half,gateZ);
+    const prints=eventPrints(area);
+    const sample=(x,z)=>{
+      const point=terrain?.(p.x+x*p.normal.x+z*p.tangent.x,p.z+x*p.normal.z+z*p.tangent.z);
+      return {height:Number.isFinite(point?.height)?point.height-p.y:0,d:point?.d??Math.abs(x)-half};
     };
-    const sites=[],crowd=Array.from({length:6},()=>[]),cams=[];
-    for(const sign of [-1,1]){
-      for(let i=0;i<5;i++){
-        const z=(finish?-18:-11)+i*6.6,x=(half+2)*sign;
-        const y=floor(x,z);
-        if(Math.abs(y)<2)sites.push({x,y,z,heading:-sign*1.05,brand:['prl','pulsora','prl-red','zumvia','gripzen'][i],scale:.93});
+    const floor=(x,z)=>sample(x,z).height;
+    const fans=roadsideFans(sample),solids=[];
+    const sites=[],crowd=Array.from({length:6},()=>[]),cams=[],balloons=[];
+    function seat(x,y,z,yaw,n,loose=false,photo=false){
+      const actor=new T.Object3D();
+      actor.position.set(x,y,z);actor.rotation.y=yaw+.16*Math.cos(8*n);
+      actor.scale.setScalar((loose?.85:.72)+.094*Math.cos(n*2.1)**2);actor.updateMatrix();
+      crowd[photo?5:(n*3+Math.round(z*15)+5000)%5].push({actor,loose,yaw,photo});
+      if(loose)solids.push({x,z,radius:.35});
+      if(photo){
+        const spot=glow(area,0xffffff),flare=glow(area,0x8adfff);
+        cams.push({actor,spot,flare});
       }
-      for(let i=0;i<22;i++){
-        const z=(finish?-15:-11)+i*1.22,x=(half+1.65+.58*Math.sin(i*12.64)**2)*sign;
-        const y=floor(x,z);
-        if(Math.abs(y)>1.45||Math.abs(z-gate.position.z)<1.12||sites.some(f=>Math.hypot(x-f.x,z-f.z)<.59))continue;
-        const photo=i%6===1;
-        const actor=new T.Object3D();
-        actor.position.set(x,y,z);actor.rotation.y=-sign*Math.PI/2+Math.cos(8*i)*.26;
-        actor.scale.setScalar(.85+.12*Math.cos(i*2.1)**2);actor.updateMatrix();
-        crowd[photo?5:(i*3+(sign===1?2:0))%5].push(actor.matrix);
-        if(photo)cams.push(new T.Vector3(x-sign*.57,y+1.31,z));
+    }
+    for(const s of [-1,1]){
+      solids.push({x:(half+1.31)*s,z:gateZ,radius:1});
+      for(const [i,z] of (finish?[-10,-1]:[-5,6]).entries()){
+        // Keep a short gap behind the front row. The local relief test
+        // also excludes the inside of hairpins and wet shoulders.
+        const x=s*(half+3.86),h=floor(x,z);
+        const suitable=[-4,0,4].every(k=>[x-.49*s,x+3.05*s].every(a=>{
+          const q=sample(a,z+k);
+          return q.d>.45&&q.height+p.y> -1&&Math.abs(q.height-h)<.82;
+        }));
+        if(!suitable)continue;
+        grandstand(area,prints,s,x,h,z,i===0,seat);
+        for(let j=-4;j<=4;j++)solids.push({x,z:z+j,radius:.81});
+      }
+      const truckX=s*(half+9),truckZ=finish?-3:1;
+      if(Math.abs(floor(truckX,truckZ))<1.08&&sample(truckX,truckZ).d>1.7)
+        servicePark(area,prints,s,truckX,floor(truckX,truckZ),truckZ);
+      const bx=s*(half+4.27),bz=finish?6.35:13.35;
+      if(Math.abs(floor(bx,bz))<1.2&&sample(bx,bz).d>1.5)
+        balloons.push({mesh:inflatable(area,s,bx,floor(bx,bz),bz),s});
+      for(let i=0;i<6;i++){
+        const z=(finish?-17.8:-13.7)+i*6.2,x=(half+2.78)*s,y=floor(x,z);
+        if(Math.abs(y)>1.5||sample(x,z).d<.61||Math.abs(z-gateZ)<1.6)continue;
+        sites.push({x,y,z,heading:-s*1.12,brand:['prl','pulsora','prl-red','zumvia','prl-blue','gripzen'][i],scale:.93});
+        solids.push({x,z,radius:.14});
+      }
+      for(let i=0;i<23;i++){
+        const z=(finish?-15:-11.3)+i*1.16,x=(half+1.43+.49*Math.sin(i*12.64)**2)*s,y=floor(x,z);
+        if(Math.abs(y)>1.3||sample(x,z).d<.49||Math.abs(z-gateZ)<1.32||
+          solids.some(f=>Math.hypot(x-f.x,z-f.z)<f.radius+.39))continue;
+        seat(x,y,z,-s*Math.PI/2,i+(s===1?2:0),true,i%6===1);
       }
     }
     if(sites.length)area.add(makeFeatherFlags(sites,clock));
-    const mat=new T.MeshLambertMaterial({vertexColors:true});
+    prints.finish();
+    const mat=supporterMaterial(clock),media=new T.MeshLambertMaterial({vertexColors:true});
     crowd.forEach((entries,i)=>{
       if(!entries.length)return;
-      const batch=new T.InstancedMesh(crowdModel(i),mat,entries.length);
+      if(!models.has(i))models.set(i,crowdModel(i));
+      const batch=new T.InstancedMesh(models.get(i),i===5?media:mat,entries.length);
       batch.name=i===5?'Fotógrafos':'Afición';
-      entries.forEach((m,j)=>batch.setMatrixAt(j,m));area.add(batch);
+      entries.forEach(({actor,loose,yaw},j)=>{
+        batch.setMatrixAt(j,actor.matrix);
+        if(loose)fans.add(actor,yaw,j,batch);
+      });
+      batch.receiveShadow=true;batch.computeBoundingSphere();batch.boundingSphere.radius+=3.6;
+      area.add(batch);
     });
-    own.push(area);
-    return {area,cams,half};
+    const ports=launchers(area,half,gateZ,floor,finish);
+    for(const tip of ports)solids.push({...tip,radius:.36});
+    fans.reserve(solids);
+    const jets=eventJets(area,ports,glow,finish);
+    own.push({finish,area,gate,fans,jets,cams,balloons,p});
   }
-  const start=site(circuit.at(0),circuit.closed);
-  const end=circuit.closed?start:site(circuit.at(1),true);
-  const fx=new T.Group();end.area.add(fx);
-  const map=flashMap();
-  function glow(color){
-    const obj=new T.Sprite(new T.SpriteMaterial({map,color,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
-    fx.add(obj);return obj;
+  site(circuit.at(0),false);
+  if(!circuit.closed)site(circuit.at(1),true);
+  let showResult;
+  function hideResult(){
+    showResult?.(-1);
+    own.at(-1).gate.beam.parent.visible=true;
   }
-  const cameras=end.cams.map(pos=>{
-    const spot=glow(0xffffff),flare=glow(0x8adfff);spot.position.copy(pos);flare.position.copy(pos);
-    return {spot,flare};
-  });
-  const brands=[-1,1].flatMap(side=>[0,1,2].map(k=>({side,k,fire:glow(side===1?0x63ceff:0xff6232)})));
-  const chips=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),240);
-  chips.frustumCulled=false;fx.add(chips);
-  const tint=new T.Color(),part=new T.Object3D();
-  for(let i=0;i<chips.count;i++)chips.setColorAt(i,tint.setHex(colors[i%colors.length]));
-  function update(pose,dt,t){
-    clock.value+=dt;
-    for(const group of own)group.visible=Math.hypot(group.position.x-pose.x,group.position.z-pose.z)<82;
-    fx.visible=t>=0&&t<3.4;
-    if(!fx.visible)return;
-    cameras.forEach(({spot,flare},i)=>{
-      const age=(t+7-.23*i)%1.34;
-      const a=Math.min(1,age*48)*Math.exp(-age*13);
-      spot.material.opacity=Math.min(1,1.9*a);flare.material.opacity=a;
-      spot.scale.setScalar(3.8);flare.scale.set(8,.39,1);
-    });
-    for(const {side,k,fire} of brands){
-      const age=Math.max(0,t-.28*k);
-      fire.position.set(side*(end.half+.75+age*.92),.7+age*(11-4.9*age),-5+k*5);
-      fire.scale.setScalar(2.95+.4*Math.sin(31*t));
-      fire.material.opacity=age>0?Math.max(0,Math.min(1,2.25-age)):0;
+  function prepareResult(report){
+    showResult?.dispose();
+    showResult=resultWall(own.at(-1).area,report,world.weatherId==='night');
+    hideResult();
+  }
+  function update(pose,dt,arrival,countdown=0,elapsed=-1,reduced=false,screenAge=-1,launchHeight=0){
+    if(showResult){
+      showResult(screenAge);
+      own.at(-1).gate.beam.parent.visible=screenAge<0;
     }
-    for(let i=0;i<chips.count;i++){
-      const age=t-(i%13)*.063,side=(i&1)?1:-1;
-      const launch=Math.max(0,age),drag=1-Math.exp(-launch*1.38);
-      const y=1+(4+3*Math.sin(i*1.62))*drag+2.8*drag-2.18*launch;
-      part.position.set(side*(end.half+.58-(i*13%41)*.32*drag),y,(i%19)-10+launch*1.33);
-      part.rotation.set(i+8*age,4*age+i,7*age);
-      part.scale.set(.21,.038,.11).multiplyScalar(age>0&&y>0?Math.min(1,(3.4-t)*3):0);
-      part.updateMatrix();chips.setMatrixAt(i,part.matrix);
+    if(!reduced)clock.value+=dt;
+    for(const {finish,area,gate,fans,jets,cams,balloons,p} of own){
+      const x=pose.x-p.x,z=pose.z-p.z;
+      area.visible=x*x+z*z<94*94;
+      if(!area.visible)continue;
+      const atEnd=finish||circuit.closed;
+      const fx=atEnd&&!reduced?arrival:-1;
+      const grid=finish?0:countdown,run=finish?-1:elapsed;
+      gate.display(raceMessage(finish,grid,run,atEnd&&(arrival>=0||run>6&&pose.progress>.88)),clock.value);
+      jets(reduced?0:grid,reduced||grid>0?-1:run,fx,launchHeight);
+      local.x=x*p.normal.x+z*p.normal.z;local.z=x*p.tangent.x+z*p.tangent.z;
+      local.vx=pose.vx*p.normal.x+pose.vz*p.normal.z;local.vz=pose.vx*p.tangent.x+pose.vz*p.tangent.z;
+      local.y=pose.y-p.y;local.sink=pose.sink;local.recovering=pose.recovering;
+      fans.update(local,dt);
+      for(const {mesh,s} of balloons)mesh.rotation.z=.071*Math.sin(2.8*clock.value+s);
+      cams.forEach(({actor,spot,flare},i)=>{
+        spot.visible=flare.visible=fx>=0&&fx<2.75;
+        if(!spot.visible)return;
+        const age=(fx+7-.23*i)%1.34;
+        const a=Math.min(1,age*48)*Math.exp(-age*13);
+        spot.position.set(0,1.62,.76).applyMatrix4(actor.matrix);flare.position.copy(spot.position);
+        spot.material.opacity=Math.min(1,1.9*a);flare.material.opacity=a;
+        spot.scale.setScalar(3.8);flare.scale.set(8,.39,1);
+      });
     }
-    chips.instanceMatrix.needsUpdate=true;
   }
-  return {update,dispose(){map.dispose();disposeSceneGroup(scene);}};
+  const projected=new T.Vector3();
+  function clearSight(camera,pose){
+    for(const {gate,area} of own)if(area.visible)gate.clearSight(camera.position,pose);
+    if(world.rallyFilm?.grid&&typeof document!=='undefined'){
+      const site=own[0];
+      projected.set(0,5.49,6.6).applyQuaternion(site.area.quaternion).add(site.area.position).project(camera);
+      const readable=site.area.visible&&site.gate.beam.visible&&Math.abs(projected.x)<.75&&
+        Math.abs(projected.y)<.8&&projected.z<1&&projected.z>0;
+      const grid=readable?'led':'1';
+      if(document.body.dataset.rallyGrid!==grid)document.body.dataset.rallyGrid=grid;
+    }
+  }
+  return {update,clearSight,prepareResult,hideResult,dispose(){map?.dispose();disposeSceneGroup(scene);}};
 }
