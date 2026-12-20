@@ -260,7 +260,12 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
  radial-gradient(ellipse 79% 7% at 50% 52%,#91f4ff,#147bfb90 52%,transparent),
  radial-gradient(ellipse 65% 23% at 50% 51%,#227bffbf,transparent);
  opacity:1;transition:opacity .42s ease}
-.delivery-studio.new-car.rolling:before{opacity:.12}
+.delivery-studio.new-car.rolling:not(.unveiled){background:radial-gradient(ellipse at 50% 54%,#101b2f,#020306 54%,#000 84%)}
+.delivery-studio.new-car.rolling:before{opacity:0}
+.delivery-studio.new-car.covering .delivery-world{z-index:4}
+.delivery-studio.new-car.covering:not(.covered) .delivery-intro{visibility:visible;animation:prl-cover-title .72s linear forwards}
+.delivery-studio.new-car.covering .delivery-skip{visibility:hidden}
+@keyframes prl-cover-title{0%,58%{opacity:1}98%,100%{opacity:0}}
 .delivery-studio.new-car.unveiled:before{opacity:.5}
 .delivery-studio.new-car:not(.still,.settled).unveiled:after{animation:delivery-flare .68s ease-out both}
 @keyframes delivery-flare{0%{box-shadow:inset 0 0 0 100vmax #ceefffbf}100%{box-shadow:inset 0 0 0 100vmax #ceefff00}}

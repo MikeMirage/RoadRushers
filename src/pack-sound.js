@@ -38,6 +38,22 @@ export function packSound(audio){
     };
     source.start(at);source.stop(at+dur+.01);
   }
+  function drive(name,time,duration,level,from,to){
+    const buffer=audio.buffers?.get(name);
+    if(!buffer)return;
+    const src=c.createBufferSource(),gain=c.createGain();
+    src.buffer=buffer;src.loop=true;
+    src.playbackRate.setValueAtTime(from,time);
+    src.playbackRate.linearRampToValueAtTime(to,time+duration);
+    gain.gain.setValueAtTime(0,time);
+    gain.gain.linearRampToValueAtTime(level,time+.074);
+    gain.gain.setValueAtTime(level*.82,time+duration*.65);
+    gain.gain.linearRampToValueAtTime(0,time+duration);
+    src.connect(gain);gain.connect(mix);
+    active.add(src);
+    src.onended=()=>{active.delete(src);src.disconnect();gain.disconnect();if(closed&&!active.size)mix.disconnect();};
+    src.start(time);src.stop(time+duration);
+  }
   // A major pentatonic. Inharmonic upper partials give each note a glassy attack.
   const scale=[440,554.37,659.26,880,987.77,1318.51];
   function chime(at,hz,v){
@@ -58,7 +74,34 @@ export function packSound(audio){
       return;
     }
     if(closed||audio.hidden||!audio.enabled)return;
-    if(cue==='ignite'){
+    if(cue==='tiles'||cue==='chips'){
+      const peel=cue==='chips';
+      for(let k=0;k<(peel?64:33);k++){
+        const a=t+k*(peel?.034:.018),pitch=360+((k*757)%2300);
+        voice(a,.09,.003,.10,pitch,pitch*.33,'bandpass');
+        if(k%3===0)voice(a,.088,.002,.043,pitch*.67,pitch*.35);
+      }
+      voice(t,.82,.43,.32,peel?580:1780,peel?4000:104,'lowpass');
+      if(!peel)voice(t+.56,.28,.01,.33,94,38);
+    }else if(cue==='trace'||cue==='drift'){
+      const drift=cue==='drift';
+      drive('v8-steady',t,drift?2:1.7,.44,drift?1.46:.86,drift?.6:1.61);
+      drive('tire-scrub-r4',t+.16,drift?1.48:.67,.43,1.2,.85);
+      if(!drift){
+        drive('v8-steady',t+1.51,1.87,.41,1.07,1.66);
+        drive('tire-scrub-r4',t+1.62,.78,.28,.94,1.23);
+      }
+      for(const k of [1,2,3,5]){
+        voice(t,1.25,.21,.13/k,75*k,197*k,'triangle');
+        voice(t+.89,1.73,.18,.17/k,146*k,(drift?43:253)*k,'triangle');
+      }
+      voice(t,1.46,.41,.31,350,drift?850:2700,'bandpass');
+      if(drift){
+        voice(t,1.22,.11,.31,2300,590,'bandpass');
+        voice(t+.18,1.3,.09,.047,1060,628);
+      }else [0,.9,1.73].forEach((delay,j)=>chime(t+delay,scale[j],.09));
+    }else if(cue==='ignite'){
+      drive('v8-steady',t+.16,1.36,.36,.54,1.22);
       // Relay, ballast and the rising air of the first camera push.
       voice(t,.17,.002,.24,1250,94,'bandpass');
       voice(t+.15,.6,.008,.43,143,42);

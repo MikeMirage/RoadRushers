@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {driftingCar,lightsOn,traceStart,closeUp,slideStart,parked} from './drift-reveal.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {buildVehicle} from './vehicles.js';
 import {modelName} from './driver-journey.js';
@@ -50,12 +51,11 @@ function optics(model,lens){
   return {lights,set(intensity){
     lights.visible=intensity>.001;
     material.opacity=Math.min(intensity,1);
-    for(const spot of lights.children)spot.scale.setScalar(.65+intensity*1.55);
+    for(const spot of lights.children)spot.scale.setScalar(.7+intensity*1.28);
   },dispose(){material.dispose();map.dispose();}};
 }
 
-const ignition=1.38;
-const heroShot=ignition+2.9;
+
 function fireworks(canvas){
   const c=canvas.getContext('2d');
   if(!c)return ()=>{};
@@ -88,7 +88,7 @@ function fireworks(canvas){
 function studio(view,vehicle,host,unlock){
   const renderer=view.renderer,canvas=renderer.domElement;
   const oldStyle=canvas.style.cssText,oldRatio=renderer.getPixelRatio(),oldSize=renderer.getSize(new T.Vector2()),oldParent=canvas.parentNode;
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.04,70);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.04,360);
   scene.environment=view.scene.environment;
   const car=buildVehicle(vehicle,{quality:'garage',environment:scene.environment});
   const model=car.group;
@@ -119,7 +119,8 @@ function studio(view,vehicle,host,unlock){
   rim.position.set(-2,2,-3);key.position.set(3,4,2);
   const lens=car.materials.headlights;
   const flares=unlock?optics(model,lens):null;
-  if(flares)scene.add(flares.lights);
+  const drift=unlock?driftingCar(scene,car,flares.lights.children.map(l=>l.position)):null;
+  if(flares)drift.rig.add(flares.lights);
   const blackout={value:0},ignited={value:0};
   // The travelling light uses world coordinates so adjacent panels catch
   // the same highlight, without changing the paint or the workshop mesh.
@@ -135,11 +136,15 @@ function studio(view,vehicle,host,unlock){
         before.call(this,shader,r);
         shader.uniforms.prlBeam=beam;
         shader.uniforms.prlBlackout=blackout;
+        if(drift){
+          shader.uniforms.prlLocal=drift.local;
+          shader.uniforms.prlPeel=drift.peel;
+        }
         shader.uniforms.prlLit=ignited;
-        shader.vertexShader='varying vec3 prlPos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-          prlPos=(modelMatrix*vec4(transformed,1.)).xyz;
+        shader.vertexShader='uniform mat4 prlLocal; varying vec3 prlPos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+          prlPos=(${unlock?'prlLocal*':''}modelMatrix*vec4(transformed,1.)).xyz;
           #include <project_vertex>`);
-        shader.fragmentShader='uniform float prlBlackout, prlLit, prlBeam; varying vec3 prlPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        shader.fragmentShader='uniform float prlBlackout, prlLit, prlBeam, prlPeel; varying vec3 prlPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
           float d=abs(${unlock?'prlPos.x+prlPos.y*.55+prlPos.z*.19':'prlPos.z+prlPos.y*.48'}-prlBeam);
           float glow=exp(-d*16.)+.66*exp(-d*96.);
           outgoingLight+=${unlock?'vec3(.51,.76,1.)':'vec3(1.,.53,.042)'}*glow*${unlock?'1.3':'4.2'};
@@ -148,9 +153,13 @@ function studio(view,vehicle,host,unlock){
           float edge=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);
           float sky=smoothstep(-.25,.55,normal.y);
           vec3 shadow=vec3(.001,.002,.006)+vec3(.24,.65,1.)*
-            (edge*(.06+sky*.85)+.012*pow(sky,8.)+.7*glow);
+            (edge*(.06+sky*.85)+.006*pow(sky,8.)+.7*glow);
+          shadow+=vec3(.73,.86,1.)*min(.14,dot(outgoingLight,vec3(.2,.7,.1))*.032);
           ${m===lens?'shadow+=vec3(.83,.96,1.)*prlLit;':''}
-          outgoingLight=mix(outgoingLight,shadow,prlBlackout);`:''}
+          float release=prlPeel-(1.8-prlPos.z)*.59;
+          float mask=prlBlackout*(1.-smoothstep(-.06,.06,release));
+          outgoingLight=mix(outgoingLight,shadow,mask);
+          outgoingLight+=vec3(.42,.76,1.)*exp(-abs(release)*38.)*.57;`:''}
           #include <opaque_fragment>`);
       };
     }
@@ -171,25 +180,24 @@ function studio(view,vehicle,host,unlock){
       renderer.setPixelRatio(Math.min(1.65,devicePixelRatio));renderer.setSize(width,height);
       camera.aspect=width/height;camera.updateProjectionMatrix();
     }
-    const t=Math.max(0,time),wide=unlock?heroShot:1.38;
+    const t=Math.max(0,time),wide=unlock?parked:1.38;
     const done=t>=wide,light=smooth((t-wide)/.46);
-    const opening=unlock&&time<ignition;
-    const phase=unlock?t-ignition:t;
-    const push=smooth(t/ignition);
-    const on=smooth((t-.14)/.16);
-    const flare=on*(1-smooth((t-.32)/.74));
-    blackout.value=opening?1:0;
+    const entry=t-lightsOn,tracing=unlock&&t>=traceStart&&t<closeUp;
+    const intro=unlock&&t<traceStart;
+    const on=smooth(entry/.09),flare=on*(1-smooth((entry-.1)/.48));
+    const lightUp=unlock?smooth((t-closeUp+.12)/.46):light;
+    blackout.value=unlock?1:0;
     ignited.value=on;
-    beam.value=opening?-2.4+5.4*smooth((t-.23)/1.24):done?(unlock?5:2.8-smooth((t-wide)/1.24)*5.6):
-      unlock?((phase*1.03)%1)*4.6-1.9:2.9-phase*3;
-    flares?.set(opening?flare*1.35+on*.34:done?light*.32+Math.exp(-((t-wide-.18)**2)/.038):0);
-    floor.visible=opening||done;
-    scene.environmentIntensity=.11+light*.57;
-    fill.intensity=.14+light*1.45;
-    key.intensity=.21+light*3.9;
-    rim.intensity=3.6+light*1.5;
-    if(lens)lens.emissiveIntensity=power*(unlock&&done?3+light*1.2:light*4.2);
-    strip.intensity=done||opening?0:.42;
+    beam.value=unlock?(intro?-6:t<wide?1.8-(t-closeUp)*1.22:5):
+      done?2.8-smooth((t-wide)/1.24)*5.6:2.9-t*3;
+    flares?.set(intro?flare*.75+on*.64:tracing?.26:t<slideStart?0:.32+.53*(1-smooth((t-slideStart)/.73)));
+    floor.visible=unlock?(time<.85||t>=slideStart):done;
+    scene.environmentIntensity=.11+lightUp*.57;
+    fill.intensity=.14+lightUp*1.45;
+    key.intensity=.21+lightUp*3.9;
+    rim.intensity=3.6+lightUp*1.5;
+    if(lens)lens.emissiveIntensity=power*(unlock?on*3.6:light*4.2);
+    strip.intensity=done||intro?0:.42;
     strip.position.set(2*Math.sin(t*4),.74,1.2);
     const fov=Math.tan(camera.fov*Math.PI/360);
     const distance=Math.max(4.9,(w*.78+l*.66)*.54/(camera.aspect*fov)+1.2);
@@ -197,34 +205,25 @@ function studio(view,vehicle,host,unlock){
       camera.position.set(Math.sin(angle)*Math.cos(elev),Math.sin(elev),Math.cos(angle)*Math.cos(elev)).multiplyScalar(dist).add(target);
       camera.lookAt(target);
     };
-    if(opening){
-      shot(V(0,h*.48,0),.33+.34*push,.095+.06*push,distance*(.88-.27*push));
-      scan.intensity=0;
+    if(drift){
+      drift.move(time,camera,shot,h,distance,axle);
+      if(time<.85)shot(V(0,h*.48,0),.64,.16,distance*.96);
+      scan.position.set(2.5*Math.cos(t*3),h+.66,1.6);
+      scan.intensity=tracing||intro?0:done?2:4.6;
     }else if(done){
       const end=clamp((t-wide)/2.6);
-      shot(V(0,h*.49,0),.67+.12*(1-smooth(end)),.22+.1*end,distance*(unlock?.92+.04*smooth(end):1.09-.055*(1-end)));
-      scan.position.set(-3,h+1,-1.6);
-      scan.intensity=2;
-    }else if(phase<.97||!unlock){
-      const a=phase/(unlock?.97:1.38);
+      shot(V(0,h*.49,0),.67+.12*(1-smooth(end)),.22+.1*end,distance*(1.09-.055*(1-end)));
+      scan.position.set(-3,h+1,-1.6);scan.intensity=2;
+    }else{
+      const a=t/1.38;
       shot(axle,1.62-a*.49,.12,Math.max(1.28,wheelRadius*1.56/(camera.aspect*fov)));
       scan.position.copy(axle).add(V(.88,.19,a*2-1));scan.intensity=4.5;
-    }else if(phase<1.88){
-      const a=(phase-.97)/.91;
-      shot(V(w*.19,h*.65,l*.12),.94-.65*a,.41,Math.max(1.9,.69/(camera.aspect*fov)));
-      scan.position.set(w*(.63-a),h+.46,l*.19);scan.intensity=5;
-    }else{
-      const a=phase-1.88;
-      shot(V(0,h*.43,l*.38),-.32+.47*a,.11,Math.max(1.8,w*.51/(camera.aspect*fov)));
-      const charge=smooth((a-.61)/.34);
-      if(lens)lens.emissiveIntensity=power*charge*3;
-      flares?.set(charge*.62);
-      scan.position.set(w*(a*1.8-.82),h*.6,l*.66);scan.intensity=3.8;
     }
     renderer.render(scene,camera);
+    drift?.mask(renderer,time);
   }
   return {draw,dispose(){
-    flares?.dispose();floor.dispose();floor.geometry.dispose();car.dispose();
+    drift?.dispose();flares?.dispose();floor.dispose();floor.geometry.dispose();car.dispose();
     canvas.remove();renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);canvas.style.cssText=oldStyle;
     if(oldParent?.isConnected)oldParent.append(canvas);
   }};
@@ -257,13 +256,13 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
   try{
     stage.showModal();
     if(view?.renderer){
-      try{world=studio(view,vehicle,host,unlock);world.draw(reduced?9:-1);}
+      try{world=studio(view,vehicle,host,unlock);world.draw(reduced?13:-1);}
       catch(error){console.warn('Presentación 3D',error);world?.dispose();world=null;}
     }
     if(!world){
       host.innerHTML=`<img src="${workshopThumb(vehicle.id,'meta')}" alt="">`;
     }
-    const wide=unlock?heroShot:1.38;
+    const wide=unlock?parked:1.38;
     const fireworksFrame=fireworks(find('.garage-sky'));
     await new Promise(resolve=>{
       function ready(){
@@ -273,28 +272,32 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
       function finish(immediate){
         if(!final){
           final=true;
-          stage.classList.add('unveiled');
+          stage.classList.remove('covering');stage.classList.add('unveiled','covered');
           if(!immediate)sound('reveal');
         }
         if(immediate){
           cancelAnimationFrame(frame);
+          if(!reduced&&world)sound('skip');
           stage.classList.add('settled');
           fireworksFrame(4);
-          world?.draw(10);
+          world?.draw(13);
           ready();
         }
       }
+      const beats=[[lightsOn,'ignite'],[traceStart,'trace'],[closeUp,'chips'],[slideStart,'drift']];
       let cut=0;
       function tick(now){
         const t=Math.max(0,(now-start)/1000);
         try{
+          if(unlock&&t>=.85)stage.classList.add('covered');
+          if(unlock&&t>=1.07)stage.classList.remove('covering');
           world?.draw(t);
           if(t>=wide){
             finish(false);
             fireworksFrame(t-wide);
             if(t>=wide+.85&&accept.hidden)ready();
-          }else if(unlock&&t>=[ignition,ignition+.97,ignition+1.88][cut]){
-            sound('launch');cut++;
+          }else if(unlock&&beats[cut]&&t>=beats[cut][0]){
+            sound(beats[cut++][1]);
           }
           if(t<wide+3)frame=requestAnimationFrame(tick);
         }catch(error){
@@ -309,8 +312,9 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
         start=performance.now();
         reveal.hidden=true;
         stage.classList.add('rolling');
-        if(reduced||!world){finish(true);sound('final');return;}
-        sound(unlock?'ignite':'burst');
+        if(reduced||!world){finish(true);return;}
+        if(unlock)stage.classList.add('covering');
+        sound(unlock?'tiles':'burst');
         skip.hidden=false;
         skip.focus({preventScroll:true});
         frame=requestAnimationFrame(tick);
