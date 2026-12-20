@@ -1872,8 +1872,10 @@ function frame(now){
     const ghostTime=state==='running'||state==='paused'?Math.max(0,laps.time-FIXED_STEP*(1-simulationClock.alpha)):0;
     updateDrivingLine?.(renderDrive.progress);
     world.ghost?.update(ghostLap,ghostTime,['countdown','running','paused'].includes(state));
+    // Resizing clears the WebGL drawing buffer. Draw the race at the new size in this same frame.
+    const ratio=state==='running'?resolution.sample(rawDt):resolution.ratio;
+    if(Math.abs(world.renderer.getPixelRatio()-ratio)>.01)world.renderer.setPixelRatio(ratio);
     world.update(dt,renderDrive,settings.camera,state==='running',state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1);
-    const ratio=state==='running'?resolution.sample(rawDt):resolution.ratio;if(Math.abs(world.renderer.getPixelRatio()-ratio)>.01)world.renderer.setPixelRatio(ratio);
   }
   if(state==='running')performanceStats.sample(rawDt,performance.now()-cpuStart,workbench?.visible?workbench.renderer:garage?.visible?garage.renderer:world.renderer);
   requestAnimationFrame(frame);
