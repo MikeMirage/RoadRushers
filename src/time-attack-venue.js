@@ -1,3 +1,4 @@
+import {swedishForestScene} from './swedish-forest.js';
 import * as THREE from 'three';
 import { TIME_ATTACK_GATES } from './time-attack-splits.js';
 import { bindRallyPiece, exposeRallyProps } from './rally-anchors.js';
@@ -362,7 +363,8 @@ export function buildVenueBackdrop(circuit,place=rallyLocation(circuit.config)) 
   const random=randomSequence(Math.round(circuit.length*100));
   const root=new THREE.Group();root.name='time-attack-venue';
   root.userData.clock={value:0};
-  furnish(circuit,root,place,random);
+  if(circuit.config.sweden)swedishForestScene(circuit,root,random);
+  else furnish(circuit,root,place,random);
   if(stageType(circuit.config))exposeRallyProps(root);
   return root;
 }
@@ -382,6 +384,6 @@ export function buildTimeAttackVenue(world,circuit) {
   world.environment.add(root);
   root.updateMatrixWorld(true);
   root.traverse(node=>{node.matrixAutoUpdate=false;});
-  if(circuit.config.nordLoop||circuit.config.spring)world.occlusion?.bind(root,circuit);
+  if(circuit.config.nordLoop||circuit.config.spring||circuit.config.sweden)world.occlusion?.bind(root,circuit);
   return update;
 }

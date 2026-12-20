@@ -1,6 +1,7 @@
 import { Vector3, Matrix4, MathUtils } from 'three';
 import { HelicopterCamera } from './helicopter-camera.js';
 import { cameraView } from './camera-views.js';
+import {forestSites} from './sweden-stage.js';
 import {winterSites} from './winter-pass.js';
 
 const OVERHEAD_OFFSET=new Vector3(24,48,24),UP=new Vector3(0,1,0),ORIGIN=new Vector3();
@@ -137,17 +138,29 @@ export class CameraRig {
         stone=vista(pass.piedra-39,pass.piedra+32,pass.piedra+61,pass.piedra+122);
       }
     }
-    const yaw=this.travelHeading-.29*stone+.324*launch;
+    let mill=0,boat=0;
+    if(circuit.config.sweden){
+      const sites=forestSites(circuit),m=u*circuit.length;
+      const view=(site,a,b)=>MathUtils.smoothstep(m,site.from-a,site.from-6)*
+        (1-MathUtils.smoothstep(m,site.to-24,site.to+b));
+      mill=view(sites.mill,65,26);
+      boat=view(sites.lake,39,10);
+    }
+    const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
-    const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone);
+    const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone+.173*mill+.04*boat);
     const lead=distance*(.133+.026*pace);
     this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
     this.focus.x+=3.87*lake;
+    if(mill||boat){
+      const shift=2.73*mill-1.46*boat;
+      this.focus.x+=cos*shift;this.focus.z-=sin*shift;
+    }
     this.look.copy(this.focus);
     this.position.set(-.793*sin,.61,-.793*cos).multiplyScalar(distance).add(this.look);
     // Drop inside the tunnel before the portal fills the chase view. The
     // exit climbs back out in time to see the broken bridge and landing.
-    this.position.y-=launch*distance*.139;
+    this.position.y-=(launch*.139+mill*.084+boat*.045)*distance;
     if(bore){
       this.position.x+=bore*(drive.x-sin*8.7-this.position.x);
       this.position.y+=bore*((drive.y||0)+3.61-this.position.y);

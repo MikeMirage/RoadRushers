@@ -76,6 +76,7 @@ export class ProductionRivalFleet {
       for(const level of Object.values(actor.representations))animateVehicle(level.animation,pose,dt,running);
       contact?.fit(actor.representations[actor.quality].animation,pose,this.session.interaction==='ghost'?0:.82,this.source);
       actor.pose.updateMatrixWorld(true);
+      contact?.rivals?.add(this.source,actor.representations.race.animation,pose);
       if(camera){
         this.worldCenter.copy(this.center).applyMatrix4(actor.pose.matrixWorld);
         actor.quality=selectVehicleLOD(vehicleProjectedDiameter(camera,this.worldCenter,this.radius,viewportHeight),actor.quality);

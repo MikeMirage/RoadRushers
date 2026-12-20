@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { ProductionRivalFleet } from '../src/production-rival-fleet.js';
 import { createVehicleMaterial } from '../src/vehicle-material.js';
+import { VehicleContacts } from '../src/tyre-contact.js';
 
 function representation(){
   const group=new T.Group(),bodyRig=new T.Group();bodyRig.name='BodySuspension';group.add(bodyRig);
@@ -38,5 +39,29 @@ test('production rivals compact independent LOD buckets and keep shared source g
   assert.equal(fleet.buckets.race.brakes.getX(1),1);
   const position=race.geometry.attributes.position,index=race.geometry.index;
   fleet.dispose();assert.ok(disposed);assert.equal(race.geometry.attributes.position,position);assert.equal(race.geometry.index,index);
+  assert.equal(scene.children.length,0);
+});
+
+test('both production LODs use the same local silhouette and restore their casters on unbind',()=>{
+  const source={representations:{race:representation(),far:representation()},dispose(){}};
+  const drive={x:0,y:0,z:-100,heading:0,speed:3,steer:0,groundY:0,progress:0};
+  const session={interaction:'contact',circuit:{length:100,at:()=>({y:0,pitch:0,bank:0})},
+    rivals:[{color:'#ddaa11',livePose:drive}]};
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,1000);
+  const pads=new VehicleContacts(scene),tex=new T.Texture(),fleet=new ProductionRivalFleet(scene,session,tex,source);
+  pads.bindFleet(fleet);
+  assert.ok(fleet.parts.every(p=>!p.castShadow&&p.receiveShadow));
+  const batch=pads.rivals.batches.get(source);
+  for(const [z,quality] of [[-100,'far'],[-5,'race']]){
+    drive.z=z;
+    pads.begin(null,2,true,false,new T.Vector3(1,2,3));
+    fleet.update(.016,1,true,camera,900,pads);
+    assert.equal(fleet.buckets[quality].count,1);
+    assert.equal(batch.count,1);
+    assert.ok(batch.geometry.index.count>0);
+  }
+  pads.bindFleet(null);
+  assert.ok(fleet.parts.every(p=>p.castShadow));
+  pads.dispose();fleet.dispose();tex.dispose();
   assert.equal(scene.children.length,0);
 });

@@ -7,8 +7,8 @@ import {RallyTape} from '../src/rally-tape.js';
 import {TestPilot} from '../src/test-pilot.js';
 import {FIXED_STEP as dt} from '../src/timing.js';
 
-test('all eight rally layouts expose practice, timed runs and a maximum field of 16 including the player',()=>{
-  assert.equal(developerCourses().length,8);
+test('all ten rally layouts expose practice, timed runs and a maximum field of 16 including the player',()=>{
+  assert.equal(developerCourses().length,10);
   assert.deepEqual(trialFields,[3,7,11,15]);
   for(const {id,track} of developerCourses()){
     const practice=developerPractice(id,null,'coda').settings;
@@ -16,7 +16,7 @@ test('all eight rally layouts expose practice, timed runs and a maximum field of
     for(const timed of [false,true]){
       assert.equal(developerRace(id,'coda',16,timed),null);
       const {settings}=developerRace(id,'coda',15,timed);
-      assert.equal(settings.raceRules.laps,timed||track.pointToPoint?1:3);
+      assert.equal(settings.raceRules.laps,timed||track.pointToPoint||track.singleLap?1:3);
       assert.equal(settings.raceRules.count,16);
       assert.equal(settings.raceRules.interaction,timed?'ghost':'contact');
       assert.equal(settings.raceRules.qualifying,timed);

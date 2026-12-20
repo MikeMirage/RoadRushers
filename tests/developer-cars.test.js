@@ -36,7 +36,7 @@ test('Developer keeps rally races separate from practice, with one finish or thr
     assert.ok(menu.includes(`data-dev-race="${id}"`));
     const {settings}=developerRace(id,'coda');
     assert.equal(settings.mode,'race');
-    assert.equal(settings.raceRules.laps,track.pointToPoint?1:3);
+    assert.equal(settings.raceRules.laps,track.pointToPoint||track.singleLap?1:3);
     assert.equal(settings.raceRules.count,16);
     assert.equal(settings.raceRules.interaction,'contact');
     assert.equal(developerRace(id,'coda',15).settings.raceRules.count,16);

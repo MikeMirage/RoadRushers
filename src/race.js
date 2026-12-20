@@ -140,7 +140,7 @@ export class RaceSession {
   constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',qualifying=false,vehiclePool=[vehicle]}={}){
     if(!circuit.closed&&!circuit.config.pointToPoint)throw new Error('La carrera requiere un circuito cerrado.');
     this.circuit=circuit;this.vehicle=vehicle;this.count=gridSize(count);
-    this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=circuit.config.pointToPoint?1:[1,3,5].includes(laps)?laps:3;this.seed=seed;
+    this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=circuit.config.pointToPoint||circuit.config.singleLap?1:[1,3,5].includes(laps)?laps:3;this.seed=seed;
     this.qualifying=qualifying&&this.interaction==='ghost';
     if(this.qualifying)this.lapCount=1;
     this.difficulty=aiLevel(difficulty);this.fieldLevels=fieldLevels==='uniform'?'uniform':'mixed';

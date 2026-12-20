@@ -22,7 +22,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
   const track=tracks.find(t=>t.id===options.trackId)||tracks[0],vehicle=VEHICLES.find(v=>v.id===options.vehicleId)||VEHICLES[0];
   const rally=stageType(track);
   const stepNames=[rally?'Tramo':'Circuito','Reglas','Coche'];
-  const terrain={sand:'Arena',snow:'Nieve',mud:'Barro'}[rally];
+  const terrain={sand:'Arena',snow:'Nieve',mud:'Barro',forest:'Bosque'}[rally];
   const rallyIds=new Set(tracks.filter(t=>stageType(t)).map(t=>t.id));
   const widths=['original',12,14,16].map(width=>({width,...makeRaceTrack(track,width)})),chosen=widths.find(w=>w.width===options.width)||widths[0];
   const preview=circuitPreview(chosen.config||track),category=carCategory(options.carCategory),eligible=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory),index=SETUP_STEPS.indexOf(step);
@@ -45,7 +45,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
   const error=track.editorError||chosen.error;
   const map=circuitPreview(chosen.config||track,{adaptive:true});
   const forecast=WEATHER[options.weather==='track'?track.weather:options.weather]?.name||'Despejado';
-  const location=track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
+  const location=track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
   return `<section id="club-setup" class="club-setup hidden" role="dialog" aria-modal="true" aria-labelledby="club-setup-title">
     <div class="club-setup-card race-setup-screen ${all?'test-setup-screen':''}">
       <header class="race-setup-header"><button type="button" data-setup-back class="icon-button" aria-label="${index?'Volver al paso anterior':'Volver al inicio'}">${clubIcon('caret-right','icon-back')}</button>${clubWordmark()}<h1 id="club-setup-title">${all?'Partida rápida · pruebas':[rally?'Rally':'Circuito','Reglas','Coche'][index]}</h1><button type="button" data-play-action="close-setup" aria-label="Cerrar preparación de carrera">×</button></header>
@@ -64,7 +64,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
       <section class="setup-rules setup-body ${all||step==='rules'?'':'hidden'}" data-session="${options.mode}" data-setup-step="rules" aria-label="Elegir reglas">
         <p class="setup-recap">${clubIcon('path')} ${esc(track.name)} · ${preview.length} km</p>
         <div class="setup-category">${select('carCategory','Categoría de coches',CAR_CATEGORIES.map(c=>[c.id,c.name]))}<p>${esc(category.description)}${/^p[123]$/.test(category.id)?'. Clases de juego, sin equivalencia en CV.':''}</p></div>
-        <div class="setup-rules-grid">${select('mode','Sesión',[['practice','Entrenamiento'],['race','Carrera IA']])}${track.pointToPoint?select('laps','Recorrido',[[1,'Salida a meta']]):select('laps','Vueltas',[1,3,5].map(n=>[n,String(n)]))}${select('count','Parrilla',[2,4,8,12].map(n=>[n,String(n)]))}${select('difficulty','Dificultad IA',Object.entries(AI_LEVELS).map(([id,l])=>[id,l.name]))}${select('interaction','Contacto',[['ghost','Ghosts · sin contacto'],['contact','Contacto físico']])}${select('fieldLevels','Niveles IA',[['mixed','Variados'],['uniform','Mismo nivel']])}</div>
+        <div class="setup-rules-grid">${select('mode','Sesión',[['practice','Entrenamiento'],['race','Carrera IA']])}${track.pointToPoint?select('laps','Recorrido',[[1,'Salida a meta']]):select('laps','Vueltas',(track.singleLap?[1]:[1,3,5]).map(n=>[n,String(n)]))}${select('count','Parrilla',[2,4,8,12].map(n=>[n,String(n)]))}${select('difficulty','Dificultad IA',Object.entries(AI_LEVELS).map(([id,l])=>[id,l.name]))}${select('interaction','Contacto',[['ghost','Ghosts · sin contacto'],['contact','Contacto físico']])}${select('fieldLevels','Niveles IA',[['mixed','Variados'],['uniform','Mismo nivel']])}</div>
         ${options.mode==='practice'?'<p class="setup-help">En entrenamiento conduces a solas. La parrilla y la IA se aplican al elegir Carrera IA.</p>':''}
         <details class="setup-advanced" ${all?'open':''}><summary aria-label="Pista y conducción" title="Pista y conducción">${clubIcon('road-horizon')}${clubIcon('sliders-horizontal')}</summary><div class="setup-rules-grid">${select('surface','Superficie',[['track','Sectores del circuito'],...Object.entries(SURFACES).map(([id,s])=>[id,s.name])])}${select('weather','Previsión',[['track','Clima del circuito'],...Object.entries(WEATHER).map(([id,w])=>[id,w.name])])}${select('width','Anchura',widths.map(w=>[w.width,w.width==='original'?'Original':`${w.width} m`,Boolean(w.error)]))}${select('pace','Ritmo',Object.entries(PACES).map(([id,p])=>[id,p.name]))}${select('camera','Cámara',CAMERA_VIEWS.map(v=>[v.id,v.label]))}</div></details>
         <button type="button" class="setup-editor-link setup-preferences-link" data-play-action="preferences" aria-label="Controles y opciones" title="Controles y opciones">${clubIcon('gear-six')}</button>
@@ -80,7 +80,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
 
 
 // Rendered with the game's road, scenery and vehicles. Custom tracks keep their own SVG.
-const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
+const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
 const briefs=new WeakMap();
 export function previewRacers(options,tracks,seed){
   const {circuit,settings,error}=resolvePlayground(options,tracks);
@@ -109,7 +109,7 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
     <button type="button" data-picker-back aria-label="Volver">×</button><h2>Elige coche</h2><span>${cards.length} aptos</span>
   </div>${progress}`);
   const track=tracks.find(t=>t.id===options.trackId)||tracks[0];
-  const photoId=track.saharaRoute?'world-sahara':track.spring?'norway-sunrise':track.nord?'norway-cascade':track.nordLoop?'norway-eight':track.id;
+  const photoId=track.sweden?(track.raceBaseId||track.id):track.saharaRoute?'world-sahara':track.spring?'norway-sunrise':track.nord?'norway-cascade':track.nordLoop?'norway-eight':track.id;
   const photo=coursePhotos.has(photoId)?(import.meta.env?.BASE_URL??'/')+'assets/prl/courses/'+photoId+'.webp':'';
   const svg=setup.querySelector('.setup-map-svg').innerHTML;
   grid.insertAdjacentHTML('afterend',`<div class="race-photo">

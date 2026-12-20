@@ -37,9 +37,10 @@ export class RaceDust{
   }
   step(car,dt,settings){
     if(!this.id)return;
-    const surface=settings.surface==='track'&&!(car.road?.packed<.5)&&car.rally?.type||
+    const surface=settings.surface==='track'&&!(car.road?.packed<.5)&&
+      (car.road?.forest?(car.road.edgeDistance>0?'dirt':car.road.forest.surface):car.rally?.type)||
       car.circuit.surfaceAt(car.road.progress,settings.surface);
-    const dose=dustDose(car,dt,surface,settings.weather);
+    const dose=dustDose(car,dt,surface,car.rally?.forestTime>60?'rain':settings.weather);
     if(!dose)return;
     const winter=!car.road?.wood&&(surface==='snow'||surface==='ice');
     this.level=Math.min(1,this.level+dose*(1-.84*this.level));

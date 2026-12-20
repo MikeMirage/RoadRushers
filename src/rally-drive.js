@@ -1,3 +1,5 @@
+import {forestRoad,forestWeather,basin} from './sweden-stage.js';
+import {SURFACES} from './config.js';
 import { winterSites,springSnow,powderAt } from './winter-pass.js';
 import { accumulateDamage,impairedVehicle,steeringShake } from './race-damage.js';
 import { sandProfile } from './road-relief.js';
@@ -48,6 +50,7 @@ function terrainSupport(route,type){
   terrain.widthAt=()=>Infinity;
   terrain.nearest=(x,z,options)=>{
     const road=route.nearest(x,z,options);
+    if(type==='forest')return forestRoad(route,road);
     const d=road.distance-route.widthAt(road.progress)/2;
     const m=road.progress*route.length;
     road.edgeDistance=d;
@@ -110,6 +113,15 @@ class RaceDrive extends DriveModel {
     this.wear=wear;
   }
   contactSurface(surface,dt){
+    if(this.road.forest){
+      const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
+      const water=sheltered?0:forestWeather(this.rally.forestTime).water;
+      const pool=!sheltered&&basin(this.circuit.length*progress,g.local,g.mud,water)>0;
+      const bed=g.wood?SURFACES.asphalt:g.branch?SURFACES[g.surface]:surface;
+      const grip=bed.grip*(1-water*(g.wood?.31:g.mud?.18:.13))*(pool?.77:1);
+      const loose=smoothStep(-.19,.58,d);
+      surface={...bed,grip:grip+(Math.min(3.65,grip*.67)-grip)*loose};
+    }
     const gripLoss=this.contactSlip;
     if(!gripLoss)return surface;
     this.contactSlip=gripLoss>.005?gripLoss*Math.exp(-4.3*dt):0;
@@ -118,12 +130,12 @@ class RaceDrive extends DriveModel {
   stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
     surface=this.contactSurface(snowSurface(this,surface),dt);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
-    return super.stepHandling(dt,input,surface,weather,activeSurface,pace,throttle);
+    return super.stepHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);
   }
   stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle){
     surface=this.contactSurface(snowSurface(this,surface),dt);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
-    return super.stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle);
+    return super.stepLegacyHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);
   }
   stepReverse(dt,input,surface,weather,pedal){
     const v=this.vehicle,grip=Math.min(1.1,surface.grip/9.5*v.grip*weather.grip);
@@ -224,6 +236,7 @@ class RallyDrive extends RaceDrive {
     super.reset(support,progress,offset);
     this.y=this.previousPose.y=this.renderPose.y=this.road.y;
     this.rally={type,progress,offTime:0,drag:0,penaltyLeft:0,penaltyTotal:0,respawn:false};
+    if(type==='forest')this.rally.forestTime=0;
     if(type==='snow')this.rally.snow={field:snowPatches(route)};
     if(type==='sand'){
       this.rally.contacts=new Float32Array(4);
@@ -232,6 +245,7 @@ class RallyDrive extends RaceDrive {
   }
 
   step(dt,input,surface,weather,pace,brake=false,throttle=1){
+    if(this.rally.type==='forest')this.rally.forestTime+=dt;
     const before=this.rally.strike;
     this.stepRally(dt,input,surface,weather,pace,brake,throttle);
     const hit=this.rally.strike;
@@ -274,6 +288,10 @@ class RallyDrive extends RaceDrive {
         this.vx*=resistance;this.vz*=resistance;
         throttle=Math.min(throttle,1-.34*state.drag);
       }
+    }
+    if(this.road.forest&&this.grounded&&this.road.bank){
+      const camber=-9.81*Math.sin(this.road.bank)*dt;
+      this.vx+=camber*this.road.nx;this.vz+=camber*this.road.nz;
     }
     state.vx=this.vx;state.vz=this.vz;state.skid=0;
     super.step(dt,input,surface,weather,pace,brake,throttle);
@@ -518,6 +536,10 @@ class RallyDrive extends RaceDrive {
     pose.rollAlpha=Math.max(0,Math.min(1,alpha));
     pose.sink=this.rally.sink??null;
     pose.rockStrike=this.rally.strike;
+    if(this.road.forest){
+      pose.forestTime=this.rally.forestTime;
+      pose.forestSurface=this.road.edgeDistance>0?'gravel':this.road.forest.surface;
+    }
     pose.offRoad=this.rally.offTime>0;
     pose.edgeDistance=this.road.edgeDistance;
     if(this.road.packed!=null){pose.packed=this.road.packed;pose.powder=this.road.powder;}

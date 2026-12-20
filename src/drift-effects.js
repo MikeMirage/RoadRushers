@@ -72,7 +72,13 @@ function cloudVolume(){
 
 const dustShading=`
   vec2 q=gl_PointCoord-.5;
-  if(vCloud.w<0.){
+  if(vCloud.w< -1.5){
+    // Fine water filaments follow the projected velocity at the contact.
+    vec2 uv=vec2(dot(q,vCloud.xy),dot(q,vec2(-vCloud.y,vCloud.x)));
+    float streak=1.-smoothstep(.08,.46,length(uv*vec2(1.,7.)));
+    float beads=1.-smoothstep(.012,.055,min(length(uv-vec2(.14,.15)),length(uv+vec2(.18,.13))));
+    diffuseColor.a*=max(streak,beads*.87);
+  }else if(vCloud.w<0.){
     // Velocity-aligned hot core and a soft amber halo, in the same draw.
     vec2 streak=vec2(dot(q,vCloud.xy),dot(q,vec2(-vCloud.y,vCloud.x)));
     float core=1.-smoothstep(.07,.46,length(streak*vec2(1.,5.)));
@@ -210,7 +216,10 @@ function particleMaterial(texture,volume,sun,shading,snowTint){
       #endif
       vCloud=vec4(0.);
       vSun=vec3(0.);
-      if(aDust.x < -1.5){
+      if(aDust.x>=32.){
+        vec3 flight=mat3(viewMatrix)*vec3(sin(aDust.y),aDust.x-32.,cos(aDust.y));
+        vCloud=vec4(normalize(flight.xy*vec2(1.,-1.)+vec2(.0001,0.)),0.,-2.);
+      }else if(aDust.x < -1.5){
         vec3 flight=mat3(viewMatrix)*vec3(sin(aDust.y),-aDust.x-2.,cos(aDust.y));
         vCloud=vec4(normalize(flight.xy*vec2(1.,-1.)+vec2(.0001,0.)),0.,-1.);
       }else if(aDust.x>0.){
@@ -342,7 +351,7 @@ export class DriftEffects {
       const r=item.rival.replayPose??item.rival.livePose??item.rival.drive;
       if(r.offStage)continue;
       const distance=(drive.x-r.x)**2+(drive.z-r.z)**2;
-      if(distance>38*38||r.rally?.penaltyLeft||!r.wear&&(r.speed<3||!r.grounded||!loose&&r.slip<.21))continue;
+      if(distance>38*38||r.rally?.penaltyLeft||!r.wear&&(r.speed<3||!r.grounded||!this.forestProbe&&!loose&&r.slip<.21))continue;
       item.distance=distance;
       let j=near.length;
       while(j&&near[j-1].distance>distance)j--;
@@ -352,15 +361,24 @@ export class DriftEffects {
       const r=item.rival.replayPose??item.rival.livePose??item.rival.drive.interpolated(alpha);
       if(r.wear)emitDamage(this,item.damage,r,dt,.32);
       item.time-=dt;
-      if(item.time>0||r.speed<3||!r.grounded||!loose&&r.slip<.21)continue;
+      if(item.time>0||r.speed<3||!r.grounded)continue;
+      if(this.forestProbe){
+        // On a split the opponent can be on a different surface.
+        if(r.wood)continue;
+        loose=ROOST[r.forestSurface];
+      }
+      if(!this.forestProbe&&!loose&&r.slip<.21)continue;
       if(r.roadSupported===false)continue;
       if(this.onTimber?.(r.x,r.z)||r.sink||r.rollover)continue;
       const speed=Math.min(1,r.speed/20),fx=Math.sin(r.heading),fz=Math.cos(r.heading);
       item.time=Math.max(0,item.time+1/(8+8*speed));
       for(let side=-1;side<=1;side+=2){
         const p=item.point.set(r.x+fz*item.track*side-fx*item.rear,r.y+.09,r.z-fx*item.track*side-fz*item.rear);
+        const ground=this.forestProbe?.(p.x,p.z);
+        const material=ground?.pool?ROOST.water:ground?.surface?ROOST[ground.surface]:loose;
+        if(ground?.wood||!material&&r.slip<.21)continue;
         const puff=this.particles[this.smokeIndex%SMOKE_COUNT];
-        this.emit(p,p,0,fx,fz,side,speed,loose,false,false,r.slip,(r.powder||0)*.65);
+        this.emit(p,p,0,fx,fz,side,speed,material,false,false,r.slip,(r.powder||0)*.65);
         puff.opacity*=.39;puff.size*=.79;
       }
     }
@@ -397,7 +415,11 @@ export class DriftEffects {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
     const stage=drive.packed<.5?null:stageType(config);
-    if(stage)surface=stage==='snow'?'ice':stage;
+    this.forestWet=stage==='forest'?smoothStep(60,118,drive.forestTime||0):null;
+    this.forestProbe=stage==='forest'?terrainAt:null;
+    this.spraySpeed=Math.min(drive.speed,42);
+    if(stage==='forest')surface=drive.forestSurface||surface;
+    else if(stage)surface=stage==='snow'?'ice':stage;
     const loose=drive.inWater?ROOST.water:ROOST[surface];
     const sand=surface==='sand',snow=stage==='snow';
     const powder=snow&&drive.powder?drive.powder*(1+.36*smoothStep(.15,3,drive.vy||0)):0;
@@ -431,7 +453,7 @@ export class DriftEffects {
     if(running)for(const t of tires){
       const sample=stage&&terrainAt?.(t.x,t.z,null,false,t.y);
       t.wet=!!(drive.inWater||sample&&!sample.wood&&
-        ((sample.d>0&&sample.height<=SEA)||terrainAt.puddle?.(t.x,t.z,sample.d)));
+        (sample.pool||(sample.d>0&&sample.height<=SEA)||terrainAt.puddle?.(t.x,t.z,sample.d)));
       if(t.wet&&sample?.height<SEA)t.y=SEA+.035;
       else if(sand&&sample&&!sample.wood&&Math.abs(sample.height-t.y)<.32)t.y=sample.height+.013;
     }
@@ -439,6 +461,7 @@ export class DriftEffects {
     const touching=running&&!this.onTimber?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
     const throwing=touching&&loose&&drive.speed>(onLooseGround?.65:2.8);
+    const spray=touching&&stage==='forest'&&drive.speed>3&&(tires[0].wet||tires[1].wet);
     const strength=Math.min(1,Math.max(0,(drive.speed-2)/18)+(drive.slip||0)*.6);
     this.trailGeometry.attributes.position.clearUpdateRanges();
     this.trailGeometry.attributes.aPrint.clearUpdateRanges();
@@ -459,13 +482,13 @@ export class DriftEffects {
       this.lastBodyHit=drive.rollover?.hit;
     }
     if(running&&!drive.hero&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
-    if ((sliding||throwing) && this.hasLastTires) {
+    if ((sliding||throwing||spray) && this.hasLastTires) {
       if(sliding||onLooseGround||snow)for(let side=0;side<2;side++){
         if(!tires[side].wet&&!this.lastTires[side].wet)
           this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
       }
       this.emitTime+=dt;
-      const interval=1/(sand?8+strength*14:loose?12+strength*23+powder*11:48);
+      const interval=1/(sand?8+strength*14:stage==='forest'?15+Math.min(48,drive.speed*1.3):loose?12+strength*23+powder*11:48);
       while(this.emitTime>=interval){
         this.emitTime-=interval;
         const mix=this.emitTime/dt;
@@ -477,11 +500,12 @@ export class DriftEffects {
             // Never interpolate across a dry bank on entry. Break the
             // leading splash into a fan of short-lived ballistic droplets.
             const prev=this.lastTires[i],entry=!prev.wet;
-            const drops=(entry?5:1)+Math.round(3*drift);
+            const drops=(entry?5:1)+Math.round(3*drift+(spray?strength*4:0));
             for(let j=0;j<=drops;j++)
               this.emit(tires[i],prev,entry?0:Math.min(1,mix),fx,fz,side,strength,ROOST.water,j>0,false,drift);
             continue;
           }
+          if(!throwing&&!sliding)continue;
           this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,false,drift,powder);
           if(throwing&&loose===ROOST.sand){
             this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,true,drift);
@@ -718,12 +742,13 @@ export class DriftEffects {
     const i=this.smokeIndex++%SMOKE_COUNT, index=i*3, p=this.particles[i];
     const sand=loose===ROOST.sand;
     const snow=loose===ROOST.ice;
-    const rand=sand||snow||!loose?this.nextDust:Math.random;
+    const forest=this.forestWet!=null&&!!loose;
+    const rand=sand||snow||!loose||forest?this.nextDust:Math.random;
     p.fume=false;
     p.sand=sand&&!stone;
     p.jet=p.sand&&this.sandMode!=='classic';
     p.water=loose===ROOST.water;
-    p.cloud=(sand||snow||!loose)&&!stone;
+    p.cloud=(sand||snow||forest||!loose)&&!stone;
     p.core=inner;
     if(p.cloud&&!this.volume.value)this.volume.value=cloudVolume();
     this.dust[2*i]=p.cloud?(sand?0:snow?8:16)+.1+rand()*6:sand?-1:0;
@@ -751,7 +776,31 @@ export class DriftEffects {
       this.terrain?.(tire.x+(prev.x-tire.x)*mix,tire.z+(prev.z-tire.z)*mix,this.grain);
       this.grain.multiply(this.tint);
     }
-    if(p.sand){
+    if(forest){
+      // Use the same textured density atlas as smoke. Wet dirt settles
+      // quickly, while the mist from a puddle fans out well beyond the tyre.
+      const wet=this.forestWet,fan=side*(.38+rand())*strength*(p.water?10.4:3.15);
+      // Water is pushed outwards and retains some forward speed.
+      const jet=p.water?-this.spraySpeed*(.16+rand()*.56):strength*(3+rand()*4);
+      p.vx+=fz*fan-fx*jet;p.vz-=fx*fan+fz*jet;
+      if(stone){
+        p.vy*=p.water?1.17:.88;
+        p.gravity=15;p.life=p.duration=2*p.vy/p.gravity;
+        if(p.water){
+          p.size=.27+.38*rand();
+          this.dust[2*i]=32+p.vy/Math.max(.5,Math.hypot(p.vx,p.vz));
+          this.dust[2*i+1]=Math.atan2(p.vx,p.vz);
+        }else p.size*=.68;
+      }else{
+        p.jet=true;
+        p.vy+=strength*(p.water?2.7:1.3)*rand();
+        const scale=(.48+strength*.61)*(.81+.41*rand());
+        p.size=scale*(p.water?2.8:2.56-.57*wet);
+        p.opacity=p.water?.27:.24-.10*wet;
+        p.life=p.duration=p.water?.22+.13*rand():.66-.28*wet+rand()*.22;
+        if(!p.water)for(let k=index;k<index+3;k++)this.colors[k]*=.72-.36*wet;
+      }
+    }else if(p.sand){
       // The denser plume lofts behind the contact patch. A shorter eddy
       // curls into the wake, closing the gap between the tracks at speed.
       const heat=.92+.13*rand();

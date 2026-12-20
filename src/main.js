@@ -1,3 +1,4 @@
+import {forestSites,forkOffset} from './sweden-stage.js';
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
@@ -838,7 +839,8 @@ function updateAudio(running=state==='running',pose=drive){
   audio.update({...road,heading:pose.heading,contactPulse:pose.contactPulse,rockStrike:pose.rockStrike??pose.rally?.strike,
     rollover:pose.rollover??pose.rally?.roll,impactSurface:road.surface,
     speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,
-    weather:settings.weather,wetness:settings.weather==='rain' ? .8 : settings.weather==='snow' ? .55 : 0,
+    weather:road.wetness>0?'rain':settings.weather,
+    wetness:road.wetness??(settings.weather==='rain'?.8:settings.weather==='snow'?.55:0),
     kerb:!drive.rally&&onCurb(drive),braking:pose.braking,throttle:pose.throttle??(inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1),running,scene:audioScene()});
   updatePauseMusic();
 }
@@ -1863,6 +1865,17 @@ function cacheMap(){
   const ctx=mapBackground.getContext('2d'),p=mapProjection,project=(x,z)=>[p.dx+(x-p.minX)*p.scale,p.dz+(z-p.minZ)*p.scale];
   ctx.clearRect(0,0,360,250);ctx.beginPath();circuit.samples.forEach((v,i)=>{const[x,y]=project(v.x,v.z);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});if(circuit.closed)ctx.closePath();ctx.lineWidth=14;ctx.strokeStyle='#9bdaff20';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=mapPalette.blue;ctx.stroke();
   ctx.lineWidth=12;ctx.strokeStyle='#eef6ff';ctx.stroke();
+  if(circuit.config.sweden){
+    // Keep both alternatives legible within the compact HUD.
+    for(const fork of forestSites(circuit).forks){
+      ctx.beginPath();
+      for(let m=fork.from;m<=fork.to;m+=2){
+        const p=circuit.at(m/circuit.length,forkOffset(fork,m));
+        ctx.lineTo(...project(p.x,p.z));
+      }
+      ctx.lineWidth=4;ctx.strokeStyle='#ccff50';ctx.stroke();
+    }
+  }
   for(const crossing of circuit.layout?.crossings||[]){const a=circuit.at(crossing.upperProgress-.015),b=circuit.at(crossing.upperProgress+.015);ctx.beginPath();ctx.moveTo(...project(a.x,a.z));ctx.lineTo(...project(b.x,b.z));ctx.lineWidth=11;ctx.strokeStyle='#242a32';ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle=mapPalette.ink;ctx.stroke();}
   if(circuit.config.pointToPoint){
     const end=circuit.at(1),[x,z]=project(end.x,end.z);

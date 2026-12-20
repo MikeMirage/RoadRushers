@@ -32,9 +32,9 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 336);
+  assert.equal(checked.checkedFiles, 342);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/rally-standings.js']);
-  for(const f of ['src/course-roster.js','src/helicopter-camera.js','studio/tramos/direccion.js','src/render-profiler.js','src/render-probe-gpu.js','src/perf-panel.js','src/perf-panel.css','src/rival-detail.js','src/drive-light.js','src/rally-qualifying.js','src/league-art.js','src/winter-pass.js','src/sol-scenery.js','src/ski-party.js','src/snowpack.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);
+  for(const f of ['src/rival-shadow.js','src/sweden-ground.js','src/sweden-grove.js','src/sweden-landmarks.js','src/sweden-stage.js','src/swedish-forest.js','src/league-art.js','src/helicopter-camera.js','studio/tramos/direccion.js','src/render-profiler.js','src/render-probe-gpu.js','src/perf-panel.js','src/perf-panel.css','src/rival-detail.js','src/drive-light.js','src/rally-qualifying.js','src/league-art.js','src/winter-pass.js','src/sol-scenery.js','src/ski-party.js','src/snowpack.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[f]);
   for (const file of ['src/car-wash.js', 'src/wash-audio.js', 'src/wash-effects.js', 'studio/p2/floor-dirt.js']) assert.ok(MOBILE_RUNTIME_PINNED_FILES[file]);
   for (const name of ["car-reveal.js", "drift-reveal.js", "fireworks.wav", "new-car-unlocked.wav", "pack-3d.js", "pack-effects.js", "pack-model.js", "pack-opening.js", "pack-sound.js", "reveal-audio.js", "reveal-engine.js", "upgrade-complete.wav", "upgrade-show.js", "car-progression.js", "garage-card-art.js", "garage-shop.js", "garage-shop.css", "workshop-store.js", "crest-3d.js", "driver-identity.css", "driver-rank.js", "team-liveries.js", "driver-showcase.js", "driver-showcase.css", "team-debut.js", "podium-3d.js", "player-banner.js", "team-art.js", "flag-countries.js", "duel-flags.js", "victory-cup.js"]) assert.ok(MOBILE_RUNTIME_PINNED_FILES[`src/${name}`], name);
   assert.deepEqual(checked.publicHtml.actual, checked.publicHtml.expected);

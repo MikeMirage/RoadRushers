@@ -92,6 +92,7 @@ export class RivalFleet {
       animateVehicle(actor.animation,pose,dt,running);
       contact?.fit(actor.animation,pose,this.session.interaction==='ghost'?0:.82,this.source);
       actor.pose.updateMatrixWorld(true);actor.nodes.forEach((node,j)=>this.parts[j].setMatrixAt(slot,node.matrixWorld));
+      contact?.rivals?.add(this.source,actor.animation,pose);
       const amount=(running&&drive.braking) ? .5+.5*drive.brake : 0;
       this.brakes.setX(slot,amount);
       if(!amount)continue;

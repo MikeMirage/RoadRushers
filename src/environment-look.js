@@ -158,6 +158,7 @@ export class EnvironmentLook{
   begin(){
     const w=this.world,{sun,hemisphere,scene}=w;
     const stage=stageType(w.circuit.config);
+    this.forest=stage==='forest'&&w.environment.getObjectByName('time-attack-venue')?.userData.forest;
     this.sandy=stage==='sand';this.snowy=stage==='snow';
     this.pass=w.circuit.config.nord?winterSites(w.circuit):null;
     w.alpineDusk=0;
@@ -198,7 +199,7 @@ export class EnvironmentLook{
   }
   apply(data){
     const w=this.world,{sun,hemisphere,scene,renderer}=w,b=this.base,u=this.uniforms;
-    if(this.pass)this.passLight={data,key:new T.Color(data.key),sky:new T.Color(data.sky),
+    if(this.pass||this.forest)this.passLight={data,key:new T.Color(data.key),sky:new T.Color(data.sky),
       bounce:new T.Color(data.bounce),mist:new T.Color(data.mist)};
     sun.color.set(data.key);sun.intensity=b.sun*data.sun/100;
     sun.shadow.intensity=data.shadows/100;
@@ -288,6 +289,7 @@ export class EnvironmentLook{
   }
   tick(dt,pose){
     if(this.pass&&pose)this.updatePass(pose);
+    if(this.forest&&pose)this.forest.update(pose,this.world,this.base,this.passLight,this.uniforms);
     if(this.sky)this.sky.visible=this.uniforms.prlWeather.value.x>0||this.world.cameraRig.mode==='chase-rally';
     const reduce=this.world.cameraRig.reducedMotionQuery?.matches;
     if(!reduce){

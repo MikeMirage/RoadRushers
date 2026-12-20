@@ -1,3 +1,4 @@
+import {forestSites,forkOffset} from './sweden-stage.js';
 import { SURFACES, WEATHER, PACES } from './config.js';
 import { steeringTurnRate } from './physics.js';
 
@@ -47,6 +48,7 @@ export function bodyWidth(car){return car.vehicle.bodyWidth??(car.vehicle.design
 
 export class RivalDriver {
   constructor(random,index,level,guide){
+    this.gridIndex=index;
     this.level=aiLevel(level);this.profile=AI_LEVELS[this.level];this.guide=guide;
     this.interval=this.profile.reaction*(.94+random()*.12);this.confidence=.96+random()*.08;
     this.bias=(index%2?1:-1)*(.18+random()*.28);this.personality=random();
@@ -154,12 +156,28 @@ export class RivalDriver {
         if(t.gap<4.8-queued*.78&&v>t.speed+.8)hazard=true;
       }
     }
+    const lead=4.5+v*.36;
+    let lane=this.lane,branchCurve=0;
+    if(circuit.config.sweden){
+      const m=u*circuit.length;
+      const fork=forestSites(circuit).forks.find(f=>m+lead>=f.from&&m<f.to);
+      if(fork&&(this.gridIndex+fork.id)%3===0){
+        // A constant decision per driver and split avoids mid-island changes
+        // when overtaking. Steer towards the physical branch, never teleport.
+        const scale=Math.PI/(fork.to-fork.from),t=(m+lead-fork.from)*scale;
+        const delta=forkOffset(fork,m+lead);
+        lane=delta+lane*.52;
+        branchCurve=2*fork.swing*scale*scale*Math.cos(2*t);
+        speedLimit=Math.min(speedLimit,33);
+      }
+    }
     this.speedTarget=speedLimit;
-    const aim=this.guide.at(u+(4.5+v*.36)/circuit.length,this.lane);
+    const aim=this.guide.at(u+lead/circuit.length,lane);
     const angle=Math.atan2(aim.x-car.x,aim.z-car.z),error=wrap(angle-car.heading);
-    const s=SURFACES[circuit.surfaceAt(u,surface)],loose=['dirt','gravel'].includes(circuit.surfaceAt(u,surface))?car.vehicle.looseGrip:1;
+    const trackSurface=car.road.forest?.branch?car.road.forest.surface:circuit.surfaceAt(u,surface);
+    const s=SURFACES[trackSurface],loose=['dirt','gravel'].includes(trackSurface)?car.vehicle.looseGrip:1;
     const grip=Math.max(.65,s.grip*car.vehicle.grip*loose*(1-car.drift*car.vehicle.drift))*WEATHER[weather].grip;
-    const curvature=(near.curvature+aim.curvature)*.5;
+    const curvature=(near.curvature+aim.curvature)*.5+branchCurve;
     const noseLead=Math.atan(v*curvature/Math.max(1,grip));
     const yawFeed=curvature*v;
     const desiredYaw=yawFeed+wrap(error+noseLead)*2.5-(car.angularSpeed-yawFeed)*.7;

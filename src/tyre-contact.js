@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { FootprintAtlas } from './vehicle-footprint.js';
+import { RivalShadows } from './rival-shadow.js';
 import { SEA } from './rally-water.js';
 import { DECK_TOP } from './sahara-bridge.js';
 
@@ -74,7 +75,13 @@ export class VehicleContacts {
     this.corners=Array.from({length:4},()=>({}));
     scene.add(this.mesh);
   }
-  begin(at,cars=1,castShadows=true,loose=true){
+  bindFleet(fleet){
+    this.rivals?.dispose();
+    this.rivals=fleet?.session.interaction==='contact'&&fleet.session.rivals.length
+      ?new RivalShadows(this.mesh.parent,fleet):null;
+  }
+  begin(at,cars=1,castShadows=true,loose=true,sunOffset,shadowStrength=1){
+    this.rivals?.begin(at,castShadows&&sunOffset,shadowStrength);
     this.loose=loose&&!!at?.contactHeight;
     this.at=at;
     this.belly=castShadows ? .46 : .62;
@@ -223,6 +230,7 @@ export class VehicleContacts {
     }
   }
   dispose(){
+    this.rivals?.dispose();
     this.atlas.dispose();
     this.mesh.removeFromParent();this.mesh.geometry.dispose();this.mesh.material.dispose();
   }

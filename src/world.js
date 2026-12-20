@@ -138,6 +138,7 @@ export class World {
     if(session&&this.fleet?.session===session)return;
     this.fleet?.dispose();this.fleet=session?new RivalFleet(this.scene,session,this.brakeEffects.glow.material.map):null;
     this.tyreContact?.atlas.bind(this.vehicleModel,this.fleet);
+    this.tyreContact?.bindFleet(this.fleet);
     this.driftEffects?.bindFleet(this.fleet);
     this.rivalNames.setSession(session);
     this.shadowReady=false;
@@ -285,7 +286,8 @@ export class World {
       this.rally.centre.set(drive.x,drive.y+.55,drive.z);
     }
     const contact=this.tyreContact;
-    contact.begin(this.rally?.at,1+(this.fleet?.session.rivals.length||0),this.renderer.shadowMap.enabled,this.rallyStage==='sand'||this.rallyStage==='snow');
+    contact.begin(this.rally?.at,1+(this.fleet?.session.rivals.length||0),this.renderer.shadowMap.enabled,
+      this.rallyStage==='sand'||this.rallyStage==='snow',this.sunOffset,this.sun.shadow.intensity);
     this.car.position.set(drive.x,(drive.y||0)+(contact.loose?0:.075),drive.z);
     const sink=drive.sink&&waterPose(drive.sink);
     const flip=drive.rollover;
@@ -360,6 +362,7 @@ export class World {
     this.occlusion?.update(dt,drive,this.camera,this.renderer);
     probe?.mark('Rivales y oclusión');
     probe?.beginGPU();
+    contact.rivals?.render(this.renderer);
     if(this.renderer.shadowMap.enabled&&this.sunOffset&&this.vehicleModel){
       if(this.venueGround===null){
         this.venueGround=this.environment.getObjectByName('rally-terrain')||false;

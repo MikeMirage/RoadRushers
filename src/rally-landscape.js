@@ -18,6 +18,7 @@ const locations = {
   puerto:            ['harbor',   '#5ea24e','#acd75f','#f7c680','#0783a5','#ff5934','#1b4c98'],
   aserradero:        ['sawmill',  '#488253','#99b946','#b58954','#225956','#ffb730','#193e50'],
   faro:              ['sunset',   '#759342','#d9b252','#dc8856','#295990','#ff725c','#51346b'],
+  'sweden-skog':     ['forest',   '#405e34','#98af50','#96714c','#287b89','#ffc36a','#8b3933'],
   'world-woodland':  ['forest',   '#39844f','#a1be40','#926938','#266763','#ffc043','#244450'],
   'world-grandprix': ['speedway', '#509e54','#93ce4d','#e0b779','#326c79','#a4f74b','#195791'],
   'world-sahara':    ['desert',   '#ce7644','#ffc776','#f9db87','#009db7','#29ebe2','#17415c'],
@@ -60,6 +61,7 @@ export function setRallyLight(world,weather) {
   // Sun, upper and lower hemisphere, haze, key strength, fill, X/Y/Z, exposure.
   const [key,sky,bounce,mist,power,fill,x,y,z,exposure]=
     !place ? [0xffe3b2,0xe2f5ff,0x768254,0x8faaa1,3.1,2.6,-65,100,45,1.15] :
+    world.circuit?.config?.sweden ? [0xffdfae,0xc0d8ff,0x849578,0xf2d9a7,3.83,2.23,-72,74,51,1.06] :
     world.circuit?.config?.spring ? [0xffbb7a,0xa5c4ff,0xb48187,0xffccae,4.32,2.09,-82,46,52,1.06] :
     city ? [kind==='tokyo'?0xaccdff:0xffbdd8,0x9cc7ff,0xb76f93,kind==='tokyo'?0x273759:0x60456c,2.5,1.85,-86,68,41,1.08] :
     jungle&&!haze ? [0xffedc1,0xb6d7ec,0x78a685,0xffedbd,3.95,1.94,-47,74,84,1.09] :

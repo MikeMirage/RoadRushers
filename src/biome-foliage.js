@@ -387,6 +387,28 @@ export function woodlandTree(evergreen){
   return geometry();
 }
 
+// Open lower trunks and irregular skirts leave glints of sky between trees.
+export function swedishSpruce(){
+  const {trunk,frond,geometry}=sprays(),rand=random(663);
+  trunk(-.4,8.12,.244,.048,.07);
+  for(let tier=0;tier<6;tier++){
+    const t=tier/5;
+    for(let j=0;j<6;j++){
+      const angle=j*TAU/6+tier*2.69+.26*rand();
+      const radius=(2.2-1.72*t)*(.78+.38*rand());
+      frond(FIR,angle,3.64+t*4.48+rand()*.23,radius,radius*1.47,
+        (1.98-.57*t)*(.9+rand()*.29),.06+.085*rand(),.78+.39*t,2,.01,.07);
+    }
+  }
+  return geometry();
+}
+
+export function swedishFern(){
+  const {frond,geometry}=sprays();
+  for(let j=0;j<9;j++)frond(FERN,2.4*j,.06,.82+.32*Math.sin(j),.73,-.04,.35+.06*(j%4),1.11);
+  return geometry();
+}
+
 export function woodlandFloor(flowers){
   const {frond,geometry}=sprays();
   if(flowers){
@@ -417,4 +439,3 @@ export function islandFoliage(kind){
   }
   return geometry();
 }
-
