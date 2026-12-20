@@ -88,6 +88,13 @@ export function springSnow(s,m){
     +smoothStep(s.span.lip+.4,s.span.land-2,m);
 }
 
+// Depth of loose powder above a fully snowy surface. Fade out before
+// the village. The sheltered part of the ascent collects a lighter layer.
+export function powderAt(s,m){
+  return smoothStep(s.span.land,s.esqui+20,m)*(1-smoothStep(s.fiesta-36,s.fiesta+8,m))
+    +.52*smoothStep(s.bosque+21,s.bosque+80,m)*(1-smoothStep(s.cumbre-57,s.cumbre-9,m));
+}
+
 // The viaduct rises out of the tunnel. The far bank is a separate snow
 // slope several metres below the cantilever. Share the same profile between
 // the roadbed, suspension and shadow sampler, including in qualifying.

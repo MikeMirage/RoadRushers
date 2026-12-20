@@ -124,7 +124,7 @@ export function useStudioCar(world,id='raptor',scale=.753,kit=null,style){
   world.body=root;world.wheels=model.wheels;world.frontWheels=model.frontWheels;
   world.vehicleModel=model;world.vehicleId=id;
   world.car.add(root);
-  world.brakeEffects.bind(model);world.driftEffects?.bind(model);
+  world.brakeEffects.bind(model);world.drivingLights?.bind(model);world.driftEffects?.bind(model);
   world.shadowReady=false;
   return model;
 }

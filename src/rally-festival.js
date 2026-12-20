@@ -55,13 +55,13 @@ export function rallyFestival(world,circuit){
     }
     for(const s of [-1,1]){
       if(finish&&party){
-        for(let i=0;i<51;i++){
-          const z=-23-i*1.22,x=s*(half+2.71+.73*Math.sin(i*9.2)**2);
-          seat(x,floor(x,z),z,-s*Math.PI/2,i+55,true,i%14===6);
+        for(let i=0;i<7;i++){
+          const z=-12.5-i*1.15,x=s*(half+1.92+.44*Math.sin(i*9.2)**2);
+          seat(x,floor(x,z),z,-s*Math.PI/2,i+55,true,i===1);
         }
       }
       solids.push({x:(half+1.31)*s,z:gateZ,radius:1});
-      for(const [i,z] of (finish?[-10,-1]:[-5,6]).entries()){
+      for(const [i,z] of (finish?(party?[-5.6]:[-10,-1]):[-5,6]).entries()){
         // Keep a short gap behind the front row. The local relief test
         // also excludes the inside of hairpins and wet shoulders.
         const x=s*(half+3.86),h=floor(x,z);
@@ -70,7 +70,8 @@ export function rallyFestival(world,circuit){
           return q.d>.45&&q.height+p.y> -1&&Math.abs(q.height-h)<.82;
         }));
         if(!suitable)continue;
-        grandstand(area,prints,s,x,h,z,i===0,seat);
+        const fill=finish&&party?(x,y,z,yaw,n)=>{if((n*7)%10<5)seat(x,y,z,yaw,n);}:seat;
+        grandstand(area,prints,s,x,h,z,i===0,fill);
         for(let j=-4;j<=4;j++)solids.push({x,z:z+j,radius:.81});
       }
       const truckX=s*(half+9),truckZ=finish?-3:1;
@@ -85,8 +86,8 @@ export function rallyFestival(world,circuit){
         sites.push({x,y,z,heading:-s*1.12,brand:['prl','pulsora','prl-red','zumvia','prl-blue','gripzen'][i],scale:.93});
         solids.push({x,z,radius:.14});
       }
-      for(let i=0;i<23;i++){
-        const z=(finish?-15:-11.3)+i*1.16,x=(half+1.43+.49*Math.sin(i*12.64)**2)*s,y=floor(x,z);
+      for(let i=0;i<(finish&&party?9:23);i++){
+        const z=finish&&party?-10.4+i*1.7:(finish?-15:-11.3)+i*1.16,x=(half+1.43+.49*Math.sin(i*12.64)**2)*s,y=floor(x,z);
         if(Math.abs(y)>1.3||sample(x,z).d<.49||Math.abs(z-gateZ)<1.32||
           solids.some(f=>Math.hypot(x-f.x,z-f.z)<f.radius+.39))continue;
         seat(x,y,z,-s*Math.PI/2,i+(s===1?2:0),true,i%6===1);
@@ -111,7 +112,7 @@ export function rallyFestival(world,circuit){
     for(const tip of ports)solids.push({...tip,radius:.36});
     fans.reserve(solids);
     const jets=eventJets(area,ports,glow,finish);
-    own.push({finish,area,gate,fans,jets,cams,balloons,p});
+    own.push({finish,area,gate,fans,jets,cams,balloons,p,half});
   }
   site(circuit.at(0),false);
   if(!circuit.closed)site(circuit.at(1),true);
@@ -132,7 +133,7 @@ export function rallyFestival(world,circuit){
       own.at(-1).gate.beam.parent.visible=screenAge<0;
     }
     if(!reduced)clock.value+=dt;
-    for(const {finish,area,gate,fans,jets,cams,balloons,p} of own){
+    for(const {finish,area,gate,fans,jets,cams,balloons,p,half} of own){
       const x=pose.x-p.x,z=pose.z-p.z;
       area.visible=x*x+z*z<94*94;
       if(!area.visible)continue;
@@ -140,8 +141,9 @@ export function rallyFestival(world,circuit){
       const fx=atEnd&&!reduced?arrival:-1;
       const grid=finish?0:countdown,run=finish?-1:elapsed;
       gate.display(raceMessage(finish,grid,run,atEnd&&(arrival>=0||run>6&&pose.progress>.88)),clock.value);
-      jets(reduced?0:grid,reduced||grid>0?-1:run,fx,launchHeight);
       local.x=x*p.normal.x+z*p.normal.z;local.z=x*p.tangent.x+z*p.tangent.z;
+      const cheering=finish&&party&&!reduced&&local.z>=-41&&local.z<0&&arrival<0;
+      jets(reduced?0:grid,reduced||grid>0?-1:run,fx,launchHeight,cheering?half:0,clock.value);
       local.vx=pose.vx*p.normal.x+pose.vz*p.normal.z;local.vz=pose.vx*p.tangent.x+pose.vz*p.tangent.z;
       local.y=pose.y-p.y;local.sink=pose.sink;local.recovering=pose.recovering;
       if(finish)party?.update(pose,local.z,fx,dt,reduced,screenAge);

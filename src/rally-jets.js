@@ -68,7 +68,7 @@ export function eventJets(area,nozzles,glow,finishOnly=false){
   // Lock the crest in world space as the gun fires. Switching cameras
   // later cannot pull an existing cloud up or down with the view.
   let crest=0;
-  function update(countdown,launch,finish,height=29){
+  function update(countdown,launch,finish,height=29,fanEdge=0,clock=0){
     const ending=finish>=0,age=ending?finish:launch;
     sparks?.(ending?-1:launch);
     for(let j=0;j<muzzle.length;j++){
@@ -94,6 +94,22 @@ export function eventJets(area,nozzles,glow,finishOnly=false){
       flare.scale.setScalar((blast?3.2:2.88)*scale);
       flare.material.opacity=blast?Math.max(0,1-age*.67):.92;
     }
+    // Small throws from the front row on the approach, reusing the finish batch.
+    if(fanEdge&&!blast){
+      chips.visible=true;chips.count=144;
+      for(let j=0;j<chips.count;j++){
+        const side=j%2?1:-1,row=Math.floor(j/2)%3;
+        const a=rand(j+29),b=rand(j+58),t=(clock+row*.39+(side+1)*.14)%1.56-.15*a;
+        const y=1.48+(4.7+2.4*b)*t-5.4*t*t;
+        part.position.set(side*(fanEdge+1.61-(1.7+2*a)*t),y,-14+row*5+(b-.5)*4*t);
+        part.rotation.set(j+9*t,t*6,11*t+j);
+        part.scale.set(.16,.024,.083).multiplyScalar(t>0&&y>0?Math.min(1,t*12,(1.41-t)*6):0);
+        part.updateMatrix();chips.setMatrixAt(j,part.matrix);
+      }
+      chips.instanceMatrix.needsUpdate=true;
+      return;
+    }
+    chips.count=chips.instanceMatrix.count;
     if(!blast&&!smoke)return;
     for(let j=0;j<count;j++){
       const {port:p,a,b,c,d}=seeds[j];

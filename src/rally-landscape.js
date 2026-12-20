@@ -1,7 +1,7 @@
 import { sandProfile } from './road-relief.js';
 import { rallyAnchor } from './rally-anchors.js';
 import { addTrestle,bridgeSite,timberCrossing,DECK_TOP } from './sahara-bridge.js';
-import { winterSites,springSnow } from './winter-pass.js';
+import { winterSites,springSnow,powderAt } from './winter-pass.js';
 import { dressPass } from './fjord-scenery.js';
 import { copperCanyon } from './copper-canyon.js';
 import { stageType, venueId, bankHeight } from './rally-stage.js';
@@ -141,7 +141,8 @@ function groundField(circuit,stage,viaduct) {
         const metres=(k+3*t)*circuit.length/circuit.count;
         if(thaw){
           thaw[index*3]=metres;
-          thaw[index*3+1]=springSnow(spring,metres);
+          // 0..1 is snow coverage, 1..2 adds depth on fully covered sections.
+          thaw[index*3+1]=springSnow(spring,metres)+powderAt(spring,metres);
           thaw[index*3+2]=ramp(spring.tunel-2,spring.tunel+5,metres)*(1-ramp(spring.rampa-6,spring.rampa+2,metres));
         }
         heights[index]=p.y+t*(end.y-p.y)+slope*side+bankHeight(stage,d,metres);
@@ -432,7 +433,7 @@ const thawRoad=`
   tar=mix(tar,vec3(1.,.65,.13),center*opacity);
   float slush=smoothstep(.22,1.3,vTrail.z+1.48+.21*wind+.28*waves+.19*breath+grit);
   float driftBank=smoothstep(.36,.84,breath*.32+.36*waves+.29*wind+.37*grit);
-  float verge=(1.-smoothstep(.05,1.29,vTrail.z))*(1.-vThaw.y)*(1.-vThaw.z);
+  float verge=(1.-smoothstep(.05,1.29,vTrail.z))*max(0.,1.-vThaw.y)*(1.-vThaw.z);
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.175,.16)*(.85+.21*waves),verge*.79);
   diffuseColor.rgb=mix(diffuseColor.rgb,tar,tarmac*(1.-slush*driftBank*(1.-vThaw.z)));
 `;
@@ -554,6 +555,12 @@ function paintTrail(material,type,relief,wet,clock,ice,spring){
         float ripple=sin(dot(q,vec2(3.12,4.91))+.63*wind+1.33*waves);
         vec3 looseSurface=diffuseColor.rgb*(1.035+.052*ripple+.037*waves+.046*wind);
         vec3 ambientOcclusion=vec3(.30,.49,.76);
+        ${spring?`
+        float powder=clamp(vThaw.y-1.,0.,1.);
+        float driftFold=sin(q.x*.64+q.y*.35+.8*breath+wind);
+        bed=mix(bed,looseSurface*(1.+.032*driftFold+.065*grit),powder*(.81+.05*wind));
+        occlusion*=1.-.64*powder;
+        `:''}
         worn=mix(bed,looseSurface,smoothstep(-.4,.55,edge));
         worn=mix(worn,worn*ambientOcclusion,occlusion*(.24+.52*max(0.,direct)) +face*.6*max(0.,direct));
         worn*=1.+(.38*max(0.,-direct)-.055)*face+gleam*(.094+.08*breath);

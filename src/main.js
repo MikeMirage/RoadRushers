@@ -188,7 +188,7 @@ function prepareGrid({vehicleId,mode,invite=null,direct=false,trackId}){
   const current=vehicleId||playgroundOptions.vehicleId;
   Object.assign(playgroundOptions,freeGrid(league.owns(current)?current:league.state.owned[0],
     configurable?playgroundOptions.trackId:invite?.trackId??trackId));
-  if(mode==='practice')playgroundOptions.mode='practice';
+  if(mode==='practice')Object.assign(playgroundOptions,{mode:'practice',interaction:'ghost'});
   if(mode==='custom')playgroundOptions.carCategory='any';
   if(direct){
     quickBriefing=false;
@@ -229,8 +229,9 @@ function prepareLeague(id,reviewed=false){
  invitedRace=null;
  testSetup=false;quickBriefing=false;
  const e=league.event(id),run=enrolled;
+ const solo=run?.qualifying||e.qualifiers&&!run||e.kind==='challenge';
  eventPreparation={id,revision:league.state.revision};workshopLoaner=null;leagueAttempt=null;
- Object.assign(playgroundOptions,{trackId:run?.qualifying?e.qualifiers[run.stage]:e.qualifiers&&!run?e.qualifiers[0]:e.kind==='duel'?e.tracks[league.state.stats.races%e.tracks.length]:e.tracks[run?.stage||0],vehicleId:e.loaner||run?.vehicleId||$('league-event-car')?.value||playgroundOptions.vehicleId,mode:run?.qualifying||e.qualifiers&&!run||e.kind==='challenge'?'practice':'race',laps:run?.qualifying||e.qualifiers&&!run||e.kind==='challenge'?1:e.laps,count:e.kind==='duel'?2:4,carCategory:e.category,difficulty:['novice','club','expert'][e.tier],width:'original',weather:'clear',surface:'track',pace:'normal',interaction:'ghost',fieldLevels:'uniform'});
+ Object.assign(playgroundOptions,{trackId:run?.qualifying?e.qualifiers[run.stage]:e.qualifiers&&!run?e.qualifiers[0]:e.kind==='duel'?e.tracks[league.state.stats.races%e.tracks.length]:e.tracks[run?.stage||0],vehicleId:e.loaner||run?.vehicleId||$('league-event-car')?.value||playgroundOptions.vehicleId,mode:solo?'practice':'race',laps:solo?1:e.laps,count:e.kind==='duel'?2:4,carCategory:e.category,difficulty:['novice','club','expert'][e.tier],width:'original',weather:'clear',surface:'track',pace:'normal',interaction:solo?'ghost':'contact',fieldLevels:'uniform'});
  showSetup('car');
 }
 const celebration=new EconomyCelebration({
@@ -569,6 +570,7 @@ let ghostRecorder,ghostLap=null;
 const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId);
 const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playgroundTracks(undefined,storage));
 const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
+if((directPractice||linkedRace)&&launchParams.get('camera')==='chase-rally')settings.camera='chase-rally';
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
 let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
 let workbench,kitFocus,touchControls,mouseControls,rallyRescue,garageContext='session',garageSurface=null;
@@ -934,7 +936,7 @@ async function launchLeague(id,quoteRevision,selectedVehicle){
     }
     const chosen=e.loaner||(run?.vehicleId||selectedVehicle||$('league-event-car')?.value)||league.state.owned.find(id=>['any','same-model'].includes(e.category)||vehiclePowerClass(VEHICLES.find(v=>v.id===id))===e.category);
     leagueAttempt=await league.execute(()=>league.begin(id,chosen,{quoteRevision}));
-    Object.assign(playgroundOptions,{vehicleId:leagueAttempt.vehicleId,trackId:leagueAttempt.trackId,mode:leagueAttempt.mode,laps:leagueAttempt.laps,count:leagueAttempt.count,carCategory:leagueAttempt.category,width:'original',theme:'basic',weather:'clear',surface:'track',pace:'normal',difficulty:leagueAttempt.difficulty,interaction:'ghost',fieldLevels:'uniform'});
+    Object.assign(playgroundOptions,{vehicleId:leagueAttempt.vehicleId,trackId:leagueAttempt.trackId,mode:leagueAttempt.mode,laps:leagueAttempt.laps,count:leagueAttempt.count,carCategory:leagueAttempt.category,width:'original',theme:'basic',weather:'clear',surface:'track',pace:'normal',difficulty:leagueAttempt.difficulty,interaction:leagueAttempt.mode==='race'?'contact':'ghost',fieldLevels:'uniform'});
     await launchPlayground();
   }catch(error){leagueMessage=error.message;refreshPlayground();toast(error.message);}finally{economyBusy=false;}
 }

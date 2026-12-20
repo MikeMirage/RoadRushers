@@ -12,6 +12,22 @@ const project=(rig,point,aspect)=>{
 };
 const carOnScreen=(rig,pose,aspect)=>project(rig,new Vector3(pose.x,(pose.y||0)+.5,pose.z),aspect);
 
+test('low rally chase leaves road in view, follows a slide and stays behind in reverse',()=>{
+  for(const aspect of [440/956,16/9]){
+    const rig=new CameraRig({reducedMotionQuery:{matches:false}});
+    const mode='chase-rally',frame=d=>rig.update(1/60,d,mode,false,aspect);
+    frame(drive);const fov=rig.fov;
+    const slide={...drive,vz:35,heading:.8};
+    for(let i=0;i<75;i++)frame(slide);
+    assert.ok(rig.fov>fov&&rig.position.y<4.5);
+    assert.ok(rig.travelHeading>.1&&rig.travelHeading<.38);
+    const ndc=carOnScreen(rig,slide,aspect);
+    assert.ok(Math.abs(ndc.x)<.01&&ndc.y<-.2&&ndc.y>-.43);
+    for(let i=0;i<75;i++)frame({...drive,reversing:true,vz:-6});
+    assert.ok(rig.position.z< -5&&Math.abs(rig.travelHeading)<.01);
+  }
+});
+
 test('the system reduced-motion preference suppresses contact impulses from the first frame without subscriptions',()=>{
   const previous=Object.getOwnPropertyDescriptor(globalThis,'matchMedia');
   let queries=0;

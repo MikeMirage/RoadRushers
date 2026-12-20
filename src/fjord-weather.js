@@ -5,7 +5,6 @@ export const BASE_FLAKES=2400;
 // XZ and the ribbon's signed edge distance are the same inputs as iceAt.
 export const snowUniforms=`
   uniform vec4 icePatches[${PATCH_COUNT}];
-  uniform vec4 prlBeam;
   uniform float prlNight;
   uniform float prlBlow;
   vec3 crystalSeed(vec2 cell){
@@ -56,17 +55,6 @@ export const snowLight=`
     float flash=smoothstep(.49,.99,sin(phase))*smoothstep(.71,.91,grain.z);
     float glint=(1.-smoothstep(.17,.36,pixel))*flash*(.18+.82*sunlit);
     outgoingLight+=vec3(1.65,1.9,2.06)*glint*exp2(-dot(spot,spot));
-    // Two overlapping elliptical headlights, evaluated on the snow itself.
-    // They turn with the car's heading, including during a skid.
-    if(prlNight>0.){
-      vec2 offset=prlGround-prlBeam.xy;
-      float front=dot(offset,prlBeam.zw);
-      float side=abs(dot(offset,vec2(prlBeam.w,-prlBeam.z)));
-      float width=.73+max(front,0.)*.31;
-      float lobe=(side-.71-.075*front)/width;
-      float light=exp2(-lobe*lobe*1.8)*smoothstep(.85,2.6,front)*(1.-smoothstep(3.,21.,front));
-      outgoingLight+=vec3(.77,.71,.50)*light*prlNight*(.92+.12*frost);
-    }
   }
 `;
 

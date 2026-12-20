@@ -21,7 +21,7 @@ function glowTexture() {
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
 }
 
-/** Two luminous rear lenses and one pooled, projected gradient. No dynamic lights. */
+/** Keep the projection fallback for scenes without real-time braking light. */
 export class BrakeEffects {
   constructor(scene, texture=glowTexture()) {
     const geometry=new THREE.PlaneGeometry(3.6,4.8,2,6);
@@ -37,12 +37,12 @@ export class BrakeEffects {
   }
   bind(model) {setBrakeLights(this.materials,0);this.materials=model.brakeMaterials||[];this.rearZ=model.brakeRearZ??-1.6;this.reset();}
   reset() {setBrakeLights(this.materials,0);this.glow.visible=false;this.glow.material.opacity=0;}
-  update(drive,circuit,running) {
+  update(drive,circuit,running,project=true) {
     const amount=(running&&drive.braking) ? .5+.5*(drive.brake||0) : 0;
     setBrakeLights(this.materials,amount);
     const height=Math.max(0,(drive.y||0)-(drive.groundY??drive.y??0));
-    this.glow.visible=amount>0&&height<2.5;
-    if(!this.glow.visible)return;
+    this.glow.visible=project&&amount>0&&height<2.5;
+    if(!this.glow.visible)return amount;
     this.glow.material.opacity=.78*amount/(1+height*2);
     const fx=Math.sin(drive.heading),fz=Math.cos(drive.heading),root=circuit.at(drive.progress||0),positions=this.glow.geometry.attributes.position;
     for(let i=0;i<positions.count;i++){
@@ -54,5 +54,6 @@ export class BrakeEffects {
       positions.setXYZ(i,x,p.y+Math.tan(p.bank)*lateral+.085,z);
     }
     positions.needsUpdate=true;
+    return amount;
   }
 }

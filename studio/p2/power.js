@@ -243,7 +243,7 @@ export function installPower(car,kit={}){
   }
   if(neon)underbody()
   const mount=()=>withStopLamps(car,powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,rails,fans,valves,outlets,front,rear}))
-  return {anchors,mount,outlets}
+  return {anchors,mount,outlets,rails}
 
   function bonnet(){
     // Sample only the bare fitted bonnet. Roof scoops, open lamps and decals
@@ -721,7 +721,7 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
     if(palette&&heat>.017&&!fire){
       fire=exhaustFlames(outlets,palette)
       body.add(fire)
-      if(!floor){
+      if(!floor&&!state.lightSpill){
         floor=floorProjection(opt,front,rear,outlets,neon,palette.spill)
         root.add(floor)
       }
@@ -741,9 +741,15 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
       if(neon===6)rails.emissive.setHSL((clock*.186+.475)%1,.998,.507,T.SRGBColorSpace)
       rails.emissiveIntensity=1.9+.87*boost
     }
+    // Race lights consume the same pulse and colour as the exhaust mesh.
+    // Keep the planar bounce only on the flat floor of the turntable.
+    if(state.lightSpill){
+      state.lightSpill.heat=fire&&heat>.017?heat:0
+      state.lightSpill.color=palette?.spill
+    }
     if(floor){
       const u=floor.material.uniforms
-      floor.visible=!!neon||heat>.017
+      floor.visible=!state.lightSpill&&(!!neon||heat>.017)
       if(rails)u.uTint.value.copy(rails.emissive)
       u.uGlow.value=neon?(.61+.127*boost)*clamp(1-number(body.position.y)*1.1,.61,1.1):0
       u.uFlame.value=fire?heat:0

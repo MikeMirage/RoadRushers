@@ -13,6 +13,7 @@ import {disposeSceneGroup} from '../src/basic-scene.js';
 import {EnvironmentLook} from '../src/environment-look.js';
 import {DriftEffects} from '../src/drift-effects.js';
 import {snowSurface} from '../src/snowpack.js';
+import {rallyFestival} from '../src/rally-festival.js';
 import {skiParty} from '../src/ski-party.js';
 import {RallyTape} from '../src/rally-tape.js';
 
@@ -21,7 +22,7 @@ function venue(t,settings){
   const c=new Circuit(settings.track);
   const root=buildVenueBackdrop(c),fx=new RallyInteraction(new T.Scene(),root,c);
   t.after(()=>{fx.dispose();disposeSceneGroup(root);});
-  return {c,root,at:root.userData.rallyAt};
+  return {c,root,fx,at:root.userData.rallyAt};
 }
 
 test('the long Norwegian stage has a frozen crossing, nine flying starts and a single timed finish',t=>{
@@ -195,6 +196,84 @@ test('Primer sol rises on a separate viaduct and lands on the lower ski slope',t
   assert.ok(air>.9&&air<1.5);
   assert.equal(car.recoveries,0);
   assert.ok(time>=205&&time<=255);
+});
+
+test('live opponents yaw on an offset shunt in either direction and recover on their own tyres',()=>{
+  const {settings}=developerRace('norway-sunrise','coda',15);
+  const c=new Circuit(settings.track);
+  function shunt(interaction,shift){
+    const race=new RaceSession(c,settings.vehicle,{count:2,interaction,fieldLevels:'uniform'});
+    const a=race.player.drive,b=race.rivals[0].drive;
+    for(const [car,m,x,v] of [[b,37,0,14],[a,33.5,shift,26]]){
+      car.reset(c,m/c.length,x);
+      car.vx=v*Math.sin(car.heading);car.vz=v*Math.cos(car.heading);car.speed=v;
+    }
+    race.rivals[0].controller.reset(0);
+    for(let i=0;i<36;i++)race.step(dt,{steer:0,brake:false});
+    const yaw=b.heading,slip=b.contactSlip;
+    for(let i=36;i<120;i++)race.step(dt,{steer:0,brake:false});
+    const offset=b.road.offset;
+    assert.ok(b.contactSlip<=slip);
+    race.reset();
+    assert.equal(b.contactSlip,0);
+    return {yaw,offset};
+  }
+  const ghost=shunt('ghost',1.12);
+  for(const side of [-1,1]){
+    const hit=shunt('contact',side*1.12);
+    assert.ok((hit.yaw-ghost.yaw)*side>.1);
+    assert.ok((hit.offset-ghost.offset)*side>.85);
+  }
+  assert.ok(Math.abs(shunt('contact',0).yaw)<.01);
+});
+
+test('Primer sol slalom gates flex together and the crowd throws confetti on approach',t=>{
+  const {settings}=developerPractice('norway-sunrise',null,'coda');
+  const {c,root,fx}=venue(t,settings),s=winterSites(c);
+  const flags=root.userData.rallyProps.filter(p=>p.kind==='flag'&&p.pieces.length===4)
+    .map(p=>({p,r:c.nearest(p.x,p.z)})).sort((a,b)=>a.r.progress-b.r.progress);
+  assert.ok(flags.length>=25);
+  for(const [i,{r,p}] of flags.entries()){
+    const m=r.progress*c.length;
+    assert.ok(m>s.esqui&&m<s.fiesta);
+    assert.ok(Math.abs(r.offset)+p.radius<c.widthAt(r.progress)/2);
+    if(i)assert.ok(r.offset*flags[i-1].r.offset<0);
+  }
+  const {p,r}=flags[0],drive=createDrive(c,settings.vehicle);
+  const matrices=()=>p.pieces.map(({mesh,index})=>{
+    const mat=new T.Matrix4();mesh.getMatrixAt(index,mat);return mat;
+  });
+  const initial=matrices();
+  drive.reset(c,r.progress,r.offset);drive.speed=22;
+  fx.update(.09,drive);
+  assert.equal(drive.speed,22);
+  matrices().forEach((mat,i)=>assert.ok(!mat.equals(initial[i])));
+  drive.reset(c,(s.esqui+44)/c.length);
+  for(let i=0;i<90;i++)fx.update(1/60,drive);
+  assert.deepEqual(matrices(),initial);
+  assert.equal(drive.interpolated(1).powder,1);
+  const rival=createDrive(c,settings.vehicle);
+  rival.reset(c,r.progress,r.offset);rival.speed=18;
+  const rivals=[{drive:rival}];
+  fx.update(.09,drive,null,{interaction:'ghost',rivals});
+  assert.deepEqual(matrices(),initial);
+  fx.update(.09,drive,null,{interaction:'contact',rivals});
+  assert.ok(matrices().every((mat,i)=>!mat.equals(initial[i])));
+  fx.reset();
+  assert.deepEqual(matrices(),initial);
+  const scene=new T.Scene(),festival=rallyFestival({scene,environment:root},c);
+  t.after(()=>festival.dispose());
+  const end=scene.getObjectByName('Après-ski · directo').parent;
+  const fans=end.getObjectsByProperty('name','Afición').reduce((n,b)=>n+b.count,0);
+  assert.ok(fans>20&&fans<80);
+  drive.reset(c,1-28/c.length);
+  festival.update(drive.interpolated(1),dt,-1,0,222);
+  const chips=end.getObjectByName('Confeti');
+  assert.ok(chips.visible&&chips.count<200);
+  festival.update(drive.interpolated(1),dt,.25,0,223);
+  assert.equal(chips.count,chips.instanceMatrix.count);
+  festival.update(drive.interpolated(1),dt,-1,0,225,true);
+  assert.equal(chips.visible,false);
 });
 
 test('ski finish only films the approach, hides the screen during capture and restores render state',t=>{

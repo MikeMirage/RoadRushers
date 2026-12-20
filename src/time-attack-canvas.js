@@ -498,7 +498,7 @@ export class CanvasTimeTrial {
     const delta=turn-(this.heading??turn);
     this.heading=this.cameraReady?this.heading+Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-6*dt)):turn;
     this.cameraReady=true;
-    const scale=Math.min(w/24,h/30)*(follow?(mode==='chase'?1.18:1):cameraView(mode).zoom*.83);
+    const scale=Math.min(w/24,h/30)*(follow?(mode==='chase-rally'?1.42:mode==='chase'?1.18:1):cameraView(mode).zoom*.83);
     ctx.fillStyle=background;ctx.fillRect(0,0,w,h);ctx.save();
     ctx.translate(w/2,h*(follow?.6:.5));ctx.scale(scale,scale);
     if(follow)ctx.rotate(Math.PI+this.heading);

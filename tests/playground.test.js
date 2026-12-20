@@ -87,7 +87,7 @@ test('legacy visual themes fall back to basic while circuit theme choices remain
 
 test('all camera views survive saving, loading and launching a session',async()=>{
   const {CAMERA_VIEWS,nextCameraMode}=await import('../src/camera-views.js'),storage=memory(),tracks=playgroundTracks();
-  assert.deepEqual(CAMERA_VIEWS.map(v=>v.id),['topdown','topdown-1.2','topdown-1.4','chase','chase-high']);
+  assert.deepEqual(CAMERA_VIEWS.map(v=>v.id),['topdown','topdown-1.2','topdown-1.4','chase','chase-high','chase-rally']);
   let mode='topdown';
   for(const view of CAMERA_VIEWS){
     assert.equal(mode,view.id);

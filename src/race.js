@@ -60,7 +60,20 @@ function capsule(car) {
   const length=car.vehicle.bodyLength??(car.vehicle.design?car.vehicle.design.halfLength*2:car.vehicle.id==='coda'?3:3.35);
   const radius=width/2,half=Math.max(.1,length/2-radius);
   const fx=Math.sin(car.heading),fz=Math.cos(car.heading);
-  return {x:car.x-fx*half,z:car.z-fz*half,dx:fx*half*2,dz:fz*half*2,radius};
+  const invMass=1/(car.vehicle.handling?.mass||1400);
+  return {x:car.x-fx*half,z:car.z-fz*half,dx:fx*half*2,dz:fz*half*2,radius,
+    invMass,invInertia:12*invMass/(length*length+width*width)};
+}
+
+function pushCar(car,body,nx,nz,arm,impulse){
+  const dv=impulse*body.invMass;
+  car.vx+=nx*dv;car.vz+=nz*dv;
+  const yaw=arm*impulse*body.invInertia;
+  car.angularSpeed+=clamp(yaw,-2.3,2.3);
+  // Tyres briefly slide under a sideways shove. A square bumper hit
+  // transfers speed without destabilising the steering.
+  const side=Math.abs(dv*(nx*Math.cos(car.heading)-nz*Math.sin(car.heading)));
+  car.contactSlip=Math.max(car.contactSlip||0,clamp((side+Math.abs(yaw)*.65-.3)/3.25,0,1));
 }
 
 /** Inelastic capsule contacts: no added bounce, and no contacts between bridge decks. */
@@ -74,14 +87,25 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
     const denom=aa*ee-bb*bb;let s=denom>1e-8?clamp((bb*ff-cc*ee)/denom,0,1):0,t=(bb*s+ff)/ee;
+    // Parallel sides touch along a span. Use its centre, otherwise the
+    // arbitrary first endpoint makes even a centred shove spin both cars.
+    if(denom<=1e-8){
+      const l=-cc/aa,r=l+bb/aa,lo=Math.max(0,Math.min(l,r)),hi=Math.min(1,Math.max(l,r));
+      if(hi>=lo){s=(lo+hi)*.5;t=(bb*s+ff)/ee;}
+    }
     if(t<0){t=0;s=clamp(-cc/aa,0,1);}else if(t>1){t=1;s=clamp((bb-cc)/aa,0,1);}
     let dx=p.x+p.dx*s-q.x-q.dx*t,dz=p.z+p.dz*s-q.z-q.dz*t,distance=Math.hypot(dx,dz);
     if(distance>=p.radius+q.radius)continue;
     if(distance<1e-6){dx=a.x-b.x;dz=a.z-b.z;distance=Math.hypot(dx,dz);if(distance<1e-6){dx=a.road.nx;dz=a.road.nz;distance=1;}}
     const nx=dx/distance,nz=dz/distance,penetration=p.radius+q.radius-Math.hypot(p.x+p.dx*s-q.x-q.dx*t,p.z+p.dz*s-q.z-q.dz*t);
     const correction=Math.min(.18,Math.max(0,penetration-.008)*.38);
-    a.x+=nx*correction;a.z+=nz*correction;b.x-=nx*correction;b.z-=nz*correction;
-    const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+    const inv=p.invMass+q.invMass;
+    const da=correction*2*p.invMass/inv,db=correction*2*q.invMass/inv;
+    a.x+=nx*da;a.z+=nz*da;b.x-=nx*db;b.z-=nz*db;
+    // Signed lever arms about the vertical axis, with the point velocity
+    // recomputed each iteration so a separating corner is never kicked twice.
+    const armA=(s-.5)*(p.dz*nx-p.dx*nz),armB=(t-.5)*(q.dz*nx-q.dx*nz);
+    const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz+a.angularSpeed*armA-b.angularSpeed*armB;
     if(closing<-.85){
       const strength=Math.min(1,-closing/13);
       a.contactKick?.(-nx,-nz,strength);b.contactKick?.(nx,nz,strength);
@@ -90,7 +114,13 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
         b.applyImpact?.({x:q.x+q.dx*t+nx*q.radius,z:q.z+q.dz*t+nz*q.radius,strength,normalSpeed:-closing});
       }
     }
-    if(closing<0){const impulse=Math.min(8,-closing*.51);a.vx+=nx*impulse;a.vz+=nz*impulse;b.vx-=nx*impulse;b.vz-=nz*impulse;a.impact=Math.max(a.impact,Math.min(1,-closing/12));b.impact=Math.max(b.impact,Math.min(1,-closing/12));}
+    if(closing<0){
+      const impulse=-closing/(inv+armA*armA*p.invInertia+armB*armB*q.invInertia);
+      pushCar(a,p,nx,nz,armA,impulse);
+      pushCar(b,q,nx,nz,armB,-impulse);
+      const impact=Math.min(1,-closing/12);
+      a.impact=Math.max(a.impact,impact);b.impact=Math.max(b.impact,impact);
+    }
     contacts++;
     for(const car of [a,b]){
       car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:car.road.progress,y:car.y});

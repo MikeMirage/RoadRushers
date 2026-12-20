@@ -27,7 +27,7 @@ function applyCircuitTheme(track,theme){
 }
 export const DEFAULT_PLAYGROUND={mode:'practice',vehicleId:VEHICLES[0].id,trackId:TRACKS[0].id,
   surface:'track',weather:'clear',theme:'basic',pace:'normal',camera:'topdown',width:'original',
-  count:12,laps:3,interaction:'ghost',difficulty:'club',fieldLevels:'mixed',carCategory:'any'};
+  count:12,laps:3,interaction:'contact',difficulty:'club',fieldLevels:'mixed',carCategory:'any'};
 export const playgroundTracks=(current=TRACKS[0],storage)=>{
   const saved=savedEditorTracks(storage),ids=new Set(saved.map(t=>t.id));
   return [...availableRaceTracks(current).filter(t=>!ids.has(t.id)&&!(t.id.startsWith('saved-')&&saved.some(s=>s.name===t.name))),...saved];

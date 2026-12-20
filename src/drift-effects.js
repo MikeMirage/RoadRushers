@@ -4,7 +4,7 @@ import { stageType, smoothStep } from './rally-stage.js';
 import * as THREE from 'three';
 
 // At full load, 22 emissions of 6 elements per second on sand or 35
-// pairs of spray and crystals on snow. Keep the oldest visible tail alive.
+// pairs of spray and crystals on compact snow (up to 50 in powder). Keep the oldest visible tail alive.
 // Three nearby opponents share this same draw and have a capped rate.
 const SMOKE_COUNT = 512;
 // Separate short spray from drifting clouds so high speed and replay
@@ -353,7 +353,7 @@ export class DriftEffects {
       for(let side=-1;side<=1;side+=2){
         const p=item.point.set(r.x+fz*item.track*side-fx*item.rear,r.y+.09,r.z-fx*item.track*side-fz*item.rear);
         const puff=this.particles[this.smokeIndex%SMOKE_COUNT];
-        this.emit(p,p,0,fx,fz,side,speed,loose,false,false,r.slip);
+        this.emit(p,p,0,fx,fz,side,speed,loose,false,false,r.slip,(r.powder||0)*.65);
         puff.opacity*=.39;puff.size*=.79;
       }
     }
@@ -393,6 +393,7 @@ export class DriftEffects {
     if(stage)surface=stage==='snow'?'ice':stage;
     const loose=drive.inWater?ROOST.water:ROOST[surface];
     const sand=surface==='sand',snow=stage==='snow';
+    const powder=snow&&drive.powder?drive.powder*(1+.36*smoothStep(.15,3,drive.vy||0)):0;
     if(!snow)this.snowTint.value.setRGB(1,1,1);
     this.terrain=sand?terrainAt:null;
     this.onTimber=terrainAt?.onTimber||this.terrain?.onDeck;
@@ -457,7 +458,7 @@ export class DriftEffects {
           this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
       }
       this.emitTime+=dt;
-      const interval=1/(sand?8+strength*14:loose?12+strength*23:48);
+      const interval=1/(sand?8+strength*14:loose?12+strength*23+powder*11:48);
       while(this.emitTime>=interval){
         this.emitTime-=interval;
         const mix=this.emitTime/dt;
@@ -474,11 +475,11 @@ export class DriftEffects {
               this.emit(tires[i],prev,entry?0:Math.min(1,mix),fx,fz,side,strength,ROOST.water,j>0,false,drift);
             continue;
           }
-          this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,false,drift);
+          this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,false,drift,powder);
           if(throwing&&loose===ROOST.sand){
             this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,true,drift);
           }
-          if(throwing)this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,true);
+          if(throwing)this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,true,false,drift,powder);
           if(loose===ROOST.sand&&this.sandMode!=='classic'&&strength>.32&&
              Math.hypot(tires[i].x-this.lastTires[i].x,tires[i].z-this.lastTires[i].z)>.03){
             // Stagger the fine grit between the large lobes. This remains
@@ -496,7 +497,7 @@ export class DriftEffects {
       }
     } else this.emitTime=0;
     if(throwing&&(snow||loose===ROOST.sand&&this.sandMode!=='classic')&&this.hasLastTires&&!drive.rollover)
-      this.contactSpray(dt,drive.speed,drive.slip||0,fx,fz,snow);
+      this.contactSpray(dt,drive.speed,drive.slip||0,fx,fz,snow,powder);
     else for(const t of tires)t.phase=0;
     if (running) {
       for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y;this.lastTires[i].wet=tires[i].wet; }
@@ -601,8 +602,8 @@ export class DriftEffects {
   // The long-lived plume is clocked in seconds. At 130 km/h that leaves
   // over 1.6 m between births. Fill just the first few metres by distance,
   // interpolating the actual two wheel paths, including during a powerslide.
-  contactSpray(dt,speed,slip,fx,fz,snow){
-    const load=smoothStep(11,38,speed),step=.55-.29*load;
+  contactSpray(dt,speed,slip,fx,fz,snow,powder=0){
+    const load=smoothStep(11-6*powder,38-13*powder,speed),step=.55-.29*load;
     for(let wheel=0;wheel<2;wheel++){
       const t=this.tires[wheel],prev=this.lastTires[wheel];
       const dx=t.x-prev.x,dz=t.z-prev.z,length=Math.hypot(dx,dz);
@@ -628,7 +629,7 @@ export class DriftEffects {
         const i=SMOKE_COUNT+this.contactIndex++%CONTACT_COUNT,k=i*3;
         const p=this.pool[i],random=this.nextSpray;
         // Wake suction pulls some of the spray back into the centre.
-        const fan=side*((random()-.56)*(2.6+3*load+3*drift)+(snow?1.25:-1.24)*load);
+        const fan=side*((random()-.56)*(2.6+3*load+3*drift)+(snow?1.25+powder*1.68:-1.24)*load);
         const kick=1.2+random()*3.5,scatter=(random()-.5)*.23;
         const wake=.15+random()*.06;
         this.positions[k]=t.x-dx*mix-fx*wake+fz*scatter;
@@ -636,8 +637,8 @@ export class DriftEffects {
         this.positions[k+2]=t.z-dz*mix-fz*wake-fx*scatter;
         p.vx=fz*fan-fx*kick;
         p.vz=-fx*fan-fz*kick;
-        p.vy=1.5+random()*2.35;
-        p.size=(1.19+.77*random())*(.89+.28*load+.16*drift);
+        p.vy=1.5+random()*2.35+2.37*powder;
+        p.size=(1.19+.77*random())*(.89+.28*load+.16*drift+.34*powder);
         p.sand=!snow;
         p.opacity=load*((snow?.47:.63)+.28*random());
         p.life=p.duration=Math.min(.22,(3.8+1.15*random())/speed);
@@ -705,7 +706,7 @@ export class DriftEffects {
     }
   }
 
-  emit(tire,prev,mix,fx,fz,side,strength,loose,stone,inner=false,drift=0){
+  emit(tire,prev,mix,fx,fz,side,strength,loose,stone,inner=false,drift=0,powder=0){
     this.emitted=true;
     const i=this.smokeIndex++%SMOKE_COUNT, index=i*3, p=this.particles[i];
     const sand=loose===ROOST.sand;
@@ -767,8 +768,8 @@ export class DriftEffects {
       }
       p.size*=.82;
     }else if(snow&&stone){
-      p.vy*=1.32;p.gravity=9;p.life=p.duration=p.vy*.22;
-      p.size*=.68;p.opacity=.98;
+      p.vy*=1.32+.55*powder;p.gravity=9;p.life=p.duration=p.vy*.22;
+      p.size*=.68+.33*powder;p.opacity=.98;
     }else if(p.cloud){
       p.life=p.duration=(snow?1.82:2.04)+.47*rand();
       p.size=(snow?3.52:2.43)*(.69+rand()*.43)*(.48+.56*strength);
@@ -776,10 +777,11 @@ export class DriftEffects {
       p.vy+=.52*rand();
       if(snow){
         p.jet=true;
-        const jet=strength*(4.6+rand()*7.1);
-        const fan=side*strength*(rand()*5.8-.88+drift*2.45);
+        p.size*=1+.4*powder;p.opacity*=1+.38*powder;
+        const jet=strength*(4.6+rand()*7.1+powder*3.1);
+        const fan=side*strength*(rand()*(5.8+powder*4.15)-.88+drift*2.45+1.34*powder);
         p.vx+=fz*fan-fx*jet;p.vz-=fx*fan+fz*jet;
-        p.vy+=strength*(.55+rand()*2.51);
+        p.vy+=strength*(.55+rand()*2.51+powder*2.21);
       }
     }else if(loose===ROOST.water){
       const fan=side*(.6+rand()*2.8)*(.42+strength+drift*.7);

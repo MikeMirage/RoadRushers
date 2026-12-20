@@ -40,7 +40,10 @@ test('personal lap records persist, while total records remain separated by lap 
 });
 test('geometry, width, car and driving conditions partition records; camera and visual theme do not',()=>{
   const base=ctx();
-  for(const patch of [{vehicleId:'velo'},{width:14},{surface:'ice'},{weather:'rain'},{pace:'calm'},{interaction:'contact'},{count:4}])assert.notEqual(ctx(patch).key,base.key);
+  for(const patch of [{vehicleId:'velo'},{width:14},{surface:'ice'},{weather:'rain'},{pace:'calm'},{count:4}])assert.notEqual(ctx(patch).key,base.key);
+  assert.equal(base.interaction,'contact');
+  assert.notEqual(ctx({interaction:'ghost'}).key,ctx({interaction:'contact'}).key);
+  assert.equal(ctx({camera:'chase-rally'}).key,base.key);
   assert.equal(ctx({camera:'chase',theme:'tokyo'}).key,base.key);
   assert.equal(ctx({laps:1,difficulty:'expert'}).key,base.key);
   const {settings,circuit}=setup();const modified={...settings,track:{...settings.track,points:settings.track.points.map(([x,z],i)=>[x+(i===0?2:0),z])}};

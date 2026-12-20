@@ -1,4 +1,4 @@
-import { winterSites,springSnow } from './winter-pass.js';
+import { winterSites,springSnow,powderAt } from './winter-pass.js';
 import { accumulateDamage,impairedVehicle,steeringShake } from './race-damage.js';
 import { sandProfile } from './road-relief.js';
 import { snowPatches, snowSurface, snowTyres } from './snowpack.js';
@@ -51,7 +51,10 @@ function terrainSupport(route,type){
     const d=road.distance-route.widthAt(road.progress)/2;
     const m=road.progress*route.length;
     road.edgeDistance=d;
-    if(spring)road.packed=Math.max(springSnow(spring,m),smoothStep(-.35,1.45,d));
+    if(spring){
+      road.packed=Math.max(springSnow(spring,m),smoothStep(-.35,1.45,d));
+      road.powder=powderAt(spring,m);
+    }
     const elevated=!!deck&&m>=deck.from&&m<=deck.to&&d<=.9;
     road.wood=elevated&&!route.config.nordLoop;
     road.viaduct=elevated&&!!route.config.nordLoop;
@@ -106,13 +109,19 @@ class RaceDrive extends DriveModel {
       this.impaired=impairedVehicle(this.vehicle,wear.severity);
     this.wear=wear;
   }
+  contactSurface(surface,dt){
+    const gripLoss=this.contactSlip;
+    if(!gripLoss)return surface;
+    this.contactSlip=gripLoss>.005?gripLoss*Math.exp(-4.3*dt):0;
+    return {...surface,grip:surface.grip*(1-.74*gripLoss)};
+  }
   stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
-    surface=snowSurface(this,surface);
+    surface=this.contactSurface(snowSurface(this,surface),dt);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     return super.stepHandling(dt,input,surface,weather,activeSurface,pace,throttle);
   }
   stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle){
-    surface=snowSurface(this,surface);
+    surface=this.contactSurface(snowSurface(this,surface),dt);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     return super.stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle);
   }
@@ -140,7 +149,7 @@ class RaceDrive extends DriveModel {
     this.wear=this.impaired=null;
     this.transmission=new AutoBox(this.vehicle.powertrain);
     this.stopHold=0;this.reversing=false;
-    this.contactPulse=null;this.pulseCooldown=0;
+    this.contactPulse=null;this.pulseCooldown=0;this.contactSlip=0;
   }
   // Render-only event. Do not retrigger damage or audio during sustained contact.
   contactKick(nx,nz,strength,trunk=false){
@@ -511,7 +520,7 @@ class RallyDrive extends RaceDrive {
     pose.rockStrike=this.rally.strike;
     pose.offRoad=this.rally.offTime>0;
     pose.edgeDistance=this.road.edgeDistance;
-    if(this.road.packed!=null)pose.packed=this.road.packed;
+    if(this.road.packed!=null){pose.packed=this.road.packed;pose.powder=this.road.powder;}
     pose.recovering=this.rally.penaltyLeft>0;
     return pose;
   }

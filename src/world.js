@@ -15,6 +15,7 @@ import { buildVehicle, preloadVehicles } from './vehicles.js';
 import { CameraRig } from './camera.js';
 import { DriftEffects } from './drift-effects.js';
 import { BrakeEffects } from './brake-effects.js';
+import { DrivingLights } from './drive-light.js';
 import { roadRibbon as ribbon,trackStructures,trackCurbs } from './road-geometry.js';
 import { RivalFleet } from './rival-fleet.js';
 import { GhostView } from './ghost-view.js';
@@ -87,6 +88,7 @@ export class World {
     this.cameraReady = false;
     this.cameraRig = new CameraRig();
     this.brakeEffects = new BrakeEffects(this.scene);
+    this.drivingLights = new DrivingLights(this.scene);
     window.addEventListener('resize', () => {
       this.renderer.setSize(innerWidth, innerHeight);
       this.camera.aspect = innerWidth / innerHeight;
@@ -128,6 +130,7 @@ export class World {
     this.shadowReady=false;
     this.tyreContact?.atlas.bind(model,this.fleet);
     this.brakeEffects.bind(model);
+    this.drivingLights?.bind(model);
     this.driftEffects?.bind(model);
   }
 
@@ -299,9 +302,10 @@ export class World {
       active?.suspension?.update();
       if(active?.reflection)active.reflection.value.z=this.weatherId==='night'?1:this.alpineDusk||0;
       if(running)this.vehicleModel.power?.update({dt,speed:drive.speed*3.6,transmission:drive.transmission,
+        lightSpill:this.drivingLights.spill,
         throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }
-    if(running&&!drive.hero)this.rally?.update(dt,drive,this.vehicleModel);
+    if(running&&!drive.hero)this.rally?.update(dt,drive,this.vehicleModel,this.fleet?.session);
     this.underpassMarker.visible=!flip&&!drive.sink&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
     if(this.underpassMarker.visible){
       const road=this.circuit.at(drive.progress||0);
@@ -338,7 +342,10 @@ export class World {
     this.ghost?.updateLOD?.(this.camera,height);
     if(this.effectsEnabled&&this.rallyStage==='snow')this.driftEffects?.lightSnow?.(this.sun,this.hemisphere);
     if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId),this.circuit.config,this.sunOffset,this.sun.color,this.rally?.at,alpha);
-    this.brakeEffects.update(drive,this.circuit,running);
+    const braking=this.brakeEffects.update(drive,this.circuit,running,false);
+    const darkness=this.weatherId==='night'?1:this.alpineDusk||0;
+    this.drivingLights.update(drive,animateWeather&&!this.cameraRig.reducedMotionQuery?.matches?dt:0,
+      darkness,this.weatherId,this.effectsEnabled,braking,sink?.depth);
     if(this.fleet){
       if(this.fleet.fleets)for(const f of this.fleet.fleets)f.group.visible=!drive.hero;
       else this.fleet.group.visible=!drive.hero;
@@ -374,5 +381,6 @@ export class World {
     this.occlusion?.reset();
     if(!recovery)this.driftEffects?.reset();
     this.brakeEffects.reset();
+    this.drivingLights.reset();
   }
 }

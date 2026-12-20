@@ -64,16 +64,20 @@ export function dressSunrise(circuit,root,ground,s,random,{point,rocks,tree,cabi
         }
       }
     }
-    // Sparse slalom panels, a double line in the snow and a deeper forest
-    // behind them. No red/white circuit kerbs or artificial road on the piste.
-    for(let m=s.esqui+4,i=0;m<s.fiesta;m+=23,i++){
-      for(const dz of [-.76,.76]){
-        const p=point(m+dz,side,.67);
-        add(panel,p.x,p.y+.98,p.z,.06,2.21,.06,side<0?blue:paint,p.heading);
+    // Staggered gates inside the ski run. All four pieces hinge at the same
+    // snow contact, including if a cloth and its poles span adjacent tiles.
+    for(let m=s.esqui+15,i=0;m<s.fiesta-8;m+=29,i++){
+      if(side!==(i%2?-1:1))continue;
+      const width=circuit.widthAt(m/end);
+      const offset=Math.min(width*.27,4.1)+.4*Math.sin(i*1.8);
+      const p=point(m,side,offset-width/2),tint=side<0?blue:paint;
+      const base=rallyAnchor('flag',p.x,p.y,p.z,.86,2.13);
+      base.slalom=true;
+      for(const x of [-.83,.83]){
+        add(panel,p.x+x*p.normal.x,p.y+1,p.z+x*p.normal.z,.071,2.18,.071,tint,p.heading,base);
       }
-      const p=point(m,side,.67);
-      add(panel,p.x,p.y+1.49,p.z,.05,.81,1.55,side<0?blue:paint,p.heading);
-      add(panel,p.x,p.y+1.21,p.z,.06,.065,1.55,0xffffff,p.heading);
+      add(panel,p.x,p.y+1.48,p.z,1.68,.78,.052,tint,p.heading,base);
+      add(panel,p.x,p.y+1.27,p.z,1.66,.085,.067,0xffffff,p.heading,base);
     }
     for(let m=s.fiesta-5;m<end-32;m+=10.8){
       chalet(m,side,5.85+random()*1.1,.96+random()*.21);

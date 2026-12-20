@@ -13,7 +13,7 @@ export const awardName=p=>p.gift?modelName(p.gift):p.credits?p.credits+' CR':'+'
 export function freeGrid(vehicleId,trackId='puerto'){
   return {vehicleId,trackId,mode:'race',count:4,laps:1,difficulty:'novice',
     carCategory:'same-model',weather:'clear',surface:'track',pace:'normal',
-    width:'original',interaction:'ghost',fieldLevels:'uniform'};
+    width:'original',interaction:'contact',fieldLevels:'uniform'};
 }
 
 export function nextLesson(step,{steer,brake}){

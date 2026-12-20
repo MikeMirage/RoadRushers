@@ -121,12 +121,20 @@ function skyLayer(uniforms){
         gl_Position=vec4(position.xy,1.,1.);
       }`,fragmentShader:atmosphere+`
       uniform vec3 prlHorizon;
+      uniform float prlNight;
       varying vec3 prlRay;
       void main(){
         vec3 ray=normalize(prlRay);
         float layer=prlCloud(cameraPosition.xz+ray.xz*42./max(.04,ray.y));
-        vec3 blue=mix(prlHorizon,vec3(.18,.47,.91),smoothstep(.0,.78,ray.y));
-        vec3 cloud=mix(prlHorizon,vec3(1.44,1.42,1.38),layer);
+        float night=max(prlNight,1.-smoothstep(.045,.32,max(prlHorizon.r,prlHorizon.g)));
+        vec3 zenith=mix(vec3(.086,.395,.885),vec3(.004,.008,.033),night);
+        vec3 blue=mix(prlHorizon,zenith,smoothstep(.0,.48,ray.y));
+        // Wispy high haze at optical infinity, independent of the low cloud
+        // field. A pan or a fast downhill run should never drag it with the car.
+        vec2 high=ray.xz*2.2+vec2(.0008*prlClock,ray.y*2.6);
+        float veil=texture2D(prlField,high).r*.7+texture2D(prlField,high*2.3).r*.3;
+        blue=mix(blue,prlHorizon,smoothstep(.46,.71,veil)*.58*smoothstep(.05,.29,ray.y));
+        vec3 cloud=mix(prlHorizon,mix(vec3(1.44,1.42,1.38),vec3(.1,.14,.21),night),layer);
         gl_FragColor=vec4(mix(blue,cloud,layer*smoothstep(0.,.14,ray.y)),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -225,10 +233,10 @@ export class EnvironmentLook{
       w.driftEffects.windX=.39+u.prlWind.value.x*wind*data.windSpeed*.065;
       w.driftEffects.windZ=-.18+u.prlWind.value.y*wind*data.windSpeed*.065;
     }
-    if(this.sky)this.sky.visible=!!data.clouds;
-    if(!this.snowy&&!wind&&!data.clouds&&data.shadow==='#ffffff')return;
+    if(!this.sky){this.sky=skyLayer(u);scene.add(this.sky);}
+    this.sky.visible=!!data.clouds||w.cameraRig.mode==='chase-rally';
     u.prlField.value??=cloudField();
-    if(data.clouds&&!this.sky){this.sky=skyLayer(u);scene.add(this.sky);}
+    if(!this.snowy&&!wind&&!data.clouds&&data.shadow==='#ffffff')return;
     const terrain=w.environment.getObjectByName('rally-terrain')?.material;
     const materials=[terrain,...(w.roadMesh.visible?w.roadMaterials:[])];
     for(const m of materials){
@@ -280,6 +288,7 @@ export class EnvironmentLook{
   }
   tick(dt,pose){
     if(this.pass&&pose)this.updatePass(pose);
+    if(this.sky)this.sky.visible=this.uniforms.prlWeather.value.x>0||this.world.cameraRig.mode==='chase-rally';
     const reduce=this.world.cameraRig.reducedMotionQuery?.matches;
     if(!reduce){
       const u=this.uniforms,step=Math.min(.05,dt);

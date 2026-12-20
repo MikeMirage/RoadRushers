@@ -111,6 +111,7 @@ export class RallyInteraction {
     this.scene=scene;this.root=root;this.at=root.userData.rallyAt;
     this.snow=stageType(circuit.config)==='snow';
     this.cells=new Map();this.moved=new Map();this.active=new Set();
+    this.gates=[];
     this.last=null;this.touching=new Set();this.frame=new Set();
     this.transform=new T.Matrix4();this.matrix=new T.Matrix4();
     this.pose={};this.pivot=new T.Object3D();
@@ -128,6 +129,7 @@ export class RallyInteraction {
       if(prop.kind==='rock'&&prop.radius>=LOOSE_RADIUS)continue;
       if(!prop.pieces.length)continue;
       const entry={prop,x:prop.x,z:prop.z,y:prop.y};
+      if(prop.slalom)this.gates.push(entry);
       if(isTrunk(prop))trunks.set(prop,entry);
       this.insert(entry);
       this.maxRadius=Math.max(this.maxRadius,prop.radius);
@@ -189,7 +191,7 @@ export class RallyInteraction {
     item.axis=new T.Vector3().crossVectors(up,new T.Vector3(ax,0,az));
     if(p.kind==='flag'){
       // A spring-loaded base gives way but never impedes a rally excursion.
-      item.angle=Math.min(1.36,.48+speed*.046);
+      item.angle=p.slalom?1.55:Math.min(1.36,.48+speed*.046);
     }else if(p.kind==='rock'){
       const v=Math.min(13,speed*(.72-p.radius*.64));
       item.vx=ax*v;item.vz=az*v;item.vy=v*.32;
@@ -235,12 +237,12 @@ export class RallyInteraction {
       if(this.touching.has(item))item.time=Math.min(item.time,.14);
       const released=Math.max(0,item.time-.14);
       if(released>1.18){
-        setPiece(p.pieces[0],item.rest[0]);
+        p.pieces.forEach((piece,i)=>setPiece(piece,item.rest[i]));
         this.active.delete(item);
         this.moved.delete(item);
         return;
       }
-      const angle=item.angle*smoothstep(item.time,0,.14)*Math.cos(10*released)*Math.exp(-4.6*released);
+      const angle=item.angle*smoothstep(item.time,0,p.slalom?.065:.14)*Math.cos(10*released)*Math.exp(-4.6*released);
       pivot.quaternion.setFromAxisAngle(item.axis,angle);
     }else if(item.angle){
       const t=Math.min(1,item.time/.89);
@@ -260,7 +262,27 @@ export class RallyInteraction {
   }
   // Sweep a rounded car footprint between render samples. A discontinuity
   // during automatic recovery never mows down the scenery on the return.
-  update(dt,drive,model){
+  // Fold a gate once even if several cars pass through together. Only
+  // test nearby ski gates, without touching rocks, fans or ghost runs.
+  rivalGates(drive,rivals,dt){
+    for(const item of this.gates){
+      if(Math.abs(item.x-drive.x)>80||Math.abs(item.z-drive.z)>80)continue;
+      for(const rival of rivals){
+        const r=rival.replayPose??rival.drive;
+        const dx=item.x-r.x,dz=item.z-r.z;
+        if(Math.abs(dx)>9||Math.abs(dz)>9||!r.grounded||r.offStage||Math.abs(item.y-r.y)>2)continue;
+        const fx=Math.sin(r.heading),fz=Math.cos(r.heading);
+        const back=Math.max(0,Math.min(dt,-(dx*r.vx+dz*r.vz)/Math.max(1,r.vx*r.vx+r.vz*r.vz)));
+        const x=dx+back*r.vx,z=dz+back*r.vz;
+        const half=(rival.drive.vehicle.bodyWidth||1.7)*.5;
+        if(Math.abs(x*fz-z*fx)>half+item.prop.radius||Math.abs(x*fx+z*fz)>1.88)continue;
+        if(!this.touching.has(item)&&!this.frame.has(item))this.contact(item,r);
+        this.frame.add(item);
+        break;
+      }
+    }
+  }
+  update(dt,drive,model,session){
     if(this.model!==model){
       this.damage?.dispose();this.model=model;
       this.damage=model?createRallyDamage(this.scene,model,(p,base)=>{
@@ -312,6 +334,7 @@ export class RallyInteraction {
         }
       }
     }
+    if(this.gates.length&&session?.interaction==='contact')this.rivalGates(drive,session.rivals,dt);
     const previous=this.touching;this.touching=this.frame;this.frame=previous;
     if(contact){this.last??={};this.last.x=x;this.last.z=z;}else this.last=null;
     for(const item of this.active)this.animate(item,dt);

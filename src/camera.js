@@ -28,6 +28,7 @@ export class CameraRig {
 
   update(dt, drive, mode = 'topdown', reset = false, aspect = 16 / 9, circuit) {
     this.updateContact(dt,drive,reset);
+    if(mode==='chase-rally')return this.updateRally(dt,drive,reset,aspect,circuit);
     if(this.timeAttack && mode==='chase-high' && circuit && !this.reducedMotionQuery?.matches) {
       return this.updateTimeAttack(dt,drive,reset,aspect,circuit);
     }
@@ -63,6 +64,39 @@ export class CameraRig {
     this.fov = initialize ? fov : MathUtils.damp(this.fov, fov, 4, dt);
     this.initialized = true;
     this.mode=mode;
+    return this;
+  }
+
+  // Low chase boom. Follow momentum through a slide and keep the chassis
+  // anchored to the lower third, even when the road turns under a crest.
+  updateRally(dt,drive,reset,aspect,circuit){
+    const snap=reset||!this.initialized||this.mode!=='chase-rally'||drive.respawned;
+    const quiet=this.reducedMotionQuery?.matches;
+    const speed=Math.hypot(drive.vx,drive.vz),pace=quiet?.45:MathUtils.smoothstep(speed,2,40);
+    const portrait=MathUtils.clamp((1.32-aspect)/.88,0,1);
+    const angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+    const slip=angle(Math.atan2(drive.vx,drive.vz)-drive.heading);
+    const course=drive.heading+(drive.reversing?0:.73*MathUtils.clamp(slip,-1,1)*MathUtils.smoothstep(speed,1,6));
+    const lag=angle(this.travelHeading-course);
+    this.travelHeading=course+(snap?0:MathUtils.clamp(lag*Math.exp(-(quiet?12:6.4)*dt),-.56,.56));
+    const sx=Math.sin(this.travelHeading),sz=Math.cos(this.travelHeading);
+    const distance=6.35+2.8*portrait+pace*1.32;
+    const u=drive.progress??drive.road?.progress;
+    const road=circuit&&Number.isFinite(u)?circuit.at(u):null;
+    const y=drive.y||0;
+    const slope=road?MathUtils.clamp((road.grade||0)*Math.cos(road.heading-this.travelHeading),-.34,.34):0;
+    const height=2.82+.67*portrait+.29*pace;
+    const rise=Math.max(2.12,height-slope*distance*.84);
+    this.boomHeight=snap?rise:MathUtils.damp(this.boomHeight,rise,8,dt);
+    this.position.set(drive.x-distance*sx,y+this.boomHeight,drive.z-distance*sz);
+    // Aim above the roof by an angular offset. Vertical FOV widens at speed
+    // without moving the visual anchor on narrow screens.
+    const aperture=50+8*portrait+8*pace;
+    this.fov=snap?aperture:MathUtils.damp(this.fov,aperture,4,dt);
+    const dip=Math.atan2(this.boomHeight-.66,distance)-Math.atan((.31-.06*portrait)*Math.tan(this.fov*Math.PI/360));
+    this.look.set(drive.x,this.position.y-distance*Math.tan(dip),drive.z);
+    this.focus.copy(this.look);
+    this.mode='chase-rally';this.initialized=true;
     return this;
   }
 
@@ -182,7 +216,7 @@ export class CameraRig {
   }
 
   updateOverhead(dt,drive,mode,reset,aspect,circuit){
-    const initialize=reset||!this.initialized,velocity=this.velocity.set(drive.vx,0,drive.vz),speed=velocity.length(),raisedChase=mode==='chase-high';
+    const initialize=reset||!this.initialized||this.mode==='chase-rally',velocity=this.velocity.set(drive.vx,0,drive.vz),speed=velocity.length(),raisedChase=mode==='chase-high';
     this.car.set(drive.x,(drive.y||0)+.5,drive.z);
     const distance=Math.min(12,speed*.45);
     this.desiredLead.copy(velocity).multiplyScalar(speed>.01?distance/speed:0);

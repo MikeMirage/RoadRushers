@@ -42,6 +42,18 @@ test('contacts transfer momentum and separate bumpers without adding bounce ener
   assert.ok(contacts>0);assert.ok(a.vz<20&&b.vz>0);assert.ok(b.z-a.z>before);assert.ok(a.vz*a.vz+b.vz*b.vz<=400.001);assert.ok(Number.isFinite(a.x));
 });
 
+test('a side contact shared along both doors conserves momentum without a false spin',()=>{
+  const c=new Circuit(kitConfig([{id:'straight-long',length:150}]));
+  const a=new DriveModel(c,VEHICLES[0]),b=new DriveModel(c,VEHICLES[1]);
+  a.reset(c,.3,-.75);b.reset(c,.3,.75);
+  a.vx=4;
+  const massA=a.vehicle.handling.mass,massB=b.vehicle.handling.mass;
+  assert.ok(resolveCarContacts([{drive:a},{drive:b}],c)>0);
+  assert.ok(a.vx<4&&b.vx>0);
+  assert.ok(Math.abs(massA*a.vx+massB*b.vx-4*massA)<1e-6);
+  assert.ok(Math.abs(a.angularSpeed)+Math.abs(b.angularSpeed)<1e-7);
+});
+
 test('cars crossing at different bridge heights never collide',()=>{
   const c=makeRaceTrack(tracks[4]).circuit,cross=c.layout.crossings[0],a=new DriveModel(c),b=new DriveModel(c);
   a.reset(c,cross.lowerProgress);b.reset(c,cross.upperProgress);a.vz=10;b.vx=-10;

@@ -16,6 +16,21 @@ test('a grounded drift emits pooled smoke and persistent ground marks, then clea
  effect.reset();assert.equal(effect.trailGeometry.drawRange.count,0);assert.equal(effect.smoke.visible,false);assert.equal(effect.activeCount,0);
 });
 
+test('powder deepens the wheel cloud and climbing throws more snow at the same speed',()=>{
+ const spray=(powder,vy)=>{
+  const fx=new DriftEffects(new Scene(),new Texture());
+  const pose={x:0,y:0,z:0,vx:0,vz:22,speed:22,vy,heading:0,grounded:true,packed:1,powder,slip:0};
+  for(let i=0;i<40;i++){
+   pose.z+=pose.speed/60;
+   fx.update(1/60,pose,true,'track',{id:'world-norway'});
+  }
+  return fx.particles.filter(p=>p.life>0&&p.cloud).reduce((sum,p)=>sum+p.size*p.opacity,0);
+ };
+ const packed=spray(0,0),deep=spray(1,0);
+ assert.ok(packed>0&&deep>1.7*packed);
+ assert.ok(spray(1,3)>deep*1.1);
+});
+
 for(const id of ['world-sahara','world-norway','world-reunion']){
  test(id+' prints both tyres on sloping terrain, never draws across water and keeps a settling plume',()=>{
   const fx=new DriftEffects(new Scene(),new Texture())
