@@ -1,4 +1,4 @@
-import {gain} from './car-progression.js';
+import {gain,kitPerformance} from './car-progression.js';
 import {groups,band} from './economy-catalog.js';
 export {groups};
 export const BALANCE_VERSION='local-2.0';
@@ -51,14 +51,32 @@ export function usefulCardsLeft(s,id){
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
 export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
 /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
-export function upgradedVehicle(vehicle,level=1,cap=5,components){
+export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
  const n=Math.max(1,Math.min(5,level,cap));
  // A capped league admits only the grades covered by its regulation.
  const boost=i=>n<i+2?0:gain(i,Math.min(components?.[i]??1,cap-i-1))/1000;
- const force=1+boost(0)+boost(1),steer=1+boost(3);
- const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed,grip:vehicle.grip*(1+boost(2)),response:vehicle.response*steer};
- if(vehicle.handling)v.handling={...vehicle.handling,engineForce:vehicle.handling.engineForce*force,steeringRate:vehicle.handling.steeringRate*steer};
+ const tune=kitPerformance(kit,cap);
+ const force=1+boost(0)+boost(1)+tune.force/100,steer=1+boost(3)+tune.steer/100;
+ const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed*(1+tune.speed/100),
+  grip:vehicle.grip*(1+boost(2)+tune.grip/100),response:vehicle.response*steer};
+ if(tune.tyres&&kit.tires)v.tyres=tune.tyres;
+ if(tune.braking)v.brakePower=1+tune.braking/100;
+ if(vehicle.handling){
+  v.handling={...vehicle.handling,engineForce:vehicle.handling.engineForce*force,steeringRate:vehicle.handling.steeringRate*steer};
+  // Result records are grouped by handling. Include the actual compound
+  // so an old lap on a different setup is not used as a like-for-like ghost.
+  if(v.tyres)v.handling.tyres=v.tyres;
+  if(v.brakePower)v.handling.brakeForce*=v.brakePower;
+ }
  return v;
+}
+
+// A quick practice can test a build. Loans, challenges and qualifying runs
+// never read a personal kit, even when the same model is in the garage.
+export function playerVehicle(vehicle,attempt,readKit){
+ if(!attempt||attempt.loan||attempt.vehicleId!==vehicle.id)return upgradedVehicle(vehicle);
+ const personal=attempt.mode==='race'||attempt.eventId==='quick';
+ return upgradedVehicle(vehicle,attempt.level,attempt.cap,attempt.components,personal?readKit(vehicle.id):null);
 }
 
 /** A completed recovery race funds at least one fifth of the highest open entry. */

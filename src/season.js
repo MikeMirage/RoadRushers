@@ -50,7 +50,7 @@ export function buyPack(league,expectedDay){
   });
 }
 
-export const packExtras={neon:'Neón',flame:'Llamarada',wing:'Alerón',turbo:'Turbo visual'};
+export const packExtras={neon:'Neón',flame:'Llamarada',wing:'Alerón',turbo:'Turbo'};
 export const cardPacks=[
   {id:'small',name:'Small Pack',cost:150,models:1,each:4},
   {id:'medium',name:'Medium Pack',cost:450,models:2,each:7},

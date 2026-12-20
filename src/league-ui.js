@@ -315,7 +315,7 @@ function carDetail(v,league) {
     </section>
     <section class="pit-block">
       ${heading(owned?(need?`Nivel ${n} → ${n+1}`:'Nivel máximo'):'Desbloqueo gratis','')}
-      ${owned&&need?`<p>${['Motor · Aceleración +1,5 %','Transmisión · Paso previo a neumáticos, sin cambio de velocidad','Neumáticos · Agarre +1,5 %','Suspensión · Respuesta +1,5 %'][n-1]}</p>`:''}
+      ${owned&&need?`<p>${['Motor · Aceleración +1,5 %','Transmisión · Fuerza de motor +0,5 %','Diferencial · Agarre +1,5 %','Suspensión · Respuesta +1,5 %'][n-1]}</p>`:''}
       ${need?`<div class="pit-between"><span>Cartas</span><b>${Math.min(cards,need)} / ${need}</b></div>${bar('Cartas para '+esc(carName(v.id)),cards,need)}`:''}
       ${need&&cards>need?`<p>Conservas ${cards-need} cartas para mejoras.</p>`:''}
       ${g.gate?.remaining?`<div class="pit-between"><span>Carreras con premio</span><b>${g.gate.count} / ${g.gate.goal}</b></div>${bar('Carreras',g.gate.count,g.gate.goal)}`:''}

@@ -8,7 +8,7 @@ import {developerWorkshop} from '../src/developer.js';
 import {useWorkshopStorage} from '../src/test-profile.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {workshopThumb} from '../src/workshop-thumbs.js';
-import {quotePart,installPart} from '../src/workshop-store.js';
+import {quotePart,installPart,gridTyres,refitTyres} from '../src/workshop-store.js';
 
 function profile(t){
   const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
@@ -23,6 +23,40 @@ function profile(t){
   return {storage,map,league,quote};
 }
 
+test('offroad is available first, grid refits are free and cannot spend a pack or wallet',async t=>{
+  const {league,quote,storage}=profile(t);
+  await installPart(league,quote('tires',3));
+  const after=league.state.credits;
+  assert.equal(after,540);
+  assert.deepEqual(gridTyres(league,'coda').map(q=>q.value),[0,3]);
+  await refitTyres(league,'coda',0);
+  await refitTyres(league,'coda',3);
+  await assert.rejects(refitTyres(league,'coda',2));
+  await assert.rejects(refitTyres(league,'borough',0));
+  league.transaction(s=>{s.packItems={tires:true};});
+  await assert.rejects(refitTyres(league,'coda',2));
+  assert.equal(league.state.packItems.tires,true);
+  assert.equal(new League(storage).state.credits,after);
+  assert.equal(resolveWorkshopKit('coda').tires,3);
+});
+test('legacy slick purchases are credited, flames never fit a performance exhaust',async t=>{
+  const {league,quote}=profile(t);
+  league.transaction(s=>{s.levels.coda=5;s.components={coda:{tires:{owned:3,grade:3}}};});
+  assert.equal(quote('tires',2).price,0);
+  await refitTyres(league,'coda',2);
+  assert.equal(resolveWorkshopKit('coda').tires,2);
+  await installPart(league,quote('flame',2));
+  assert.equal(resolveWorkshopKit('coda').exhaust,0);
+  assert.equal(league.state.credits,600);
+});
+test('only tyres can be swapped among performance parts between cup stages',async t=>{
+  const {league,quote}=profile(t);
+  await installPart(league,quote('tires',1));
+  league.begin('club','coda');
+  await assert.rejects(installPart(league,quote('turbo',2)),/competición/);
+  await refitTyres(league,'coda',0);
+  assert.equal(resolveWorkshopKit('coda').tires,0);
+});
 test('trying designs is free, installation is charged once per slot and survives reload',async t=>{
   const {storage,map,league,quote}=profile(t);
   const initial=new Map(map),order=quote('skin','raptor-mesa');
