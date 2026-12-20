@@ -1,44 +1,86 @@
-import {OFF_COURSE_LIMIT} from './rally-stage.js';
-
-// A fixed obstacle catching the outside shoulder of a moving car can
-// lift that side. A head-on collision has no leverage around its long axis.
+// A low, solid obstacle has to catch a loaded shoulder. A scrape has
+// little closing speed and a square impact has almost no roll moment.
 export function trip(car,closing,side,halfWidth){
-  const r=car.rally;
-  const lateral=closing*Math.abs(side);
-  // A tyre caught almost side-on can trip the car at a slightly lower
-  // normal speed than a bumper strike. A scrape still needs real impulse.
-  const minimum=13-Math.max(0,Math.abs(side)-.6)*2.5;
-  if(r.roll||r.sink||r.offTime>OFF_COURSE_LIMIT-1.5||car.speed<19||
-     closing<minimum||Math.abs(side)<.34||lateral<8.5)return;
-  const energy=Math.min(1,(lateral-8.5)/6);
-  r.roll={age:0,duration:1.02+.16*energy,sign:Math.sign(side),halfWidth,energy};
+  const r=car.rally,leverage=Math.abs(side),lateral=closing*leverage;
+  if(r.roll||r.sink||car.speed<21.5||closing<17||leverage<.43||lateral<10.15)return;
+  // Equivalent rounded body rotating about the loaded tyre, per unit mass.
+  // Limit the share of the impact that can become angular motion.
+  const h=.68*halfWidth,inertia=.86*(halfWidth**2+h**2);
+  const kick=Math.min(5.45,lateral*.38)*Math.sqrt(halfWidth);
+  r.roll={age:0,sign:Math.sign(side),halfWidth,h,inertia,omega:kick/Math.sqrt(inertia),
+    angle:0,previousAngle:0,contacts:0,rest:false,yaw:-Math.sign(side)*Math.min(1.55,lateral*.1)};
 }
 
-// Rotate around the cabin instead of the tyre contact line. The centre
-// follows a ballistic arc, bounded below by the rotated support rectangle.
-export function rollPose(state){
-  const u=Math.min(1,state.age/state.duration);
-  const phase=2*Math.PI*u;
-  // The tyre climbs first, the shell tucks in mid-air, the suspension
-  // takes the last part of the rotation. One full turn at any tick rate.
-  const roll=state.sign*(phase-.48*Math.sin(phase));
-  const centre=.72*state.halfWidth;
-  const pitch=(.13+.09*state.energy)*Math.sin(phase);
-  const rise=4.905*state.duration**2*u*(1-u);
-  const support=state.halfWidth*Math.abs(Math.sin(roll))+centre*(Math.abs(Math.cos(roll))-1);
-  const lift=centre*(1-Math.cos(roll))+Math.max(rise,support);
-  return {lift,roll,pitch};
+const quarter=Math.PI/2,gravity=9.81;
+function pivot(spin,dt){
+  const {angle,h,halfWidth:w,inertia}=spin;
+  // Gravity first resists the tilt, then pulls the body down past the
+  // balance point. At each new face, width and height swap roles.
+  const face=Math.floor(angle/quarter),a=angle-face*quarter;
+  const lever=face%2?h*Math.cos(a)-w*Math.sin(a):w*Math.cos(a)-h*Math.sin(a);
+  const accel=-gravity*lever/inertia;
+  spin.angle+=spin.omega*dt+.5*accel*dt*dt;
+  spin.omega+=accel*dt;
+  const next=Math.floor(spin.angle/quarter);
+  if(next===face)return;
+
+  // The shoulder digs in unless enough kinetic energy survives to lift
+  // the roof edge over the next crest. Otherwise absorb the blow locally.
+  const axis=Math.max(next,face)*quarter;
+  const crest=gravity*(Math.hypot(w,h)-w);
+  const through=spin.contacts===0&&.5*inertia*(spin.omega*.57)**2>crest;
+  spin.contacts++;
+  if(spin.contacts===1||axis===Math.PI&&spin.contacts===2){
+    spin.hit={strength:Math.min(1,Math.abs(spin.omega)*.32)};
+  }
+  spin.omega*=through?.76:.21;
+  if(Math.abs(spin.omega)<.36){
+    spin.angle=axis;spin.omega=0;spin.rest=true;
+  }else spin.angle=axis+(spin.angle-axis)*(through?.76:.21);
+}
+
+// Draw around the centre of mass, keeping the lowest edge on the terrain.
+// Render dimensions can differ from the homologated handling profile.
+export function rollPose(spin,alpha=1,width=spin.halfWidth,height=spin.h*2){
+  const roll=spin.sign*(spin.previousAngle+(spin.angle-spin.previousAngle)*alpha);
+  const sin=Math.sin(roll),cos=Math.cos(roll);
+  const lift=width*Math.abs(sin)+height*Math.max(0,-cos);
+  return {roll,lift,offset:height*.5*sin,pitch:.064*Math.sin(2*Math.abs(roll))};
+}
+
+// World units before the workshop's per-chassis race scale. The body
+// rests on the fender/roof, ignoring mirrors and detachable accessories.
+const roofHeight={raptor:1.92,apex:1.56,stratos:1.34,velo:1.18,'c7-sport':1.30,s15:1.37};
+export function placeWreck(group,drive,model){
+  const opt=model?.serviceCar?.opt,scale=opt?model.wheelRadius/opt.radius:1;
+  const w=opt?(opt.axle+opt.width*.5)*scale:undefined;
+  const h=roofHeight[opt?.id]*scale||undefined;
+  const {lift,offset,roll,pitch}=rollPose(drive.rollover,drive.rollAlpha,w,h);
+  group.rotation.set(-drive.pitch,drive.heading,drive.roll,'YXZ');
+  group.translateX(offset);
+  group.translateY(lift);
+  group.rotateX(pitch);
+  group.rotateZ(roll);
+  // The parent already owns the bank and slope. Suppress tyre contacts
+  // and suspension on the child rig while it is on its side or roof.
+  return {...drive,pitch:0,roll:0,grounded:false};
 }
 
 export function rollTick(car,dt){
-  const r=car.rally,spin=r.roll;
+  const spin=car.rally.roll;
   for(const k in car.previousPose)car.previousPose[k]=car[k];
-  spin.age+=dt;
-  // Keep just the velocity left by the rock solver. Steering, throttle
-  // and checkpoint collection resume only after the landing.
-  const drag=1.66,decay=Math.exp(-drag*dt);
+  spin.age+=dt;spin.previousAngle=spin.angle;
+  // Substeps keep the impact energy independent of 60/120 Hz simulation.
+  const steps=Math.ceil(dt*240);
+  for(let i=0;i<steps&&!spin.rest;i++)pivot(spin,dt/steps);
+
+  // The body skids with its post-impact momentum. Sand arrests the slide
+  // rapidly once a flank digs in. No engine force or automatic steering.
+  const drag=spin.contacts?5.8:1.9,decay=Math.exp(-drag*dt);
   car.x+=car.vx*(1-decay)/drag;car.z+=car.vz*(1-decay)/drag;
-  car.vx*=decay;car.vz*=decay;
+  car.heading+=spin.yaw*(1-decay)/drag;
+  car.vx*=decay;car.vz*=decay;spin.yaw*=decay;
+  if(Math.hypot(car.vx,car.vz)<.09)car.vx=car.vz=spin.yaw=0;
   car.speed=Math.hypot(car.vx,car.vz);
   car.road=car.circuit.nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
   car.y=car.road.y;
@@ -49,11 +91,4 @@ export function rollTick(car,dt){
   car.bodyPitch=car.bodyRoll=car.heave=car.landing=0;
   car.braking=false;
   car.transmission.step(dt,car.speed,0);
-  if(spin.age+1e-9<spin.duration)return;
-  r.roll=null;
-  car.landing=.72+.26*spin.energy;
-  car.heave=-.052*car.landing;
-  car.rollVelocity=spin.sign*.54;
-  car.pitchVelocity=-.32*car.landing;
-  car.edgeCooldown=.19;
 }

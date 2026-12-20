@@ -1,4 +1,5 @@
 import { rallyAnchor } from './rally-anchors.js';
+import { addTrestle,timberCrossing } from './sahara-bridge.js';
 import { copperCanyon } from './copper-canyon.js';
 import { stageType, venueId, bankHeight } from './rally-stage.js';
 import * as THREE from 'three';
@@ -84,16 +85,21 @@ const sea=-1.02;
 function groundField(circuit,stage) {
   const box=new THREE.Box3().setFromPoints(circuit.samples).expandByScalar(64);
   const {x:x0,z:z0}=box.min;
-  const step=Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
+  // Sample the tyre path finely enough to resolve the short dune crests.
+  const step=circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
   const w=Math.ceil((box.max.x-x0)/step)+1,h=Math.ceil((box.max.z-z0)/step)+1;
   const clear=new Float32Array(w*h).fill(46);
   const trail=stage?new Float32Array(w*h*3):null;
   const heights=stage?new Float32Array(w*h):null;
+  const dunes=circuit.config.saharaRoute?circuit.layout.sections.filter(s=>s.spec.id==='bumps'):[];
+  const wind=dunes.length?new Float32Array(w*h):null;
   for(let k=0;k<circuit.count;k+=3) {
     const p=circuit.samples[k],half=circuit.widthAt(k/circuit.count)*.5;
     const end=circuit.samples[Math.min(k+3,circuit.count)];
     const dx=end.x-p.x,dz=end.z-p.z,len=Math.hypot(dx,dz)||1;
     const slope=stage?Math.tan(circuit.at(k/circuit.count).bank||0):0;
+    const m=k*circuit.length/circuit.count;
+    const rough=dunes.reduce((value,s)=>Math.max(value,ramp(s.from-8,s.from+1,m)*(1-ramp(s.to-1,s.to+8,m))),0);
     const gx=(p.x-x0)/step,gz=(p.z-z0)/step,r=(half+46)/step;
     const endX=Math.min(w-1,Math.floor(gx+r)),endZ=Math.min(h-1,Math.floor(gz+r));
     for(let j=Math.max(0,Math.ceil(gz-r));j<=endZ;j++){
@@ -109,6 +115,7 @@ function groundField(circuit,stage) {
         const d=Math.sqrt((x-t*dx)**2+(z-t*dz)**2)-half;
         if(d>=clear[index])continue;
         clear[index]=d;
+        if(wind)wind[index]=rough;
         const side=(x*dz-z*dx)/len;
         trail[index*3]=side;trail[index*3+1]=half;
         heights[index]=p.y+t*(end.y-p.y)+slope*side+
@@ -116,7 +123,7 @@ function groundField(circuit,stage) {
       }
     }
   }
-  return {x0,z0,w,h,step,clear,trail,heights};
+  return {x0,z0,w,h,step,clear,trail,heights,wind};
 }
 
 // A tiny seamless tile adds directional wind ripples on dunes and broken
@@ -244,6 +251,11 @@ const canyonFloor=`
   vec3 bed=bedTint*(1.113+.035*waves+.023*breath+.38*sandGrain);
   bed=bed*(1.+.176*lighter*drag*shoulderCut)*mix(vec3(1.),vec3(.37,.112,.13),imprint);
   vec3 dry=mix(bed,looseSurface,smoothstep(-.077,.394,edge));
+  dry*=1.+vOchre.x*vec3(.038,.30,.49);
+  // Wind-scoured, lighter sand intrudes onto the washboard in partial fans.
+  float windrow=sin(dot(q,vec2(1.21,3.53))+.98*breath+1.09*waves+.21*ripple);
+  float duneWash=vOchre.y*smoothstep(-.45,.9,breath+.5*waves+.17*wind);
+  dry*=1.+duneWash*(.12*windrow+.038*ledges+.051);
   float ao=clamp(cuts*.29+(.32+.38*sunward)*stepFace+.38*scarp+.23*scatter*(cuts+shoulder),0.,.87);
   dry=mix(dry,dry*vec3(.215,.106,.28),ao);
   float bankShadow=clamp(sunward*(.81*lipShade+.48*stepFace+.58*scarp),0.,.95);
@@ -379,6 +391,7 @@ const jungleReflection=`
 function paintTrail(material,type,relief,wet,clock,ice){
   const sand=type==='sand',snow=type==='snow';
   const tint=new THREE.Color(sand?'#ff9c4f':wet?'#a45f37':'#94bce0');
+  if(sand)material.userData.bedTint=tint;
   const pools=wet&&puddleMap();
   if(wet)material.addEventListener('dispose',()=>pools.dispose());
   material.customProgramCacheKey=()=> 'rally-ground-'+type+'-'+Number(relief)+'-'+Number(!!wet);
@@ -390,9 +403,9 @@ function paintTrail(material,type,relief,wet,clock,ice){
     }
     if(sand&&relief){
       shader.uniforms.waterTime=clock;
-      shader.vertexShader='attribute vec3 cove; varying vec3 vCove;\n'+shader.vertexShader
-        .replace('#include <uv_vertex>','#include <uv_vertex>\n vCove=cove;');
-      shader.fragmentShader='uniform float waterTime; varying vec3 vCove;\n'+shader.fragmentShader;
+      shader.vertexShader='attribute vec3 cove; varying vec3 vCove; attribute vec2 ochre; varying vec2 vOchre;\n'+shader.vertexShader
+        .replace('#include <uv_vertex>','#include <uv_vertex>\n vCove=cove; vOchre=ochre;');
+      shader.fragmentShader='uniform float waterTime; varying vec3 vCove; varying vec2 vOchre;\n'+shader.fragmentShader;
     }
     if(wet){
       shader.uniforms.pools={value:pools};
@@ -507,10 +520,39 @@ function paintTrail(material,type,relief,wet,clock,ice){
   };
 }
 
+// Long stages share the vertex buffers but cull the index blocks separately.
+// Keep the full position grid available to world-space props and wheel decals.
+function tileGround(root,land,w){
+  const g=land.geometry,src=g.index.array,blocks=new Map();
+  const pos=g.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<src.length;i+=3){
+    const k=src[i],key=Math.floor(k/w/48)*1024+Math.floor((k%w)/48);
+    let batch=blocks.get(key);
+    if(!batch){batch={indices:[],bounds:new THREE.Box3()};blocks.set(key,batch);}
+    for(let j=i;j<i+3;j++){
+      batch.indices.push(src[j]);
+      batch.bounds.expandByPoint(v.fromBufferAttribute(pos,src[j]));
+    }
+  }
+  let first=true;
+  for(const {indices,bounds} of blocks.values()){
+    const geo=first?g:new THREE.BufferGeometry();
+    if(!first){
+      for(const [name,attr] of Object.entries(g.attributes))geo.setAttribute(name,attr);
+      const tile=new THREE.Mesh(geo,land.material);
+      tile.receiveShadow=true;tile.name='sahara-ground-tile';root.add(tile);
+    }
+    geo.setIndex(indices);geo.boundingBox=bounds;
+    geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
+    first=false;
+  }
+}
+
 function makeTerrain(circuit,root,place,random) {
+  const crossing=timberCrossing(circuit);
   const stage=stageType(circuit.config);
   const wet=stage==='mud'&&place.wetland!==false;
-  const {x0,z0,w,h,step,clear,trail,heights}=groundField(circuit,stage);
+  const {x0,z0,w,h,step,clear,trail,heights,wind}=groundField(circuit,stage);
   const loose=new THREE.Color(stage==='snow'?'#ecf7ff':stage==='sand'?'#ffc681':'#985532');
   const {kind,coastal,city}=place,desert=kind==='desert',fjord=kind==='fjord';
   const position=new Float32Array(w*h*3),rgb=new Float32Array(w*h*3),uv=new Float32Array(w*h*2),index=[];
@@ -520,14 +562,18 @@ function makeTerrain(circuit,root,place,random) {
   // Sheltered coves in the sand. Project each small bay in the road's
   // tangent frame and use the same deformed vertices for depth and props.
   const coves=desert&&place.bankRelief!==false?[
-    [42,1,8.3,6.64,11.4],[78,-1,9.6,7.2,13.4],[164,-1,8.2,6.76,8.34],
-    [353,-1,9.4,7.85,14.4],[488,1,8.2,6.5,11.9],[574,1,10.4,8.9,10.65]
-  ].map(([meters,side,d,w,l])=>{
+    ...(circuit.config.saharaRoute==='macizo'?[[112,1,9.3,7.2,10.8]]:
+      [[42,1,8.3,6.64,11.4],[78,-1,9.6,7.2,13.4],[164,-1,8.2,6.76,8.34]]),
+    [353,-1,9.4,7.85,14.4],[488,1,8.2,6.5,11.9],[574,1,10.4,8.9,10.65],
+    ...(crossing?[[739,-1,10,8.3,16],[808,1,8.7,7.2,10.5]]:[]),
+    ...(circuit.config.saharaRoute==='macizo'?[[1139,1,11,9.7,17],[1352,-1,8.7,7.5,12],[1504,1,9,7.4,16]]:[])
+  ].filter(([m])=>!crossing||m<crossing.span.from-40||m>crossing.span.to+40).map(([meters,side,d,w,l])=>{
     const t=(meters/circuit.length)%1;
     const point=circuit.at(t,side*(circuit.widthAt(t)*.5+d));
     return {...point,w,l};
   }):[];
   const cove=coves.length?new Float32Array(w*h*3):null;
+  const ochre=cove?new Float32Array(w*h*2):null;
   const apron=(a,n)=>a===0?-160:a===n-1?160:0;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++) {
     const k=i+j*w,x=x0+i*step,z=z0+j*step,d=clear[k];
@@ -582,6 +628,12 @@ function makeTerrain(circuit,root,place,random) {
       const wild=ramp(5,17,d);
       position[k*3+1]=heights[k]*(1-wild)+position[k*3+1]*wild;
       if(cove){
+        // Long bands of iron-rich sand and pale wind deposits. Keep the
+        // established oasis palette, with stronger strata on the long routes.
+        const looseDune=wind?.[k]||0;
+        ochre[2*k+1]=looseDune;
+        ochre[2*k]=looseDune*.79+(.63*Math.sin(.057*x+.033*z+wave)+.37*Math.sin(.126*z-.042*x))*
+          (circuit.config.saharaRoute?1:.36);
         for(const q of coves){
           const dx=x-q.x,dz=z-q.z;
           if(Math.abs(dx)>19||Math.abs(dz)>19)continue;
@@ -593,6 +645,14 @@ function makeTerrain(circuit,root,place,random) {
           const c=(1-ramp(.67,1.31,r))*ramp(1.16,2.42,d);
           position[k*3+1]=position[k*3+1]*(1-c)+(sea-1.27)*c;
           color.lerp(sand,.38*(1-ramp(.9,1.39,r)));
+        }
+      }
+      if(crossing){
+        if(crossing.onDeck(x,z))position[k*3+1]=crossing.height-.046;
+        const cut=crossing.channel(x,z);
+        if(cut>0){
+          position[k*3+1]=THREE.MathUtils.lerp(position[k*3+1],sea-1.68+.37*wave,cut);
+          color.lerp(base,.69*cut);
         }
       }
       if(wet){
@@ -614,7 +674,10 @@ function makeTerrain(circuit,root,place,random) {
   const mat=new THREE.MeshLambertMaterial({map,vertexColors:true});
   if(stage){
     g.setAttribute('aTrail',new THREE.BufferAttribute(trail,3));
-    if(cove)g.setAttribute('cove',new THREE.BufferAttribute(cove,3));
+    if(cove){
+      g.setAttribute('cove',new THREE.BufferAttribute(cove,3));
+      g.setAttribute('ochre',new THREE.BufferAttribute(ochre,2));
+    }
     const iceU=176.13/circuit.length;
     const ice=stage==='snow'&&place.bankRelief!==false&&circuit.at(iceU,-circuit.widthAt(iceU)*.5-3.9);
     paintTrail(mat,stage,(stage==='snow'||stage==='sand')&&place.bankRelief!==false,wet&&circuit.at(.31),root.userData.clock,ice);
@@ -636,9 +699,13 @@ function makeTerrain(circuit,root,place,random) {
   const land=new THREE.Mesh(g,mat);
   land.name='rally-terrain';land.receiveShadow=true;root.add(land);
   waterSheet(root,position,index,place,g);
+  if(crossing){
+    tileGround(root,land,w);
+    addTrestle(root,crossing);
+  }
 
   // Place props at the actual interpolated face, including steep dune slopes.
-  function at(x,z) {
+  function at(x,z,pigment) {
     const u=(x-x0)/step,v=(z-z0)/step,i=Math.floor(u),j=Math.floor(v);
     if(!(i>=0&&j>=0&&i<w-1&&j<h-1))return {height:sea-1,d:-1};
     const a=i+j*w,s=u-i,t=v-j;
@@ -647,7 +714,24 @@ function makeTerrain(circuit,root,place,random) {
       return s+t<=1?values[q]*(1-s-t)+values[q+stride]*s+values[q+r]*t
         :values[q+r+stride]*(s+t-1)+values[q+stride]*(1-t)+values[q+r]*(1-s);
     };
-    return {height:mix(position,3,1),d:mix(clear,1,0)};
+    if(crossing?.onDeck(x,z))return {height:crossing.height,d:mix(clear,1,0),wood:true};
+    const d=mix(clear,1,0);
+    if(pigment&&stage==='sand'){
+      // Interpolate the same triangle as the wheels. Ignore small rut details
+      // and baked lighting, which should never travel with the airborne sand.
+      const mineral=ochre?mix(ochre,2,0):0;
+      const tint=mat.userData.bedTint;
+      const blend=ramp(-.077,.394,d);
+      const shore=cove?ramp(.97,1,mix(cove,3,2))*ramp(.41,1.47,d)*
+        (1-ramp(1.13,1.28,Math.hypot(mix(cove,3,0),mix(cove,3,1)))):0;
+      const packed=1.113*(1-blend),looseScale=.89*blend;
+      pigment.setRGB(
+        (tint.r*packed+mix(rgb,3,0)*1.08*looseScale)*(1+.038*mineral)*(1-.120*shore),
+        (tint.g*packed+mix(rgb,3,1)*.823*looseScale)*(1+.30*mineral)*(1-.189*shore),
+        (tint.b*packed+mix(rgb,3,2)*.67*looseScale)*(1+.49*mineral)*(1-.170*shore)
+      );
+    }
+    return {height:mix(position,3,1),d};
   }
   // Bake the soft base of trees, boulders and buildings into the same draw.
   function shade(x,z,r,strength=.4) {
@@ -658,16 +742,21 @@ function makeTerrain(circuit,root,place,random) {
         rgb[k]*=f;rgb[k+1]*=f;rgb[k+2]*=f;
       }
   }
+  if(crossing){
+    at.onDeck=crossing.onDeck;
+    at.overChannel=(x,z)=>crossing.channel(x,z)>.01;
+  }
   if(stage)root.userData.rallyAt=at;
   // Exclude the wet sand around the shallows from planted foliage.
   function isWet(x,z){
+    if(crossing&&(crossing.channel(x,z)>.01||crossing.onDeck(x,z)))return true;
     return coves.some(q=>{
       const dx=x-q.x,dz=z-q.z;
       const a=(q.normal.x*dx+q.normal.z*dz)/q.w,b=(q.tangent.x*dx+q.tangent.z*dz)/q.l;
       return a*a+b*b<1.32;
     });
   }
-  return {at,shade,cx,cz,isWet};
+  return {at,shade,cx,cz,isWet,crossing};
 }
 
 // Small models share the venue's primitives, including trim and window lights.

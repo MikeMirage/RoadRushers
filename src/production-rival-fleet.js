@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { placeWreck } from './rally-roll.js';
 import { animateVehicle } from './vehicle-pose.js';
 import { cloneVehicleMaterial, createVehicleDepthMaterial } from './vehicle-material.js';
 import { selectVehicleLOD, vehicleProjectedDiameter } from './vehicle-lod.js';
@@ -71,8 +72,9 @@ export class ProductionRivalFleet {
     for(const bucket of Object.values(this.buckets))bucket.count=0;
     for(let i=0;i<this.actors.length;i++){
       const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.drive.interpolated(alpha);
-      actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.y=drive.heading;
-      for(const level of Object.values(actor.representations))animateVehicle(level.animation,drive,dt,running);
+      actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
+      const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
+      for(const level of Object.values(actor.representations))animateVehicle(level.animation,pose,dt,running);
       actor.pose.updateMatrixWorld(true);
       if(camera){
         this.worldCenter.copy(this.center).applyMatrix4(actor.pose.matrixWorld);

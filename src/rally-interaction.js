@@ -135,6 +135,7 @@ export class RallyInteraction {
   // Away from the racing surface the sculpted dunes and riverbanks can be
   // several metres above or below the shallow berm used by the tyre solver.
   align(drive){
+    if(drive.sink?.falling)return drive;
     if(drive.sink)return Object.assign(this.pose,drive,{inWater:true,y:SEA,groundY:SEA,pitch:0,roll:0});
     if(!this.at||drive.grounded===false||drive.roadSupported===false)return drive;
     const {x,z,heading}=drive;
@@ -159,6 +160,10 @@ export class RallyInteraction {
     const vx=drive.vx??fx*speed,vz=drive.vz??fz*speed;
     const theta=Math.atan2(vx,vz)+side*(p.kind==='rock'?.54:.34);
     const ax=Math.sin(theta),az=Math.cos(theta);
+    if(speed>2&&!this.moved.has(item)&&(p.kind==='palm'||p.kind==='rock'&&p.radius>=.3)){
+      const distance=Math.hypot(dx,dz)||1;
+      this.onBump?.(dx/distance,dz/distance,Math.min(.31,speed*(p.kind==='palm'?.011:p.radius*.016)));
+    }
     if(p.kind==='rock'&&p.radius>=.48&&speed>3.25&&!this.moved.has(item)){
       const strength=clamp((p.radius-.28)*speed*.086,.12,.74);
       this.damage?.hit({x:item.x,z:item.z,strength,drive});

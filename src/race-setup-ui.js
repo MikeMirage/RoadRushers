@@ -107,7 +107,8 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
     <button type="button" data-picker-back aria-label="Volver">×</button><h2>Elige coche</h2><span>${cards.length} aptos</span>
   </div>${progress}`);
   const track=tracks.find(t=>t.id===options.trackId)||tracks[0];
-  const photo=coursePhotos.has(track.id)?(import.meta.env?.BASE_URL??'/')+'assets/prl/courses/'+track.id+'.webp':'';
+  const photoId=track.saharaRoute?'world-sahara':track.id;
+  const photo=coursePhotos.has(photoId)?(import.meta.env?.BASE_URL??'/')+'assets/prl/courses/'+photoId+'.webp':'';
   const svg=setup.querySelector('.setup-map-svg').innerHTML;
   grid.insertAdjacentHTML('afterend',`<div class="race-photo">
     ${photo?`<img src="${esc(photo)}" alt="">`:''}

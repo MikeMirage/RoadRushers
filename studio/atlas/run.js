@@ -16,7 +16,15 @@ import {variants} from './pistas.js'
 const el=s=>document.getElementById(s)
 const params=new URLSearchParams(location.search)
 const carStyle=styleFlags(params.get('estilo'))
-let lakeTest=false,rollTest=false,flagTime=Infinity
+let lakeTest=false,impactRun=false,flagTime=Infinity
+// Compare two approaches to the same boulder at exactly the same speed.
+// These are initial poses only. The physics step decides the outcome.
+const approaches=new Map([
+  ['roce',   {start:.533,  turn:-.27,speed:23}],
+  ['golpe',  {start:.533,  turn:-.32,speed:23}],
+  ['lateral',{start:.55715,turn: .32,speed:27}],
+  ['vuelco', {start:.53515,turn:-.32,speed:27}]
+])
 const id=Object.hasOwn(variants,params.get('tipo'))?params.get('tipo'):'sahara'
 const choices=['a','b','c']
 const chosen={"sahara":"b","norway":"a","reunion":"a","woodland":"a","grandprix":"a","amalfi":"b","tokyo":"a","bund":"c","pyrenees":"b"}
@@ -29,7 +37,8 @@ const resize=()=>{
   world.camera.aspect=w/h;world.camera.updateProjectionMatrix()
   world.cameraReady=false;draw()
 }
-const track=playgroundTracks().find(t=>t.id==='world-'+id)
+const routeId=demo=>id==='sahara'&&['palmeral','macizo'].includes(demo)?'sahara-'+demo:'world-'+id
+const track=playgroundTracks().find(t=>t.id===routeId(params.get('demo')))
 const circuit=new Circuit(track),guide=new TestPilot(circuit)
 const views={
   sahara:.235,norway:.363,reunion:.31,woodland:.064,grandprix:.169,amalfi:.225,tokyo:.781,bund:.544,pyrenees:.766
@@ -77,7 +86,7 @@ function appearance(n){
   }else el('contrast').hidden=true
   exposure=world.renderer.toneMappingExposure
   world.renderer.toneMappingExposure=exposure*el('exposure').value/100
-  el('variation').textContent=variants[id][v].name
+  el('variation').textContent=track.saharaRoute&&v===1?track.name:variants[id][v].name
   Array.from(el('abc').children).forEach((b,i)=>{b.classList.toggle('current',i===n);b.setAttribute('aria-pressed',n===i)})
   last=0;draw()
 }
@@ -99,15 +108,18 @@ function restart(){
   lakeTest=params.get('demo')==='lago'&&id==='sahara'
   // Start on the timed route. Only the starting pose changes, so an
   // early manual turn can still avoid the boulder or the water entirely.
-  rollTest=params.get('demo')==='vuelco'&&id==='sahara'
+  const approach=id==='sahara'&&approaches.get(params.get('demo'))
+  impactRun=!!approach
   const flags=params.get('demo')==='banderas'&&id==='sahara'
   el('panel').classList.remove('intro')
   flagTime=flags&&v===1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Infinity
-  driver.reset(circuit,lakeTest?.746:rollTest?.2809135:flags?.963:views[id]);driver.y=driver.road.y
+  const start=approach?approach.start:lakeTest?.746:flags?.963:track.saharaRoute?0:views[id]
+  driver.reset(circuit,start);driver.y=driver.road.y
   if(lakeTest)driver.previousPose.heading=driver.heading+=Math.PI*.5
-  if(rollTest)driver.previousPose.heading=driver.heading=.4872049
-  driver.speed=rollTest?27:flags?5:18
+  if(approach)driver.previousPose.heading=driver.heading+=approach.turn
+  driver.speed=approach?approach.speed:flags?5:18
   driver.vx=driver.speed*Math.sin(driver.heading);driver.vz=driver.speed*Math.cos(driver.heading)
+  Object.assign(driver.previousPose,{speed:driver.speed,vx:driver.vx,vz:driver.vz})
   driver.pitch=Math.atan(driver.road.grade);driver.roll=driver.road.bank
   driveMode(false);keys.clear();fingers.clear();acc=last=0;world.cameraReady=false;world.resetDrivingEffects();draw()
 }
@@ -155,6 +167,9 @@ el('stage').hidden=id!=='sahara'
 el('scene').value=params.get('demo')||'tramo'
 el('scene').onchange=()=>{
   params.set('demo',el('scene').value)
+  if(routeId(el('scene').value)!==track.id){
+    params.set('v','b');params.set('car',car.id);location.search=params.toString();return
+  }
   if(v!==1)appearance(1)
   restart();showMenu(false);pause(false)
 }
@@ -217,9 +232,12 @@ function frame(now){
   el('left').classList.toggle('down',left);el('right').classList.toggle('down',right)
   while(acc>=dt){
     if(lakeTest&&(manual||driver.rally.penaltyLeft>0))lakeTest=false
-    if(rollTest&&(manual||driver.rally.roll||driver.rally.penaltyLeft>0))rollTest=false
-    const input=lakeTest||rollTest?{steer:0}:manual?{steer:Number(right)-Number(left),brake:keys.has('Space')||left&&right}:guide.input(dt,driver,{weather:track.weather})
+    if(impactRun&&(manual||driver.contactPulse||driver.edgeHitId||driver.rally.penaltyLeft>0))impactRun=false
+    const input=lakeTest||impactRun?{steer:0}:manual?{steer:Number(right)-Number(left),brake:keys.has('Space')||left&&right}:guide.input(dt,driver,{weather:track.weather})
     driver.step(dt,input.steer,'track',track.weather,'normal',input.brake)
+    if(driver.rally?.respawn){
+      world.cameraReady=false;world.resetDrivingEffects(true);guide.reset()
+    }
     acc-=dt
   }
   const pose=driver.interpolated(acc/dt)

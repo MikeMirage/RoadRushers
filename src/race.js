@@ -57,7 +57,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i].drive,b=racers[j].drive;
-    if(a.rally?.penaltyLeft||b.rally?.penaltyLeft)continue;
+    if(a.rally?.penaltyLeft||b.rally?.penaltyLeft||a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll||a.rally?.respawn||b.rally?.respawn)continue;
     if(Math.abs(a.y-b.y)>1.4||Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5)continue;
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
@@ -70,6 +70,10 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     const correction=Math.min(.18,Math.max(0,penetration-.008)*.38);
     a.x+=nx*correction;a.z+=nz*correction;b.x-=nx*correction;b.z-=nz*correction;
     const closing=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;
+    if(closing<-.85){
+      const strength=Math.min(1,-closing/13);
+      a.contactKick?.(-nx,-nz,strength);b.contactKick?.(nx,nz,strength);
+    }
     if(closing<0){const impulse=Math.min(8,-closing*.51);a.vx+=nx*impulse;a.vz+=nz*impulse;b.vx-=nx*impulse;b.vz-=nz*impulse;a.impact=Math.max(a.impact,Math.min(1,-closing/12));b.impact=Math.max(b.impact,Math.min(1,-closing/12));}
     contacts++;
     for(const car of [a,b]){

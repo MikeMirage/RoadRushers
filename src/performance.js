@@ -11,11 +11,14 @@ export class AdaptiveResolution {
   sample(dt) {
     if(!this.adaptive)return this.ratio;
     if (dt <= 0 || dt > 0.25) return this.ratio;
+    // Browsers can cap requestAnimationFrame at 60 even on 120 Hz phones.
+    // A stable 60 Hz cadence alone is not evidence of a GPU bottleneck.
     this.elapsed += dt; this.frames++;
     if (this.elapsed < 1.5) return this.ratio;
     const fps = this.frames / this.elapsed;
-    this.slowWindows = fps < this.targetFPS*.9 ? this.slowWindows + 1 : 0;
-    this.fastWindows = fps > this.targetFPS*.97 ? this.fastWindows + 1 : 0;
+    const target=fps>65?this.targetFPS:Math.min(60,this.targetFPS);
+    this.slowWindows = fps < target*.9 ? this.slowWindows + 1 : 0;
+    this.fastWindows = fps > target*.97 ? this.fastWindows + 1 : 0;
     if (this.slowWindows >= 2) {
       this.ratio = Math.max(this.minimum, this.ratio - 0.15);
       this.slowWindows = 0;

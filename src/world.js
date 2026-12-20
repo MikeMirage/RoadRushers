@@ -4,7 +4,7 @@ import { rallyRoadMaterial,updateRoadLight } from './rally-road.js';
 import { rallyLocation,setRallyLight } from './rally-landscape.js';
 import { activeCircuitDressing } from './circuit-dressing.js';
 import { buildCircuitDressing,circuitAsphaltMaterial } from './circuit-dressing-view.js';
-import { rollPose } from './rally-roll.js';
+import { placeWreck } from './rally-roll.js';
 import { waterPose } from './rally-water.js';
 import { animateVehicle } from './vehicle-pose.js';
 import * as THREE from 'three';
@@ -168,7 +168,7 @@ export class World {
   build(circuit, surfaceId, weatherId) {
     this.rally?.dispose();this.rally=null;
     this.pitLane?.dispose();this.pitLane=null;this.pitLaneReady=null;
-    this.playerShadow?.clear();this.venueGround=null;
+    this.playerShadow?.clear();this.venueGround=null;this.venueDeck=null;
     this.occlusion?.clear();
     disposeSceneGroup(this.environment);
     this.waveTime=null;
@@ -244,7 +244,7 @@ export class World {
     this.shadowReady=false;
     if(this.effectsEnabled!==policy.effects){
       this.effectsEnabled=policy.effects;
-      if(policy.effects&&!this.driftEffects){this.driftEffects=new DriftEffects(this.scene);if(this.vehicleModel)this.driftEffects.bind(this.vehicleModel);this.driftEffects.bindFleet(this.fleet);}
+      if(policy.effects&&!this.driftEffects){this.driftEffects=new DriftEffects(this.scene,undefined,this.sun.shadow);if(this.vehicleModel)this.driftEffects.bind(this.vehicleModel);this.driftEffects.bindFleet(this.fleet);}
       this.driftEffects?.reset();
       if(this.driftEffects)this.driftEffects.trails.visible=policy.effects;
     }
@@ -279,6 +279,7 @@ export class World {
       const root=this.environment.getObjectByName('time-attack-venue');
       if(root?.userData.rallyAt){
         this.rally=new RallyInteraction(this.scene,root,this.circuit);
+        this.rally.onBump=(x,z,strength)=>this.cameraRig.queueContact(x,z,strength);
         this.rally.onDamage=()=>{this.playerShadow?.clear();this.shadowReady=false;};
       }
     }
@@ -288,14 +289,11 @@ export class World {
     }
     this.car.position.set(drive.x, (drive.y||0)+0.075, drive.z);
     const sink=drive.sink&&waterPose(drive.sink);
-    const flip=drive.rollover&&rollPose(drive.rollover);
-    const attitude=flip||sink;
-    this.car.rotation.set(attitude?.pitch||0,drive.heading,attitude?.roll||0,'YXZ');
+    const flip=drive.rollover;
     if(flip){
-      this.car.position.y+=flip.lift;
-      if(this.rally)this.rally.centre.y=this.car.position.y+.55*Math.cos(flip.roll);
-      drive={...drive,grounded:false};
-    }
+      drive=placeWreck(this.car,drive,this.vehicleModel);
+      if(this.rally)this.rally.centre.y=drive.y+.72;
+    }else this.car.rotation.set(sink?.pitch||0,drive.heading,sink?.roll||0,'YXZ');
     if(sink)this.car.position.y-=sink.depth;
     this.car.visible=!sink||sink.depth<2.12;
     if (this.body) {
@@ -308,12 +306,12 @@ export class World {
     }
     if(running)this.rally?.update(dt,drive,this.vehicleModel);
     if(this.contactShadow){
-      this.contactShadow.visible=!flip&&!drive.inWater&&drive.roadSupported!==false;
+      this.contactShadow.visible=!flip&&!drive.sink&&!drive.inWater&&drive.roadSupported!==false;
       this.contactShadow.rotation.set(-(drive.pitch||0),0,drive.roll||0,'YXZ');
       this.contactShadow.position.y=(drive.groundY??drive.y??0)-(drive.y||0)+.025;
       this.contactShadow.material.opacity=(this.renderer.shadowMap.enabled ? .33 : .5)/Math.max(1,1+((drive.y||0)-(drive.groundY??drive.y??0))*.55);
     }
-    this.underpassMarker.visible=!flip&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
+    this.underpassMarker.visible=!flip&&!drive.sink&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
     if(this.underpassMarker.visible){
       const road=this.circuit.at(drive.progress||0);
       this.underpassMarker.position.set(drive.x,(drive.groundY??drive.y??0)+.045,drive.z);
@@ -321,7 +319,12 @@ export class World {
       this.underpassMarker.rotateZ(drive.heading-road.heading);
     }
     const rig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit);
-    this.camera.position.copy(rig.position).add(rig.contactOffset);this.camera.lookAt(rig.look.x+rig.contactOffset.x,rig.look.y+rig.contactOffset.y,rig.look.z+rig.contactOffset.z);
+    // At maximum impact shift the frame by ~0.65% of its height. Keep the
+    // same screen-space response at portrait zoom and in the chase cameras.
+    const shake=rig.position.distanceTo(rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;
+    const offset=rig.contactOffset;
+    this.camera.position.copy(rig.position).addScaledVector(offset,shake);
+    this.camera.lookAt(rig.look.x+offset.x*shake,rig.look.y+offset.y*shake,rig.look.z+offset.z*shake);
     if(this.camera.fov!==rig.fov){this.camera.fov=rig.fov;this.camera.updateProjectionMatrix();}
     this.cameraReady=true;
     this.camera.updateMatrixWorld();
@@ -341,10 +344,14 @@ export class World {
     this.rivalNames.update(this.camera,this.renderer.domElement.clientWidth,this.renderer.domElement.clientHeight,alpha);
     this.occlusion?.update(dt,drive,this.camera,this.renderer);
     if(this.renderer.shadowMap.enabled&&this.sunOffset&&this.vehicleModel){
-      if(this.venueGround===null)this.venueGround=this.environment.getObjectByName('rally-terrain')||false;
+      if(this.venueGround===null){
+        this.venueGround=this.environment.getObjectByName('rally-terrain')||false;
+        this.venueDeck=this.environment.getObjectByName('sahara-trestle');
+      }
       if(this.venueGround){
         const local=this.playerShadow??=new VehicleShadow();
         local.receive(this.venueGround.material);
+        if(this.venueDeck)local.receive(this.venueDeck.material);
         if(this.roadMesh.visible)for(const mat of this.roadMaterials)local.receive(mat);
         if(!this.shadowReady||running||local.model!==this.vehicleModel){
           local.render(this.renderer,this.vehicleModel,this.sunOffset,this.sun.shadow.intensity);

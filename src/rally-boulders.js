@@ -134,12 +134,13 @@ export function resolveBoulders(car,dt,inFlight=false){
       car.vx-=closing*nx;car.vz-=closing*nz;
       continue;
     }
+    if(closing>.85&&closing<=3.25&&car.edgeCooldown<=0)car.contactKick?.(nx,nz,closing/17);
     if(closing>3.25&&car.edgeCooldown<=0){
       const strength=Math.min(1,(closing*.7+car.speed*.3)/17);
       trip(car,closing,nx*fz-nz*fx,radius);
       rally.strike={x:car.x+fx*t+nx*radius,z:car.z+fz*t+nz*radius,nx,nz,strength};
       car.impact=Math.max(car.impact,strength);
-      car.edgeHitId++;car.edgeImpact=strength;car.edgeCooldown=.28;
+      car.edgeHitId++;car.edgeImpact=Math.min(1,closing/17);car.edgeCooldown=.28;
       car.edgeNormalX=nx;car.edgeNormalZ=nz;car.edgeClosingSpeed=closing;
       car.edgePan=(nx*fz-nz*fx)*.65;
       car.rollVelocity+=(nx*fz-nz*fx)*strength*.22;
@@ -149,7 +150,7 @@ export function resolveBoulders(car,dt,inFlight=false){
     // lock to clear the nose even after the initial rebound has died away.
     // Defer to steering input. Keep the chosen side across adjacent rocks.
     const facing=nx*fx+nz*fz;
-    if(!steered&&facing>.1&&!car.braking&&Math.abs(car.steer)<.36){
+    if(!rally.roll&&!steered&&facing>.1&&!car.braking&&Math.abs(car.steer)<.36){
       const tangent=fx*nz-fz*nx;
       if(!rally.escapeSide||rally.escapeLeft<=0){
         rally.escapeSide=Math.abs(tangent)>.26?Math.sign(tangent):Math.sign(nz*car.road.tx-nx*car.road.tz)||1;
@@ -162,7 +163,7 @@ export function resolveBoulders(car,dt,inFlight=false){
     car.vx-=impulse*nx;car.vz-=impulse*nz;
     // Automatic throttle should not pin the bumper to a rock. Slip along
     // the nearest tangent, with no extra energy for a glancing blow.
-    if(closing>2){
+    if(!rally.roll&&closing>2){
       const lateral=car.vx*nz-car.vz*nx;
       const sign=Math.abs(lateral)>.45?Math.sign(lateral):rally.escapeSide||1;
       const turn=sign*closing*.33*direct**3;

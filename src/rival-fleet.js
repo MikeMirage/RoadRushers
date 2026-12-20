@@ -1,3 +1,4 @@
+import { placeWreck } from './rally-roll.js';
 import { animateVehicle } from './vehicle-pose.js';
 import * as THREE from 'three';
 import { buildVehicle } from './vehicles.js';
@@ -65,8 +66,9 @@ export class RivalFleet {
     const c=this.session.circuit,temp=this.temp;
     for(let i=0;i<this.actors.length;i++){
       const actor=this.actors[i],drive=this.session.rivals[i].drive.interpolated(alpha);
-      actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.y=drive.heading;
-      animateVehicle(actor.animation,drive,dt,running);
+      actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
+      const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
+      animateVehicle(actor.animation,pose,dt,running);
       actor.pose.updateMatrixWorld(true);actor.nodes.forEach((node,j)=>this.parts[j].setMatrixAt(i,node.matrixWorld));
       this.brakes.setX(i,(running&&drive.braking) ? .5+.5*drive.brake : 0);
       temp.position.set(drive.x,drive.groundY+.095,drive.z);temp.rotation.set(-drive.pitch,drive.heading,drive.roll,'YXZ');temp.rotateX(-Math.PI/2);temp.scale.set(1,1.2,1);temp.updateMatrix();this.shadows.setMatrixAt(i,temp.matrix);

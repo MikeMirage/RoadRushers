@@ -16,7 +16,11 @@ const deep=p=>p.d>.05&&SEA-p.height>.16;
 export function checkLake(car){
   const at=lakes.get(car.circuit.route)?.at;
   if(!at||!car.grounded||!deep(at(car.x,car.z)))return;
-  car.rally.sink={age:0,entryX:car.x,entryZ:car.z,speed:car.speed,
+  // Leaving a trestle above the inlet starts a free fall. Start the water
+  // clock at the surface, while the regular excursion timer keeps running.
+  const falling=car.y>SEA+2&&!!at.overChannel?.(car.x,car.z);
+  if(falling){car.grounded=false;car.vy=0;}
+  car.rally.sink={age:0,falling,entryX:car.x,entryZ:car.z,speed:car.speed,
     duration:Math.max(.001,Math.min(2.2,(OFF_COURSE_LIMIT-car.rally.offTime)*.88))};
 }
 
@@ -25,6 +29,17 @@ export function checkLake(car){
 export function sinkTick(car,dt){
   const {sink}=car.rally;
   for(const k in car.previousPose)car.previousPose[k]=car[k];
+  if(sink.falling){
+    const x=car.x+car.vx*dt,z=car.z+car.vz*dt;
+    const surface=lakes.get(car.circuit.route)?.at;
+    if(surface&&deep(surface(x,z))){car.x=x;car.z=z;}
+    else car.vx=car.vz=0;
+    car.y+=car.vy*dt-12*dt*dt;car.vy-=24*dt;
+    if(car.y>SEA)return;
+    car.y=SEA;car.vy=0;sink.falling=false;
+    sink.duration=Math.max(.001,Math.min(2.2,(OFF_COURSE_LIMIT-car.rally.offTime)*.88));
+    car.contactKick?.(Math.sin(car.heading),Math.cos(car.heading),.61);
+  }
   sink.age+=dt;
   const decay=Math.exp(-dt*(3.95+.098*sink.speed));
   car.vx*=decay;car.vz*=decay;
@@ -73,7 +88,7 @@ export function createSplash(scene){
   rings.name='Agua · ondas';rings.renderOrder=2;
   scene.add(rings,foam);
   function update(drive){
-    const sink=drive.sink;
+    const sink=drive.sink?.falling?null:drive.sink;
     rings.visible=foam.visible=!!sink;
     if(!sink)return;
     const age=sink.age,t=Math.min(1,age/sink.duration),fade=1-smoothStep(.8,1.24,age/sink.duration);

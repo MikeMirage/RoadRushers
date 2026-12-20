@@ -2,6 +2,7 @@
 // Weather alone never changes the rules of a sealed circuit.
 export const OFF_COURSE_LIMIT=3;
 export const RECOVERY_SECONDS=3;
+export const CRASH_SECONDS=2;
 
 export function stageType(config){
   const id=venueId(config);
@@ -12,6 +13,7 @@ export function stageType(config){
 }
 
 export function venueId(config){
+  if(config?.saharaRoute||config?.raceBaseConfig?.saharaRoute)return 'world-sahara';
   const theme=config?.editorEnvironment?.theme||config?.raceBaseConfig?.editorEnvironment?.theme;
   return theme?'world-'+theme:(config?.raceBaseId||config?.id);
 }
@@ -45,13 +47,14 @@ export function updateStageNotice(node,drive,playing){
     return;
   }
   node.hidden=false;
-  const limit=penalty?RECOVERY_SECONDS:OFF_COURSE_LIMIT;
-  const left=penalty?stage.penaltyLeft:Math.max(0,limit-stage.offTime);
+  const limit=penalty?RECOVERY_SECONDS:stage.roll?CRASH_SECONDS:OFF_COURSE_LIMIT;
+  const outsideLeft=OFF_COURSE_LIMIT-stage.offTime;
+  const left=penalty?stage.penaltyLeft:Math.max(0,stage.roll?Math.min(outsideLeft,limit-stage.roll.age):outsideLeft);
   const mode=penalty?'penalty':stage.sink?'water':stage.roll?'roll':'outside';
   if(node.dataset.mode!==mode){
     node.dataset.mode=mode;
     node.querySelector('strong').textContent=penalty?'Penalización +'+RECOVERY_SECONDS+' s':stage.sink?'¡Al agua!':stage.roll?'¡Vuelco!':'Vuelve a la pista';
-    node.querySelector('small').textContent=penalty?'Salida automática':stage.sink?'Rescate automático':stage.roll?'Recuperas el control al aterrizar':'Regresa antes de que se agote el tiempo';
+    node.querySelector('small').textContent=penalty?'Salida automática':stage.sink||stage.roll?'Rescate automático':'Regresa antes de que se agote el tiempo';
   }
   const number=node.querySelector('b');
   const text=(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';

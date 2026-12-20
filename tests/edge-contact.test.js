@@ -42,3 +42,23 @@ test('camera contact impulse is directional, bounded and settles without permane
  for(let i=0;i<240;i++)rig.updateContact(1/120,s,false);
  assert.ok(rig.contactOffset.length()<1e-5);rig.updateContact(1/120,{...s,edgeHitId:2},true);assert.equal(rig.contactOffset.length(),0);
 });
+test('same-frame impact, intensity, rebound, cadence independence and reduced motion',()=>{
+ const pulse=(strength,query={matches:false})=>{
+   const rig=new CameraRig({reducedMotionQuery:query});
+   const car={contactPulse:{nx:1,nz:0,strength}};
+   rig.updateContact(0,car,false);
+   return {rig,tick:dt=>rig.updateContact(dt,car,false)};
+ };
+ const light=pulse(.09),hard=pulse(1),fast=pulse(1);
+ assert.ok(light.rig.contactOffset.x<-.02);
+ assert.ok(-hard.rig.contactOffset.x>3*Math.abs(light.rig.contactOffset.x));
+ for(let i=0;i<8;i++)fast.tick(1/120);
+ hard.tick(1/15);
+ assert.ok(hard.rig.contactOffset.x>0);
+ assert.ok(fast.rig.contactOffset.distanceTo(hard.rig.contactOffset)<1e-6);
+ for(let i=0;i<30;i++)hard.tick(1/60);
+ assert.ok(hard.rig.contactOffset.length()<.0001);
+ const query={matches:true},quiet=pulse(.95,query);
+ query.matches=false;quiet.tick(.01);
+ assert.equal(quiet.rig.contactOffset.length(),0);
+});

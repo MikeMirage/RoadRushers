@@ -17,16 +17,16 @@ test('haptics defaults preserve older preferences and only accept strict boolean
  assert.equal(normalizePreferences({hapticsEnabled:false}).hapticsEnabled,false);
  assert.equal(normalizePreferences({hapticsEnabled:true}).hapticsEnabled,true);
  for(const value of ['false','true',0,1,null,undefined,[],{},new Boolean(false)])assert.equal(normalizePreferences({hapticsEnabled:value}).hapticsEnabled,true);
- for(const version of [1,2,3]){
+ for(const version of [1,2,3,4]){
   const storage=memory();storage.setItem('roadrushers.preferences.v1',JSON.stringify({version,options:{touchMode:'trackpad',sensitivity:.7}}));
   const p=loadPreferences(storage);assert.equal(p.hapticsEnabled,true);assert.equal(p.touchMode,'trackpad');assert.equal(p.sensitivity,.7);
  }
 });
-test('disabling haptics persists in version 3 and survives graphics preset changes',()=>{
+test('disabling haptics persists in version 4 and survives graphics preset changes',()=>{
  const storage=memory(),p={...DEFAULT_PREFERENCES,hapticsEnabled:false,touchMode:'trackpad',musicVolume:.3};
  assert.equal(savePreferences(storage,p),true);
  const saved=JSON.parse(storage.getItem('roadrushers.preferences.v1'));
- assert.equal(saved.version,3);assert.equal(saved.options.hapticsEnabled,false);assert.deepEqual(loadPreferences(storage),p);
+ assert.equal(saved.version,4);assert.equal(saved.options.hapticsEnabled,false);assert.deepEqual(loadPreferences(storage),p);
  for(const id of ['performance','balanced','high'])assert.equal(selectGraphicsPreset(loadPreferences(storage),id).hapticsEnabled,false);
  assert.equal(savePreferences(storage,{...loadPreferences(storage),hapticsEnabled:true}),true);assert.equal(loadPreferences(storage).hapticsEnabled,true);
 });
@@ -34,10 +34,13 @@ test('native and fixed resolutions never drop silently under sustained GPU load'
  for(const resolution of ['native','2','1.5','1']){const policy=graphicsPolicy({...DEFAULT_PREFERENCES,resolution},3),scaler=new AdaptiveResolution(3,policy),initial=scaler.ratio;for(let i=0;i<5000;i++)scaler.sample(1/15);assert.equal(scaler.ratio,initial);assert.equal(policy.minimum,policy.maximum);}
  assert.equal(graphicsPolicy({...DEFAULT_PREFERENCES,resolution:'native'},3).maximum,3);assert.equal(graphicsPolicy({...DEFAULT_PREFERENCES,resolution:'2'},1).maximum,1);
 });
-test('the default targets 120 fps and adaptive profiles honour their declared minimum',()=>{
- const scaler=new AdaptiveResolution(3,graphicsPolicy(DEFAULT_PREFERENCES,3));assert.equal(scaler.ratio,1.25);for(let i=0;i<5000;i++)scaler.sample(1/20);assert.equal(scaler.ratio,.75);
- const p=selectGraphicsPreset({...DEFAULT_PREFERENCES,touchMode:'trackpad'},'high');assert.equal(p.touchMode,'trackpad');assert.equal(p.samples,4);assert.equal(graphicsPolicy(p,3).maximum,2);
- const eco=selectGraphicsPreset(p,'performance');assert.equal(graphicsPolicy(eco,3).shadowSize,1024);assert.equal(eco.effects,true);
+test('balanced starts at 2× with MSAA and retains 1.5× on dense screens under sustained load',()=>{
+ const scaler=new AdaptiveResolution(3,graphicsPolicy(DEFAULT_PREFERENCES,3));assert.equal(scaler.ratio,2);
+ assert.equal(scaler.targetFPS,60);assert.equal(DEFAULT_PREFERENCES.samples,2);
+ for(let i=0;i<5000;i++)scaler.sample(1/20);
+ assert.equal(scaler.ratio,1.5);
+ const p=selectGraphicsPreset({...DEFAULT_PREFERENCES,touchMode:'trackpad'},'high');assert.equal(p.touchMode,'trackpad');assert.equal(p.samples,4);assert.equal(graphicsPolicy(p,3).maximum,3);assert.equal(graphicsPolicy(p,3).minimum,2);
+ const eco=selectGraphicsPreset(p,'performance');assert.equal(graphicsPolicy(eco,3).minimum,1);assert.equal(graphicsPolicy(eco,3).shadowSize,1024);assert.equal(eco.effects,true);
 });
 test('MSAA changes respect hardware limits and release the previous render targets',()=>{
  let disposed=0;const targets=[{samples:2,dispose(){disposed++;}},{samples:2,dispose(){disposed++;}}],system={renderer:{capabilities:{maxSamples:4}},grade:{enabled:true},composer:{renderTarget1:targets[0],renderTarget2:targets[1]}};
@@ -55,14 +58,34 @@ test('settings disclose adaptive resolution and both ways of braking',()=>{
  assert.ok(renderPreferences({...DEFAULT_PREFERENCES,touchMode:'trackpad'},'controls').includes('Segundo dedo: freno progresivo'));assert.ok(renderPreferences(DEFAULT_PREFERENCES,'controls').includes('Ambas para frenar'));
 });
 
-test('legacy scenery preferences migrate to the basic profile without losing touch controls',()=>{
+test('legacy scenery preferences migrate to the balanced profile without losing touch controls',()=>{
  const storage=memory();storage.setItem('roadrushers.preferences.v1',JSON.stringify({version:1,options:{quality:'high',samples:4,shadows:'high',touchMode:'trackpad',sensitivity:.7}}));
- const p=loadPreferences(storage);assert.equal(p.quality,'performance');assert.equal(p.targetFPS,120);assert.equal(p.samples,0);assert.equal(p.touchMode,'trackpad');assert.equal(p.sensitivity,.7);
+ const p=loadPreferences(storage);assert.equal(p.quality,'balanced');assert.equal(p.targetFPS,60);assert.equal(p.samples,2);assert.equal(p.touchMode,'trackpad');assert.equal(p.sensitivity,.7);
+});
+test('a 60 Hz cap never costs detail, even when the user requests 120 fps',()=>{
+ const high=new AdaptiveResolution(3,graphicsPolicy({...DEFAULT_PREFERENCES,targetFPS:120},3));
+ for(const hz of [60,120,59.94])for(let i=0;i<1800;i++)high.sample(1/hz);
+ assert.equal(high.ratio,2);
+ assert.equal(graphicsPolicy(DEFAULT_PREFERENCES,1).maximum,1);
+ assert.match(renderPreferences(DEFAULT_PREFERENCES),/Equilibrado<small>Recomendado/);
+});
+test('migrate only the old automatic default and preserve explicit settings on later saves',()=>{
+ const storage=memory(),options={...DEFAULT_PREFERENCES,quality:'performance',targetFPS:120,samples:0,touchMode:'trackpad',masterVolume:.3};
+ const read=patch=>{
+   storage.setItem('roadrushers.preferences.v1',JSON.stringify({version:3,options:{...options,...patch}}));
+   return loadPreferences(storage);
+ };
+ assert.deepEqual(read({}),{...DEFAULT_PREFERENCES,touchMode:'trackpad',masterVolume:.3});
+ for(const custom of [{resolution:'native'},{resolution:'1'},{shadows:'off'},{samples:4},{targetFPS:60}]){
+   assert.deepEqual(read(custom),{...options,...custom});
+ }
+ savePreferences(storage,options);
+ assert.deepEqual(loadPreferences(storage),options);
 });
 test('120 fps scaling responds to an 80 fps bottleneck that a 60 fps target would tolerate',()=>{
- const highRefresh=new AdaptiveResolution(3,graphicsPolicy(DEFAULT_PREFERENCES,3)),standard=new AdaptiveResolution(3,graphicsPolicy({...DEFAULT_PREFERENCES,targetFPS:60},3));
+ const highRefresh=new AdaptiveResolution(3,graphicsPolicy({...DEFAULT_PREFERENCES,targetFPS:120},3)),standard=new AdaptiveResolution(3,graphicsPolicy({...DEFAULT_PREFERENCES,targetFPS:60},3));
  for(let i=0;i<500;i++){highRefresh.sample(1/80);standard.sample(1/80);}
- assert.ok(highRefresh.ratio<1.25);assert.equal(standard.ratio,1.25);
+ assert.ok(highRefresh.ratio<2);assert.equal(standard.ratio,2);
  const fixed=new AdaptiveResolution(3,graphicsPolicy({...DEFAULT_PREFERENCES,resolution:'native'},3));for(let i=0;i<1000;i++)fixed.sample(1/80);assert.equal(fixed.ratio,3);
 });
 test('options group display and sound, controls and performance without environment customization',()=>{

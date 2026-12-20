@@ -93,6 +93,13 @@ const dustShading=`
       vec3 sky=snow?vec3(1.59,1.84,2.05):vec3(1.01,.985,.943);
       front=mix(fill,sky,scatter)+.15*pow(sun,4.);
       shade*=snow?.33:.46;
+    }else{
+      // The colour attribute carries the linear albedo sampled at birth.
+      // Divide out the reference sand used to author the scattering ramp.
+      vec3 scale=1./vec3(1.113,.370,.087);
+      front=mix(front*vec3(.265,.315,.66)+vec3(.023,.023,.141),front,vSunlight)*scale;
+      shadow*=scale;
+      shade*=mix(.23,1.,vSunlight);
     }
     shade*=1.-smoothstep(.12,.7,vCloud.z);
     float density=mix(lobe.a,1.-smoothstep(.0,.47,length(q)),.14+.51*vCloud.z);
@@ -102,18 +109,42 @@ const dustShading=`
     diffuseColor.a*=a;
   }else{
     #include <map_particle_fragment>
+    diffuseColor.rgb*=mix(vec3(.26,.31,.66),vec3(1.),vSunlight);
     diffuseColor.a*=1.-smoothstep(.1,.5,length(q));
   }`;
 
 // One draw for all smoke, pebbles and sand, with no per-frame sorting. The
 // repeated index ring keeps newer puffs over older ones through pool wrap.
-function particleMaterial(texture,volume,sun){
+// The scene sun already owns a PCF depth texture. Sample a small footprint
+// per point at its current 3D position, not per pixel or at the car centre.
+const dustShadow=`
+  #if defined(PRL_DUST_SUN) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF)
+    uniform highp sampler2DShadow dustDepth;
+    uniform mat4 dustProjection;
+    uniform float dustStrength;
+    float visibility(vec3 centre,float radius){
+      vec3 uvw=(dustProjection*vec4(centre,1.)).xyz;
+      if(any(lessThan(uvw,vec3(.01)))||any(greaterThan(uvw,vec3(.99))))return 1.;
+      vec3 dx=dustProjection[0].xyz*radius;
+      vec3 dz=dustProjection[2].xyz*radius;
+      uvw.z-=.00018;
+      float light=texture(dustDepth,uvw)*.36+.16*(
+        texture(dustDepth,uvw+dx)+texture(dustDepth,uvw-dx)+
+        texture(dustDepth,uvw+dz)+texture(dustDepth,uvw-dz));
+      return mix(1.,light,dustStrength);
+    }
+  #endif
+`;
+
+function particleMaterial(texture,volume,sun,shading){
   const material=new THREE.PointsMaterial({map:texture,vertexColors:true,size:1,transparent:true,depthWrite:false});
+  if(shading)material.defines={PRL_DUST_SUN:1};
   material.onBeforeCompile=shader=>{
+    if(shading)Object.assign(shader.uniforms,shading);
     shader.uniforms.dustVolume=volume;
     shader.uniforms.dustSun={value:sun};
-    const vars='varying vec4 vCloud; varying vec3 vSun; varying float vOpacity;\n';
-    shader.vertexShader=vars+`
+    const vars='varying float vSunlight; varying vec4 vCloud; varying vec3 vSun; varying float vOpacity;\n';
+    shader.vertexShader=vars+dustShadow+`
       uniform vec3 dustSun;
       attribute vec2 aDust;
       attribute float aOpacity;
@@ -121,6 +152,11 @@ function particleMaterial(texture,volume,sun){
     `+shader.vertexShader.replace('gl_PointSize = size;',`
       gl_PointSize=size*aSize;
       vOpacity=aOpacity;
+      vSunlight=1.;
+      #if defined(PRL_DUST_SUN) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF)
+        if(aOpacity>0. && aDust.x!=0. && aDust.x<8.)
+          vSunlight=visibility(position,clamp(aSize*.175,.064,.84));
+      #endif
       vCloud=vec4(0.);
       vSun=vec3(0.);
       if(aDust.x>0.){
@@ -144,7 +180,7 @@ function particleMaterial(texture,volume,sun){
 
 /** Pooled tire marks and smoke, using the smoke sprite from the original kit. */
 export class DriftEffects {
-  constructor(scene,texture = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}sprites/smoke.png`)) {
+  constructor(scene,texture = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}sprites/smoke.png`),shadow=null) {
     this.trailPositions = new Float32Array(TRAIL_COUNT * 18);
     this.trailGeometry = new THREE.BufferGeometry();
     this.trailGeometry.setAttribute('position', new THREE.BufferAttribute(this.trailPositions, 3).setUsage(THREE.DynamicDrawUsage));
@@ -188,8 +224,15 @@ export class DriftEffects {
     this.volume={value:null};
     this.sun=new THREE.Vector3(47,69,84);
     this.tint=new THREE.Color();
-    const material=particleMaterial(texture,this.volume,this.sun);
+    this.grain=new THREE.Color();
+    const shading=shadow&&{dustProjection:{value:shadow.matrix},dustDepth:{value:null},dustStrength:{value:0}};
+    const material=particleMaterial(texture,this.volume,this.sun,shading);
     this.smoke = new THREE.Points(geometry, material);
+    if(shadow)this.smoke.onBeforeRender=()=>{
+      // Shadow targets may be reallocated when the quality level changes.
+      shading.dustDepth.value=shadow.map?.depthTexture;
+      shading.dustStrength.value=shading.dustDepth.value?shadow.intensity:0;
+    };
     this.smoke.frustumCulled = false;
     scene.add(this.smoke);
     this.particles = Array.from({ length: SMOKE_COUNT }, () => ({ life: 0, vx: 0, vz: 0, vy: 0, size: 0 }));
@@ -237,6 +280,7 @@ export class DriftEffects {
       if(item.time>0)continue;
       const r=item.rival.drive.interpolated(alpha);
       if(r.roadSupported===false)continue;
+      if(this.terrain?.onDeck?.(r.x,r.z)||r.sink||r.rollover)continue;
       const speed=Math.min(1,r.speed/20),fx=Math.sin(r.heading),fz=Math.cos(r.heading);
       item.time=Math.max(0,item.time+1/(8+8*speed));
       for(let side=-1;side<=1;side+=2){
@@ -250,7 +294,7 @@ export class DriftEffects {
 
   reset() {
     for(const entry of this.followers??[])entry.time=0;
-    this.lastRockStrike=null;this.wasRolling=false;
+    this.lastRockStrike=null;this.lastBodyHit=null;
     this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.wasInWater=false; this.activeCount = 0;
     this.trailGeometry.setDrawRange(0, 0);
     this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;
@@ -268,6 +312,7 @@ export class DriftEffects {
     if(stage)surface=stage==='snow'?'ice':stage;
     const loose=drive.inWater?ROOST.water:ROOST[surface];
     const sand=surface==='sand';
+    this.terrain=sand?terrainAt:null;
     if(sun)this.sun.copy(sun);
     if(sand){
       // Cooler moonlight on the night layouts reaches the suspended grains.
@@ -291,7 +336,7 @@ export class DriftEffects {
       tires[i].x = backX + fz * side * track; tires[i].z = backZ - fx * side * track;
     }
     const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
-    const touching=running&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
+    const touching=running&&!this.terrain?.onDeck?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
     const throwing=touching&&loose&&drive.speed>(onLooseGround?.65:2.8);
     const strength=Math.min(1,Math.max(0,(drive.speed-2)/18)+(drive.slip||0)*.6);
@@ -301,10 +346,11 @@ export class DriftEffects {
       const hit=drive.rockStrike;
       if(!drive.recovering&&!drive.inWater){
         if(hit&&this.lastRockStrike!==hit)this.sandBurst(drive,hit);
-        if(this.wasRolling&&!drive.rollover&&touching&&drive.landing>.2)this.sandBurst(drive);
+        const contact=drive.rollover?.hit;
+        if(contact&&contact!==this.lastBodyHit)this.sandBurst(drive,null,contact.strength);
       }
       this.lastRockStrike=hit;
-      this.wasRolling=!!drive.rollover;
+      this.lastBodyHit=drive.rollover?.hit;
     }
     if(running&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
     if ((sliding||throwing) && this.hasLastTires) {
@@ -396,9 +442,9 @@ export class DriftEffects {
   }
 
   // Reuse the existing dust pool. Fan sand away from the contact patch
-  // on impact. Kick out a lower, bilateral puff when the tyres touch down.
-  sandBurst(drive,hit){
-    const strength=Math.min(1,hit?.strength??drive.landing);
+  // on impact. A side or roof strike lifts a low, bilateral puff.
+  sandBurst(drive,hit,power=hit?.strength){
+    const strength=Math.min(1,power);
     const fx=hit?.nx??Math.sin(drive.heading),fz=hit?.nz??Math.cos(drive.heading);
     const at={x:hit?.x??drive.x,y:drive.groundY??drive.y??0,z:hit?.z??drive.z};
     const count=6+Math.floor(strength*12);
@@ -427,7 +473,7 @@ export class DriftEffects {
     p.cloud=(sand||snow||!loose)&&!stone;
     p.core=inner;
     if(p.cloud&&!this.volume.value)this.volume.value=cloudVolume();
-    this.dust[2*i]=p.cloud?(sand?0:snow?8:16)+.1+rand()*6:0;
+    this.dust[2*i]=p.cloud?(sand?0:snow?8:16)+.1+rand()*6:sand?-1:0;
     this.dust[2*i+1]=0;
     const spread=p.sand?side*(inner?-.67-rand()*1.56:-.15+rand()*1.97)*(.33+strength+.83*drift):
       side*(stone?1.2+rand()*2.4:.3+rand()*1.2)*(.55+strength);
@@ -446,18 +492,23 @@ export class DriftEffects {
     p.life=p.duration=stone?p.vy/6:loose?.62+rand()*.4:1.25;
     p.size=stone?.12+rand()*.24:loose?loose[2]*(.64+rand()*.56)*(.45+.72*strength):.9+rand()*.4;
     p.opacity=stone?.94:loose?loose[3]*(.36+.72*strength):.2;
+    if(sand){
+      this.grain.setRGB(1.113,.370,.087);
+      // Sample under the interpolated contact patch before wake/jitter.
+      this.terrain?.(tire.x+(prev.x-tire.x)*mix,tire.z+(prev.z-tire.z)*mix,this.grain);
+      this.grain.multiply(this.tint);
+    }
     if(p.sand){
       // The denser plume lofts behind the contact patch. A shorter eddy
       // curls into the wake, closing the gap between the tracks at speed.
       const heat=.92+.13*rand();
-      this.colors[index]=heat*this.tint.r;
-      this.colors[index+1]=heat*this.tint.g;
-      this.colors[index+2]=heat*this.tint.b;
+      this.grain.multiplyScalar(heat).toArray(this.colors,index);
       p.vy=(inner?1.12:.55)+rand()*1.24+drift*.64;
       p.size*=(inner?.79:1.11)+.1*drift;
       p.life=p.duration=inner?.54+.2*rand():1.85+.55*rand();
       p.opacity*=inner?.66:.82+.17*rand();
     }else if(sand){
+      this.grain.multiplyScalar(color===loose[0]?1.24:.56).toArray(this.colors,index);
       p.size*=.82;
     }else if(snow&&stone){
       p.vy*=1.32;p.gravity=9;p.life=p.duration=p.vy*.22;

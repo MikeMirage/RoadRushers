@@ -89,19 +89,39 @@ export class CameraRig {
     return this;
   }
 
+  queueContact(nx,nz,strength){
+    if(!this.pendingContact||strength>this.pendingContact.strength)this.pendingContact={nx,nz,strength};
+  }
+
   updateContact(dt,drive,reset){
-    const event=drive.edgeHitId||0;
-    // Clear an impulse already in flight and consume impacts while reduced
-    // motion is active, so disabling it cannot replay an old collision.
-    if(reset||this.reducedMotionQuery?.matches===true){this.contactOffset.set(0,0,0);this.contactVelocity.set(0,0,0);this.lastEdgeHitId=event;return;}
-    if(event>0&&event!==this.lastEdgeHitId){
-      const strength=MathUtils.clamp(drive.edgeImpact||0,0,1);
-      this.contactVelocity.x-=(drive.edgeNormalX||0)*strength*.85;this.contactVelocity.z-=(drive.edgeNormalZ||0)*strength*.85;this.contactVelocity.y+=strength*.16;
+    const event=drive.edgeHitId||0, bump=drive.contactPulse;
+    const hit=event>0&&event!==this.lastEdgeHitId;
+    let fresh=this.pendingContact;
+    if(bump&&bump!==this.lastPulse&&(!fresh||bump.strength>fresh.strength))fresh=bump;
+    this.lastEdgeHitId=event;this.lastPulse=bump;this.pendingContact=null;
+    const x=this.contactOffset,v=this.contactVelocity;
+    if(reset||this.reducedMotionQuery?.matches===true){
+      x.set(0,0,0);v.set(0,0,0);return;
     }
-    this.lastEdgeHitId=event;
-    const steps=Math.max(1,Math.ceil(Math.min(.25,dt)/.016)),h=Math.min(.25,Math.max(0,dt))/steps;
-    for(let i=0;i<steps;i++){this.contactVelocity.addScaledVector(this.contactOffset,-150*h).multiplyScalar(Math.exp(-18*h));this.contactOffset.addScaledVector(this.contactVelocity,h);}
-    this.contactOffset.clampLength(0,.10);
+    // Exact damped oscillation. Decay the previous hit before applying the new
+    // displacement, including on a render frame with no elapsed time.
+    const t=MathUtils.clamp(dt,0,.25),w=57,k=14,fade=Math.exp(-k*t);
+    const s=fade*Math.sin(w*t)/w,c=fade*Math.cos(w*t);
+    this.delta.copy(x);
+    x.multiplyScalar(c+k*s).addScaledVector(v,s);
+    v.multiplyScalar(c-k*s).addScaledVector(this.delta,-(k*k+w*w)*s);
+    if(!hit&&!fresh){
+      if(x.lengthSq()+v.lengthSq()<1e-12){x.set(0,0,0);v.set(0,0,0);}
+      return;
+    }
+    const edge=hit?(drive.edgeImpact||0):0;
+    const usePulse=fresh&&fresh.strength>edge;
+    const strength=MathUtils.clamp(usePulse?fresh.strength:edge,0,1);
+    const nx=usePulse?fresh.nx:drive.edgeNormalX||0,nz=usePulse?fresh.nz:drive.edgeNormalZ||0;
+    const kick=.019+.078*strength;
+    x.x-=nx*kick;x.z-=nz*kick;x.y+=kick*.23;
+    x.clampLength(0,.10);
+    v.set(-nz*kick*16,kick*20,nx*kick*16);
   }
 
   limitLead(lead,offset,fov,aspect){
