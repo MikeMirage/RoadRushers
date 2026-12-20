@@ -13,7 +13,10 @@ function snapshot(drive){
     const {points,angular,inverseI,q,prevQ,...lean}=s;
     rollover={...lean,q:q?.clone(),prevQ:prevQ?.clone()};
   }
-  return {...p,rollover,sink:p.sink?{...p.sink}:null,transmission:{...p.transmission}};
+  // Scraping and pan live on the fixed-step driver. Keep the impact ID and
+  // strength from the same tick instead of interpolating across the onset.
+  return {...p,rollover,edgePan:drive.edgePan,edgeScrape:drive.edgeScrape,
+    edgeTouching:drive.edgeTouching,edgeImpact:drive.edgeImpact??p.edgeImpact,sink:p.sink?{...p.sink}:null,transmission:{...p.transmission}};
 }
 function interpolate(a,b,u){
   // Cut on a rescue. Travelling through the mountain would create false

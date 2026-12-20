@@ -9,6 +9,7 @@ const b64=async file=>(await fs.readFile(resolve(root,file))).toString('base64')
 async function standalone(page,input,dest,cars=false){
  const smoke='data:image/png;base64,'+await b64('public/sprites/smoke.png')
  const samples=cars?await Promise.all(['v8-steady','tire-scrub-r4'].map(async name=>'data:audio/mpeg;base64,'+await b64('public/audio/magnific-v2/'+name+'.mp3'))):[]
+ const impacts=cars?'data:audio/wav;base64,'+await b64('public/audio/magnific-v2/accident-foley.wav'):''
  const track=cars?'data:audio/mpeg;base64,'+await b64('public/audio/suno/ready/suno-golden-apex-a.mp3'):''
  // Standalone cinema also needs the driver's badge when opened from a file.
  const ranks={},flags={}
@@ -27,6 +28,10 @@ async function standalone(page,input,dest,cars=false){
  const closure=cars?'data:video/mp4;base64,'+await b64('studio/identity/PRL-Cierre.mp4'):''
  const signature=cars?'data:audio/mp4;base64,'+await b64('studio/identity/PRL-Cierre.m4a'):''
  const carIds=['apex','velo','stratos','raptor','c7-sport','s15','c992']
+ // Inline before Vite expands dynamic URL keys. In an IIFE import.meta.url
+ // cannot resolve a relative JPG after the paths have become data URIs.
+ const photos=cars?Object.fromEntries(await Promise.all(carIds.map(async id=>[id,
+   'data:image/jpeg;base64,'+await b64('studio/p2/'+id+'.jpg')]))):{}
  const modelIds=carIds.concat(series.map(c=>c.id))
  const thumbData=cars?Object.fromEntries(await Promise.all(modelIds.map(async id=>[id,
    'data:image/webp;base64,'+await b64('src/workshop-thumbs/'+id+'-0.webp')]))):{}
@@ -34,8 +39,11 @@ async function standalone(page,input,dest,cars=false){
    if(cars&&id.endsWith('/p2/viewer.js'))code=code.replace(
      "const factoryThumb=id=>new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href",
      ()=> 'const factoryThumb=id=>('+JSON.stringify(thumbData)+')[id]')
+     .replace(/^const photos=Object.fromEntries.*$/m,()=> 'const photos='+JSON.stringify(photos))
    // Optional offline entry point. The default game and P2 selection never change.
    const model=process.argv[4]
+   if(cars&&model==='impactos'&&id.endsWith('/p2/viewer.js'))return code.replace('const launch=new URLSearchParams(location.search)',
+     "const launch=new URLSearchParams(location.search||'?car=apex&panel=hit&estilo=anime')")
    if(series.some(c=>c.id===model)||model==='c7-sport'||model==='s15'||model==='c992'){
      if(cars&&id.endsWith('/p2/viewer.js'))return code.replace('const launch=new URLSearchParams(location.search)',
        "const launch=new URLSearchParams(location.search||'?car="+model+"&panel=skins&estilo=anime')")
@@ -51,6 +59,7 @@ async function standalone(page,input,dest,cars=false){
    if(cars&&id.endsWith('/film-outro.js'))return code
      .replace("new URL('../identity/PRL-Cierre.mp4',import.meta.url)",()=>JSON.stringify(closure))
      .replace("new URL('../identity/PRL-Cierre.m4a',import.meta.url)",()=>JSON.stringify(signature))
+   if(cars&&id.endsWith('/impact-audio.js'))return code.replace("import.meta.env.BASE_URL+'audio/magnific-v2/accident-foley.wav'",()=>JSON.stringify(impacts))
    if(cars&&id.endsWith('/film-audio.js'))return code.replace('const samples=filmSamples()',()=> 'const samples='+JSON.stringify(samples)).replace('const url=import.meta.env.BASE_URL+theme.file.slice(2)',()=> 'const url='+JSON.stringify(track))
    if(id.endsWith('/drift-effects.js'))return code.replace(/\x60\$\{import.meta.env.BASE_URL\}sprites\/smoke\.png\x60/,JSON.stringify(smoke))
  }}],build:{target:'es2022',write:false,lib:{entry:resolve(root,input),name:'PRL',formats:['iife']}}})
@@ -67,11 +76,7 @@ async function standalone(page,input,dest,cars=false){
      css=css.replace(hit[1],'data:font/woff2;base64,'+await b64('studio/p2/'+hit[1]))
    }
    html=html.replace(/<link rel="stylesheet" href="\.\/studio.css">/,()=>'<style>'+css+'</style>')
-   for(const id of carIds){
-     let data='data:image/jpeg;base64,'+await b64('studio/p2/'+id+'.jpg')
-     code=code.replaceAll('./'+id+'.jpg',()=>data)
-     html=html.replaceAll('./'+id+'.jpg',()=>data)
-   }
+   for(const id of carIds)html=html.replaceAll('./'+id+'.jpg',()=>photos[id])
  }
  html=html.replace(/<script type="module" src=".*?"><\/script>/,()=>'<script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>')
  await fs.mkdir(resolve(root,dest,'..'),{recursive:true})

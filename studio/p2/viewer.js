@@ -14,6 +14,7 @@ import {teamShow} from './team.js'
 import {createShop} from './workshop.js'
 import {createStudio,finishCar} from './surface.js'
 import {mechanics} from './dynamics.js'
+import {WorkshopCrash} from './impact-audio.js'
 import {withWheelMotion} from './wheel-motion.js'
 import {putIcons,icon,defaultState,checked,pristine,inspector} from './panel.js'
 
@@ -98,11 +99,13 @@ function start(){
     prepare:()=>{if(team.active){team.stop();positionView('hero')}if(compare)comparison(false);cancelTarget();halt()},render:tab=>{panel.render(tab);if(tab==='drive')shop.show('studio')},
     reset:()=>{previous=0;refresh(true)}})
   const live=bench.d
+  const impacts=new WorkshopCrash()
   const film=new CarFilm()
   const cinema=bindFilm(film,el('cinema'),{
     host:stage,model:()=>car,draw:()=>{resize();requestDraw()},light:()=>lightButton.click(),
     open(){
       if(team.active||compare||live.on||aiming)return false
+      impacts.reset()
       halt()
       document.body.classList.add('in-film')
     },
@@ -311,14 +314,14 @@ function start(){
     else if(el('studio').classList.contains('big'))expand()
   })
 
-  function refresh(baseline=false){
+  function refresh(baseline=false,onSound){
     studio.apply(s)
-    const point=rig.apply(s,baseline||reduceMotion.matches)
+    const point=rig.apply(s,baseline||reduceMotion.matches,onSound)
     finish.apply(s,point)
     panel.sync()
     requestDraw()
   }
-  function change(values){
+  function change(values,onSound){
     el('notice').hidden=true
     Object.assign(s,values)
     if('brakes' in values&&values.brakes)rig.impulse('brake')
@@ -329,7 +332,7 @@ function start(){
       if('steer' in values)live.manualSteer=s.steer
       live.paused=false
     }
-    refresh()
+    refresh(false,onSound)
   }
   function trigger(action){
     if(action==='drive'){bench.toggle(true);return}
@@ -342,10 +345,12 @@ function start(){
       el('cancelTarget').hidden=false;return
     }
     cancelTarget()
-    if(action==='repair'){change(pristine);notify('Carrocería reparada')}
+    if(action==='repair'){impacts.reset();change(pristine);notify('Carrocería reparada')}
     if(action==='impact'){
+      const pan=s.zone==='side'?.62:s.zone==='point'?s.hitX*.55:0
+      const sound=impacts.hit(car.opt.id,.58+s.damage*.0036,pan,s.zone==='point'&&s.hitPane>=0&&s.crack<100)
       change({damage:Math.min(100,s.damage+34),crack:Math.min(100,s.crack+24),
-        detach:Math.min(100,s.detach+28)})
+        detach:Math.min(100,s.detach+28)},sound)
       rig.impulse('hit')
     }
     if(action==='brake'){
@@ -361,10 +366,11 @@ function start(){
     const hit=rig.pick(viewCamera(),(e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2)
     if(!hit){notify('Marca un punto de la carrocería');return}
     const {point,pane,uv}=hit
+    const sound=impacts.hit(car.opt.id,pane>=0?.42:.7,point.x*.55,pane>=0)
     cancelTarget()
     change({zone:'point',hitX:point.x,hitY:point.y,hitZ:point.z,
       hitPane:pane,hitU:uv?.x??.5,hitV:uv?.y??.5,
-      damage:Math.max(s.damage,pane===-1?46:22),crack:pane===-1?s.crack:Math.max(s.crack,58)})
+      damage:Math.max(s.damage,pane===-1?46:22),crack:pane===-1?s.crack:Math.max(s.crack,58)},sound)
     rig.impulse('hit')
   })
   function focus(part){
@@ -439,7 +445,7 @@ function start(){
     if(live.on)bench.clear()
     if(preset&&live.on)bench.toggle(false)
     if(brakeTimer){clearTimeout(brakeTimer);s.brakes=false;brakeTimer=0}
-    halt();cancelTarget();disposeModel()
+    impacts.reset();halt();cancelTarget();disposeModel()
     const kit=preset?validateKit(id,preset.kit):forceFactory?validateKit(id):kits.get(id)||readKit(id)
     kits.set(id,kit)
     revTime=gas=0
@@ -599,6 +605,7 @@ function start(){
     change(styleFlags(style))
     if(!launch.has('panel')){panel.render('light');shop.show('studio')}
   }
+  if(launch.get('panel')==='hit'){shop.show('studio');panel.render('hit')}
   if(launch.get('panel')==='skins'||launch.get('panel')==='tune')shop.show(launch.get('panel'))
   if(launch.has('pieza'))shop.face(launch.get('pieza'))
   if(launch.get('panel')==='team'){
@@ -637,7 +644,7 @@ function start(){
   document.fonts.ready.then(resize)
   // Idle movement is intentionally slower than the 60 Hz service animation.
   setInterval(()=>{if(workshop&&!film.active&&!reduceMotion.matches&&!team.active&&!live.on&&!compare&&!document.hidden&&!playing)requestDraw()},100)
-  document.addEventListener('visibilitychange',()=>{previous=0;if(!document.hidden)requestDraw()})
+  document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)impacts.reset();else requestDraw()})
   canvas.addEventListener('webglcontextlost',()=>{el('state').textContent='Recuperando el visor…';el('state').hidden=false})
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 }

@@ -175,6 +175,8 @@ export class RallyInteraction {
     }
     if(p.kind==='rock'&&p.radius>=.48&&speed>3.25&&!this.moved.has(item)){
       const strength=clamp((p.radius-.28)*speed*.086,.12,.74);
+      // Loose, swept rocks do not enter the rigid obstacle solver.
+      this.model?.onDamageSound?.({kind:'stone',strength,pan:side*.49});
       this.damage?.hit({x:item.x,z:item.z,strength,drive});
       this.onDamage?.();
     }

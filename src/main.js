@@ -736,7 +736,9 @@ function updatePauseMusic(){
 function updateAudio(running=state==='running',pose=drive){
   if(!pose||!circuit){audio.update({speed:0,running:false,scene:audioScene()});updatePauseMusic();return;}
   const progress=pose.road?.progress??pose.progress??0;
-  audio.update({speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,grounded:pose.grounded,
+  audio.update({heading:pose.heading,contactPulse:pose.contactPulse,rockStrike:pose.rockStrike??pose.rally?.strike,
+    rollover:pose.rollover??pose.rally?.roll,impactSurface:drive.rally?.type,
+    speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,grounded:pose.grounded,
     surface:circuit.surfaceAt(progress,settings.surface),weather:settings.weather,wetness:settings.weather==='rain' ? .8 : settings.weather==='snow' ? .55 : 0,
     kerb:!drive.rally&&onCurb(drive),braking:pose.braking,throttle:pose.throttle??(inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1),running,scene:audioScene()});
   updatePauseMusic();
@@ -1376,6 +1378,7 @@ function makeSession(rebuild,sector=null) {
   world.setVehicle(settings.vehicle);
   const spec=settings.vehicle.powertrain??VEHICLES.find(v=>v.id===settings.vehicle.id)?.powertrain;
   audio.selectCar(spec,timeAttackEventId?undefined:resolveWorkshopKit(settings.vehicle.id));
+  if(world.vehicleModel)world.vehicleModel.onDamageSound=event=>audio.damageSound(event);
   if(timeAttackEventId) {
     if(!cameraChosen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)settings.camera='chase-high';
     restorePaint=applyRacingPaint(world.vehicleModel,selectedPaint(readJourney().journey,paintId));

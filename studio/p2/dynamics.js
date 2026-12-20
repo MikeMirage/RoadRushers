@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {partMaterial} from '../../src/crash-audio.js'
 
 const {clamp,smoothstep,lerp,degToRad}=T.MathUtils
 const vec=()=>new T.Vector3()
@@ -72,7 +73,7 @@ class Spring {
 
 // Ballistic motion to a deterministic landing pose with one small bounce.
 // A detached light remains on its own parent, never glued to the body.
-function throwPart(part,car,instant,i){
+function throwPart(part,car,instant,i,onSound){
   const {node,home}=part
   car.root.attach(node)
   const side=Math.sign(home.x)||((i%2)?-1:1)
@@ -91,17 +92,25 @@ function throwPart(part,car,instant,i){
   }
   node.quaternion.copy(part.start)
   part.t=instant?1:0;part.flying=true
+  part.sound=instant?null:onSound
+  part.sound?.({kind:'detach',part:partMaterial(node.name),strength:.74,pan:side*.42})
 }
 
 function animatePart(part,dt){
   const {node,from,start,goal,to}=part
   if(!part.flying)return false
+  const before=part.t
   part.t=Math.min(1,part.t+dt*1.38)
   const t=part.t, first=Math.min(1,t/.79)
   node.position.lerpVectors(from,to,1-(1-t)**1.55)
   node.position.y=lerp(from.y,to.y,first)+4*(.41+from.y*.27)*first*(1-first)
   if(t>.79)node.position.y+=.09*Math.sin((t-.79)*PI/.21)
   node.quaternion.slerpQuaternions(start,goal,smoothstep(t,0,1))
+  if(part.sound){
+    const land=(bounce,strength)=>part.sound({kind:'drop',part:partMaterial(node.name),strength,bounce,pan:to.x*.38})
+    if(before<.79&&t>=.79)land(0,clamp(.61+from.y*.23,.6,.94))
+    if(before<1&&t===1){land(1,.31);part.sound=null}
+  }
   part.flying=t<1
   return part.flying
 }
@@ -109,7 +118,7 @@ function animatePart(part,dt){
 function restore(part,body){
   body.add(part.node)
   part.node.position.copy(part.home);part.node.quaternion.copy(part.rotation)
-  part.flying=false;part.from=null
+  part.flying=false;part.from=null;part.sound=null
 }
 
 // A single draw call for short-lived splinters and sparks, emitted in the
@@ -167,7 +176,7 @@ export function mechanics(car){
   const center=vec(),spray=impactSpray(root)
   let glassHit=false,skipSpray=false
   const chassisZ=opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
-  function apply(s,instant=false){
+  function apply(s,instant=false,onSound){
     glassHit=s.zone==='point'&&s.hitPane>=0
     skipSpray=instant
     if(!s.damage)spray.stop()
@@ -183,7 +192,7 @@ export function mechanics(car){
     const order=[...parts].sort((a,b)=>a.home.distanceToSquared(center)-b.home.distanceToSquared(center))
     const total=Math.round(parts.length*s.detach/100)
     order.forEach((part,i)=>{
-      if(i<total&&!part.from)throwPart(part,car,instant,i)
+      if(i<total&&!part.from)throwPart(part,car,instant,i,onSound)
       if(i>=total&&part.from)restore(part,body)
     })
     if(instant){

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {debrisSound,partMaterial} from './crash-audio.js';
 
 const V=T.Vector3, finite=(n,d=0)=>Number.isFinite(n)?n:d;
 const {clamp}=T.MathUtils;
@@ -7,18 +8,18 @@ const {clamp}=T.MathUtils;
 // reduction pass. Only the vertex spans survive packing, never a second mesh.
 export function indexRallyParts(car){
   const labels=new Map(),parts=[];
-  function add(name,nodes){
+  function add(name,nodes,sound=partMaterial(name)){
     const spans=[];
     for(const node of nodes)node?.traverse(mesh=>{
       if(!mesh.isMesh||labels.has(mesh.geometry))return;
       const span={mesh,start:0,count:mesh.geometry.attributes.position.count};
       labels.set(mesh.geometry,span);spans.push(span);
     });
-    if(spans.length)parts.push({name,spans});
+    if(spans.length)parts.push({name,spans,sound});
   }
   for(const node of [...car.loose,...car.flaps])add(node.name,[node]);
   // The left and right lenses are independent on cars without a lamp pod.
-  for(const {o} of car.lights)add(o.name,[o]);
+  for(const {o} of car.lights)add(o.name,[o],'lens');
   add('Matrícula',[car.plateMount?.face,car.body.getObjectByName('Portamatrícula')]);
   return {
     parts,
@@ -151,7 +152,7 @@ function breakPosition(part,inverse){
   return bounds;
 }
 
-function throwAssembly(scene,part,shell,body,pose,strength,side,ground){
+function throwAssembly(scene,part,shell,body,pose,strength,side,ground,onSound){
   const center=part.bounds.getCenter(new V()).applyMatrix4(body.matrixWorld);
   const obj=new T.Group();
   obj.name=part.name;obj.userData.rallyDebris=true;
@@ -172,7 +173,8 @@ function throwAssembly(scene,part,shell,body,pose,strength,side,ground){
   const box=new T.Box3().setFromObject(obj);
   const half=box.getSize(new V()).multiplyScalar(.5),mat=new T.Matrix4();
   let elapsed=0,bounces=0;
-  function step(dt){
+  onSound?.({kind:'detach',part:part.sound,strength,pan:side*.42});
+  function step(dt,listener){
     elapsed+=dt;
     velocity.y-=11.7*dt;
     obj.position.addScaledVector(velocity,dt);
@@ -182,6 +184,9 @@ function throwAssembly(scene,part,shell,body,pose,strength,side,ground){
     const landing=(ground?.(obj.position,floor)??floor)+Math.abs(r[1])*half.x+Math.abs(r[5])*half.y+Math.abs(r[9])*half.z;
     if(obj.position.y<landing&&velocity.y<0){
       obj.position.y=landing;
+      // Capture the normal speed before restitution. Ignore the resting
+      // contact the integrator keeps resolving on each subsequent tick.
+      if(bounces<3&&velocity.y<-.48)onSound?.(debrisSound(part.sound,obj.position,-velocity.y,bounces,listener??pose));
       velocity.y=-velocity.y*(bounces++<2?.32:0);
       velocity.x*=.72;velocity.z*=.72;angular.multiplyScalar(.48);
     }
@@ -321,7 +326,7 @@ export function createRallyDamage(scene,model,ground){
       const {piece,bounds}=candidates[i];
       if(flying.length>=4)flying.shift().dispose();
       const direction=Math.sign(bounds.min.x+bounds.max.x)||side;
-      flying.push(throwAssembly(scene,{...piece,bounds},shell,body,drive,force,direction,ground));
+      flying.push(throwAssembly(scene,{...piece,bounds},shell,body,drive,force,direction,ground,model.onDamageSound));
       lost.add(piece);
     }
     const worldPoint=point.applyMatrix4(body.matrixWorld);
@@ -349,7 +354,7 @@ export function createRallyDamage(scene,model,ground){
       const h=Math.min(remaining,1/60);remaining-=h;
       if(bursting)bursting=spray.update(h);
       for(let i=flying.length-1;i>=0;i--){
-        if(flying[i].step(h))continue;
+        if(flying[i].step(h,drive))continue;
         flying[i].dispose();flying.splice(i,1);
       }
     }
