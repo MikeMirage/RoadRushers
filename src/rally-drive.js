@@ -7,6 +7,7 @@ import { sandProfile } from './road-relief.js';
 import { snowPatches, snowSurface, snowTyres } from './snowpack.js';
 import { releaseBank,rollTick } from './rally-roll.js';
 import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
+import {mallorcaWind} from './mallorca-stage.js';
 import {crosswindStep,swash} from './iceland-stage.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
 import { rockFloor } from './rally-stone.js';
@@ -125,14 +126,14 @@ class RaceDrive extends DriveModel {
     let wet=weather===WEATHER.rain;
     if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
-      const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress,g.iceland).water;
+      const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress,g.iceland,g.mallorca).water;
       const m=this.circuit.length*progress;
-      const pool=!g.dry&&!g.wood&&!sheltered&&d<0&&
+      const pool=!g.dry&&!g.wood&&!sheltered&&d<0&&(!g.mallorca||water>.07)&&
         (basin(m,g.local,g.mud,water)>0||swash(g,m,this.rally.forestTime)>.05);
       const bed=g.wood?SURFACES.asphalt:g.branch?SURFACES[g.surface]:surface;
       activeSurface=g.beach>.5?'sand':g.wood?'asphalt':g.branch?g.surface:activeSurface;
       wet||=pool||water>.2;
-      const grip=bed.grip*(1-water*(g.wood?.31:g.mud?.18:.13))*(pool?.77:1)*(1-.24*g.leaves)*(1-.16*g.beach);
+      const grip=bed.grip*(1-water*(g.wood?.31:g.mud?.18:.13))*(pool?.77:1)*(1-.24*g.leaves)*(1-.16*g.beach)*(1-(g.stone||0)*(.045+.085*water));
       const loose=smoothStep(-.19,.58,d);
       surface={...bed,grip:grip+(Math.min(3.65,grip*.67)-grip)*loose};
     }
@@ -314,6 +315,7 @@ class RallyDrive extends RaceDrive {
       }
     }
     if(this.road.forest?.iceland&&!this.homologated)crosswindStep(this,dt);
+    if(this.road.forest?.mallorca&&!this.homologated)crosswindStep(this,dt,mallorcaWind);
     if(this.road.forest&&this.grounded&&this.road.bank){
       const camber=-9.81*Math.sin(this.road.bank)*dt;
       this.vx+=camber*this.road.nx;this.vz+=camber*this.road.nz;

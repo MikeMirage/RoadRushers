@@ -4,6 +4,7 @@ import {CrashPlayer} from './crash-audio.js';
 import {RaceRadio,finishCall} from './race-calls.js';
 import {arcadeHit} from './arcade-fx.js';
 import {playChips} from './chip-audio.js';
+import {IslandPlayer} from './mallorca-audio.js';
 import {RoadPlayer} from './road-audio.js';
 import {WashPlayer} from './wash-audio.js';
 import {ToolPlayer} from './tool-audio.js';
@@ -29,6 +30,7 @@ export class EngineAudio {
   selectCar(spec,kit){
     this.radio.reset();
     this.roadPlayer?.reset();
+    this.islandPlayer?.reset();
     this.crash?.reset();
     this.contactEvents=new ContactAudioEvents();
     this.lastLanding=0;this.lastLandingAt=-Infinity;
@@ -38,9 +40,10 @@ export class EngineAudio {
   setOptions(options={}){
     Object.assign(this.options,options);this.enabled=this.options.soundEnabled!==false;this.applyLevels();
     if(!this.enabled||!this.options.masterVolume||!this.options.effectsVolume)this.stopWorkshop();
+    if(!this.enabled||!this.options.masterVolume||!this.options.ambientVolume)this.islandPlayer?.reset();
     if(!this.enabled||!this.options.masterVolume||!this.options.voiceVolume)this.radio.stop();
   }
-  setHidden(hidden){if(hidden){this.radio.stop();this.stopWorkshop();this.crash?.reset();this.roadPlayer?.reset();}this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
+  setHidden(hidden){if(hidden){this.islandPlayer?.reset();this.radio.stop();this.stopWorkshop();this.crash?.reset();this.roadPlayer?.reset();}this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
   applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden&&!screening?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);if(this.voiceBus)approach(this.voiceBus.gain,clamp(o.voiceVolume),t);}
   unlock(snapshot){
     if(snapshot)this.lastScene={...this.lastScene,...snapshot};
@@ -70,6 +73,7 @@ export class EngineAudio {
     const landing=c.createBuffer(1,Math.round(c.sampleRate*.20),c.sampleRate),samples=landing.getChannelData(0);let low=0;
     for(let i=0;i<samples.length;i++){const t=i/c.sampleRate;low=low*.92+(Math.random()*2-1)*.08;samples[i]=(Math.sin(t*2*Math.PI*65)*.65+low*.35)*Math.min(1,t/.006)*Math.exp(-t*28);}
     this.buffers.set('landing-thump',landing);
+    this.islandPlayer=new IslandPlayer(c,this.ambientBus,b);
     const noise=c.createBufferSource();noise.buffer=b;noise.loop=true;noise.start();
     for(const [name,type,hz] of [['wind','lowpass',650],['road','bandpass',450],['rain','highpass',2000],['kerb','lowpass',170]]){const filter=c.createBiquadFilter();filter.type=type;filter.frequency.value=hz;filter.Q.value=.5;const gain=c.createGain();gain.gain.value=0;noise.connect(filter);filter.connect(gain);gain.connect(this.ambientBus);this[name]={filter,gain};}
   }
@@ -300,11 +304,16 @@ export class EngineAudio {
     const flank=bodyScrape(s),grind=Math.max(flank,clamp(s.edgeScrape));
     this.loop('edge-scrape',this.fxBus,active?grind*(flank?.225:.17):0,
       (flank?.63:.78)+clamp((s.speed||0)/35)*.37,1280+grind*1060,flank?0:s.edgePan||0);
-    approach(this.wind.gain.gain,m.wind,t,.2);
+    const island=active&&!screening?s.island:null;
+    this.islandPlayer?.update(this.options.ambientVolume&&this.options.masterVolume?island:null);
+    const gust=island?.wind??0;
+    const cobbles=island&&s.grounded!==false ? .045*island.cobbles*clamp(s.speed/13) : 0;
+    approach(this.wind.gain.gain,m.wind+.085*gust,t,.2);
+    approach(this.wind.filter.frequency,650+720*gust,t,.21);
     approach(this.road.gain.gain,bank?0:m.road,t,.12);
     approach(this.road.filter.frequency,m.roadHz,t,.2);
-    approach(this.rain.gain.gain,m.rain,t,.2);
-    approach(this.kerb.gain.gain,bank?0:m.kerb,t,.04);
+    approach(this.rain.gain.gain,island ? .044*island.rain : m.rain,t,.2);
+    approach(this.kerb.gain.gain,cobbles||(bank?0:m.kerb),t,.04);
     const hit=s.impact||0,landing=s.landing||0;
     const contact=this.contactEvents.update(s,active,t);if(contact)this.contactHit(contact.strength,contact.pan,contact.kind);
     if(active&&landing>this.lastLanding+.15&&t-this.lastLandingAt>.22&&t-this.contactEvents.lastAt>.1){

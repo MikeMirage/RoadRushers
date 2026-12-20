@@ -94,6 +94,10 @@ export function atlasPracticeSection(circuit,key){
 export function startAtlasSection(circuit,drive,laps,section){
   const {progress,offset,turn,speed}=section;
   drive.reset(circuit,progress,offset);
+  if(section.forestTime!=null&&drive.rally?.type==='forest'){
+    drive.rally.forestTime=section.forestTime;
+    drive.previousPose.forestTime=section.forestTime;
+  }
   drive.heading+=turn;
   drive.speed=speed;
   drive.vx=speed*Math.sin(drive.heading);
