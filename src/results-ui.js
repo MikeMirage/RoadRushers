@@ -6,8 +6,63 @@ import { centiseconds,estimatedStanding } from './results.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=value=>value==null?'—':formatTime(value);
 
+const seconds=n=>(Math.abs(n)/100).toFixed(2)+' s';
+const racerTime=(r,p)=>p.finishTime!=null?time(p.finishTime):r.clocksClosed?'Sin tiempo':'En pista';
+
+function rivalClock(r){
+  const index=r.racers.findIndex(p=>!p.isPlayer);
+  const p=r.racers[index];
+  if(!p)return '';
+  const gap=p.finishTime==null?null:centiseconds(p.finishTime)-centiseconds(r.totalTime);
+  const margin=gap===null?'':gap===0?'Misma centésima':gap>0?'Ventaja de '+seconds(gap):'A '+seconds(gap)+' del líder';
+  return `<span>P${index+1} · ${esc(p.name)}</span><b>${racerTime(r,p)}</b><small>${margin}</small>`;
+}
+
+function lapRecords(r){
+  if(r.developerCourse||r.practiceSection||r.bestLap==null||!r.lapBests)return '';
+  const row=(key,label)=>{
+    const best=r.lapBests[key],prior=r.previousLaps?.[key];
+    const delta=prior==null?null:centiseconds(r.bestLap)-centiseconds(prior);
+    const status=delta===null?'Primera marca':delta<0?'Nuevo · −'+seconds(delta):delta===0?'Igualado':'+'+seconds(delta);
+    return `<div${delta!=null&&delta<0?' class="record-beaten"':''}><span>${esc(label)}</span><b>${time(best)}</b><small>${status}</small></div>`;
+  };
+  return `<div class="finish-records" aria-label="Tus récords locales de vuelta">
+    ${row('track','Tu récord de pista')}${row('car','Con este coche')}
+  </div>`;
+}
+
+function lapStrip(r){
+  if(r.lapTimes.length<2)return '';
+  return `<div class="finish-laps" aria-label="Tiempos de vuelta">${r.lapTimes.map((lap,i)=>{
+    const fast=centiseconds(lap)===centiseconds(r.bestLap);
+    return `<div${fast?' class="fast-lap"':''}><span>V${i+1}${fast?' · Mejor':''}</span><b>${time(lap)}</b></div>`;
+  }).join('')}</div>`;
+}
+
+function finishTiming(r){
+  const rival=r.context.mode==='race'&&r.racers?.some(p=>!p.isPlayer);
+  const n=r.lapTimes.length;
+  const label=r.practiceSection?'Tiempo de sector':r.context.track.pointToPoint?'Tiempo de tramo':
+    n===1?'Total · Vuelta 1':`Total · ${n} vueltas`;
+  return `<div class="finish-clocks">
+    <div class="finish-mine"><span>${label}</span><strong aria-label="Tiempo total ${time(r.totalTime)}">${time(r.totalTime)}</strong></div>
+    ${rival?`<div class="finish-rival" aria-live="polite">${rivalClock(r)}</div>`:''}
+  </div>${lapStrip(r)}${lapRecords(r)}`;
+}
+
+// Only touch the clocks. Repainting the panel would restart its animation
+// and steal focus from pause, details or the next race.
+export function updateRivalClocks(host,r){
+  const rival=host.querySelector('.finish-rival');
+  if(rival)rival.innerHTML=rivalClock(r);
+  for(const cell of host.querySelectorAll('[data-field-time]')){
+    const p=r.racers[Number(cell.dataset.fieldTime)];
+    if(p)cell.textContent=racerTime(r,p);
+  }
+}
+
 function timesPanel(r){
-  return `<table class="report-table" aria-label="Tus tiempos de vuelta"><thead><tr><th>VUELTA</th><th>TIEMPO</th><th>CON TU MEJOR</th></tr></thead><tbody>${r.lapTimes.map((lap,i)=>`<tr class="${centiseconds(lap)===centiseconds(r.bestLap)?'fast-lap':''}"><th>${String(i+1).padStart(2,'0')}${centiseconds(lap)===centiseconds(r.bestLap)?'<small>MEJOR</small>':''}</th><td>${time(lap)}</td><td>${centiseconds(lap)===centiseconds(r.bestLap)?'—':`+${((centiseconds(lap)-centiseconds(r.bestLap))/100).toFixed(2)} s`}</td></tr>`).join('')}</tbody></table>${!r.lapTimes.length?'<p class="report-note">No has completado ninguna vuelta. Completa una para registrar tu tiempo.</p>':''}${r.partialTime>.01?`<p class="report-note">Vuelta en curso: ${time(r.partialTime)} · No completada. Está incluida en el tiempo total.</p>`:''}${r.context.mode==='race'?'<p class="report-note">La vuelta 1 incluye la salida desde la parrilla.</p>':''}<p class="report-record-note">${r.saved?'Récords guardados en este navegador.':'Récords disponibles durante esta sesión; no se han podido guardar.'} Se comparan la misma configuración y el mismo coche.</p>`;
+  return `${lapRecords(r)}<table class="report-table" aria-label="Tus tiempos de vuelta"><thead><tr><th>VUELTA</th><th>TIEMPO</th><th>CON TU MEJOR</th></tr></thead><tbody>${r.lapTimes.map((lap,i)=>`<tr class="${centiseconds(lap)===centiseconds(r.bestLap)?'fast-lap':''}"><th>${String(i+1).padStart(2,'0')}${centiseconds(lap)===centiseconds(r.bestLap)?'<small>MEJOR</small>':''}</th><td>${time(lap)}</td><td>${centiseconds(lap)===centiseconds(r.bestLap)?'—':`+${((centiseconds(lap)-centiseconds(r.bestLap))/100).toFixed(2)} s`}</td></tr>`).join('')}</tbody></table>${!r.lapTimes.length?'<p class="report-note">No has completado ninguna vuelta. Completa una para registrar tu tiempo.</p>':''}${r.partialTime>.01?`<p class="report-note">Vuelta en curso: ${time(r.partialTime)} · No completada. Está incluida en el tiempo total.</p>`:''}${r.context.mode==='race'?'<p class="report-note">La vuelta 1 incluye la salida desde la parrilla.</p>':''}<p class="report-record-note">${r.saved?'Récords guardados en este navegador.':'Récords disponibles durante esta sesión; no se han podido guardar.'} El récord de pista incluye tus coches en condiciones equivalentes. El de coche incluye las mejoras del mismo modelo.</p>`;
 }
 function rankingPanel(r){
   const totalAvailable=r.context.mode==='race'&&r.complete,metric=totalAvailable?r.metric:'lap';
@@ -18,7 +73,7 @@ function rankingPanel(r){
   const row=e=>`<tr class="${e.isPlayer?'your-result':''}"><th>${e.rank}</th><td><strong>${esc(e.name)}</strong><small>${e.isPlayer?'TU RÉCORD LOCAL':'IA · FICTICIO'}</small></td><td>${time(e.time)}</td></tr>`;
   return `${controls}${ranking.player?`<div class="report-your-rank"><span>Tu récord frente a estas referencias</span><strong>#${ranking.player.rank}<small>${ranking.player.rank>50?'Fuera del top 50':'Top 50 provisional'}</small></strong><b>${time(score)}</b></div>`:'<p class="report-note">Completa una vuelta para situar tu tiempo entre las referencias.</p>'}<table class="report-table report-top50" aria-label="Top 50 de pilotos IA"><thead><tr><th>POS.</th><th>PILOTO</th><th>${metric==='total'?'TOTAL':'VUELTA'}</th></tr></thead><tbody>${ranking.rows.map(row).join('')}</tbody></table>${ranking.player&&!ranking.rows.includes(ranking.player)?`<table class="report-table report-pinned" aria-label="Tu posición fuera del top 50"><tbody>${row(ranking.player)}</tbody></table>`:''}`;
 }
-function fieldPanel(r){return `<p class="report-note">${r.qualifying?'Tiempos individuales · Salidas cada 15 s':`${r.complete?'Orden al cruzar tu meta.':'Orden al detener la sesión.'} Los rivales señalados como «En pista» no habían terminado.`}</p><table class="report-table" aria-label="Clasificación de la carrera"><thead><tr><th>POS.</th><th>PILOTO</th><th>TOTAL</th></tr></thead><tbody>${r.racers.map((p,i)=>`<tr class="${p.isPlayer?'your-result':''}"><th>${i+1}</th><td><strong>${esc(p.name)}</strong><small>${p.isPlayer?'TÚ':`IA · ${esc(AI_LEVELS[p.level]?.name||'Club')}`}</small></td><td>${p.finishTime==null?'En pista':time(p.finishTime)}</td></tr>`).join('')}</tbody></table>`;}
+function fieldPanel(r){return `<p class="report-note">${r.qualifying?'Tiempos individuales · Salidas cada 15 s':`${r.complete?'Orden al cruzar tu meta.':'Orden al detener la sesión.'} Los tiempos se completan cuando cada rival llega a meta.`}</p><table class="report-table" aria-label="Clasificación de la carrera"><thead><tr><th>POS.</th><th>PILOTO</th><th>TOTAL</th></tr></thead><tbody>${r.racers.map((p,i)=>`<tr class="${p.isPlayer?'your-result':''}"><th>${i+1}</th><td><strong>${esc(p.name)}</strong><small>${p.isPlayer?'TÚ':`IA · ${esc(AI_LEVELS[p.level]?.name||'Club')}`}</small></td><td data-field-time="${i}">${racerTime(r,p)}</td></tr>`).join('')}</tbody></table>`;}
 
 
 const icon=paths=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -26,6 +81,7 @@ const icon=paths=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="
 export function rallySummary(r,retry,auto,paused){
   const {context:c,leagueReceipt:receipt}=r;
   const rank=c.mode==='race'&&r.position;
+  const timed=!!r.lapTimes?.length&&!r.practiceSection&&(!r.developerCourse||rank);
   const title=r.practiceSection||r.developerCourse||c.track.name;
   const kicker=receipt?.welcome==='qualify'?'Sales en P'+receipt.startPosition:receipt?.qualifying?(receipt.qualified?'Corte superado':'Corte pendiente'):
     rank?'P'+rank+' / '+(r.racers.length||c.count):
@@ -45,12 +101,12 @@ export function rallySummary(r,retry,auto,paused){
       </div>
     </div>
     <div class="finish-rail">
-      <div class="finish-mark">
-        <h2 tabindex="-1">${esc(title)}</h2>
-        <div class="finish-score">
+      <div class="finish-mark${timed?' finish-timed':''}">
+        <h2 tabindex="-1">${esc(title)}${timed?`<span class="finish-stat">${esc(kicker)}</span>`:''}</h2>
+        ${timed?finishTiming(r):`<div class="finish-score">
           <strong aria-label="Tiempo total ${time(r.totalTime)}">${time(r.totalTime)}</strong>
           <span class="finish-stat">${esc(kicker)}</span>
-        </div>
+        </div>`}
       </div>
       <div class="finish-actions">
         <button type="button" class="finish-exit" data-result="hub" aria-label="${r.developerCourse?'Salir y volver a Developer':'Salir del tramo'}">

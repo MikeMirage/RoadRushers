@@ -1,3 +1,4 @@
+import {FIXED_STEP} from './timing.js';
 import {setupInterval,stepInterval,intervalOrder} from './rally-qualifying.js';
 import {edgeRadius} from './edge-contact.js';
 import { createDrive,scoringProgress } from './rally-drive.js';
@@ -160,6 +161,7 @@ export class RaceSession {
   reset(){
     this.elapsed=0;this.finishers=[];this.contacts=0;this.finished=false;
     for(const racer of this.racers){
+      delete racer.livePose;
       const slot=racer.slot;
       const behind=this.qualifying?0:this.circuit.config.pointToPoint?
         -(Math.floor((this.count-1-slot)/2)*5.1+((this.count-1-slot)%2)*.5):
@@ -174,21 +176,41 @@ export class RaceSession {
   step(dt,input,surface='track',weather='clear',pace='normal'){
     if(this.finished)return false;this.elapsed+=dt;
     if(this.qualifying)return stepInterval(this,dt,input,surface,weather,pace);
-    const decisions=this.racers.map(r=>r.isPlayer?input:r.controller.decide(dt,r,this.racers,this.circuit,this.interaction,surface,weather,pace));
-    this.racers.forEach((r,i)=>{
+    this.advanceGrid(this.racers,dt,this.elapsed,input,surface,weather,pace);
+    if(this.player.finishTime!=null){this.finished=true;return true;}
+    return false;
+  }
+  advanceGrid(field,dt,elapsed,input,surface,weather,pace){
+    const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
+    field.forEach((r,i)=>{
       if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
       r.drive.step(dt,decisions[i].steer,surface,weather,pace,decisions[i].brake,decisions[i].throttle??1);
     });
-    if(this.interaction==='contact')this.contacts+=resolveCarContacts(this.racers,this.circuit);
+    if(this.interaction==='contact')this.contacts+=resolveCarContacts(field,this.circuit);
     const arrivals=[];
-    for(const r of this.racers){
+    for(const r of field){
       r.tracker.rewind(r.drive);
-      if(r.tracker.step(dt,scoringProgress(r.drive),this.elapsed,this.lapCount)){r.finishTime=r.tracker.finishTime;arrivals.push(r);}
+      if(r.tracker.step(dt,scoringProgress(r.drive),elapsed,this.lapCount)){r.finishTime=r.tracker.finishTime;arrivals.push(r);}
     }
     arrivals.sort((a,b)=>a.finishTime-b.finishTime||a.slot-b.slot);
     for(const r of arrivals){r.place=this.finishers.length+1;this.finishers.push(r);}
-    if(this.player.finishTime!=null){this.finished=true;return true;}
-    return false;
+    return arrivals;
+  }
+  // The player's clock, replay tape and reward snapshot stop at their line.
+  // Run only unfinished rivals on their original controllers, in small slices.
+  *finishRivals({surface='track',weather='clear',pace='normal'}={}){
+    if(!this.finished||this.qualifying)return;
+    let field=this.rivals.filter(r=>r.finishTime==null);
+    for(const r of field)r.livePose={...r.drive.interpolated(1)};
+    // Bound the work even if an AI gets stranded. Never project a finish time.
+    const limit=Math.min(120,Math.max(30,this.elapsed));
+    let elapsed=this.elapsed;
+    for(let i=0;field.length&&this.finished&&i*FIXED_STEP<limit;i++){
+      elapsed+=FIXED_STEP;
+      const arrivals=this.advanceGrid(field,FIXED_STEP,elapsed,null,surface,weather,pace);
+      if(arrivals.length)field=field.filter(r=>r.finishTime==null);
+      yield arrivals;
+    }
   }
   standings(){return this.qualifying?intervalOrder(this):[...this.racers].sort((a,b)=>a.place&&b.place?a.place-b.place:a.place?-1:b.place?1:b.tracker.absolute-a.tracker.absolute||a.slot-b.slot);}
   get position(){return this.player.place||this.standings().indexOf(this.player)+1;}
