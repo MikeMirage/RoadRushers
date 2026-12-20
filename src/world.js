@@ -319,7 +319,8 @@ export class World {
       this.underpassMarker.rotation.set(-Math.PI/2-road.pitch,road.heading,road.bank||0,'YZX');
       this.underpassMarker.rotateZ(drive.heading-road.heading);
     }
-    const rig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit);
+    const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit);
+    const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
     // At maximum impact shift the frame by ~0.65% of its height. Keep the
     // same screen-space response at portrait zoom and in the chase cameras.
     const shake=rig.position.distanceTo(rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;

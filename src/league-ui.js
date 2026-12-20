@@ -213,6 +213,22 @@ function vehicleCard(v,league) {
 }
 import {garageClass,garageSections} from './garage-order.js';
 
+// Match the shear and parallel hairpin of PRL. Only the material changes
+// between classes. Stretch the racing line to leave space for the count.
+const shelfLivery=`<svg class="pit-livery" aria-hidden="true" viewBox="0 0 400 60" preserveAspectRatio="none">
+  <g transform="skewX(-20)">
+    <path opacity=".11" d="M121 0H241L147 60H88Z M340 0H354V60H340Z M359 0H365V60H359Z"/>
+    <path opacity=".35" d="M20 0H33V13H20ZM33 13H46V26H33ZM20 26H33V39H20ZM7 39H20V52H7Z"/>
+    <path opacity=".14" d="M46 0H59V13H46ZM59 13H72V26H59ZM46 26H59V39H46ZM33 39H46V52H33ZM20 52H33V65H20Z"/>
+    <path opacity=".28" d="M314 5H326V17H314ZM302 17H314V29H302ZM290 29H302V41H290ZM278 41H290V53H278ZM278 17H290V29H278ZM302 41H314V53H302ZM290 53H302V65H290Z"/>
+    <g fill="none">
+      <path d="M82 63H150Q177 63 192 33Q206 5 231 5H263C295 5 295 48 263 48H237Q219 48 210 70" stroke="currentColor" stroke-width="10" opacity=".62"/>
+      <path d="M63 51H150Q170 51 180 29Q197-8 231-8H263C312-8 312 61 263 61H236" stroke="#fff" stroke-width="8" opacity=".21"/>
+      <path d="M24 58H151Q174 58 186 31Q202-2 231-2H263C303-2 303 54 263 54H237Q225 54 218 68" stroke="#fff" stroke-width="1.5" opacity=".56"/>
+    </g>
+  </g>
+</svg>`;
+
 function garageGroup({name,cars},league,favorites,folds){
   // A favorite still counts toward its own category, including under filters.
   const members=name==='Favoritos'?VEHICLES.filter(v=>favorites.has(v.id)):VEHICLES.filter(v=>garageClass(v)===name);
@@ -221,7 +237,7 @@ function garageGroup({name,cars},league,favorites,folds){
   const closed=folds.has(name);
   return `<section class="pit-group" data-pit-group="${name}">
     <h2 class="pit-group-title"><button type="button" class="pit-fold" data-pit-fold="${name}" aria-expanded="${!closed}" aria-controls="garage-${name}">
-      <span class="pit-label">${name}</span>
+      ${shelfLivery}<span class="pit-label">${name}</span>
       ${due?`<span class="pit-due">${due} con cartas</span>`:''}
       <span class="pit-total" aria-label="${count} de ${members.length} desbloqueados">${count} <i>/ ${members.length}</i></span>
       ${clubIcon('caret-right')}

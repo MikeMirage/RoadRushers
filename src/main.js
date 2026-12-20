@@ -56,6 +56,8 @@ import { mountEnvironmentPanel } from './environment-panel.js';
 import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import {developerLink,developerMenu,developerPractice} from './developer.js';
 import './developer.css';
+import {RallyFilm} from './rally-film.js';
+import './rally-film.css';
 import './test-pilot.css';
 import './league.css';
 import './economy.css';
@@ -533,6 +535,7 @@ let gamepadState=null,padFamily='standard',inputDevice=matchMedia('(pointer:coar
 const inputPrompts=document.createElement('div');inputPrompts.id='game-input-prompts';inputPrompts.className='game-input-prompts';document.body.append(inputPrompts);
 function fullGarage(){return !$('garage-overlay').classList.contains('hidden');}
 function menuRoot(){
+  if(film?.mode)return film.panel;
   if(pilotDialog)return pilotDialog;
   if(celebration.visible)return celebration.dialog;
   if(styledSelectRoot())return styledSelectRoot();
@@ -558,6 +561,7 @@ function updateInputPrompts(){
 }
 function setInputDevice(device,family){const changed=device!==inputDevice||family&&family!==padFamily;if(family)padFamily=family;if(!changed)return;inputDevice=device;updateInputPrompts();}
 function backFromMenu(){
+  if(film?.mode){film.stop();return;}
   audio.ui('back');
   if(pilotDialog){dismissPilot();return;}
   if(celebration.visible){celebration.close();return;}
@@ -728,12 +732,12 @@ function updatePauseMusic(){
   if(node.textContent!==label)node.textContent=label;
   $('pause-next-music').disabled=!track;
 }
-function updateAudio(running=state==='running'){
-  if(!drive||!circuit){audio.update({speed:0,running:false,scene:audioScene()});updatePauseMusic();return;}
-  const progress=drive.road?.progress||0;
-  audio.update({speed:drive.speed,transmission:drive.transmission,slip:drive.slip,impact:drive.impact,edgeHitId:drive.edgeHitId,edgeImpact:drive.edgeImpact,edgeScrape:drive.edgeScrape,edgePan:drive.edgePan,edgeTouching:drive.edgeTouching,landing:drive.landing,grounded:drive.grounded,
+function updateAudio(running=state==='running',pose=drive){
+  if(!pose||!circuit){audio.update({speed:0,running:false,scene:audioScene()});updatePauseMusic();return;}
+  const progress=pose.road?.progress??pose.progress??0;
+  audio.update({speed:pose.speed,transmission:pose.transmission,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,grounded:pose.grounded,
     surface:circuit.surfaceAt(progress,settings.surface),weather:settings.weather,wetness:settings.weather==='rain' ? .8 : settings.weather==='snow' ? .55 : 0,
-    kerb:!drive.rally&&onCurb(drive),braking:drive.braking,throttle:inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1,running,scene:audioScene()});
+    kerb:!drive.rally&&onCurb(drive),braking:pose.braking,throttle:pose.throttle??(inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1),running,scene:audioScene()});
   updatePauseMusic();
 }
 
@@ -1311,6 +1315,10 @@ function updateOptions() {
 
 function clearPointers(){touchControls?.clear();mouseControls?.clear();pointers.clear();}
 function setState(next) {
+  if(film&&next==='countdown'&&!film.reduced)document.body.dataset.rallyGrid='1';
+  else delete document.body.dataset.rallyGrid;
+  if(next==='hub'||next==='ready')film?.stop(true);
+  if(next==='hub')film?.tape.clear();
   if(next!=='paused')environmentPanel?.close();
   if(next!=='countdown'&&lesson)closeLesson();
   if(!timeAttackEventId&&['countdown','running','paused'].includes(next))document.body.dataset.clubDrive='true';
@@ -1351,7 +1359,7 @@ function setState(next) {
   else if(previous==='paused'&&next==='running')$('pause-btn').focus({preventScroll:true});
   if(next==='hub'||next==='finished')refreshCompetitionPanels();
 }
-let practiceSection=null,sceneLook,environmentPanel;
+let practiceSection=null,sceneLook,environmentPanel,film=null;
 let developerRun=null,developerCar=null,developerBack='home';
 function openCheats(){
   openPreferences();preferencesTab='cheats';paintPreferences();
@@ -1360,6 +1368,8 @@ function leaveDrive(){
   navigateJourney(developerRun?'developer':'career');
 }
 function makeSession(rebuild,sector=null) {
+  film?.dispose();
+  film=world.rallyFilm=null;
   stopResultCalculation();
   restorePaint?.();restorePaint=null;
   world.setVehicle(settings.vehicle);
@@ -1381,6 +1391,7 @@ function makeSession(rebuild,sector=null) {
   drive=race?race.player.drive:createDrive(circuit,settings.vehicle);laps=new LapTracker(0,circuit.config.pointToPoint);finishedTime=null;world.setRivals(race);
   practiceSection=!race&&!timeAttackEventId&&!leagueAttempt&&settings.mode==='practice'?atlasPracticeSection(circuit,sector):null;
   if(practiceSection)startAtlasSection(circuit,drive,laps,practiceSection);
+  if(drive.rally&&!world.flat&&!timeAttackEventId&&!testingWithAI)film=world.rallyFilm=new RallyFilm(world,circuit,race);
   haptics.reset({edgeHitId:drive.edgeHitId});
   timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
   if(drive.rally){
@@ -1447,6 +1458,7 @@ function checkLesson(){
 }
 function start(){
   if(state!=='ready')return;
+  film?.start(drive);
   setState('countdown');
   if(!lessonSeen&&canRehearse()&&nextDrive(league,readJourney().journey).kind==='school'){
     openLesson();
@@ -1517,6 +1529,10 @@ function paintResult(resetScroll=false){
   if(!activeReport)return;
   const scroll=$('result-content').querySelector('.report-body')?.scrollTop||0;
   $('result-content').innerHTML=renderSessionResult(activeReport);
+  if(activeReport.complete&&film?.tape.duration){
+    $('result-content').querySelector('.report-config-button').insertAdjacentHTML('beforebegin',
+      '<button type="button" class="rally-replay" data-result="replay">▶ Ver repetición</button>');
+  }
   const config=$('result-content').querySelector('.report-header p');
   if(config)config.textContent=config.textContent.replace('Ghosts','Sin contacto');
   if(activeReport.leagueReceipt){$('result-content').querySelector('.report-summary').insertAdjacentHTML('beforebegin',renderReward(activeReport.leagueReceipt));$('result-content').querySelector('[data-result=retry]').textContent=activeReport.leagueReceipt.qualifying&&!activeReport.leagueReceipt.qualified?'Reintentar corte':league.state.run&&leagueAttempt?.eventId!=='quick'?'Siguiente fase':'Volver a competir';
@@ -1553,11 +1569,12 @@ async function showTimingResults(complete){
   $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
   $('result-overlay').setAttribute('aria-label','Tiempos y clasificación');paintResult(true);setState('finished');updateHUD();
   $('result-content').querySelector('h2').focus({preventScroll:true});if(!practiceSection&&!developerRun)calculateRanking(activeReport);
-  if(activeReport.leagueReceipt)showClubPrize(activeReport.leagueReceipt);
+  const award=()=>{if(activeReport?.leagueReceipt)showClubPrize(activeReport.leagueReceipt);};
+  if(complete&&film)film.play('arrival',award);else award();
 }
 function finish(lap){
   if(timeAttackEventId){finishTimeAttack(lap);return;}
-  if(developerRun||circuit.config.pointToPoint||leagueAttempt?.mode==='practice'){showTimingResults(true);return;}
+  if(developerRun||circuit.config.pointToPoint||leagueAttempt?.mode==='practice'||film&&!race){showTimingResults(true);return;}
   if(testingWithAI&&!race){toast(`Vuelta de prueba IA · ${formatTime(lap)}`);return;}
   if(race){showTimingResults(true);return;}
   resultRecords.recordLap(timingContext,lap);
@@ -1654,6 +1671,16 @@ function drawMap(){
 
 function setupInput(){
   window.addEventListener('keydown',e=>{
+    if(film?.mode){
+      if(e.code==='Escape'){e.preventDefault();film.stop();}
+      else if(e.code==='Space'&&!e.repeat){e.preventDefault();film.toggle();}
+      else if(e.code==='Tab'){
+        e.preventDefault();
+        const controls=[...film.panel.querySelectorAll('button:not([hidden])')];
+        controls[(controls.indexOf(document.activeElement)+1)%controls.length]?.focus();
+      }
+      return;
+    }
     if(pilotDialog)return;
     if(celebration.visible){if(e.code==='Escape'){e.preventDefault();celebration.close();}return;}
     if(styledSelectOpen())return;
@@ -1985,7 +2012,9 @@ function setupInput(){
     if(['times','ranking','field'].includes(tab)){activeReport.tab=tab;paintResult(true);$('result-content').querySelector(`[data-results-tab="${tab}"]`).focus({preventScroll:true});}
     if(['lap','total'].includes(metric)){activeReport.metric=metric;paintResult(true);$('result-content').querySelector(`[data-results-metric="${metric}"]`).focus({preventScroll:true});}
     if(e.target.closest('[data-results-reload]')){calculateRanking(activeReport);paintResult(true);}
-    const action=e.target.closest('[data-result]')?.dataset.result;if(action==='hub'){
+    const action=e.target.closest('[data-result]')?.dataset.result;
+    if(action==='replay'&&film&&activeReport.complete){film.play('replay');return;}
+    if(action==='hub'){
       if(developerRun){leaveDrive();return;}
       if(league.state.run){leaguePage='home';leagueSelection=null;}
       showHub();
@@ -2006,7 +2035,7 @@ function frame(now){
   // previews and loading work must never teach the scaler a slower target.
   if(state==='hub'&&!garage?.visible&&!workbench?.visible&&!raceLaunching&&!garageLoading&&!kitLoading)
     resolution.observeIdleFrame(now,performance.now()-now);
-  if(!['running','countdown'].includes(state)&&!workbench?.visible&&now-lastFrame<1000/(garage?.visible?60:30)){requestAnimationFrame(frame);return;}
+  if(!film?.mode&&!['running','countdown'].includes(state)&&!workbench?.visible&&now-lastFrame<1000/(garage?.visible?60:30)){requestAnimationFrame(frame);return;}
   const cpuStart=performance.now(),rawDt=(now-lastFrame)/1000,dt=Math.min(rawDt,.25);lastFrame=now;
   pollGamepad(now,dt);
   if(lesson)checkLesson();
@@ -2021,6 +2050,7 @@ function frame(now){
       if(race){
         const previous=race.player.tracker.lapTimes.length,done=race.step(FIXED_STEP,steered,settings.surface,settings.weather,settings.pace);
         if(drive.rally?.respawn)resetAfterStageExit();
+        film?.capture(race.elapsed,drive,done);
         updateHaptics(drivingInput.brake);
         const completed=race.player.tracker.lapTimes.length>previous;
         recordGhost(race.elapsed,completed?race.player.tracker.lapStartedAt:null);
@@ -2034,6 +2064,7 @@ function frame(now){
         if(drive.rally?.respawn)resetAfterStageExit();
         else if(drive.respawned){laps.rewind(drive.road.progress);toast('No has alcanzado la recepción · Reintenta el salto con más velocidad');}
         const lap=laps.step(FIXED_STEP,scoringProgress(drive));
+        film?.capture(laps.elapsed,drive,lap!=null);
         timeAttackAttempt?.observe({elapsed:laps.elapsed,respawned:drive.respawned,recoveries:drive.recoveries});
         const crossed=timeAttackSplits?.step(laps.elapsed,drive.road.progress,{completedTime:lap,respawned:drive.respawned});
         if(crossed&&!crossed.finished)audio.sector(crossed.sectorDelta);
@@ -2044,21 +2075,24 @@ function frame(now){
   }
   if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').classList.add('hidden');}
   uiTimer+=dt;if(uiTimer>1/20){if(['running','countdown'].includes(state)){updateHUD();drawMap();}updatePreferencesReadout();uiTimer=0;}
-  updateAudio(state==='running');
+  if(!film?.mode)updateAudio(state==='running');
   if(workbench?.visible)workbench.update(dt);
   else if(garage?.visible)garage.update(dt);
   // The opaque hub hides #game. Keep menu input/audio alive without drawing
   // the hidden circuit; visible garage/editor previews keep their own updates.
   else if(state!=='hub') {
-    const renderDrive=drive.interpolated(state==='running'||state==='paused'?simulationClock.alpha:1);
+    const rawPose=drive.interpolated(state==='running'||state==='paused'?simulationClock.alpha:1);
+    const renderDrive=film?.frame(dt,rawPose,state==='countdown'&&!lesson?countdown:0)??rawPose;
+    const rolling=state==='running'||!!film?.mode&&!film.paused;
+    if(film?.mode)updateAudio(rolling,renderDrive);
     const ghostTime=state==='running'||state==='paused'?Math.max(0,laps.time-FIXED_STEP*(1-simulationClock.alpha)):0;
     updateDrivingLine?.(renderDrive.progress);
     world.ghost?.update(ghostLap,ghostTime,['countdown','running','paused'].includes(state));
     // Resizing clears the WebGL drawing buffer. Draw the race at the new size in this same frame.
     const ratio=state==='running'?resolution.sample(rawDt):resolution.ratio;
     if(Math.abs(world.renderer.getPixelRatio()-ratio)>.01)world.renderer.setPixelRatio(ratio);
-    if(state==='running'||environmentPanel?.open)sceneLook?.tick(dt);
-    world.update(dt,renderDrive,settings.camera,state==='running',state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1);
+    if(rolling||environmentPanel?.open)sceneLook?.tick(film?.delta??dt);
+    world.update(film?.delta??dt,renderDrive,settings.camera,rolling,state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1);
   }
   if(state==='running')performanceStats.sample(rawDt,performance.now()-cpuStart,workbench?.visible?workbench.renderer:garage?.visible?garage.renderer:world.renderer);
   requestAnimationFrame(frame);

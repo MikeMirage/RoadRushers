@@ -79,7 +79,7 @@ export const atlasSections={
   subida:{label:'Subida',metres:1320},
   cima:{label:'Cima',metres:2672},
   bajada:{label:'Descenso',metres:3260},
-  meta:{label:'Recta final',metres:-250},
+  meta:{label:'Recta final',metres:-118},
   barranco:{label:'Barranco',metres:2720,turn:.42,speed:21,inset:1},
   ladera:{label:'Ladera',metres:1892,turn:1.46,speed:13,inset:.5}
 };

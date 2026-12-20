@@ -167,26 +167,34 @@
 .pit-star:active svg{transform:scale(.9)}
 .pit-entry:has([aria-pressed=true]) .pit-car{box-shadow:inset 0 0 0 1px #ffc53680}
 
-#playground-hub .pit-groups{gap:12px}
+#playground-hub .pit-groups{display:grid;gap:11px}
 #playground-hub .pit-group>.pit-group-title{margin:0}
+.pit-group{--ink:#112344;--band:#145db3;--line:#40c8ff}
+.pit-group[data-pit-group="Favoritos"]{--ink:#352110;--band:#94611c;--line:#ffda64}
+.pit-group[data-pit-group="Sports"]{--ink:#410e23;--band:#b40b35;--line:#ff5868}
+.pit-group[data-pit-group="Offroad"]{--ink:#392017;--band:#a34213;--line:#ff9643}
+.pit-group[data-pit-group="Supersports"]{--ink:#25133c;--band:#6928b5;--line:#c792ff}
 #playground-hub .pit-group .pit-fold{
- width:100%;display:flex;align-items:center;gap:9px;min-height:51px;padding:6px 11px;
- background:linear-gradient(110deg,#1d293c,#131a27 75%);border:1px solid #32415b;
- box-shadow:inset 3px 0 #357fe9;color:#f8fbff;border-radius:7px;
- text-align:left;cursor:pointer;font:italic 800 clamp(20px,5vw,25px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:9px;width:100%;min-height:57px;padding:6px 12px 6px 21px;
+ background:linear-gradient(110deg,var(--ink) 4%,var(--band) 57%,var(--ink) 81%);border:1px solid var(--band);
+ border-radius:8px;color:white;text-align:left;cursor:pointer;text-shadow:0 2px 4px #03091788;
+ font:italic 800 clamp(21px,5.85vw,27px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase
 }
-#playground-hub .pit-group[data-pit-group="Favoritos"] .pit-fold{box-shadow:inset 3px 0 #ffcb52;color:#ffda79}
+.pit-livery{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2;fill:currentColor;color:var(--line)}
+.pit-fold:before,.pit-fold:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.pit-fold:before{inset:0;background:linear-gradient(108deg,transparent 6%,var(--ink) 19%,transparent 49% 66%,var(--ink) 83%,#03091c6b 100%);opacity:.86}
+.pit-fold:after{left:-10px;top:-5%;height:110%;width:19px;transform:skew(-20deg);background:var(--line);box-shadow:3px 0 var(--ink),6px 0 var(--line)}
 .pit-fold>.pit-label{flex:1}
 .pit-fold>.pit-total{white-space:nowrap;font:inherit;color:white;font-variant-numeric:tabular-nums}
-.pit-fold>.pit-total i{color:#a2b6d2;font-weight:700}
-.pit-fold .pit-due{background:#baff31;color:#122207;font:700 12px/1.2 'DM Sans',sans-serif;
+.pit-fold>.pit-total i{color:#e4ecf7;font:inherit}
+.pit-fold .pit-due{background:#0c1124e6;color:#d4ff7d;font:700 12px/1.2 'DM Sans',sans-serif;
  border-radius:4px;padding:4px 6px;text-transform:none}
 .pit-fold .club-icon{width:17px;height:17px;transition:transform .16s}
 .pit-fold[aria-expanded=true] .club-icon{transform:rotate(90deg)}
 .pit-fold:focus-visible{outline:2px solid #a7eaff}
 .pit-group>.pit-grid{margin-top:10px;margin-bottom:6px}
 .pit-group>.pit-grid[hidden]{display:none}
-@media(max-width:360px){#playground-hub .pit-group .pit-fold{gap:6px;padding-inline:8px;font-size:18px}.pit-fold .pit-due{font-size:11px}}
+@media(max-width:375px){#playground-hub .pit-group .pit-fold{gap:5px;padding-right:8px;font-size:19px}.pit-fold .pit-due{font-size:11px;padding:4px}}
 @media(prefers-reduced-motion:reduce){.pit-fold .club-icon{transition:none}}
 
 .pit-hub .pit-car{padding:0 12px 12px;width:100%;border:1px solid var(--edge);border-radius:15px;background:#10233b;overflow:hidden;align-self:start}

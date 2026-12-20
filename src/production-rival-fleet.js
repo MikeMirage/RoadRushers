@@ -71,7 +71,7 @@ export class ProductionRivalFleet {
     const c=this.session.circuit,temp=this.temp;
     for(const bucket of Object.values(this.buckets))bucket.count=0;
     for(let i=0;i<this.actors.length;i++){
-      const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.drive.interpolated(alpha);
+      const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.replayPose??rival.drive.interpolated(alpha);
       actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
       const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
       for(const level of Object.values(actor.representations))animateVehicle(level.animation,pose,dt,running);

@@ -279,7 +279,7 @@ export class DriftEffects {
     for(const item of near){
       item.time-=dt;
       if(item.time>0)continue;
-      const r=item.rival.drive.interpolated(alpha);
+      const r=item.rival.replayPose??item.rival.drive.interpolated(alpha);
       if(r.roadSupported===false)continue;
       if(this.terrain?.onDeck?.(r.x,r.z)||r.sink||r.rollover)continue;
       const speed=Math.min(1,r.speed/20),fx=Math.sin(r.heading),fz=Math.cos(r.heading);

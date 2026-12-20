@@ -65,7 +65,7 @@ export class RivalFleet {
     if(this.fleets){for(const fleet of this.fleets)fleet.update(...arguments);return;}
     const c=this.session.circuit,temp=this.temp;
     for(let i=0;i<this.actors.length;i++){
-      const actor=this.actors[i],drive=this.session.rivals[i].drive.interpolated(alpha);
+      const actor=this.actors[i],drive=this.session.rivals[i].replayPose??this.session.rivals[i].drive.interpolated(alpha);
       actor.pose.position.set(drive.x,drive.y+.075,drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
       const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
       animateVehicle(actor.animation,pose,dt,running);

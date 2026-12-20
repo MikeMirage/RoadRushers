@@ -125,12 +125,30 @@ function tent({add,rod},paint){
   add('box',0xd3dce2,1.47,.527,2.04,.8,.093,.64)
 }
 
-export function addRallyCamps(root,circuit,ground,props){
-  const shapes={
+function forms(){
+  return {
     box:new T.BoxGeometry(),round:new RoundedBoxGeometry(1,1,1,1,.144),
     tube:new T.CylinderGeometry(1,1,1,7),wheel:new T.CylinderGeometry(1,1,1,13),
     ball:new T.SphereGeometry(1,9,6),canvas:new T.CylinderGeometry(1,1,1,3,1,false,Math.PI/2)
   }
+}
+
+export function crowdModel(i){
+  const shapes=forms(),b=kit(shapes)
+  rallySpectator(b,{shirt:[gold,red,blue,white,ink,gold][i],skin:i%2?0x95513c:0xfbb781,
+    cap:[ink,white,red,blue,gold,ink][i],pose:i===5?'camera':i%2?'wave':'cheer'})
+  if(i===5){
+    b.add('box',ink,0,1.43,.394,.48,.29,.19)
+    b.add('tube',ink,0,1.42,.59,.121,.25,.121,Math.PI/2)
+    b.add('tube',blue,0,1.42,.73,.092,.03,.092,Math.PI/2)
+    b.add('box',white,.1,1.61,.45,.16,.093,.087)
+  }
+  for(const shape of Object.values(shapes))shape.dispose()
+  return b.finish()
+}
+
+export function addRallyCamps(root,circuit,ground,props){
+  const shapes=forms()
   const mat=new T.MeshLambertMaterial({vertexColors:true})
   const camp=new T.Group(),models=new Map(),sites=[],cameras=[]
   camp.name='sahara-spectators'
