@@ -1,4 +1,5 @@
-import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
+import {showUpgrade,compareUpgrade} from './upgrade-show.js';
+import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily} from './car-progression.js';
 import {options} from '../studio/p2/fitment.js';
 import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
@@ -47,7 +48,7 @@ export function shopShell(){
   </section></div><div class="bay-tray"></div>`;
 }
 
-export function createShop(host,garage,league,{done,progress,earn,saved,notify}){
+export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio}){
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
@@ -68,6 +69,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
   }
   const observer=new ResizeObserver(()=>{
     if(flat||!stage.clientHeight||abort.signal.aborted)return;
+    if(host.classList.contains('fitting'))return;
     if(cameraPart&&garage.focusPiece)return garage.focusPiece(cameraPart);
     const ratio=stage.clientWidth/stage.clientHeight;
     garage.camera.zoom=initialZoom*Math.min(1.55,Math.max(1,ratio*1.75));
@@ -189,9 +191,16 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
   }
   let grade;
   const offer=g=>partOffer(league.state,id,step,g,UPGRADE_COSTS[vehiclePowerClass(vehicle)]);
+  let direct=false;
+  function nextUpgrade(){
+    if(!owned()||goal.n>parts.length)return;
+    direct=true;
+    tray.dataset.catalog='parts';
+    components(goal.n-1,1);
+  }
   function upgrades(){
     if(!owned())return;
-    discard();mode='upgrade';identify();frame('hero');
+    direct=false;discard();mode='upgrade';identify();frame('hero');
     tray.dataset.catalog='parts';
     const build=loadout(league.state,id);
     const cards=parts.map(({key,name,tone,names},i)=>`<button type="button" data-component="${key}" style="--tone:${tone}">
@@ -224,9 +233,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     const rating=find('.bay-gauge.rating');
     rating.querySelector('em')?.remove();
     if(change)rating.querySelector('.car-meter').insertAdjacentHTML('beforebegin',`<em> → ${current+change}</em>`);
-    const effect=(gain(i,grade)/10).toLocaleString('es-ES');
-    tray.innerHTML=header(part.name,'upgrade','Volver a mejoras')+grid(cards)+
-      `<div class="bay-confirm" aria-live="polite"><div class="bay-note">${part.stat} +${effect} % <strong>${esc(hint)}</strong></div>`+
+    const comparison=compareUpgrade(i,slot.grade,grade);
+    tray.innerHTML=header(part.name,direct?'exit':'upgrade',direct?'Volver a la colección':'Volver a mejoras')+grid(cards)+
+      `<div class="bay-confirm" aria-live="polite"><div class="bay-note">${comparison} <strong>${esc(hint)}</strong></div>`+
       footer(q.installed?'Instalado':q.cost?'Instalar · '+q.cost+' CR':'Equipar gratis',q.installed||!!q.required||!!missing||short>0||goal.blocked)+
       (missing?button('earn','Ganar cartas gratis →','bay-earn'):'')+'</div>';
     focusCurrent();
@@ -332,15 +341,27 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
   async function install(){
     if(!owned())return;
     if(mode==='component'){
-      if(offer(grade).milestone){if(goal.actionable)progress(id,true);return;}
+      const q=offer(grade);
+      if(q.installed||q.required||(q.milestone&&!goal.actionable))return;
+      const from=loadout(league.state,id)[step].grade;
+      const before=carLevel(league.state,vehicle);
       busy=true;
+      find('[data-shop=install]').disabled=true;
+      let installed=false;
       try{
         await league.execute(()=>league.fitComponent(id,step,grade));
-        saved(id);identify();
+        installed=true;
+        saved(id);
         find('.pilot-wallet').lastChild.nodeValue=league.state.credits+' CR';
-        components(step,grade,'Instalado');
-      }catch(error){notify(error.message);}
-      finally{busy=false;}
+        if(grade>from){
+          await showUpgrade({host,garage,audio,step,from,grade,before,after:carLevel(league.state,vehicle),
+            reduced:flat||garage.reducedMotion||!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
+        }
+      }catch(error){
+        notify(installed?'Pieza instalada':error.message);
+      }finally{busy=false;}
+      if(direct&&installed){done();return;}
+      identify();frame(parts[step].key);components(step,grade,installed?'Instalado':'');
       return;
     }
     if(!order||!goal.owned||mode!=='custom')return;
@@ -366,7 +387,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     if(busy)return;
     if(!mode)return done();
     if(mode==='custom')return openCategories(true);
-    if(mode==='component')return upgrades();
+    if(mode==='component')return direct?done():upgrades();
     const previous=mode==='categories'?'custom':mode;
     overview();
     find('[data-shop='+previous+']')?.focus({preventScroll:true});
@@ -381,10 +402,11 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     if(d.component&&mode==='upgrade')return components(parts.findIndex(p=>p.key===d.component));
     if(d.grade!=null&&mode==='component')return components(step,Number(d.grade));
     switch(d.shop){
+      case 'exit':return done();
       case 'back':case 'done':return backToCars();
       case 'custom':return openCategories();
       case 'families':return openCategories(true);
-      case 'unlock':if(!goal.owned&&goal.actionable)progress(id,false);return;
+      case 'unlock':if(!goal.owned&&goal.actionable)progress(id);return;
       case 'upgrade':return upgrades();
       case 'earn':return earn(id,goal.owned);
       case 'install':return install();
@@ -397,7 +419,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     preview(value);
   },{signal:abort.signal});
   overview();
-  return {select,neighbor,back:backToCars,upgrades,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
+  return {select,neighbor,back:backToCars,upgrades,nextUpgrade,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
     dispose(){
       abort.abort();observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}

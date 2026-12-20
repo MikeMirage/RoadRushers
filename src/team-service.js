@@ -7,6 +7,8 @@ const {sin,cos,PI}=Math,{smoothstep:ramp,lerp}=T.MathUtils;
 const v=(...a)=>new T.Vector3(...a);
 export const jobs={tool:'Neumáticos',rims:'Llantas',brakes:'Frenos',paint:'Repintado',wash:'Lavado',lights:'Luces',
   exhaust:'Escape',flame:'Llama',turbo:'Turbo',engine:'Motor',neon:'Neones',wing:'Alerón',bodykit:'Carrocería',plate:'Matrícula',lettering:'Rotulación'};
+// These stations only appear when buying performance parts, outside the studio menu.
+const stationsForUpgrade={...jobs,gears:'Transmisión',suspension:'Suspensión'};
 export const serviceDuration=5.25;
 // Share the animation beats with the instant the corresponding mesh seats.
 const wheelSeat=3.51,mountSeat=2.93;
@@ -29,8 +31,10 @@ export function serviceFor(previous,next,piece){
 const atBack=new Set(['exhaust','flame','wing','plate']);
 const atNose=new Set(['engine','turbo','lights']);
 const axleWork=new Set(['tool','rims','brakes']);
-export const crewCount=key=>atBack.has(key)||atNose.has(key)||key==='neon'?2:4;
+export const crewCount=key=>key==='gears'||atBack.has(key)||atNose.has(key)||key==='neon'?2:4;
 export function serviceCamera(key,opt,kit=false){
+  if(key==='gears')return [78,13,.79,[0,.42,.12]];
+  if(key==='suspension')return [60,19,.72,[0,.57,0]];
   if(kit)return [39,28,.685,[0,.6,0]];
   if(key==='exhaust'&&opt?.id==='velo')return [115,17,.845,[0,.49,-.35]];
   if(atBack.has(key))return [151,key==='wing'?28:19,.92,[0,.65,-.97]];
@@ -61,7 +65,7 @@ function pipe(g,m,x,y,z,r,h,axis='z'){
 }
 const solid=(color,metalness=.13,roughness=.46)=>new T.MeshStandardMaterial({color,metalness,roughness});
 function makeTool(job,m){
-  const g=new T.Group();g.name='Útil · '+jobs[job];
+  const g=new T.Group();g.name='Útil · '+stationsForUpgrade[job];
   const {gold,silver,dark,bulb,paint,froth}=m;
   if(job==='wash'){
     round(g,gold,0,0,.081,.445,.292,.205,.058);
@@ -160,13 +164,13 @@ function axleStation(root,car,donor,seat,opt,m,borrowed,restore){
 
 // A service is a deterministic timeline. Dragging backwards re-evaluates
 // every pose, effect, contact and visibility from the requested instant.
-export function serviceOnModel(model,job,donor=null){
+export function serviceOnModel(model,job,donor=null,upgrade=false){
   const car=model.serviceCar;
   if(!car)return null;
   const {group,materials,skin}=model;
   const profile={paint:materials.paint.color,accent:materials.secondary.color,
     foil:skin?.foil||materials.rims.color,number:skin?.number,team:skin?.team};
-  const service=pitService(profile,car.opt,job,car,donor);
+  const service=pitService(profile,car.opt,job,car,donor,upgrade);
   // Chassis children are scaled to road metres. The crew operates in the
   // unscaled workshop frame, so each socket stays aligned on the turntable.
   const scale=model.wheelRadius/car.opt.radius;
@@ -177,12 +181,13 @@ export function serviceOnModel(model,job,donor=null){
   return service;
 }
 
-export function pitService(profile,opt,job='tool',car=null,donor=null){
-  if(!Object.hasOwn(jobs,job))job='tool';
+export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=false){
+  if(!Object.hasOwn(stationsForUpgrade,job))job='tool';
   const root=new T.Group();root.name='PRL_Service';
   const m={gold:solid(0xffb811),silver:solid(0xc9d9e8,.53),dark:solid(0x15192b),
     red:solid(0xfa3f2b),steel:solid(0x60697a,.47),charcoal:solid(0x2e3143),
     paint:solid(profile.paint),froth:solid(0xf3ffff,.02,.2),bulb:new T.MeshBasicMaterial({color:0xffffc6})};
+  const gearbox=job==='gears',spring=job==='suspension';
   const tire=axleWork.has(job),wash=job==='wash',spray=job==='paint',light=job==='lights';
   const rear=atBack.has(job),nose=atNose.has(job),half=opt.axle+opt.width*.5,rf=opt.radius;
   const zNose={raptor:2.29,apex:2,stratos:2,velo:1.94}[opt.id]??2;
@@ -196,9 +201,9 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
   const droplets=new T.InstancedMesh(new T.SphereGeometry(1,9,7),wash?
     new T.MeshStandardMaterial({color:'#d2faff',emissive:0x4c899b,transparent:true,depthWrite:false,roughness:.12,opacity:.88}):
     new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,opacity:spray?.54:.98,blending:spray?T.NormalBlending:T.AdditiveBlending}),160);
-  droplets.name='Partículas · '+jobs[job];droplets.frustumCulled=false;root.add(droplets);
+  droplets.name='Partículas · '+stationsForUpgrade[job];droplets.frustumCulled=false;root.add(droplets);
   const accent=new T.Color(profile.accent),shine=new T.Color('#fffde2');
-  const servicePart=new T.Group();root.add(servicePart);servicePart.name=jobs[job];
+  const servicePart=new T.Group();root.add(servicePart);servicePart.name=stationsForUpgrade[job];
   // A part already belongs to the car. Animate that exact mount in body
   // space. Rewinding and cancelling always return it to the original socket.
   const wing=job==='wing'?car?.wingMount:null;
@@ -217,7 +222,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
   // make contact, including the livery, batched meshes and all light effects.
   const prior=donor&&donor!==car&&body&&donor.root?donor:null;
   const fitAt=fitTime[job]??mountSeat;
-  const fullShine=spray||job==='bodykit'||light||(prior&&isCompleteKit(prior.kit,car.kit));
+  const fullShine=upgrade||spray||job==='bodykit'||light||(prior&&isCompleteKit(prior.kit,car.kit));
   const sheen=(prior||fullShine) ? fittingShine(car,fullShine) : null;
   let shown=car;
   const removed=[];
@@ -277,6 +282,22 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       nose?v(s*(light?.651:.377),light?.57:job==='engine'?.921:.452,zNose):
       v(s*half,tire?rf:wash?.814:spray?.749:job==='lettering'?rf:.288,
         tire||job==='lettering'?axis:job==='neon'?0:axis*.63);
+    if(gearbox){
+      at.set(s*(half-.08),.23,.19);
+      const jack=new T.Group();root.add(jack);jack.name='Gato de transmisión';
+      jack.position.set(s*(half-.13),0,-.27);
+      round(jack,m.dark,0,.048,0,.195,.095,.42);
+      pipe(jack,m.gold,0,.17,0,.075,.26,'y');
+      tech.piston=pipe(jack,m.silver,0,.24,0,.052,.21,'y');
+    }
+    if(spring){
+      at.set(s*half,rf+.22,axis);
+      const coil=new T.Group();root.add(coil);coil.name='Amortiguador';
+      pipe(coil,m.silver,0,.17,0,.026,.36,'y');
+      const turns=Array.from({length:81},(_,j)=>v(.09*cos(j*PI/8),.04+.0035*j,.09*sin(j*PI/8)));
+      prop(coil,new T.TubeGeometry(new T.CatmullRomCurve3(turns),80,.017,6,false),m.gold,0,0,0);
+      tech.coil=coil;
+    }
     const tips=outlets.filter(o=>Math.sign(o.position.x)===s);
     if(tips.length){
       at.setScalar(0);
@@ -297,11 +318,13 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
   const headlights=car?.lights?.filter(l=>l.amplitude===1)||[];
   function step(t){
     let count=0;
-    const lift=tire?.136*ramp(t,.66,1.12)*(1-ramp(t,3.86,4.28)):0;
+    const raised=ramp(t,.66,1.12)*(1-ramp(t,3.86,4.28));
+    const settle=upgrade&&t>4.28?sin((t-4.28)*14)*Math.exp(-(t-4.28)*5):0;
+    const lift=(tire?.136:spring?.245:gearbox?.17:0)*raised-(spring?.105:.025)*settle;
     if(body)body.position.y=y0+lift*bodyScale;
     body?.updateWorldMatrix(true,true);
     present(t);
-    sheen?.step(t-fitAt);
+    sheen?.step(t-(upgrade?4.18:fitAt));
     const perform=flicker(t);
     const flash=sin(17*t)+.54*sin(31*t)>.16;
     if(light&&lamp)lamp.emissiveIntensity=lerp(lampStart,flash?5.4:0,perform);
@@ -345,7 +368,16 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
         const beam=headlights.find(l=>l.s===s);
         if(beam){beam.o.getWorldPosition(target);root.worldToLocal(target)}
       }
-      if(wash||spray){
+      if(spring){
+        const seat=ramp(local,1.42,3.22);
+        const coil=tech.coil;
+        coil.visible=local>.78&&local<3.55;
+        coil.position.set(s*(half+.51-.61*seat),rf+.015+lift*.65,at.z);
+        coil.scale.y=1-.34*seat+.09*sin(local*14);
+        target.copy(coil.position);target.y+=.16;
+      }else if(gearbox){
+        tech.piston.position.y=.21+lift;target.z+=.21*sin(clock*4);target.y+=lift+.045*sin(clock*17);
+      }else if(wash||spray){
         target.z+=sweep;target.y+=wash?.193*cos(clock*6.4):.174*cos(clock*2.56);
       }else if(tire){
         target.y+=lift;
@@ -380,14 +412,14 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       const act=wash?'wash':spray?'paint':light||job==='wing'||job==='engine'?'lights':'tool';
       const grip=shared?ramp(t,.02,.17):work;
       tech.pose(work>.057?act:'run',clock,work*(carry?.756:job==='lettering'?1.13:1));
-      gun.visible=work>.045&&!carry;
+      gun.visible=work>.045&&!carry&&!(spring&&local<3.15);
       if(job==='neon')m.bulb.color.copy(flash?accent:shine);
       if(!grip)continue;
       const strength=ramp(grip,.07,.82);
       reach.copy(target).addScaledVector(approach,carry?.021:wash?.173:spray?.597:job==='lettering'?.166:.29);
       reach.y-=carry||wash?0:.04;
       tech.reach(root.localToWorld(point.copy(reach)),strength);
-      if(carry||wash||job==='wing'||job==='exhaust'){
+      if(carry||spring||wash||job==='wing'||job==='exhaust'){
         reach.z+=nose||rear?0:-s*(wash?.161:.27);
         reach.y+=carry?-.072:.041;reach.x+=rear?-.18*s:0;
         tech.reach(root.localToWorld(point.copy(reach)),strength,'R');
@@ -399,8 +431,9 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       if(wash)gun.rotateZ(.4*sin(clock*7.8));
       else if(job==='engine')gun.rotateY(.484*sin(clock*10));
       else if(job==='turbo')gun.rotateZ(.629*sin(clock*8.4));
+      else if(gearbox)gun.rotateZ(.81*sin(clock*12));
       else if(job==='rims'||job==='brakes')gun.rotateZ(clock*9);
-      const electrical=light||job==='neon'||job==='exhaust';
+      const electrical=(upgrade&&work>.5&&(!tire||local<1.31||local>3.5))||light||job==='neon'||job==='exhaust';
       const sparks=electrical&&flash;
       const total=wash?36:spray?34:sparks?16:0;
       if(!total)continue;

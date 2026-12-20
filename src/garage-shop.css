@@ -272,3 +272,70 @@ body .car-meter progress{opacity:0;position:absolute;inset:0}
 .bay-strip img{-webkit-user-drag:none;pointer-events:none}
 @media(min-width:560px){#garage-content .bay-strip button[data-bay-car]{width:calc((100% - 24px)/3.5)}}
 @media(min-width:800px){#garage-content .bay-strip button[data-bay-car]{width:calc((100% - 40px)/5.5)}}
+
+/* One continuous workshop shot. The car and crew stay in the live bay. */
+#garage-content .bay-note span b{color:#c2ff31}
+#garage-content .bay-note strong{padding-left:8px;border-left:1px solid #637189}
+#garage-content.direct-shop.fitting .studio-showroom{grid-area:1/1/-1/-1}
+#garage-content.fitting :is(.bay-info,.bay-tools,.bay-stats,.bay-tray,.driver-strip,.journey-navigation){display:none}
+dialog.fit-show[open]{
+  position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;
+  border:0;margin:0;padding:0;overflow:hidden;text-align:center;color:white;
+  background:linear-gradient(#070b17db,transparent 31%,transparent 70%,#070912e6);
+  font-family:'Outfit',sans-serif;
+}
+dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
+.fit-show h2,.fit-show small,.fit-show button,.fit-working div,.fit-meter strong{
+  font:italic 900 clamp(28px,9vw,54px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;
+  margin:0;color:white;letter-spacing:-.02em;
+}
+.fit-show .fit-working,.fit-show header{
+  position:absolute;top:max(8%,env(safe-area-inset-top));width:100%;text-shadow:0 3px 14px #040814;
+}
+.fit-show small{display:inline-block;font-size:clamp(17px,5vw,26px);color:#ffdb64;
+  padding:3px 10px;background:#0c1424;border-left:4px solid #ff173c;margin-bottom:8px}
+.fit-working div{font-size:21px;margin-top:7px;color:#8deaff}
+.fit-show header,.fit-show section{visibility:hidden}
+.fit-show.fit-complete :is(header,section){visibility:visible}
+.fit-show.fit-complete .fit-working{display:none}
+.fit-show section{
+  position:absolute;left:50%;bottom:max(3.4%,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(94%,480px);display:grid;gap:12px;
+}
+.fit-stats{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:center;gap:14px;padding:14px;
+  background:linear-gradient(118deg,#28243aee,#0b1223f7 70%);border:1px solid #ffffff42;border-top:3px solid #ffcd42;
+  box-shadow:0 10px 30px #02040e53;border-radius:12px}
+.fit-art{aspect-ratio:1;overflow:hidden;border:1px solid #ffd775;border-radius:10px;box-shadow:0 0 17px #ffaa1942}
+.fit-art .mechanical-part{width:100%}
+.fit-meter{display:grid;grid-template-columns:auto auto;align-items:center;gap:5px;font-size:clamp(12px,3.45vw,16px);font-weight:700;text-align:left}
+.fit-meter+.fit-meter{margin-top:11px}
+.fit-meter strong{font-size:clamp(16px,4.9vw,24px);text-align:right;color:#ffe375}
+.fit-meter+.fit-meter strong{color:#8cedff}
+.fit-meter>div{height:12px;grid-column:1/-1;position:relative;border-radius:6px;background:#33415e;overflow:hidden}
+.fit-meter i,.fit-meter b{position:absolute;inset:0 auto 0 0;width:var(--new);background:#d1ff3e;border-radius:inherit}
+.fit-meter b{background:linear-gradient(90deg,#fc8a0d,#ffe662);box-shadow:inset 0 2px 0 #ffffff64}
+.fit-meter+.fit-meter b{background:linear-gradient(90deg,#006aff,#67fcff)}
+.fit-show button{border:0;cursor:pointer}
+.fit-show .fit-skip{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));right:5%;padding:13px 18px;
+  font-size:17px;border-radius:6px;background:#081428ac;border:1px solid #ffffff5c}
+.fit-show .fit-accept{position:relative;width:100%;height:clamp(48px,7dvh,66px);
+  background:linear-gradient(164deg,#f0ff72,#afff00 62%,#59ed07);color:#101629;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);font-size:28px}
+.fit-accept span{position:absolute;inset:0 0 0 auto;display:grid;place-items:center;width:18%;
+  clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);background:linear-gradient(#0bcaff,#024faf);color:white;font:900 34px/1 sans-serif}
+.fit-show .fit-accept[hidden]{display:block;visibility:hidden}
+@keyframes fit-rise{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+@keyframes fit-gain{from{width:var(--old)}to{width:var(--new)}}
+@media (prefers-reduced-motion:no-preference){
+  .fit-complete:not(.fit-instant) :is(header,section,.fit-accept:not([hidden])){animation:fit-rise .32s ease-out both}
+  .fit-complete:not(.fit-instant) .fit-meter :is(i,b){animation:fit-gain .63s .17s ease-in-out both}
+  .fit-complete:not(.fit-instant) .fit-meter b{animation-delay:.34s}
+}
+@media(max-height:500px){
+  .fit-show .fit-working,.fit-show header{top:4%;text-align:left;padding-left:4%}
+  .fit-show h2{font-size:24px}
+  .fit-show section{width:96%;grid-template-columns:2fr 1fr;align-items:center}
+  .fit-stats{padding:6px;grid-template-columns:65px minmax(0,1fr)}
+  .fit-meter+.fit-meter{margin-top:4px}
+  .fit-meter>div{height:6px}
+  .fit-meter strong{font-size:16px}
+}

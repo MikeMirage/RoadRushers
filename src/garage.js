@@ -219,17 +219,27 @@ export class GarageView {
     if(this.removed){disposeVehicle(this.removed);this.removed=null;}
     const settled=this.onFitted;this.onFitted=null;settled?.();
   }
-  startService(job,donor){
+  startService(job,donor,upgrade=false){
     this.finishService();
     if(this.reducedMotion||this.trial||this.mode!=='customize'||!this.visible)return;
     const model=this.modelData.get(this.selectedId);
     if(!model?.serviceCar)return;
     this.previewRev=0;
     if(this.filmButton)this.filmButton.disabled=true;
-    this.service=serviceOnModel(model,job,donor);this.serviceTime=0;
+    this.service=serviceOnModel(model,job,donor,upgrade);
+    this.serviceRate=upgrade?2:1;this.serviceTime=0;
     this.service.step(0);
     const [yaw,pitch]=serviceCamera(job,model.serviceCar.opt,donor&&isCompleteKit(donor.kit,model.kit));
     this.focusPiece('hero');
+    if(upgrade&&this.pieceView){
+      const p=this.pieceView;
+      const turn=THREE.MathUtils.degToRad(yaw)-p.start.theta;
+      p.turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+      p.pitch=THREE.MathUtils.degToRad(90-pitch);
+      p.zoom=({engine:.82,gears:.81,tool:.63,suspension:.67})[job]||.75;
+      if(job==='engine')p.target.z+=.89*p.scale;
+      return;
+    }
     // The fitter controls the orbit. Only pull back and recenter the lens.
     if(this.pieceView){this.pieceView.turn=0;this.pieceView.pitch=this.pieceView.start.phi;}
     this.servicePitch=Math.PI/2-THREE.MathUtils.degToRad(pitch);
@@ -293,6 +303,7 @@ export class GarageView {
     if(!c||!stage||this.mode!=='customize')return;
     const part=({rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'turbo'})[key]||key;
     const view={
+      gearbox:[66,12,1.56,[c.axle,.43,.27]],
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
       plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],
       lettering:[79,6,stage.clientHeight<420?3.06:3.6,[c.axle,c.radius,c.front]],
@@ -449,7 +460,7 @@ export class GarageView {
     const serviceCar=this.modelData.get(this.selectedId)?.serviceCar;
     const lap=serviceCar&&this.film.advance(serviceCar,dt);
     this.modelData.get(this.selectedId)?.power?.update(lap?.input??{dt:this.reducedMotion?0:dt,rev:this.service?.powerPulse(this.serviceTime)||(this.previewRev>0?.87:0)});
-    if(this.service&&!this.service.step(this.serviceTime+=dt))this.finishService();
+    if(this.service&&!this.service.step(this.serviceTime+=dt*this.serviceRate))this.finishService();
     this.previewRev=Math.max(0,(this.previewRev||0)-dt);
     this.lineup.position.lerp(this.slideTarget,this.reducedMotion?1:1-Math.exp(-9*dt));
     if(this.mode!=='customize')for(const [id,model]of this.models){

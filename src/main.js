@@ -1218,14 +1218,14 @@ async function openGarage(inspectId,context,upgrade=false) {
     if(!stage.isConnected||!fullGarage())return;
     applyGraphics();garage.setView('customize');
     shop=createShop(host,garage,league,{
-      notify:toast,
+      notify:toast,audio,
       done(){
         if(garageContext==='session'&&league.owns(garage.selectedId))selectVehicle(garage.selectedId);
         else closeGarage();
       },
-      progress(id,owned){
+      progress(id){
         closeGarage();
-        economyAction(()=>owned?league.upgrade(id):league.unlock(id));
+        economyAction(()=>league.unlock(id));
       },
       earn(id,owned){
         closeGarage();prepareQuick(owned?id:undefined);
@@ -1237,7 +1237,7 @@ async function openGarage(inspectId,context,upgrade=false) {
         host.dataset.changed='true';
       }
     });
-    if(upgrade==='skin')shop.skins();else if(upgrade)shop.upgrades();
+    if(upgrade==='skin')shop.skins();else if(upgrade==='next'||upgrade===true)shop.nextUpgrade();else if(upgrade)shop.upgrades();
     updateInputPrompts();syncNavigation();
   }catch(error){
     if(stage.isConnected){console.error(error);toast('No se ha podido cargar el coche del garaje.');closeGarage();}
@@ -1828,7 +1828,7 @@ function setupInput(){
     }
     if(e.target.closest('[data-league-back]')){leaveLeagueDetail();return;}
     const unlock=e.target.closest('[data-economy-unlock]')?.dataset.economyUnlock;if(unlock){economyAction(()=>league.unlock(unlock));return;}
-    const upgrade=e.target.closest('[data-economy-upgrade]')?.dataset.economyUpgrade;if(upgrade){economyAction(()=>league.upgrade(upgrade));return;}
+    const upgrade=e.target.closest('[data-economy-upgrade]')?.dataset.economyUpgrade;if(upgrade){dismissPilot();await openGarage(upgrade,'hub','next');return;}
     const carDetail=e.target.closest('[data-league-car]')?.dataset.leagueCar;if(carDetail){openGarage(carDetail,'hub');return;}
     if(e.target.closest('[data-economy-export]')){const url=URL.createObjectURL(new Blob([league.export()],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='prl-progreso-ligas-ia.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
     const event=e.target.closest('[data-league-event]')?.dataset.leagueEvent;

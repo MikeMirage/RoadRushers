@@ -401,3 +401,26 @@ test('racing uses the lighter two-colour rim and never mounts workshop effects',
     }finally{model.dispose();}
   }
 });
+
+test('upgrade shots use separate stations and restore ride height and wheels when interrupted',()=>{
+  const car=customCar('raptor',validateKit('raptor'));
+  const rest=car.root.position.y;
+  for(const [job,crew,prop] of [['engine',2,'Útil · Motor'],['gears',2,'Gato de transmisión'],
+    ['tool',4,'Rueda retirada'],['suspension',4,'Amortiguador']]){
+    const service=pitService(profile,car.opt,job,car,null,true);
+    try{
+      service.step(2.14);
+      assert.equal(service.root.userData.crew,crew);
+      assert.equal(service.root.getObjectByName(prop)?.visible,true,job);
+      assert.equal(car.root.position.y>rest,job!=='engine');
+      assert.ok(car.wheels.every(w=>w.pivot.visible===(job!=='tool')));
+      if(job==='suspension'){
+        const coil=service.root.getObjectByName(prop),x=Math.abs(coil.position.x);
+        service.step(3.1);
+        assert.ok(Math.abs(coil.position.x)<x);
+      }
+    }finally{service.dispose();}
+    assert.equal(car.root.position.y,rest);
+    assert.ok(car.wheels.every(w=>w.pivot.visible));
+  }
+});

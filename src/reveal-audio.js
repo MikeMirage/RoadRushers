@@ -2,7 +2,8 @@
 // or start speaking after the player has left the scene.
 const fireworks=new URL('./fireworks.wav',import.meta.url);
 const announcer=new URL('./new-car-unlocked.wav',import.meta.url);
-export function prepareCelebration(audio,unlock){
+const upgraded=new URL('./upgrade-complete.wav',import.meta.url);
+export function prepareCelebration(audio,unlock,upgrade=false){
   const c=audio?.context;
   if(!c||!audio.enabled||audio.hidden||!audio.options.masterVolume)return;
   const clips=[],active=[];
@@ -18,8 +19,8 @@ export function prepareCelebration(audio,unlock){
         if(buffer){audio.buffers.set(key,buffer);clip.buffer=buffer;}
       }).catch(()=>{}); // The procedural chime remains available offline.
   }
-  if(audio.options.effectsVolume)prepare(fireworks,audio.fxBus,.60,0);
-  if(unlock&&audio.options.uiVolume)prepare(announcer,audio.uiBus,1.35,.13);
+  if(!upgrade&&audio.options.effectsVolume)prepare(fireworks,audio.fxBus,.60,0);
+  if((unlock||upgrade)&&audio.options.uiVolume)prepare(upgrade?upgraded:announcer,audio.uiBus,1.35,.13);
   return {
     play(){
       if(done||audio.hidden||!audio.enabled)return;
