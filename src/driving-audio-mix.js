@@ -4,6 +4,9 @@ export const SURFACE_AUDIO={
   asphalt:{tire:1,loose:0,road:.030,hz:420,looseHz:1500},
   gravel:{tire:0,loose:.15,road:.020,hz:700,looseHz:1500},
   dirt:{tire:0,loose:.065,road:.035,hz:260,looseHz:700},
+  sand:{tire:0,loose:.058,road:.023,hz:330,looseHz:680},
+  snow:{tire:0,loose:0,road:.017,hz:590,looseHz:400},
+  wood:{tire:0,loose:0,road:.036,hz:240,looseHz:410},
   mud:{tire:0,loose:0,road:.045,hz:170,looseHz:400},
   ice:{tire:0,loose:0,road:.010,hz:1100,looseHz:400},
 };

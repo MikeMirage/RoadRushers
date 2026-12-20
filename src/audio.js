@@ -1,6 +1,7 @@
 import {engineSignature,MotorVoice} from './engine-voice.js';
 import {ContactAudioEvents,bodyScrape} from './contact-audio.js';
 import {CrashPlayer} from './crash-audio.js';
+import {RoadPlayer} from './road-audio.js';
 import {MUSIC_TRACKS,MusicDirector,musicPresence} from './music-library.js';
 import {drivingMix,blendLoopEdges} from './driving-audio-mix.js';
 /** Sample mixer: approved Magnific music/FX plus lightweight environmental and UI layers. */
@@ -12,15 +13,16 @@ let screening=false;
 export function screenFilm(active){screening=active;}
 export function filmSamples(){
   const base=import.meta.env.BASE_URL+ROOT.slice(2);
-  return [base+'v8-steady.mp3',base+'tire-scrub-r4.mp3'];
+  return [base+'v8-steady.mp3',base+'tire-scrub-r4.mp3',base+'road-foley.wav'];
 }
 export const UI_SAMPLES={navigate:'ui-navigate',confirm:'ui-confirm-r3',back:'ui-back-r3'};
 const DRIVING_LOOPS=new Set(['v8-steady','tire-scrub-r4','gravel-roll','edge-scrape']);
-const SIGNALS=new Set(['accident-foley','contact-hit-a','contact-hit-b','edge-scrape','ui-confirm-r3','ui-back-r3','race-countdown-tick','race-start']);
+const SIGNALS=new Set(['road-foley','accident-foley','contact-hit-a','contact-hit-b','edge-scrape','ui-confirm-r3','ui-back-r3','race-countdown-tick','race-start']);
 export class EngineAudio {
   enabled=true;
   constructor(){this.options={soundEnabled:true,masterVolume:.8,musicVolume:.5,engineVolume:.8,effectsVolume:.8,ambientVolume:.6,uiVolume:.55};this.buffers=new Map();this.loops=new Map();this.music=new Map();this.musicDirector=new MusicDirector();this.lastImpact=0;this.lastLanding=0;this.lastImpactAt=-Infinity;this.lastLandingAt=-Infinity;this.contactEvents=new ContactAudioEvents();this.activeImpacts=new Set();this.hitVariant=0;this.lastUI=-Infinity;this.hidden=false;}
   selectCar(spec,kit){
+    this.roadPlayer?.reset();
     this.crash?.reset();
     this.contactEvents=new ContactAudioEvents();
     this.lastLanding=0;this.lastLandingAt=-Infinity;
@@ -28,7 +30,7 @@ export class EngineAudio {
     this.signature=spec?engineSignature(spec,kit):null;
   }
   setOptions(options={}){Object.assign(this.options,options);this.enabled=this.options.soundEnabled!==false;this.applyLevels();}
-  setHidden(hidden){if(hidden)this.crash?.reset();this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
+  setHidden(hidden){if(hidden){this.crash?.reset();this.roadPlayer?.reset();}this.hidden=hidden;this.applyLevels();if(hidden)for(const track of this.music.values())track.element.pause();}
   applyLevels(){if(!this.context)return;const t=this.context.currentTime,o=this.options;approach(this.master.gain,this.enabled&&!this.hidden&&!screening?clamp(o.masterVolume):0,t);for(const [bus,key] of [[this.engineBus,'engineVolume'],[this.fxBus,'effectsVolume'],[this.ambientBus,'ambientVolume'],[this.uiBus,'uiVolume']])approach(bus.gain,clamp(o[key]),t);}
   unlock(snapshot){
     if(snapshot)this.lastScene={...this.lastScene,...snapshot};
@@ -40,7 +42,7 @@ export class EngineAudio {
       this.master.connect(limiter);limiter.connect(c.destination);
       for(const name of ['engineBus','fxBus','ambientBus','uiBus','musicBus']){this[name]=c.createGain();this[name].connect(this.master);}
       this.makeAtmosphere();this.applyLevels();
-      for(const name of [...Object.values(UI_SAMPLES),'race-countdown-tick','race-start','v8-steady','tire-scrub-r4','gravel-roll','accident-foley','contact-hit-a','contact-hit-b','edge-scrape'])this.load(name);
+      for(const name of [...Object.values(UI_SAMPLES),'race-countdown-tick','race-start','v8-steady','tire-scrub-r4','gravel-roll','road-foley','accident-foley','contact-hit-a','contact-hit-b','edge-scrape'])this.load(name);
     }
     // WebKit can remain interrupted until a recovery gesture requests resume.
     // The system may defer/reject recovery; never resume while hidden or muted.
@@ -199,19 +201,24 @@ export class EngineAudio {
     // orders. The EV uses its own inverter and never plays a combustion bed.
     this.loop('v8-steady',this.engineBus,m.engine*(signature?signature.bed:1),m.engineRate,m.engineHz);
     this.loop('tire-scrub-r4',this.fxBus,m.tire,m.tireRate,m.tireHz);
-    this.loop('gravel-roll',this.fxBus,m.loose,m.looseRate,m.looseHz);
+    const bank=this.buffers.get('road-foley');
+    if(bank){
+      this.roadPlayer??=new RoadPlayer(this.context,this.fxBus);
+      this.roadPlayer.update(bank,s,active&&!screening&&this.options.effectsVolume>0&&this.options.masterVolume>0,this.signature?.spec?.mass);
+    }
+    this.loop('gravel-roll',this.fxBus,bank?0:m.loose,m.looseRate,m.looseHz);
     const flank=bodyScrape(s),grind=Math.max(flank,clamp(s.edgeScrape));
     this.loop('edge-scrape',this.fxBus,active?grind*(flank?.225:.17):0,
       (flank?.63:.78)+clamp((s.speed||0)/35)*.37,1280+grind*1060,flank?0:s.edgePan||0);
     approach(this.wind.gain.gain,m.wind,t,.2);
-    approach(this.road.gain.gain,m.road,t,.12);
+    approach(this.road.gain.gain,bank?0:m.road,t,.12);
     approach(this.road.filter.frequency,m.roadHz,t,.2);
     approach(this.rain.gain.gain,m.rain,t,.2);
-    approach(this.kerb.gain.gain,m.kerb,t,.04);
+    approach(this.kerb.gain.gain,bank?0:m.kerb,t,.04);
     const hit=s.impact||0,landing=s.landing||0;
     const contact=this.contactEvents.update(s,active,t);if(contact)this.contactHit(contact.strength,contact.pan,contact.kind);
     if(active&&landing>this.lastLanding+.15&&t-this.lastLandingAt>.22&&t-this.contactEvents.lastAt>.1){
-      this.oneShot('landing-thump',.12+clamp(landing)*.15);
+      if(!bank)this.oneShot('landing-thump',.12+clamp(landing)*.15);
       this.accident({kind:'landing',strength:landing});
       this.lastLandingAt=t;
     }

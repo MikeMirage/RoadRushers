@@ -9,6 +9,7 @@ const b64=async file=>(await fs.readFile(resolve(root,file))).toString('base64')
 async function standalone(page,input,dest,cars=false){
  const smoke='data:image/png;base64,'+await b64('public/sprites/smoke.png')
  const samples=cars?await Promise.all(['v8-steady','tire-scrub-r4'].map(async name=>'data:audio/mpeg;base64,'+await b64('public/audio/magnific-v2/'+name+'.mp3'))):[]
+ if(cars)samples.push('data:audio/wav;base64,'+await b64('public/audio/magnific-v2/road-foley.wav'))
  const impacts=cars?'data:audio/wav;base64,'+await b64('public/audio/magnific-v2/accident-foley.wav'):''
  const track=cars?'data:audio/mpeg;base64,'+await b64('public/audio/suno/ready/suno-golden-apex-a.mp3'):''
  // Standalone cinema also needs the driver's badge when opened from a file.

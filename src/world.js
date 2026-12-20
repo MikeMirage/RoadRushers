@@ -126,7 +126,7 @@ export class World {
     this.vehicleId = vehicle.id; this.car.add(this.body);
     this.body.traverse(node=>{if(node.isMesh)node.castShadow=!(Array.isArray(node.material)?node.material:[node.material]).some(material=>material.transparent);});
     this.shadowReady=false;
-    this.tyreContact.atlas.bind(model,this.fleet);
+    this.tyreContact?.atlas.bind(model,this.fleet);
     this.brakeEffects.bind(model);
     this.driftEffects?.bind(model);
   }
@@ -134,7 +134,7 @@ export class World {
   setRivals(session) {
     if(session&&this.fleet?.session===session)return;
     this.fleet?.dispose();this.fleet=session?new RivalFleet(this.scene,session,this.brakeEffects.glow.material.map):null;
-    this.tyreContact.atlas.bind(this.vehicleModel,this.fleet);
+    this.tyreContact?.atlas.bind(this.vehicleModel,this.fleet);
     this.driftEffects?.bindFleet(this.fleet);
     this.rivalNames.setSession(session);
     this.shadowReady=false;

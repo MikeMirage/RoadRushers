@@ -15,7 +15,7 @@ function snapshot(drive){
   }
   // Scraping and pan live on the fixed-step driver. Keep the impact ID and
   // strength from the same tick instead of interpolating across the onset.
-  return {...p,rollover,edgePan:drive.edgePan,edgeScrape:drive.edgeScrape,
+  return {...p,rollover,wood:!!drive.road?.wood,edgePan:drive.edgePan,edgeScrape:drive.edgeScrape,
     edgeTouching:drive.edgeTouching,edgeImpact:drive.edgeImpact??p.edgeImpact,sink:p.sink?{...p.sink}:null,transmission:{...p.transmission}};
 }
 function interpolate(a,b,u){

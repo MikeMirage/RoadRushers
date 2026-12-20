@@ -51,11 +51,11 @@ export class VehicleContacts {
           }else{
             // Signed distance to the tread block, with a radiused shoulder
             // and two separate penumbrae for contact and proximity.
-            vec2 d=abs(vPatch.xy)-vec2(.235,.155);
-            float edge=length(max(d,0.))+min(max(d.x,d.y),0.)-.195;
-            float tread=1.-smoothstep(-.14,.21,edge);
-            float soft=1.-smoothstep(-.11,.55,edge);
-            alpha=vPatch.z*min(.99,.63*tread+.39*soft*soft);
+            vec2 d=abs(vPatch.xy)-vec2(.185,.107);
+            float edge=length(max(d,0.))+min(max(d.x,d.y),0.)-.145;
+            float tread=1.-smoothstep(-.24,.26,edge);
+            float soft=1.-smoothstep(-.15,.56,edge);
+            alpha=vPatch.z*(.40*tread+.24*soft*soft);
             ink=vec3(.002,.001,.005);
           }
           gl_FragColor=vec4(ink,alpha);
@@ -72,7 +72,7 @@ export class VehicleContacts {
   begin(at,cars=1,castShadows=true,sand=true){
     this.sand=sand&&!!at?.contactHeight;
     this.at=at;
-    this.belly=castShadows ? .30 : .46;
+    this.belly=castShadows ? .46 : .62;
     this.count=0;
     if(cars*5>this.capacity){
       this.mesh.geometry.dispose();

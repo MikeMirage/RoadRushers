@@ -46,6 +46,7 @@ import { World } from './world.js';
 import { CanvasTimeTrial } from './time-attack-canvas.js';
 import { cameraView,nextCameraMode } from './camera-views.js';
 import { EngineAudio } from './audio.js';
+import { roadFrame } from './road-audio.js';
 import {resolveWorkshopKit} from './workshop-vehicle.js';
 import { createHapticFeedback } from './haptic-feedback.js';
 import { createNativeHaptics } from './native-haptics.js';
@@ -736,10 +737,12 @@ function updatePauseMusic(){
 function updateAudio(running=state==='running',pose=drive){
   if(!pose||!circuit){audio.update({speed:0,running:false,scene:audioScene()});updatePauseMusic();return;}
   const progress=pose.road?.progress??pose.progress??0;
-  audio.update({heading:pose.heading,contactPulse:pose.contactPulse,rockStrike:pose.rockStrike??pose.rally?.strike,
-    rollover:pose.rollover??pose.rally?.roll,impactSurface:drive.rally?.type,
-    speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,grounded:pose.grounded,
-    surface:circuit.surfaceAt(progress,settings.surface),weather:settings.weather,wetness:settings.weather==='rain' ? .8 : settings.weather==='snow' ? .55 : 0,
+  const road=roadFrame(pose,drive.rally?.type,circuit.surfaceAt(progress,settings.surface),
+    world?.vehicleModel?.group?.userData,settings.surface!=='track');
+  audio.update({...road,heading:pose.heading,contactPulse:pose.contactPulse,rockStrike:pose.rockStrike??pose.rally?.strike,
+    rollover:pose.rollover??pose.rally?.roll,impactSurface:road.surface,
+    speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,
+    weather:settings.weather,wetness:settings.weather==='rain' ? .8 : settings.weather==='snow' ? .55 : 0,
     kerb:!drive.rally&&onCurb(drive),braking:pose.braking,throttle:pose.throttle??(inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1),running,scene:audioScene()});
   updatePauseMusic();
 }

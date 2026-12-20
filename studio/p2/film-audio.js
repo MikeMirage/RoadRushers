@@ -5,6 +5,7 @@ import {powertrains} from '../../src/powertrain.js'
 import {engineSignature,motorLoops,pressureLoop,shiftBuffer} from '../../src/engine-voice.js'
 import {allowsPart} from './power.js'
 import {drivingMix,blendLoopEdges} from '../../src/driving-audio-mix.js'
+import {roadCuts} from '../../src/road-cuts.js'
 import {loadPreferences} from '../../src/preferences.js'
 
 const clamp=v=>Math.min(1,Math.max(0,v))
@@ -82,15 +83,16 @@ export function cues(period,shotAt,spec){
   return frames
 }
 
-export async function soundtrack(period,shotAt,kit,engineVolume=.8){
+export async function soundtrack(period,shotAt,kit,engineVolume=.8,effectsVolume=.8){
   const Offline=globalThis.OfflineAudioContext||globalThis.webkitOfflineAudioContext
   const rate=44100,ctx=new Offline(2,Math.round(period*rate),rate)
   const samples=filmSamples()
-  const [voice,tyre]=await Promise.all(samples.map(async (url,index)=>{
+  const [voice,tyre,road]=await Promise.all(samples.map(async (url,index)=>{
     if(kit.signature.electric&&index===0)return null
     try{
       const response=await fetch(url)
       const decoded=await ctx.decodeAudioData(await response.arrayBuffer())
+      if(index===2)return decoded
       return blendLoopEdges(decoded,ctx,index===0?.035:.095)
     }catch{return null} // Synthesised engine and tyre beds also work offline.
   }))
@@ -180,9 +182,17 @@ export async function soundtrack(period,shotAt,kit,engineVolume=.8){
         f=>1200+2300*f.charge,'bandpass',.23,1.64)
     }
   }
-  if(tyre)layer(loop(tyre,f=>.9+.18*f.speed),f=>.25*f.scrub,1850,'lowpass',.23)
-  hiss(1.09,f=>.29*tread*f.texture*f.speed*(.83+f.near),f=>420+250*f.speed,.22)
-  hiss(.97,f=>.082*f.scrub+.068*brake*f.brake*(.4+f.near),f=>1120+f.speed*499,.28,3.5)
+  const fx=clamp(effectsVolume)/.8
+  if(tyre)layer(loop(tyre,f=>.9+.18*f.speed),f=>fx*.25*f.scrub,1850,'lowpass',.23)
+  // The staged lap is paved. Use the circuit tyre bed at wheel speed.
+  if(road){
+    const contact=loop(road,f=>.62+.57*f.speed)
+    const [start,duration]=roadCuts.asphalt
+    contact.loopStart=start;contact.loopEnd=start+duration
+    layer(contact,f=>fx*.16*tread*f.speed*(.76+.66*f.near)*(1-.61*f.far),
+      f=>1030+950*f.speed,'lowpass',f=>.22*f.reverse)
+  }else hiss(1.09,f=>fx*.29*tread*f.texture*f.speed*(.83+f.near),f=>420+250*f.speed,.22)
+  hiss(.97,f=>fx*(.082*f.scrub+.068*brake*f.brake*(.4+f.near)),f=>1120+f.speed*499,.28,3.5)
   for(const side of [-1,1])hiss(1+side*.023,f=>.187*f.speed*f.speed*(1+f.far),f=>182+440*f.speed,side*.84)
   for(const side of [-1,1]){
     const pass=f=>(side===-1?f.left:f.right)*(1-.38*f.far)
@@ -190,7 +200,7 @@ export async function soundtrack(period,shotAt,kit,engineVolume=.8){
     hiss(.64+.073*side,f=>.56*pass(f),f=>570+330*f.approach,f=>side*.84*f.reverse,1.05)
     hiss(.97-.035*side,f=>.16*pass(f),f=>1790+1060*f.approach,f=>side*.72*f.reverse,1.22)
     hiss(.44-.044*side,f=>.41*pass(f),f=>177+86*f.approach,side*.48)
-    hiss(.51+.046*side,f=>.164*f.speed*tread*f.texture,f=>148+f.speed*128,side*.67)
+    hiss(.51+.046*side,f=>fx*(road?.062:.164)*f.speed*tread*f.texture,f=>148+f.speed*128,side*.67)
     hiss(1.13+.031*side,f=>.042+.132*f.crowd,720+side*110,side*.83,2.1)
     hiss(1.32+.033*side,f=>.018+.065*f.crowd,1420+side*170,side*.94,1.54)
   }
@@ -264,7 +274,7 @@ export class FilmAudio {
         await Promise.race([ctx.resume(),new Promise(resolve=>setTimeout(resolve,1100))])
       }
       if(ctx.state!=='running'||this.closed)return false
-      this.preparation??=soundtrack(this.period,this.shot,this.spec,this.settings.engineVolume)
+      this.preparation??=soundtrack(this.period,this.shot,this.spec,this.settings.engineVolume,this.settings.effectsVolume)
       const engine=await this.preparation
       if(this.closed)return false
       if(music){
