@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {Color} from 'three';
 import {Circuit} from '../src/circuit.js';
 import {developerPractice,developerRace} from '../src/developer.js';
 import {brasilCourses,brasilPracticeSection,brasilSections,brasilSites,brasilWeather} from '../src/brasil-stage.js';
@@ -66,6 +67,17 @@ test('animated falls, wooden causeway and surf agree with the immersion and coll
     for(let m=1;m<c.length;m+=4)assert.ok(spot(m,0).height>SEA,route.id+' '+m);
     const count=root.children.filter(o=>o.name==='brasil-catarata').length;
     assert.equal(count,({costa:1,quedas:2,lama:0})[route.brasil]);
+    const froth=root.children.filter(o=>o.name==='brasil-espuma');
+    const rocks=root.children.filter(o=>o.name==='brasil-pedras');
+    assert.equal(froth.length,count);
+    for(const [index,water] of froth.entries()){
+      const stones=rocks[index].instanceMatrix.array,foam=water.instanceMatrix.array;
+      assert.ok(water.count>0&&water.count<=rocks[index].count);
+      for(let i=0;i<foam.length;i+=16){
+        assert.ok(Math.abs(foam[i+13]-SEA-.023)<1e-5);
+        assert.ok(stones.some((v,j)=>j%16===12&&v===foam[i+12]&&stones[j+2]===foam[i+14]));
+      }
+    }
     if(route.brasil==='quedas'){
       assert.ok(spot(s.velo+72,-12).height<SEA);
       assert.ok(spot(s.rapidos+72,12).height<SEA);
@@ -79,6 +91,49 @@ test('animated falls, wooden causeway and surf agree with the immersion and coll
       assert.ok(root.getObjectByName('brasil-sombrinhas'));
     }
   }
+});
+
+test('beach reflections stay registered to posts, flags and fans stay off the line and the scene follows the race clock',()=>{
+  const c=new Circuit(routes[0]),root=buildVenueBackdrop(c);
+  const {rallyAt,forest}=root.userData;
+  const {u}=forest,posts=root.getObjectByName('brasil-orla-box');
+  const poles=[];
+  for(let i=0;i<posts.count;i++){
+    const a=posts.instanceMatrix.array,k=i*16;
+    if(Math.abs(a[k+5]-.49)<1e-5)poles.push([a[k+12],a[k+14]]);
+  }
+  assert.ok(u.markerCentres.value.length>8);
+  for(const p of u.markerCentres.value)
+    assert.ok(poles.some(([x,z])=>Math.hypot(x-p.x,z-p.y)<.001));
+  const crowds=root.children.filter(o=>o.name==='brasil-torcida');
+  const flags=root.getObjectByName('feather-flags');
+  assert.ok(crowds.length>0&&flags.count>3);
+  for(const batch of [...crowds,flags]){
+    const a=batch.instanceMatrix.array;
+    for(let i=0;i<batch.count;i++){
+      const k=i*16,p=rallyAt(a[k+12],a[k+14]);
+      assert.ok(p.d>.7&&p.height>SEA);
+      assert.ok(Math.abs(a[k+13]-rallyAt.contactHeight(a[k+12],a[k+14]))<.025);
+    }
+  }
+  const w={effectsEnabled:true,scene:{background:new Color()},sun:{color:new Color()},
+    hemisphere:{color:new Color()},cameraRig:{reducedMotionQuery:{matches:false}}};
+  const look={prlHorizon:{value:new Color()},prlNight:{}};
+  const settings={data:{sun:100,ambient:100,haze:100},key:new Color(),sky:new Color(),mist:new Color()};
+  const update=(progress,forestTime)=>forest.update({...c.at(progress),progress,forestTime},w,{sun:1,ambient:1},settings,look);
+  update(.06,4);
+  assert.ok(root.getObjectByName('mata-luz').visible);
+  assert.ok(!flags.visible&&crowds.every(b=>!b.visible));
+  update(.95,141);
+  assert.ok(flags.visible&&crowds.every(b=>b.visible));
+  assert.equal(u.skogTime.value,141);
+  assert.equal(u.brasilDusk.value,1);
+  w.cameraRig.reducedMotionQuery.matches=true;
+  w.effectsEnabled=false;
+  update(.06,4);
+  assert.equal(u.skogTime.value,0);
+  assert.equal(u.brasilDusk.value,0);
+  assert.equal(root.getObjectByName('mata-luz').visible,false);
 });
 
 test('a stock pickup takes the crests, lands and crosses all three timing gates without a rescue',()=>{

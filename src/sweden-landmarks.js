@@ -57,7 +57,7 @@ export function kit(c,root,name,cut=false){
       root.add(mesh);
     }
   }
-  return {box,rod,glow,at,frame,put,done};
+  return {box,rod,glow,at,frame,put,done,paint};
 }
 
 function workshop(b,m,x,k){
