@@ -194,6 +194,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   }
   const wheelDist=z=>min(abs(z-front),abs(z-rear))
   function sill(z){
+    if(opt.formula)return base
     const cut=z<0?opt.rearArch??arch:arch,hub=z<0?opt.rearRadius??r:r
     let t=wheelDist(z)/cut
     let round=opt.id==='cuneo'?2.45:truck?4:rs||opt.shell&&!opt.raid?2.04:2.25
@@ -316,8 +317,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     return rs||opt.poster?carreraNormals(panel,v=>cuts[Math.round(v*(cuts.length-1))]):panel
   }
   // Open cockpit / bed cut directly into the deck.
-  const hole=opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
-  const wellFloor=opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527
+  const hole=opt.formula?[-.31,.444,.713]:opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
+  const wellFloor=opt.formula?.371:opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527
   if(hole){
     const [a,b,l]=hole
     const interior=z=>road?l-.201*(1-clamp((z-a)/.319))**2-.063*(1-clamp((b-z)/.147))**2:l
@@ -341,7 +342,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       const [x,y,d]=deckPt(z,(u*2-1)*interior(z))
       return [x,mix(wellFloor+.008,y,v),d]
     },[0,0,z<-.7?1:-1])
-    box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.open?1.264:opt.bed?1.59:road?1.315:1.739,.05,b-a+.027,.01)
+    box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.formula?.539:opt.open?1.264:opt.bed?1.59:road?1.315:1.739,.05,b-a+.027,.01)
   }else slice(back,nose,-1,1)
   for(const s of [-1,1]){
     // Split the enamel on a shared rail so the second colour follows even
@@ -354,6 +355,14 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
         return sidePt(z,mix(sill(z),shoulder(z),rs?1-pow(1-v,1.57):v),s)
       },[s,0,0])
       if(rs||opt.poster)carreraNormals(flank,station,s)
+    }
+    if(opt.formula){
+      // Exposed wheels. Close the narrow tub instead of enclosing the axles.
+      surface('Quilla inferior',ink,zs.length-1,1,(u,v)=>{
+        const z=at(u),[x,y,d]=sidePt(z,base,s)
+        return [x*(1-v),y-.023*v,d]
+      },[0,-1,0])
+      continue
     }
     // Extend the wheel well all the way to the lower edge of the flare.
     // The lining and flare share one seam without a second overlapping lip.
@@ -386,7 +395,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
 
   // Sculpted bolt-on arches share an exact lower seam with the wheel tub.
   // More overhang on the pickup, a soft flare on the roadster.
-  if(!rs)for(const s of sides)for(const a of [front,rear]){
+  if(!rs&&!opt.formula)for(const s of sides)for(const a of [front,rear]){
     const arc=zs.filter(z=>abs(z-a)<1.169*(a===rear?opt.rearArch??arch:arch))
     const band=(u,v)=>{
       const z=arc[Math.round(u*(arc.length-1))],bottom=sill(z)
@@ -771,7 +780,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     const spin=group(pivot,'Rodadura')
     wheels.push({pivot,spin,s,front:isFront,radius:r,width:w})
     const knobby=truck||opt.raid
-    const face=w*(rs&&!isFront?.472:.5),R=r*(knobby?.546:opt.street==='classic'||opt.street==='europe'||opt.street==='american'?.628:opt.street==='ev'?.744:opt.street==='suv'?.728:road?.654:.692)
+    const face=w*(rs&&!isFront?.472:.5),R=r*(opt.formula?.55:knobby?.546:opt.street==='classic'||opt.street==='europe'||opt.street==='american'?.628:opt.street==='ev'?.744:opt.street==='suv'?.728:road?.654:.692)
     const profile=knobby?[[.46,-.445],[.74,-.49],[.88,-.46],[.942,-.35],[.942,.35],[.88,.46],[.75,.49],[.54,.467]]:
       [[.52,-.43],[.77,-.49],[.904,-.48],[.984,-.354],[1,-.24],[1,.24],[.984,.354],[.9,.484],[.795,rs?.5:.505],[R/r,rs&&!isFront?.46:.486]]
     if(opt.street)wheels.at(-1).rimRadius=R
@@ -1462,7 +1471,9 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   }
   installChassis(car,back,nose,batch,(x,z)=>{
     if(hole&&z>=hole[0]-.015&&z<=hole[1]+.015&&abs(x)<=hole[2])return wellFloor-.025
-    const t=x/width(z)
+    // An exposed hub has no fender above it. Only the safety cell bounds the inboard links.
+    if(opt.formula&&abs(x)>width(z)+.04)return Infinity
+    const t=opt.formula?clamp(abs(x)/width(z)):x/width(z)
     return top(z+z-depth(z,t),t)
   })
   root.updateMatrixWorld(true)

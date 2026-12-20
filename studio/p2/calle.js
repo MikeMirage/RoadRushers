@@ -11,6 +11,7 @@ import {stageSpoke,stageTrim,stageHeight,stageGlass} from './tramo.js'
 import {jdmSpoke,jdmTrim,jdmHeight,jdmGlass} from './japon.js'
 import {grandSpoke,grandTrim,grandHeight,grandGlass} from './turismo.js'
 import {asiaSpoke,asiaTrim,asiaHeight,asiaGlass} from './oriente.js'
+import {paddockSpoke,paddockTrim,paddockHeight,paddockGlass} from './paddock.js'
 import {compactTrim} from './compactos.js'
 const {PI,sin,cos,abs,max,min,exp}=Math
 const clamp=k=>max(0,min(1,k))
@@ -27,6 +28,7 @@ export function streetHeight(o,z,t,y,f){
   if(o.street==='american')return americanHeight(o,z,t,y,f)
   if(o.street==='stage')return stageHeight(o,z,t,y,f)
   if(o.street==='jdm')return jdmHeight(o,z,t,y,f)
+  if(o.street==='paddock')return paddockHeight(o,z,t,y,f)
   if(o.street==='coupe')return coupeHeight(o,z,t,y,f)
   const baby=o.id==='b95',wide=o.id==='suzuka',classic=o.id==='gulf-gt'
   const q=clamp((z-o.cabin.low[1]+.15)/(o.nose-o.cabin.low[1]+.15)),u=1-q
@@ -42,6 +44,7 @@ export function streetHeight(o,z,t,y,f){
   return crown-roll+(swell+fold)*(1-a**3)*sin(PI*q)**2
 }
 export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
+  if(o.street==='paddock')return paddockSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.grand)return grandSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.asia)return asiaSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='jdm')return jdmSpoke(o,surface,parent,m,s,x,R,i,black)
@@ -71,6 +74,7 @@ export function streetGlass(o,pane,frame,glass,surface,flank,s,accent){
   if(o.street==='american')return americanGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='stage')return stageGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='jdm')return jdmGlass(o,pane,frame,glass,surface,flank,s,accent)
+  if(o.street==='paddock')return paddockGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='coupe')return coupeGlass(o,pane,frame,glass,surface,flank,s,accent)
   const baby=o.id==='b95',fast=o.id==='suzuka',post=pillar(o)
   const q=baby?.118:fast?.145:.073, y=baby?.305:fast?.398:.246
@@ -124,6 +128,7 @@ export function streetBody(c,a){
       box('Soporte de visera',ink,x,y-height*.5,z,.035,height+.009,.121,.005,g)
     }
   }
+  if(o.street==='paddock')return paddockTrim(c,{...a,map,dir,projector,diode})
   if(o.street==='europe')return europeTrim(c,{...a,map,dir})
   if(o.street==='classic')return classicTrim(c,{...a,map,dir})
   for(const s of sides){

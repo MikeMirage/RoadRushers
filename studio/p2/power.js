@@ -10,6 +10,7 @@ const factoryEngines=new Set([
   'woking','stern','jag','nord',
   'tridente','p1','spyder','zen','siete','yang','neyo','cyber','ingol-q','sangue',
   'jade-y','zeta-7x','neyo-el','avatar-11',
+  'flecha88','corsa04','kurz17','marano49',
   'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>
