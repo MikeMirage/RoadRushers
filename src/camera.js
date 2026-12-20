@@ -2,6 +2,7 @@ import { Vector3, Matrix4, MathUtils } from 'three';
 import { HelicopterCamera } from './helicopter-camera.js';
 import { cameraView } from './camera-views.js';
 import {forestSites} from './sweden-stage.js';
+import {icelandSites} from './iceland-stage.js';
 import {brasilSites} from './brasil-stage.js';
 import {winterSites} from './winter-pass.js';
 
@@ -153,7 +154,21 @@ export class CameraRig {
     const reveal=(a,b,c,d)=>MathUtils.smoothstep(m,a,b)*(1-MathUtils.smoothstep(m,c,d));
     const fuji=circuit.config.japan==='lake'?reveal(30,88,139,214):0;
     const rail=circuit.config.japan==='train'?reveal(26,65,122,164):0;
-    let sea=0,falls=0;
+    let sea=0,falls=0,vent=0,downhill=0;
+    if(circuit.config.iceland){
+      const {agujas,espuma,laguna,luces,pozas,geyser,vapor,puente,crater,glaciar,puerto,descenso,salto,lengua,caida,fuente}=icelandSites(circuit);
+      const vista=at=>reveal(at-63,at+8,at+103,at+179);
+      if(agujas)sea=.92*vista(agujas)+.64*vista(espuma);
+      if(laguna)sea=1.02*vista(laguna)+1.04*vista(luces);
+      if(pozas)sea=.36*(vista(pozas)+vista(geyser)+vista(vapor));
+      if(puente){
+        sea=.21*vista(puente);
+        vent=reveal(crater-66,crater-3,crater+40,crater+101);
+      }
+      if(glaciar)sea+=.25*reveal(glaciar-25,glaciar+14,puerto-38,puerto+12);
+      const drop=descenso??caida??fuente,exit=salto??lengua??espuma??vapor;
+      downhill=reveal(drop-40,drop+41,exit-69,exit);
+    }
     if(circuit.config.brasil){
       const {orla,catarata,velo,rapidos}=brasilSites(circuit);
       const cascade=at=>reveal(at-51,at+16,at+71,at+137);
@@ -163,7 +178,7 @@ export class CameraRig {
     const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji+.132*sea+.195*falls;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone+.173*mill+.04*boat);
-    const lead=distance*(.133+.026*pace+.069*fuji+.03*rail+.054*sea);
+    const lead=distance*(.133+.026*pace+.069*fuji+.03*rail+.054*sea+.049*downhill);
     this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
     this.focus.x+=3.87*lake;
     if(mill||boat||sea||falls){
@@ -171,11 +186,12 @@ export class CameraRig {
       this.focus.x+=cos*shift;this.focus.z-=sin*shift;
     }
     this.look.copy(this.focus);
-    const back=.793-.244*fuji-.12*rail-.206*sea-.051*Math.abs(falls);
-    this.position.set(-back*sin,.61-.477*fuji-.267*rail-.493*sea-.17*Math.abs(falls),-back*cos).multiplyScalar(distance).add(this.look);
+    const back=.793-.244*fuji-.12*rail-.206*sea-.051*Math.abs(falls)-.19*vent;
+    this.position.set(-back*sin,.61-.477*fuji-.267*rail-.493*sea-.17*Math.abs(falls)-.54*vent,-back*cos).multiplyScalar(distance).add(this.look);
     // Drop inside the tunnel before the portal fills the chase view. The
     // exit climbs back out in time to see the broken bridge and landing.
-    this.position.y-=(launch*.139+mill*.084+boat*.045)*distance;
+    this.position.y-=(launch*.139+mill*.084+boat*.045+.19*downhill)*distance;
+    this.look.y+=distance*(.054*vent-.025*downhill);
     if(bore){
       this.position.x+=bore*(drive.x-sin*8.7-this.position.x);
       this.position.y+=bore*((drive.y||0)+3.61-this.position.y);
