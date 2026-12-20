@@ -37,6 +37,9 @@ export const EVENTS=[...OLD_EVENTS.map(e=>({...e,fee:e.id==='club-open'?300:e.id
   tracks:[track],targets,laps:1,cap:1,fee:0,description:'Crono de rally · Badlands R de serie. Préstamo gratuito.'})),
  ...LEAGUES.map(l=>({id:`duel-${l.id}`,name:`Duelo · ${l.name}`,kind:'duel',league:l.id,tier:l.tier,category:l.category,tracks:l.tracks,laps:1,fee:l.fee,prizes:[l.fee*2,0],cap:l.cap,description:'Duelo contra IA. Victoria: doble de la entrada. Derrota: pierdes la entrada. Cartas y dominio al terminar.'}))];
 export const eventById=id=>EVENTS.find(e=>e.id===id);
+// A single timed lap has no standings or entry to reserve. Like a free
+// recovery race, it can use the pending attempt without taking over a cup.
+export const standaloneClock=e=>e?.kind==='challenge'&&!e.fee&&!e.qualifiers&&e.tracks.length===1;
 export function duelTrack(s,e){
  const saved=s.run?.eventId===e.id?s.run.trackId:null;
  return e.tracks.includes(saved)?saved:e.tracks[(s.stats.races||0)%e.tracks.length];
@@ -302,7 +305,14 @@ export class League {
    return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,part:parts[n-1].key,level:n+1,score:garageScore(s,v),credits:gift?0:-cost,cardsSpent:cards,cards:[],balanceAfter:s.credits});});
  }
  buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}
- retire(){return this.transaction(s=>{s.run=null;s.pending=null;});}
+ retire(id=this.state.run?.eventId,revision=this.state.revision){
+  if(!id||this.state.run?.eventId!==id||this.state.revision!==revision)
+   throw Error('La competición ha cambiado. Revisa tu inscripción.');
+  return this.transaction(s=>{
+   s.run=null;
+   if(s.pending?.eventId===id)s.pending=null;
+  });
+ }
  quote(id,vehicleId){const e=this.event(id);if(!e)throw Error('Evento desconocido');const fee=this.state.run?.eventId===id?(this.state.run.paid||this.state.run.qualifying?0:e.fee):e.qualifiers?0:e.fee;return {eventId:id,vehicleId,fee,revision:this.state.revision,balanceAfter:this.state.credits-fee};}
  beginWelcome(action){return beginWelcome(this,action,uid);}
  begin(id,vehicleId,quick={}){
@@ -326,11 +336,12 @@ export class League {
   const rule=e?.category??quick.carCategory;
   const continuing=e&&this.state.run?.eventId===id&&this.state.run.vehicleId===v.id;
   if(!continuing&&!eligibleScore(loan?null:this.state,v,rule))throw Error(`Necesitas un coche de ${rangeLabel(rule)}`);
-  if(this.state.run&&id!==this.state.run.eventId&&id!=='quick')throw Error('Continúa o retira la competición pendiente');
+  const solo=standaloneClock(e);
+  if(this.state.run&&id!==this.state.run.eventId&&id!=='quick'&&!solo)throw Error('Continúa o retira la competición pendiente');
   if(quick.quoteRevision!=null&&quick.quoteRevision!==this.state.revision)throw Error('La inscripción cambió. Revisa el importe de nuevo.');
   return this.transaction(s=>{
-   if(e&&!s.run)s.run={eventId:id,stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,loan,paid:false,level:loan?1:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
-   const run=e?s.run:null;if(run&&run.vehicleId!==v.id)throw Error('Mantén el coche de la competición');
+   if(e&&!solo&&!s.run)s.run={eventId:id,stage:0,qualifying:Boolean(e.qualifiers),scores:{},times:{},lastPositions:{},results:[],vehicleId:v.id,loan,paid:false,level:loan?1:Math.min(this.level(v.id),e.cap||5),balanceVersion:BALANCE_VERSION};
+   const run=e&&s.run?.eventId===id?s.run:null;if(run&&run.vehicleId!==v.id)throw Error('Mantén el coche de la competición');
    let debit=0;if(run&&!run.qualifying&&!run.paid){debit=e.fee;if(s.credits<debit)throw Error('Créditos insuficientes; juega una carrera libre');s.credits-=debit;run.paid=true;run.entryPaid=debit;if(debit)this.receipt(s,{id:uid(),type:'entry_paid',eventId:id,credits:-debit,balanceAfter:s.credits});}
    const qualifying=Boolean(run?.qualifying),stage=run?.stage||0;
    const trackId=e?(qualifying?e.qualifiers[stage]:e.kind==='duel'?duelTrack(s,e):e.tracks[stage]):quick.trackId??FREE_TRACKS[0];
@@ -373,7 +384,7 @@ export class League {
      racers[position-1].id!=='player'||racers[2-position]?.id!=='rival-0'||racers[2-position].isPlayer))return null;
   if(this.state.run?.legacyRules&&a.eventId===this.state.run.eventId)return LegacyLeague.prototype.settle.call(this,attemptId,{complete,lapTimes,position,racers});
   return this.transaction(s=>{
-   const e=eventById(a.eventId),run=e?s.run:null,oldTier=licenseTier(s),opened=[...s.opened],awards=[];
+   const e=eventById(a.eventId),run=e&&s.run?.eventId===a.eventId?s.run:null,oldTier=licenseTier(s),opened=[...s.opened],awards=[];
    let credits=0,xp=0,medal=0,qualified=false,finished=false,rank=null,mastery=0,contract=null;
    const best=Math.min(...lapTimes),key=[contextSignature,a.trackId,a.vehicleId,a.level,'physics-v2',a.mode,a.category,a.difficulty,a.laps].join('|')+(e?.chrono?'|'+e.id:''),previous=s.recordDetails[key]?.time;
    const record=previous!=null&&best<previous?{time:best,previous,trackId:a.trackId,vehicleId:a.vehicleId,level:a.level}:null;
@@ -381,7 +392,9 @@ export class League {
    s.records[a.trackId]=Math.min(s.records[a.trackId]||Infinity,best);s.stats.laps+=a.laps;
    if(a.qualifying){qualified=best<=e.targets[a.stage];if(qualified){run.stage++;if(run.stage===e.qualifiers.length){run.stage=0;run.qualifying=false;}}}
    else if(e?.kind==='challenge'){
-    medal=e.targets.filter(t=>best<=t).length;const prior=number(s.medals[e.id]);credits=Math.max(0,medal-prior)*150+(medal?50:0);xp=medal?15+Math.max(0,medal-prior)*25:0;s.medals[e.id]=Math.max(prior,medal);s.run=null;finished=true;
+    medal=e.targets.filter(t=>best<=t).length;const prior=number(s.medals[e.id]);credits=Math.max(0,medal-prior)*150+(medal?50:0);xp=medal?15+Math.max(0,medal-prior)*25:0;s.medals[e.id]=Math.max(prior,medal);
+    if(run)s.run=null;
+    finished=true;
    }else{
     s.stats.races++;s.stats.wins+=position===1?1:0;s.stats.podiums+=position<=3?1:0;
     if(a.eligible){xp=40+(position===1||a.count>2&&position<=3?20:0);s.validFinishes++;recordFinish(s,this.today());this.addCards(s,a.focus,FINISH_CARDS,awards);
@@ -405,7 +418,8 @@ export class League {
       const playerId=field.find(r=>r.isPlayer).id;
       const cmp=(x,y)=>(run.scores[y]-run.scores[x])||((run.times[x]??Infinity)-(run.times[y]??Infinity))||(run.lastPositions[x]-run.lastPositions[y]);
       rank=1+Object.keys(run.scores).filter(id=>cmp(id,playerId)<0).length;
-      credits=e.prizes[rank-1];xp+=100;finished=true;
+      credits=e.prizes[rank-1];finished=true;
+      if(e.kind!=='cup'||!s.cups[e.id]?.completions)xp+=100;
       const old=s.cups[e.id];s.cups[e.id]={bestRank:Math.min(old?.bestRank||99,rank),podium:Boolean(old?.podium||rank<=3),completions:(old?.completions||0)+1,scores:clone(run.scores)};
       if(e.kind==='tournament')this.addCards(s,a.focus,[8,6,4,2][rank-1],awards);
       if(rank<=3&&e.gift&&!s.claims[`contract-${e.gift}`]){s.claims[`contract-${e.gift}`]=true;if(!s.owned.includes(e.gift)){this.addCards(s,e.gift,Math.max(0,acquisition(e.gift).cards-(s.cards[e.gift]||0)),awards);contract=e.gift;}}

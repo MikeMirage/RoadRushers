@@ -188,6 +188,8 @@ body #playground-hub:has(>.rally-welcome){
 #garage-content.guided-motor .bay-grid button:disabled{opacity:.48}
 #garage-content.guided-motor .bay-grid button[aria-pressed=true]{opacity:1}
 #garage-content.guided-motor .bay-tools,.guided-motor .fit-skip{display:none}
+#garage-content.guided-motor>.journey-navigation,
+#garage-content.guided-motor>.driver-strip{display:none}
 #playground-form.rally-welcome.rw-upgrade .rw-panel .rw-go,
 #garage-content.guided-motor .bay-actions .bay-go,
 .fit-show.guided-motor .fit-accept{position:relative;min-height:clamp(60px,7.6dvh,74px)}

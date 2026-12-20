@@ -369,7 +369,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     previewScore(carLevel(league.state,vehicle,resolveWorkshopKit(id),grades));
     const comparison=compareUpgrade(i,slot.grade,grade);
     if(guided){
-      tray.innerHTML=`<div class="bay-heading"><h3>Motor Sport</h3></div>`+grid(cards)+
+      tray.innerHTML=header('Motor Sport','exit','Volver sin instalar')+grid(cards)+
         `<div class="bay-confirm"><div class="bay-note">${comparison} <strong>${esc(hint)}</strong></div>
         <div class="bay-actions">${button('install','Instalar gratis<i class="coach-tap" aria-hidden="true"></i>','bay-go')}</div></div>`;
       const installButton=find('[data-shop=install]');
@@ -548,7 +548,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     finally{busy=false;}
   }
   function backToCars(){
-    if(busy||guided)return;
+    if(busy)return;
+    if(guided)return done();
     if(mode==='washing')return garage.finishService();
     if(!mode)return done();
     if(mode==='custom')return fromUpgrades?upgrades(true):openCategories(true);

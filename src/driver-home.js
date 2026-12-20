@@ -132,6 +132,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     <section class="pilot-mission" data-mission="${m.kind}">
       <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):heroCar?car(heroCar):''}
         <div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.kind==='duel'?'cup':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>
+        <button type="button" class="pilot-modes" data-journey-nav="modes" aria-label="Ver todos los modos de carrera">Modos ${clubIcon('caret-right')}</button>
         <h1>${esc(m.title)}</h1>
       </div>
       <div class="pilot-brief">
