@@ -464,8 +464,9 @@ export class DriftEffects {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
     const stage=drive.packed<.5?null:stageType(config);
-    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan,config.brasil,drive.progress).water:null;
+    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan,config.brasil,drive.progress,config.iceland,config.mallorca).water:null;
     this.forestProbe=stage==='forest'?terrainAt:null;
+    this.blackSand=config?.iceland==='arenas';
     this.redClay=!!config?.brasil;
     this.spraySpeed=Math.min(drive.speed,42);
     if(stage==='forest')surface=drive.forestSurface||surface;
@@ -834,6 +835,7 @@ export class DriftEffects {
     if(forest){
       // Use the same textured density atlas as smoke. Wet dirt settles
       // quickly, while the mist from a puddle fans out well beyond the tyre.
+      if(this.blackSand&&!p.water)this.grain.setRGB(.086,.094,.116).toArray(this.colors,index);
       const wet=this.forestWet,fan=side*(.38+rand())*strength*(p.water?8.6:3.15);
       // Water is pushed outwards and retains some forward speed.
       const jet=p.water?-this.spraySpeed*(.16+rand()*.56):strength*(3+rand()*4);

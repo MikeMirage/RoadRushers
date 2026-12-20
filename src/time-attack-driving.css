@@ -4,7 +4,7 @@ body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=countdown
   --hud-right:max(10px,env(safe-area-inset-right,0px));
   --hud-top:calc(10px + env(safe-area-inset-top,0px));
   --hud-shadow:0 1px 2px #030920,0 2px 6px #030920aa;--ta-lime:#d2ff51;
-  --pause-size:64px;
+  --pause-size:45px;--camera-size:88px;
   --speed-width:132px;--speed-center:50%;
   --camera-bottom:calc(var(--ta-bottom) + 70px);
   --ta-clock:clamp(146px,44vw,178px);--ta-bottom:calc(24px + env(safe-area-inset-bottom,0px));
@@ -51,7 +51,7 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-split{
 #time-attack-split[data-state=behind] strong{color:#ff9b81}
 #time-attack-split[data-state=invalid] span{font-size:9px;color:#ffad89}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
-  top:calc(var(--hud-top) + var(--pause-size) + 6px);left:auto;right:var(--hud-right);width:clamp(86px,23vw,124px);padding:0;
+  top:calc(var(--hud-top) + var(--pause-size) + 6px);left:auto;right:var(--hud-right);width:clamp(129px,34.5vw,186px);padding:0;
   background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 1px 4px #041122ab);
 }
 body:is([data-time-attack=true],[data-club-drive=true])[data-minimap=false] .minimap-wrap{display:none!important}
@@ -62,14 +62,15 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{
   border:0;border-radius:0;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 3px #08142e;
 }
 #camera-btn #camera-label{display:none}
-#camera-btn #camera-icon{width:22px;height:22px}
+#camera-btn #camera-icon{width:44px;height:44px}
 /* The steering halves sit at z-index 2. Only the buttons intercept touches. */
 body:is([data-time-attack=true],[data-club-drive=true]) .bottom-bar{
   z-index:3;pointer-events:none;
 }
 /* Keep the camera outside the speed readout so it remains usable when speed is hidden. */
-body:is([data-time-attack=true],[data-club-drive=true]) .driving-actions #camera-btn{
-  position:fixed;inset:auto auto var(--camera-bottom) calc(var(--speed-center) - 22px);
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions #camera-btn{
+  width:var(--camera-size);height:var(--camera-size);
+  position:fixed;inset:auto auto var(--camera-bottom) calc(var(--speed-center) - var(--camera-size) / 2);
 }
 body:is([data-time-attack=true],[data-club-drive=true])[data-speed=false] .driving-actions #camera-btn{
   bottom:var(--ta-bottom);
@@ -78,9 +79,10 @@ body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],
   width:var(--pause-size);height:var(--pause-size);font-size:0;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #pause-btn::before{
-  content:'';width:15px;height:48px;border-inline:15px solid white;box-sizing:content-box;border-radius:3px;
+  content:'';flex:none;width:15px;height:48px;transform:scale(.7);
+  border-inline:15px solid white;box-sizing:content-box;border-radius:3px;
 }
-body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{inset:calc(var(--hud-top) + 10px) calc(var(--hud-right) + var(--pause-size) + 8px) auto auto}
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{inset:var(--hud-top) calc(var(--hud-right) + var(--pause-size) + 8px) auto auto}
 #time-attack-restart span{display:none}
 #time-attack-restart .club-icon{display:block;margin:auto;filter:brightness(0) invert(1)}
 body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart:active{transform:scale(.92)}
@@ -197,7 +199,7 @@ body[data-touch-mode=buttons] #touch-steering button.pressed::after{opacity:.86;
   body[data-touch-mode=buttons] #touch-steering button,body[data-touch-mode=buttons] #touch-steering button::after,
   body[data-touch-mode=buttons] #touch-steering button::before{transition:none}
 }
-body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(46px + var(--camera-bottom));text-transform:none;letter-spacing:0}
+body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(var(--camera-size) + 2px + var(--camera-bottom));text-transform:none;letter-spacing:0}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide span{display:none}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{justify-self:center;font:600 12px/1.3 'DM Sans',sans-serif;background:none;padding:7px 12px;text-shadow:var(--hud-shadow);color:white}
 body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=trackpad] #touch-guide span{display:block;font-size:11px}

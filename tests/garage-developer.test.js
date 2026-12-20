@@ -18,7 +18,7 @@ test('the four shelves contain all models once, favorites float to their own she
   const db=memory(),league=new League(db),favorites=garageFavorites(db);
   const groups=()=>garageSections(VEHICLES,league,favorites.saved);
   assert.deepEqual(groups().map(g=>g.name),['Standard','Sports','Offroad','Supersports']);
-  assert.deepEqual(groups().map(g=>g.cars.length),[14,41,17,22]);
+  assert.deepEqual(groups().map(g=>g.cars.length),[14,41,17,28]);
   assert.ok(groups()[2].cars.some(v=>v.id==='coda'));
   assert.ok(groups()[1].cars.some(v=>v.model==='julia'));
   favorites.toggle('coda');favorites.toggle('apex');favorites.toggle('missing');
@@ -51,10 +51,17 @@ test('folding is independent of garage ownership and the temporary test profile'
   assert.equal(JSON.stringify(league.state),before);
 });
 
-test('Developer includes four Norwegian, four desert, two Swedish, three Brazilian and three Japanese courses plus three forest studies with separate sector starts without an entry fee',()=>{
+test('Developer includes three Mallorcan, four Icelandic, four Norwegian, four desert, two Swedish, three Brazilian and three Japanese courses plus three forest studies with separate sector starts without an entry fee',()=>{
   const league=new League(memory()),before=JSON.stringify(league.state);
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.equal((view.match(/data-dev-track=/g)||[]).length,60);
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,113);
+  assert.match(view,/data-dev-track="mallorca-palma" data-sector="seu"/);
+  assert.match(view,/data-dev-track="mallorca-tramuntana" data-sector="soller"/);
+  assert.match(view,/data-dev-track="mallorca-formentor" data-sector="far"/);
+  assert.match(view,/data-dev-track="mallorca-formentor" data-sector="meta"/);
+  assert.equal((view.match(/data-dev-track="mallorca-[^"]+" data-sector=/g)||[]).length,24);
+  assert.match(view,/data-dev-track="iceland-lava" data-sector="crater"/);
+  assert.match(view,/data-dev-track="iceland-aurora" data-sector="glaciar"/);
   assert.match(view,/data-dev-track="norway-eight"/);
   const studies=view.match(/<section[^>]*data-dev-study[^>]*>[\s\S]*?<\/section>/g)??[];
   assert.equal(studies.length,3);
@@ -71,7 +78,7 @@ test('Developer includes four Norwegian, four desert, two Swedish, three Brazili
     const {settings}=developerPractice(id,null,'coda');
     assert.equal(settings.mode,'practice');assert.equal(settings.track.id,id);
     const norway=id.includes('norway');
-    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),norway?'snow':/^(sweden|fuji|brasil)-/.test(id)?'forest':'sand');
+    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),norway?'snow':/^(sweden|fuji|brasil|iceland|mallorca)-/.test(id)?'forest':'sand');
     if(norway)assert.equal(settings.weather,id==='norway-sunrise'?'clear':'snow');
     assert.equal(settings.raceRules.laps,1);
   }

@@ -131,6 +131,7 @@ export class RivalDriver {
     const exposed=car.rally?.type==='sand'&&circuit.config.pointToPoint&&car.vehicle.powertrain;
     const cornering=exposed?4.5+p.cornering*.14:
       car.vehicle.powertrain&&!car.rally?Math.min(p.cornering,6+p.cornering*.30):p.cornering;
+    const peninsula=circuit.config.mallorca==='formentor';
     const horizon=Math.max(48,Math.min(220,v*v/(2*4)+v*(this.interval+.45)+p.brakeMargin));
     for(let d=0;d<=horizon;d+=4){
       const q=this.guide.at(u+d/circuit.length),surfaceId=circuit.surfaceAt(u+d/circuit.length,surface),s=SURFACES[surfaceId];
@@ -138,9 +139,14 @@ export class RivalDriver {
       const grip=clamp(s.grip/9.5*car.vehicle.grip*loose,.18,1.2)*WEATHER[weather].grip;
       let cornerSpeed=Math.sqrt(cornering*this.confidence*grip/Math.max(.002,Math.abs(q.curvature)));
       // Reserve steering time before a tight change of direction.
-      if(circuit.layout&&Math.abs(q.curvature)>.025){
+      const tight=Math.abs(q.curvature)>.025;
+      if(circuit.layout&&(tight||peninsula&&Math.abs(q.curvature)>.017)){
         const opposite=this.guide.at(u+(d+17)/circuit.length).curvature;
-        if(q.curvature*opposite<-.00065)cornerSpeed=Math.min(cornerSpeed,13);
+        const reversal=q.curvature*opposite;
+        if(tight&&reversal<-.00065)cornerSpeed=Math.min(cornerSpeed,13);
+        // Formentor's 39–51 m reverse bends change lock before the rear has
+        // settled. Leave a steering reserve here, then reopen on the exit.
+        else if(peninsula&&reversal<-.0004)cornerSpeed=Math.min(cornerSpeed,20);
       }
       if(Math.abs(q.grade)>.22)cornerSpeed=Math.min(cornerSpeed,15+p.precision*2);
       const cruise=s.speed*PACES[pace].speed*car.vehicle.speed;

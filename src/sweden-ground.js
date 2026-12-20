@@ -1,5 +1,7 @@
 import * as T from 'three';
+import {swash} from './iceland-stage.js';
 import {attachWater,poolShape,poolLight,poolUniforms} from './forest-water.js';
+import {mallorcaContactHeight} from './mallorca-stage.js';
 import {forestGround,forestSection,basin} from './sweden-stage.js';
 import {smoothStep} from './rally-stage.js';
 import {DECK_TOP} from './sahara-bridge.js';
@@ -29,11 +31,13 @@ function forestMaterial(u,roadPaint,map,wet){
   mat.customProgramCacheKey=()=>roadPaint?.id??'skog-ground-v1';
   mat.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u,{skogGrain:{value:map}});
-    s.vertexShader=vary+'attribute vec4 lanes,bed;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    const terrainVary=vary+(roadPaint?.vary??'');
+    s.vertexShader=terrainVary+(roadPaint?.attributes??'')+'attribute vec4 lanes,bed;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vLanes=lanes; vBed=bed; vSkog=position;
+      ${roadPaint?.vertex??''}
     `);
-    s.fragmentShader=vary+`
+    s.fragmentShader=terrainVary+`
       uniform sampler2D skogGrain;
       ${wet?poolUniforms:''}
       uniform float skogWet,skogRain,skogTime,skogYard;
@@ -143,10 +147,12 @@ function groundProbe(c,u){
       const d=(x-a.x-f*dx)**2+(z-a.z-f*dz)**2;
       if(d<best){best=d;m=c.length*(i+f)/N;side=Math.sign((x-a.x)*dz-(z-a.z)*dx)*Math.sqrt(d);}
     }
+    if(only&&c.config.mallorca&&c.layout)return mallorcaContactHeight(c,m,side);
     const section=forestSection(c,m),g=forestGround(section,side);
     const height=c.at(m/c.length,side).y+g.height;
     if(only)return height;
-    const depth=!g.dry&&!g.sheltered&&!g.wood&&g.edge<0?Math.max(0,basin(m,g.local,g.mud,u.skogWet.value)):0;
+    const pool=!g.dry&&!g.sheltered&&!g.wood&&g.edge<0&&(!g.mallorca||u.skogWet.value>.07)?Math.max(0,basin(m,g.local,g.mud,u.skogWet.value)):0;
+    const depth=g.iceland==='arenas'?Math.max(pool,swash(g,m,u.swashTime.value)):pool;
     if(g.beach>.5&&color)color.setRGB(.93,.58,.24);
     return {d:g.edge,height:g.wood?height-DECK_TOP:height,wood:g.wood,surface:g.beach>.5?'sand':g.edge>0?'gravel':g.surface,
       pool:depth>0,depth};
@@ -158,7 +164,7 @@ function groundProbe(c,u){
 
 const roadType=id=>id==='gravel'?.43:id==='asphalt'?0:1;
 export function buildForestGround(c,root,u,roadPaint){
-  const wet=!c.config.japan||c.config.japan==='pass';
+  const wet=c.config.mallorca!=='tramuntana'&&c.config.iceland!=='lava'&&(!c.config.japan||c.config.japan==='pass');
   const map=grain(),material=forestMaterial(u,roadPaint,map,wet),at=groundProbe(c,u);
   root.userData.rallyAt=at;
   const steps=Math.ceil(c.length/1.38);
@@ -171,6 +177,7 @@ export function buildForestGround(c,root,u,roadPaint){
   const extra=c.closed?0:42;
   for(let start=0;start<steps+extra;start+=80){
     const pos=[],lanes=[],bed=[],idx=[];
+    const detail=roadPaint?.detail?[]:null;
     const end=Math.min(steps+extra,start+80);
     for(let i=start===0?-extra:start;i<=end;i++){
       const progress=i/steps,m=progress*c.length,p=c.at(progress),section=forestSection(c,m);
@@ -203,7 +210,8 @@ export function buildForestGround(c,root,u,roadPaint){
         }
         pos.push(p.x+p.normal.x*x,y,p.z+p.normal.z*x);
         lanes.push(x,m,half,offset);
-        const district=section.brasil?section.beach-section.village:section.village??secondary;
+        if(detail)roadPaint.detail(detail,section,x);
+        const district=section.brasil?section.beach-section.village:section.district??section.village??secondary;
         bed.push(fork?.half??-2,primary,district,g.sheltered||section.dry?-1:lake>=0?1:0);
         if(i<end&&j+1<cols.length){
           const a=pos.length/3-1,b=a+cols.length;
@@ -215,6 +223,7 @@ export function buildForestGround(c,root,u,roadPaint){
     g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
     g.setAttribute('lanes',new T.Float32BufferAttribute(lanes,4));
     g.setAttribute('bed',new T.Float32BufferAttribute(bed,4));
+    if(detail)g.setAttribute('detail',new T.Float32BufferAttribute(detail,4));
     g.setIndex(idx);g.computeVertexNormals();
     const tile=new T.Mesh(g,material);
     tile.receiveShadow=true;tile.name=start===0?'rally-terrain':'skog-bed';root.add(tile);

@@ -19,11 +19,14 @@ function driver(){
  });
  return l;
 }
-const approved=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre',
+const calendar=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre',
  'world-norway','norway-cascade','norway-eight','norway-sunrise','sweden-skog','sweden-mill',
  'fuji-lake','fuji-pass','fuji-train','brasil-costa','brasil-quedas','brasil-lama'];
 
-test('only the sixteen shipped rally routes can enter any player calendar',()=>{
+const approved=[...calendar,'iceland-arenas','iceland-valle','iceland-lava','iceland-aurora',
+ 'mallorca-palma','mallorca-tramuntana','mallorca-formentor'];
+
+test('free play adds four Iceland and three Mallorca rallies while the sixteen existing calendar routes stay intact',()=>{
  const l=driver();
  assert.deepEqual(rallyIds,approved);
  assert.deepEqual(FREE_TRACKS,approved);
@@ -36,7 +39,7 @@ test('only the sixteen shipped rally routes can enter any player calendar',()=>{
   assert.ok(!race.error);
  }
  const stages=EVENTS.flatMap(e=>[...e.tracks,...(e.qualifiers||[])]);
- assert.deepEqual(new Set(stages),new Set(approved));
+ assert.deepEqual(new Set(stages),new Set(calendar));
  for(const e of LEAGUES)assert.ok(e.tracks.every(isRallyCourse));
  for(const round of Object.values(welcomeRounds))assert.ok(isRallyCourse(round.trackId));
  for(let day=1;day<=31;day++)assert.ok(isRallyCourse(calendarFor(l.state,day).invitation.trackId));

@@ -1,4 +1,5 @@
 @import './driver-identity.css';
+@import './week-route.css';
 
 /* A single brief on the home screen, the next milestone in a quieter strip. */
 .pilot-home,.pilot-dialog{color:#f7faff;font:500 15px/1.4 "DM Sans",sans-serif}
@@ -36,6 +37,18 @@
   border:0;border-radius:14px;background:linear-gradient(#ebff9c,#c6fb43);box-shadow:inset 0 -4px 0 #91b930,0 5px 14px #0715254d}
 .pilot-launch .club-icon{filter:none}
 .pilot-launch:disabled{opacity:.6}
+.pilot-race-choice{display:grid;grid-template-columns:minmax(0,1fr) clamp(94px,29vw,122px);gap:7px;min-width:0}
+body #playground-hub .pilot-home .pilot-race-choice button[data-pilot-go]:enabled{
+  --wing:clamp(31px,15%,45px);--dash:10px;padding-inline:6% calc(var(--wing) + 7px)}
+.pilot-race-choice .pilot-launch:disabled{padding-inline:4px;justify-content:center}
+.pilot-race-choice .pilot-launch:disabled .club-icon{display:none}
+.pilot-home .pilot-short{
+  display:grid;place-content:center;justify-items:center;gap:2px;min-width:0;padding:3px 2px;
+  border:1px solid #527796;border-bottom-width:3px;border-radius:7px;background:#1a3552;color:white;touch-action:manipulation}
+.pilot-short>span{display:flex;align-items:center;gap:4px;font:700 clamp(15px,4.4vw,18px)/1.12 "Barlow Condensed",sans-serif}
+.pilot-short>small{font:650 11px/1.2 'DM Sans',sans-serif;color:#bce7ff}
+.pilot-short:enabled:active{background:#284e70}
+.pilot-short:disabled{opacity:.6;cursor:default}
 .pilot-risk{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:13px;color:#cfd8ed}
 .pilot-risk b{color:#d6ff6e;white-space:nowrap}
 .pilot-risk span+span b{color:#ff92a1}

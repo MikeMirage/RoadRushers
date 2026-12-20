@@ -4,6 +4,7 @@ import {trophyDesign} from './league-art.js';
 import {clubIcon} from './club-ui.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {FINISH_CARDS} from './economy-config.js';
+import {lapLabel} from './first-week.js';
 import {gain,scoreLabel} from './car-progression.js';
 
 const cup=trophyDesign({id:'club',kind:'cup'}).key;
@@ -29,7 +30,7 @@ function openBalance(vm,entry){
 }
 function rivalProgress(vm){
   const goal=vm.target;
-  if(!goal)return '';
+  if(vm.rivalOwned||!goal)return '';
   const need=count(goal.need),cards=count(goal.count);
   const name=escape(vm.rivalName);
   const hint=cards>=need?'Listo para desbloquear':vm.step!=='done'?'+'+FINISH_CARDS+' cartas por manga':
@@ -60,7 +61,7 @@ export function renderRallyWelcome(vm){
   let tag,title,summary,details='',primary,options='',crest='',progress='',showTrack=false;
   switch(step){
     case 'duel':
-      tag='Rally · 1 contra 1';
+      tag='1 contra 1 · NOVA.7';
       title='Tu primer duelo';
       summary='En la segunda carrera sales en P3 si ganas y en P6 si pierdes. Termínala y el coche será tuyo.';
       details=`<fieldset class="rw-pick"><legend>Elige tu coche de préstamo</legend><div>
@@ -110,14 +111,26 @@ export function renderRallyWelcome(vm){
       tag=paid?'Inscripción confirmada':'Invitación';
       title='Club Open';
       crest=open;
-      summary=qualified?`Clasificación${Number.isFinite(vm.time)?' · '+vm.time.toFixed(2).replace('.',',')+' s':''}. ${start}.`:
+      summary=qualified?`Clasificación${Number.isFinite(vm.time)?' · '+lapLabel(vm.time):''}. ${start}.`:
         `Sales en P4. Clasifica gratis para salir en P3 o mejor. Pole en ${count(vm.poleTime)} s o menos.`;
       details=fact('flag-checkered','3 mangas')+fact('users-three','4 coches')+balance;
       progress=openBalance(vm,entry);
-      if(vm.target)progress+=`<small class="rw-per-heat">+${FINISH_CARDS} cartas de ${escape(vm.rivalName)} por manga</small>`;
+      if(vm.target&&!vm.rivalOwned)progress+=`<small class="rw-per-heat">+${FINISH_CARDS} cartas de ${escape(vm.rivalName)} por manga</small>`;
       primary=main('enter',paid?'Continuar':credits<entry?`Faltan ${entry-credits} CR`:'Inscribirme · '+entry+' CR',paid||credits>=entry);
-      if(!qualified)options+=action('qualify',clubIcon('timer')+'Clasificar gratis');
+      if(!qualified&&vm.debut&&!paid){
+        tag='Motor Sport · Club Open';
+        title='Prueba tu motor';
+        details=fact('timer','Tu debut · '+lapLabel(vm.debut))+balance;
+        summary='Vuelve al oasis. Clasifica para salir en P3 o mejor. Pole en '+count(vm.poleTime)+' s.';
+        primary=main('qualify','Clasificar gratis');
+        const paidAction=action('enter',credits<entry?'Faltan '+(entry-credits)+' CR':'Salir en P4 · '+entry+' CR','rw-secondary',credits>=entry);
+        options+='<details class="rw-entry"><summary>Ir al Open sin clasificar · '+entry+' CR</summary>'+
+          '<div>'+fact('flag-checkered','3 mangas · 4 coches')+progress+paidAction+'</div></details>';
+        progress='';
+      }else if(!qualified)options+=action('qualify',clubIcon('timer')+'Clasificar gratis');
+      if(qualified&&vm.comparison)summary+=' '+vm.comparison+'.';
       if(!challengeDone)options+=challenge();
+      if(canLeave)options+=action('home',vm.debut?'Explorar mi ruta':'Dejarlo para más tarde','rw-home');
       break;
     case 'open1':case 'open2':case 'open3':
       tag='Club Open · '+step.at(-1)+'/3';
@@ -134,6 +147,8 @@ export function renderRallyWelcome(vm){
       details=fact('flag-checkered',start)+fact('users-three','4 coches')+`<strong>${score}</strong>`;
       progress=rivalProgress(vm);
       primary=main('play',step==='open1'?'Reanudar':step==='open2'?'Correr manga':'Correr la final');
+      if(paid&&canLeave)options=action('home',
+        '<span>Pausar el torneo<small>Conservas la inscripción y los puntos</small></span>','rw-secondary rw-pause');
       showTrack=true;
       break;
     case 'done':
@@ -144,11 +159,11 @@ export function renderRallyWelcome(vm){
       details=fact('flag-checkered',score)+balance;
       progress=openBalance(vm,entry)+rivalProgress(vm);
       primary=main('play','Seguir en Club');
+      if(!vm.rivalOwned&&vm.target?.finishes&&vm.targetFocused)summary='En '+vm.target.finishes+(vm.target.finishes===1?' carrera más':' carreras más')+' puedes completar sus cartas.';
       if(challengeDone===false)options+=challenge();
       break;
     default:throw new RangeError('Paso de bienvenida desconocido');
   }
-  if(canLeave&&step!=='done'&&step!=='upgrade')options+=action('home','Dejarlo para más tarde','rw-home');
   const loan=step==='grid';
   const track=showTrack&&course&&vm.trackName?clubIcon('map-pin')+escape(vm.trackName):'';
   const celebration=step==='done'&&vm.rank<=3;

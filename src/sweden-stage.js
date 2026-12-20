@@ -1,3 +1,5 @@
+import {mallorcaSection,mallorcaGround,mallorcaWeather} from './mallorca-stage.js';
+import {icelandSection,icelandGround,icelandWeather} from './iceland-stage.js';
 import {brasilSection,brasilWeather} from './brasil-stage.js';
 import {fujiSection} from './fuji-stage.js';
 import {presetConfig} from './track-pieces.js';
@@ -88,7 +90,9 @@ export function forkOffset(fork,m){
   const k=(m-fork.from)/(fork.to-fork.from);
   return fork.swing*Math.sin(Math.PI*k)**2;
 }
-export function forestWeather(seconds,japan,brasil,progress){
+export function forestWeather(seconds,japan,brasil,progress,iceland,mallorca){
+  if(mallorca)return mallorcaWeather(mallorca,seconds,progress);
+  if(iceland)return icelandWeather(iceland,seconds);
   if(brasil)return brasilWeather(brasil,seconds,progress);
   if(japan==='pass')return {rain:.64+.36*smoothStep(18,55,seconds),water:.68+.32*smoothStep(8,48,seconds)};
   if(japan)return {rain:0,water:0};
@@ -111,6 +115,8 @@ export function basin(m,x,mud,water){
 }
 
 export function forestSection(c,m){
+  if(c.config.mallorca)return mallorcaSection(c,m);
+  if(c.config.iceland)return icelandSection(c,m);
   if(c.config.brasil)return brasilSection(c,m);
   if(c.config.japan)return fujiSection(c,m);
   const u=m/c.length,sites=forestSites(c);
@@ -128,6 +134,8 @@ export function forestSection(c,m){
 }
 
 export function forestGround(section,x){
+  if(section.mallorca)return mallorcaGround(section,x);
+  if(section.iceland)return icelandGround(section,x);
   const {m,half,fork,offset,lake,canopy,reach}=section;
   const sheltered=!!canopy&&x*canopy>half+2.51-reach&&x*canopy<half+2.51;
   const main=Math.abs(x)-half,alt=fork?Math.abs(x-offset)-fork.half:Infinity;

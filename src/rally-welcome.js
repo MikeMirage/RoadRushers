@@ -4,6 +4,7 @@ import {VEHICLES} from './game-catalog.js';
 import {resolvePlayground} from './playground.js';
 import {loadout,carLevel} from './car-progression.js';
 import {deliverCar} from './club-calendar.js';
+import {noteWeekRace,againstDebut} from './first-week.js';
 import {recordFinish} from './season.js';
 import {collectionTarget,FINISH_CARDS} from './economy-config.js';
 
@@ -28,6 +29,8 @@ const otherCar=id=>id==='borough'?'fairwind':'borough';
 const carName=id=>VEHICLES.find(v=>v.id===id).name;
 export const qualifyingTargets=id=>id==='fairwind'?[26,33]:id==='borough'?[29,33]:[29,35];
 export const inWelcome=s=>Boolean(s.welcome&&!s.welcome.parked&&s.welcome.step!=='complete');
+export const openInProgress=w=>!!w?.paid&&['open1','open2','open3'].includes(w.step);
+const canPark=w=>w.step==='invite'||openInProgress(w);
 export function beginNewDriver(s){
   s.owned=[];s.credits=0;s.levels={};s.collectionCredit=0;
   s.welcome={version:2,starter:welcomeCars[0],step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
@@ -42,7 +45,7 @@ export function validateWelcome(s){
     w.starter=loan?welcomeCars[0]:'kafer';
     w.version=2;
   }
-  if(w.version!==2||!stages.includes(w.step)||w.parked&&w.step!=='invite'||
+  if(w.version!==2||!stages.includes(w.step)||w.parked&&!canPark(w)||
     (!welcomeCars.includes(w.starter)&&(loan||w.starter!=='kafer'))||
     !loan&&!s.owned.includes(w.starter)||
     w.step.startsWith('open')&&!w.paid)throw Error('Progreso de bienvenida incompatible');
@@ -69,13 +72,14 @@ export function welcomeView(league,ready,message=''){
     upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos'
   };
   return {step,carId:car,carName:carName(car),rivalId:rival,trackId,trackName:course.name,
+    debut:s.firstWeek?.debut,comparison:againstDebut(s.firstWeek?.debut,w.time),
     choices:welcomeCars,poleTime:qualifyingTargets(car)[0],
     credits:s.credits,cards:s.cards[car]||0,rating:carLevel(s,VEHICLES.find(v=>v.id===car)),place:w.place,
     grid:welcomeGrid(w,key),points:w.scores.player||0,qualified:w.qualified,challengeDone:w.challengeDone,
     entry:w.paid?w.entry??open.fee:open.fee,prizes:open.prizes,rank:w.rank,prize:w.prize,
     finalGoal:step==='open3'?openFinalGoal(w.scores,open.prizes):null,
     target:collectionTarget(s,rival),rivalName:carName(rival),targetFocused:s.focus===rival,
-    time:w.time,paid:w.paid,ready,canLeave:step==='invite',
+    time:w.time,paid:w.paid,ready,canLeave:canPark(w),rivalOwned:s.owned.includes(rival),
     showProfile:step!=='duel'&&step!=='upgrade'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
@@ -110,8 +114,8 @@ export function welcomeAction(league,action){
       next.starter=action;
       draft.focus=otherCar(action);
     }else if(w.step==='gift'&&action==='play')next.step='cup1';
-    else if(w.step==='invite'&&action==='home')next.parked=true;
-    else if(w.step==='invite'&&w.parked&&action==='resume'&&!s.run)next.parked=false;
+    else if(canPark(w)&&action==='home'&&!s.run)next.parked=true;
+    else if(canPark(w)&&w.parked&&action==='resume'&&!s.run)next.parked=false;
     else if(w.step==='done'&&action==='play')next.step='complete';
     else throw Error(s.run?'Termina tu competición antes de volver a la invitación.':'Este paso ya no está disponible.');
     draft.pending=null;
@@ -148,6 +152,7 @@ export function beginWelcome(league,action,uid){
       loan:!!round.loan,difficulty:open?'club':'novice',seed:38171,level:round.loan?1:league.level(car),cap:2,
       components:round.loan?undefined:loadout(s,car).map(part=>part.grade),
       startPosition:welcomeGrid(s.welcome,key),entryPaid:open?s.welcome.entry:0};
+    noteWeekRace(s,league.today(),attempt);
     s.pending=attempt;
     return {...attempt};
   });
@@ -240,6 +245,7 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
       }
     }
     s.credits+=credits;s.xp+=xp;progress.step=key==='challenge'?a.welcomeStep:round.next;
+    noteWeekRace(s,league.today(),a,{time:lapTimes[0],position});
     return league.receipt(s,{type:'welcome_finish',id:a.id,welcome:key,eventId:a.eventId,
       position:a.mode==='race'?position:null,rank,credits,xp,gift,cards,balanceAfter:s.credits,
       startPosition:key==='qualify'?progress.pole:undefined});

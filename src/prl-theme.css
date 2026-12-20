@@ -570,3 +570,19 @@ body:is([data-state=running],[data-state=countdown],[data-state=paused]) .drivin
   body:is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{top:calc(var(--hud-top) + 100px);width:100px;padding:6px}
   .pause-card{padding:14px 24px}.pause-card h2{font-size:40px;margin:6px 0 10px}.pause-card .text-button{min-height:36px}.pause-card .eyebrow{display:none}
 }
+
+/* Leave the start action in view on short phones and allow long place names. */
+@media (max-width:760px){
+  body[data-state=ready] .intro h2{font-size:clamp(32px,10.6vw,46px);overflow-wrap:anywhere}
+  body[data-state=ready] .speedometer{display:none}
+  body[data-state=ready] #hub-btn{width:44px;height:44px;min-width:44px;padding:0;justify-content:center}
+  body[data-state=ready] #hub-btn>svg{display:block;flex:none;width:20px;height:20px}
+  body[data-state=ready] .intro{bottom:max(24px,env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:760px) and (max-height:740px){
+  body[data-state=ready] .intro{padding:16px 18px}
+  body[data-state=ready] .intro h2{margin:9px 0}
+  body[data-state=ready] .intro-targets{margin:10px 0}
+  body[data-state=ready] .intro-car{margin-top:10px;padding:9px 0 11px}
+  body[data-state=ready] .intro #intro-back{margin-top:10px}
+}

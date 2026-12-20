@@ -1,5 +1,7 @@
 import {brasilPracticeSection,brasilWeather} from './brasil-stage.js';
 import {fujiPracticeSection} from './fuji-stage.js';
+import {mallorcaPracticeSection,mallorcaAmbience} from './mallorca-stage.js';
+import {icelandPracticeSection,icelandWeather} from './iceland-stage.js';
 import {forestSites,forkOffset} from './sweden-stage.js';
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
@@ -78,7 +80,7 @@ import './economy.css';
 import {upgradedVehicle,playerVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 import {EconomyCelebration} from './economy-celebration.js';
 import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
-import {League,eventById,LEAGUES} from './league.js';
+import {League,eventById,LEAGUES,duelTrack} from './league.js';
 import {renderLeague,renderReward,progressPrompt,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
 import {eligibleScore,garageScore,fitsRange} from './vehicle-regulations.js';
 import {TestPilot,testPilotEnabled,testSessionStorage} from './test-pilot.js';
@@ -107,7 +109,8 @@ import './driver-home.css';
 import './club-motion.css';
 import {mountCarCollection,updateCarChoice} from './race-setup-ui.js';
 import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeActions} from './driver-home.js';
-import {modelName,nextDrive,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
+import {weekRace,prepareWeekRace} from './first-week.js';
+import {modelName,nextDrive,driverPlan,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
 import {animateReward,animateCurrencies} from './club-motion.js';
 import './club-workshop.css';
 import './club-setup.css';
@@ -260,7 +263,7 @@ function prepareLeague(id,reviewed=false){
  const e=league.event(id),run=enrolled;
  const solo=run?.qualifying||e.qualifiers&&!run||e.kind==='challenge';
  eventPreparation={id,revision:league.state.revision};workshopLoaner=null;leagueAttempt=null;
- Object.assign(playgroundOptions,{trackId:run?.qualifying?e.qualifiers[run.stage]:e.qualifiers&&!run?e.qualifiers[0]:e.kind==='duel'?e.tracks[league.state.stats.races%e.tracks.length]:e.tracks[run?.stage||0],vehicleId:e.loaner||run?.vehicleId||$('league-event-car')?.value||playgroundOptions.vehicleId,mode:solo?'practice':'race',laps:solo?1:e.laps,count:e.kind==='duel'?2:4,carCategory:e.category,difficulty:['novice','club','expert'][e.tier],width:'original',weather:'clear',surface:'track',pace:'normal',interaction:solo?'ghost':'contact',fieldLevels:'uniform'});
+ Object.assign(playgroundOptions,{trackId:run?.qualifying?e.qualifiers[run.stage]:e.qualifiers&&!run?e.qualifiers[0]:e.kind==='duel'?duelTrack(league.state,e):e.tracks[run?.stage||0],vehicleId:e.loaner||run?.vehicleId||$('league-event-car')?.value||playgroundOptions.vehicleId,mode:solo?'practice':'race',laps:solo?1:e.laps,count:e.kind==='duel'?2:4,carCategory:e.category,difficulty:['novice','club','expert'][e.tier],width:'original',weather:'clear',surface:'track',pace:'normal',interaction:solo?'ghost':'contact',fieldLevels:'uniform'});
  showSetup('car');
 }
 const celebration=new EconomyCelebration({
@@ -403,6 +406,12 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
       dismissPilot();prepareQuick(null,false,invitation);
     }
     if(b.hasAttribute('data-prize-result')){dismissPilot();return;}
+    if(b.matches('[data-week-home],[data-week-final],[data-week-shop]')){
+      dismissPilot();navigateJourney('career');
+      if(b.hasAttribute('data-week-final'))await runWeekAction('final');
+      if(b.hasAttribute('data-week-shop'))await runWeekAction('shop');
+      return;
+    }
     if(b.hasAttribute('data-prize-next')){dismissPilot();navigateJourney('career');void runRecommended();}
   });
   d.dataset.kind=kind;d.showModal();syncNavigation();
@@ -471,7 +480,7 @@ function presentPrize(d,r,kind){
   if(reduced||!special&&!won)audio.ui('confirm');
 }
 function showPilotGift(r){
-  const m=nextDrive(league,readJourney().journey);
+  const m=driverPlan(league,readJourney().journey);
   const d=openPilot(giftContents(league,r,m),{kind:'gift',before:r.balanceAfter-r.credits});
   presentPrize(d,r,r.leagues?.length?'league':r.type==='trophy'?'cup':r.gift?'car':'gift');
 }
@@ -491,9 +500,33 @@ async function motorAction(b){
     leagueSelection=null;showHub();await openGarage('coda','hub',true);
   }else await prepareQuick(b.dataset.freeDrive,false,null,true);
 }
+async function runWeekAction(id){
+  if(state!=='hub'||raceLaunching||economyBusy||setupOpen||!world)return;
+  const plan=driverPlan(league,readJourney().journey);
+  const option=plan.week?.options.find(o=>o.id===id);
+  if(id==='cup'&&option){prepareLeague(option.event);return;}
+  if(id==='league'&&option){prepareLeague('duel-'+plan.level.id);return;}
+  if(id==='chrono'&&option){navigateJourney('trials');return;}
+  if(id==='shop'&&option){await openGarage(option.car,'hub','next');return;}
+  const grid=weekRace(league.state,id,league.calendar().invitation);
+  if(!grid){refreshPlayground();toast('Revisa los retos disponibles.');return;}
+  economyBusy=true;
+  const revision=league.state.revision;
+  try{
+    testSetup=false;quickBriefing=false;invitedRace=eventPreparation=workshopLoaner=null;
+    leagueAttempt=await league.execute(()=>league.begin('quick',grid.vehicleId,
+      {weekRace:id,invitationDay:grid.invitationDay,quoteRevision:revision}));
+    await launchPlayground();
+  }catch(error){toast(error.message);}
+  finally{
+    economyBusy=false;
+    if(state==='hub'){leagueAttempt=null;refreshPlayground();}
+  }
+}
 async function runRecommended(){
   if(state!=='hub'||raceLaunching||economyBusy||setupOpen)return;
-  const m=nextDrive(league,readJourney().journey);
+  const m=driverPlan(league,readJourney().journey);
+  if(m.kind==='week'){await runWeekAction(m.ref);return;}
   if(m.kind==='school'||m.kind==='collect'){
     await prepareQuick(m.kind==='school'?'coda':playgroundOptions.vehicleId,false,null,true);
     return;
@@ -510,7 +543,7 @@ async function runRecommended(){
   prepareQuick();
 }
 function showClubPrize(r){
-  if(!r||r.qualifying||r.eligible===false)return;
+  if(!r||r.qualifying||r.eligible===false&&!r.final)return;
   if(r.type==='vehicle_upgraded'&&r.vehicleId==='coda'&&r.level===2){
     const offer=nextDrive(league).ref==='duel-club'&&!league.state.run;
     const upgrade=openPilot(`<div class="pilot-opening"><span class="pilot-kicker">Mejora instalada</span>
@@ -527,7 +560,7 @@ function showClubPrize(r){
     if(r.type==='vehicle_upgraded')displayUpgrade(celebration.dialog,r);
     return;
   }
-  const m=nextDrive(league,readJourney().journey),p=finishPrize(league,r);
+  const m=driverPlan(league,readJourney().journey),p=finishPrize(league,r);
   const reached=LEAGUES.find(l=>r.leagues?.includes(l.id));
   const title=reached?'¡Liga '+reached.name+' abierta!':p.title;
   const art=r.leagues?.length||r.rank===1||r.position===1||r.license;
@@ -594,7 +627,7 @@ async function economyAction(fn){
        card?.scrollIntoView({block:'nearest',behavior:'instant'});
      }else{
        navigateJourney('career');
-       if(nextDrive(league).ref==='duel-club'&&!league.state.run)prepareLeague('duel-club');
+       if(!league.state.firstWeek&&nextDrive(league).ref==='duel-club'&&!league.state.run)prepareLeague('duel-club');
      }
      return;
    }
@@ -923,6 +956,11 @@ function updateAudio(running=state==='running',pose=drive){
   const progress=pose.road?.progress??pose.progress??0;
   const road=roadFrame(pose,drive.rally?.type,circuit.surfaceAt(progress,settings.surface),
     world?.vehicleModel?.group?.userData,settings.surface!=='track',circuit.config.japan);
+  if(circuit.config.mallorca){
+    road.island=mallorcaAmbience(circuit,progress,pose.forestTime??pose.rally?.forestTime??0);
+    road.wetness=road.island.water;
+  }
+  else if(circuit.config.iceland)road.wetness=icelandWeather(circuit.config.iceland,pose.forestTime??pose.rally?.forestTime??0).water;
   if(circuit.config.brasil){
     road.wetness=brasilWeather(circuit.config.brasil,pose.forestTime??pose.rally?.forestTime??0,progress).water;
     if(pose.forestSurface==='sand'||pose.road?.forest?.beach>.5)road.surface='sand';
@@ -930,7 +968,7 @@ function updateAudio(running=state==='running',pose=drive){
   audio.update({...road,heading:pose.heading,contactPulse:pose.contactPulse,rockStrike:pose.rockStrike??pose.rally?.strike,
     rollover:pose.rollover??pose.rally?.roll,impactSurface:road.surface,
     speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,
-    weather:road.wetness>0?'rain':settings.weather,
+    weather:(road.island?.rain??road.wetness)>0?'rain':settings.weather,
     wetness:road.wetness??(settings.weather==='rain'?.8:settings.weather==='snow'?.55:0),
     kerb:!drive.rally&&onCurb(drive),braking:pose.braking,throttle:pose.throttle??(inputDevice==='gamepad'&&gamepadState?gamepadState.throttle:1),running,scene:audioScene()});
   updatePauseMusic();
@@ -1509,18 +1547,23 @@ async function prepareTelemetry(){
 async function launchPlayground(startNow=true,trial=null){
   if(!world||state==='loading'||raceLaunching)return;
   if(!trial&&!leagueAttempt&&!workshopLoaner&&!testSetup&&!league.owns(playgroundOptions.vehicleId)){toast('Selecciona un coche de tu garaje.');return;}
-  const welcome=leagueAttempt?.welcome;
+  const welcome=leagueAttempt?.welcome,weekly=leagueAttempt?.weekRace;
   // Do not persist a borrowed car, a tutorial grid or a temporary course as free-play defaults.
   const prepared=trial??(welcome?prepareWelcome(leagueAttempt,playgroundOptions.camera):
+    weekly?prepareWeekRace(leagueAttempt,playgroundOptions.camera):
     resolvePlayground(playgroundOptions,setupCourses(),testSetup||leagueAttempt?.loan?null:gridState()));
   if(prepared.error){toast(prepared.error);return;}
-  if(!trial&&!welcome&&prepared.settings.vehicle.id!==playgroundOptions.vehicleId){
+  if(!trial&&!welcome&&!weekly&&prepared.settings.vehicle.id!==playgroundOptions.vehicleId){
     toast('El coche ya no cumple el reglamento. Vuelve a elegir.');return;
   }
   raceLaunching=true;const button=$('club-setup')?.querySelector('[data-setup-next]');
   if(button){button.disabled=true;button.textContent='Preparando salida…';}
   const request=++vehicleLoadRequest,launchTicket=foregroundLaunch.capture();
   try{
+    if(leagueAttempt){
+      prepared.settings.raceRules.seed=leagueAttempt.seed;
+      prepared.settings.raceRules.leagueDuel=eventById(leagueAttempt.eventId)?.kind==='duel';
+    }
     const vehicles=prepared.settings.mode==='race'?raceGridVehicles(prepared.settings.vehicle,prepared.settings.raceRules):[prepared.settings.vehicle];
     if(!world.flat)await Promise.all([trial&&prepareTelemetry(),prepareStudy(trial),vehicles.length>1&&prepareRivalDetail(),...[...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle))]);
     if(request!==vehicleLoadRequest)return;
@@ -1534,18 +1577,18 @@ async function launchPlayground(startNow=true,trial=null){
       return;
     }
     if(!leagueAttempt&&!workshopLoaner&&!testSetup){leagueAttempt=await league.execute(()=>league.begin('quick',prepared.options.vehicleId,{...prepared.options,invitationDay:invitedRace?.day}));}
-    if(!welcome&&!leagueAttempt?.loan){Object.assign(playgroundOptions,prepared.options);savePlayground(storage,playgroundOptions);}
+    if(!welcome&&!weekly&&!leagueAttempt?.loan){Object.assign(playgroundOptions,prepared.options);savePlayground(storage,playgroundOptions);}
     Object.assign(settings,prepared.settings);
     const effective=workshopLoaner?1:leagueAttempt?.level||1,cap=leagueAttempt?.cap||5;
     settings.vehicle=playerVehicle(settings.vehicle,workshopLoaner||testSetup?null:leagueAttempt,resolveWorkshopKit);
     const vehiclePool=settings.raceRules.vehiclePool.map(v=>{
       // The stock field already meets the window. Only mirror upgrades
       // if the opponent still meets the upper limit after fitting them.
-      const level=Math.min(effective,cap);
+      const level=weekly==='final'?1:Math.min(effective,cap);
       const points=carLevel({levels:{[v.id]:level}},v);
       return upgradedVehicle(v,fitsRange(settings.raceRules.carCategory,points)?level:1,cap);
     });
-    settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed||38171,vehiclePool};
+    settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed??38171,vehiclePool};
     raceLaunching=false;competitionRun=null;closeSetup(false);closeGarage();makeSession(true);if(startNow&&foregroundLaunch.mayStart(launchTicket))start();
   }catch(error){if(trial)showHub();console.error(error);toast(error.message||'No se ha podido preparar la salida. Vuelve a intentarlo.');}
   finally{if(request===vehicleLoadRequest)raceLaunching=false;if(trial&&state==='hub')refreshPlayground();if(button?.isConnected){button.disabled=false;button.innerHTML=`Salir a pista ${clubIcon('flag-checkered')}`;}}
@@ -1653,9 +1696,9 @@ function closeGarage() {
   for(const node of document.querySelectorAll('header.topbar, main, #result-overlay'))node.inert=false;
   if(wasOpen&&state==='hub'){
     if(garageContext==='welcome'){
-      if(host.dataset.changed&&league.state.welcome?.step==='invite')welcomeMessage='Motor Sport instalado.';
+      if(host.dataset.changed&&league.state.welcome?.step==='invite')welcomeMessage='';
       refreshPlayground();
-      $('playground-hub').querySelector('[data-welcome="upgrade"],[data-welcome="enter"]')?.focus({preventScroll:true});
+      $('playground-hub').querySelector('[data-welcome="upgrade"],[data-welcome="qualify"],[data-welcome="enter"]')?.focus({preventScroll:true});
     }else if(host.dataset.changed)refreshPlayground();else mountHomeGarage();
   }
   delete host.dataset.changed;
@@ -1710,12 +1753,12 @@ function updateOptions() {
   updateCameraUI();
   $('session-kind').innerHTML=competing?`<i></i> CARRERA IA · ${race.count} COCHES`:'<i></i> PRUEBAS DE CONDUCCIÓN';
   const linear=circuit.config.pointToPoint;
-  $('intro-kicker').textContent=linear?(circuit.config.japan||circuit.config.brasil?'TRAMO LINEAL · '+(circuit.length/1000).toFixed(2)+' KM':circuit.config.nord?'TRAMO LINEAL · 3–4 MIN':'TRAMO LINEAL · ≈ 4 MIN'):competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
+  $('intro-kicker').textContent=linear?(circuit.config.mallorca||circuit.config.iceland||circuit.config.japan||circuit.config.brasil?'TRAMO LINEAL · '+(circuit.length/1000).toFixed(2)+' KM':circuit.config.nord?'TRAMO LINEAL · 3–4 MIN':'TRAMO LINEAL · ≈ 4 MIN'):competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
   $('intro-title').textContent=settings.track.name;$('intro-description').textContent=settings.track.subtitle;
-  $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${linear?(circuit.length/1000).toFixed(2).replace('.',','):race.lapCount}</strong>${linear?'KM':'VUELTAS'}</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${linear?(circuit.config.japan||circuit.config.brasil?'Sigue el trazado hasta el punto naranja.':'Sube hasta el puerto y desciende hasta la meta. El punto naranja marca la llegada.'):ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
+  $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${linear?(circuit.length/1000).toFixed(2).replace('.',','):race.lapCount}</strong>${linear?'KM':'VUELTAS'}</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${linear?(circuit.config.mallorca||circuit.config.iceland||circuit.config.japan||circuit.config.brasil?'Sigue el trazado hasta el punto naranja.':'Sube hasta el puerto y desciende hasta la meta. El punto naranja marca la llegada.'):ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
   if(practiceSection){
     $('intro-kicker').textContent='PRÁCTICA DE SECTOR · SIN RÉCORDS';
-    $('intro-title').textContent=(circuit.config.brasil?'Brasil · ':circuit.config.japan?'Japón · ':circuit.config.nord?'Noruega · ':'Atlas · ')+practiceSection.label;
+    $('intro-title').textContent=(circuit.config.mallorca?'Mallorca · ':circuit.config.iceland?'Islandia · ':circuit.config.brasil?'Brasil · ':circuit.config.japan?'Japón · ':circuit.config.nord?'Noruega · ':'Atlas · ')+practiceSection.label;
     $('intro-targets').innerHTML='<span class="practice-note">Tomas el control en marcha. Reinicia para repetir esta salida.</span>';
   }
   $('intro-car').innerHTML=`${carIllustration(displayedCar())}<span><strong>${displayedCar().name}</strong>${displayedCar().description}</span>`;
@@ -1826,7 +1869,7 @@ function makeSession(rebuild,sector=null) {
   race=settings.mode==='race'?new RaceSession(circuit,settings.vehicle,settings.raceRules):null;
   drive=race?race.player.drive:createDrive(circuit,settings.vehicle);laps=new LapTracker(0,circuit.config.pointToPoint);finishedTime=null;world.setRivals(race);
   practiceSection=!race&&!timeAttackEventId&&!leagueAttempt&&settings.mode==='practice'?
-    brasilPracticeSection(circuit,sector)||fujiPracticeSection(circuit,sector)||winterPracticeSection(circuit,sector)||atlasPracticeSection(circuit,sector):null;
+    mallorcaPracticeSection(circuit,sector)||icelandPracticeSection(circuit,sector)||brasilPracticeSection(circuit,sector)||fujiPracticeSection(circuit,sector)||winterPracticeSection(circuit,sector)||atlasPracticeSection(circuit,sector):null;
   if(practiceSection)startAtlasSection(circuit,drive,laps,practiceSection);
   if(drive.rally&&!world.flat&&!timeAttackEventId&&!testingWithAI)film=world.rallyFilm=new RallyFilm(world,circuit,race,i=>audio.flare(i));
   haptics.reset({edgeHitId:drive.edgeHitId});
@@ -1918,6 +1961,7 @@ function retryLeague(){
 }
 function reset(startAgain=true){
   if(raceLaunching)return;
+  if(state==='finished'&&leagueAttempt?.weekRace){navigateJourney('career');return;}
   if(state==='finished'&&leagueAttempt){retryLeague();return;}
   testPilot?.reset();if(!drive||state==='loading'||state==='hub')return;
   timeAttackNextEventId=null;
@@ -1984,6 +2028,7 @@ function nextRaceAction(receipt){
     const labels={grid:'Ver mi coche',cup2:'Ir al taller',qualify:'Ver parrilla',open3:'Ver premio'};
     return labels[receipt.welcome]||'Continuar';
   }
+  if(leagueAttempt?.weekRace)return 'Ver mi ruta';
   if(!receipt)return '';
   const event=leagueAttempt?.eventId;
   if(event&&event!=='quick'){
@@ -2363,6 +2408,8 @@ function setupInput(){
       menu.querySelector('[role=status]').textContent='Preparando pista…';
       await launchPlayground(true,trial);return;
     }
+    const weekButton=e.target.closest('[data-week-action]');
+    if(weekButton){await runWeekAction(weekButton.dataset.weekAction);return;}
     if(e.target.closest('[data-pilot-go]')){await runRecommended();return;}
     const motor=e.target.closest('[data-motor-target],[data-motor-detail],[data-free-drive]');
     if(motor){await motorAction(motor);return;}
@@ -2692,7 +2739,7 @@ function frame(now){
     // Resizing clears the WebGL drawing buffer. Draw the race at the new size in this same frame.
     const ratio=state==='running'?resolution.sample(rawDt):resolution.ratio;
     if(Math.abs(world.renderer.getPixelRatio()-ratio)>.01)world.renderer.setPixelRatio(ratio);
-    if(rolling||environmentPanel?.open||circuit.config.nord)
+    if(rolling||environmentPanel?.open||circuit.config.nord||circuit.config.mallorca)
       sceneLook?.tick(rolling||environmentPanel?.open?film?.delta??dt:0,renderDrive);
     probe?.mark('Entorno y cámara');
     world.update(film?.delta??dt,renderDrive,settings.camera,rolling,state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1,probe);

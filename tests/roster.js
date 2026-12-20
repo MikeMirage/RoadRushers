@@ -23,5 +23,7 @@ export const promoted=[
   'kaze240','sakura-na','hako71','sen-2',
   'ingol-q','sangue','stern-63','levanto',
   'jade-y','zeta-7x','neyo-el','avatar-11',
+  'flecha88','corsa04','kurz17','marano49',
+  'prisma74','onix-h',
 ];
 export const productionCount=38+promoted.length;

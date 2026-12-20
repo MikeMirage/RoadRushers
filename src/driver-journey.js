@@ -1,6 +1,8 @@
 import { VEHICLES } from './game-catalog.js';
 import { LEAGUES, licenseTier, LICENSES } from './league.js';
-import { trophyPrize } from './club-calendar.js';
+import { trophyPrize,calendarFor } from './club-calendar.js';
+import { parts,partOffer } from './car-progression.js';
+import { routeStage,weekRace,lapLabel,shortTracks } from './first-week.js';
 import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass,eligibleScore } from './vehicle-regulations.js';
 import {garageProgress} from './economy-config.js';
@@ -147,4 +149,103 @@ export function nextDrive(league,journey={}) {
     why,
     reward:'Entrada '+level.fee+' CR · Victoria '+(level.fee*2)+' CR',action:'Preparar duelo',fee:level.fee,
     then:'Al alcanzar '+level.masteryCap+' de dominio'};
+}
+
+// One projection for the home screen, post-race action and click handler.
+// The league contract still takes precedence for a paid run or pending prize.
+function workshopChoice(league){
+  const s=league.state;
+  for(const id of new Set([s.focus,...s.owned])){
+    if(!league.owns(id))continue;
+    const index=league.level(id)-1;
+    if(index>=parts.length)continue;
+    const offer=partOffer(s,id,index,1,UPGRADE_COSTS[vehiclePowerClass(model(id))]);
+    if(offer.installed||offer.required||offer.cost>s.credits||offer.cards>(s.cards[id]||0))continue;
+    return {id:'shop',car:id,label:'Ver '+parts[index].name.toLowerCase(),icon:'upgrade',cards:offer.cards,
+      hint:offer.cards+' cartas · '+offer.cost+' CR'};
+  }
+}
+
+export function driverPlan(league,journey={}){
+  const base=nextDrive(league,journey),s=league.state,w=s.firstWeek;
+  const stage=routeStage(s);
+  if(!stage||stage.step===1||!s.welcome.parked&&s.welcome.step!=='complete')return base;
+  const {day,invitation}=league.calendar();
+  const age=w.start==null?null:day-w.start;
+  if(stage.done&&(age>7||age===null))return base;
+  const final=stage.step===7;
+  const options=[];
+  const remaining=stage.remaining;
+  const target=base.target;
+  const objective=stage.days===stage.step&&remaining>1?'Avanza en '+remaining+' carreras o al correr otro día':
+    remaining===1?'Termina 1 carrera con premio':'Termina '+remaining+' carreras con premio';
+  const subtitle=stage.done?'Mejor vuelta · '+lapLabel(w.best):
+    final?'Vuelve al oasis con tu primer coche.':
+    stage.step===2&&target&&target.missing?modelName(target.id)+' · '+target.count+' / '+target.need+' cartas · +'+FINISH_CARDS+' por meta':
+    objective;
+  const soon=age!==null&&age>=0&&age<7&&invitation.completed?
+    calendarFor(s,day+1).invitation.title:null;
+  const reward=soon?'Mañana · '+soon:stage.done?(w.gold?'Oro · NOVA.7':'Plata · Gana para conseguir el oro'):
+    final?'Termina para ganar plata · Victoria para oro':'Después · '+stage.next;
+  const week={...stage,subtitle,reward,tomorrow:soon,options};
+  if(stage.step===2&&(!target||s.owned.length>1))week.name='Primeros puntos';
+  if(stage.step===2&&target&&s.owned.length===1&&target.id!==s.welcome.starter)week.name='Tu segundo coche';
+  if(stage.done)week.name=(w.gold?'Oro':'Plata')+' · La revancha';
+  if(s.run)return {...base,week};
+
+  const today=weekRace(s,'today',invitation);
+  const feature=weekRace(s,final?'final':'sprint',invitation);
+  const returning=today&&w.lastFinish!==null&&w.lastFinish<day;
+  const optional=['duel','quick','event'].includes(base.kind);
+  const parkedOpen=s.welcome.parked&&s.welcome.paid;
+  const short=parkedOpen&&!final?weekRace(s,'short'):null;
+  const first=stage.progress===0&&stage.step>=3;
+  const featureNow=!stage.done&&(final||w.testCar||first||w.losses>=2||s.welcome.parked&&stage.step===2);
+  let primary=base;
+  if(optional&&feature&&(short||featureNow||returning)){
+    const daily=short?today?.trackId===short.trackId:returning&&(!final||stage.done);
+    const race=daily?today:short||feature,car=race.vehicleId;
+    const rematch=final&&!daily;
+    const id=daily?'today':short?'short':rematch?'final':'sprint';
+    const prize=freeRacePrizes(s);
+    const title=daily?invitation.title:rematch?'NOVA.7':w.testCar?'Prueba tu mejora':
+      !short&&stage.step===3&&s.owned[1]?'Estrena tu coche':race.name.split(' · ').at(-1);
+    const why=rematch?'Los dos con el '+modelName(car)+'. Una vuelta sin contacto.':
+      modelName(car)+' · '+(title===race.name.split(' · ').at(-1)?'4 coches':race.name)+' · '+(race.difficulty==='club'?'IA Club':'IA Novato');
+    const reward=rematch?(w.debut?'Tu debut · '+lapLabel(w.debut):'Una vuelta · Sin riesgo'):
+      daily?'+'+invitation.bonus+' CR extra al terminar':prize[3]+'–'+prize[0]+' CR · +'+FINISH_CARDS+' cartas';
+    primary={...base,kind:'week',ref:id,car,fee:0,loaner:null,
+      badge:short?'Rally corto · Gratis':rematch?'Final · Tu primer rival':daily?'Reto de hoy · Gratis':'Monomarca · Gratis',
+      title,why,reward,action:rematch?'Correr la final · Gratis':'Correr gratis'};
+  }
+  if(feature&&final&&primary.ref!=='final')options.push({id:'final',label:stage.done?'Revancha':'La final',icon:'speed',hint:'NOVA.7 · Gratis'});
+  if(today&&primary.ref!=='today'&&(!optional||!feature||final||primary.kind==='week'||returning))
+    options.push({id:'today',label:'Reto de hoy',icon:'coin',hint:'+'+invitation.bonus+' CR'});
+  else if(feature&&!final&&primary.ref!=='sprint')
+    options.push({id:'sprint',label:'Monomarca',icon:'race',hint:'Gratis · +'+FINISH_CARDS+' cartas'});
+  if(base.kind==='event'&&primary.kind==='week'&&primary.ref!=='final')
+    options.push({id:'cup',event:base.ref,label:'Ver copa',icon:'race',hint:base.fee?base.fee+' CR':'Gratis'});
+  if(base.kind==='duel'&&primary.kind==='week'&&primary.ref!=='final')
+    options.push({id:'league',label:'Liga '+base.level.name,icon:'race',hint:'Entrada '+base.fee+' CR'});
+  const shop=workshopChoice(league);
+  if(shop&&stage.step>=3&&!final)options.splice(1,0,shop);
+  if(stage.step>=3&&!final&&options.length<2)
+    options.push({id:'chrono',label:'Contrarreloj',icon:'speed',hint:'Préstamo gratis'});
+  week.options=options.slice(0,2);
+  // The short loop is a choice of race length. It must never displace
+  // a league entry, today's invitation or the next affordable part.
+  if(!final&&primary.kind==='week'&&primary.ref!=='short'&&
+     !shortTracks.includes(primary.ref==='today'?today.trackId:feature.trackId)){
+    const loop=weekRace(s,'short');
+    const same=week.options.find(o=>o.id==='today'&&today.trackId===loop.trackId||
+      o.id==='sprint'&&feature.trackId===loop.trackId);
+    // If the short drive is also the daily event, keep its bonus and
+    // one launch button. A duplicate quick entry would miss that bonus.
+    if(same){
+      same.short=true;
+      if(same.id==='today')same.hint='Corto · +'+invitation.bonus+' CR';
+      else same.label='Rally corto';
+    }else week.short={id:'short',track:loop.name};
+  }
+  return {...primary,week};
 }
