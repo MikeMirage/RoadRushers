@@ -159,7 +159,7 @@ export class League {
   if(this.state.credits<cost||(this.state.cards[id]||0)<cards)throw Error('Faltan créditos o cartas');
   if(this.state.run?.vehicleId===id)throw Error('Termina la competición antes de mejorar este coche');
   return this.transaction(s=>{s.credits-=cost;s.cards[id]-=cards;s.levels[id]=n+1;
-   if(id==='kafer'&&s.welcome?.step==='upgrade')s.welcome.step='invite';
+   if(s.welcome?.step==='upgrade'&&id===s.welcome.starter)s.welcome.step='invite';
    const awards=[];if(n+1===5&&s.cards[id]){const extra=s.cards[id];s.cards[id]=0;this.addCards(s,id,extra,awards);}return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,level:n+1,score:carLevel(s,v),credits:-cost,cards:awards,balanceAfter:s.credits});});
  }
  buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}

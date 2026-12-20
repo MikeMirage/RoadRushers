@@ -129,7 +129,27 @@ body #playground-hub:has(>.rally-welcome){
   position:absolute;left:2%;bottom:42%;width:46%;height:46%;object-fit:contain;object-position:50% bottom;
   filter:drop-shadow(0 6px 7px #0008)
 }
-.rally-welcome.rw-duel .rw-car{width:79%;height:72%;inset:auto 1% 6% auto;object-position:center bottom}
+.rally-welcome.rw-duel .rw-car{width:80%;height:72%;inset:auto 1% 1% auto;object-position:center bottom}
+.rally-welcome.rw-duel .rw-facts{padding:0;border:0}
+.rally-welcome .rw-pick{min-width:0;width:100%;border:0;margin:0;padding:0}
+.rally-welcome .rw-pick legend{padding:0;margin:0 0 8px;font-weight:700}
+.rally-welcome .rw-pick>div{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-inline:4px}
+.rally-welcome .rw-pick button{
+  transform:skewX(-9deg);border-radius:3px;min-height:48px;gap:7px;
+  font:700 clamp(18px,5vw,22px)/1 'Barlow Condensed',sans-serif
+}
+.rally-welcome .rw-pick button[aria-pressed=true]{
+  background:#103e66;border-color:#86eaff;color:white;box-shadow:inset 0 -3px #86eaff
+}
+.rally-welcome .rw-pick button span{
+  display:grid;place-items:center;width:18px;height:18px;font:900 14px/1 'DM Sans',sans-serif;
+  color:#090d19;box-shadow:0 0 0 1px #b5c8e3;border-radius:50%;transform:skewX(9deg)
+}
+.rally-welcome .rw-pick button[aria-pressed=true] span{background:#94eaff;box-shadow:none}
+@media(max-height:640px){
+  .rally-welcome.rw-duel .rw-podium{flex-basis:128px}
+  .rally-welcome.rw-duel .rw-pick button{min-height:44px}
+}
 .rally-welcome .rw-wallet small{
   display:inline-block;font:600 12px/1 'DM Sans',sans-serif;color:#ccd6ea;margin-right:5px
 }

@@ -1,6 +1,7 @@
 import {currentCourses} from './course-roster.js';
 import {stageType} from './rally-stage.js';
 import {VEHICLES} from './game-catalog.js';
+import {resolvePlayground} from './playground.js';
 import {loadout} from './car-progression.js';
 import {deliverCar} from './club-calendar.js';
 import {recordFinish} from './season.js';
@@ -20,18 +21,29 @@ export const welcomeRounds={
 };
 const previews={gift:'cup1',upgrade:'cup2',invite:'open1',done:'open3'};
 const stages=['duel','grid','cup1','cup2','open1','open2','open3',...Object.keys(previews),'complete'];
+// Save keys differ from the model ID of the Silver S15 (s15).
+export const welcomeCars=Object.freeze(['fairwind','borough']);
+const otherCar=id=>id==='borough'?'fairwind':'borough';
 const carName=id=>VEHICLES.find(v=>v.id===id).name;
+const qualifyingTargets=id=>id==='fairwind'?[26,33]:id==='borough'?[29,33]:[29,35];
 export const inWelcome=s=>Boolean(s.welcome&&!s.welcome.parked&&s.welcome.step!=='complete');
 export function beginNewDriver(s){
   s.owned=[];s.credits=0;s.levels={};
-  s.welcome={version:1,step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
+  s.welcome={version:2,starter:welcomeCars[0],step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
   // The welcome championship replaces the older instant Borough bonus.
   s.claims.firstContract=true;
 }
 export function validateWelcome(s){
-  const w=s.welcome;
-  if(w.version!==1||!stages.includes(w.step)||w.parked&&w.step!=='invite'||
-    !['duel','grid'].includes(w.step)&&!s.owned.includes('kafer')||
+  const w=s.welcome,loan=['duel','grid'].includes(w.step);
+  // Before the gift, v1 drivers may still start with the new pair. A car that
+  // was actually awarded stays with its driver, along with its cards and level.
+  if(w.version===1){
+    w.starter=loan?welcomeCars[0]:'kafer';
+    w.version=2;
+  }
+  if(w.version!==2||!stages.includes(w.step)||w.parked&&w.step!=='invite'||
+    (!welcomeCars.includes(w.starter)&&(loan||w.starter!=='kafer'))||
+    !loan&&!s.owned.includes(w.starter)||
     w.step.startsWith('open')&&!w.paid)throw Error('Progreso de bienvenida incompatible');
 }
 export function welcomeCourse(id){
@@ -48,15 +60,16 @@ export function welcomeGrid(w,key){
 export function welcomeView(league,ready,message=''){
   const s=league.state,w=s.welcome,step=w.step,key=previews[step]||step;
   const {trackId}=welcomeRounds[key],course=welcomeCourse(trackId);
-  const open=league.event('club-open');
+  const open=league.event('club-open'),car=w.starter,rival=otherCar(car);
   const hint={
     cup2:'Manga 1 · P'+w.place+' · '+(w.scores.player||0)+' puntos · +350 CR · +6 cartas',
     upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos',
     invite:'Premios del 1.º al 4.º · '+open.prizes.join(' / ')+' CR',
-    done:'P'+w.rank+' en la general · Premio '+(w.prize||0)+' CR · +6 cartas de Borough K'
+    done:'P'+w.rank+' en la general · Premio '+(w.prize||0)+' CR · +6 cartas de '+carName(rival)
   };
-  return {step,carId:'kafer',carName:carName('kafer'),trackId,trackName:course.name,
-    credits:s.credits,cards:s.cards.kafer||0,level:league.level('kafer'),place:w.place,
+  return {step,carId:car,carName:carName(car),rivalId:rival,trackId,trackName:course.name,
+    choices:welcomeCars,poleTime:qualifyingTargets(car)[0],
+    credits:s.credits,cards:s.cards[car]||0,level:league.level(car),place:w.place,
     grid:welcomeGrid(w,key),points:w.scores.player||0,qualified:w.qualified,challengeDone:w.challengeDone,
     entry:open.fee,time:w.time,paid:w.paid,ready,canLeave:step==='invite',
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
@@ -66,10 +79,13 @@ export function welcomeView(league,ready,message=''){
 export function welcomeAction(league,action){
   const s=league.state,w=s.welcome;
   if(!w||w.parked&&action!=='resume')throw Error('Invitación no disponible');
-  if(w.step==='upgrade'&&action==='upgrade')return league.upgrade('kafer');
+  if(w.step==='upgrade'&&action==='upgrade')return league.upgrade(w.starter);
   return league.transaction(draft=>{
     const next=draft.welcome;
-    if(w.step==='gift'&&action==='play')next.step='cup1';
+    if(w.step==='duel'&&welcomeCars.includes(action)){
+      next.starter=action;
+      draft.focus=otherCar(action);
+    }else if(w.step==='gift'&&action==='play')next.step='cup1';
     else if(w.step==='upgrade'&&action==='later')next.step='invite';
     else if(w.step==='invite'&&action==='home')next.parked=true;
     else if(w.step==='invite'&&w.parked&&action==='resume'&&!s.run)next.parked=false;
@@ -93,7 +109,7 @@ export function beginWelcome(league,action,uid){
   const round=welcomeRounds[key];
   if(!round)throw Error('La prueba ya no está disponible.');
   welcomeCourse(round.trackId);
-  const open=round.cup==='club-open',car=key==='challenge'?'woking':'kafer';
+  const open=round.cup==='club-open',car=key==='challenge'?'woking':w.starter;
   if(!round.loan&&!league.owns(car))throw Error('Falta el coche de la copa.');
   const fee=open&&!w.paid?league.event('club-open').fee:0;
   if(state.credits<fee)throw Error('No tienes créditos suficientes para la inscripción.');
@@ -104,13 +120,30 @@ export function beginWelcome(league,action,uid){
       league.receipt(s,{type:'entry_paid',id:uid(),eventId:'club-open',credits:-fee,balanceAfter:s.credits});
     }
     const attempt={id:uid(),welcome:key,welcomeStep:s.welcome.step,eventId:round.cup||'welcome-'+key,vehicleId:car,
-      trackId:round.trackId,count:round.count,laps:1,category:'same-model',mode:key==='qualify'?'practice':'race',
+      trackId:round.trackId,count:round.count,laps:1,mode:key==='qualify'?'practice':'race',
+      category:key==='duel'?'p1':'same-model',rivalId:key==='duel'?otherCar(car):undefined,
       loan:!!round.loan,difficulty:open?'club':'novice',seed:38171,level:round.loan?1:league.level(car),cap:2,
       components:round.loan?undefined:loadout(s,car).map(part=>part.grade),
       startPosition:welcomeGrid(s.welcome,key),entryPaid:open?s.welcome.entry:0};
     s.pending=attempt;
     return {...attempt};
   });
+}
+// Set the rival before preloading, so the 3D renderer and race use the same pair.
+export function prepareWelcome(a,camera){
+  const prepared=resolvePlayground({
+    vehicleId:a.vehicleId,trackId:a.trackId,mode:a.mode,camera,carCategory:a.category,count:a.count,laps:1,
+    difficulty:a.difficulty,interaction:a.welcome==='duel'?'ghost':'contact',fieldLevels:'uniform'
+  },[welcomeCourse(a.trackId)]);
+  const {vehicle,raceRules}=prepared.settings;
+  if(vehicle.id!==a.vehicleId)throw Error('El coche de bienvenida no está disponible.');
+  if(a.rivalId){
+    const rival=VEHICLES.find(v=>v.id===a.rivalId);
+    if(!rival)throw Error('El rival de bienvenida no está disponible.');
+    raceRules.vehiclePool=[rival];
+  }
+  raceRules.startPosition=a.startPosition;
+  return prepared;
 }
 const points=[12,9,7,5];
 function scoreHeat(w,racers){
@@ -132,20 +165,26 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
     let credits=0,xp=0,gift,rank;
     s.pending=null;s.stats.laps++;
     if(key==='qualify'){
-      const time=lapTimes[0];
-      Object.assign(progress,{time,qualified:true,pole:time<=29?1:time<=35?2:3});
+      const time=lapTimes[0],[pole,second]=qualifyingTargets(progress.starter);
+      Object.assign(progress,{time,qualified:true,pole:time<=pole?1:time<=second?2:3});
     }else{
       s.stats.races++;s.stats.wins+=Number(position===1);s.stats.podiums+=Number(position<=3);
       if(key!=='challenge')progress.place=position;
       if(key==='duel')progress.grid=position===1?3:6;
-      if(key==='grid'){gift='kafer';deliverCar(s,gift);}
+      if(key==='grid'){
+        gift=progress.starter;
+        deliverCar(s,gift);
+        s.focus=otherCar(gift);
+        // The other starter can earn cards even if its usual league is still locked.
+        s.claims['contract-'+s.focus]=true;
+      }
       if(key==='challenge')progress.challengeDone=true;
       if(round.cup){
         rank=scoreHeat(progress,racers);
         if(round.cup==='welcome'){
-          credits=350;league.addCards(s,'kafer',6,cards);
+          credits=350;league.addCards(s,progress.starter,6,cards);
         }else{
-          league.addCards(s,'borough',2,cards);
+          league.addCards(s,otherCar(progress.starter),2,cards);
           s.validFinishes++;recordFinish(s,league.today());
           xp=40+(position<=3?20:0);
           if(key==='open3'){credits=league.event('club-open').prizes[rank-1];xp+=100;}

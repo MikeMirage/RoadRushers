@@ -5,7 +5,7 @@ import {carGoal} from '../src/league-ui.js';
 import {nextDrive} from '../src/driver-journey.js';
 import {renderDriverHome} from '../src/driver-home.js';
 import {renderRallyWelcome} from '../src/rally-welcome-ui.js';
-import {inWelcome,welcomeRounds,welcomeView,welcomeAction,welcomeCourse} from '../src/rally-welcome.js';
+import {inWelcome,welcomeRounds,welcomeView,welcomeAction,welcomeCourse,prepareWelcome} from '../src/rally-welcome.js';
 import {currentCourses} from '../src/course-roster.js';
 import {stageType} from '../src/rally-stage.js';
 import {RaceSession} from '../src/race.js';
@@ -63,7 +63,7 @@ test('every welcome drive is a current closed rally loop, never an old circuit o
     assert.ok(stageType(t)&&!t.pointToPoint,key);
     assert.ok(current.some(c=>c.id===t.id));
     const {settings,error}=resolvePlayground({trackId:t.id,mode:round.count===1?'practice':'race',
-      vehicleId:key==='challenge'?'woking':'kafer',count:round.count,laps:1,carCategory:'same-model'},[t]);
+      vehicleId:key==='challenge'?'woking':'fairwind',count:round.count,laps:1,carCategory:'same-model'},[t]);
     assert.ok(!error);assert.equal(settings.track.id,t.id);assert.equal(settings.raceRules.laps,1);
     if(round.count>1){
       const grid=new RaceSession(new Circuit(t),settings.vehicle,settings.raceRules);
@@ -72,15 +72,23 @@ test('every welcome drive is a current closed rally loop, never an old circuit o
   }
   for(const id of ['puerto','faro','aserradero','gp-spa-compact-v1','missing'])assert.throws(()=>welcomeCourse(id));
 });
-test('in-game steering AI reaches both real finish lines before the first car is delivered',()=>{
-  const league=fresh();
+for(const [choice,other] of [['fairwind','borough'],['borough','fairwind']]){
+test('in-game AI completes the real duel and grid with '+choice+' and awards only the selected car',()=>{
+  const db=store(),pilotProfile=fresh(db);
+  assert.equal(pilotProfile.state.welcome.starter,'fairwind');
+  assert.throws(()=>welcomeAction(pilotProfile,'woking'));
+  welcomeAction(pilotProfile,choice);
+  const league=fresh(db);
+  assert.equal(league.state.welcome.starter,choice);
+  assert.equal(welcomeView(league,true).rivalId,other);
   for(const count of [2,8]){
     assert.deepEqual(league.state.owned,[]);
-    const a=league.beginWelcome('play'),track=welcomeCourse(a.trackId);
-    const {settings}=resolvePlayground({...a,carCategory:a.category,fieldLevels:'uniform',
-      interaction:count===2?'ghost':'contact'},[track]);
+    const a=league.beginWelcome('play'),{settings}=prepareWelcome(a,'chase-high');
+    assert.equal(settings.vehicle.id,choice);
     const road=new Circuit(settings.track),pilot=new TestPilot(road);
     const race=new RaceSession(road,settings.vehicle,{...settings.raceRules,startPosition:a.startPosition,seed:a.seed});
+    assert.equal(race.rivals[0].drive.vehicle.id,count===2?other:choice);
+    assert.equal(race.player.drive.vehicle.id,choice);
     pilot.reset();
     while(!race.finished&&race.elapsed<120){
       const command=pilot.input(FIXED_STEP,race.player.drive,{race});
@@ -90,9 +98,58 @@ test('in-game steering AI reaches both real finish lines before the first car is
     assert.equal(race.count,count);assert.ok(race.player.finishTime>0);
     const reward=league.settle(a.id,{complete:race.finished,position:race.position,
       lapTimes:race.player.tracker.lapTimes,racers:race.standings()});
-    assert.equal(reward.gift,count===8?'kafer':undefined);
+    assert.equal(reward.gift,count===8?choice:undefined);
+    assert.throws(()=>welcomeAction(league,other));
   }
-  assert.deepEqual(league.state.owned,['kafer']);
+  assert.deepEqual(fresh(db).state.owned,[choice]);
+  assert.equal(league.state.focus,other);assert.ok(league.available(other));
+});
+test('the Open funds the other model after taking '+choice+' through the free cup and upgrade',()=>{
+  const db=store(),l=fresh(db);
+  welcomeAction(l,choice);
+  invite(l);
+  assert.equal(l.level(choice),2);assert.equal(l.state.cards[choice],0);
+  assert.equal(l.state.credits,500);
+  const pole=choice==='fairwind'?26:29;
+  assert.equal(welcomeView(l,true).poleTime,pole);
+  assert.equal(run(l,'qualify','qualify',1,pole).startPosition,1);
+  for(const key of ['open1','open2','open3']){
+    const a=l.beginWelcome(key==='open1'?'enter':'play');
+    assert.equal(a.vehicleId,choice);assert.equal(a.level,2);
+    finish(l,a,3);
+  }
+  assert.equal(l.state.cards[other],6);assert.deepEqual(l.state.owned,[choice]);
+  welcomeAction(l,'play');
+  const career=fresh(db);
+  assert.equal(nextDrive(career).ref,other);
+  assert.equal(nextDrive(career).kind,'collect');
+  assert.equal(carGoal(career,other).missing,4);
+  assert.ok(career.available(other));assert.deepEqual(career.state.opened,['club']);
+  for(let i=0;i<2;i++){
+    const free=career.begin('quick',choice,{trackId:'world-sahara',count:4,laps:1,mode:'race'});
+    career.settle(free.id,report(free));
+  }
+  assert.equal(nextDrive(career).kind,'unlock');career.unlock(other);
+  assert.ok(career.owns(other));
+});
+}
+test('v1 welcome saves retain their earned vehicle, while drivers still on loan see the new starters',()=>{
+  for(const step of ['duel','grid','cup2','upgrade','complete']){
+    const db=store(),s=fresh(db).state;
+    s.welcome.version=1;delete s.welcome.starter;s.welcome.step=step;
+    const loan=['duel','grid'].includes(step);
+    if(!loan){s.owned=['kafer'];s.levels.kafer=1;s.cards.kafer=12;s.credits=700;}
+    db.setItem(LEAGUE_KEY,JSON.stringify(s));
+    const loaded=fresh(db);
+    assert.ok(!loaded.readOnly);
+    assert.equal(loaded.state.welcome.starter,loan?'fairwind':'kafer');
+    assert.equal(loaded.state.welcome.step,step);
+    assert.deepEqual(loaded.state.owned,loan?[]:['kafer']);
+    if(step==='upgrade'){
+      welcomeAction(loaded,'upgrade');assert.equal(loaded.level('kafer'),2);
+      assert.equal(loaded.state.cards.kafer,0);assert.equal(loaded.state.credits,500);
+    }
+  }
 });
 test('a loss still qualifies, P3/P6 survive restart, the last finisher also earns exactly one car',()=>{
   for(const place of [1,2]){
@@ -114,10 +171,10 @@ test('a loss still qualifies, P3/P6 survive restart, the last finisher also earn
     race.reset();
     assert.equal(race.player.slot,b.startPosition-1);assert.equal(new Set(race.racers.map(r=>r.slot)).size,8);
     const broken=report(b,8);broken.racers[0].id=broken.racers[1].id;
-    assert.equal(loaded.settle(b.id,broken),null);assert.equal(loaded.owns('kafer'),false);
-    assert.equal(finish(loaded,b,8).gift,'kafer');
+    assert.equal(loaded.settle(b.id,broken),null);assert.equal(loaded.owns('fairwind'),false);
+    assert.equal(finish(loaded,b,8).gift,'fairwind');
     assert.equal(loaded.settle(b.id,report(b,8)),null);
-    assert.deepEqual(fresh(db).state.owned,['kafer']);assert.equal(fresh(db).state.welcome.step,'gift');
+    assert.deepEqual(fresh(db).state.owned,['fairwind']);assert.equal(fresh(db).state.welcome.step,'gift');
     assert.equal(fresh(db).state.credits,0);
   }
 });
@@ -125,21 +182,21 @@ test('the cup gives two instalments and the optional Sport engine costs the same
   const db=store(),l=fresh(db);
   run(l,'duel');run(l,'grid');welcomeAction(l,'play');
   run(l,'cup1','play',4);
-  assert.equal(l.state.credits,350);assert.equal(l.state.cards.kafer,6);
+  assert.equal(l.state.credits,350);assert.equal(l.state.cards.fairwind,6);
   const loaded=fresh(db);run(loaded,'cup2','play',4);
-  assert.equal(loaded.state.credits,700);assert.equal(loaded.state.cards.kafer,12);
+  assert.equal(loaded.state.credits,700);assert.equal(loaded.state.cards.fairwind,12);
   assert.equal(loaded.state.welcome.rank,4);assert.equal(loaded.state.welcome.scores.player,10);
-  assert.equal(carGoal(loaded,'kafer').need,12);
+  assert.equal(carGoal(loaded,'fairwind').need,12);
   welcomeAction(loaded,'upgrade');assert.throws(()=>welcomeAction(loaded,'upgrade'));
   const after=fresh(db);
-  assert.equal(after.state.credits,500);assert.equal(after.state.cards.kafer,0);
-  assert.equal(after.level('kafer'),2);assert.equal(loadout(after.state,'kafer')[0].grade,1);
+  assert.equal(after.state.credits,500);assert.equal(after.state.cards.fairwind,0);
+  assert.equal(after.level('fairwind'),2);assert.equal(loadout(after.state,'fairwind')[0].grade,1);
   const other=fresh();invite(other,false);welcomeAction(other,'home');
-  assert.equal(other.state.credits,700);assert.equal(other.level('kafer'),1);
-  other.fitComponent('kafer',0,1);assert.equal(other.state.credits,500);assert.equal(other.state.cards.kafer,0);
+  assert.equal(other.state.credits,700);assert.equal(other.level('fairwind'),1);
+  other.fitComponent('fairwind',0,1);assert.equal(other.state.credits,500);assert.equal(other.state.cards.fairwind,0);
 });
 test('challenge is a one-off free loan and the timed lap improves only the first Open grid',()=>{
-  for(const [time,start] of [[29,1],[29.01,2],[35,2],[35.01,3]]){
+  for(const [time,start] of [[26,1],[26.01,2],[33,2],[33.01,3]]){
     const l=fresh();invite(l);
     const a=l.beginWelcome('challenge');assert.equal(a.vehicleId,'woking');assert.equal(a.count,2);
     assert.ok(a.loan);finish(l,a,2);assert.ok(!l.owns('woking'));assert.throws(()=>l.beginWelcome('challenge'));
@@ -182,7 +239,7 @@ test('Open charges once across reloads, rejects stale finishes and pays aggregat
     assert.equal(after.settle(last.id,report(original)),null);
     welcomeAction(after,'play');
     const career=fresh(db);
-    assert.ok(!inWelcome(career.state));assert.deepEqual(career.state.owned,['kafer']);
+    assert.ok(!inWelcome(career.state));assert.deepEqual(career.state.owned,['fairwind']);
     assert.equal(nextDrive(career).kind,'collect');
     assert.throws(()=>career.beginWelcome('play'));
   }
@@ -194,7 +251,7 @@ test('an unused Woking invitation survives the Open without re-awarding its priz
   assert.match(renderRallyWelcome(results),/data-welcome="challenge"/);
   run(l,'challenge','challenge',2);
   assert.equal(l.state.welcome.step,'done');assert.equal(l.state.credits,results.credits);
-  assert.equal(l.state.welcome.scores.player,results.points);assert.deepEqual(l.state.owned,['kafer']);
+  assert.equal(l.state.welcome.scores.player,results.points);assert.deepEqual(l.state.owned,['fairwind']);
   assert.doesNotMatch(renderRallyWelcome(welcomeView(l,true)),/data-welcome="challenge"/);
 });
 test('standings use points from all heats with the last classification as tie breaker',()=>{

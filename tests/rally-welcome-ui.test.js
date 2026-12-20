@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs';
 import {renderRallyWelcome} from '../src/rally-welcome-ui.js';
 
 const render=(step,overrides={})=>renderRallyWelcome(Object.freeze({
-  step,carId:'kafer',carName:'Käffa 63',trackId:'fuji-lake',trackName:'Japón · Lago espejo',
+  step,carId:'fairwind',carName:'Silver S15',choices:['fairwind','borough'],rivalId:'borough',poleTime:26,trackId:'fuji-lake',trackName:'Japón · Lago espejo',
   credits:700,cards:12,level:1,place:1,points:8,grid:3,ready:true,...overrides
 }));
 const buttons=html=>[...html.matchAll(/<button type="button" data-welcome="(\w+)"[^>]*>/g)];
@@ -18,7 +18,7 @@ test('Welcome owns a single labelled surface and only declares the permitted act
     assert.match(html,/^<section id="playground-form" class="rally-welcome .*aria-labelledby="rw-title">/);
     assert.match(html,/<h1 id="rw-title">/);
     assert.doesNotMatch(html,/<nav|<select|href=|onclick=|data-(?!welcome=)/);
-    assert.deepEqual(actions(html),play.includes(step)?['play']:step==='upgrade'?['upgrade','later']:['enter','qualify','challenge']);
+    assert.deepEqual(actions(html),step==='duel'?['fairwind','borough','play']:play.includes(step)?['play']:step==='upgrade'?['upgrade','later']:['enter','qualify','challenge']);
     assert.equal(buttons(html).length,html.match(/<button /g).length);
     assert.ok(buttons(render(step,{ready:false,canLeave:true})).every(([tag])=>tag.includes('disabled')));
     for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)){
@@ -27,24 +27,33 @@ test('Welcome owns a single labelled surface and only declares the permitted act
   }
 });
 
-test('The two loans show the model actually raced and the grid follows the duel result',()=>{
-  const loan={carId:'coda',carName:'Badlands R'};
-  const duel=render('duel',loan);
-  assert.match(duel,/raptor-0-meta.webp/);
-  assert.match(duel,/Badlands R/);
-  assert.match(duel,/P3 si ganas y en P6 si pierdes/);
-  assert.doesNotMatch(duel,/Toca|pulsa|pantalla/);
-  for(const [place,grid] of [[1,3],[2,6]]){
-    const html=render('grid',{...loan,place,grid});
-    assert.ok(html.includes('Sales en P'+grid));
-    assert.match(html,/8 coches/);
-    assert.match(html,/cualquier posición.*Käffa 63/);
+test('the duel previews both models and carries the choice through the gift, cup and workshop',()=>{
+  for(const [carId,carName,rivalId,model,rival] of [
+    ['fairwind','Silver S15','borough','s15','borough'],
+    ['borough','Borough K','fairwind','borough','s15']
+  ]){
+    const loan={carId,carName,rivalId};
+    const duel=render('duel',loan);
+    assert.match(duel,new RegExp('rw-rival" src="[^"]*/'+rival+'-0-meta.webp'));
+    assert.match(duel,new RegExp('rw-car" src="[^"]*/'+model+'-0-meta.webp'));
+    assert.ok(duel.includes('data-welcome="'+carId+'" aria-pressed="true"'));
+    assert.ok(duel.includes('data-welcome="'+rivalId+'" aria-pressed="false"'));
+    assert.ok(duel.includes('Correr con '+carName));
+    assert.match(duel,/P3 si ganas y en P6 si pierdes/);
+    assert.doesNotMatch(duel,/Toca|pulsa|pantalla/);
+    for(const [place,grid] of [[1,3],[2,6]]){
+      const html=render('grid',{...loan,place,grid});
+      assert.ok(html.includes('Sales en P'+grid));assert.match(html,/8 coches/);
+      assert.ok(html.includes('cualquier posición para llevarte el '+carName));
+    }
+    for(const step of ['gift','cup1','cup2','upgrade','invite','open1','open2','open3','done']){
+      const html=render(step,loan);
+      assert.ok(html.includes(model+'-0-meta.webp')&&html.includes(carName),step);
+      assert.doesNotMatch(html,/kafer|Käffa/);
+    }
+    assert.match(render('gift',loan),/2 mangas.*4 coches/);
+    assert.match(render('gift',loan),/Ir a la copa · Gratis/);
   }
-  const gift=render('gift',loan);
-  assert.match(gift,/kafer-0-meta.webp/);
-  assert.doesNotMatch(gift,/Badlands R|raptor-0/);
-  assert.match(gift,/2 mangas.*4 coches/);
-  assert.match(gift,/Ir a la copa · Gratis/);
 });
 
 test('Cup prize, engine price and deferral are distinct; both resources are required',()=>{
@@ -89,7 +98,8 @@ test('Club Open has a single entry cost, optional events retire independently an
 test('The real rally image is selected from local assets and text fields cannot inject actions',()=>{
   const input='<button data-welcome="upgrade">x</button>';
   const html=render('duel',{carName:input,message:input,trackName:input});
-  assert.equal(html.match(/<button/g).length,1);
+  assert.deepEqual(actions(html),['fairwind','borough','play']);
+  assert.equal(html.match(/<button/g).length,3);
   assert.match(html,/role="status">&lt;button/);
   assert.match(html,/courses\/fuji-lake.webp/);
   assert.match(render('grid',{trackId:'sahara-cumbre'}),/courses\/world-sahara.webp/);
