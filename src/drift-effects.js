@@ -484,7 +484,8 @@ export class DriftEffects {
     }
     this.powder.value=sand?1:0;
     this.frost.value=snow?1:0;
-    this.trails.material.opacity=sand?.132:snow?.28:stage?.17:.38;
+    const beach=sand&&this.redClay;
+    this.trails.material.opacity=beach?.34:sand?.132:snow?.28:stage?.17:.38;
     if(surface!==this.surface){
       this.trails.material.color.set(surface==='ice'?(stage?'#6599c3':'#d7eff0'):sand?'#bf692e':'#251e19');
       this.surface=surface;
@@ -536,9 +537,9 @@ export class DriftEffects {
     }
     if(running&&!drive.hero&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
     if ((sliding||throwing||spray) && this.hasLastTires) {
-      if(sliding||onLooseGround||snow)for(let side=0;side<2;side++){
+      if(sliding||onLooseGround||snow||beach)for(let side=0;side<2;side++){
         if(!tires[side].wet&&!this.lastTires[side].wet)
-          this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
+          this.mark(this.lastTires[side],tires[side],onLooseGround||beach,stage&&terrainAt);
       }
       this.emitTime+=dt;
       const interval=1/(sand?8+strength*14:stage==='forest'?15+Math.min(48,drive.speed*1.3):loose?12+strength*23+powder*11:48);
