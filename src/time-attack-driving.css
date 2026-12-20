@@ -51,8 +51,19 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-split{
 #time-attack-split[data-state=behind] strong{color:#ff9b81}
 #time-attack-split[data-state=invalid] span{font-size:9px;color:#ffad89}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
-  top:calc(var(--hud-top) + var(--pause-size) + 6px);left:auto;right:var(--hud-right);width:clamp(129px,34.5vw,186px);padding:0;
+  top:calc(var(--hud-top) + var(--pause-size) + 6px);left:auto;right:var(--hud-right);width:clamp(193.5px,51.75vw,279px);padding:0;pointer-events:none;
   background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 1px 4px #041122ab);
+}
+/* Reserve the second row of times on narrow phones, even before lap one. */
+@media(max-width:389px){
+  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .minimap-wrap{
+    top:calc(var(--hud-top) + 96px);
+  }
+}
+@media(max-width:420px){
+  body[data-time-attack=true]:is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
+    top:calc(var(--hud-top) + 114px);
+  }
 }
 body:is([data-time-attack=true],[data-club-drive=true])[data-minimap=false] .minimap-wrap{display:none!important}
 body:is([data-time-attack=true],[data-club-drive=true]) .minimap-wrap canvas{width:100%;height:auto}
