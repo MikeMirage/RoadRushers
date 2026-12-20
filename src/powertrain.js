@@ -116,7 +116,8 @@ export const powertrains=Object.freeze({
   'onix-h':    tune('V8 D',6,5200,'RWD',1100,2.9,161,1.197,.448,1.066,.421),
   'recreo':    tune('V8 D',5,3850,'RWD',4120,10.3,112,.98,.412,1.49,.545),
   'sorbet':    tune('I4',4,5900,'RWD',1760,10.9,111,.993,.484,1.391,.556),
-  'metro-v8':  tune('V8',4,6200,'RWD',1738,6.8,126,1.041,.621,1.268,.552)
+  'metro-v8':  tune('V8',4,6200,'RWD',1738,6.8,126,1.041,.621,1.268,.552),
+  'sabai':     tune('I1',4,6650,'RWD',451,11.8,110,1.017,.591,1.332,.382)
 });
 export const studioPowertrains=powertrains;
 const templates=Object.fromEntries(ORIGINAL_VEHICLES.map(v=>[v.id,v.handling]));

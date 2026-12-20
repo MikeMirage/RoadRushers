@@ -3,14 +3,18 @@ import * as T from 'three'
 // The footprint is projected from the wheel pivots, not the bounds of a
 // livery, spoiler or exhaust. +Z is the car's nose and the canvas bottom.
 export function footprint(car,out,points){
-  if(!car?.wheels||car.wheels.length!==4)return false
+  const tri=car?.opt?.tricycle
+  if(!car?.wheels||car.wheels.length!==(tri?3:4))return false
   for(const {pivot,s,front} of car.wheels){
-    pivot.getWorldPosition(points[(front?0:2)+(s>0?1:0)])
+    if(tri&&front)pivot.getWorldPosition(points[0])
+    else pivot.getWorldPosition(points[(front?0:2)+(s>0?1:0)])
   }
   const [fl,fr,rl,rr]=points
+  if(tri)fr.copy(fl)
   const dx=(fl.x+fr.x-rl.x-rr.x)*.5,dz=(fl.z+fr.z-rl.z-rr.z)*.5
   const base=Math.hypot(dx,dz)
-  const track=(Math.hypot(fl.x-fr.x,fl.z-fr.z)+Math.hypot(rl.x-rr.x,rl.z-rr.z))*.5
+  const rear=Math.hypot(rl.x-rr.x,rl.z-rr.z)
+  const track=tri?rear:(Math.hypot(fl.x-fr.x,fl.z-fr.z)+rear)*.5
   if(!(track>.01&&base>.01))return false
   out.position.set((fl.x+fr.x+rl.x+rr.x)*.25,-.023,(fl.z+fr.z+rl.z+rr.z)*.25)
   out.rotation.y=Math.atan2(dx,dz)
@@ -18,7 +22,7 @@ export function footprint(car,out,points){
   return true
 }
 
-function deposit(canvas,key,winter){
+function deposit(canvas,key,winter,tri){
   let seed=113
   for(const ch of key)seed=Math.imul(seed,31)+ch.charCodeAt(0)
   const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
@@ -46,7 +50,8 @@ function deposit(canvas,key,winter){
     c.closePath();c.fill();c.restore()
   }
   stain(0,0,165,196,.42)
-  for(const side of [-1,1])for(const axle of [-1,1]){
+  const marks=tri?[[-1,-1],[1,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1]]
+  for(const [side,axle] of marks){
     const x=side*256/2.65,z=axle*256/2.42
     stain(x,z,68,93,.73)
     // Incomplete tread impressions in the drips behind each contact.
@@ -85,6 +90,7 @@ const runoff=`
     float ripples=sin(p.x*37.+sin(p.y*13.)+t*4.)*cos(p.y*34.-t*3.);
     float edge=.048*ripples+.063*sin(p.x*16.+p.y*7.+t*2.)+.029*cos(56.*p.x+13.*p.y);
     vec2 tyres=abs(p)-vec2(.38,.41);
+    if(uFork&&p.y<0.)tyres.x=p.x;
     float d=.42*length(p)+.73*length(tyres*vec2(1.,.81))+edge;
     float front=1.29*smoothstep(1.38,4.47,t);
     float behind=front-d;
@@ -103,7 +109,7 @@ const runoff=`
 // and never reaches the cars, the shadow map or an on-track shot.
 export function floorDirt(stage){
   let mesh,canvas,texture,lastKey,lastValue,lastNight
-  const rinse={value:0}
+  const rinse={value:0},fork={value:false}
   const points=Array.from({length:4},()=>new T.Vector3())
   const last=new T.Matrix4()
   function hide(){
@@ -120,8 +126,8 @@ export function floorDirt(stage){
       const material=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,
         polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
       material.onBeforeCompile=shader=>{
-        shader.uniforms.uRinse=rinse
-        shader.fragmentShader='uniform float uRinse;\n'+shader.fragmentShader.replace(
+        shader.uniforms.uRinse=rinse;shader.uniforms.uFork=fork
+        shader.fragmentShader='uniform float uRinse; uniform bool uFork;\n'+shader.fragmentShader.replace(
           '#include <map_fragment>','#include <map_fragment>'+runoff)
       }
       mesh=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),material)
@@ -139,7 +145,8 @@ export function floorDirt(stage){
     const changed=rinse.value!==t||!mesh.visible||key!==lastKey||amount!==lastValue||night!==lastNight||!mesh.matrix.equals(last)
     if(!changed)return false
     if(key!==lastKey){
-      deposit(canvas,key,winter);texture.needsUpdate=true;lastKey=key
+      fork.value=!!car.opt.tricycle
+      deposit(canvas,key,winter,fork.value);texture.needsUpdate=true;lastKey=key
     }
     rinse.value=t
     mesh.visible=true;last.copy(mesh.matrix);lastValue=amount;lastNight=night

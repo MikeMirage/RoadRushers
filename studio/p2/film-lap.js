@@ -92,10 +92,11 @@ export class FlyingLap {
     for(const [i,{spin,pivot,s,front}] of wheels.entries()){
       const base=this.rest[i]
       base.spin=spin.rotation.x;base.yaw=pivot.rotation.y
-      const inner=1-s*o.axle*k
+      const x=o.tricycle?(front?0:s*o.rearAxle):s*o.axle
+      const inner=1-x*k
       pivot.rotation.y=front?Math.atan((o.front-o.rear)*k/inner):0
       // Include the shorter distance covered by inside tyres.
-      spin.rotation.x=(d-s*o.axle*(yaw<-.1?yaw+tau:yaw))/o.radius
+      spin.rotation.x=(d-x*(yaw<-.1?yaw+tau:yaw))/(o.tricycle&&!front?o.rearRadius:o.radius)
     }
     root.updateWorldMatrix(true,true)
     this.state={...state,origin:this.origin,scale:this.scale.x}

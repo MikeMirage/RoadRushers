@@ -173,9 +173,10 @@ export function wrapCar(car,scale=1){
     'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928],c992:[2.2595,2.2595,.926,.137,.884]
   }[opt.id]??opt.wrap
   const top=wrapTexture(skin,'top',scale,car.kit.engine),side=wrapTexture(skin,'side',scale)
-  body.updateWorldMatrix(true,true)
+  const panels=opt.tricycle?car.root:body
+  panels.updateWorldMatrix(true,true)
   const inverse=body.matrixWorld.clone().invert(),p=new T.Vector3(),n=new T.Vector3()
-  body.traverse(o=>{
+  panels.traverse(o=>{
     if(o.material!==m.Esmalte)return
     const matrix=new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld)
     const {position,normal}=o.geometry.attributes

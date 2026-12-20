@@ -15,7 +15,7 @@ const parts=path.resolve(process.argv[3]||'artifacts/p2-parts')
 await Promise.all([dir,parts].map(p=>fs.mkdir(p,{recursive:true})))
 const stats=[]
 const selected=process.argv.slice(4)
-for(const {id,name} of catalog.filter(o=>!selected.length||selected.includes(o.id)))for(const batch of [true,false]){
+for(const {id,name,tricycle} of catalog.filter(o=>!selected.length||selected.includes(o.id)))for(const batch of [true,false]){
  const {root,body,wheels,flaps,loose,lights,beamModes,materials}=buildCar(id,{batch,prepare:fitPlate})
  // glTF viewers do not execute the workshop shader. Bake the raised
  // low-beam appearance without changing the live shared lamp material.
@@ -35,7 +35,7 @@ for(const {id,name} of catalog.filter(o=>!selected.length||selected.includes(o.i
  root.name=name
  body.name='Body'
  for(const w of wheels){
-   const label=(w.front?'F':'R')+(w.s>0?'L':'R')
+   const label=tricycle&&w.front?'FC':(w.front?'F':'R')+(w.s>0?'L':'R')
    w.pivot.name='Pivot_'+label
    w.spin.name='Wheel_'+label
  }
@@ -47,7 +47,7 @@ for(const {id,name} of catalog.filter(o=>!selected.length||selected.includes(o.i
  const {scene}=await new GLTFLoader().parseAsync(bytes,'')
  const reloaded=new Box3().setFromObject(scene,true)
  for(const key of ['min','max'])assert.ok(box[key].distanceTo(reloaded[key])<.0001)
- for(const role of ['Pivot','Wheel'])for(const wheel of ['FL','FR','RL','RR'])assert.ok(scene.getObjectByName(role+'_'+wheel))
+ for(const role of ['Pivot','Wheel'])for(const wheel of tricycle?['FC','RL','RR']:['FL','FR','RL','RR'])assert.ok(scene.getObjectByName(role+'_'+wheel))
  if(flaps.length)assert.ok(scene.getObjectByName('Headlamp_1'))
  if(beamModes){
    const bulbs=[]
@@ -58,8 +58,10 @@ for(const {id,name} of catalog.filter(o=>!selected.length||selected.includes(o.i
  scene.traverse(o=>{if(o.material?.name==='Matrícula')rearPlate=true})
  assert.ok(rearPlate,'Rear number plate must survive GLB export')
  const suspension=scene.getObjectByName('Suspensión_independiente')||scene.getObjectByName('Suspensión independiente')
- assert.equal(suspension?.children.length,18)
- assert.equal(suspension.children.filter(o=>o.name.startsWith('Amortiguador')).length,4)
+ assert.equal(wheels.length,tricycle?3:4)
+ assert.equal(suspension?.children.length,tricycle?10:18)
+ assert.equal(suspension.children.filter(o=>o.name.startsWith('Amortiguador')).length,tricycle?2:4)
+ if(tricycle)assert.equal(suspension.children.filter(o=>o.name.startsWith('Horquilla')).length,2)
  let tris=0,meshes=0
  const mats=new Set()
  scene.traverse(o=>{

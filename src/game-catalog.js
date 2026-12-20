@@ -24,7 +24,8 @@ for (const vehicle of VEHICLES) {
     // Derive the footprint from the actual wheel carriers, at racing scale.
     const {front,rear,scale,axle,rearAxle=axle,nose,back}=spec;
     vehicle.handling.wheelbase=(front-rear)*scale;
-    vehicle.handling.track=(axle+rearAxle)*scale;
+    vehicle.handling.track=(spec.tricycle?2*rearAxle:axle+rearAxle)*scale;
+    if(spec.tricycle)vehicle.handling.tricycle=true;
     vehicle.bodyLength=(nose-back)*scale;
     const halfWidth=spec.formula?Math.max(axle+spec.width/2,rearAxle+spec.rearWidth/2):Math.max(...spec.hull.map(p=>p[1]));
     vehicle.bodyWidth=2*scale*halfWidth;

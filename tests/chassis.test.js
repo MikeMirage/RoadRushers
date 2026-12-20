@@ -4,14 +4,15 @@ import * as T from 'three'
 import {customCar,validateKit} from '../studio/p2/fitment.js'
 import {catalog,buildCar} from '../studio/p2/cars.js'
 
-for(const {id} of catalog){
+for(const {id,tricycle} of catalog){
   test(id+' keeps suspension on the steering hub under heave, roll, steering and game scale',()=>{
     const car=customCar(id,validateKit(id,{bodykit:3,brakes:2,tires:2,rims:1}))
     const {body,wheels,suspension,root}=car
-    assert.equal(suspension.links.length,18)
+    assert.equal(suspension.links.length,tricycle?10:18)
     assert.ok(body.getObjectByName('Bastidor · '+car.opt.name))
     const springs=suspension.links.filter(o=>o.mesh.name.startsWith('Amortiguador'))
-    assert.equal(springs.length,4)
+    assert.equal(springs.length,tricycle?2:4)
+    assert.equal(suspension.links.filter(l=>l.mesh.name.startsWith('Horquilla')).length,tricycle?2:0)
     for(const obj of root.children){
       obj.scale.multiplyScalar(.773);obj.position.multiplyScalar(.773)
     }
@@ -41,7 +42,7 @@ for(const {id} of catalog){
   })
 }
 
-for(const {id} of catalog){
+for(const {id,tricycle} of catalog){
   test(id+' keeps the underbody inside the shell and under the open cabin with compressed suspension',()=>{
     const {body,root,materials,suspension,wheels}=buildCar(id,{batch:false})
     const probe=new T.Vector3(),ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
@@ -50,7 +51,7 @@ for(const {id} of catalog){
     const tops=[]
     root.traverse(m=>{
       if(!m.isMesh||m.material!==materials.Bastidor)return
-      if(m.name==='Pasarruedas'||m.name==='Torretas'){
+      if(tricycle?['Torreta','Cuna del manillar'].includes(m.name):m.name==='Pasarruedas'||m.name==='Torretas'){
         const box=new T.Box3().setFromObject(m)
         for(const x of [box.min.x,box.max.x])for(const z of [box.min.z,box.max.z]){
           ray.ray.origin.set(x,3,z)
@@ -60,7 +61,7 @@ for(const {id} of catalog){
         }
       }
     })
-    assert.equal(tops.length,32)
+    assert.equal(tops.length,tricycle?16:32)
     for(const turn of [0,1,-1]){
       body.position.y=turn?-.05:0
       body.rotation.set(.05*turn,0,.08*turn)

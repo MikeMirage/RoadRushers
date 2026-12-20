@@ -195,6 +195,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   const wheelDist=z=>min(abs(z-front),abs(z-rear))
   function sill(z){
     if(opt.formula)return base
+    if(opt.tricycle&&z>.38){
+      const k=clamp((z-.38)/.441)
+      return mix(base,.619,k*k*(3-2*k))
+    }
     const cut=z<0?opt.rearArch??arch:arch,hub=z<0?opt.rearRadius??r:r
     let t=wheelDist(z)/cut
     let round=opt.id==='cuneo'?2.45:truck?4:rs||opt.shell&&!opt.raid?2.04:2.25
@@ -299,7 +303,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     }
     return mesh
   }
-  const capPt=(z,t,v,offset=0)=>capAt(z,t,mix(base,top(z,t),v),offset)
+  const capPt=(z,t,v,offset=0)=>capAt(z,t,mix(opt.tricycle?sill(z):base,top(z,t),v),offset)
   const duotone=opt.id==='alsace16',division=zs.find(z=>z>-.83)
   const slice=(z0,z1,t0,t1,name='Cubierta')=>{
     if(duotone&&z0<division&&z1>division){slice(z0,division,t0,t1);return slice(division,z1,t0,t1)}
@@ -369,21 +373,21 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     surface('Guardabarros interior',ink,zs.length-1,1,(u,v)=>{
       const z=at(u),reach=wheelDist(z)<1.169*arch?lipDepth(z,0):0
       const [x,y,d]=sidePt(z,sill(z),s,reach)
-      return [mix(x,s*.604,v),y-(opt.street?.01:.022)*v,d]
+      return [mix(x,opt.tricycle?(z>0?0:s*.414):s*.604,v),y-(opt.street?.01:.022)*v,d]
     },[0,-1,0])
     if(rs||opt.poster){
       // The 992 has an inset inner tub. The tyre must never reveal the
       // opposite sill through the back of the wheel opening.
-      for(const a of [front,rear]){
+      for(const a of opt.tricycle?[rear]:[front,rear]){
         const arc=a===front?arch:opt.rearArch
         surface('Paso interior',ink,24,1,(u,v)=>{
           const z=a+arc*1.05*(2*u-1)
-          return [s*.59,mix(.126,sill(z)+.003,v),z]
+          return [s*(opt.tricycle?.407:.59),mix(.126,sill(z)+.003,v),z]
         },[s,0,0])
       }
     }
     if(!road&&!rs){
-      for(const a of [front,rear]){
+      for(const a of opt.tricycle?[rear]:[front,rear]){
         surface('Labio de aleta',duotone&&a<0?accent:paint,56,3,(u,v)=>{
           const ang=pi*u, z=a+(a===rear?opt.rearArch??arch:arch)*1.045*cos(ang),low=sill(z)
           return sidePt(z,mix(low,min(low+.032,shoulder(z)),v),s,.003+.006*(1-v))
@@ -395,7 +399,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
 
   // Sculpted bolt-on arches share an exact lower seam with the wheel tub.
   // More overhang on the pickup, a soft flare on the roadster.
-  if(!rs&&!opt.formula)for(const s of sides)for(const a of [front,rear]){
+  if(!rs&&!opt.formula&&!opt.tricycle)for(const s of sides)for(const a of [front,rear]){
     const arc=zs.filter(z=>abs(z-a)<1.169*(a===rear?opt.rearArch??arch:arch))
     const band=(u,v)=>{
       const z=arc[Math.round(u*(arc.length-1))],bottom=sill(z)
@@ -776,8 +780,25 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   function wheel(s,isFront){
     const r=isFront?opt.radius:opt.rearRadius??opt.radius
     const w=isFront?opt.width:opt.rearWidth??opt.width
-    const pivot=group(root,(isFront?'Dirección ':'Mangueta ')+(s>0?'D':'I'),s*(isFront?opt.axle:opt.rearAxle??opt.axle),r,isFront?front:rear)
+    const pivot=group(root,(isFront?'Dirección ':'Mangueta ')+(s>0?'D':'I'),isFront&&opt.tricycle?0:s*(isFront?opt.axle:opt.rearAxle??opt.axle),r,isFront?front:rear)
     const spin=group(pivot,'Rodadura')
+    if(isFront&&opt.tricycle){
+      pivot.name='Dirección central'
+      // The front mudguard moves with the fork, independently of tyre spin.
+      const shell=(u,v,d)=>{
+        const angle=mix(-1.42,1.091,u),t=v*2-1,k=r+.057-.024*t*t+d
+        return [t*.114,k*cos(angle),k*sin(angle)]
+      }
+      surface('Guardabarros de horquilla',paint,21,6,(u,v)=>shell(u,v,0),[0,1,0],pivot)
+      surface('Interior de guardabarros',ink,21,4,(u,v)=>shell(u,v,-.017),[0,-1,0],pivot)
+      surface('Franja de guardabarros',accent,22,1,(u,v)=>shell(u,.44+.12*v,.003),[0,1,0],pivot)
+      for(const j of [0,1]){
+        surface('Canto de guardabarros',metal,21,1,(u,v)=>shell(u,j,-.017*v),[j*2-1,0,0],pivot)
+        surface('Punta de guardabarros',paint,6,1,(u,v)=>shell(j,u,-.017*v),[0,0,j*2-1],pivot)
+        const k=j*2-1
+        bar('Tirante de guardabarros',metal,[k*.118,.011,0],shell(.307,j,-.006),.012,pivot,8)
+      }
+    }
     wheels.push({pivot,spin,s,front:isFront,radius:r,width:w})
     const knobby=truck||opt.raid
     const face=w*(rs&&!isFront?.472:.5),R=r*(opt.formula?.55:knobby?.546:opt.street==='classic'||opt.street==='europe'||opt.street==='american'?.628:opt.street==='ev'?.744:opt.street==='suv'?.728:road?.654:.692)
@@ -791,6 +812,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     }
     turned('Neumático',coal,profile.map(([rad,x])=>[rad*r,x*w]),knobby?28:32)
     const shaft=(label,m,x0,x1,rad,n=24,r2=rad)=>bar(label,m,[s*x0,0,0],[s*x1,0,0],rad,spin,n,r2)
+    if(isFront&&opt.tricycle){
+      shaft('Tapacubos interior',rim,-face*.996,-face*.453,R*.89,24,R)
+      shaft('Tapa del buje',metal,-face*1.06,-face*.97,R*.389,16)
+    }
     shaft('Campana',voidM,-face*.88,face*.39,R*1.033)
     shaft('Freno',rotor,face*.38,face*.444,R*.762)
     turned('Garganta',rim,[[R*.87,face*.38],[R*.887,face*.9],[R*.925,face*1.022],[R*1.028,face*1.025],[R*1.046,face*.89],[R*.994,face*.56]])
@@ -905,13 +930,13 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     if(opt.street==='classic'||opt.street==='europe')vintageWheel(opt,turned,bar,spin,s,face,R,r,metal,white,rim)
     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
     if(rs||opt.shell){
-      box('Pinza de serie',red,s*face*(opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
+      box('Pinza de serie',red,s*face*(opt.tricycle?.681:opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
       if(opt.id==='zeta-c'||opt.id==='suzuka')turned('Labio diamantado',red,[[R*.95,face*1.036],[R*1.014,face*1.036]])
       else if(opt.street)turned('Labio diamantado',metal,[[R*.955,face*1.043],[R*.979,face*1.043]])
       else turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
       if(opt.id!=='burbuja'){
         shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
-        shaft('Centro de llanta',amber,face*1.04,face*1.055,R*.064,12)
+        shaft('Centro de llanta',amber,face*(opt.tricycle?1.031:1.04),face*(opt.tricycle?1.073:1.055),R*.064,12)
       }
     }
     if(sil){
@@ -927,7 +952,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       bar('Tuerca',gt||sil||rs?metal:evo?rotor:ink,[s*face,dy,dz],[s*face*1.052,dy,dz],R*(sil?.044:.036),spin,6)
     }
   }
-  for(const s of sides)for(const isFront of [false,true])wheel(s,isFront)
+  if(opt.tricycle){wheel(-1,false);wheel(1,false);wheel(1,true)}
+  else for(const s of sides)for(const isFront of [false,true])wheel(s,isFront)
 
 
   // The four roof corners are common to screen, side glass and roof. A
@@ -971,7 +997,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       return [a[0]+s*(sin(pi*u)*.027+d),y,mix(a[2],b[2],u)]
     }
     const wf=(u,v,d)=>screen(1,u,v,d),wr=(u,v,d)=>screen(0,u,v,d)
-    skin('Techo',opt.id==='belle-57'?accent:opt.blackTop?ink:hf?red:paint,crown,-1,1,0,1,28,18,[0,1,0],0)
+    skin('Techo',opt.tricycle||opt.id==='belle-57'?accent:opt.blackTop?ink:hf?red:paint,crown,-1,1,0,1,28,18,[0,1,0],0)
     for(const [i,fn] of [[1,wf],[0,wr]]){
       const hint=[0,1,i?1:-1]
       skin('Marco frontal',opt.sculpted&&opt.id!=='zen'&&i?ink:i&&hf?accent:paint,fn,-1,1,0,1,28,12,hint,0)
@@ -991,6 +1017,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     }
     for(const s of sides){
       const flank=(u,v,d)=>side(s,u,v,d)
+      if(opt.tricycle)continue
       skin('Montantes',opt.id==='p1'?ink:hf?accent:paint,flank,0,1,0,1,22,12,[s,0,0],0)
       // Coordinates are fractions of the panel, not Cartesian points: curved
       // quarter-light corners remain tucked under the rolled gutter.

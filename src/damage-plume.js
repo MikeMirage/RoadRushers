@@ -7,13 +7,15 @@ export function damageEmitter(model={}){
   const scale=model.bodyRig?.scale.x??1;
   const ports=(model.serviceCar?.power?.outlets??[]).map(o=>o.position.clone().multiplyScalar(scale));
   if(!ports.length&&model.sockets?.['exhaust-left'])ports.push(model.sockets['exhaust-left'].position);
-  const wheels=wheelZones.map((name,i)=>{
-    const side=i%2?1:-1;
-    const wheel=model.wheelSlots?.find(w=>w.side===side&&w.front===(i<2));
+  const tri=model.wheelSlots?.some(w=>w.front&&w.side===0);
+  const zones=tri?['wheelFC','wheelRL','wheelRR']:wheelZones;
+  const wheels=zones.map(name=>{
+    const front=name.startsWith('wheelF'),side=name==='wheelFC'?0:name.endsWith('R')?1:-1;
+    const wheel=model.wheelSlots?.find(w=>w.side===side&&w.front===front);
     const p=wheel?.steer.position;
-    return {x:(p?.x??side*.68)+side*(wheel?.width??.22)*.5,y:.06,z:p?.z??(i<2?1:-1)};
+    return {x:(p?.x??side*.68)+side*(wheel?.width??.22)*.5,y:.06,z:p?.z??(front?1:-1)};
   });
-  return {ports,wheels,step:new Float32Array(6),point:{},next:0,radius:model.wheelRadius??.3};
+  return {ports,wheels,zones,step:new Float32Array(2+zones.length),point:{},next:0,radius:model.wheelRadius??.3};
 }
 
 export function emitDamage(fx,state,d,dt,budget=1){
@@ -22,9 +24,10 @@ export function emitDamage(fx,state,d,dt,budget=1){
   const sin=Math.sin(d.heading),cos=Math.cos(d.heading),rand=fx.nextDust;
   const speed=Math.min(1,d.speed/24),vx=d.vx??sin*d.speed,vz=d.vz??cos*d.speed;
   const point=state.point;
-  for(let i=0;i<6;i++){
+  for(let i=0;i<state.step.length;i++){
     const spark=i>=2,soot=i===1;
-    const level=wear[spark?wheelZones[i-2]:soot?'exhaust':'engine']||0;
+    const zone=state.zones[i-2];
+    const level=wear[spark?zone:soot?'exhaust':'engine']||0;
     const onset=spark ? .34 : smokeOnset,full=spark ? .90 : 1;
     if(level<=onset)continue;
     if(spark&&(d.grounded===false||d.roadSupported===false||d.speed<3.5))continue;
@@ -46,12 +49,12 @@ export function emitDamage(fx,state,d,dt,budget=1){
       const port=soot&&state.ports.length?state.ports[state.next++%state.ports.length]:null;
       const anchor=spark?state.wheels[i-2]:port;
       const x=anchor?.x??(soot?.4:0);
-      const z=anchor?.z??(soot?-1.72:state.wheels[wear.rear?2:0].z*.91);
+      const z=anchor?.z??(soot?-1.72:state.wheels[wear.rear?state.wheels.length-2:0].z*.91);
       const y=anchor?.y??(soot?.2:state.radius*2.5);
       point.x=d.x+cos*x+sin*z-vx*elapsed;
       point.z=d.z-sin*x+cos*z-vz*elapsed;
       point.y=(d.y||0)+y+z*Math.tan(d.pitch||0)+x*Math.tan(d.roll||0)+
-        (spark?d[wheelZones[i-2]]||0:d.heave||0);
+        (spark?d[zone==='wheelFC'?'wheelFL':zone]||0:d.heave||0);
       if(spark&&fx.terrain){
         const ground=fx.terrain(point.x,point.z);
         if(ground&&!ground.wood&&(ground.height<SEA||fx.terrain.puddle?.(point.x,point.z,ground.d)))continue;

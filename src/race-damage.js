@@ -2,7 +2,7 @@
 // Replace the snapshot on a hit: earlier frames in RallyTape must stay clean.
 const clamp=x=>Math.max(0,Math.min(1,x));
 const rearEngines=new Set(['c992','midori','stratos','turbine','kafer','buggy','dune',
-  'jag','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro']);
+  'jag','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','sabai']);
 export const smokeOnset=.56;
 export const wheelZones=['wheelFL','wheelFR','wheelRL','wheelRR'];
 
@@ -31,7 +31,9 @@ export function accumulateDamage(car,hit){
   // Roof strikes strain the chassis, but cannot damage an arbitrary tyre.
   if(!(hit.panel?.y>.79)){
     const lateral=Math.abs(x),end=Math.abs(z);
-    if(lateral>.55&&lateral>end*.93){
+    if(v.handling?.tricycle&&z>0){
+      if(z>.43&&lateral<.43)add('wheelFC',amount);
+    }else if(lateral>.55&&lateral>end*.93){
       add(wheelZones[(z<0?2:0)+(x>0?1:0)],amount);
     }else if(end>.24){
       const leak=damageAt(bodyImpact(hit));

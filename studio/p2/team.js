@@ -17,7 +17,7 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
     panel.innerHTML='<small>PILOTO &nbsp; / &nbsp; '+(model().skin?.name||model().opt.name)+'</small>'+
      '<div class="teamRow">'+choices(menu)+'</div>'+
      '<div class="teamTime"><button id="teamPlay"></button><input type="range" step=".01" min="0" max="'+length+'" aria-label="Momento de la animación"><button id="slow" aria-pressed="'+slow+'">× 0,5</button></div>'+
-     '<small>BOXES &nbsp; / &nbsp; '+(isJob(action)?crewCount(action)+' MECÁNICOS · '+jobs[action]:'ELIGE UNA OPERACIÓN')+'</small>'+
+     '<small>BOXES &nbsp; / &nbsp; '+(isJob(action)?crewCount(action,model().opt)+' MECÁNICOS · '+jobs[action]:'ELIGE UNA OPERACIÓN')+'</small>'+
      '<div class="teamRow ops">'+choices(jobs)+'</div>'+
      '<p>Arrastra el tiempo para ver cada movimiento. El equipo monta las piezas al equiparlas.</p>'
     panel.querySelector('input').oninput=e=>{

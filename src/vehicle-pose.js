@@ -29,7 +29,7 @@ export function animateVehicle(model,pose,dt=0,running=true,distance=null){
   const steering=pose.steeringAngle??-pose.steer*.35,base=root.userData.wheelbase,track=root.userData.track;
   for(const pivot of model.frontWheels||[]){
     // The inside tire turns farther than the outside tire (Ackermann steering).
-    if(base&&track&&Math.abs(steering)>.001){
+    if(pivot.userData.side!==0&&base&&track&&Math.abs(steering)>.001){
       const radius=base/Math.tan(Math.abs(steering));
       const inner=Math.sign(steering)===pivot.userData.side;
       pivot.rotation.y=Math.sign(steering)*Math.atan(base/Math.max(.15,radius+(inner?-1:1)*track/2));

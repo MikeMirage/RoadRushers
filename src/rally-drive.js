@@ -408,13 +408,15 @@ class RallyDrive extends RaceDrive {
       if(h>ground)r.rockSupport=true;
       return h;
     };
-    const fl=wheel(base/2,-track/2),fr=wheel(base/2,track/2);
+    const tri=v.handling?.tricycle;
+    const fl=wheel(base/2,tri?0:-track/2),fr=tri?fl:wheel(base/2,track/2);
     const rl=wheel(-base/2,-track/2),rr=wheel(-base/2,track/2);
-    const pitch=Math.atan2(fl+fr-rl-rr,2*base),bank=Math.atan2(fr+rr-fl-rl,2*track);
+    const pitch=Math.atan2(fl+fr-rl-rr,2*base),bank=tri?Math.atan2(rr-rl,track):Math.atan2(fr+rr-fl-rl,2*track);
     // A single hanging wheel cannot pull the chassis through the other
     // three. A bridge drop, on the other hand, can release both axles.
     const blend=smoothStep(0,1.65,d);
-    const mesh=Math.max((fl+rr)*.5,(fr+rl)*.5,Math.max(SEA,centre.height)-.07);
+    const plane=tri?(2*fl+rl+rr)*.25:Math.max((fl+rr)*.5,(fr+rl)*.5);
+    const mesh=Math.max(plane,Math.max(SEA,centre.height)-.07);
     const roadBase=road.y,baseFloor=roadBase+(mesh-roadBase)*blend;
     const floor=rockFloor(this.circuit.route,x,z,this.y+.19,baseFloor);
     r.rockSupport||=floor>baseFloor;
@@ -486,7 +488,7 @@ class RallyDrive extends RaceDrive {
     }
   }
 
-  // Resolve the bank under all four wheels in the vehicle's own frame.
+  // Resolve the bank under the wheel contacts in the vehicle's own frame.
   // The road centre sample supports the tyres. The shell compresses over
   // a crest and extends in a hollow. All samples use the mesh's profile.
   stepSuspension(dt){
@@ -498,10 +500,11 @@ class RallyDrive extends RaceDrive {
       const fx=Math.sin(this.heading),fz=Math.cos(this.heading),side=Math.sign(road.offset);
       const along=fx*road.tx+fz*road.tz,across=fx*road.nx+fz*road.nz;
       const fd=side*across*base/2,fm=along*base/2,rd=side*along*track/2,rm=-across*track/2;
-      const fl=bankHeight(type,d+fd-rd,m+fm-rm),fr=bankHeight(type,d+fd+rd,m+fm+rm);
+      const fl=h?.tricycle?bankHeight(type,d+fd,m+fm):bankHeight(type,d+fd-rd,m+fm-rm);
+      const fr=h?.tricycle?fl:bankHeight(type,d+fd+rd,m+fm+rm);
       const rl=bankHeight(type,d-fd-rd,m-fm-rm),rr=bankHeight(type,d-fd+rd,m-fm+rm);
       pitch=Math.atan((fl+fr-rl-rr)/(2*base));
-      roll=Math.atan((fr+rr-fl-rl)/(2*track));
+      roll=h?.tricycle?Math.atan((rr-rl)/track):Math.atan((fr+rr-fl-rl)/(2*track));
       const travel=(h?.suspensionTravel??.08)*.65;
       heave=Math.max(-travel,Math.min(travel,((fl+fr+rl+rr)*.25-road.terrainHeight)*1.55));
       // Match the ground-following filter in DriveModel.stepHeight. The
@@ -524,7 +527,9 @@ class RallyDrive extends RaceDrive {
         const along=fx*road.tx+fz*road.tz,across=fx*road.nx+fz*road.nz;
         const m=road.progress*this.circuit.length,half=this.circuit.route.widthAt(road.progress)*.5;
         for(let i=0;i<4;i++){
-          const fore=i<2?base*.5:-base*.5,side=i%2?track*.5:-track*.5;
+          // Keep both front channels identical in replays without probing a fourth contact.
+          if(h?.tricycle&&i===1){wheels[1]=wheels[0];continue;}
+          const fore=i<2?base*.5:-base*.5,side=h?.tricycle&&i===0?0:i%2?track*.5:-track*.5;
           const x=road.offset+across*fore+along*side;
           const s=m+along*fore-across*side;
           wheels[i]=this.circuit.sandProfile(s,x,Math.abs(x)-half,road.grade,true);
@@ -532,7 +537,7 @@ class RallyDrive extends RaceDrive {
         const [fl,fr,rl,rr]=wheels;
         heave+=(fl+fr+rl+rr)*.25;
         pitch+=Math.atan2(fl+fr-rl-rr,2*base);
-        roll+=Math.atan2(fr+rr-fl-rl,2*track);
+        roll+=h?.tricycle?Math.atan2(rr-rl,track):Math.atan2(fr+rr-fl-rl,2*track);
       }else wheels.fill(0);
     }
     // Shift the spring's rest pose without changing its handling targets,

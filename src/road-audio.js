@@ -24,6 +24,7 @@ export function roadFrame(pose,stage,base,geometry,override=false,japan=pose.roa
     wheelFL:pose.wheelFL??r?.contacts?.[0],wheelFR:pose.wheelFR??r?.contacts?.[1],
     wheelRL:pose.wheelRL??r?.contacts?.[2],wheelRR:pose.wheelRR??r?.contacts?.[3],
     suspensionTravel:geometry?.travel,track:geometry?.track,wheelbase:geometry?.wheelbase,
+    ...(geometry?.tricycle?{tricycle:true}:{}),
     kerbSide:Math.sign(pose.road?.offset||0)};
 }
 
@@ -57,12 +58,14 @@ export class Suspension {
     const lean=(s.bodyRoll||0)*(s.track||1.52)*.5;
     let strongest=0,side=0,axle=0;
     for(let i=0;i<4;i++){
-      const corner=(s.heave||0)+(i<2?pitch:-pitch)+(i%2?lean:-lean);
+      if(s.tricycle&&i===1)continue;
+      const offset=s.tricycle&&i===0?0:i%2?1:-1;
+      const corner=(s.heave||0)+(i<2?pitch:-pitch)+offset*lean;
       const compression=Math.max(-1,Math.min(1,((s[wheelFields[i]]||0)-corner)/travel));
       const speed=(compression-this.prev[i])/dt;
       this.prev[i]=compression;
       const strike=range(speed,3.3,15.5)*(.35+.65*range(compression,-.25,.75));
-      if(strike>strongest){strongest=strike;side=i%2?1:-1;axle=i>>1;}
+      if(strike>strongest){strongest=strike;side=offset;axle=i>>1;}
     }
     const kerb=s.kerb&&!this.kerb,landing=unit(s.landing);
     const touchdown=landing>this.landing+.15&&t-this.lastLanding>.25;

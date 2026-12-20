@@ -40,7 +40,7 @@ test('the sand bed accepts one percent of each fitted diameter for every chassis
     const p=Object.freeze({...rest,steeringAngle:-.23});
     place(car,p);
     pads.begin(flat,1,false);pads.fit(car,p);pads.end();
-    assert.equal(pads.count,5);
+    assert.equal(pads.count,vehicle.handling.tricycle?4:5);
     assert.equal(pads.mesh.visible,true);
     for(const wheel of car.wheelSlots){
       const foot=bottom(car,wheel);

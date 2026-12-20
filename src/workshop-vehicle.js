@@ -184,12 +184,13 @@ function anchors(root,opt,scale) {
 
 function wheelData(wheels,opt,materials,scale) {
   return wheels.map(({pivot,spin,s,front,width,radius})=>{
-    pivot.userData.side=s;spin.userData.radius=radius*scale;spin.userData.treadWidth=width*scale;
+    const side=front&&opt.tricycle?0:s;
+    pivot.userData.side=side;spin.userData.radius=radius*scale;spin.userData.treadWidth=width*scale;
     // Carried through cloned rival rigs as well as the player model.
     pivot.userData.restY??=pivot.position.y;
-    pivot.userData.roadField=front?(s<0?'wheelFL':'wheelFR'):(s<0?'wheelRL':'wheelRR');
+    pivot.userData.roadField=front?(side<=0?'wheelFL':'wheelFR'):(s<0?'wheelRL':'wheelRR');
     return {
-      steer:pivot,roll:spin,side:s,front,width:width*scale,radius:radius*scale,
+      steer:pivot,roll:spin,side,front,width:width*scale,radius:radius*scale,
       tire:spin.children.find(o=>o.material===materials.Rotulo||o.material===materials.rubber),
       rim:spin.children.find(o=>o.material===materials.rims)
     };
@@ -304,8 +305,9 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const wheelRadius=opt.radius*size;
   Object.assign(root.userData,{
     vehicleId:slot.id,chassis:slot.model,skin:kit.skin,studioQuality:quality,
-    wheelRadius,wheelbase:(opt.front-opt.rear)*size,track:opt.axle*2*size,
+    wheelRadius,wheelbase:(opt.front-opt.rear)*size,track:(opt.tricycle?opt.rearAxle:opt.axle)*2*size,
     travel:vehicle.handling?.suspensionTravel??.075,
+    ...(opt.tricycle?{tricycle:true}:{}),
     axes:'+Y up, +Z forward',customization:{version:2}
   });
   let disposed=false;

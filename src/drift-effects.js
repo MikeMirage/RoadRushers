@@ -326,6 +326,7 @@ export class DriftEffects {
 
   bind(model) {
     this.damage=damageEmitter(model);
+    this.tricycle=!!model.group?.userData?.tricycle;
     const left=model.sockets?.['trail-rear-left']?.position;
     this.rearOffset=left?-left.z:.77;this.halfTrack=left?Math.abs(left.x):.57;
     this.wheelbase=model.group?.userData?.wheelbase??model.root?.userData?.wheelbase??2*this.rearOffset;
@@ -419,15 +420,17 @@ export class DriftEffects {
       channel(sun.color.g,sky.color.g,2.64),channel(sun.color.b,sky.color.b,3.0));
   }
 
-  // Sweep all four wheel paths, including the portion between rendered
+  // Sweep actual wheel paths, including the portion between rendered
   // frames. Rate is per metre, with an immediate burst at the wet edge.
   splash(dt,drive,fx,fz,touching){
     if(!touching||drive.rollover||drive.inWater){this.waterReady=false;return;}
     const at=this.forestProbe,span=this.wheelbase??1.54;
     const speed=Math.abs(this.spraySpeed),slip=Math.min(1,Math.abs(drive.slip||0)*3.5);
-    for(let i=0;i<4;i++){
+    for(let i=0;i<(this.tricycle?3:4);i++){
       const t=this.tires[i%2],side=i%2?1:-1,front=i>=2;
-      const x=t.x+(front?fx*span:0),z=t.z+(front?fz*span:0);
+      const centre=this.tricycle&&front;
+      const x=(centre?(t.x+this.tires[1].x)*.5:t.x)+(front?fx*span:0);
+      const z=(centre?(t.z+this.tires[1].z)*.5:t.z)+(front?fz*span:0);
       const prev=this.waterTracks[i];
       const dist=this.waterReady?Math.hypot(x-prev.x,z-prev.z):0;
       if(!this.waterReady||dist>Math.min(6,speed*dt*2+1.5)||speed<1.2){
@@ -445,12 +448,12 @@ export class DriftEffects {
           const depth=Math.min(1,Math.sqrt(Math.max(0,g.depth??1)));
           const power=Math.min(1,(speed-1)*.046)*(.58+.42*depth)*(entry?1.26:1)*(front?1:.86)*(1+.23*slip);
           const point=this.waterPoint.set(px,g.height+.035,pz),elapsed=back*dt;
-          at.kick?.(point,fx,fz,side,power,speed,elapsed);
+          at.kick?.(point,fx,fz,centre?0:side,power,speed,elapsed);
           if(power<.09)continue;
           const drops=Math.ceil((entry?14:8)*power);
           for(let k=0;k<=drops;k++){
             const particle=this.particles[this.smokeIndex%SMOKE_COUNT];
-            this.emit(point,point,0,fx,fz,side,power,ROOST.water,k>0,false,slip);
+            this.emit(point,point,0,fx,fz,centre&&k%2?1:side,power,ROOST.water,k>0,false,slip);
             particle.birth=elapsed;
           }
         }

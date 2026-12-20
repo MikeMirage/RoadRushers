@@ -17,7 +17,7 @@ const fitTime={tool:wheelSeat,rims:wheelSeat,brakes:wheelSeat,flame:1.47,lights:
 const stations={skin:'paint',tires:'tool',rims:'rims',brakes:'brakes',lettering:'lettering',label:'lettering',
   neon:'neon',bodykit:'bodykit',engine:'engine',turbo:'turbo',exhaust:'exhaust',flame:'flame',wing:'wing',plate:'plate',plateStyle:'plate'};
 // A complete build gets one coordinated stop, independent of the last tab
-// the player visited. The whole body changes as the four wheels seat.
+// the player visited. The whole body changes as the wheels seat.
 export function isCompleteKit(previous,next){
   const changed=k=>previous?.[k]!==next?.[k];
   return ['rims','tires'].some(changed)&&['wing','bodykit'].some(changed)&&['engine','turbo','exhaust'].some(changed);
@@ -33,12 +33,14 @@ export function serviceFor(previous,next,piece){
 const atBack=new Set(['exhaust','flame','wing','plate']);
 const atNose=new Set(['engine','turbo','lights']);
 const axleWork=new Set(['tool','rims','brakes']);
-export const crewCount=key=>key==='gears'||atBack.has(key)||atNose.has(key)||key==='neon'?2:4;
+const wheelJob=key=>axleWork.has(key)||key==='lettering';
+export const crewCount=(key,opt)=>key==='gears'||atBack.has(key)||atNose.has(key)||key==='neon'?2:opt?.tricycle&&wheelJob(key)?3:4;
 export function serviceCamera(key,opt,kit=false){
   if(key==='gears')return [78,13,.79,[0,.42,.12]];
   if(key==='suspension')return [60,19,.72,[0,.57,0]];
   if(kit)return [39,28,.685,[0,.6,0]];
   if(key==='exhaust'&&opt?.id==='velo')return [115,17,.845,[0,.49,-.35]];
+  if(opt?.tricycle&&key==='engine')return [146,24,.92,[0,.77,-.86]];
   if(atBack.has(key))return [151,key==='wing'?28:19,.92,[0,.65,-.97]];
   if(atNose.has(key))return [32,key==='engine'?35:22,.93,[0,.7,.81]];
   if(axleWork.has(key))return [58,33,.677,[0,.48,0]];
@@ -117,7 +119,9 @@ function makeTool(job,m){
 // Use the real wheel meshes, including livery, text and rim material. Only the
 // carrier is temporary. The rotor and caliper stay on the car during the swap.
 function axleStation(root,car,donor,seat,opt,m,borrowed,restore){
-  const {s,front}=seat,rf=opt.radius,dir=front?1:-1;
+  const {s,front}=seat,dir=front?1:-1;
+  const rf=front?opt.radius:opt.rearRadius??opt.radius;
+  const track=front?(opt.tricycle?0:opt.axle):opt.rearAxle??opt.axle;
   const match=parts=>parts?.find(w=>w.s===s&&w.front===front);
   const installed=match(car?.wheels),before=match(donor?.wheels)??installed;
   if(!installed?.spin||!before?.spin)return;
@@ -137,7 +141,7 @@ function axleStation(root,car,donor,seat,opt,m,borrowed,restore){
   const jack=new T.Group();root.add(jack);jack.name='Gato';
   round(jack,m.dark,0,.03,0,.25,.062,.287);
   pipe(jack,m.gold,0,.1,0,.083,.2,'y');
-  jack.position.set(s*(opt.axle-.17),0,seat.at.z-dir*.51);
+  jack.position.set(s*(track-.17),0,seat.at.z-dir*.51);
   const wheel=(name,w)=>{
     const obj=new T.Group();obj.name=name;root.add(obj);
     for(const node of w.spin.children){
@@ -154,16 +158,18 @@ function axleStation(root,car,donor,seat,opt,m,borrowed,restore){
   seat.exchange=(t,k,lift)=>{
     const out=ramp(t,1.29,1.91),away=ramp(t,1.78,2.56),enter=ramp(t,2.34,3.027),lock=ramp(t,2.91,wheelSeat);
     const travel=1-k;
+    // Clear the passenger step before rolling the single front wheel alongside it.
+    const outboard=opt.tricycle&&front?.941:.61;
     // The old tyre clears the studs before rolling. The new one approaches
     // from the other side, lifts into alignment and seats axially.
     old.visible=t<4.86;
-    old.position.set(s*(opt.axle+.61*out+2.09*travel*away),rf+lift*(1-away),seat.at.z+dir*(.848+travel)*away);
+    old.position.set(s*(track+outboard*out+2.09*travel*away),rf+lift*(1-away),seat.at.z+dir*(.848+travel)*away);
     old.rotation.x=dir*(.848+travel)*away/rf;
     old.rotation.z=-s*.108*away;
     fresh.visible=t>.02&&t<wheelSeat;
-    fresh.position.set(s*(opt.axle+.61*(1-lock)+2.09*travel),rf+lift*enter,seat.at.z-dir*(.905+travel)*(1-enter));
+    fresh.position.set(s*(track+outboard*(1-lock)+2.09*travel),rf+lift*enter,seat.at.z-dir*(.905+travel)*(1-enter));
     fresh.rotation.x=-dir*(.905+travel)*(1-enter)/rf;
-    stand.position.set(s*opt.axle,rf+lift,seat.at.z);stand.visible=oldHub?t<wheelSeat:out>.05&&lock<.99;
+    stand.position.set(s*track,rf+lift,seat.at.z);stand.visible=(oldHub||opt.tricycle&&front)?t<wheelSeat:out>.05&&lock<.99;
     jack.visible=lift>.001;jack.scale.y=.73+lift*4;
     if(oldHub){
       oldHub.visible=t<2.49;hub.visible=!oldHub.visible;
@@ -200,9 +206,10 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
     paint:solid(profile.paint),froth:solid(0xf3ffff,.02,.2),bulb:new T.MeshBasicMaterial({color:0xffffc6})};
   const gearbox=job==='gears',spring=job==='suspension';
   const tire=axleWork.has(job),wash=job==='wash',spray=job==='paint',light=job==='lights';
-  const rear=atBack.has(job),nose=atNose.has(job),half=opt.axle+opt.width*.5,rf=opt.radius;
-  const zNose={raptor:2.29,apex:2,stratos:2,velo:1.94}[opt.id]??2;
-  const zTail=-({raptor:2.305,apex:2,stratos:2,velo:1.895}[opt.id]??2);
+  const rearMotor=opt.tricycle&&job==='engine';
+  const rear=rearMotor||atBack.has(job),nose=!rearMotor&&atNose.has(job),half=opt.axle+opt.width*.5,rf=opt.radius;
+  const zNose=opt.tricycle?opt.nose:{raptor:2.29,apex:2,stratos:2,velo:1.94}[opt.id]??2;
+  const zTail=opt.tricycle?opt.back:-({raptor:2.305,apex:2,stratos:2,velo:1.895}[opt.id]??2);
   const body=car?.root,y0=body?.position.y??0;
   const paint=car?.materials?.Esmalte,lamp=car?.materials?.Faros;
   const bodyScale=car?.wheels?.[0]?.pivot.scale.x||1;
@@ -285,8 +292,11 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
       restore.push(()=>{plate.face.visible=visible;});
     }
   }
-  for(let i=0;i<crewCount(job);i++){
-    const s=i%2?1:-1,front=rear?false:nose||i<2,axis=front?opt.front:opt.rear;
+  const single=opt.tricycle&&wheelJob(job);
+  for(let i=0;i<crewCount(job,opt);i++){
+    // The fork is serviced once, from the side that carries the brake.
+    const index=single?i+1:i;
+    const s=index%2?1:-1,front=rear?false:nose||index<2,axis=front?opt.front:opt.rear;
     const tech=createCharacter({...profile,mechanic:true,simple:true});
     const rinse=wash&&!front;
     const gun=makeTool(rinse?'rinse':job,m);root.add(gun,tech.root);
@@ -294,6 +304,12 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
       nose?v(s*(light?.651:.377),light?.57:job==='engine'?.921:.452,zNose):
       v(s*half,tire?rf:wash?.814:spray?.749:job==='lettering'?rf:.288,
         tire||job==='lettering'?axis:job==='neon'?0:axis*.63);
+    if(rearMotor)at.set(s*.134,.763,zTail-.178);
+    if(opt.tricycle&&job==='turbo')at.set(s*.085,.79,zNose+.044);
+    if(opt.tricycle&&wheelJob(job)){
+      at.x=s*(front?opt.width*.5:opt.rearAxle+opt.rearWidth*.5);
+      at.y=front?rf:opt.rearRadius;
+    }
     if(gearbox){
       at.set(s*(half-.08),.23,.19);
       const jack=new T.Group();root.add(jack);jack.name='Gato de transmisión';
@@ -303,7 +319,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
       tech.piston=pipe(jack,m.silver,0,.24,0,.052,.21,'y');
     }
     if(spring){
-      at.set(s*half,rf+.22,axis);
+      at.set(s*(opt.tricycle&&front?.166:half),rf+.22,axis);
       const coil=new T.Group();root.add(coil);coil.name='Amortiguador';
       pipe(coil,m.silver,0,.17,0,.026,.36,'y');
       const turns=Array.from({length:81},(_,j)=>v(.09*cos(j*PI/8),.04+.0035*j,.09*sin(j*PI/8)));
@@ -385,7 +401,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
         const seat=ramp(local,1.42,3.22);
         const coil=tech.coil;
         coil.visible=local>.78&&local<3.55;
-        coil.position.set(s*(half+.51-.61*seat),rf+.015+lift*.65,at.z);
+        coil.position.set(at.x+s*(.51-.61*seat),rf+.015+lift*.65,at.z);
         coil.scale.y=1-.34*seat+.09*sin(local*14);
         target.copy(coil.position);target.y+=.16;
       }else if(gearbox){
@@ -400,11 +416,12 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
       }else if(job==='lettering'){
         target.z+=rf*.78*cos(clock*3.52);target.y+=rf*.78*sin(clock*3.52);
       }else if(job==='engine'){
-        target.z-=.24;target.y+=.05*sin(clock*9);target.x+=s*.086*sin(clock*6);
+        if(!rearMotor)target.z-=.24;
+        target.y+=.05*sin(clock*9);target.x+=s*.086*sin(clock*6);
       }else if(job==='neon'||job==='bodykit')target.z+=.45*sin(3.71*clock);
       if(wheelCarry){
         const load=local<2.25?swap.old:swap.fresh;
-        target.copy(load.position);target.x+=s*(opt.width*.5+.01);target.y+=rf*.415;
+        target.copy(load.position);target.x+=s*((front?opt.width:opt.rearWidth??opt.width)*.5+.01);target.y+=at.y*.415;
       }
       // Staggered footwork clears the rolling tyre and alternates a deep
       // squat, approach and reach. Tools have a fixed length from the grip.
@@ -416,7 +433,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
       }
       if(swap){
         const cross=.524*ramp(local,1.29,1.91)*(1-ramp(local,2.91,wheelSeat));
-        actor.position.x+=s*cross;
+        actor.position.x+=s*cross*(opt.tricycle&&front?1.59:1);
         actor.position.z+=(front?1:-1)*(.39*swap.away-.74*ramp(local,2.04,2.63)+.35*swap.enter);
       }
       actor.position.y=0;

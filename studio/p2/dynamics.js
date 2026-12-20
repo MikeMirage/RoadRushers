@@ -175,7 +175,7 @@ export function mechanics(car){
   let phase=0,rearPhase=0,lastImpact='',steer=0,speed=0
   const center=vec(),spray=impactSpray(root)
   let glassHit=false,skipSpray=false
-  const chassisZ=opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
+  const chassisZ=opt.tricycle?opt.nose:opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
   function apply(s,instant=false,onSound){
     glassHit=s.zone==='point'&&s.hitPane>=0
     skipSpray=instant
@@ -210,7 +210,7 @@ export function mechanics(car){
     const yaw=drive?drive.steer:degToRad(steer)
     const wheelbase=opt.front-opt.rear
     const [fl,fr,rl,rr]=drive?.road||[0,0,0,0]
-    const bank=(fl+rl-fr-rr)/(4*opt.axle)
+    const bank=opt.tricycle?(rl-rr)/(2*opt.rearAxle):(fl+rl-fr-rr)/(4*opt.axle)
     const tilt=(rl+rr-fl-fr)/(2*wheelbase)
     const sag=(fl+fr+rl+rr)*.25
     const flex=clamp(245/stiffness,.56,1.6)*(opt.id==='raptor'?1.26:opt.id==='velo'?.81:1)
@@ -229,17 +229,18 @@ export function mechanics(car){
     const curve=Math.tan(yaw)/wheelbase
     for(const {pivot,spin,s:side,front} of wheels){
       const i=(front?0:2)+(side>0?0:1)
-      const track=front?opt.axle:opt.rearAxle??opt.axle
+      const track=front?(opt.tricycle?0:opt.axle):opt.rearAxle??opt.axle
       const radius=front?opt.radius:opt.rearRadius??opt.radius
       const offset=1-side*track*curve
       pivot.rotation.y=front?Math.atan(wheelbase*curve/offset):0
-      pivot.position.y=radius+(drive?.road[i]||0)
+      pivot.position.y=radius+(front&&opt.tricycle?(fl+fr)*.5:drive?.road[i]||0)
       if(drive){
         // Front and outer wheels travel longer arcs for the same steering input.
         const relative=front?Math.hypot(offset,curve*wheelbase):offset
         rotation[i]=(rotation[i]+drive.advance*relative/radius)%(2*PI)
-        drive.travel[i]=drive.road[i]-(body.position.y-s.height*.01)-
+        drive.travel[i]=(front&&opt.tricycle?(fl+fr)*.5:drive.road[i])-(body.position.y-s.height*.01)-
           side*track*sin(body.rotation.z)+(front?opt.front:opt.rear)*sin(body.rotation.x)
+        if(front&&opt.tricycle)drive.travel[1]=drive.travel[0]
       }
       spin.rotation.x=drive?rotation[i]:front?phase:rearPhase
     }

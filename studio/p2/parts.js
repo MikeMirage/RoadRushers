@@ -263,13 +263,13 @@ function fitWing(car,level){
     return
   }
   const twin=level===3
-  const micro=opt.id==='burbuja'
+  const micro=opt.id==='burbuja'||opt.tricycle
   const zSeat=micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
-  const small=opt.street==='europe'
+  const small=opt.street==='europe'||opt.tricycle
   const mount=opt.formula?.159:small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
   const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
   const seat=ray.intersectObjects(deck,false)[0].point.y
-  const zCenter=micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
+  const zCenter=opt.tricycle?fit.back-.116:micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
   const height=seat+(fit?(twin?.37:.25):twin?.532:.32)+(truck?.064:0)
   const node=detachable(car,twin?'Doble plano':'Puente GT',0,height,zCenter)
   const span=opt.formula?(twin?.6:.558):small?Math.max(...opt.hull.map(r=>r[1]))*(twin?.996:.924):fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
@@ -323,7 +323,10 @@ function contourKit(car,aero){
   const {base,front,rear,arch,rearArch=arch}=opt
   const mat=aero?m.Grafito:m.Esmalte,trim=aero?m.Franjas:m.Grafito
   unmount(body,['Labio delantero','Canto del splitter','Faldón de estribo','Perfil inferior'])
-  const y=base-(aero?.039:.024)
+  // The nose of an open fork ends well above the projecting front tyre.
+  // Follow the raised edge while keeping the passenger steps down low.
+  const sillY=base-(aero?.039:.024)
+  const chin=opt.tricycle?.619:base,y=chin-(aero?.039:.024)
   const lip=detachable(car,aero?'Divisor de competición':'Faldón deportivo',0,y,nose)
   function fold(group,name,n,point,sign){
     for(const k of [0,1]){
@@ -336,22 +339,22 @@ function contourKit(car,aero){
   }
   for(const s of sides){
     const end=front+arch*1.105
-    const path=u=>u<=.75?capAt(nose,s*u/.75,base+.014):sidePt(lerp(nose,end,4*u-3),base+.014,s)
+    const path=u=>u<=.75?capAt(nose,s*u/.75,chin+.014):sidePt(lerp(nose,end,4*u-3),chin+.014,s)
     fold(lip,'Plano',40,(u,v,h)=>{
       const [x,,z]=path(u),a=path(max(u-.0125,0)),b=path(min(1,u+.0125))
       const angle=u===0?0:Math.atan2(a[2]-b[2],s*(b[0]-a[0]))
       const d=lerp(-.029,v===0?0:(aero?.082:.047)*(1-.42*u**3),v)
-      return [x+s*sin(angle)*d,h*(base+.023-y),z+cos(angle)*d-nose]
+      return [x+s*sin(angle)*d,h*(chin+.023-y),z+cos(angle)*d-nose]
     },s)
-    const z0=rear+rearArch*1.081,z1=front-arch*1.081
+    const z0=rear+rearArch*1.081,z1=opt.tricycle?.45:front-arch*1.081
     fold(body,'Talonera',28,(u,v,h)=>{
       const d=lerp(-.048,(aero?.077:.043)*(.68+.32*sin(PI*u)),v)
       const [x,,z]=sidePt(lerp(z0,z1,u),base+.018,s,d)
-      return [x,lerp(y,base+.041-.015*v,h),z]
+      return [x,lerp(sillY,base+.041-.015*v,h),z]
     },s)
     if(aero){
       for(let k=0;k<2;k++)patch(lip,'Canard',k?trim:mat,14,3,(u,v)=>{
-        const z=lerp(nose-.054,end+.05,u),h=base+.107+.105*k+.076*u*u-.021*v
+        const z=lerp(nose-.054,end+.05,u),h=chin+.107+.105*k+.076*u*u-.021*v
         const [x,,d]=sidePt(z,h,s,lerp(-.016,.032+.051*sin(u*PI),v))
         return [x,h-y,d-nose]
       },[0,1,0])
@@ -374,15 +377,21 @@ function fitBodykit(car,level){
   if(level===2){
     // Leave the centre inlet and the main lamp sightlines clear. The lamp
     // rack unbolts in one piece on impact, including all four reflectors.
-    const y=fit?base+.207:truck?.444:evo?.366:road?.316:.371
-    const pod=detachable(car,'Rampa de faros',0,y,nose+(fit?.12:truck?.231:.136))
-    const factor=opt.formula?.625:opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
+    const y=opt.tricycle?opt.h+.112:fit?base+.207:truck?.444:evo?.366:road?.316:.371
+    const pod=detachable(car,'Rampa de faros',0,y,opt.tricycle?opt.cabin.high[1]-.031:nose+(fit?.12:truck?.231:.136))
+    const factor=opt.tricycle?.75:opt.formula?.625:opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
     const size=fit?.092*factor:truck?.131:road?.094:.109
     const cross=-size-.024
     const half=fit?.717*factor:.896
     tube(pod,'Traviesa',ink,[-half,cross,0],[half,cross,0],.033,12)
     for(const s of sides){
-      if(fit){
+      if(opt.tricycle){
+        // Crossbar and saddles straddle the two canopy rails above the visor.
+        const x=s*.328
+        box(pod,'Zapata de capota',ink,x,-.188,-.091,.107,.054,.214,.015)
+        tube(pod,'Soporte',ink,[x,-.182,-.149],[x,cross,0],.022)
+        tube(pod,'Tirante',m.Aluminio,[x,-.173,-.014],[s*.482,cross,0],.016)
+      }else if(fit){
         const anchor=(x,dy)=>{
           const [px,,z]=fit.capAt(nose,s*x*(opt.formula?.287:1)/fit.width(nose),y+cross+dy,-.041)
           return [px,cross+dy,z-pod.position.z]
@@ -401,7 +410,7 @@ function fitBodykit(car,level){
         const lamp=tube(pod,'Luz de tramo',m.Faros,[x,0,z+.037],[x,0,z+.052],size*.83,20,size*.797)
         lights.push({o:lamp,s,amplitude:.28})
       }
-      for(const z of [rear,front]){
+      for(const z of opt.tricycle?[rear]:[rear,front]){
         const top=base+.169,at=z-(z===rear?opt.rearArch??arch:arch)*1.075
         const x=s*((z===rear?opt.rearAxle??axle:axle)+(fit?0:.029))
         const w=z===rear?opt.rearWidth??width:width

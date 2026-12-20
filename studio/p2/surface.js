@@ -117,13 +117,14 @@ export function createStudio(renderer,scene){
   }
   return {
     halo,beam,night:garageLighting(scene,[sky,key,fill,edge],floor.material),
-    carShadow(visible){for(const patch of ao)patch.visible=visible},
+    carShadow(visible){for(const patch of ao)patch.visible=visible&&patch.userData.used!==false},
     bind({wheels,opt}){
       ao[0].scale.set(opt.axle*3.35,(opt.front-opt.rear)*1.94,1)
-      wheels.forEach(({pivot},i)=>{
+      ao.forEach((patch,i)=>{patch.visible=patch.userData.used=i<=wheels.length})
+      wheels.forEach(({pivot,width,radius},i)=>{
         const patch=ao[i+1]
         patch.position.x=pivot.position.x;patch.position.z=pivot.position.z
-        patch.scale.set(opt.width*2.35,opt.radius*2.32,1);patch.material.opacity=.79
+        patch.scale.set((width??opt.width)*2.35,(radius??opt.radius)*2.32,1);patch.material.opacity=.79
       })
     },
     apply(s){
@@ -226,7 +227,9 @@ export function finishCar(car,studio){
     surfaceShader(coat,u,false)
   }
   const glass=[]
-  body.traverse(o=>{
+  // Painted fork panels sit on a steering pivot outside the sprung body.
+  const panels=car.opt.tricycle?car.root:body
+  panels.traverse(o=>{
     if(!o.isMesh)return
     if(replacements.has(o.material))o.material=replacements.get(o.material)
     if(o.material===m.Cristal && !o.name.includes('Espejo')){

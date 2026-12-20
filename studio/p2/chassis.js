@@ -84,7 +84,18 @@ export function installChassis(car,back,nose,batch,roof){
     const height=Math.min(h,cap-bottom)
     if(height>0)box(name,tint,0,bottom+height*.5,z,w,height,d,Math.min(edge,height*.45))
   }
-  if(o.formula){
+  if(o.tricycle){
+    floorPanel('Piso de pasajeros',carbon,y+.028,-.196,.741,.088,1.429,.018)
+    box('Motor trasero',steel,0,y+.094,z,.451,.201,.374,.032)
+    rod('Eje trasero',steel,[-.492,r,z],[.492,r,z],.042)
+    for(const s of sides){
+      rod('Larguero',steel,[s*.322,y+.045,z-.322],[s*.322,y+.045,.49],.027)
+      rod('Columna',steel,[s*.322,y+.045,.49],[s*.166,.671,.922],.027)
+      rod('Cuna del manillar',carbon,[s*.166,.671,.922],[s*.166,.673,f+.012],.031)
+      rod('Torreta',steel,[s*.35,y+.105,z],[s*.331,.489,z-.067],.044)
+      rod('Escape trasero',chrome,[s*.188,y+.081,z],[s*o.outletX,o.outletY,back+.038],.029)
+    }
+  }else if(o.formula){
     // The chassis is a narrow safety cell. Both pairs of dampers pivot
     // inboard, with links running out to the exposed steering carriers.
     floorPanel('Suelo del habitáculo',carbon,y+.059,.045,.48,.105,1.341,.022)
@@ -263,7 +274,13 @@ export function installChassis(car,back,nose,batch,roof){
       const mesh=flush(g,name+' '+label,false)
       links.push({mount,hub,pivot,span,mesh})
     }
-    link('Amortiguador',top,foot,'damper')
+    if(o.tricycle&&front){
+      for(const k of sides)link('Horquilla',[k*.166,.672,a-.045],[k*.166,0,0],'damper')
+      rod('Eje de horquilla',steel,[-.188,0,0],[.188,0,0],.034)
+      flush(pivot,'Portamangueta central')
+      continue
+    }
+    link('Amortiguador',o.tricycle?[s*.331,.489,z-.067]:top,foot,'damper')
     if(full){
       link('Palier',[s*.11,diffY,a],[-s*(knuckle-.045),0,0],'shaft')
       for(const side of sides)link('Brazo inferior',[s*(o.formula?.132:rearBeam(a)?.109:.31),y+.053,a+side*.204],[-s*knuckle,-.134,o.street?side*.024:0],'control')

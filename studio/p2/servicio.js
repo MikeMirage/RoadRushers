@@ -22,6 +22,13 @@ export function serviceCars(model){
   {street:'service',poster:true,round:true,doors:4,spokes:6,bank:[8,1],
    description:'Taxi V8 de cuatro puertas con damero, defensas de patrulla y un luminoso sobre el techo.',
    arc:.05,plateY:.482,outletY:.226,outletX:.598,tip:[.073,.123],bend:[.117,.061,.127,.057]})
+ model('sabai','Sabai 3','Tuk tuk','098079 fdb937 f3df99 e54e38','TUK303',
+  [-1.51,1.433,1.659,.238,.137,.563,.164],[-.91,1.073],
+  [[-1.51,.563,.914,.918],[-1.38,.668,.947,.954],[-1.174,.702,.864,.897],[-.916,.711,.743,.824],[-.627,.688,.585,.638],[-.313,.64,.364,.412],[.121,.623,.349,.395],[.408,.621,.388,.44],[.588,.603,.518,.552],[.785,.591,.895,.937],[1.01,.566,.951,.974],[1.193,.487,.932,.957],[1.31,.426,.868,.911],[1.433,.348,.902,.949]],
+  [-1.406,1.086,.54,-1.288,.788,.532,.055,.092],
+  {street:'service',poster:true,tricycle:true,round:true,doors:0,spokes:6,bank:[1,1],
+   description:'Triciclo de pasajeros con dirección central, horquilla de doble brazo y capota de lona.',
+   arc:.063,plateY:.554,outletY:.236,outletX:.346,tip:[.058,.127],bend:[.095,.072,.056,.071],rearArch:.311,rearAxle:.596,rearRadius:.261,rearWidth:.175})
 }
 const {PI,sin,cos,min,max}=Math
 export function serviceHeight(o,z,t,y,f){
@@ -73,6 +80,7 @@ function lettering(letters,face,axis,ink,patch,x,y,h,d,sign=1,parent){
  }
 }
 export function serviceTrim(c,a){
+ if(c.opt.tricycle)return tukTrim(c,a)
  if(c.opt.id==='metro-v8')return taxiTrim(c,a)
  if(c.opt.id==='sorbet')return iceCreamTrim(c,a)
  const {opt:o,body,sides,paint,accent:A,metal,ink,frame,glass,voidM:black,white,amber,tail,ruby,guide,red,
@@ -307,4 +315,63 @@ function taxiTrim(c,a){
    outlet(s*.598,.226,.051)
  }
  highStop(.816)
+}
+
+function tukTrim(c,a){
+ const {opt:o,body,sides,paint,seat,accent:A,metal,ink,frame,glass,white,amber,tail,ruby,guide,
+        box,bar,cabin,relief,surface,detachable,sidePt,mix,stops,top}=c
+ const {front,rear,fore,aft,up,patch,insert,projector,diode,dir,ring,oval,hood,outlet,highStop,D,seam}=a
+ for(const s of sides){
+   const p=dir(front,s),q=dir(rear,s),axis=[s,0,0],side=(z,y,d)=>sidePt(z,y,s,d)
+   const pillar=(u,v,d)=>cabin.side(s,u,v,d)
+   const cover=(u,v,d)=>pillar(u,.857+v*.143,d)
+   relief('Faldón de capota',A,19,3,cover,axis,.036,-.023)
+   patch('Ribete de capota',ink,cover,axis,.004,.993,.036,.122,.041,19,1)
+   for(const x of [.012,.556,.993]){
+     const [a,b,z]=pillar(x,0,.003)
+     const [xx,h,zz]=pillar(x,.963,.008)
+     bar('Arco de techo',ink,[a,b-.019,z],[xx,h,zz],.031,body,10)
+     bar('Abrazadera cromada',metal,[a,b-.023,z],[mix(a,xx,.18),mix(b,h,.18),mix(z,zz,.18)],.036,body,10)
+   }
+   insert('Lateral de lona',A,pillar,axis,0,.113,.083,.851,.022,5,5,-.019)
+   insert('Pasamanos',metal,pillar,axis,.015,.119,.416,.464,.027,3,2,.02)
+   bar('Protección lateral',metal,[s*.575,.788,-1.188],[s*.562,.691,-.138],.028)
+   bar('Apoyo',ink,[s*.562,.691,-.138],[s*.563,.34,-.103],.023)
+   insert('Estribo',ink,side,axis,-.539,.52,.175,.234,.063,13,2,-.075)
+   insert('Borde cromado',metal,side,axis,-.511,.489,.19,.203,.067,12,1,.054)
+   const root=hood(s*.509,.976),g=detachable('Retrovisor',...root)
+   bar('Pie de espejo',metal,[0,-.033,0],[s*.218,.225,.073],.015,g,8)
+   box('Coquilla',paint,s*.226,.242,.074,.153,.128,.051,.023,g)
+   box('Espejo',metal,s*.226,.245,.047,.136,.102,.014,.005,g)
+   oval('Cerco de faro',metal,p,fore,.222,.732,.108,.104,.033,8,.017,body,-.012)
+   projector(p,s,.222,.732,.069,1,.057)
+   insert('Intermitente',amber,p,fore,.179,.281,.845,.866,.024,5,2,.003)
+   insert('Alojamiento de piloto',ink,q,aft,.324,.511,.414,.763,.037,5,6,-.014)
+   oval('Intermitente',amber,q,aft,.419,.673,.075,.059,.053,6,.012,body,.025)
+   oval('Cuerpo de piloto',ruby,q,aft,.419,.529,.081,.086,.05,5,.008,body,.035)
+   oval('Freno',tail,q,aft,.419,.529,.058,.065,.062,5,.018)
+   ring('Posición',guide,q,aft,.419,.529,.076,.079,.064,.164,16)
+   stops.push(q(.419,.529,.078))
+   outlet(s*o.outletX,o.outletY,.037)
+   for(let k=0;k<3;k++)insert('Entrada lateral',ink,side,axis,-1.315,-1.028,.719+k*.038,.737+k*.038,.018,9,1,-.008)
+ }
+ insert('Junquillo frontal',A,front,fore,-.317,.317,.871,.887,.016,15,2,-.011)
+ const wf=(t,y,d)=>cabin.screen(1,t,y,d)
+ bar('Limpia',ink,wf(-.31,.062,.027),wf(.066,.298,.029),.009)
+ bar('Escobilla',ink,wf(-.221,.238,.041),wf(.458,.373,.036),.014)
+ insert('Paragolpes',metal,rear,aft,-.524,.524,.294,.354,.063,17,2,-.011)
+ insert('Franja',A,rear,aft,-.516,.516,.797,.847,.014,17,1,-.012)
+ for(let i=0;i<4;i++)insert('Lama de motor',ink,rear,aft,-.257,.257,.651+.032*i,.668+.032*i,.024,11,1,-.004)
+ for(const [name,w,h,z] of [['Conductor',.493,.576,.223],['Banqueta',1.019,.751,-.812]]){
+   box(name+' · pedestal',ink,0,h-.162,z,w-.09,.284,.367,.039)
+   box(name+' · asiento',seat,0,h,z,w,.124,.438,.051)
+   box(name+' · respaldo',seat,0,h+.202,z-.19,w,.417,.128,.053,body,-.147)
+   box(name+' · ribete',A,0,h-.021,z,w+.007,.024,.444,.011)
+ }
+ bar('Manillar',metal,[0,.448,.565],[0,.973,.642],.032)
+ bar('Manillar',metal,[-.262,.974,.642],[.262,.974,.642],.019)
+ for(const s of sides)bar('Puño',ink,[s*.217,.974,.642],[s*.342,.974,.642],.031)
+ box('Piso',ink,0,.364,.039,1.08,.044,.678,.019)
+ for(const y of [.765,.834])insert('Moldura frontal',metal,front,fore,-.098,.098,y-.011,y+.011,.031,6,1,-.014)
+ highStop(.884)
 }

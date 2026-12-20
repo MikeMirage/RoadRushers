@@ -27,13 +27,15 @@ export function inspectVehicle(model){
   });
   if(degenerate)errors.push(`${degenerate} degenerate triangles`);
   if(collapsedPaintUVs)errors.push(`${collapsedPaintUVs} collapsed wrapping UV triangles`);
-  if(model.wheels.length!==4||model.frontWheels.length!==2)errors.push('invalid wheel pivots');
+  const tricycle=model.serviceCar?.opt.tricycle;
+  if(model.wheels.length!==(tricycle?3:4)||model.frontWheels.length!==(tricycle?1:2))errors.push('invalid wheel pivots');
+  if(tricycle&&model.frontWheels[0]?.position.x!==0)errors.push('off-centre fork');
   for(const name of ['trail-rear-left','trail-rear-right','exhaust-left','exhaust-right'])if(!model.sockets[name])errors.push(`missing ${name}`);
   for(const slot of ['exterior-paint','secondary-paint','windows','rubber','rims','taillights'])if(!materials.has(slot)&&slot!=='secondary-paint')errors.push(`missing ${slot}`);
   if(Math.abs(box.min.y)>.002)errors.push(`ground contact ${box.min.y}`);
   const budget=model.vehicle.handling||model.group.userData.chassis?45000:12000;
   if(triangles>budget)errors.push(`triangle budget ${triangles}/${budget}`);
-  return {id:model.vehicle.id,name:model.vehicle.name,batch:model.vehicle.batch,axes:'+Y up, +Z forward',dimensions:size.toArray().map(n=>+n.toFixed(4)),triangles,primitives:meshes.length,materials:[...materials],wheelPivots:4,steeringPivots:2,sockets:Object.keys(model.sockets),uvLayout:model.vehicle.handling?'vehicle-space-planar':'panel-atlas-3x2',degenerateTriangles:degenerate,collapsedPaintUVs,errors,meshes,pass:!errors.length};
+  return {id:model.vehicle.id,name:model.vehicle.name,batch:model.vehicle.batch,axes:'+Y up, +Z forward',dimensions:size.toArray().map(n=>+n.toFixed(4)),triangles,primitives:meshes.length,materials:[...materials],wheelPivots:model.wheels.length,steeringPivots:model.frontWheels.length,sockets:Object.keys(model.sockets),uvLayout:model.vehicle.handling?'vehicle-space-planar':'panel-atlas-3x2',degenerateTriangles:degenerate,collapsedPaintUVs,errors,meshes,pass:!errors.length};
 }
 
 export async function runQA(){

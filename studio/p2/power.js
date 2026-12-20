@@ -263,12 +263,24 @@ export function installPower(car,kit={}){
     root.updateMatrixWorld(true)
     const decks=body.children.filter(o=>o.name==='Cubierta'&&o.isMesh)
     const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
+    if(opt.tricycle){
+      // The single seat opens onto the rear engine. Carry bolt-on intakes
+      // on a fixed shelf below the back window and above the licence plate.
+      for(const o of [...body.children])if(o.name==='Lama de motor')remove(o)
+      box(body,'Bandeja de motor',gunmetal,0,.658,rear-.071,.467,.043,.264,.017)
+      for(const s of sides)box(body,'Escuadra de motor',alloy,s*.193,.694,rear-.014,.044,.105,.115,.012)
+    }
     const z=opt.shell?opt.front:truck?1.54:road?1.06:hf?1.064:1.30
     const height=(x,z)=>{
       ray.ray.origin.set(x,3,z)
       return ray.intersectObjects(decks,false)[0]?.point.y??(truck?1.11:road?.79:hf?.78:.93)
     }
     const fit=(x,z,len)=>{
+      if(opt.tricycle){
+        const f=frame(body,'Bancada',x*.54,.679,rear-.104)
+        f.rotation.y=PI;f.scale.setScalar(.53)
+        return f
+      }
       const a=height(x,z-len*.5),b=height(x,z+len*.5)
       const f=frame(body,'Bancada',x,Math.max((a+b)*.5,height(x,z)),z)
       f.rotation.x=Math.atan2(a-b,len)
@@ -340,7 +352,11 @@ export function installPower(car,kit={}){
     const y=opt.shell?opt.base+.14:opt.id==='c992'?.29:truck?.704:road?.435:hf?.342:.529
     const h=opt.shell?.17:opt.id==='c992'?.201:truck?.287:hf?.149:road?.203:.241
     const w=car.panels?.682:road?.692:.831
-    const f=frame(body,'Intercooler',0,y,front+.011)
+    const f=frame(body,'Intercooler',0,opt.tricycle?.791:y,front+.011)
+    if(opt.tricycle){
+      for(const o of [...body.children])if(o.name==='Moldura frontal')remove(o)
+      f.scale.set(.274,.663,.689)
+    }
     box(f,'Carcasa',dark,0,0,-.019,w+.012,h+.01,.085,.031)
     box(f,'Fondo de rejilla',black,0,0,.018,w-.031,h-.014,.027,.012)
     const rows=hf?5:7
@@ -434,7 +450,7 @@ export function installPower(car,kit={}){
       const tips=opt.id==='p1'||opt.id==='zen'||((opt.record||opt.street)&&offset<.1)?(exhaust===3?[.066,.197]:[exhaust===1?0:.099]):opt.id==='woking'?(exhaust===3?[.059,.177]:[exhaust===1?0:.096]):
         exhaust===3?[offset-.061,offset+.095]:[offset]
       for(const s of exhaust===1?[1]:sides)for(const x of tips){
-        const r=exhaust===3?.06:.077
+        const r=opt.tricycle?(exhaust===3?.043:.051):exhaust===3?.06:.077
         const z=car.panels.rearPt(s*x,y,.071)[2]
         outlet(body,s*x,y,z,-s*(opt.id==='c992'?.214:.095),r)
       }
@@ -460,6 +476,14 @@ export function installPower(car,kit={}){
   }
   function underbody(){
     const y=opt.base-.017
+    if(opt.tricycle){
+      for(const s of sides){
+        box(body,'Perfil inferior',dark,s*.564,y+.021,-.034,.054,.047,.934,.011)
+        box(body,'Tubo de neón',rails,s*.564,y,-.034,.033,.026,.886,.01)
+        box(body,'Neón transversal',rails,0,y,-.034+s*.434,1.116,.024,.03,.01)
+      }
+      return
+    }
     const side=car.panels?car.panels.width(0)-.042:truck?.917:road?.818:hf?.883:.93
     for(const s of sides){
       const z=(s>0?front:rear)-s*(truck?.11:.103),length=(opt.front-opt.rear)-2*opt.arch-.098

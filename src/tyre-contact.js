@@ -73,6 +73,7 @@ export class VehicleContacts {
     this.mesh.renderOrder=-1;
     this.point=new T.Vector3();
     this.corners=Array.from({length:4},()=>({}));
+    this.triangle=this.corners.slice(0,3);
     scene.add(this.mesh);
   }
   bindFleet(fleet){
@@ -116,7 +117,7 @@ export class VehicleContacts {
     const sin=Math.sin(pose.heading),cos=Math.cos(pose.heading);
     const root=model.group,wheels=model.wheels;
     this.level=(pose.groundY??pose.y)+.041;
-    if(this.loose&&root.userData.travel&&wheels?.length===4){
+    if(this.loose&&root.userData.travel&&(wheels?.length===4||wheels?.length===3)){
       this.seatWheels(model,pose,opacity);
     }else if(opacity){
       // Sealed circuits keep their physics and ride height. Follow the
@@ -150,10 +151,10 @@ export class VehicleContacts {
     if(up<.58)return;
     const {travel,wheelbase}=root.userData;
     if(!travel)return;
-    const pt=this.point;
+    const pt=this.point,tri=wheels.length===3,corners=tri?this.triangle:this.corners;
     let high=-Infinity,low=Infinity,valid=0;
-    for(let i=0;i<4;i++){
-      const w=wheels[i],pivot=w.parent,p=pivot.position,c=this.corners[i];
+    for(let i=0;i<wheels.length;i++){
+      const w=wheels[i],pivot=w.parent,p=pivot.position,c=corners[i];
       const r=w.userData.radius;
       c.valid=false;
       if(!w.visible||!pivot.visible||!r)continue;
@@ -181,16 +182,17 @@ export class VehicleContacts {
     // When opposing wheels would hit both stops, let the chassis follow
     // just enough of the ground plane to fit within the available stroke.
     // A wheel extending over a void never drags the body down with it.
-    if(valid===4&&model.bodyRig&&high-low>2*travel){
+    if(valid===wheels.length&&model.bodyRig&&high-low>2*travel){
       let pitch=0,roll=0;
-      for(const c of this.corners){
+      for(const c of corners){
+        // With a single front hub the rear axle alone determines bank.
         const err=c.target-c.corner;
-        pitch+=Math.sign(c.z)*err/(2*wheelbase);
-        roll+=err/(4*c.x);
+        pitch+=tri&&c.z>0?err/wheelbase:Math.sign(c.z)*err/(2*wheelbase);
+        if(c.x!==0)roll+=err/((tri?2:4)*c.x);
       }
       pitch=clamp(pitch,-.14,.14);roll=clamp(roll,-.14,.14);
       let blend=0;
-      for(const a of this.corners)for(const b of this.corners){
+      for(const a of corners)for(const b of corners){
         const over=a.target-a.corner-(b.target-b.corner)-2*travel;
         if(over>0){
           const slope=pitch*(a.z-b.z)+roll*(a.x-b.x);
@@ -201,16 +203,16 @@ export class VehicleContacts {
       model.bodyRig.rotation.x-=pitch;
       model.bodyRig.rotation.z+=roll;
       high=-Infinity;low=Infinity;
-      for(const c of this.corners){
+      for(const c of corners){
         c.corner+=c.z*pitch+c.x*roll;
         high=Math.max(high,c.target-c.corner);
         low=Math.min(low,c.target-c.corner);
       }
     }
-    const lift=clamp(Math.max(high-travel,Math.min(0,low+travel)),valid===4?-.115:0,.115);
+    const lift=clamp(Math.max(high-travel,Math.min(0,low+travel)),valid===wheels.length?-.115:0,.115);
     if(model.bodyRig)model.bodyRig.position.y+=lift;
-    for(let i=0;i<4;i++){
-      const c=this.corners[i];
+    for(let i=0;i<wheels.length;i++){
+      const c=corners[i];
       if(!c.valid)continue;
       const w=wheels[i],pivot=w.parent,p=pivot.position,r=w.userData.radius;
       p.y=clamp(c.target,c.corner+lift-travel,c.corner+lift+travel);

@@ -57,7 +57,7 @@ for(const id of promoted)test(id+' is obtainable, selectable, drivable and has a
     assert.equal(rig.group.userData.chassis,id);
     assert.equal(rig.group.userData.wheelbase,v.handling.wheelbase);
     assert.ok(v.bodyWidth>1&&v.bodyLength>v.bodyWidth);
-    assert.equal(rig.serviceCar.wheels.length,4);
+    assert.equal(rig.serviceCar.wheels.length,spec.tricycle?3:4);
     assert.ok(rig.damageParts.length>0);
   }finally{rig.dispose();}
   assert.equal(skins[id].length,20);

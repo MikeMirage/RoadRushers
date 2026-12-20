@@ -52,7 +52,7 @@ for(const o of series)test(o.name,()=>{
        assert.ok(hit?.object.material===car.materials.Placa,id+' / '+hit?.object.name)
      }
    }
-   assert.equal(car.wheels.length,4)
+   assert.equal(car.wheels.length,o.tricycle?3:4)
    assert.ok(car.lights.length>=2&&car.stops.length>=3)
    assert.ok(car.loose.length>=2)
    if(i===2)assert.equal(car.lights.filter(l=>l.amplitude===.28).length,4)
