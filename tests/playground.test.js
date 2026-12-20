@@ -56,8 +56,7 @@ test('all presets and a custom assembly are available together without duplicati
   assert.deepEqual(japan.map(t=>t.id),['fuji-lake','fuji-pass','fuji-train']);
   const brasil=tracks.filter(t=>t.brasil);
   assert.deepEqual(brasil.map(t=>t.id),['brasil-costa','brasil-quedas','brasil-lama']);
-  assert.deepEqual(tracks.filter(t=>t.pro).map(t=>t.id),['prl-lombardia-v1']);
-  assert.equal(tracks.length,1+brasil.length+japan.length+forests.length+TRACKS.length+KIT_PRESETS.length+COMMUNITY_TRACKS.length+stages.length+winter.length);
+  assert.equal(tracks.length,brasil.length+japan.length+forests.length+TRACKS.length+KIT_PRESETS.length+COMMUNITY_TRACKS.length+stages.length+winter.length);
   for(const stage of [...stages,...winter,...forests,...japan,...brasil])assert.equal(playgroundTracks(stage).length,tracks.length);
   const custom=kitConfig(KIT_PRESETS[0].pieces,'Mi test','custom-test');assert.equal(playgroundTracks(custom).at(-1).id,custom.id);
   assert.equal(playgroundTracks(TRACKS[0]).length,tracks.length);

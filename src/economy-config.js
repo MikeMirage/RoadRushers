@@ -49,7 +49,7 @@ export function usefulCardsLeft(s,id){
  return Math.max(0,unlock+upgrades-(s.cards[id]||0));
 }
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
-export const FREE_TRACKS=['prl-lombardia-v1','world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
+export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
 /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
 export function upgradedVehicle(vehicle,level=1,cap=5,components){
  const n=Math.max(1,Math.min(5,level,cap));

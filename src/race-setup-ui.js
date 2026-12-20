@@ -24,37 +24,35 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
   const stepNames=[rally?'Tramo':'Circuito','Reglas','Coche'];
   const terrain={sand:'Arena',snow:'Nieve',mud:'Barro',forest:'Bosque'}[rally];
   const rallyIds=new Set(tracks.filter(t=>stageType(t)).map(t=>t.id));
-  const widths=(track.pro?['original']:['original',12,14,16]).map(width=>({width,...makeRaceTrack(track,width)})),chosen=widths.find(w=>w.width===options.width)||widths[0];
+  const widths=['original',12,14,16].map(width=>({width,...makeRaceTrack(track,width)})),chosen=widths.find(w=>w.width===options.width)||widths[0];
   const preview=circuitPreview(chosen.config||track),category=carCategory(options.carCategory),eligible=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory),index=SETUP_STEPS.indexOf(step);
   const forecastIcon={clear:'sun',rain:'cloud-rain',fog:'cloud-fog',snow:'cloud-snow',sunset:'cloud-sun'}[options.weather==='track'?track.weather:options.weather]||'sun';
   const fieldIcons={theme:'sun',trackId:'path',carCategory:'car-profile',mode:options.mode==='race'?'flag-checkered':'timer',laps:'arrow-clockwise',count:'users-three',difficulty:'gauge',interaction:'intersect',fieldLevels:'sliders-horizontal',surface:'road-horizon',weather:forecastIcon,width:'arrows-horizontal',pace:'gauge',camera:'camera'};
   const select=(key,label,values)=>{
     const option=([id,name,disabled])=>`<option value="${esc(id)}" ${options[key]===id?'selected':''} ${disabled?'disabled':''}>${esc(name)}</option>`;
     const gpIds=new Set(tracks.filter(t=>t.gp).map(t=>t.id));
-    const proIds=new Set(tracks.filter(t=>t.pro).map(t=>t.id));
     const group=(label,filter)=>{
       const list=values.filter(([id])=>filter(id));
       return list.length?`<optgroup label="${label}">${list.map(option).join('')}</optgroup>`:'';
     };
     const choices=key==='trackId'&&(gpIds.size||rallyIds.size)?
-      group('Circuitos Pro · Boxes',id=>proIds.has(id))+
       group('GP mundiales · 1–2 km',id=>gpIds.has(id))+
       group('Rally · terreno abierto',id=>rallyIds.has(id))+
-      group('Circuitos y creaciones',id=>!gpIds.has(id)&&!rallyIds.has(id)&&!proIds.has(id)):values.map(option).join('');
+      group('Circuitos y creaciones',id=>!gpIds.has(id)&&!rallyIds.has(id)):values.map(option).join('');
     return `<label class="setup-field setup-field-${key}"><span class="setup-field-caption" title="${label}">${clubIcon(fieldIcons[key])}<span class="sr-only">${label}</span></span><select data-playground="${key}">${choices}</select></label>`;
   };
   const recap=`${esc(track.name)} · ${options.mode==='race'?`${track.pointToPoint?'Salida a meta':options.laps+(options.laps===1?' vuelta':' vueltas')} · ${options.count} coches`:'Entrenamiento'}`;
   const error=track.editorError||chosen.error;
   const map=circuitPreview(chosen.config||track,{adaptive:true});
   const forecast=WEATHER[options.weather==='track'?track.weather:options.weather]?.name||'Despejado';
-  const location=track.pro?track.subtitle:track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
+  const location=track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
   return `<section id="club-setup" class="club-setup hidden" role="dialog" aria-modal="true" aria-labelledby="club-setup-title">
     <div class="club-setup-card race-setup-screen ${all?'test-setup-screen':''}">
       <header class="race-setup-header"><button type="button" data-setup-back class="icon-button" aria-label="${index?'Volver al paso anterior':'Volver al inicio'}">${clubIcon('caret-right','icon-back')}</button>${clubWordmark()}<h1 id="club-setup-title">${all?'Partida rápida · pruebas':[rally?'Rally':'Circuito','Reglas','Coche'][index]}</h1><button type="button" data-play-action="close-setup" aria-label="Cerrar preparación de carrera">×</button></header>
       <nav class="race-setup-progress" aria-label="Preparar salida">${SETUP_STEPS.map((id,i)=>`<button type="button" data-setup-go="${id}" aria-label="${stepNames[i]}" title="${stepNames[i]}" ${i>index?'disabled':''} ${id===step?'aria-current="step"':''}><span>0${i+1}</span>${clubIcon(['path','sliders-horizontal','car-profile'][i])}${i<index?clubIcon('check'):''}</button>`).join('')}</nav>
       <section class="setup-circuit setup-body ${all||step==='circuit'?'':'hidden'}" data-setup-step="circuit" aria-label="Elegir circuito">
         <div class="setup-circuit-selector">${select('trackId',stepNames[0],tracks.map(t=>[t.id,`${t.name}${t.pointToPoint&&!t.japan&&!t.brasil?' · 4 min':''}${t.editorError?' · Revisar en editor':''}`]))}
-        ${track.pro?`<p class="setup-rally-rule"><b>Boxes · B</b> Con un 70 % de daño, solicita reparación antes de la próxima entrada o quedarás fuera de carrera.</p>`:rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
+        ${rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
         <div class="setup-map-panel" role="img" aria-label="Trazado de ${esc(track.name)}"><div class="setup-map-svg">${map.svg}</div></div>
         <div class="setup-track-facts"><div class="setup-track-location" title="Ubicación">${clubIcon('map-pin')}<strong>${esc(location)}</strong></div><div title="Distancia">${clubIcon('ruler')}<strong>${preview.length} <span>km</span></strong></div><div title="${esc(forecast)}" aria-label="Previsión: ${esc(forecast)}">${clubIcon(forecastIcon)}<strong class="sr-only">${esc(forecast)}</strong></div></div>
         <span class="sr-only">${availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id))).length} coches disponibles · ${tracks.length} circuitos</span>
@@ -82,7 +80,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
 
 
 // Rendered with the game's road, scenery and vehicles. Custom tracks keep their own SVG.
-const coursePhotos=new Set('prl-lombardia-v1 aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
+const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
 const briefs=new WeakMap();
 export function previewRacers(options,tracks,seed){
   const {circuit,settings,error}=resolvePlayground(options,tracks);
@@ -118,7 +116,6 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
     ${photo?`<img src="${esc(photo)}" alt="">`:''}
     <h2>${esc(track.name)}</h2>
     <div class="race-spline">${svg}</div>
-    ${track.pro?'<p class="pro-brief"><b>Boxes · B</b> Con un 70 % de daño o más, pide parada antes de la entrada para evitar la eliminación.</p>':''}
   </div><div class="preview-grid" aria-label="Participantes"></div>`);
   briefs.set(setup,{options,tracks,seed,many,duel});
   if(!open||!many)updateCarChoice(setup,options.vehicleId,league);

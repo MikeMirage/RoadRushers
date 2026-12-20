@@ -1,4 +1,3 @@
-import {createPit,proLimit,proAfterStep,proSection,proContact,proVehicle,serviceTick,pitDistance} from './pro-course.js';
 import {forestRoad,forestWeather,basin} from './sweden-stage.js';
 import {SURFACES} from './config.js';
 import { winterSites,springSnow,powderAt } from './winter-pass.js';
@@ -114,29 +113,13 @@ class RaceDrive extends DriveModel {
     return this.stepVehicle(dt,input,surface,weather,pace,brake,throttle);
   }
   applyImpact(hit){
-    if(this.pit){
-      const side=Math.sign(this.road.offset);
-      const tyres=hit.barrier&&proSection(this.circuit,this.road.progress).stack===side;
-      // Base panel wear on closing speed, never on speed along the wall.
-      const normal=hit.normalSpeed??17*hit.strength;
-      hit={...hit,strength:Math.min(1,normal/(tyres?21:17)),normalSpeed:normal};
-      if(hit.barrier)this.pit.impact={s:this.road.progress*this.circuit.length,side,tyres,normal};
-    }
     const wear=accumulateDamage(this,hit);
     if(wear===this.wear)return;
-    if(this.pit){
-      this.impaired=proVehicle(this.vehicle,wear.total);
-      this.pit.strike={...hit,drive:{x:this.x,z:this.z,heading:this.heading}};
-    }
-    else if(wear.severity>0&&this.wear?.severity!==wear.severity)
+    if(wear.severity>0&&this.wear?.severity!==wear.severity)
       this.impaired=impairedVehicle(this.vehicle,wear.severity);
     this.wear=wear;
   }
   contactSurface(surface,dt){
-    if(this.pit){
-      const off=proContact(this);
-      if(off)surface={...surface,grip:surface.grip*off.grip};
-    }
     if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
       const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress).water;
@@ -183,14 +166,6 @@ class RaceDrive extends DriveModel {
   reset(circuit,progress,offset){
     super.reset(circuit,progress,offset);
     this.wear=this.impaired=null;
-    this.pit=createPit(circuit);
-    if(this.pit){
-      // Only the local solver sees the run-off up to the current barrier.
-      // The shared public width stays the asphalt width for AI and rendering.
-      this.circuit=Object.create(circuit);
-      this.circuit.route=circuit.route??circuit;
-      this.circuit.widthAt=()=>2*proLimit(circuit,this.road);
-    }
     this.transmission=new AutoBox(this.vehicle.powertrain);
     this.stopHold=0;this.reversing=false;
     this.contactPulse=null;this.pulseCooldown=0;this.contactSlip=0;
@@ -201,14 +176,6 @@ class RaceDrive extends DriveModel {
     this.contactPulse={nx,nz,strength,trunk};this.pulseCooldown=.15;
   }
   stepVehicle(dt,input,surface,weather,pace,brake,throttle){
-    const previous=this.road.progress;
-    if(this.pit){
-      if(this.pit.phase!=='track'){serviceTick(this,dt);return this;}
-      if(this.pit.requested){
-        const speed=this.circuit.config.pro.pit.limit/3.6;
-        if(this.speed>Math.min(this.pit.trafficLimit,Math.sqrt(speed**2+12*pitDistance(this))))brake=true;
-      }
-    }
     // Only a continued brake command at a complete stop selects reverse.
     // The short neutral interval lets a player stop without backing up.
     const pedal=Number(brake)||0;
@@ -234,14 +201,13 @@ class RaceDrive extends DriveModel {
       const reach=Math.sign(along)*(original.handling?.wheelbase??2.1)*.5*Math.min(1,Math.abs(along)*4);
       this.applyImpact({x:this.x+.8*this.edgeNormalX+reach*Math.sin(this.heading),
         z:this.z+.8*this.edgeNormalZ+reach*Math.cos(this.heading),strength:this.edgeClosingSpeed/15,
-        barrier:true,normalSpeed:this.edgeClosingSpeed});
+        normalSpeed:this.edgeClosingSpeed});
     }
     if(this.reversing){
       const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
       this.driftAngle=Math.atan2(this.vx*fz-this.vz*fx,Math.max(.1,-this.vx*fx-this.vz*fz));
       this.slip=this.speed>3?Math.min(1,Math.abs(this.driftAngle)/.75):0;
     }
-    if(this.pit)proAfterStep(this,previous,dt);
     this.pulseCooldown=Math.max(0,this.pulseCooldown-dt);
     if(!this.respawned)this.transmission.step(dt,this.speed,throttle,this.braking);
     return this;
@@ -252,7 +218,6 @@ class RaceDrive extends DriveModel {
     pose.edgeImpact=this.edgeImpact;pose.edgeNormalX=this.edgeNormalX;pose.edgeNormalZ=this.edgeNormalZ;
     pose.contactPulse=this.contactPulse;
     pose.wear=this.wear;
-    pose.pit=this.pit;
     pose.damageTravel=this.distance;
     pose.damageTime=this.damageTime;
     pose.reversing=this.reversing;

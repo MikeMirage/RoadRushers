@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FIXED_STEP as dt} from '../src/timing.js';
-import {lombardiaCourse,LOMBARDIA_ID} from '../src/lombardia.js';
-import {raceCircuit} from '../src/pro-circuit.js';
-import {proSurface,proSection,proLimit,proRail,proContact,PRO_CRITICAL,requestPit} from '../src/pro-course.js';
-import {VEHICLES} from '../src/game-catalog.js';
-import {createDrive} from '../src/rally-drive.js';
-import {RaceSession,resolveCarContacts} from '../src/race.js';
-import {TestPilot} from '../src/test-pilot.js';
-import {League} from '../src/league.js';
-import {resolvePlayground,playgroundTracks} from '../src/playground.js';
-import {playerCourses} from '../src/course-roster.js';
+import '../studio/circuitos-reales/pruebas-web.mjs';
+const {FIXED_STEP:dt}=await import('../src/timing.js');
+const {lombardiaCourse,LOMBARDIA_ID}=await import('../src/lombardia.js');
+const {raceCircuit}=await import('../src/pro-circuit.js');
+const {proSurface,proSection,proLimit,proRail,proContact,PRO_CRITICAL,requestPit}=await import('../src/pro-course.js');
+const {VEHICLES}=await import('../src/game-catalog.js');
+const {createDrive}=await import('../src/rally-drive.js');
+const {RaceSession,resolveCarContacts}=await import('../src/race.js');
+const {TestPilot}=await import('../src/test-pilot.js');
+const {League}=await import('../src/league.js');
+const {resolvePlayground,playgroundTracks}=await import('../src/playground.js');
+const {playerCourses}=await import('../src/course-roster.js');
 
+const {developerMenu}=await import('../src/developer.js');
+const {currentCourses}=await import('../src/course-roster.js');
 const circuit=raceCircuit(lombardiaCourse());
 const {length:L}=circuit, {pit}=circuit.config.pro;
 const vehicle=VEHICLES.find(v=>v.id==='apex');
@@ -26,6 +29,16 @@ const at=(drive,s,offset=0,speed=0,sideways=false)=>{
   return drive;
 };
 const hit=(car,normalSpeed=17)=>car.applyImpact({x:car.x+1,z:car.z,normalSpeed,strength:1});
+
+test('Pages has one Pro course and a separate Developer entry for each kind of session',()=>{
+  const {league}=setup();
+  const view=developerMenu(league,new Set(),'coda',true,'home');
+  assert.deepEqual(currentCourses().filter(t=>t.pro).map(t=>t.id),[LOMBARDIA_ID]);
+  assert.deepEqual(playgroundTracks().filter(t=>t.pro).map(t=>t.id),[LOMBARDIA_ID]);
+  assert.match(view,/data-dev-track="prl-lombardia-v1"/);
+  assert.match(view,/data-dev-race="prl-lombardia-v1" data-qualify/);
+  assert.equal((view.match(/data-dev-race="prl-lombardia-v1"/g)||[]).length,2);
+});
 
 test('Lombardia uses the metric line, continuous grade, physical width and a single player entry',()=>{
   assert.equal(playerCourses(playgroundTracks()).filter(t=>t.id===LOMBARDIA_ID).length,1);

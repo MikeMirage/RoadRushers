@@ -13,7 +13,6 @@ export const PLAYGROUND_KEY='roadrushers.playground.v1';
 export const CIRCUIT_THEMES={basic:'Basic',grass:'Grass'};
 const grassRecipes=new Map();
 function applyCircuitTheme(track,theme){
-  if(track.pro)return;
   track.environmentTheme=theme;track.biome=theme==='grass'?'meadow':'workshop';
   if(theme==='basic'||stageType(track)){delete track.circuitDressing;return;}
   if(activeCircuitDressing({config:track}))return;
@@ -45,7 +44,6 @@ export function normalizePlayground(input={},tracks=playgroundTracks()){
   for(const [key,values]of Object.entries(choices))if(values.includes(input?.[key]))options[key]=input[key];
   if(!tracks.some(t=>t.id===options.trackId))options.trackId=tracks[0].id;
   const route=tracks.find(t=>t.id===options.trackId);
-  if(route?.pro)options.width='original';
   if(route?.pointToPoint||route?.singleLap)options.laps=1;
   return options;
 }

@@ -1,14 +1,15 @@
 // Ensayo de parrillas largas sin WebGL, guardados, créditos ni red.
 // Una sesión usa el mismo paso fijo, reglas, conductor y cronómetro que el juego.
 import assert from 'node:assert/strict';
-import {FIXED_STEP as dt} from '../../src/timing.js';
-import {LOMBARDIA_ID} from '../../src/lombardia.js';
-import {raceCircuit} from '../../src/pro-circuit.js';
-import {requestPit} from '../../src/pro-course.js';
-import {RaceSession} from '../../src/race.js';
-import {TestPilot} from '../../src/test-pilot.js';
-import {developerRace} from '../../src/developer.js';
-import {resolvePlayground} from '../../src/playground.js';
+import './pruebas-web.mjs';
+const {FIXED_STEP:dt}=await import('../../src/timing.js');
+const {LOMBARDIA_ID}=await import('../../src/lombardia.js');
+const {raceCircuit}=await import('../../src/pro-circuit.js');
+const {requestPit}=await import('../../src/pro-course.js');
+const {RaceSession}=await import('../../src/race.js');
+const {TestPilot}=await import('../../src/test-pilot.js');
+const {developerRace}=await import('../../src/developer.js');
+const {resolvePlayground}=await import('../../src/playground.js');
 
 const cases=[
   ['coda',4,1,'novice','clear','same-model',false],

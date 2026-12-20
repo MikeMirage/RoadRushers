@@ -1,4 +1,4 @@
-import {raceCircuit} from './pro-circuit.js';
+import { Circuit } from './circuit.js';
 import { createDrive,scoringProgress } from './rally-drive.js';
 import { RaceProgress } from './race.js';
 import { RaceGuide,RivalDriver } from './race-driver.js';
@@ -9,7 +9,7 @@ const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>
 
 /** Real AI laps in free air, interpolated into fifty explicitly fictional references. */
 export function estimateLeaderboard(context){
-  const circuit=raceCircuit(context.track);if(!circuit.closed)throw Error('Se necesita un circuito cerrado para estimar vueltas.');
+  const circuit=new Circuit(context.track);if(!circuit.closed)throw Error('Se necesita un circuito cerrado para estimar vueltas.');
   const random=seeded(parseInt(fingerprint(context.category),36)),guide=new RaceGuide(circuit),lapCount=Math.max(3,context.laps);
   const slot=Math.max(0,context.count-1),behind=context.mode==='race'?3+Math.floor(slot/2)*5.1+(slot%2)*.5:0;
   const u=((1-behind/circuit.length)%1+1)%1,lane=context.mode==='race'?Math.min(2.4,circuit.widthAt(u)*.23):0;

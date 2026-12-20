@@ -155,10 +155,6 @@ function reportActions(label,exit){
 }
 
 export function renderSessionResult(r,recorded=false){
-  if(r.eliminated)return `<div class="report-header"><div><span class="eyebrow">${esc(r.context.track.name)} · DAÑO CRÍTICO</span>
-    <h2 tabindex="-1">Eliminado por daños</h2></div></div>
-    <div class="report-body"><p>Pasaste la entrada de boxes con un 70 % de daño o más. Solicita una parada con el botón Boxes o la tecla B antes de llegar.</p>
-    <p>Esta salida no puntúa. Puedes volver a intentarlo.</p></div>${reportActions('Reintentar',r.developerCourse?'Salir a Developer':'Volver')}`;
   const back=recorded?`<button type="button" class="report-close" data-result="summary" aria-label="Volver al resumen">${icon('<path d="m15 5-7 7 7 7"/>')}</button>`:'';
   if(r.developerCourse&&r.racers?.length)return `<div class="report-header">${back}<div><span class="eyebrow">${r.qualifying?'CLASIFICATORIA':'CARRERA'} · ${esc(r.developerCourse)}</span><h2 tabindex="-1">P${r.position} / ${r.racers.length} · ${time(r.totalTime)}</h2></div></div>
     <div class="report-body" tabindex="0">${lapStrip(r)}${fieldPanel(r)}</div>${reportActions(r.qualifying?'Repetir clasificatoria':'Revancha','Salir a Developer')}`;
