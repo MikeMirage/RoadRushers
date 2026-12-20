@@ -85,3 +85,15 @@ test('results show every actual lap and clearly label fictional world rankings',
   r.tab='ranking';r.leaderboard={status:'ready',entries:Array.from({length:50},(_,i)=>({id:`ai-${i}`,name:i===0?'<script>':`IA ${i}`,bestLap:20+i,totalTime:70+i}))};
   html=renderSessionResult(r);assert.ok(html.includes('PROVISIONAL · ESTIMACIÓN IA'));assert.ok(html.includes('No hay resultados de jugadores reales'));assert.ok(html.includes('IA · FICTICIO'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));
 });
+
+test('every session report keeps one exit before retry and reserves back for recorded runs',()=>{
+  const report=createReport({context:ctx(),lapTimes:[29,25,27],totalTime:81,records:new ResultRecords(memory()),position:2});
+  for(const extra of [{},{developerCourse:'Atlas'},{practiceSection:'Recta final'},{context:{...report.context,mode:'practice'}}]){
+    for(const recorded of [true,false]){
+      const html=renderSessionResult({...report,...extra},recorded);
+      assert.equal(html.includes('data-result="summary"'),recorded);
+      assert.equal(html.match(/data-result="hub"/g)?.length,1);
+      assert.match(html,/class="report-actions race-actions">\s*<button[^>]*data-result="hub"[^>]*>Salir<\/button>\s*<button[^>]*data-result="retry"/);
+    }
+  }
+});

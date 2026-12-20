@@ -313,14 +313,13 @@ body dialog.economy-celebration,#result-content.session-result-modal{
   .pit-modes .pit-banner{min-height:clamp(145px,21vh,240px)}
 }
 body[data-club-drive=true]:is([data-state=running],[data-state=countdown],[data-state=paused]) .timing{
-  position:fixed;inset:var(--hud-top) auto auto var(--hud-left);height:72px;border:var(--ta-line);border-radius:14px
+  position:fixed;inset:var(--hud-top) auto auto var(--hud-left)
 }
 body[data-club-drive=true]:is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions{
   top:var(--hud-top);right:var(--hud-right)
 }
 /* Compact in-race instruments. Leave split times and the ghost to time trial. */
 body[data-club-drive=true]:is([data-state=running],[data-state=countdown],[data-state=paused]){
-  --hud-shadow:0 1px 2px #030920d9,0 2px 6px #03092077;
   --podium:clamp(79px,20vw,94px);
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing{
@@ -363,7 +362,7 @@ body[data-club-drive=true] #race-hud:not(.hidden){
 }
 body[data-club-drive=true] #race-hud:not(.hidden)::before{
   content:'';position:absolute;z-index:-1;inset:calc(-1 * var(--hud-top)) -128px -22px calc(-1 * var(--hud-left));
-  background:radial-gradient(ellipse at 23% 0%,#040a1dd9 0%,#0711289c 46%,transparent 77%);
+  background:radial-gradient(ellipse 76% 99% at 23% 0%,#040a1dd9 0%,#0711289c 46%,transparent);
 }
 #race-hud .race-position{display:flex;align-items:center;transform:skewX(-2deg)}
 body[data-club-drive=true] #race-hud .race-position::before{

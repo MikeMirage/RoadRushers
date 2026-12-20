@@ -137,3 +137,16 @@ test('rival analysis is separate from PB and rejects invalid, stale or mismatche
     assert.doesNotMatch(renderTimeAttackResult({...base, ...patch}), /Ver tiempos por sector|Nueva pintura|Rival ·|NaN/);
   }
 });
+
+test('time trial keeps exit next to the main action for both retry and continue',()=>{
+  const nextEvent=TIME_ATTACK_EVENTS.find(e=>e.id!==event.id);
+  const transition={objectiveCompleted:true,nextObjective:{kind:'finish',eventId:nextEvent.id}};
+  for(const [args,exit,action] of [[{valid:false},'career','retry'],[{transition,nextEvent},'career','next'],[{transition,nextEvent,firstCar:true},'tracks','career']]){
+    const html=renderTimeAttackResult({event,time:39.25,receipt:{medal:2},...args});
+    const actions=html.split('class="race-actions">')[1].split('</div>')[0];
+    assert.deepEqual([...actions.matchAll(/data-time-attack-result="(\w+)"/g)].map(m=>m[1]),[exit,action]);
+    if(args.firstCar)assert.match(html,/Ir a por mi primer coche[\s\S]*Seguir en crono/);
+    assert.equal(html.match(/data-time-attack-result="career"/g)?.length,1);
+    assert.match(html,/data-time-attack-result="tracks"/);
+  }
+});

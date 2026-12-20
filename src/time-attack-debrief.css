@@ -16,8 +16,8 @@
   width: min(488px, 100%);
   max-height: calc(100dvh - 2 * var(--edge) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 0;
+  border-radius: 0;
   background: var(--ink);
   color: #f8fbff;
   box-shadow: 0 16px 70px #02071180;
@@ -41,7 +41,7 @@
 #result-content .ta-result p { margin: 0; color: var(--muted); line-height: 1.4 }
 #result-content .ta-finish {
   padding: var(--pad);
-  background: linear-gradient(110deg, #1a3045, #0f1e35 80%);
+  background: linear-gradient(112deg, #133b67a6, transparent 80%);
   border-bottom: 1px solid var(--line);
 }
 #result-content .ta-course-name {
@@ -63,7 +63,7 @@
 #result-content .ta-result[data-outcome=invalid] h2 { color: var(--loss) }
 #result-content .ta-finish-line { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap }
 #result-content .ta-result-time {
-  font: 700 clamp(52px, 16vw, 78px)/1 'Barlow Condensed', sans-serif;
+  font: italic 800 clamp(52px, 16vw, 78px)/1 'Barlow Condensed', sans-serif;
   font-variant-numeric: tabular-nums;
   color: #fff;
   letter-spacing: -.015em;
@@ -202,12 +202,14 @@
   font: 700 17px/1.2 'DM Sans', sans-serif;
 }
 #result-content .ta-result .primary-button .club-icon { filter: none; width: 22px; height: 22px }
+#result-content .ta-result .ta-result-secondary {display:flex;justify-content:center}
 #result-content .ta-result .ta-result-secondary button {
+  display:flex;gap:7px;align-items:center;justify-content:center;flex:1;
   min-height: 44px;
   min-width: 0;
   padding: 6px 3px;
-  border: 1px solid #3d536c;
-  background: #15253b;
+  border: 0;
+  background: transparent;
   color: #f8fbff;
   font: 600 13px/1.2 'DM Sans', sans-serif;
 }
@@ -231,7 +233,7 @@
   #result-content .ta-result { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start }
   #result-content .ta-sectors { grid-column: 2; grid-row: 1 / 3; border-left: 1px solid var(--line) }
   #result-content .ta-sectors + .ta-result-progress { border-top: none }
-  #result-content .ta-result .ta-result-actions { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; align-items: stretch }
+  #result-content .ta-result .ta-result-actions { grid-column: 1 / -1; grid-template-columns: 1fr; align-items: stretch }
   #result-content .ta-result .ta-result-next { grid-column: 1 / -1 }
   #result-content .ta-result:not(:has(.ta-sectors)) .ta-finish { border-bottom: 0 }
   #result-content .ta-result:not(:has(.ta-sectors, .ta-result-progress)) .ta-finish { grid-column: 1 / -1 }
