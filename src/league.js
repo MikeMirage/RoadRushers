@@ -179,7 +179,7 @@ export class League {
   if(run?.legacyRules&&run.eventId===id)return OLD_EVENTS.find(e=>e.id===id);
   const event=driverEvent(this.state,eventById(id));
   // A paid or qualifying entry keeps its existing track and stock loan.
-  if(run?.eventId===id&&!run.proCalendar&&event?.tracks.includes(LOMBARDIA_ID))
+  if(run&&run.eventId===id&&!run.proCalendar&&event?.tracks.includes(LOMBARDIA_ID))
     return {...event,tracks:event.tracks.map(t=>t===LOMBARDIA_ID?'gp-monza-compact-v1':t)};
   return event;
  }

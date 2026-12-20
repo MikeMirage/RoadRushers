@@ -270,6 +270,25 @@ test('free race grants normal progression once and practice gives no rewards',()
   assert.equal(finish(league,a),null);
   assert.equal(finish(league,start('practice')).credits,0);
 });
+test('a stock P3 loan survives a reload, a Lombardia DNF and a retry without entering the garage',()=>{
+  const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+  const league=new League(storage,{welcome:true});
+  league.transaction(s=>{s.xp=1100;s.cups.sport={podium:true};s.credits=10000;});
+  const loaner=league.event('pro').loaner;
+  assert.ok(loaner);
+  finish(league,league.begin('pro',loaner));
+  const reloaded=new League(storage,{welcome:true});
+  const attempt=reloaded.begin('pro',loaner);
+  assert.equal(attempt.trackId,LOMBARDIA_ID);
+  assert.equal(attempt.loan,true);
+  assert.equal(attempt.level,1);
+  assert.equal(reloaded.settle(attempt.id,{eliminated:true}),null);
+  const retry=reloaded.begin('pro',loaner);
+  assert.equal(retry.debit,0);
+  assert.equal(retry.trackId,LOMBARDIA_ID);
+  assert.ok(finish(reloaded,retry).xp>0);
+  assert.equal(reloaded.owns(loaner),false);
+});
 for(const id of ['pro','masters-open']){
   test(id+' preserves an old calendar and only advances a new one after a valid retry',()=>{
     const {league,storage}=setup();

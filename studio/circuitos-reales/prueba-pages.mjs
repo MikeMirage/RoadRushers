@@ -19,11 +19,16 @@ async function visit(path,touch=false){
   assert.equal(res.status(),200);
   return page;
 }
-async function checkRunning(page){
-  await page.locator('body[data-state="running"] #pro-pit').waitFor();
-  assert.equal(await page.locator('#track-name').textContent(),lombardia.name);
-  await page.locator('#pro-pit').click();
-  await page.locator('#pro-pit[aria-pressed="true"]').waitFor();
+const desktop=page=>page.frameLocator('iframe[title^="Pocket Racing League"]');
+async function checkRunning(page,game=page){
+  const running=game.locator('body[data-state="running"] #pro-pit');
+  const guide=game.getByRole('button',{name:'Omitir guía'});
+  await running.or(guide).first().waitFor();
+  if(await guide.isVisible())await guide.click();
+  await running.waitFor();
+  assert.equal(await game.locator('#track-name').textContent(),lombardia.name);
+  await game.locator('#pro-pit').click();
+  await game.locator('#pro-pit[aria-pressed="true"]').waitFor();
   await page.close();
 }
 try{
@@ -47,18 +52,20 @@ try{
   await checkRunning(quick);
   console.log('Juego principal · carrera rápida con confirmación y boxes');
   const dev=await visit('?abrir=developer');
-  const card=dev.locator('[data-dev-track="'+id+'"]');
+  const card=desktop(dev).locator('[data-dev-track="'+id+'"]');
   await card.waitFor();
-  assert.equal(await dev.locator('[data-dev-race="'+id+'"]').count(),2);
+  assert.equal(await desktop(dev).locator('[data-dev-race="'+id+'"]').count(),2);
   await card.click();
-  await checkRunning(dev);
+  await checkRunning(dev,desktop(dev));
   console.log('Developer · acceso a práctica, carrera y clasificación');
   for(const link of links.slice(0,3)){
     const page=await visit(new URL(link).search);
-    await page.locator('body[data-state="ready"] #start-btn').waitFor();
-    assert.equal(await page.locator('#intro-title').textContent(),lombardia.name);
-    await page.keyboard.press('Enter');
-    await checkRunning(page);
+    const game=desktop(page);
+    const start=game.locator('body[data-state="ready"] #start-btn');
+    await start.waitFor();
+    assert.equal(await game.locator('#intro-title').textContent(),lombardia.name);
+    await start.click();
+    await checkRunning(page,game);
     console.log(link);
   }
   assert.deepEqual(errors,[]);
