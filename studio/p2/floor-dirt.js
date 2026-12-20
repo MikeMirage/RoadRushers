@@ -74,10 +74,34 @@ function deposit(canvas,key){
   c.restore()
 }
 
+// The runoff travels past the tyres and clears the decal from the centre
+// out. The 512px mud map stays resident for the complete animation.
+const runoff=`
+  if(uRinse>0.){
+    vec2 p=vMapUv*2.-1.;
+    float t=uRinse;
+    float ripples=sin(p.x*37.+sin(p.y*13.)+t*4.)*cos(p.y*34.-t*3.);
+    float edge=.048*ripples+.063*sin(p.x*16.+p.y*7.+t*2.)+.029*cos(56.*p.x+13.*p.y);
+    vec2 tyres=abs(p)-vec2(.38,.41);
+    float d=.42*length(p)+.73*length(tyres*vec2(1.,.81))+edge;
+    float front=1.29*smoothstep(1.38,4.47,t);
+    float behind=front-d;
+    float border=1.-smoothstep(.81,.98,max(abs(p.x),abs(p.y)));
+    float pool=smoothstep(-.21,.05,behind)*border*(1.-smoothstep(3.5,4.42,t));
+    float crest=(1.-smoothstep(.028,.135,abs(behind)))*border*smoothstep(1.62,2.1,t);
+    float removal=smoothstep(-.04,.13,behind);
+    float film=pool*(.29+.13*ripples)+crest*(.43+.28*ripples);
+    vec3 foam=mix(vec3(.054,.13,.17),vec3(1.,1.02,1.07),crest*.86);
+    float mud=diffuseColor.a*(1.-removal)*(1.-film);
+    diffuseColor=vec4((diffuseColor.rgb*mud+foam*film)/max(.001,mud+film),mud+film);
+  }
+`
+
 // One reusable transparent floor decal. It belongs to the hall depth pass
 // and never reaches the cars, the shadow map or an on-track shot.
 export function floorDirt(stage){
   let mesh,canvas,texture,lastKey,lastValue,lastNight
+  const rinse={value:0}
   const points=Array.from({length:4},()=>new T.Vector3())
   const last=new T.Matrix4()
   function hide(){
@@ -93,6 +117,11 @@ export function floorDirt(stage){
       texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
       const material=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,
         polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+      material.onBeforeCompile=shader=>{
+        shader.uniforms.uRinse=rinse
+        shader.fragmentShader='uniform float uRinse;\n'+shader.fragmentShader.replace(
+          '#include <map_fragment>','#include <map_fragment>'+runoff)
+      }
       mesh=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),material)
       mesh.name='Barro del coche en el suelo';mesh.renderOrder=-3;mesh.visible=false
       stage.add(mesh)
@@ -100,11 +129,14 @@ export function floorDirt(stage){
     if(!footprint(car,mesh,points))return hide()
     mesh.updateMatrix()
     const key=car.root.userData.vehicleId||car.opt.id
-    const changed=!mesh.visible||key!==lastKey||amount!==lastValue||night!==lastNight||!mesh.matrix.equals(last)
+    const time=car.washTime?.value||0
+    const t=time>1.38?Math.round(time*30)/30:0
+    const changed=rinse.value!==t||!mesh.visible||key!==lastKey||amount!==lastValue||night!==lastNight||!mesh.matrix.equals(last)
     if(!changed)return false
     if(key!==lastKey){
       deposit(canvas,key);texture.needsUpdate=true;lastKey=key
     }
+    rinse.value=t
     mesh.visible=true;last.copy(mesh.matrix);lastValue=amount;lastNight=night
     mesh.material.opacity=.94*Math.sqrt(Math.min(1,amount))
     mesh.material.color.set(night?0x8e92bc:0xffffff)

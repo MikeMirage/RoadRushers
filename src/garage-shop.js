@@ -1,3 +1,4 @@
+import {serviceDuration} from './team-service.js';
 import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
@@ -83,21 +84,50 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,f
       button('wash',short>0?'Faltan '+short+' CR':'Lavar · '+WASH_PRICE+' CR','bay-go',short>0)+'</div>';
     tray.querySelector('[data-shop="back"]').focus({preventScroll:true});
   },{signal:abort.signal});
+  function washComplete(){
+    if(abort.signal.aborted)return;
+    overview();
+    notify('Coche lavado · −'+WASH_PRICE+' CR');
+  }
+  function showWash(dirt){
+    mode='washing';
+    tray.innerHTML='<div class="bay-rinse"><div class="bay-rinse-status">'+
+      '<span>Lavado</span><strong role="status">Preparando</strong><i></i></div>'+
+      button('skip-wash','Omitir')+'</div>';
+    const label=tray.querySelector('strong'),bar=tray.querySelector('i');
+    const progress=t=>{
+      const phase=t<.89?'Preparando':t<2.46?'Enjabonando':t<3.99?'Aclarando':'Secando';
+      if(label.textContent!==phase)label.textContent=phase;
+      bar.style.setProperty('--progress',Math.min(1,t/serviceDuration));
+    };
+    if(!garage.playWash?.(id,dirt,progress,washComplete))return false;
+    cameraPart='wash';
+    tray.querySelector('button').focus({preventScroll:true});
+    return true;
+  }
   async function payWash(){
     if(busy||mode!=='wash'||!owned())return;
+    const dirt=dustLevel(league.state,id);
     busy=true;
     find('[data-shop=wash]').disabled=true;
     try{
       await washCar(league,id,washRevision);
-      garage.modelData?.get(id)?.setDust(0);
-      saved(id);
-      const wallet=find('.pilot-wallet');
-      if(wallet)wallet.lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
-      overview();
-      notify('Coche lavado · −'+WASH_PRICE+' CR');
     }catch(error){
       find('.bay-note').textContent=error.message;
+      return;
     }finally{busy=false;}
+    saved(id);
+    const wallet=find('.pilot-wallet');
+    if(wallet)wallet.lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
+    // Payment is final even if WebGL is unavailable or the user skips.
+    try{
+      if(!flat&&showWash(dirt))return;
+    }catch(error){
+      console.warn('Lavado sin animación',error);
+      garage.finishService?.();
+    }
+    garage.modelData?.get(id)?.setDust(0);
+    washComplete();
   }
   // Match the collection order and keep the camera framing when the tray resizes.
   const roster=garageSections(garage.pageVehicles,league,favorites).flatMap(s=>s.cars);
@@ -415,6 +445,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,f
   }
   function backToCars(){
     if(busy)return;
+    if(mode==='washing')return garage.finishService();
     if(!mode)return done();
     if(mode==='custom')return openCategories(true);
     if(mode==='component')return upgrades();
@@ -439,6 +470,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,f
       case 'upgrade':return upgrades();
       case 'earn':return earn(id,goal.owned);
       case 'wash':return payWash();
+      case 'skip-wash':if(mode==='washing')garage.finishService();return;
       case 'install':return install();
     }
   },{signal:abort.signal});
@@ -451,7 +483,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,f
   overview();
   return {select,neighbor,back:backToCars,upgrades,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
     dispose(){
-      abort.abort();observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
+      abort.abort();if(mode==='washing')garage.finishService();
+      observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}
     }};
 }

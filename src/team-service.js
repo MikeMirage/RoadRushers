@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {createCharacter} from './team-character.js';
+import {waterLance} from './wash-effects.js';
 import {fittingShine} from './workshop-shine.js';
 
 const {sin,cos,PI}=Math,{smoothstep:ramp,lerp}=T.MathUtils;
@@ -63,6 +64,15 @@ const solid=(color,metalness=.13,roughness=.46)=>new T.MeshStandardMaterial({col
 function makeTool(job,m){
   const g=new T.Group();g.name='Útil · '+jobs[job];
   const {gold,silver,dark,bulb,paint,froth}=m;
+  if(job==='rinse'){
+    g.name='Lanza de lavado';
+    round(g,dark,0,-.054,0,.066,.184,.075).rotation.x=-.14;
+    round(g,gold,0,0,.058,.098,.098,.184);
+    pipe(g,dark,0,0,.245,.029,.24);
+    pipe(g,silver,0,0,.357,.032,.072);
+    pipe(g,gold,0,0,.404,.045,.052);
+    return g;
+  }
   if(job==='wash'){
     round(g,gold,0,0,.081,.445,.292,.205,.058);
     round(g,froth,0,0,.139,.442,.289,.098,.045);
@@ -272,7 +282,8 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
   for(let i=0;i<crewCount(job);i++){
     const s=i%2?1:-1,front=rear?false:nose||i<2,axis=front?opt.front:opt.rear;
     const tech=createCharacter({...profile,mechanic:true,simple:true});
-    const gun=makeTool(job,m);root.add(gun,tech.root);
+    const rinse=wash&&!front;
+    const gun=makeTool(rinse?'rinse':job,m);root.add(gun,tech.root);
     const at=rear?v(s*(job==='plate'?.22:job==='wing'?.64:.491),job==='plate'?(plate?.y??.531):job==='wing'?tailY:.261,job==='plate'?(plate?.z??zTail):job==='wing'?tailZ:zTail):
       nose?v(s*(light?.651:.377),light?.57:job==='engine'?.921:.452,zNose):
       v(s*half,tire?rf:wash?.814:spray?.749:job==='lettering'?rf:.288,
@@ -287,6 +298,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
     }
     const approach=sidePipes?v(s*.952,0,-.306):rear?v(s*.264,0,-1).normalize():nose?v(s*.264,0,1).normalize():v(s,0,0);
     const seat={tech,gun,at,approach,s,front,lifts:!!wing||tips.length>0};
+    if(rinse)seat.lance=waterLance(root,gun,opt,car,s);
     if(tire)axleStation(root,car,donor,seat,opt,m,borrowed,restore);
     seats.push(seat);
   }
@@ -326,7 +338,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       if(plate)plate.face.visible=!servicePart.visible;
     }
     for(let i=0;i<seats.length;i++){
-      const {tech,gun,at,approach,s,front,exchange,lifts}=seats[i];
+      const {tech,gun,at,approach,s,front,exchange,lifts,lance}=seats[i];
       const local=t-i*.065;
       const enter=ramp(local,.02,.92),leave=ramp(local,3.995,5.02);
       const k=enter-leave,work=ramp(local,.76,1.215)*(1-ramp(local,3.756,4.156));
@@ -338,14 +350,15 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       const carry=wheelCarry||shared;
       const actor=tech.root;
       actor.visible=k>.001;
-      const sweep=wash?.323*sin(clock*6.4):spray?.524*sin(clock*3.72):0;
+      const sweep=lance?.15*sin(clock*3.5):wash?.323*sin(clock*6.4):spray?.524*sin(clock*3.72):0;
       target.copy(at);
       if(shared)target.add(shift);
       if(light){
         const beam=headlights.find(l=>l.s===s);
         if(beam){beam.o.getWorldPosition(target);root.worldToLocal(target)}
       }
-      if(wash||spray){
+      if(lance)lance.aim(target,local);
+      else if(wash||spray){
         target.z+=sweep;target.y+=wash?.193*cos(clock*6.4):.174*cos(clock*2.56);
       }else if(tire){
         target.y+=lift;
@@ -362,7 +375,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       }
       // Staggered footwork clears the rolling tyre and alternates a deep
       // squat, approach and reach. Tools have a fixed length from the grip.
-      const reachOut=carry?.535:tire?.752:wash?.57:spray?1.013:job==='lettering'?.54:job==='engine'?.457:.692;
+      const reachOut=carry?.535:tire?.752:lance?1.065:wash?.57:spray?1.013:job==='lettering'?.54:job==='engine'?.457:.692;
       actor.position.copy(at).addScaledVector(approach,reachOut+(1-k)*2.715);
       if(shared){
         actor.position.copy(target).addScaledVector(approach,.392+.268*install);
@@ -386,9 +399,11 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       const strength=ramp(grip,.07,.82);
       reach.copy(target).addScaledVector(approach,carry?.021:wash?.173:spray?.597:job==='lettering'?.166:.29);
       reach.y-=carry||wash?0:.04;
+      if(lance)reach.set(actor.position.x-s*.39,.99+.12*sin(4*local),actor.position.z+s*.135);
       tech.reach(root.localToWorld(point.copy(reach)),strength);
       if(carry||wash||job==='wing'||job==='exhaust'){
         reach.z+=nose||rear?0:-s*(wash?.161:.27);
+        if(lance)reach.x-=s*.065;
         reach.y+=carry?-.072:.041;reach.x+=rear?-.18*s:0;
         tech.reach(root.localToWorld(point.copy(reach)),strength,'R');
       }
@@ -396,7 +411,7 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       tech.joints.Grip_L.getWorldPosition(hand);root.worldToLocal(hand);
       gun.position.copy(hand);
       gun.lookAt(root.localToWorld(point.copy(target)));
-      if(wash)gun.rotateZ(.4*sin(clock*7.8));
+      if(wash&&!lance)gun.rotateZ(.4*sin(clock*7.8));
       else if(job==='engine')gun.rotateY(.484*sin(clock*10));
       else if(job==='turbo')gun.rotateZ(.629*sin(clock*8.4));
       else if(job==='rims'||job==='brakes')gun.rotateZ(clock*9);
@@ -404,11 +419,25 @@ export function pitService(profile,opt,job='tool',car=null,donor=null){
       const sparks=electrical&&flash;
       const total=wash?36:spray?34:sparks?16:0;
       if(!total)continue;
-      const nozzle=aim.lerpVectors(hand,target,.33);
+      const nozzle=lance?lance.spray(target,strength):aim.lerpVectors(hand,target,.33);
       for(let j=0;j<total;j++){
         const u=((local+5)*(spray?2.58:wash?.93:3.7)+j*.381966)%1;
         const a=j*2.4+i,h=(j%5)*.16+.35;
-        if(wash){
+        if(lance){
+          const radius=(.017+.042*h)*strength;
+          if(j%3){
+            tmp.position.lerpVectors(nozzle,target,u);
+            tmp.position.y+=.21*u*sin(a)*h;
+            tmp.position.z+=.22*u*cos(a)*h;
+            tmp.scale.setScalar(radius*(.46+.68*u));
+          }else{
+            tmp.position.copy(target);
+            tmp.position.x+=s*.39*u*h;
+            tmp.position.z+=.47*u*cos(a);
+            tmp.position.y+=u*(.86+.45*h-1.25*u);
+            tmp.scale.setScalar(radius*1.64*(1-u));
+          }
+        }else if(wash){
           const foam=j%3!==0;
           const rad=(foam?.169:.117)*h*sin(PI*u)*strength;
           tmp.position.copy(target).addScaledVector(approach,.047+u*.17);
