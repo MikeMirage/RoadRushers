@@ -136,12 +136,12 @@ test('loans require sporting access, stay stock, keep local records and resume w
   sport(l);
   assert.equal(l.state.owned.length,2);
   const ref='duel-mediterranean',e=l.event(ref);
-  assert.equal(e.loaner,'sovereign');
+  assert.equal(e.stock,'sovereign'); // The starter can now also enter by score.
   assert.match(renderLeague({league:l,selection:ref}),/Préstamo de serie/);
   assert.throws(()=>l.begin(ref,'woking'));
   assert.throws(()=>l.begin('quick','sovereign'));
   assert.throws(()=>l.upgrade('sovereign'));
-  const a=l.begin(ref,e.loaner);
+  const a=l.begin(ref,e.stock);
   assert.equal(a.loan,true);
   assert.equal(a.level,1);
   assert.equal(a.aura,undefined);
@@ -149,7 +149,7 @@ test('loans require sporting access, stay stock, keep local records and resume w
   assert.equal(a.debit,400);
   const reloaded=load();
   assert.equal(reloaded.readOnly,false);
-  const b=reloaded.begin(ref,e.loaner);
+  const b=reloaded.begin(ref,e.stock);
   assert.equal(b.debit,0);
   settle(reloaded,b);
   assert.equal(reloaded.state.credits,4400);
@@ -164,8 +164,9 @@ test('each higher league offers an eligible model and never grants ownership on 
     for(const level of LEAGUES)s.mastery[level.id]=level.masteryCap;});
   for(const level of LEAGUES.slice(2)){
     const id='duel-'+level.id,e=l.event(id);
-    assert.ok(availableEligibleVehicles(VEHICLES,e.category).some(v=>v.id===e.loaner));
-    const a=l.begin(id,e.loaner);
+    const loaner=e.stock||e.loaner;
+    assert.ok(availableEligibleVehicles(VEHICLES,e.category).some(v=>v.id===loaner));
+    const a=l.begin(id,loaner);
     assert.equal(a.level,1);
     assert.ok(a.loan);
     l.retire();

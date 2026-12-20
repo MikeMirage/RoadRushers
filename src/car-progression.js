@@ -74,10 +74,25 @@ export function aura(state,id){
  const installed=state.carStyle?.[id];
  return Math.min(5,cosmetics.filter(k=>installed?.[k]===true).length);
 }
-export function carLevel(state,v){
- const base=Math.round(v.stats.reduce((sum,x)=>sum+x,0)*2);
- return base+loadout(state,v.id).reduce((sum,x)=>sum+x.grade*3,0)+aura(state,v.id);
-}
-export function carTone(n){
- return n<26?'#1757ba':n<31?'#008fa9':n<37?'#7045dc':n<46?'#cf2960':'#eb8a18';
+// PRL performance index. Fixed calibration across the catalogue (no class
+// multiplier). Speed and control are the first two workshop stats. Drift
+// tendency and tyre specialisation are preferences, not universal advantages.
+export const performanceBands=[
+ {min:425,name:'S+',color:'#ffbe22'},
+ {min:375,name:'S',color:'#ff4c40'},
+ {min:325,name:'A',color:'#995aff'},
+ {min:275,name:'B',color:'#00c7ac'},
+ {min:0,name:'C',color:'#3285ff'}
+];
+export const carBand=score=>performanceBands.find(b=>score>=b.min);
+export const carTone=score=>carBand(score).color;
+export const scoreLabel=score=>carBand(score).name+' '+score;
+export const scoreMax=600;
+export function carLevel(state,v,kit,grades){
+ const [speed,control]=v.stats;
+ const stock=Math.round(29*speed+13*control+45*v.acceleration+60*v.speed+55*v.grip+23*v.response-115);
+ const build=grades??loadout(state,v.id).map(slot=>slot.grade);
+ const mechanical=build.reduce((sum,g,i)=>sum+(i===1?g:3*g),0);
+ const {force,speed:top,steer,grip,braking}=kitPerformance(kit);
+ return stock+mechanical+Math.round(2*(force+top+steer+grip)+braking);
 }

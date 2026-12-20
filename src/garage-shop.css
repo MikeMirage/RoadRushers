@@ -220,10 +220,17 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 }
 #playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{background:#000}
 #playground-hub .pit-hub .pit-car:has([data-locked]){background:#0c0e14;border-color:#30343f}
-#playground-hub .pit-hub .pit-car-art:not([data-locked]) b{
+#playground-hub .pit-hub .pit-car-art b.car-rating,
+.dev-card [data-dev-pick] b.car-rating,.race-car-card small b.car-rating,.bay-info b.car-rating{
   font:italic 900 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.015em;
-  padding:4px 9px 5px;background:#080d20ed;border-bottom:2px solid #35eaff;transform:skewX(-6deg)
+  padding:4px 9px 5px 13px;color:white;white-space:nowrap;font-variant-numeric:tabular-nums;
+  background:linear-gradient(105deg,var(--band) 0 10%,#080d20f5 11% 100%);
+  box-shadow:inset 0 -2px var(--band);border-radius:3px;transform:skewX(-6deg)
 }
+.race-car-card small b.car-rating{font-size:16px}
+.bay-gauge.rating em{font-style:normal;text-shadow:0 1px 3px #000}
+.bay-info .bay-gauge.rating{font-size:19px}
+@media(max-width:370px){.bay-info .bay-gauge.rating{font-size:16px}}
 .pit-car-art em{position:absolute;bottom:4px;right:6px;background:#120d21eb;color:#f7d5ff;padding:3px 6px;border-radius:4px;font:800 11px 'DM Sans',sans-serif}
 #playground-hub .pit-hub .pit-car:not(:has([data-locked])){border-color:color-mix(in srgb,var(--car-tone),white 26%)}
 #playground-hub .pit-hub .pit-car.is-ready{border-color:#caff38;box-shadow:0 0 10px #9eff2433}
