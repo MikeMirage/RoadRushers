@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3,Matrix4,Raycaster,Vector3} from 'three'
@@ -14,7 +15,7 @@ import {inspectVehicle} from '../scripts/vehicle-qa.mjs'
 
 const id=carrera.id
 test('the blue 992 trial owns its plate and 20 wraps and never takes an existing award or modifies the trial source',()=>{
-  assert.equal(slotKeys.length,38)
+  assert.equal(slotKeys.length,productionCount)
   assert.equal(catalogSlot('neun').model,id)
   assert.equal(catalogSlot(id).model,id)
   assert.equal(catalogSlot('s15').model,'s15')

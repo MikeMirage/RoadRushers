@@ -1,4 +1,4 @@
-import {series} from './series.js'
+import {studioSeries as series} from './series.js'
 import {racing,drawRacing} from './racing.js'
 
 // The collection is painted in normalized panel coordinates, independent

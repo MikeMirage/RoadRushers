@@ -21,13 +21,24 @@ export function installOptics(car){
   const {opt,lights,materials:{Faros:lamp}}=car
   const split=opt.poster&&opt.popup&&!opt.covers
   if(split)car.beamModes={value:new T.Vector3(0,0,1)}
-  const round=opt.homologation||opt.id==='miura'||opt.id==='velo'||opt.id==='stratos'
+  const round=opt.sculpted||opt.street||opt.homologation||opt.id==='miura'||opt.id==='velo'||opt.id==='stratos'
   for(const {o,s,amplitude} of lights){
     // The GT and the Spec-R keep the lens's continuous local UVs.
     if((opt.id==='c7-sport'||opt.id==='s15'||opt.id==='c992'||opt.id==='miura')&&amplitude===1)continue
     const g=o.geometry,{uv,position:p}=g.attributes
     // Parameterise the circular glass before merging. A world-space box
     // would move the bright spot up the glass on a steeply raked wing.
+    if(o.userData.runningStrip){
+      // Preserve a continuous luminous ribbon along the swept reflector.
+      // A projector would otherwise collapse every arc to a single point.
+      for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i),16+uv.getY(i))
+      continue
+    }
+    if(o.userData.projector&&opt.id==='p1'){
+      // Keep the rectangular optical gate, including its flat horizontal cutoff.
+      for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i),uv.getY(i)+(amplitude===1?0:2))
+      continue
+    }
     if(o.userData.projector){
       for(let i=0;i<uv.count;i++){
         const a=uv.getX(i)*2-1,b=uv.getY(i)*2-1
@@ -147,6 +158,35 @@ export function installOptics(car){
       outgoingLight=mix(surround,bezel+led+glint*.32,edgeMask)
         +accent*(vec3(.46,.56,.73)+totalEmissiveRadiance*.88)
         +vec3(.26,.33,.52)*beam+.035*outgoingLight;
+      ${opt.sculpted||opt.street?`
+      if(vBulb.y>15.5){
+        float edge=abs(vBulb.y-16.5);
+        outgoingLight=vec3(.17,.237,.302)+totalEmissiveRadiance*(.87-.6*edge);
+      }${opt.id==='p1'?`else if(!pod){
+        vec2 uv=abs(aperture);
+        float dist=max(uv.x,uv.y);
+        float aa=min(.25,.42*fwidth(dist));
+        float band=1.-smoothstep(.18,.48+aa,abs(aperture.y-.085));
+        float edge=1.-smoothstep(.58,.89+aa,uv.x);
+        float top=1.-smoothstep(.008,.085+aa,abs(aperture.y+.5+.11*eyeDir.y));
+        float rail=1.-smoothstep(.008,.054+aa,abs(dist-.838));
+        float lens=.5+.5*cos(uv.x*23.);
+        vec3 internals=vec3(.007,.018,.046)+vec3(.15,.27,.43)*
+          (.51*rail+.84*top+.12*lens+.48*(1.-dist)+.427*band*edge);
+        outgoingLight=internals+totalEmissiveRadiance*(spot?.39:.78)*
+          (.022+.94*band*edge+.096*rail);
+      }`:`else if(!pod){
+        float radial=${opt.id==='spyder'||opt.id==='zen'?'mix(length(aperture),max(abs(aperture.x),abs(aperture.y)),.74)':'length(aperture)'};
+        float fade=min(.18,.22*fwidth(radial));
+        float pupilMask=1.-smoothstep(.21,.61+fade,radial);
+        float trim=1.-smoothstep(.026,.063+fade,abs(radial-.81));
+        float fresnel=1.-smoothstep(.02,.13+fade,abs(.32*aperture.x+.86*aperture.y+.12*eyeDir.y-.31));
+        float groove=1.-smoothstep(.02,.06+fade,abs(radial-.648));
+        vec3 bowl=vec3(.017,.034,.075)+vec3(.17,.25,.35)*(.18+.54*(1.-radial)+trim+.31*groove);
+        vec3 spark=vec3(.81,.92,1.)*(.33*fresnel+.51*spec*.3+.15*trim);
+        vec3 flux=totalEmissiveRadiance*(spot?.63:.86)*(1.26*pupilMask+.14*trim+.033);
+        outgoingLight=bowl+spark+flux;
+      }`}`:''}
       ${opt.homologation?`
       if(!pod){
         float ring=1.-smoothstep(.021,.072,abs(housing-.793));
@@ -164,7 +204,7 @@ export function installOptics(car){
         vec2 xy=vec2(vBulb.x,vBulb.y-band)*2.-1.;
         bool roundLens=band<9.;
         bool parking=band==12.;
-        float power=band==6.?1.:band==8.?uBeamModes.x:band==10.?uBeamModes.y:
+        float power=band==6.?${opt.dualFilament?'(1.+.67*uBeamModes.x)':'1.'}:band==8.?uBeamModes.x:band==10.?uBeamModes.y:
           parking?.068:1.-smoothstep(.37,.66,uBeamModes.z);
         float radius=roundLens?length(xy):max(abs(xy.x),abs(xy.y));
         float edge=1.-smoothstep(.87,1.02,radius);

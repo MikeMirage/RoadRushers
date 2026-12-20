@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Box3} from 'three'
@@ -16,7 +17,7 @@ import {workshopThumb} from '../src/workshop-thumbs.js'
 
 const id=silvia.id
 test('S15 retains the Fairwind profile and the trial leaves its handling source intact',()=>{
-  assert.equal(slotKeys.length,38)
+  assert.equal(slotKeys.length,productionCount)
   assert.equal(catalogSlot('fairwind').model,id)
   assert.equal(VEHICLES.some(v=>v.id===id),false)
   assert.equal(catalogSlot('c7-sport').model,'c7-sport')

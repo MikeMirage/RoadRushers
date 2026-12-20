@@ -17,7 +17,7 @@ test('the four rally pods have full circular UV apertures and a halo for each so
     assert.equal(pods.length,4,id)
     air.update(camera,car,0,true)
     assert.ok(glare.index.count>=glare.drawRange.count,id)
-    const split=id==='cuneo'||id==='testa'
+    const split=id==='cuneo'||id==='testa'||id==='stinger63'||id==='sakura-na'
     const lit=split?car.lights.filter(({o})=>o.userData.circuit==='low'||pods.some(p=>p.o===o)):car.lights
     if(split)assert.equal(lit.length,2+4,id)
     assert.equal(glare.drawRange.count,lit.length*6,id)

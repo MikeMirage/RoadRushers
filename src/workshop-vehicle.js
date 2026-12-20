@@ -34,7 +34,7 @@ export function workshopPalette(id) {
   return palette(catalogSlot(id).model,resolveWorkshopKit(id));
 }
 
-import {series} from '../studio/p2/series.js'
+import {studioSeries as series} from '../studio/p2/series.js'
 const scales={apex:.864,stratos:.855,velo:.935,raptor:.735,'c7-sport':.864,s15:.864,c992:.797};
 const tails={apex:-2,stratos:-2,velo:-1.895,raptor:-2.305,'c7-sport':-2,s15:-2,c992:-2.251};
 for(const o of series){scales[o.id]=o.scale;tails[o.id]=o.back}
@@ -44,7 +44,7 @@ const tires={road:0,street:0,sport:1,slick:2,'all-terrain':3};
 // On the road, remove alternate interior strips of large regular panels.
 // Retain every edge station so adjoining panels, decals and arches still meet.
 // Ignore irregular pieces and trim, even when packed into the same buffer.
-function thinPanelRows(g) {
+function thinPanelRows(g,minRows=72) {
   const uv=g.attributes.uv,index=g.index;
   if(!index||!uv||uv.count<600)return;
   const result=[];
@@ -55,7 +55,7 @@ function thinPanelRows(g) {
     if(start+nx>=uv.count||uv.getX(start+nx)!==0)continue;
     const ny=1+Math.round(1/uv.getY(start+nx));
     const end=start+nx*ny;
-    if(end>uv.count||Math.max(nx,ny)<72||Math.min(nx,ny)<7||uv.getX(end-1)!==1||uv.getY(end-1)!==1)continue;
+    if(end>uv.count||Math.max(nx,ny)<minRows||Math.min(nx,ny)<7||uv.getX(end-1)!==1||uv.getY(end-1)!==1)continue;
     let pos=head;
     while(pos<index.count&&index.getX(pos)<start)pos++;
     const count=(nx-1)*(ny-1)*6;
@@ -140,7 +140,12 @@ function roadBatches(car,damage) {
   // Body lamps have already been collected and keep their original shader.
   if(car.opt.shell)solid.add(m.Intermitente);
   for(const {spin} of wheels)packFrame(spin,rigid,solid,trim);
-  body.traverse(o=>{if(o.material===m.Esmalte)thinPanelRows(o.geometry);});
+  // The two colours on the 16-cylinder coupe split the body at one rail.
+  // Apply the same reduction to both halves and retain their boundary rows.
+  const twoTone=car.opt.id==='alsace16';
+  body.traverse(o=>{
+    if(o.material===m.Esmalte||(twoTone&&o.material===m.Franjas))thinPanelRows(o.geometry,twoTone?44:72);
+  });
 }
 
 function setupMaterials(car,quality,environment) {

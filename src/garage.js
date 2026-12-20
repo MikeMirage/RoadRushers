@@ -8,9 +8,9 @@ import {washCycle} from './wash-effects.js';
 import {serviceOnModel,serviceFor,serviceCamera,isCompleteKit} from './team-service.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { VEHICLES } from './game-catalog.js';
+import { VEHICLES, collectionPage } from './game-catalog.js';
 import { buildVehicle, preloadVehicles,vehicleAvailable } from './vehicles.js';
-import { collectionPage, vehiclesOnPage } from './vehicle-catalog.js';
+import { vehiclesOnPage } from './vehicle-catalog.js';
 import { disposeVehicle } from './vehicle-modeler.js';
 import { updateCustomization, setCustomWrapping } from './vehicle-customization.js';
 

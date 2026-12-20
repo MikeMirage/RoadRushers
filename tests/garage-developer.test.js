@@ -18,7 +18,7 @@ test('the four shelves contain all models once, favorites float to their own she
   const db=memory(),league=new League(db),favorites=garageFavorites(db);
   const groups=()=>garageSections(VEHICLES,league,favorites.saved);
   assert.deepEqual(groups().map(g=>g.name),['Standard','Sports','Offroad','Supersports']);
-  assert.deepEqual(groups().map(g=>g.cars.length),[7,14,5,12]);
+  assert.deepEqual(groups().map(g=>g.cars.length),[14,41,17,22]);
   assert.ok(groups()[2].cars.some(v=>v.id==='coda'));
   assert.ok(groups()[1].cars.some(v=>v.model==='julia'));
   favorites.toggle('coda');favorites.toggle('apex');favorites.toggle('missing');
@@ -46,7 +46,7 @@ test('folding is independent of garage ownership and the temporary test profile'
   assert.match(html,/data-pit-fold="Sports" aria-expanded="false"/);
   assert.match(html,/id="garage-Sports" hidden/);
   assert.match(html,/data-pit-fold="Standard" aria-expanded="true"/);
-  assert.match(html,/aria-label="1 de 14 desbloqueados"/);
+  assert.match(html,/aria-label="1 de 41 desbloqueados"/);
   assert.equal((html.match(/data-pit-favorite=/g)||[]).length,VEHICLES.length);
   assert.equal(JSON.stringify(league.state),before);
 });

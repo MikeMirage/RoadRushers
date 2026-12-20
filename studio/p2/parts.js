@@ -90,7 +90,7 @@ function fitWheel(car,w,kit,moving){
   const {spin,pivot,s,front}=w,{opt,materials:m}=car
   const {tires,rims,brakes}=kit
   const truck=opt.id==='raptor'||opt.raid,road=opt.id==='velo'
-  const r=w.radius,width=w.width,f=width/2,R=r*(truck?.546:road?.654:.692)
+  const r=w.radius,width=w.width,f=width/2,R=w.rimRadius??r*(truck?.546:road?.654:.692)
   const rubber=m.Caucho,dark=m.Interior,silver=m.Aluminio,alloy=m.Llantas
   const shaft=(name,mat,x0,x1,rad,n=28,tip=rad)=>
     tube(spin,name,mat,[s*f*x0,0,0],[s*f*x1,0,0],rad*R,n,tip*R)
@@ -101,7 +101,7 @@ function fitWheel(car,w,kit,moving){
     return mesh(spin,name,mat,g.rotateZ(-s*PI/2))
   }
   if(tires){
-    unmount(spin,['Neumático','Taco'])
+    unmount(spin,['Neumático','Taco','Banda blanca'])
     const bead=R/r
     if(tires===1){
       turn('Balón clásico',rubber,[[.5,-.82],[.82,-1],[.951,-.904],[1,-.44],[1,.44],[.97,.815],[.913,1]],r)
@@ -127,7 +127,8 @@ function fitWheel(car,w,kit,moving){
   }
   if(rims){
     if(opt.shell||opt.id==='c992')unmount(spin,['Labio diamantado','Tapón','Centro de llanta'])
-    unmount(spin,['Garganta','Radio','Acero prensado','Aligerado','Buje','Mariposa','Tuerca'])
+    unmount(spin,['Garganta','Radio','Acero prensado','Aligerado','Buje','Mariposa','Tuerca',
+      'Plato de acero','Tapacubos','Palomilla','Radio cruzado','Copa de buje'])
     const edge=rims===2?alloy:silver
     turn('Barril',alloy,[[.87,.385],[.895,.787],[.925,.92]])
     turn('Labio pulido',edge,[[.925,.92],[.929,1.048],[1.03,1.053],[1.035,.915],[1,.57]])
@@ -262,14 +263,16 @@ function fitWing(car,level){
     return
   }
   const twin=level===3
-  const zSeat=opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
-  const mount=opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
+  const micro=opt.id==='burbuja'
+  const zSeat=micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
+  const small=opt.street==='europe'
+  const mount=small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
   const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
   const seat=ray.intersectObjects(deck,false)[0].point.y
-  const zCenter=fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
+  const zCenter=micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
   const height=seat+(fit?(twin?.37:.25):twin?.532:.32)+(truck?.064:0)
   const node=detachable(car,twin?'Doble plano':'Puente GT',0,height,zCenter)
-  const span=fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
+  const span=small?Math.max(...opt.hull.map(r=>r[1]))*(twin?.996:.924):fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
   const rake=twin?.054:.034
   function plane(z,y,chord,depth,mat){
     const section=(u,v,t)=>{
@@ -288,7 +291,7 @@ function fitWing(car,level){
     // Sloping, triangulated legs meet the underside and a separate deck pad.
     if(fit){
       const pad=(u,v,t)=>{
-        const a=x+.126*(u-.5),b=zSeat+.195*(v-.5)
+        const a=x+.126*(u-.5),b=zSeat+(micro?.082:.195)*(v-.5)
         const [,y,z]=fit.deckPt(b,a/fit.width(b))
         return [a,lerp(y-.012,seat+.054,t)-height,z-zCenter]
       }
@@ -298,9 +301,9 @@ function fitWing(car,level){
         patch(node,'Base de zapata',ink,4,1,(u,v)=>pad(u,j,v),[0,0,j?1:-1])
       }
     }else box(node,'Zapata',ink,x,foot+.017,dz,truck?.107:.157,.071,.229,.017)
-    plate(node,'Pilar',ink,x,.061,[[foot+.031,dz-.083],[foot+.031,dz+.09],[-.042,.104],[-.022,-.025]])
+    plate(node,'Pilar',ink,x,.061,[[foot+.031,dz-(micro?.04:.083)],[foot+.031,dz+(micro?.038:.09)],[-.042,.104],[-.022,-.025]])
     if(twin){
-      tube(node,'Tirante',m.Aluminio,[x,foot+.049,dz-.059],[s*(mount-.214),-.027,-.074],.019)
+      tube(node,'Tirante',m.Aluminio,[x,foot+.049,dz-(micro?.033:.059)],[s*(mount-.214),-.027,-.074],.019)
       tube(node,'Montante',ink,[x,-.017,-.092],[x,.116,-.122],.026)
     }
     const outline=twin?
@@ -373,9 +376,10 @@ function fitBodykit(car,level){
     // rack unbolts in one piece on impact, including all four reflectors.
     const y=fit?base+.207:truck?.444:evo?.366:road?.316:.371
     const pod=detachable(car,'Rampa de faros',0,y,nose+(fit?.12:truck?.231:.136))
-    const size=fit?.092:truck?.131:road?.094:.109
+    const factor=opt.street==='europe'?Math.min(1,fit.width(nose)/.717):1
+    const size=fit?.092*factor:truck?.131:road?.094:.109
     const cross=-size-.024
-    const half=fit?.717:.896
+    const half=fit?.717*factor:.896
     tube(pod,'Traviesa',ink,[-half,cross,0],[half,cross,0],.033,12)
     for(const s of sides){
       if(fit){
@@ -383,14 +387,14 @@ function fitBodykit(car,level){
           const [px,,z]=fit.capAt(nose,s*x/fit.width(nose),y+cross+dy,-.041)
           return [px,cross+dy,z-pod.position.z]
         }
-        tube(pod,'Soporte',ink,anchor(.424,0),[s*.424,cross,0],.027)
-        tube(pod,'Tirante',m.Aluminio,anchor(.556,.063),[s*.691,cross,0],.018)
+        tube(pod,'Soporte',ink,anchor(.424*factor,0),[s*.424*factor,cross,0],.027)
+        tube(pod,'Tirante',m.Aluminio,anchor(.556*factor,.063),[s*.691*factor,cross,0],.018)
       }else{
       tube(pod,'Soporte',ink,[s*.67,cross,truck?-.39:-.31],[s*.67,cross,0],.032)
       tube(pod,'Tirante',m.Aluminio,[s*.874,cross,0],[s*.752,cross+.071,-.293],.021)
       }
       for(let i=0;i<2;i++){
-        const x=s*((fit?.34:.453)+size*(1.01+i*2.14)),z=-i*.031
+        const x=s*((fit?.34*factor:.453)+size*(1.01+i*2.14)),z=-i*.031
         tube(pod,'Pie',ink,[x,cross,0],[x,-.06,z],.029)
         tube(pod,'Cazoleta',ink,[x,0,z-.116],[x,0,z+.012],size*.7,20,size)
         tube(pod,'Bisel',m.Aluminio,[x,0,z+.012],[x,0,z+.037],size,20,size*.915)
