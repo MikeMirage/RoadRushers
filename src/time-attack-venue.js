@@ -378,9 +378,10 @@ export function buildTimeAttackVenue(world,circuit) {
   if(world.directionArrows)world.directionArrows.visible=false;
   grid.visible=false;
   const id=place.id.replace(/^world-/, '');
-  if(['norway','reunion','woodland','grandprix','pyrenees','amalfi'].includes(id))applyBiomeArt(root,circuit,id);
+  if(!circuit.config.nord&&!circuit.config.nordLoop&&['norway','reunion','woodland','grandprix','pyrenees','amalfi'].includes(id))applyBiomeArt(root,circuit,id);
   world.environment.add(root);
   root.updateMatrixWorld(true);
   root.traverse(node=>{node.matrixAutoUpdate=false;});
+  if(circuit.config.nordLoop)world.occlusion?.bind(root,circuit);
   return update;
 }

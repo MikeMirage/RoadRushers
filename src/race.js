@@ -6,8 +6,9 @@ import { RivalDriver,RaceGuide,aiLevel,gridLevels } from './race-driver.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const progressDelta=(a,b)=>{let d=a-b;if(d<-.5)d++;if(d>.5)d--;return d;};
-const NAMES=['NOVA.7','Mika','HACHI','Río','VOLT','Luna','ApexKid','KAI_88','Cobalt','Sora','DRIFTY'];
-const COLORS=['#327d9c','#c44a32','#61913b','#67579c','#ba8127','#ad446d','#357c68','#4166a6','#557482','#a97038','#b53d31'];
+const NAMES=['NOVA.7','Mika','HACHI','Río','VOLT','Luna','ApexKid','KAI_88','Cobalt','Sora','DRIFTY','Frost','LYNX.19','Ida','Nord_6','Falk'];
+const COLORS=['#327d9c','#c44a32','#61913b','#67579c','#ba8127','#ad446d','#357c68','#4166a6','#557482','#a97038','#b53d31','#1dbdda','#d2427f','#f18622','#5951c6','#008b63'];
+const gridSize=count=>[2,4,8,12,17].includes(count)?count:12;
 const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296;};
 
 export function makeRaceTrack(base,width='original') {
@@ -98,7 +99,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
 export class RaceSession {
   constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',vehiclePool=[vehicle]}={}){
     if(!circuit.closed&&!circuit.config.pointToPoint)throw new Error('La carrera requiere un circuito cerrado.');
-    this.circuit=circuit;this.vehicle=vehicle;this.count=[2,4,8,12].includes(count)?count:12;
+    this.circuit=circuit;this.vehicle=vehicle;this.count=gridSize(count);
     this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=circuit.config.pointToPoint?1:[1,3,5].includes(laps)?laps:3;this.seed=seed;
     this.difficulty=aiLevel(difficulty);this.fieldLevels=fieldLevels==='uniform'?'uniform':'mixed';
     const random=seeded(seed),guide=new RaceGuide(circuit),levels=gridLevels(this.count-1,this.difficulty,this.fieldLevels,random);
@@ -146,6 +147,6 @@ export class RaceSession {
 
 /** Use a separate seed stream so choosing a field never changes AI difficulty. */
 export function raceGridVehicles(vehicle,{count=12,seed=38171,vehiclePool=[vehicle]}={}){
-  const random=seeded(seed^0x52414345),pool=vehiclePool.length?vehiclePool:[vehicle],size=[2,4,8,12].includes(count)?count:12;
+  const random=seeded(seed^0x52414345),pool=vehiclePool.length?vehiclePool:[vehicle],size=gridSize(count);
   return Array.from({length:size},(_,i)=>i===size-1?vehicle:pool[Math.floor(random()*pool.length)]);
 }

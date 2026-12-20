@@ -1,5 +1,6 @@
 import { Vector3, Matrix4, MathUtils } from 'three';
 import { cameraView } from './camera-views.js';
+import {winterSites} from './winter-pass.js';
 
 const OVERHEAD_OFFSET=new Vector3(24,48,24),UP=new Vector3(0,1,0),ORIGIN=new Vector3();
 const CENTER_LIMIT=.16;
@@ -78,10 +79,21 @@ export class CameraRig {
     const desired=road.heading+correction*.32*Math.min(1,speed/6);
     const turn=desired-this.travelHeading;
     this.travelHeading=initialize?desired:this.travelHeading+Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-6*dt));
-    const sin=Math.sin(this.travelHeading),cos=Math.cos(this.travelHeading);
-    const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52);
+    const pass=circuit.config?.nord&&winterSites(circuit);
+    let lake=0,overlook=0,stone=0;
+    if(pass){
+      const m=u*circuit.length;
+      const vista=(start,peak,leave,end)=>MathUtils.smoothstep(m,start,peak)*(1-MathUtils.smoothstep(m,leave,end));
+      lake=vista(pass.cascada-33,pass.cascada+34,pass.cascada+75,pass.cascada+122);
+      overlook=vista(pass.balcon-80,pass.balcon+65,pass.cima+52,pass.bajada+125);
+      stone=vista(pass.piedra-39,pass.piedra+32,pass.piedra+61,pass.piedra+122);
+    }
+    const yaw=this.travelHeading-.29*stone;
+    const sin=Math.sin(yaw),cos=Math.cos(yaw);
+    const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone);
     const lead=distance*(.133+.026*pace);
     this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
+    this.focus.x+=3.87*lake;
     this.look.copy(this.focus);
     this.position.set(-.793*sin,.61,-.793*cos).multiplyScalar(distance).add(this.look);
     this.fov=initialize?46+4*pace:MathUtils.damp(this.fov,46+4*pace,4,dt);

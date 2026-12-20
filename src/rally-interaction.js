@@ -149,11 +149,11 @@ export class RallyInteraction {
     if(!this.at||drive.grounded===false||drive.roadSupported===false)return drive;
     const {x,z,heading}=drive;
     if(!drive.offRoad&&drive.edgeDistance< -1)return drive;
-    const s=this.at(x,z);
+    const s=this.at(x,z,null,false,drive.y);
     if(s.d<.05)return drive;
     const a=smoothstep(s.d,.05,3.6),pos=Object.assign(this.pose,drive);
     const y=ground(s),fx=Math.sin(heading),fz=Math.cos(heading);
-    const sample=(i,j)=>ground(this.at(x+fx*i+fz*j,z+fz*i-fx*j));
+    const sample=(i,j)=>ground(this.at(x+fx*i+fz*j,z+fz*i-fx*j,null,false,drive.y));
     pos.inWater=s.height<SEA;
     pos.y=y+Math.max(0,drive.y-(drive.groundY??drive.y));pos.groundY=y;
     pos.pitch=T.MathUtils.lerp(drive.pitch||0,Math.atan((sample(1,0)-sample(-1,0))*.5),a);

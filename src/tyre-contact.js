@@ -85,7 +85,7 @@ export class VehicleContacts {
     }
   }
   floor(x,z){
-    if(this.at?.contactHeight)return this.at.contactHeight(x,z);
+    if(this.at?.contactHeight)return this.at.contactHeight(x,z,this.level);
     return this.level+(x-this.cx)*this.dx+(z-this.cz)*this.dz;
   }
   patch(x,y,z,heading,width,length,amount,slot=0){
@@ -108,12 +108,12 @@ export class VehicleContacts {
     if(pose.grounded===false||pose.roadSupported===false||pose.rollover||pose.inWater||pose.sink)return;
     const sin=Math.sin(pose.heading),cos=Math.cos(pose.heading);
     const root=model.group,wheels=model.wheels;
+    this.level=(pose.groundY??pose.y)+.041;
     if(this.loose&&root.userData.travel&&wheels?.length===4){
       this.seatWheels(model,pose,opacity);
     }else if(opacity){
       // Sealed circuits keep their physics and ride height. Follow the
       // local bank on ribbons and sample the mesh directly on rally stages.
-      this.level=(pose.groundY??pose.y)+.041;
       this.cx=pose.x;this.cz=pose.z;
       const pitch=Math.tan(pose.pitch||0),bank=Math.tan(pose.roll||0);
       this.dx=sin*pitch+cos*bank;this.dz=cos*pitch-sin*bank;
@@ -153,7 +153,7 @@ export class VehicleContacts {
       // Project the bottom of the actual steering pivot rather than the
       // ideal wheelbase. This works for different axle widths and tyre kits.
       pt.set(p.x,p.y-r,p.z).applyMatrix4(matrix);
-      const s=this.at(pt.x,pt.z);
+      const s=this.at(pt.x,pt.z,null,false,this.level);
       const floor=s.height+(s.wood?DECK_TOP:0);
       if(floor<=SEA||Math.abs(floor-pt.y)>.18)continue;
       const depth=s.wood?0:2*r*SINK;
@@ -161,7 +161,7 @@ export class VehicleContacts {
       c.target=p.y+(floor-depth-pt.y)/up;
       // On a slope the local suspension axis also travels sideways.
       pt.set(p.x,c.target-r,p.z).applyMatrix4(matrix);
-      const surface=this.at.contactHeight(pt.x,pt.z);
+      const surface=this.at.contactHeight(pt.x,pt.z,this.level);
       if(surface<=SEA||Math.abs(surface-floor)>.12)continue;
       c.target+=(surface-depth-pt.y)/up;
       c.x=p.x;c.z=p.z;
@@ -209,7 +209,7 @@ export class VehicleContacts {
       p.y=clamp(c.target,c.corner+lift-travel,c.corner+lift+travel);
       if(!opacity)continue;
       pt.set(p.x,p.y-r,p.z).applyMatrix4(matrix);
-      const floor=this.at.contactHeight(pt.x,pt.z);
+      const floor=this.at.contactHeight(pt.x,pt.z,this.level);
       const a=opacity*(1-smoothstep(pt.y-floor,0,.078));
       if(a>.002)this.tread(w,pt.x,floor,pt.z,pose.heading,a);
     }

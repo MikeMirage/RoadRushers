@@ -53,7 +53,13 @@ export function snowSurface(car,base){
     r.snow.base=base;
     r.snow.surface={...base};
   }
-  const patch=iceAt(r.snow.field,car.x,car.z,car.road.edgeDistance);
+  let patch=iceAt(r.snow.field,car.x,car.z,car.road.edgeDistance);
+  if(car.road.wood){
+    const route=car.circuit.route;
+    const span=route.layout.sections.find(s=>s.spec.kind==='bridge');
+    const z=car.road.progress*route.length-(span.from+span.to)*.5;
+    patch=Math.max(patch,.72*(1-smoothStep(.44,1.06,Math.hypot(car.road.offset*.15,z*.061))));
+  }
   r.snow.ice=patch;
   r.snow.surface.grip=Math.min(base.grip,7.45-4.65*patch);
   return r.snow.surface;

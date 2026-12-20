@@ -82,7 +82,7 @@ function integrate(car,s,dt,floor,at){
   const I=s.inertia;
   const terrain=x=>{
     const px=car.x+fz*x,pz=car.z-fx*x;
-    return rockFloor(car.circuit.route,px,pz,s.y+.1,Math.max(SEA,at(px,pz).height));
+    return rockFloor(car.circuit.route,px,pz,s.y+.1,Math.max(SEA,at(px,pz,null,false,s.y).height));
   };
   const slope=at&&s.slope;
   let gap=Infinity,highTyre=-Infinity,normal=0,hit=0,body=false;
@@ -171,7 +171,7 @@ export function rollTick(car,dt){
   for(let i=0;i<steps;i++){
     if(at){
       const px=car.x+car.vx*h,pz=car.z+car.vz*h;
-      floor=rockFloor(car.circuit.route,px,pz,spin.y+.1,Math.max(SEA,at(px,pz).height));
+      floor=rockFloor(car.circuit.route,px,pz,spin.y+.1,Math.max(SEA,at(px,pz,null,false,spin.y).height));
     }
     landed=spin.q&&at?tumbleStep(car,spin,h,at):integrate(car,spin,h,floor,at);
   }

@@ -105,7 +105,14 @@ const dustShading=`
       vec3 fill=snow?vec3(.43,.61,.95):vec3(.19,.215,.269);
       vec3 sky=snow?vec3(1.59,1.84,2.05):vec3(1.01,.985,.943);
       front=mix(fill,sky,scatter)+.15*pow(sun,4.);
-      if(snow)front*=mix(vec3(.39,.57,.86),vec3(1.),vSunlight);
+      if(snow){
+        // Grade live particles, including the short spray under each tyre.
+        // A weak bounce at birth dies out before the powder lifts away.
+        float nearTyre=1.-smoothstep(.0,.26,vCloud.z);
+        vec3 sheen=snowLightTint+.024*nearTyre*(1.-min(1.,snowLightTint.r));
+        front*=sheen*mix(vec3(.39,.57,.86),vec3(1.),vSunlight);
+        shadow*=snowLightTint;
+      }
       shade*=snow?.33:.46;
     }else{
       // The colour attribute carries the linear albedo sampled at birth.
@@ -170,13 +177,14 @@ const dustShadow=`
   #endif
 `;
 
-function particleMaterial(texture,volume,sun,shading){
+function particleMaterial(texture,volume,sun,shading,snowTint){
   const material=new THREE.PointsMaterial({map:texture,vertexColors:true,size:1,transparent:true,depthWrite:false});
   if(shading)material.defines={PRL_DUST_SUN:1};
   material.onBeforeCompile=shader=>{
     if(shading)Object.assign(shader.uniforms,shading);
     shader.uniforms.dustVolume=volume;
     shader.uniforms.dustSun={value:sun};
+    shader.uniforms.snowLightTint=snowTint;
     const vars='varying float vCover; varying float vSunlight; varying vec4 vCloud; varying vec3 vSun; varying float vOpacity;\n';
     shader.vertexShader=vars+dustShadow+`
       uniform vec3 dustSun;
@@ -210,7 +218,7 @@ function particleMaterial(texture,volume,sun,shading){
         vec4 front=projectionMatrix*vec4(mvPosition.xyz+vec3(0.,0.,min(.95,aSize*.19)),1.);
         gl_Position.z=front.z*gl_Position.w/front.w;
       }`);
-    shader.fragmentShader=vars+'uniform sampler2D dustVolume;\n'+shader.fragmentShader
+    shader.fragmentShader=vars+'uniform sampler2D dustVolume; uniform vec3 snowLightTint;\n'+shader.fragmentShader
       .replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor=vec4(diffuse,opacity*vOpacity);')
       .replace('#include <map_particle_fragment>',dustShading);
   };
@@ -229,15 +237,17 @@ export class DriftEffects {
     // sharply cut tyre marks on hard surfaces.
     this.powder={value:0};
     this.frost={value:0};
+    this.snowTint={value:new THREE.Color()};
     const prints=new THREE.BufferAttribute(new Float32Array(TRAIL_COUNT*6),1).setUsage(THREE.DynamicDrawUsage);
     this.trailGeometry.setAttribute('aPrint',prints);
     this.trails.material.onBeforeCompile=shader=>{
       shader.uniforms.powder=this.powder;
       shader.uniforms.frost=this.frost;
+      shader.uniforms.snowLightTint=this.snowTint;
       shader.vertexShader='attribute float aPrint;varying float vPrint,vAcross;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
         vPrint=aPrint;int id=gl_VertexID%6;
         vAcross=id==2||id==3||id==5?1.:-1.;`);
-      shader.fragmentShader='uniform float powder,frost; varying float vPrint,vAcross;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      shader.fragmentShader='uniform float powder,frost; uniform vec3 snowLightTint; varying float vPrint,vAcross;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
         float x=abs(vAcross);
         float loose=max(frost,max(powder,vPrint));
         diffuseColor.a*=(1.-loose*smoothstep(.12,1.,x))*(1.+(.76+.54*powder)*vPrint);
@@ -245,7 +255,8 @@ export class DriftEffects {
         // A fine raised lip and a soft compacted centre outside the line.
         vec3 crest=mix(vec3(1.,.88,.64),vec3(1.,1.12,1.22),frost);
         float lip=mix(vPrint*smoothstep(.52,.78,x)*.72,smoothstep(.36,.73,x)*.86,frost);
-        diffuseColor.rgb=mix(diffuseColor.rgb,crest,lip);
+        diffuseColor.rgb=mix(diffuseColor.rgb,crest,lip)*mix(vec3(1.),snowLightTint,frost);
+        outgoingLight=mix(outgoingLight,diffuseColor.rgb,frost);
         #include <opaque_fragment>`);
     };
     this.trails.frustumCulled = false;
@@ -276,7 +287,7 @@ export class DriftEffects {
     this.tint=new THREE.Color();
     this.grain=new THREE.Color();
     const shading=shadow&&{dustProjection:{value:shadow.matrix},dustDepth:{value:null},dustStrength:{value:0}};
-    const material=particleMaterial(texture,this.volume,this.sun,shading);
+    const material=particleMaterial(texture,this.volume,this.sun,shading,this.snowTint);
     this.smoke = new THREE.Points(geometry, material);
     if(shadow)this.smoke.onBeforeRender=()=>{
       // Shadow targets may be reallocated when the quality level changes.
@@ -335,7 +346,7 @@ export class DriftEffects {
       item.time-=dt;
       if(item.time>0||r.speed<3||!r.grounded||!loose&&r.slip<.21)continue;
       if(r.roadSupported===false)continue;
-      if(this.terrain?.onDeck?.(r.x,r.z)||r.sink||r.rollover)continue;
+      if(this.onTimber?.(r.x,r.z)||r.sink||r.rollover)continue;
       const speed=Math.min(1,r.speed/20),fx=Math.sin(r.heading),fz=Math.cos(r.heading);
       item.time=Math.max(0,item.time+1/(8+8*speed));
       for(let side=-1;side<=1;side+=2){
@@ -365,6 +376,15 @@ export class DriftEffects {
     this.smoke.visible = false;
   }
 
+  lightSnow(sun,sky){
+    // Normalise the linear key + sky irradiance against the daytime fjord.
+    // Changes in the lighting panel also affect particles already in flight.
+    const k=sun.intensity*.59,h=sky.intensity*.67;
+    const channel=(a,b,white)=>Math.min(1.45,.012+Math.pow((k*a+h*b)/white,1.39));
+    this.snowTint.value.setRGB(channel(sun.color.r,sky.color.r,2.49),
+      channel(sun.color.g,sky.color.g,2.64),channel(sun.color.b,sky.color.b,3.0));
+  }
+
   update(dt, drive, running, surface, config, sun, keyColor, terrainAt, alpha=1) {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
@@ -372,7 +392,9 @@ export class DriftEffects {
     if(stage)surface=stage==='snow'?'ice':stage;
     const loose=drive.inWater?ROOST.water:ROOST[surface];
     const sand=surface==='sand',snow=stage==='snow';
+    if(!snow)this.snowTint.value.setRGB(1,1,1);
     this.terrain=sand?terrainAt:null;
+    this.onTimber=terrainAt?.onTimber||this.terrain?.onDeck;
     if(sun)this.sun.copy(sun);
     if(sand){
       // Cooler moonlight on the night layouts reaches the suspended grains.
@@ -398,14 +420,14 @@ export class DriftEffects {
       tires[i].x = backX + fz * side * track; tires[i].z = backZ - fx * side * track;
     }
     if(running)for(const t of tires){
-      const sample=stage&&terrainAt?.(t.x,t.z);
+      const sample=stage&&terrainAt?.(t.x,t.z,null,false,t.y);
       t.wet=!!(drive.inWater||sample&&!sample.wood&&
         ((sample.d>0&&sample.height<=SEA)||terrainAt.puddle?.(t.x,t.z,sample.d)));
       if(t.wet&&sample?.height<SEA)t.y=SEA+.035;
       else if(sand&&sample&&!sample.wood&&Math.abs(sample.height-t.y)<.32)t.y=sample.height+.013;
     }
     const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
-    const touching=running&&!this.terrain?.onDeck?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
+    const touching=running&&!this.onTimber?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
     const throwing=touching&&loose&&drive.speed>(onLooseGround?.65:2.8);
     const strength=Math.min(1,Math.max(0,(drive.speed-2)/18)+(drive.slip||0)*.6);
@@ -567,7 +589,7 @@ export class DriftEffects {
     // when the car returns at a shallow angle.
     if(terrainAt)for(let i=offset;i<offset+18;i+=3){
       const p=this.trailPositions;
-      p[i+1]=terrainAt(p[i],p[i+2]).height+.034;
+      p[i+1]=terrainAt(p[i],p[i+2],null,false,p[i+1]).height+.034;
     }
     this.trailIndex++;
     this.trailGeometry.attributes.position.needsUpdate = true;

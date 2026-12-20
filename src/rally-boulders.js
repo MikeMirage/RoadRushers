@@ -59,7 +59,7 @@ export function registerBoulders(circuit,props,onFall){
     // Catch the lower branches too, without using the crown as a collider.
     const size=trunk?radius+(kind==='tree'?.17:.08):hull?Math.max(...hull.map(p=>Math.hypot(p.x-x,p.z-z))):radius;
     const peak=prop.roof?.peak??(prop.y??0)+height;
-    const rock={x,z,radius:size,hull,height,peak,roof:prop.roof,tree:trunk?{prop,fallen,onFall}:null};
+    const rock={x,z,radius:size,hull,height,peak,roof:prop.roof,clearance:prop.clearance,tree:trunk?{prop,fallen,onFall}:null};
     const r=size+2.5;
     for(let i=tile(x-r);i<=tile(x+r);i++)for(let j=tile(z-r);j<=tile(z+r);j++){
       const k=key(i,j);
@@ -134,7 +134,9 @@ export function resolveBoulders(car,dt,inFlight=false){
       const {prop,fallen}=rock.tree;
       if(fallen.has(prop)||bottom>=rock.peak||bottom+(v.bodyHeight??1.4)<(prop.y??0))continue;
     }else{
-      if(car.road.edgeDistance<=0)continue;
+      if(rock.clearance!=null){
+        if(bottom+(v.bodyHeight??1.4)<rock.clearance)continue;
+      }else if(car.road.edgeDistance<=0)continue;
       if(bottom>=rock.peak-.025)continue;
       // A car landing on a sloped cap is supported vertically. Do not
       // project it all the way to the side of the much wider base.

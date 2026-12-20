@@ -297,7 +297,7 @@ export class World {
       contact.fit(this.vehicleModel,drive);
       const active=this.vehicleModel.serviceCar;
       active?.suspension?.update();
-      if(active?.reflection)active.reflection.value.z=this.weatherId==='night'?1:0;
+      if(active?.reflection)active.reflection.value.z=this.weatherId==='night'?1:this.alpineDusk||0;
       if(running)this.vehicleModel.power?.update({dt,speed:drive.speed*3.6,transmission:drive.transmission,
         throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }
@@ -336,6 +336,7 @@ export class World {
     this.vehicleModel?.updateLOD?.(this.camera,height);
     this.pitLane?.update(dt,drive,running,this.vehicleModel,this.cameraRig.reducedMotionQuery?.matches);
     this.ghost?.updateLOD?.(this.camera,height);
+    if(this.effectsEnabled&&this.rallyStage==='snow')this.driftEffects?.lightSnow?.(this.sun,this.hemisphere);
     if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId),this.circuit.config,this.sunOffset,this.sun.color,this.rally?.at,alpha);
     this.brakeEffects.update(drive,this.circuit,running);
     if(this.fleet){
@@ -349,7 +350,7 @@ export class World {
     if(this.renderer.shadowMap.enabled&&this.sunOffset&&this.vehicleModel){
       if(this.venueGround===null){
         this.venueGround=this.environment.getObjectByName('rally-terrain')||false;
-        this.venueDeck=this.environment.getObjectByName('sahara-trestle');
+        this.venueDeck=this.environment.getObjectByName(this.circuit.config.nord?'fjord-trestle':'sahara-trestle');
       }
       if(this.venueGround){
         const local=this.playerShadow??=new VehicleShadow();

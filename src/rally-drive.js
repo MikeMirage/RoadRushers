@@ -40,7 +40,7 @@ function slopeGrip(car,dt,grade,cross,fx,fz,blend){
 // circuits keep the unmodified route, including its varying width and gaps.
 function terrainSupport(route,type){
   const terrain=Object.create(route);
-  const deck=route.config.saharaRoute&&route.layout.sections.find(s=>s.spec.kind==='bridge');
+  const deck=(route.config.saharaRoute||route.config.nord||route.config.nordLoop)&&route.layout.sections.find(s=>s.spec.kind==='bridge');
   terrain.route=route;
   if(type==='sand')terrain.sandProfile=sandProfile(route);
   terrain.widthAt=()=>Infinity;
@@ -49,9 +49,10 @@ function terrainSupport(route,type){
     const d=road.distance-route.widthAt(road.progress)/2;
     const m=road.progress*route.length;
     road.edgeDistance=d;
-    const wood=deck&&m>=deck.from&&m<=deck.to&&d<=.9;
-    road.wood=!!wood;
-    road.terrainHeight=bankHeight(type,wood?-3:d,m);
+    const elevated=!!deck&&m>=deck.from&&m<=deck.to&&d<=.9;
+    road.wood=elevated&&!route.config.nordLoop;
+    road.viaduct=elevated&&!!route.config.nordLoop;
+    road.terrainHeight=bankHeight(type,elevated?-3:d,m);
     road.y+=road.terrainHeight;
     return road;
   };
@@ -316,7 +317,7 @@ class RallyDrive extends RaceDrive {
     const road=this.road,r=this.rally,at=terrainSampler(this.circuit.route);
     const d=road.edgeDistance;
     r.rockSupport=false;
-    if(!at||road.wood||road.supported===false||this.activeGap||d<=0&&!r.airborne){
+    if(!at||road.wood||road.viaduct||road.supported===false||this.activeGap||d<=0&&!r.airborne){
       r.mesh=false;r.airborne=false;r.bankRate=r.noseRate=0;
       return super.stepHeight(dt);
     }
@@ -416,7 +417,7 @@ class RallyDrive extends RaceDrive {
   stepSuspension(dt){
     const {handling:h,design}=this.vehicle,road=this.road;
     let pitch=0,roll=0,heave=0;
-    if(this.grounded&&!this.rally.mesh&&!road.wood&&road.edgeDistance> -4){
+    if(this.grounded&&!this.rally.mesh&&!road.wood&&!road.viaduct&&road.edgeDistance> -4){
       const type=this.rally.type,d=road.edgeDistance,m=road.progress*this.circuit.length;
       const base=h?.wheelbase??2*(design?.wheelbase??1),track=h?.track??1.94*(design?.width??.72);
       const fx=Math.sin(this.heading),fz=Math.cos(this.heading),side=Math.sign(road.offset);

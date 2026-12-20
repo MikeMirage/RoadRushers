@@ -30,6 +30,7 @@ export function stageType(config){
 }
 
 export function venueId(config){
+  if(config?.nord||config?.raceBaseConfig?.nord||config?.nordLoop||config?.raceBaseConfig?.nordLoop)return 'world-norway';
   if(config?.saharaRoute||config?.raceBaseConfig?.saharaRoute)return 'world-sahara';
   const theme=config?.editorEnvironment?.theme||config?.raceBaseConfig?.editorEnvironment?.theme;
   return theme?'world-'+theme:(config?.raceBaseId||config?.id);

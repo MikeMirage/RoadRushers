@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {stageType} from './rally-stage.js';
 import {snowPatches} from './snowpack.js';
-import {snowLight,snowUniforms,snowfall} from './fjord-weather.js';
+import {snowLight,snowUniforms,snowfall,BASE_FLAKES} from './fjord-weather.js';
+import {winterSites} from './winter-pass.js';
 
 // Multipliers are relative to the authored light rig. Keep weather, routes
 // and saves independent even when several tracks use the same terrain.
@@ -16,6 +17,8 @@ export const controls={
 };
 export const colors={key:'Color del sol',sky:'Luz ambiente',bounce:'Rebote del suelo',shadow:'Color de sombra',mist:'Color de bruma',sand:'Color de la arena'};
 const rad=Math.PI/180;
+const dusk=new T.Color(0xff995e),moon=new T.Color(0x81b2ff),evening=new T.Color(0xc8aff6);
+const twilight=new T.Color(0xffb29a),nightAir=new T.Color(0x192950),nightSky=new T.Color(0x779eef),nightBounce=new T.Color(0x504871);
 const colorHex=c=>'#'+c.getHexString();
 export function readLook(input,original){
   const result={...original};
@@ -140,13 +143,17 @@ export class EnvironmentLook{
     this.uniforms={
       prlClock:{value:0},prlField:{value:null},prlWeather:{value:new T.Vector4()},
       prlWind:{value:new T.Vector2()},prlHorizon:{value:new T.Color()},
-      prlSand:{value:new T.Color()},prlShade:{value:new T.Color()}
+      prlSand:{value:new T.Color()},prlShade:{value:new T.Color()},
+      prlBeam:{value:new T.Vector4()},prlNight:{value:0},prlBlow:{value:0},prlDrift:{value:0}
     };
   }
   begin(){
     const w=this.world,{sun,hemisphere,scene}=w;
     const stage=stageType(w.circuit.config);
     this.sandy=stage==='sand';this.snowy=stage==='snow';
+    this.pass=w.circuit.config.nord?winterSites(w.circuit):null;
+    w.alpineDusk=0;
+    this.uniforms.prlNight.value=0;
     this.flakes=null;
     if(this.snowy){
       this.uniforms.icePatches={value:snowPatches(w.circuit)};
@@ -168,6 +175,7 @@ export class EnvironmentLook{
     try{stored=JSON.parse(this.storage?.getItem(this.key)||'null');}catch{}
     this.saved=readLook(stored,this.original);
     this.uniforms.prlClock.value=0;
+    this.uniforms.prlBlow.value=this.uniforms.prlDrift.value=0;
     this.apply(this.saved);
   }
   save(values){
@@ -182,6 +190,8 @@ export class EnvironmentLook{
   }
   apply(data){
     const w=this.world,{sun,hemisphere,scene,renderer}=w,b=this.base,u=this.uniforms;
+    if(this.pass)this.passLight={data,key:new T.Color(data.key),sky:new T.Color(data.sky),
+      bounce:new T.Color(data.bounce),mist:new T.Color(data.mist)};
     sun.color.set(data.key);sun.intensity=b.sun*data.sun/100;
     sun.shadow.intensity=data.shadows/100;
     w.penumbra=b.penumbra*data.softness/100;sun.shadow.radius=b.radius*data.softness/100;
@@ -208,7 +218,7 @@ export class EnvironmentLook{
     u.prlWeather.value.set(data.clouds/100,data.cloudSpeed*.05,wind,data.windSpeed*.105);
     if(this.flakes){
       const g=this.flakes.geometry;
-      g.setDrawRange(0,Math.round(g.attributes.position.count*data.flurry/100));
+      g.setDrawRange(0,Math.round(BASE_FLAKES*data.flurry/100));
       this.flakes.visible=!!data.flurry&&!w.cameraRig.reducedMotionQuery?.matches;
     }
     if(w.driftEffects){
@@ -227,9 +237,44 @@ export class EnvironmentLook{
       this.bound.add(m);
     }
   }
-  tick(dt){
+  // Drive this transition from the recorded route position, so a rewind,
+  // practice start or pause lands in exactly the same light as a full run.
+  updatePass(pose){
+    const w=this.world,{sun,hemisphere,scene}=w,b=this.base,u=this.uniforms,s=this.pass;
+    const {data,key,sky,bounce,mist}=this.passLight;
+    const metres=(pose.progress??0)*w.circuit.length;
+    const phase=T.MathUtils.smoothstep;
+    const sunset=phase(metres,s.cima-66,s.valle+135);
+    const night=phase(metres,s.valle+140,s.piedra-20);
+    const squall=phase(metres,s.subida,s.cima)*(1-phase(metres,s.bajada,s.valle));
+    const weather=.78*squall+1.27*night;
+    sun.color.copy(key).lerp(dusk,.89*sunset).lerp(moon,.93*night);
+    sun.intensity=b.sun*data.sun*.01*(1-.22*sunset-.54*night-.13*squall);
+    hemisphere.intensity=b.ambient*data.ambient*.01*(1-.14*sunset-.45*night);
+    hemisphere.color.copy(sky).lerp(evening,.52*sunset).lerp(nightSky,.91*night);
+    hemisphere.groundColor.copy(bounce).lerp(nightBounce,night);
+    scene.background.copy(mist).lerp(twilight,.82*sunset).lerp(nightAir,night);
+    scene.fog?.color.copy(scene.background);
+    u.prlHorizon.value.copy(scene.background);
+    w.hazeScale=data.haze*.01*(1+.32*squall+.38*night);
+    w.alpineDusk=night;
+    u.prlNight.value=night;
+    u.prlBeam.value.set(pose.x,pose.z,Math.sin(pose.heading),Math.cos(pose.heading));
+    u.prlWeather.value.z=Math.min(1,data.spindrift*.01*(1+.67*weather));
+    u.prlWeather.value.w=data.windSpeed*.105*(1+.58*weather);
+    const g=this.flakes.geometry;
+    g.setDrawRange(0,Math.min(g.attributes.position.count,Math.round(BASE_FLAKES*data.flurry*.01*(1+weather))));
+  }
+  tick(dt,pose){
+    if(this.pass&&pose)this.updatePass(pose);
     const reduce=this.world.cameraRig.reducedMotionQuery?.matches;
-    if(!reduce)this.uniforms.prlClock.value+=Math.min(.05,dt);
+    if(!reduce){
+      const u=this.uniforms,step=Math.min(.05,dt);
+      u.prlClock.value+=step;
+      // Integrate distance so a change in wind never jumps the entire storm.
+      u.prlBlow.value+=step*u.prlWeather.value.w;
+      u.prlDrift.value+=step*u.prlWeather.value.w*u.prlWeather.value.z;
+    }
     if(this.flakes)this.flakes.visible=!reduce&&this.flakes.geometry.drawRange.count>0;
   }
 }

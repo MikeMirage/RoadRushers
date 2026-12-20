@@ -1,6 +1,8 @@
 import { sandProfile } from './road-relief.js';
 import { rallyAnchor } from './rally-anchors.js';
-import { addTrestle,timberCrossing,DECK_TOP } from './sahara-bridge.js';
+import { addTrestle,bridgeSite,timberCrossing,DECK_TOP } from './sahara-bridge.js';
+import { winterSites } from './winter-pass.js';
+import { dressPass } from './fjord-scenery.js';
 import { copperCanyon } from './copper-canyon.js';
 import { stageType, venueId, bankHeight } from './rally-stage.js';
 import * as THREE from 'three';
@@ -84,16 +86,17 @@ const sea=-1.02;
 
 // Signed clearance is sampled only within a local strip around each section.
 // This keeps generation bounded, including hairpins and alternate road widths.
-function groundField(circuit,stage) {
+function groundField(circuit,stage,viaduct) {
   const relief=stage==='sand'?sandProfile(circuit):null;
   const box=new THREE.Box3().setFromPoints(circuit.samples).expandByScalar(64);
   const {x:x0,z:z0}=box.min;
   // Sample the tyre path finely enough to resolve the short dune crests.
   const mountain=circuit.config.saharaRoute==='cumbre';
-  const step=mountain?2.06:circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
+  const step=viaduct?1.28:circuit.config.nord?1.63:mountain?2.06:circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
   const w=Math.ceil((box.max.x-x0)/step)+1,h=Math.ceil((box.max.z-z0)/step)+1;
   const clear=new Float32Array(w*h).fill(46);
   const shelf=mountain?new Float32Array(w*h):null;
+  const passSide=circuit.config.nord?new Float32Array(w*h):null;
   const trail=stage?new Float32Array(w*h*3):null;
   const heights=stage?new Float32Array(w*h):null;
   const dunes=circuit.config.saharaRoute?circuit.layout.sections.filter(s=>s.spec.id==='bumps'):[];
@@ -104,6 +107,8 @@ function groundField(circuit,stage) {
     const dx=end.x-p.x,dz=end.z-p.z,len=Math.hypot(dx,dz)||1;
     const slope=stage?Math.tan(circuit.at(k/circuit.count).bank||0):0;
     const m=k*circuit.length/circuit.count;
+    // The upper road is its own mesh. Never imprint it in the lower bed.
+    if(viaduct&&m>viaduct.span.from&&m<viaduct.span.to)continue;
     const rough=dunes.reduce((value,s)=>Math.max(value,ramp(s.from-8,s.from+1,m)*(1-ramp(s.to-1,s.to+8,m))),0);
     const gx=(p.x-x0)/step,gz=(p.z-z0)/step,r=(half+46)/step;
     const endX=Math.min(w-1,Math.floor(gx+r)),endZ=Math.min(h-1,Math.floor(gz+r));
@@ -122,6 +127,7 @@ function groundField(circuit,stage) {
         clear[index]=d;
         if(wind)wind[index]=rough;
         const side=(x*dz-z*dx)/len;
+        if(passSide)passSide[index]=Math.sign(side)*dz/len;
         if(shelf){
           // The slope faces the central ridge on the ascent and switches
           // aspect across the pass. Blend through the hairpins.
@@ -135,7 +141,7 @@ function groundField(circuit,stage) {
       }
     }
   }
-  return {x0,z0,w,h,step,clear,trail,heights,wind,shelf};
+  return {x0,z0,w,h,step,clear,trail,heights,wind,shelf,passSide};
 }
 
 // A tiny seamless tile adds directional wind ripples on dunes and broken
@@ -406,7 +412,7 @@ function paintTrail(material,type,relief,wet,clock,ice){
   if(sand)material.userData.bedTint=tint;
   const pools=wet&&puddleMap();
   if(wet)material.addEventListener('dispose',()=>pools.dispose());
-  material.customProgramCacheKey=()=> 'rally-ground-'+type+'-'+Number(relief)+'-'+Number(!!wet);
+  material.customProgramCacheKey=()=> 'rally-ground-'+type+'-'+Number(relief)+'-'+Number(!!wet)+(ice?.lake?'-lake':'');
   material.onBeforeCompile=shader=>{
     if(relief||wet)shader.uniforms.bedTint={value:tint};
     if(ice){
@@ -509,15 +515,32 @@ function paintTrail(material,type,relief,wet,clock,ice){
         worn=mix(worn,worn*ambientOcclusion,occlusion*(.24+.52*max(0.,direct)) +face*.6*max(0.,direct));
         worn*=1.+(.38*max(0.,-direct)-.055)*face+gleam*(.094+.08*breath);
         worn+=vec3(.07,.053,.036)*smoothstep(.66,.96,wind)*gleam;
-        // Short frozen stream between the firs. Shade it on the existing
-        // plateau so tyres and spray share the actual bank elevation.
-        vec2 floe=(q-iceBasin.xy)*.29;
+        // Alpine lake or short frozen stream. Fractures follow the ice basin.
+        vec2 floe=(q-iceBasin.xy)*${ice?.lake?'vec2(.080,.034)':'.29'};
         vec2 iceUV=vec2(dot(floe,iceBasin.zw),dot(floe,vec2(-iceBasin.w,iceBasin.z)));
         float distanceToSnow=length(iceUV*vec2(1.08,1.13))+.046*waves+.021*lens-.041*wind;
         float iceMask=(1.-smoothstep(.897,1.017,distanceToSnow))*smoothstep(1.01,1.41,edge);
+        ${ice?.lake?`
+        float cracks=0.;
+        if(iceMask>0.){
+          vec2 shard=iceUV*vec2(2.3,4.9)+.032*vec2(lens,wind);
+          vec2 cell=floor(shard),f=fract(shard);
+          float nearest=8.,second=8.;
+          for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+            vec2 b=vec2(float(i),float(j)),id=cell+b;
+            vec2 seed=fract(vec2(dot(id,vec2(51.37,15.91)),dot(id,vec2(35.86,73.4))));
+            vec2 delta=b+.09+.82*fract(seed.yx*seed*97.83+seed*3.3)-f;
+            float r=dot(delta,delta);
+            second=min(second,max(r,nearest));
+            nearest=min(nearest,r);
+          }
+          cracks=(1.-smoothstep(.0,.032,second-nearest))*smoothstep(-.39,.82,.54*waves+.46*wind+.19);
+        }
+        `:`
         float fracture=abs(sin(iceUV.x*5.67+iceUV.y*2.39+.19*wind+.043*lens));
         float seam=abs(sin(iceUV.x*1.45-iceUV.y*4.07+.37*waves+.11*lens));
         float cracks=1.-smoothstep(.0,.055+min(.16,fwidth(fracture))*.45,min(fracture,seam));
+        `}
         float shelf=smoothstep(.41,.97,distanceToSnow);
         vec3 glacier=mix(vec3(.039,.327,.61),vec3(.38,.751,.869),shelf);
         glacier+=vec3(.17,.24,.24)*(cracks*(.63+.28*waves)+.12*wind+.063*lens+.39*grit);
@@ -562,9 +585,19 @@ function tileGround(root,land,w){
 
 function makeTerrain(circuit,root,place,random) {
   const crossing=timberCrossing(circuit);
+  const pass=winterSites(circuit);
+  const viaduct=circuit.config.nordLoop?
+    bridgeSite(circuit,circuit.layout.sections.find(s=>s.spec.kind==='bridge'),false):null;
+  const bridges=crossing?[crossing]:[];
+  const lake=pass&&circuit.at((pass.cascada+76)/circuit.length,18.52);
+  if(pass){
+    lake.lake=true;
+    crossing.name='fjord-trestle';
+    bridges.push(bridgeSite(circuit,circuit.layout.sections[circuit.config.nord.piedra+1],false));
+  }
   const stage=stageType(circuit.config);
   const wet=stage==='mud'&&place.wetland!==false;
-  const {x0,z0,w,h,step,clear,trail,heights,wind,shelf}=groundField(circuit,stage);
+  const {x0,z0,w,h,step,clear,trail,heights,wind,shelf,passSide}=groundField(circuit,stage,viaduct);
   const loose=new THREE.Color(stage==='snow'?'#ecf7ff':stage==='sand'?'#ffc681':'#985532');
   const {kind,coastal,city}=place,desert=kind==='desert',fjord=kind==='fjord';
   const position=new Float32Array(w*h*3),rgb=new Float32Array(w*h*3),uv=new Float32Array(w*h*2),index=[];
@@ -612,7 +645,7 @@ function makeTerrain(circuit,root,place,random) {
     }else {
       y=(.45+wave)*(.5+rise*(kind==='pass'||fjord?10:4));
       const river=Math.abs(x-cx+Math.sin(z*.11)*3);
-      if(fjord)y=y*ramp(12,28,river)-2.2*(1-ramp(10,22,river));
+      if(fjord&&!pass&&!viaduct)y=y*ramp(12,28,river)-2.2*(1-ramp(10,22,river));
       color.lerp(sand,ramp(.55,.8,wave)*.32);
     }
     if(city){
@@ -640,6 +673,40 @@ function makeTerrain(circuit,root,place,random) {
       trail[k*3+2]=d;
       const wild=ramp(5,17,d);
       position[k*3+1]=heights[k]*(1-wild)+position[k*3+1]*wild;
+      if(viaduct){
+        // Ocho boreal crosses at right angles. Join each abutment to the
+        // upper straight while leaving a full-width snowy cut at grade.
+        const {p,half,width,height}=viaduct;
+        const u=Math.abs(x-p.x),v=Math.abs(z-p.z);
+        if(u<half+3&&v<29){
+          const weight=(1-ramp(half,half+3,u))*(1-ramp(13,29,v));
+          const crest=ramp(12,half-.65,u);
+          const lower=bankHeight('snow',u-width/2,z);
+          const seat=height-.045+.17*ramp(width*.5-2,width*.5+2,v);
+          const profile=THREE.MathUtils.lerp(lower,seat,crest)+wave*.14*crest*(1-crest);
+          position[k*3+1]=THREE.MathUtils.lerp(position[k*3+1],profile,weight);
+        }
+      }
+      if(pass&&d>1){
+        // A continuous ridge spans both switchback faces. Keep the road
+        // samples intact, including the shelf on the exposed side.
+        const ridgeHeight=Math.max(0,132-Math.abs(x+507)*.51);
+        const crest=(ridgeHeight+13*wave+4*ripple)*ramp(0,65,z)*(1-ramp(570,663,z));
+        const high=ramp(1,12,heights[k]);
+        const face=passSide[k]*(x>-505?-1:1);
+        const out=face*ramp(1,5,d)*(d-1)*.72+.39*ripple*ramp(2,6,d);
+        const shoulder=heights[k]+high*out;
+        const wildPass=ramp(7,37,d);
+        const local=THREE.MathUtils.lerp(shoulder,crest,wildPass);
+        position[k*3+1]=THREE.MathUtils.lerp(position[k*3+1],local,Math.max(high,ramp(1,15,ridgeHeight)));
+        const rock=high*ramp(3,10,d)*(.35+.4*wave);
+        color.lerp(ridgeTint.setHex(0x536c90),rock);
+        // The frozen lake is flat, above the liquid water plane. The tyre
+        // height query uses these very same triangles, including its shore.
+        const shore=Math.hypot((x-lake.x)/12,(z-lake.z)/27)+.034*ripple;
+        if(shore<1.32)position[k*3+1]=THREE.MathUtils.lerp(position[k*3+1],-.62,
+          (1-ramp(.91,1.32,shore))*ramp(1,3,d));
+      }
       if(shelf&&d>15){
         // Distant, wind-cut mesas are still visible down in the ravine.
         // Give adjacent slopes a common valley floor independent of the
@@ -688,9 +755,9 @@ function makeTerrain(circuit,root,place,random) {
           color.lerp(sand,.38*(1-ramp(.9,1.39,r)));
         }
       }
-      if(crossing){
-        if(crossing.onDeck(x,z))position[k*3+1]=crossing.height-.046;
-        const cut=crossing.channel(x,z);
+      for(const site of bridges){
+        if(site.onDeck(x,z))position[k*3+1]=site.height-.046;
+        const cut=site.channel(x,z);
         if(cut>0){
           position[k*3+1]=THREE.MathUtils.lerp(position[k*3+1],sea-1.68+.37*wave,cut);
           color.lerp(base,.69*cut);
@@ -720,7 +787,7 @@ function makeTerrain(circuit,root,place,random) {
       g.setAttribute('ochre',new THREE.BufferAttribute(ochre,2));
     }
     const iceU=176.13/circuit.length;
-    const ice=stage==='snow'&&place.bankRelief!==false&&circuit.at(iceU,-circuit.widthAt(iceU)*.5-3.9);
+    const ice=lake||stage==='snow'&&place.bankRelief!==false&&circuit.at(iceU,-circuit.widthAt(iceU)*.5-3.9);
     paintTrail(mat,stage,(stage==='snow'||stage==='sand')&&place.bankRelief!==false,wet&&circuit.at(.31),root.userData.clock,ice);
     mat.name='open-'+stage;
   }
@@ -740,13 +807,14 @@ function makeTerrain(circuit,root,place,random) {
   const land=new THREE.Mesh(g,mat);
   land.name='rally-terrain';land.receiveShadow=true;root.add(land);
   waterSheet(root,position,index,place,g);
-  if(crossing){
-    tileGround(root,land,w);
-    addTrestle(root,crossing);
-  }
+  if(crossing||viaduct)tileGround(root,land,w);
+  if(crossing)addTrestle(root,crossing);
 
   // Place props at the actual interpolated face, including steep dune slopes.
-  function at(x,z,pigment,heightOnly=false) {
+  function at(x,z,pigment,heightOnly=false,level) {
+    if(viaduct&&level>viaduct.height-1.5&&viaduct.onDeck(x,z)){
+      return heightOnly?viaduct.height:{height:viaduct.height,d:Math.abs(z-viaduct.p.z)-viaduct.width/2};
+    }
     const u=(x-x0)/step,v=(z-z0)/step,i=Math.floor(u),j=Math.floor(v);
     if(!(i>=0&&j>=0&&i<w-1&&j<h-1))return heightOnly?sea-1:{height:sea-1,d:-1};
     const a=i+j*w,s=u-i,t=v-j;
@@ -755,7 +823,7 @@ function makeTerrain(circuit,root,place,random) {
       return s+t<=1?values[q]*(1-s-t)+values[q+stride]*s+values[q+r]*t
         :values[q+r+stride]*(s+t-1)+values[q+stride]*(1-t)+values[q+r]*(1-s);
     };
-    if(crossing?.onDeck(x,z))return heightOnly?crossing.height+DECK_TOP:{height:crossing.height,d:mix(clear,1,0),wood:true};
+    for(const site of bridges)if(site.onDeck(x,z))return heightOnly?site.height+(site.wood?DECK_TOP:0):{height:site.height,d:mix(clear,1,0),wood:site.wood};
     if(heightOnly)return mix(position,3,1);
     const d=mix(clear,1,0);
     if(pigment&&stage==='sand'){
@@ -785,8 +853,9 @@ function makeTerrain(circuit,root,place,random) {
       }
   }
   if(crossing){
-    at.onDeck=crossing.onDeck;
-    at.overChannel=(x,z)=>crossing.channel(x,z)>.01;
+    at.onDeck=(x,z)=>bridges.some(b=>b.onDeck(x,z));
+    at.onTimber=crossing.onDeck;
+    at.overChannel=(x,z)=>bridges.some(b=>b.channel(x,z)>.01);
   }
   // Read the very same triangles and painted puddle mask as the road shader.
   // A wheel can be on wet clay while the other still runs on dry dirt.
@@ -802,18 +871,19 @@ function makeTerrain(circuit,root,place,random) {
       return ink>.5+.14*ramp(.52,1.12,waves+.68*Math.sin(z*.17+x*.30))+.044*wind;
     };
   }
-  if(stage)at.contactHeight=(x,z)=>at(x,z,null,true);
+  if(stage)at.contactHeight=(x,z,level)=>at(x,z,null,true,level);
   if(stage)root.userData.rallyAt=at;
   // Exclude the wet sand around the shallows from planted foliage.
   function isWet(x,z){
-    if(crossing&&(crossing.channel(x,z)>.01||crossing.onDeck(x,z)))return true;
+    if(viaduct&&Math.abs(x-viaduct.p.x)<viaduct.half+5&&Math.abs(z-viaduct.p.z)<viaduct.edge+6)return true;
+    if(bridges.some(b=>b.channel(x,z)>.01||b.onDeck(x,z)))return true;
     return coves.some(q=>{
       const dx=x-q.x,dz=z-q.z;
       const a=(q.normal.x*dx+q.normal.z*dz)/q.w,b=(q.tangent.x*dx+q.tangent.z*dz)/q.l;
       return a*a+b*b<1.32;
     });
   }
-  return {at,shade,cx,cz,isWet,crossing};
+  return {at,shade,cx,cz,isWet,crossing,bridges,lake,viaduct};
 }
 
 // Small models share the venue's primitives, including trim and window lights.
@@ -821,6 +891,7 @@ function makeTerrain(circuit,root,place,random) {
 export function furnishLandscape(circuit,root,place,random,add,stands) {
   const stage=stageType(circuit.config);
   const ground=makeTerrain(circuit,root,place,random);
+  if(circuit.config.nord||ground.viaduct)return dressPass(circuit,root,ground,random);
   const {kind,accent,team,coastal,city,forest}=place;
   const desert=kind==='desert',snow=kind==='fjord',autumn=kind==='pass'||kind==='cape';
   const white='#fff5dc',ink='#172739',red='#d74632',timber='#905129';

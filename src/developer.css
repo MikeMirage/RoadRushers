@@ -27,6 +27,11 @@
 .dev-atlas>button:before{content:"";background:linear-gradient(90deg,#081023bc,transparent),linear-gradient(0deg,#131b29 0%,#11182855 63%,transparent);z-index:-1}
 #playground-hub .dev-atlas strong{font-size:clamp(31px,8vw,42px)}
 .dev-atlas>button>span{background:#ffb753;color:#211202;padding:3px 8px;transform:skew(-7deg);font-size:11px;letter-spacing:.07em}
+.dev-north{margin-bottom:12px}
+.dev-grid{padding:0 12px 12px}
+#playground-hub .dev-grid button{width:100%;background:#cef94e;color:#101e31;border:none;gap:9px}
+.dev-north>button>span{background:#88e8ff;color:#091931}
+.dev-north>button:before{background:linear-gradient(90deg,#061123c9,#10142169 56%,transparent),linear-gradient(0deg,#131b29,transparent 44%)}
 .dev-atlas b{display:flex;align-items:center;gap:9px;background:#1476e7;border-radius:6px;padding:9px 13px;margin-top:5px}
 #playground-hub .dev-atlas h2{font-size:17px;margin:0 12px 9px;color:#c7daee}
 .dev-sectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px 11px}

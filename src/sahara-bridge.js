@@ -7,13 +7,15 @@ export const DECK_TOP=.017;
 // One local frame drives the inlet, tyre contact, planks and plume cut-off.
 // The deck replaces a straight section. Width follows the grid selection.
 export function timberCrossing(circuit){
-  if(!circuit.config.saharaRoute)return null;
+  if(!circuit.config.saharaRoute&&!circuit.config.nord)return null;
   const span=circuit.layout.sections.find(s=>s.spec.kind==='bridge');
-  if(!span)return null;
+  return span?bridgeSite(circuit,span,true):null;
+}
+export function bridgeSite(circuit,span,wood){
   const progress=(span.from+span.to)*.5/circuit.length;
   const p=circuit.at(progress),half=(span.to-span.from)*.5;
   const width=circuit.widthAt(progress),edge=width*.5+.9;
-  const height=p.y+bankHeight('sand',-width*.5,span.from);
+  const height=p.y+bankHeight(circuit.config.nord||circuit.config.nordLoop?'snow':'sand',-width*.5,span.from);
   const lateral=(x,z)=>(x-p.x)*p.normal.x+(z-p.z)*p.normal.z;
   const along=(x,z)=>(x-p.x)*p.tangent.x+(z-p.z)*p.tangent.z;
   const onDeck=(x,z)=>Math.abs(along(x,z))<=half&&Math.abs(lateral(x,z))<=edge;
@@ -26,7 +28,7 @@ export function timberCrossing(circuit){
     const tip=smoothStep(edge-.5,edge+6,Math.abs(u))*(2+1.6*Math.sin(u*1.12));
     return (1-smoothStep(half-8+tip,half-1.7+tip,d))*(1-smoothStep(32,62,Math.abs(u)));
   }
-  return {p,span,half,width,edge,height,channel,onDeck};
+  return {p,span,half,width,edge,height,channel,onDeck,wood,frost:!!circuit.config.nord};
 }
 
 // Assemble the entire trestle in one static indexed draw. UVs follow the
@@ -98,6 +100,7 @@ export function addTrestle(root,site){
     g.setAttribute(key,new THREE.Float32BufferAttribute(values,3));
   g.setIndex(indices);g.computeVertexNormals();
   const mat=new THREE.MeshLambertMaterial({vertexColors:true});
+  mat.customProgramCacheKey=()=>site.frost?'prl-icy-planks':'prl-dry-planks';
   mat.onBeforeCompile=shader=>{
     shader.uniforms.boltLine={value:edge-.59};
     shader.vertexShader='attribute vec3 wood; varying vec3 vWood;\n'+shader.vertexShader
@@ -112,11 +115,21 @@ export function addTrestle(root,site){
           float bolts=length(vec2(abs(u)-boltLine,v*.59));
           float worn=1.-smoothstep(.14,.48,abs(abs(u)-.89+.09*sin(seed*.05)));
           diffuseColor.rgb*=1.+.054*grain-.27*bevel-.16*worn+.075*sin(.81*u+seed);
+          ${site.frost?`
+          float z=(vWood.z+v+.5)*${step.toFixed(6)}-${half.toFixed(2)};
+          float wave=.19*sin(1.8*u+.72*z)+.08*sin(3.21*z+u)+grain*.018;
+          float rim=smoothstep(.59,.94,abs(u)/(boltLine+.59)+.08*wave);
+          float ice=1.-smoothstep(.44,1.06,length(vec2(u*.15,z*.061))+.24*wave);
+          float coat=clamp(.17+.64*ice+.87*rim+.53*wave-.23*worn,0.,1.);
+          vec3 frost=mix(vec3(.24,.58,.84),vec3(.86,.96,1.1),rim+.26+.21*wave);
+          frost*=.97+.042*grain-.18*bevel+.085*sin(2.4*u+.24*z);
+          diffuseColor.rgb=mix(diffuseColor.rgb,frost,coat);
+          `:''}
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.072,.053,.052),1.-smoothstep(.042,.081,bolts));
         }`);
   };
   const mesh=new THREE.Mesh(g,mat);
-  mesh.name='sahara-trestle';mesh.castShadow=mesh.receiveShadow=true;
+  mesh.name=site.name||'sahara-trestle';mesh.castShadow=mesh.receiveShadow=true;
   mesh.position.set(p.x,height,p.z);mesh.rotation.y=p.heading;
   root.add(mesh);
 }
