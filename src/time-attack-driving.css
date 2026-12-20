@@ -64,15 +64,28 @@ body:is([data-time-attack=true],[data-club-drive=true]) .speed-track{margin-top:
 body:is([data-time-attack=true],[data-club-drive=true]) #speed-fill{background:var(--ta-lime)}
 body:is([data-time-attack=true],[data-club-drive=true]) #drive-mode-label{color:var(--ta-lime)}
 body:is([data-time-attack=true],[data-club-drive=true]) #performance-stats{inset:calc(var(--hud-top) + 124px) auto auto var(--hud-left)}
-body:is([data-time-attack=true],[data-club-drive=true]) #ta-guidance:not([hidden]){
-  display:flex;justify-content:center;align-items:center;gap:11px;position:fixed;z-index:6;
-  left:50%;top:71%;transform:translateX(-50%);color:white;pointer-events:none;
-  font:italic 800 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.025em;text-transform:uppercase;white-space:nowrap;
-  padding:7px 16px 9px;border-radius:20px;background:var(--ta-panel);border:var(--ta-line);
+/* One unobtrusive line above the driving view. On phones leave a fixed
+   gutter so the pause and camera touch targets never move between hints. */
+@media(max-width:680px){
+  body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=countdown],[data-state=running],[data-state=paused]){
+    --hud-top:calc(35px + env(safe-area-inset-top,0px));
+  }
 }
-#ta-guidance[data-side=warning]{color:#ffb781!important}
+body[data-state=running]{touch-action:none;-webkit-touch-callout:none}
+:is(#ta-guidance,#rally-notice):not([hidden]){
+  position:fixed;z-index:18;left:50%;top:calc(5px + env(safe-area-inset-top,0px));
+  transform:translateX(-50%);display:flex;align-items:center;gap:6px;
+  width:max-content;max-width:calc(100vw - 16px);height:25px;box-sizing:border-box;
+  padding:0 10px;border-radius:8px;overflow:hidden;pointer-events:none;
+  background:rgba(7,17,34,.81);color:#fff;white-space:nowrap;
+  font:700 13px/1 'DM Sans',sans-serif;letter-spacing:-.015em;
+}
+#ta-guidance[data-side=warning]::before{
+  content:'';width:13px;height:13px;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffc16e' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 14V6.5a4.5 4.5 0 0 0-9 0V11m-3-3 3 3 3-3'/%3E%3C/svg%3E");
+}
 #ta-guidance[data-side=left]::before,#ta-guidance[data-side=right]::after{
-  content:'';width:10px;height:10px;border:solid var(--ta-lime);border-width:4px 4px 0 0;transform:rotate(45deg);margin-top:2px;
+  content:'';width:6px;height:6px;border:solid var(--ta-lime);border-width:2px 2px 0 0;transform:rotate(45deg)
 }
 #ta-guidance[data-side=left]::before{transform:rotate(-135deg)}
 body:is([data-time-attack=true],[data-club-drive=true]) #countdown{color:var(--ta-lime);text-shadow:0 4px 0 #0a1937,0 10px 30px #061424bf}
@@ -98,7 +111,6 @@ body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{justi
 body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=trackpad] #touch-guide span{display:block;font-size:11px}
 @media(max-height:520px) and (orientation:landscape){
   body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]){--ta-bottom:max(10px,env(safe-area-inset-bottom,0px));--ta-clock:154px}
-  body:is([data-time-attack=true],[data-club-drive=true]) #ta-guidance:not([hidden]){top:calc(var(--hud-top) + 12px);font-size:17px}
   body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:calc(var(--hud-top) + 5px) 27% auto;font-size:10px}
   body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{font-size:10px}
 }
@@ -120,29 +132,20 @@ body:is([data-time-attack=true],[data-club-drive=true]) #test-pilot-status{displ
   @keyframes ta-flag{from{transform:scaleY(2);background:white}}
 }
 
-#rally-notice:not([hidden]){
-  --tone:#ffdc60;
-  position:fixed;left:50%;transform:translateX(-50%);top:max(26%,calc(env(safe-area-inset-top,0px) + 138px));
-  display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 9px;
-  z-index:18;background:linear-gradient(100deg,#131f36f5,#09152aeb);
-  border:1px solid #f7fbff46;border-radius:12px;box-shadow:0 4px 18px #0311224d;
-  padding:8px 13px 12px;text-align:left;pointer-events:none;
-  width:min(291px,90vw);box-sizing:border-box;overflow:hidden;
+#rally-notice{--tone:#ffda77}
+#rally-notice[data-mode=penalty]{--tone:#ff997d}
+#rally-notice[data-mode=water]{--tone:#87e0ff}
+#rally-notice[data-mode=hold]{--tone:var(--ta-lime)}
+#rally-notice strong{font:inherit}
+#rally-notice b{color:var(--tone);font-variant-numeric:tabular-nums}
+#rally-notice small{font:500 12px/1 'DM Sans',sans-serif;color:#e5ecf6;order:1}
+#rally-notice small:not(:empty){border-left:1px solid #ffffff61;padding-left:6px}
+#rally-notice :is(small,b):empty{display:none}
+#rally-notice:not([data-mode=fall])::after{
+  content:'';position:absolute;inset:auto 0 0;height:2px;background:var(--tone);
+  transform:scaleX(var(--remaining));transform-origin:left;
 }
-#rally-notice[data-mode=penalty]{--tone:#ff8968}
-#rally-notice strong,#rally-notice b{
-  color:var(--tone);font:italic 800 23px/1 'Barlow Condensed',sans-serif;
-  text-transform:uppercase;letter-spacing:.02em;white-space:nowrap
-}
-#rally-notice small{color:#f3f7fb;font:600 11px/1.2 'DM Sans',sans-serif;grid-column:1/-1;letter-spacing:0;text-transform:none}
-#rally-notice b{color:white;font-variant-numeric:tabular-nums}
-#rally-notice::after{content:'';position:absolute;left:0;bottom:0;right:0;height:4px;background:var(--tone);transform:scaleX(var(--remaining));transform-origin:left}
-body:has(#rally-notice:not([hidden])) :is(#touch-guide,.ta-corner-hint,#toast,#driving-status){visibility:hidden}
-@media (max-height:520px) and (orientation:landscape){
-  #rally-notice:not([hidden]){top:var(--hud-top,9px);width:min(265px,44vw)}
-  #rally-notice small{display:none}
-  #rally-notice strong,#rally-notice b{font-size:18px}
-}
+body:has(#rally-notice:not([hidden])) :is(#touch-guide,#ta-guidance,#toast,#driving-status){visibility:hidden}
 
 .setup-rally-rule{margin:10px 0 3px;font:500 13px/1.35 'DM Sans',sans-serif;color:#f1f5ff}
 .setup-rally-rule b{color:#ffdf65;margin-right:.3em}

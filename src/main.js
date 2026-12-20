@@ -39,7 +39,7 @@ import { SURFACES, WEATHER, VEHICLES } from './game-catalog.js';
 import { Circuit } from './circuit.js';
 import { onCurb } from './road-geometry.js';
 import { createDrive, scoringProgress } from './rally-drive.js';
-import { updateStageNotice } from './rally-stage.js';
+import { bindRallyRescue, updateStageNotice } from './rally-stage.js';
 import { LapTracker } from './rally-drive.js';
 import { formatTime } from './physics.js';
 import { World } from './world.js';
@@ -502,7 +502,7 @@ const initialPlayground=resolvePlayground(playgroundOptions,playgroundTracks(und
 const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
 let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
-let workbench,kitFocus,touchControls,mouseControls,garageContext='session',garageSurface=null;
+let workbench,kitFocus,touchControls,mouseControls,rallyRescue,garageContext='session',garageSurface=null;
 let timingContext,previousPersonalLap=null,activeReport=null,leaderboardAbort;
 let garageLoading=false,kitLoading=false;
 let vehicleLoadRequest=0;
@@ -1319,7 +1319,7 @@ function updateOptions() {
   document.querySelector('.current-time>.tiny-label').textContent=competing?'TIEMPO DE CARRERA':'TIEMPO ACTUAL';
 }
 
-function clearPointers(){touchControls?.clear();mouseControls?.clear();pointers.clear();}
+function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
 function setState(next) {
   if(film&&next==='countdown'&&!film.reduced)document.body.dataset.rallyGrid='1';
   else delete document.body.dataset.rallyGrid;
@@ -1754,6 +1754,7 @@ function setupInput(){
   window.addEventListener('pagehide',background);document.addEventListener('pause',background);
   const foreground=()=>{audio.setHidden(document.hidden);if(!document.hidden)refreshCompetitionPanels();};
   window.addEventListener('pageshow',foreground);document.addEventListener('resume',foreground);
+  rallyRescue=bindRallyRescue(window,()=>state==='running'&&!testPilot?drive?.rally:null);
   touchControls=bindTouchSteering($('touch-steering'),pointers,()=>state==='running'||state==='countdown',()=>preferences);
   // Sample short taps after the shared input handler, even between frames.
   for(const type of ['pointerdown','pointermove','pointerup'])$('touch-steering').addEventListener(type,checkLesson);

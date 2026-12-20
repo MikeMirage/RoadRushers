@@ -102,7 +102,8 @@ test('rescue countdown shows the full accident window, and rival contacts cannot
   const car={rally:{offTime:1.25,crashTime:1,roll:{downTime:1}}}
   updateStageNotice(node,car,true)
   assert.equal(elements.b.textContent,'9,0 s')
-  assert.match(elements.small.textContent,/Rescate al detenerse/)
+  assert.equal(elements.strong.textContent,'Accidente')
+  assert.equal(elements.small.textContent,'Mantén para volver')
   car.rally.offTime=4.2;car.rally.crashTime=3.95
   updateStageNotice(node,car,true)
   assert.equal(elements.b.textContent,'6,1 s')

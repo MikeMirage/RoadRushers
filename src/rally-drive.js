@@ -5,7 +5,7 @@ import { AutoBox } from '../studio/p2/gearbox.js';
 import { rockFloor } from './rally-stone.js';
 import { resolveBoulders } from './rally-boulders.js';
 import { DriveModel, LapTracker as CircuitTimer } from './physics.js';
-import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
+import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, WATER_SECONDS, HOLD_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
 
 // Project the previous momentum onto the new tangent. Drive and braking
 // impulses share the finite grip available on the slope. Gravity still
@@ -187,21 +187,25 @@ class RallyDrive extends RaceDrive {
       if(state.penaltyLeft<1e-9)state.penaltyLeft=0;
       return this;
     }
+    if(state.sink){
+      sinkTick(this,dt);
+      return this.excursion(dt);
+    }
     if(state.roll){
       rollTick(this,dt);
+      if(this.road.edgeDistance>0&&this.road.y<=SEA+.02)checkLake(this);
+      if(state.sink)return this.excursion(dt);
       resolveBoulders(this,dt,true);
       if(!state.roll&&this.road.edgeDistance<=0){
+        state.rescueHold=null;
         state.stillTime=state.crashTime=0;state.offTime=0;state.progress=this.road.progress;
         return this;
       }
       return this.excursion(dt);
     }
-    if(state.sink){
-      sinkTick(this,dt);
-      return this.excursion(dt);
-    }
     // Loose ground packs progressively under the tyres. A shallow cut
     // scrubs less speed than deep sand, snow or mud. Release smoothly too.
+    if(!state.crashTime)state.rescueHold=null;
     if(state.offTime>0||state.drag>0){
       const target=state.offTime>0 ? .34+.66*smoothStep(0,3.6,this.road.edgeDistance) : 0;
       state.drag+=(target-state.drag)*(1-Math.exp(-dt*(target>state.drag?3.2:10)));
@@ -226,6 +230,7 @@ class RallyDrive extends RaceDrive {
     resolveBoulders(this,dt);
     if(state.roll)return this.excursion(dt);
     if(this.road.edgeDistance<=0){
+      state.rescueHold=null;
       state.stillTime=state.crashTime=0;state.offTime=0;state.progress=this.road.progress;
       return this;
     }
@@ -237,8 +242,16 @@ class RallyDrive extends RaceDrive {
     const state=this.rally;
     state.offTime+=dt;
     const overtime=state.offTime>OFF_COURSE_LIMIT+1e-9;
-    const settled=crashRecovery(this,dt);
-    if(settled||(!state.crashTime&&overtime)){
+    const hold=state.rescueHold;
+    if(hold)hold.elapsed+=dt;
+    const forced=hold&&hold.elapsed>=HOLD_SECONDS-1e-9;
+    const automatic=state.sink
+      ? !state.sink.falling&&state.sink.age>=WATER_SECONDS-1e-9
+      : crashRecovery(this,dt)||(!state.crashTime&&overtime);
+    if(forced||automatic){
+      // A water or hold rescue serves its delay before the reset. The driver
+      // can move immediately afterwards. Normal excursions still stop on track.
+      const served=forced?HOLD_SECONDS:state.sink?WATER_SECONDS:0;
       const count=this.recoveries+1,travel=this.distance;
       // Progress was frozen on departure. An excursion cannot collect
       // split gates or finish the lap, and returning never rewinds twice.
@@ -246,15 +259,13 @@ class RallyDrive extends RaceDrive {
       this.y=this.previousPose.y=this.renderPose.y=this.road.y;
       this.recoveries=count;this.distance=travel;
       this.respawned=state.respawn=true;
-      state.sink=state.roll=null;
+      state.rescueHold=state.sink=state.roll=null;
       state.contacts?.fill(0);state.prior?.fill(0);
       state.mesh=state.airborne=false;state.noseRate=state.bankRate=state.skid=0;
       state.offTime=0;state.drag=0;state.escapeLeft=0;state.strike=null;
       state.stillTime=state.crashTime=0;state.rockSupport=false;
-      // The wreck already cost real race time. Only an expired excursion
-      // incurs the stage's separate stop, never two recoveries.
-      state.penaltyLeft=overtime?RECOVERY_SECONDS:0;
-      state.penaltyTotal+=state.penaltyLeft;
+      state.penaltyLeft=!served&&overtime?RECOVERY_SECONDS:0;
+      state.penaltyTotal+=served+state.penaltyLeft;
     }
     return this;
   }

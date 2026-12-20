@@ -84,19 +84,23 @@ for(const stage of saharaStages().filter(s=>!s.pointToPoint)){
       car.speed=18
       car.vx=18*Math.sin(car.heading)
       car.vz=18*Math.cos(car.heading)
-      let fell=false,splashed=false
-      for(let i=0;i<4/dt;i++){
+      let fell=false,splashTick
+      for(let i=0;i<6/dt&&!car.respawned;i++){
         car.step(dt,0,'track','clear','normal',false,0)
         if(car.rally.sink?.falling){
-          assert.ok(car.y>SEA&&!splashed)
+          assert.ok(car.y>SEA&&splashTick==null)
           assert.equal(car.rally.sink.age,0)
           fell=true
         }else if(car.rally.sink){
           assert.ok(fell)
-          splashed=true
+          splashTick??=i
+          assert.ok(Math.abs(car.rally.sink.age-(i-splashTick)*dt)<1e-8)
         }
+        if(car.respawned)assert.equal((i-splashTick)*dt,3)
       }
-      assert.ok(splashed)
+      assert.ok(splashTick>0)
+      assert.ok(car.respawned)
+      assert.equal(car.rally.penaltyLeft,0)
       assert.equal(car.recoveries,1)
       assert.equal(car.rally.penaltyTotal,3)
       assert.ok(car.road.wood&&!car.rally.sink)

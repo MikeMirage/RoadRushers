@@ -3,6 +3,8 @@
 export const OFF_COURSE_LIMIT=3;
 export const RECOVERY_SECONDS=3;
 export const CRASH_SECONDS=10;
+export const WATER_SECONDS=3;
+export const HOLD_SECONDS=2;
 export const SETTLE_SECONDS=.45;
 
 // An overturned car can bounce again after first contact. Require continuous
@@ -52,28 +54,87 @@ export function bankHeight(type,d,m){
   return bed+(rise+lip)*(.53+.75*wave);
 }
 
-// A countdown in simulation time. Pause, backgrounding and dropped frames
-// never consume the driver's remaining time.
+// A fresh press during a loss of control is required. Fingers already on
+// steering or the brake never start a rescue. The drive owns elapsed time.
+export function bindRallyRescue(target,getStage){
+  let active=null,blockClick=null;
+  function clear(){
+    if(active&&active.stage.rescueHold===active.hold)active.stage.rescueHold=null;
+    active=null;
+  }
+  function down(e){
+    blockClick=null;
+    const stage=getStage();
+    if(e.button!==0||!stage||stage.penaltyLeft>0||!(stage.roll||stage.sink||stage.crashTime>0))return;
+    if(active&&active.stage.rescueHold===active.hold)return;
+    const hold=stage.rescueHold={elapsed:0};
+    const button=e.target.closest?.('button,a');
+    active={id:e.pointerId,stage,hold,button};
+    e.target.setPointerCapture?.(e.pointerId);
+    // HUD buttons still accept taps. Don't also steer with the rescue finger.
+    if(!button||button.closest('#touch-steering')){
+      e.preventDefault();e.stopPropagation();
+    }
+  }
+  function release(e){
+    if(!active||active.id!==e.pointerId)return;
+    if(e.type==='pointerup'&&active.button&&active.hold.elapsed>.35)blockClick=active.button;
+    clear();
+  }
+  function click(e){
+    if(blockClick?.contains(e.target)&&e.detail){
+      e.preventDefault();e.stopPropagation();
+    }
+    blockClick=null;
+  }
+  const events={pointerdown:down,pointerup:release,pointercancel:release,lostpointercapture:release,click};
+  for(const [name,fn] of Object.entries(events))target.addEventListener(name,fn,true);
+  return {clear,dispose(){
+    clear();
+    for(const [name,fn] of Object.entries(events))target.removeEventListener(name,fn,true);
+  }};
+}
+
+// The warning and the manual hold read the same fixed-step clocks as the car.
 export function updateStageNotice(node,drive,playing){
   const stage=drive?.rally;
-  const penalty=stage?.penaltyLeft>0, warning=stage?.offTime>0;
-  if(!playing||(!penalty&&!warning)){
+  const penalty=stage?.penaltyLeft>0;
+  const water=stage?.sink&&!stage.sink.falling;
+  const crash=stage?.crashTime>0||stage?.roll;
+  const incident=water||crash||stage?.sink;
+  if(!playing||(!penalty&&!incident&&!(stage?.offTime>.15))){
     if(!node.hidden)node.hidden=true;
     return;
   }
-  node.hidden=false;
-  const overturned=stage.crashTime>0;
-  const limit=penalty?RECOVERY_SECONDS:overturned?CRASH_SECONDS:OFF_COURSE_LIMIT;
-  const outsideLeft=OFF_COURSE_LIMIT-stage.offTime;
-  const left=penalty?stage.penaltyLeft:Math.max(0,overturned?limit-stage.crashTime:outsideLeft);
-  const mode=penalty?'penalty':stage.sink?'water':overturned?'roll':'outside';
+  let mode='outside',limit=OFF_COURSE_LIMIT,left=limit-stage.offTime;
+  if(penalty){
+    mode='penalty';limit=RECOVERY_SECONDS;left=stage.penaltyLeft;
+  }else if(water){
+    mode='water';limit=WATER_SECONDS;left=limit-stage.sink.age;
+  }else if(crash){
+    mode='roll';limit=CRASH_SECONDS;left=limit-(stage.crashTime||0);
+  }else if(stage.sink?.falling){
+    // No water countdown until the splash.
+    mode='fall';left=limit;
+  }
+  const hold=stage.rescueHold;
+  if(incident&&hold&&HOLD_SECONDS-hold.elapsed<left){
+    mode='hold';limit=HOLD_SECONDS;left=limit-hold.elapsed;
+  }
   if(node.dataset.mode!==mode){
     node.dataset.mode=mode;
-    node.querySelector('strong').textContent=penalty?'Penalización +'+RECOVERY_SECONDS+' s':stage.sink?'¡Al agua!':overturned?'¡Accidente!':'Vuelve a la pista';
-    node.querySelector('small').textContent=penalty?'Salida automática':overturned?'Rescate al detenerse · Máx.':stage.sink?'Rescate automático':'Regresa antes de que se agote el tiempo';
+    node.querySelector('strong').textContent=noticeText[mode];
+    node.querySelector('small').textContent=incident&&mode!=='hold'?'Mantén para volver':'';
   }
+  node.hidden=false;
+  left=Math.max(0,left);
   const number=node.querySelector('b');
-  const text=(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';
+  const text=mode==='fall'||mode==='penalty'?'':(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';
   if(number.textContent!==text)number.textContent=text;
-  node.style.setProperty('--remaining',String(left/limit));
+  node.style.setProperty('--remaining',String(mode==='hold'?1-left/limit:left/limit));
 }
+
+const noticeText={
+  outside:'Vuelve a pista',water:'Al agua',roll:'Accidente',fall:'Caída',
+  hold:'Volviendo a pista',penalty:'Penalización +'+RECOVERY_SECONDS+' s'
+};
