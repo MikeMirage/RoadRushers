@@ -331,8 +331,10 @@ export class World {
     this.camera.updateMatrixWorld();
     if(this.scene.fog){
       // Keep the driving corridor clear at every zoom, including portrait.
-      const near=this.camera.position.distanceTo(this.car.position)+(this.weatherId==='fog'?7:19);
-      this.scene.fog.near=near;this.scene.fog.far=near+this.mistDepth+(this.circuit.config.pointToPoint?Math.max(0,drive.y)*1.76:0);
+      const haze=this.hazeScale??1;
+      const near=this.camera.position.distanceTo(this.car.position)+(this.weatherId==='fog'?7:19)/Math.max(1,haze*haze);
+      const depth=this.mistDepth+(this.circuit.config.pointToPoint?Math.max(0,drive.y)*1.76:0);
+      this.scene.fog.near=near;this.scene.fog.far=near+(haze?depth/(haze*haze):1e7);
     }
     if(animateWeather&&this.effectsEnabled&&this.waveTime&&!this.cameraRig.reducedMotionQuery?.matches)
       this.waveTime.value+=Math.min(.05,dt);

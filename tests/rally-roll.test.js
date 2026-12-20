@@ -11,7 +11,7 @@ import {playgroundTracks} from '../src/playground.js'
 import {buildVenueBackdrop} from '../src/time-attack-venue.js'
 import {disposeSceneGroup} from '../src/basic-scene.js'
 
-import {updateStageNotice} from '../src/rally-stage.js'
+import {updateStageNotice,SETTLE_SECONDS} from '../src/rally-stage.js'
 import {resolveCarContacts} from '../src/race.js'
 
 const truck=VEHICLES.find(v=>v.id==='raptor')
@@ -69,12 +69,12 @@ for(const hz of [60,120])test('Sahara at '+hz+' Hz settles on the tyres, flank o
         const pose=rollPose(spin)
         assert.ok(Number.isFinite(pose.lift))
         assert.ok(Math.abs(rollPose(spin,.5).roll-(pose.roll+rollPose(spin,0).roll)/2)<1e-8)
-        down=spin.downTime
+        down=car.rally.stillTime
       }
       assert.ok(hit)
       if(!face){assert.ok(!spin);continue}
       assert.ok(Math.abs(Math.abs(spin.angle*180/Math.PI)-face)<17)
-      assert.ok(down>1.96)
+      assert.ok(down>=SETTLE_SECONDS-1/hz-1e-8)
       assert.equal(car.recoveries,1)
       assert.equal(car.rally.penaltyTotal,0)
       assert.ok(!car.rally.roll)
@@ -96,16 +96,16 @@ test('the render pivot leaves the roof or shoulder on the ground with no chassis
   }
 })
 
-test('rescue countdown uses the earlier deadline, and rival contacts cannot move a wreck',()=>{
+test('rescue countdown shows the full accident window, and rival contacts cannot move a wreck',()=>{
   const elements={strong:{},small:{},b:{}}
   const node={hidden:true,dataset:{},style:{setProperty(){}},querySelector:key=>elements[key]}
-  const car={rally:{offTime:1.25,roll:{downTime:1}}}
+  const car={rally:{offTime:1.25,crashTime:1,roll:{downTime:1}}}
   updateStageNotice(node,car,true)
-  assert.equal(elements.b.textContent,'1,0 s')
-  assert.match(elements.small.textContent,/Rescate automático/)
-  car.rally.offTime=2.6
+  assert.equal(elements.b.textContent,'9,0 s')
+  assert.match(elements.small.textContent,/Rescate al detenerse/)
+  car.rally.offTime=4.2;car.rally.crashTime=3.95
   updateStageNotice(node,car,true)
-  assert.equal(elements.b.textContent,'0,4 s')
+  assert.equal(elements.b.textContent,'6,1 s')
   assert.equal(resolveCarContacts([{drive:car},{drive:{}}],{}),0)
   updateStageNotice(node,car,false)
   assert.equal(node.hidden,true)

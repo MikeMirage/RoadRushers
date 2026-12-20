@@ -151,7 +151,7 @@ function breakPosition(part,inverse){
   return bounds;
 }
 
-function throwAssembly(scene,part,shell,body,pose,strength,side){
+function throwAssembly(scene,part,shell,body,pose,strength,side,ground){
   const center=part.bounds.getCenter(new V()).applyMatrix4(body.matrixWorld);
   const obj=new T.Group();
   obj.name=part.name;obj.userData.rallyDebris=true;
@@ -179,7 +179,7 @@ function throwAssembly(scene,part,shell,body,pose,strength,side){
     obj.rotation.x+=angular.x*dt;obj.rotation.y+=angular.y*dt;obj.rotation.z+=angular.z*dt;
     mat.makeRotationFromEuler(obj.rotation);
     const r=mat.elements;
-    const landing=floor+Math.abs(r[1])*half.x+Math.abs(r[5])*half.y+Math.abs(r[9])*half.z;
+    const landing=(ground?.(obj.position,floor)??floor)+Math.abs(r[1])*half.x+Math.abs(r[5])*half.y+Math.abs(r[9])*half.z;
     if(obj.position.y<landing&&velocity.y<0){
       obj.position.y=landing;
       velocity.y=-velocity.y*(bounces++<2?.32:0);
@@ -197,75 +197,76 @@ function throwAssembly(scene,part,shell,body,pose,strength,side){
 }
 
 // A fixed-size chip pool is allocated only when the first stone connects.
-// One instanced draw covers all shards and spark streaks in a burst.
-function splinters(scene){
-  const count=28;
-  const geometry=new T.TetrahedronGeometry(1);
+// Keep successive impacts alive together. All sparks, bodywork chips and
+// fragments share one bounded pool, with local terrain contact per fragment.
+function splinters(scene,ground){
+  const count=112;
+  const geometry=new T.BoxGeometry(1,1,1);
   const material=new T.MeshBasicMaterial({toneMapped:false});
   const mesh=new T.InstancedMesh(geometry,material,count);
   mesh.name='Esquirlas de impacto';mesh.frustumCulled=false;
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const dummy=new T.Object3D(),colour=new T.Color();
-  const bits=Array.from({length:count},()=>({p:new V(),v:new V()}));
-  let floor,time;
-  function burst(position,pose,inward,strength,paint){
-    time=0;
-    floor=finite(pose.groundY,finite(pose.y))+.048;
+  const bits=Array.from({length:count},()=>({p:new V(),v:new V(),life:0}));
+  let cursor=0;
+  function burst(position,pose,inward,strength,paint,scrape=false){
     const yaw=finite(pose.heading),sin=Math.sin(yaw),cos=Math.cos(yaw);
-    mesh.count=6+Math.floor(strength*(count-6));
-    for(let i=0;i<mesh.count;i++){
-      const bit=bits[i],arc=i*2.39996,reach=(1.3+i%6*.77)*(.57+strength);
-      bit.p.copy(position);
-      bit.v.set(Math.cos(arc)*reach-inward.x*2.4,(1.4+(i*3%7)*.69)*(.7+strength),Math.sin(arc)*reach-inward.z*2.4);
-      bit.v.x+=finite(pose.vx,finite(pose.speed)*sin)*.29;
-      bit.v.z+=finite(pose.vz,finite(pose.speed)*cos)*.29;
-      bit.spark=i%4===0;
-      bit.life=bit.spark?.17+i%5*.035:.37+i%8*.057;
-      bit.size=(bit.spark?.085:.033+i%3*.018)*(.62+strength*.75);
-      colour.set(i%3===0?0x252337:i%3===1?0xaaaab7:paint);
+    const amount=scrape?4:5+Math.floor(30*strength);
+    for(let i=0;i<amount;i++){
+      const j=cursor++%count,bit=bits[j],arc=cursor*2.39996;
+      const reach=(1.3+cursor%6*.74)*(.52+strength);
+      bit.p.copy(position);bit.floor=finite(pose.groundY,finite(pose.y))+.025;
+      bit.v.set(Math.cos(arc)*reach-inward.x*2.2,(1.8+(i*3%7)*.65)*(.58+strength),Math.sin(arc)*reach-inward.z*2.2);
+      bit.v.x+=finite(pose.vx,finite(pose.speed)*sin)*.36;
+      bit.v.z+=finite(pose.vz,finite(pose.speed)*cos)*.36;
+      bit.spark=i%5===0;
+      bit.life=bit.spark?.16+i%5*.045:2.05+j%8*.18;
+      bit.spin=(j%2?1:-1)*(5+j%7);bit.angle=arc;
+      bit.size=(bit.spark?.16:.09+j%5*.038)*(.62+strength*.79);
+      bit.width=j%3===0?.37:.74;
+      colour.set(i%4===0?0x182132:i%4===1?0xd6d8e1:paint);
       if(bit.spark)colour.set(0xffd16c);
-      mesh.setColorAt(i,colour);
+      bit.color=colour.getHex();
     }
-    mesh.instanceColor.needsUpdate=true;
     if(!mesh.parent)scene.add(mesh);
     update(0);
   }
   function update(dt){
-    time+=dt;
-    let alive=false;
-    for(let i=0;i<mesh.count;i++){
-      const b=bits[i],age=time/b.life;
-      if(age>=1)dummy.scale.setScalar(0);
-      else{
-        alive=true;
-        b.v.y-=dt*13.3;
-        b.p.addScaledVector(b.v,dt);
-        if(b.p.y<floor&&b.v.y<0){
-          b.p.y=floor;b.v.y*=-.34;b.v.x*=.67;b.v.z*=.67;
-        }
-        dummy.position.copy(b.p);
-        const s=b.size*(1-age*age);
-        if(b.spark){
-          dummy.lookAt(b.p.x+b.v.x,b.p.y+b.v.y,b.p.z+b.v.z);
-          dummy.scale.set(.068*s,.068*s,s*1.55);
-        }else{
-          dummy.rotation.set(i+time*7,i*1.2+time*5,i*.7+time*9);
-          dummy.scale.set(s,.28*s,.62*s);
+    let n=0;
+    for(const b of bits){
+      if(b.life<=0)continue;
+      b.life-=dt;
+      if(b.life<=0)continue;
+      b.v.y-=dt*12.7;b.p.addScaledVector(b.v,dt);
+      if(b.v.y<0){
+        const floor=ground?.(b.p,b.floor)??b.floor;
+        if(b.p.y<floor){
+          b.p.y=floor;b.v.y*=-.34;b.v.x*=.75;b.v.z*=.75;b.spin*=.57;
         }
       }
-      dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+      b.angle+=dt*b.spin;
+      dummy.position.copy(b.p);
+      const size=b.size*Math.min(1,b.life/(b.spark?.14:.42));
+      if(b.spark){
+        dummy.lookAt(b.p.x+b.v.x,b.p.y+b.v.y,b.p.z+b.v.z);
+        dummy.scale.set(.10*size,.10*size,size*1.95);
+      }else{
+        dummy.rotation.set(b.angle,b.angle*.64,b.angle*.22);
+        dummy.scale.set(size,.24*size,b.width*size);
+      }
+      dummy.updateMatrix();mesh.setMatrixAt(n,dummy.matrix);mesh.setColorAt(n++,colour.setHex(b.color));
     }
-    if(!alive)mesh.removeFromParent();
-    else mesh.instanceMatrix.needsUpdate=true;
-    return alive;
+    mesh.count=n;
+    if(!n)mesh.removeFromParent();
+    else mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true;
+    return n>0;
   }
   function dispose(){
     mesh.removeFromParent();mesh.dispose();geometry.dispose();material.dispose();
   }
   return {burst,update,dispose};
 }
-
-export function createRallyDamage(scene,model){
+export function createRallyDamage(scene,model,ground){
   const body=model?.bodyRig,car=model?.serviceCar;
   const parts=model?.damageParts??[];
   const flying=[],lost=new Set();
@@ -308,16 +309,28 @@ export function createRallyDamage(scene,model){
       const {piece,bounds}=candidates[i];
       if(flying.length>=4)flying.shift().dispose();
       const direction=Math.sign(bounds.min.x+bounds.max.x)||side;
-      flying.push(throwAssembly(scene,{...piece,bounds},shell,body,drive,force,direction));
+      flying.push(throwAssembly(scene,{...piece,bounds},shell,body,drive,force,direction,ground));
       lost.add(piece);
     }
     const worldPoint=point.applyMatrix4(body.matrixWorld);
     const worldNormal=inward.transformDirection(body.matrixWorld);
-    spray??=splinters(scene);
+    spray??=splinters(scene,ground);
     spray.burst(worldPoint,drive,worldNormal,force,model.materials.Esmalte.color);
     bursting=true;
   }
+  let scrapeTime=0;
   function update(dt,drive){
+    const spin=drive?.rollover;
+    if(!disposed&&spin&&spin.gap<.08&&Math.cos(spin.angle)<.65&&drive.speed+Math.abs(spin.omega)>2.8&&dt>0){
+      scrapeTime+=dt;
+      if(scrapeTime>=.155){
+        scrapeTime%=.155;
+        spray??=splinters(scene,ground);
+        const point=new V(drive.x,(drive.groundY??drive.y)+.25,drive.z);
+        spray.burst(point,drive,new V(),.35,model.materials.Esmalte.color,true);
+        bursting=true;
+      }
+    }else scrapeTime=0;
     if(disposed||(!bursting&&!flying.length)||!Number.isFinite(dt)||dt<=0)return;
     let remaining=Math.min(dt,2);
     while(remaining>0&&(bursting||flying.length)){

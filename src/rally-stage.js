@@ -2,7 +2,22 @@
 // Weather alone never changes the rules of a sealed circuit.
 export const OFF_COURSE_LIMIT=3;
 export const RECOVERY_SECONDS=3;
-export const CRASH_SECONDS=2;
+export const CRASH_SECONDS=10;
+export const SETTLE_SECONDS=.45;
+
+// An overturned car can bounce again after first contact. Require continuous
+// rest before releasing it, or end the entire incident at the safety timeout.
+export function crashRecovery(car,dt){
+  const s=car.rally,roll=s.roll;
+  const falling=!s.sink&&!car.grounded&&car.airTime>.28&&car.y-car.road.y>1.25;
+  if(!roll&&!falling&&!s.crashTime)return false;
+  s.crashTime=(s.crashTime||0)+dt;
+  const quiet=roll
+    ?roll.gap<.045&&Math.abs(roll.vy)<.6&&Math.abs(roll.omega)<.45&&car.speed<.75
+    :car.grounded;
+  s.stillTime=quiet?(s.stillTime||0)+dt:0;
+  return s.crashTime>=CRASH_SECONDS-1e-9||s.stillTime>=SETTLE_SECONDS-1e-9;
+}
 
 export function stageType(config){
   const id=venueId(config);
@@ -47,15 +62,15 @@ export function updateStageNotice(node,drive,playing){
     return;
   }
   node.hidden=false;
-  const overturned=stage.roll?.downTime>0;
+  const overturned=stage.crashTime>0;
   const limit=penalty?RECOVERY_SECONDS:overturned?CRASH_SECONDS:OFF_COURSE_LIMIT;
   const outsideLeft=OFF_COURSE_LIMIT-stage.offTime;
-  const left=penalty?stage.penaltyLeft:Math.max(0,overturned?Math.min(outsideLeft,limit-stage.roll.downTime):outsideLeft);
+  const left=penalty?stage.penaltyLeft:Math.max(0,overturned?limit-stage.crashTime:outsideLeft);
   const mode=penalty?'penalty':stage.sink?'water':overturned?'roll':'outside';
   if(node.dataset.mode!==mode){
     node.dataset.mode=mode;
-    node.querySelector('strong').textContent=penalty?'Penalización +'+RECOVERY_SECONDS+' s':stage.sink?'¡Al agua!':overturned?'¡Vuelco!':'Vuelve a la pista';
-    node.querySelector('small').textContent=penalty?'Salida automática':stage.sink||overturned?'Rescate automático':'Regresa antes de que se agote el tiempo';
+    node.querySelector('strong').textContent=penalty?'Penalización +'+RECOVERY_SECONDS+' s':stage.sink?'¡Al agua!':overturned?'¡Accidente!':'Vuelve a la pista';
+    node.querySelector('small').textContent=penalty?'Salida automática':overturned?'Rescate al detenerse · Máx.':stage.sink?'Rescate automático':'Regresa antes de que se agote el tiempo';
   }
   const number=node.querySelector('b');
   const text=(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';

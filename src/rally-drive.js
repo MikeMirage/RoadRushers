@@ -1,9 +1,10 @@
 import { releaseBank,rollTick } from './rally-roll.js';
 import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
+import { rockFloor } from './rally-stone.js';
 import { resolveBoulders } from './rally-boulders.js';
 import { DriveModel } from './physics.js';
-import { CRASH_SECONDS, OFF_COURSE_LIMIT, RECOVERY_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
+import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
 
 // Project the previous momentum onto the new tangent. Drive and braking
 // impulses share the finite grip available on the slope. Gravity still
@@ -124,7 +125,7 @@ class RallyDrive extends RaceDrive {
       rollTick(this,dt);
       resolveBoulders(this,dt,true);
       if(!state.roll&&this.road.edgeDistance<=0){
-        state.offTime=0;state.progress=this.road.progress;
+        state.stillTime=state.crashTime=0;state.offTime=0;state.progress=this.road.progress;
         return this;
       }
       return this.excursion(dt);
@@ -159,10 +160,10 @@ class RallyDrive extends RaceDrive {
     resolveBoulders(this,dt);
     if(state.roll)return this.excursion(dt);
     if(this.road.edgeDistance<=0){
-      state.offTime=0;state.progress=this.road.progress;
+      state.stillTime=state.crashTime=0;state.offTime=0;state.progress=this.road.progress;
       return this;
     }
-    checkLake(this);
+    if(!state.rockSupport)checkLake(this);
     return this.excursion(dt);
   }
 
@@ -170,7 +171,8 @@ class RallyDrive extends RaceDrive {
     const state=this.rally;
     state.offTime+=dt;
     const overtime=state.offTime>OFF_COURSE_LIMIT+1e-9;
-    if(overtime||state.roll?.downTime>=CRASH_SECONDS-1e-9){
+    const settled=crashRecovery(this,dt);
+    if(settled||(!state.crashTime&&overtime)){
       const count=this.recoveries+1,travel=this.distance;
       // Progress was frozen on departure. An excursion cannot collect
       // split gates or finish the lap, and returning never rewinds twice.
@@ -181,6 +183,7 @@ class RallyDrive extends RaceDrive {
       state.sink=state.roll=null;
       state.mesh=state.airborne=false;state.bankRate=state.skid=0;
       state.offTime=0;state.drag=0;state.escapeLeft=0;state.strike=null;
+      state.stillTime=state.crashTime=0;state.rockSupport=false;
       // The wreck already cost real race time. Only an expired excursion
       // incurs the stage's separate stop, never two recoveries.
       state.penaltyLeft=overtime?RECOVERY_SECONDS:0;
@@ -194,6 +197,7 @@ class RallyDrive extends RaceDrive {
   stepHeight(dt){
     const road=this.road,r=this.rally,at=terrainSampler(this.circuit.route);
     const d=road.edgeDistance;
+    r.rockSupport=false;
     if(!at||road.wood||road.supported===false||this.activeGap||d<=0&&!r.airborne){
       r.mesh=false;r.airborne=false;r.bankRate=0;
       return super.stepHeight(dt);
@@ -204,8 +208,11 @@ class RallyDrive extends RaceDrive {
     const track=v.handling?.track??1.87*(v.design?.width??.8);
     const fx=Math.sin(heading),fz=Math.cos(heading);
     const wheel=(i,j)=>{
-      const p=at(x+fx*i+fz*j,z+fz*i-fx*j);
-      return Math.max(SEA,p.height);
+      const sx=x+fx*i+fz*j,sz=z+fz*i-fx*j;
+      const ground=Math.max(SEA,at(sx,sz).height);
+      const h=rockFloor(this.circuit.route,sx,sz,this.y+.19,ground);
+      if(h>ground)r.rockSupport=true;
+      return h;
     };
     const fl=wheel(base/2,-track/2),fr=wheel(base/2,track/2);
     const rl=wheel(-base/2,-track/2),rr=wheel(-base/2,track/2);
@@ -214,8 +221,15 @@ class RallyDrive extends RaceDrive {
     // three. A bridge drop, on the other hand, can release both axles.
     const blend=smoothStep(0,1.65,d);
     const mesh=Math.max((fl+rr)*.5,(fr+rl)*.5,Math.max(SEA,centre.height)-.07);
-    const roadBase=road.y,floor=roadBase+(mesh-roadBase)*blend;
-    const channel=at.overChannel?.(x,z)&&centre.height<SEA-.16;
+    const roadBase=road.y,baseFloor=roadBase+(mesh-roadBase)*blend;
+    const floor=rockFloor(this.circuit.route,x,z,this.y+.19,baseFloor);
+    r.rockSupport||=floor>baseFloor;
+    if(r.rockSupport&&this.vy<-4&&this.y+this.vy*dt<=floor+.003){
+      const strength=Math.min(1,-this.vy/13);
+      r.strike={x:x+fx*base*.5,z:z+fz*base*.5,strength};
+      this.contactKick(fx,fz,strength);
+    }
+    const channel=!r.rockSupport&&at.overChannel?.(x,z)&&centre.height<SEA-.16;
     const g=24-(24-9.81)*blend,freeY=this.y+(this.vy-.5*g*dt)*dt;
     // Compare the ballistic path to the new contact plane, not merely
     // the height at the centre. A convex crest cannot pull the car down.

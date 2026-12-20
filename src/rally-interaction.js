@@ -2,6 +2,7 @@ import * as T from 'three';
 import {registerWater,SEA,createSplash} from './rally-water.js';
 import { LOOSE_RADIUS, registerBoulders, isTrunk } from './rally-boulders.js';
 import { stageType } from './rally-stage.js';
+import {rockFloor} from './rally-stone.js';
 import { createRallyDamage } from './rally-car-damage.js';
 
 // Legacy preview poses may still need visual alignment. Simulated cars
@@ -106,6 +107,7 @@ function protectView(props){
 
 export class RallyInteraction {
   constructor(scene,root,circuit){
+    this.circuit=circuit;
     this.scene=scene;this.root=root;this.at=root.userData.rallyAt;
     this.snow=stageType(circuit.config)==='snow';
     this.cells=new Map();this.moved=new Map();this.active=new Set();
@@ -259,7 +261,11 @@ export class RallyInteraction {
   update(dt,drive,model){
     if(this.model!==model){
       this.damage?.dispose();this.model=model;
-      this.damage=model?createRallyDamage(this.scene,model):null;
+      this.damage=model?createRallyDamage(this.scene,model,(p,base)=>{
+        const height=this.at?.(p.x,p.z)?.height;
+        if(!Number.isFinite(height))return base;
+        return rockFloor(this.circuit,p.x,p.z,p.y+.35,Math.max(SEA,height)+.03);
+      }):null;
       this.last=null;
     }
     if(drive.sink)this.splash??=createSplash(this.scene);

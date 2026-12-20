@@ -562,7 +562,7 @@ export function copperCanyon(root,circuit,ground,landmarks){
     items.forEach(([matrix,value,anchor],n)=>{
       mesh.setMatrixAt(n,matrix);mesh.setColorAt(n,value.isColor?value:c.setRGB(value,value,value))
       if(anchor?.kind==='rock'&&anchor.radius>=LOOSE_RADIUS)
-        anchor.hull=stoneFootprint(shape[i],matrix,i===1?8:sections,anchor.y)
+        anchor.hull=stoneFootprint(shape[i],matrix,i===1?8:sections,anchor.y,anchor)
       bindRallyPiece(mesh,n,anchor)
     })
     mesh.name=names[i]

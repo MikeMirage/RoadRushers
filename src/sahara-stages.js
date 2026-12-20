@@ -72,3 +72,33 @@ export function saharaStages(){
     saharaRoute:route,region:'SÁHARA',subtitle,width:12,difficulty:route!=='palmeral'?'Avanzado':'Intermedio'
   }));
 }
+
+// Only explicit solo practice links can start partway through the pass.
+// The art viewer uses the same positions and velocities as the game.
+const atlasSections={
+  subida:{label:'Subida',metres:1320},
+  cima:{label:'Cima',metres:2672},
+  bajada:{label:'Descenso',metres:3260},
+  meta:{label:'Recta final',metres:-250},
+  barranco:{label:'Barranco',metres:2720,turn:.42,speed:21,inset:1},
+  ladera:{label:'Ladera',metres:1892,turn:1.46,speed:13,inset:.5}
+};
+export function atlasPracticeSection(circuit,key){
+  if((circuit.config.raceBaseId||circuit.config.id)!=='sahara-cumbre'||!circuit.config.pointToPoint||!Object.hasOwn(atlasSections,key))return null;
+  const section=atlasSections[key];
+  const progress=(section.metres<0?1:0)+section.metres/circuit.length;
+  const offset=section.inset?circuit.widthAt(progress)*.5-section.inset:0;
+  return {speed:18,turn:0,...section,progress,offset};
+}
+
+export function startAtlasSection(circuit,drive,laps,section){
+  const {progress,offset,turn,speed}=section;
+  drive.reset(circuit,progress,offset);
+  drive.heading+=turn;
+  drive.speed=speed;
+  drive.vx=speed*Math.sin(drive.heading);
+  drive.vz=speed*Math.cos(drive.heading);
+  Object.assign(drive.previousPose,{heading:drive.heading,speed,vx:drive.vx,vz:drive.vz});
+  laps.reset(progress);
+  laps.nextGate=Math.floor(progress*8)+1;
+}

@@ -1,3 +1,4 @@
+import {atlasPracticeSection} from '../../src/sahara-stages.js'
 import {World} from '../../src/world.js'
 import {Circuit} from '../../src/circuit.js'
 import {createDrive,scoringProgress} from '../../src/rally-drive.js'
@@ -42,11 +43,9 @@ const resize=()=>{
 const routeId=demo=>id==='sahara'&&['palmeral','macizo','cumbre'].includes(demo)?'sahara-'+demo:'world-'+id
 const track=playgroundTracks().find(t=>t.id===routeId(params.get('demo')))
 const circuit=new Circuit(track),guide=new TestPilot(circuit)
-const sections={salida:0,subida:1320,cima:2672,bajada:3260,meta:circuit.length-250,barranco:2720,ladera:1892}
-const slopeTests={barranco:{turn:.42,speed:21,inset:1},ladera:{turn:1.46,speed:13,inset:.5}}
 const section=el('section')
 el('sectors').hidden=!track.pointToPoint
-section.value=Object.hasOwn(sections,params.get('sector'))?params.get('sector'):'salida'
+section.value=atlasPracticeSection(circuit,params.get('sector'))?params.get('sector'):'salida'
 section.onchange=()=>{restart();showMenu(false)}
 let elapsed=0,finished=false
 el('again').onclick=()=>{section.value='salida';restart()}
@@ -131,14 +130,14 @@ function restart(){
   lakeTest=params.get('demo')==='lago'&&id==='sahara'
   // Start on the timed route. Only the starting pose changes, so an
   // early manual turn can still avoid the boulder or the water entirely.
-  const slopeTest=track.pointToPoint&&slopeTests[section.value]
+  const slopeTest=atlasPracticeSection(circuit,section.value)
   const approach=slopeTest||id==='sahara'&&approaches.get(params.get('demo'))
   impactRun=!!approach
   const flags=params.get('demo')==='banderas'&&id==='sahara'
   el('panel').classList.remove('intro')
   flagTime=flags&&v===1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Infinity
-  const start=track.pointToPoint?sections[section.value]/circuit.length:approach?approach.start:lakeTest?.746:flags?.963:track.saharaRoute?0:views[id]
-  driver.reset(circuit,start,slopeTest?circuit.widthAt(start)*.5-slopeTest.inset:0);driver.y=driver.road.y
+  const start=track.pointToPoint?(slopeTest?.progress??0):approach?approach.start:lakeTest?.746:flags?.963:track.saharaRoute?0:views[id]
+  driver.reset(circuit,start,slopeTest?.offset??0);driver.y=driver.road.y
   if(lakeTest)driver.previousPose.heading=driver.heading+=Math.PI*.5
   if(approach)driver.previousPose.heading=driver.heading+=approach.turn
   driver.speed=track.pointToPoint&&start===0?0:approach?approach.speed:flags?5:18

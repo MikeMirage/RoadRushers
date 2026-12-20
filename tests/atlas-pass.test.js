@@ -4,6 +4,7 @@ import {Scene} from 'three'
 import {VEHICLES} from '../src/game-catalog.js'
 import {RaceSession} from '../src/race.js'
 import {scoringProgress,createDrive} from '../src/rally-drive.js'
+import {atlasPracticeSection,startAtlasSection} from '../src/sahara-stages.js'
 import {LapTracker} from '../src/physics.js'
 import {registerBoulders,resolveBoulders} from '../src/rally-boulders.js'
 import {RallyInteraction} from '../src/rally-interaction.js'
@@ -75,29 +76,27 @@ test('three rock silhouettes have hulls and camera crews pan from dry land',t=>{
 test('a lateral cliff departure preserves spin during free fall and a steep climb runs out of traction',t=>{
   const {circuit:c}=pass(t)
   const car=createDrive(c,VEHICLES.find(v=>v.id==='raptor'))
-  function approach(m,offset,angle,speed){
-    const u=m/c.length
-    car.reset(c,u,c.widthAt(u)/2-offset)
-    car.heading+=angle;car.speed=speed;car.vx=speed*Math.sin(car.heading);car.vz=speed*Math.cos(car.heading)
-  }
-  approach(2720,1,.42,21)
+  const laps=new LapTracker(0,true)
+  assert.equal(atlasPracticeSection(c,'__proto__'),null)
+  startAtlasSection(c,car,laps,atlasPracticeSection(c,'barranco'))
+  assert.equal(laps.nextGate,4)
   const y=car.y
   let prev,air=0,max=0
-  for(let i=0;i<4/dt&&!car.respawned;i++){
+  for(let i=0;i<11/dt&&!car.respawned;i++){
     car.step(dt,0,'track','clear')
     const s=car.rally.roll
     if(!s)continue
     if(s.gap>2){
       if(prev!=null)assert.ok(Math.abs(prev-s.omega)<1e-7)
       prev=s.omega;air+=dt
-    }
+    }else prev=null
     max=Math.max(max,Math.abs(s.angle))
   }
   assert.ok(air>1&&max>Math.PI*.65)
   assert.ok(car.respawned&&Math.abs(car.y-y)<1)
   assert.equal(car.rally.penaltyTotal,3)
   // Beyond this patch the roadside rocks can stop the car before tyre grip matters.
-  approach(1892,.5,1.46,13)
+  startAtlasSection(c,car,laps,atlasPracticeSection(c,'ladera'))
   const start=car.y
   let top=0,slip=0
   for(let i=0;i<330;i++){

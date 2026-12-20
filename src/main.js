@@ -50,6 +50,9 @@ import { createNativeHaptics } from './native-haptics.js';
 import {renderAudioSettings,AUDIO_LEVELS} from './audio-settings-ui.js';
 import './audio-settings.css';
 import './pause-menu.css';
+import { EnvironmentLook } from './environment-look.js';
+import { mountEnvironmentPanel } from './environment-panel.js';
+import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import './test-pilot.css';
 import './league.css';
 import './economy.css';
@@ -553,6 +556,7 @@ function backFromMenu(){
     navigateJourney(journeyView==='modes'?'home':'modes');return;
   }
   if(state==='hub'&&!isJourneyRoot()){if(leagueSelection)leaveLeagueDetail();else if(['events','rankings','profile'].includes(leaguePage))navigateJourney('leagues');else navigateJourney('career');return;}
+  if(environmentPanel?.open){environmentPanel.close();return;}
   if(state==='paused'){setState('running');return;}
   if(state==='running'||state==='countdown')pause();
 }
@@ -673,6 +677,7 @@ function changePreferences(next){
 
 function recordKey() { return `roadrushers.v3.${settings.track.id}.${settings.vehicle.id}.${settings.surface}.${settings.weather}.${settings.pace}`; }
 function readBest() {
+  if(practiceSection){best=previousPersonalLap=null;$('best-time').textContent=formatTime(null);return;}
   if(timeAttackEventId){best=timeAttackProgress.get(timeAttackEventId,timingContext).bestTime;previousPersonalLap=best;$('best-time').textContent=formatTime(best);return;}
   best = resultRecords.get(timingContext).bestLap;
   if(settings.mode==='practice')try { const value = Number(storage?.getItem(recordKey())); if (value > 0 && value < 3600 && Number.isFinite(value)) best = Math.min(best??Infinity,value); } catch { /* Session-only records remain available. */ }
@@ -1236,6 +1241,11 @@ function updateOptions() {
   $('intro-kicker').textContent=linear?'TRAMO LINEAL · ≈ 4 MIN':competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
   $('intro-title').textContent=settings.track.name;$('intro-description').textContent=settings.track.subtitle;
   $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${linear?'5,54':race.lapCount}</strong>${linear?'KM':'VUELTAS'}</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${linear?'Sube hasta el puerto y desciende hasta la meta. El punto naranja marca la llegada.':ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
+  if(practiceSection){
+    $('intro-kicker').textContent='PRÁCTICA DE SECTOR · SIN RÉCORDS';
+    $('intro-title').textContent='Atlas · '+practiceSection.label;
+    $('intro-targets').innerHTML='<span class="practice-note">Tomas el control en marcha. Reinicia para repetir esta salida.</span>';
+  }
   $('intro-car').innerHTML=`${carIllustration(settings.vehicle)}<span><strong>${settings.vehicle.name}</strong>${settings.vehicle.description}</span>`;
   startButton.innerHTML=competing?'Tomar la salida <span>↗</span>':'Salir a pista <span>↗</span>';
   $('intro-race-btn').classList.toggle('hidden',Boolean(timeAttackEventId));$('intro-race-btn').textContent=competing?'Configurar parrilla →':'Competir contra IA →';
@@ -1245,6 +1255,7 @@ function updateOptions() {
 
 function clearPointers(){touchControls?.clear();mouseControls?.clear();pointers.clear();}
 function setState(next) {
+  if(next!=='paused')environmentPanel?.close();
   if(next!=='countdown'&&lesson)closeLesson();
   if(!timeAttackEventId&&['countdown','running','paused'].includes(next))document.body.dataset.clubDrive='true';
   else delete document.body.dataset.clubDrive;
@@ -1284,7 +1295,8 @@ function setState(next) {
   else if(previous==='paused'&&next==='running')$('pause-btn').focus({preventScroll:true});
   if(next==='hub'||next==='finished')refreshCompetitionPanels();
 }
-function makeSession(rebuild) {
+let practiceSection=null,sceneLook,environmentPanel;
+function makeSession(rebuild,sector=null) {
   stopResultCalculation();
   restorePaint?.();restorePaint=null;
   world.setVehicle(settings.vehicle);
@@ -1301,8 +1313,11 @@ function makeSession(rebuild) {
     const scale=Math.min(290/(maxX-minX),180/(maxZ-minZ));mapProjection={minX,minZ,scale,dx:(360-(maxX-minX)*scale)/2,dz:(250-(maxZ-minZ)*scale)/2};
     cacheMap();
   }else world.setConditions(settings.surface,settings.weather);
+  sceneLook?.begin();
   race=settings.mode==='race'?new RaceSession(circuit,settings.vehicle,settings.raceRules):null;
   drive=race?race.player.drive:createDrive(circuit,settings.vehicle);laps=new LapTracker(0,circuit.config.pointToPoint);finishedTime=null;world.setRivals(race);
+  practiceSection=!race&&!timeAttackEventId&&!leagueAttempt&&settings.mode==='practice'?atlasPracticeSection(circuit,sector):null;
+  if(practiceSection)startAtlasSection(circuit,drive,laps,practiceSection);
   haptics.reset({edgeHitId:drive.edgeHitId});
   timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
   if(drive.rally){
@@ -1393,7 +1408,8 @@ function reset(startAgain=true){
     competitionRun=next?.courseEventId===timeAttackEventId&&next.contextKey===timingContext.key&&next.rulesSignature===timingContext.timeAttack?.signature?next:null;
   }
   if(race)race.reset();else drive.reset(circuit);
-  haptics.reset({edgeHitId:drive.edgeHitId});laps.reset();finishedTime=null;
+  if(practiceSection)startAtlasSection(circuit,drive,laps,practiceSection);else laps.reset();
+  haptics.reset({edgeHitId:drive.edgeHitId});finishedTime=null;
   timeAttackAttempt?.reset();resetGhost();readBest();world.cameraReady=false;world.resetDrivingEffects();simulationClock.reset();setState('ready');updateHUD();drawMap();
   if(startAgain){if(timeAttackEventId){lastFrame=performance.now();setState('running');}else start();}
 }
@@ -1402,7 +1418,7 @@ function resetGhost(){
   pendingTimeAttackGhost=null;
   ghostRecorder=new GhostRecorder(drive);
   raceHUD.reset();comparison=null;
-  if(!timeAttackEventId){ghostLap=race?null:ghostRecords.get(timingContext);return;}
+  if(!timeAttackEventId){ghostLap=race||practiceSection?null:ghostRecords.get(timingContext);return;}
   const record=timeAttackProgress.get(timeAttackEventId,timingContext);
   const personalGhost=ghostRecords.getForDuration(timingContext,record.bestTime);
   comparison=raceReference({event:timeAttackEvent(timeAttackEventId),circuit,contextKey:timingContext.key,
@@ -1411,13 +1427,13 @@ function resetGhost(){
   timeAttackSplits.reset({reference:comparison?.splits??null});
 }
 function recordGhost(elapsed,crossing){
-  if(testingWithAI)return;
+  if(testingWithAI||practiceSection)return;
   if(timeAttackEventId&&!timeAttackSplits?.valid)return;
   const recorded=ghostRecorder.step(elapsed,drive,crossing);
   if(timeAttackEventId){if(recorded)pendingTimeAttackGhost=recorded;return;}
   if(recorded&&ghostRecords.recordLap(timingContext,recorded)&&!race)ghostLap=recorded;
 }
-function pause(){if(state==='running')setState('paused');else if(state==='paused')setState('running');else if(state==='countdown')setState('ready');}
+function pause(){if(environmentPanel?.open){environmentPanel.close();return;}if(state==='running')setState('paused');else if(state==='paused')setState('running');else if(state==='countdown')setState('ready');}
 function updateCameraUI(){
   const current=cameraView(settings.camera),next=cameraView(nextCameraMode(settings.camera)),button=$('camera-btn');
   $('camera-label').textContent=current.shortLabel;
@@ -1463,13 +1479,14 @@ async function showTimingResults(complete){
   const totalTime=race?(race.player.finishTime??race.elapsed):laps.elapsed;if(totalTime<=0){resultsSettling=false;return;}
   const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
   const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
-  activeReport=createReport({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,records:resultRecords,previousBestLap:previousPersonalLap});
+  activeReport=createReport({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,records:practiceSection?new ResultRecords(null):resultRecords,previousBestLap:previousPersonalLap});
+  if(practiceSection)activeReport.practiceSection=practiceSection.label;
   if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}
   resultsSettling=false;
   finishedTime=totalTime;best=activeReport.personalBest;$('best-time').textContent=formatTime(best);
   $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
   $('result-overlay').setAttribute('aria-label','Tiempos y clasificación');paintResult(true);setState('finished');updateHUD();
-  $('result-content').querySelector('h2').focus({preventScroll:true});calculateRanking(activeReport);
+  $('result-content').querySelector('h2').focus({preventScroll:true});if(!practiceSection)calculateRanking(activeReport);
   if(activeReport.leagueReceipt)showClubPrize(activeReport.leagueReceipt);
 }
 function finish(lap){
@@ -1574,6 +1591,10 @@ function setupInput(){
     if(pilotDialog)return;
     if(celebration.visible){if(e.code==='Escape'){e.preventDefault();celebration.close();}return;}
     if(styledSelectOpen())return;
+    if(environmentPanel?.open&&e.code!=='Tab'){
+      if(e.code==='Escape'){e.preventDefault();environmentPanel.close();}
+      return;
+    }
     if(preferencesOpen){
       if(e.code==='Escape'){e.preventDefault();closePreferences();}
       if(e.code==='Tab'){const items=[...$('preferences-content').querySelectorAll('button:not(:disabled),select,input:not(:disabled),summary')].filter(el=>el.getClientRects().length&&!el.closest('[inert]')),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
@@ -1895,6 +1916,7 @@ function frame(now){
     // Resizing clears the WebGL drawing buffer. Draw the race at the new size in this same frame.
     const ratio=state==='running'?resolution.sample(rawDt):resolution.ratio;
     if(Math.abs(world.renderer.getPixelRatio()-ratio)>.01)world.renderer.setPixelRatio(ratio);
+    if(state==='running'||environmentPanel?.open)sceneLook?.tick(dt);
     world.update(dt,renderDrive,settings.camera,state==='running',state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1);
   }
   if(state==='running')performanceStats.sample(rawDt,performance.now()-cpuStart,workbench?.visible?workbench.renderer:garage?.visible?garage.renderer:world.renderer);
@@ -1909,8 +1931,14 @@ async function init(){
       world=new CanvasTimeTrial($('game'));
     }
     applyGraphics();
-    if(!world.flat)await world.loadCar(settings.vehicle);
-    makeSession(true);startButton.disabled=false;
+    if(!world.flat){
+      await world.loadCar(settings.vehicle);
+      sceneLook=new EnvironmentLook(world,storage);
+      environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast);
+      $('environment-btn').hidden=false;
+      $('environment-btn').onclick=()=>{if(state==='paused')environmentPanel.show();};
+    }
+    makeSession(true,linkedPractice&&!initialPlayground.error?launchParams.get('sector'):null);startButton.disabled=false;
     $('loading-status').textContent=innerWidth<=760?'Mitad inferior izquierda / derecha · Ambas: freno':'← → / A D girar · Ambas: frenar · R reintentar';
     refreshPlayground();
     if(!linkedPractice||initialPlayground.error)setState('hub');

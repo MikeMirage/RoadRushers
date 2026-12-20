@@ -50,3 +50,11 @@ a:focus-visible{outline:3px solid #d5ff34;outline-offset:3px}
   nav img{width:74px}
 }
 @media(max-width:364px){section small{font-size:11px}section img{width:39%}.track img{width:34%}nav a{gap:9px}}
+
+nav.sahara-routes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sahara-routes a{background:linear-gradient(125deg,#372936,#161e2d);padding-left:16px}
+.sahara-routes em{color:#ffb56a;font:italic 900 25px Race,sans-serif}
+.sahara-routes small{display:block;color:#f4c899;margin-top:3px}
+.sahara-routes a:after{color:#ffb56a}
+@media(max-width:850px){nav.sahara-routes{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){nav.sahara-routes{grid-template-columns:1fr}}

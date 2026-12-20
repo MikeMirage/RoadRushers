@@ -298,7 +298,7 @@ export class DriftEffects {
     this.lastRockStrike=null;this.lastBodyHit=null;
     this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.activeCount = 0;
     this.trailGeometry.setDrawRange(0, 0);
-    this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;
+    this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;this.scrapeTime=0;
     this.smoke.geometry.attributes.aOpacity.needsUpdate = true;
     this.smoke.geometry.attributes.aSize.needsUpdate = true;
     this.particles.forEach(p => { p.life = 0; });
@@ -355,6 +355,12 @@ export class DriftEffects {
         if(hit&&this.lastRockStrike!==hit)this.sandBurst(drive,hit);
         const contact=drive.rollover?.hit;
         if(contact&&contact!==this.lastBodyHit)this.sandBurst(drive,null,contact.strength);
+        const spin=drive.rollover;
+        if(spin&&spin.gap<.12&&Math.cos(spin.angle)<.73){
+          const scrape=Math.min(1,(drive.speed+Math.abs(spin.omega)*1.2)/12);
+          this.scrapeTime+=dt*scrape;
+          if(this.scrapeTime>.078){this.scrapeTime%=.078;this.sandBurst(drive,null,scrape*.64,true);}
+        }else this.scrapeTime=0;
       }
       this.lastRockStrike=hit;
       this.lastBodyHit=drive.rollover?.hit;
@@ -421,10 +427,11 @@ export class DriftEffects {
         // Exact exponential drag. A high initial burst converges to a
         // gentle breeze without travelling further on low frame rates.
         const k=p.core?8.6:6.1,loss=-Math.expm1(-dt*k),travel=loss/k;
-        const x=p.vx-.39,y=p.vy-.11,z=p.vz+.18;
-        this.positions[i*3]+=.39*dt+x*travel;
+        const wx=this.windX??.39,wz=this.windZ??-.18;
+        const x=p.vx-wx,y=p.vy-.11,z=p.vz-wz;
+        this.positions[i*3]+=wx*dt+x*travel;
         this.positions[i*3+1]+=.11*dt+y*travel;
-        this.positions[i*3+2]+=-.18*dt+z*travel;
+        this.positions[i*3+2]+=wz*dt+z*travel;
         p.vx-=x*loss;p.vy-=y*loss;p.vz-=z*loss;
       }else{
         this.positions[i * 3] += p.vx * dt;
@@ -485,13 +492,13 @@ export class DriftEffects {
 
   // Reuse the existing dust pool. Fan sand away from the contact patch
   // on impact. A side or roof strike lifts a low, bilateral puff.
-  sandBurst(drive,hit,power=hit?.strength){
+  sandBurst(drive,hit,power=hit?.strength,scrape=false){
     const strength=Math.min(1,power);
     const fx=hit?.nx??Math.sin(drive.heading),fz=hit?.nz??Math.cos(drive.heading);
     const at={x:hit?.x??drive.x,y:drive.groundY??drive.y??0,z:hit?.z??drive.z};
-    const count=6+Math.floor(strength*12);
+    const count=scrape?7:6+Math.floor(strength*(hit?21:34));
     for(let i=0;i<count;i++){
-      const side=i%2?1:-1,stone=i%3!==0;
+      const side=i%2?1:-1,stone=i%3===0;
       const angle=hit?(this.nextDust()-.5)*2.3:side*(1.16+this.nextDust()*.91);
       const c=Math.cos(angle),s=Math.sin(angle),ax=fx*c+fz*s,az=fz*c-fx*s;
       const index=this.smokeIndex%SMOKE_COUNT;
@@ -499,9 +506,12 @@ export class DriftEffects {
       const p=this.particles[index];
       const kick=(stone?3.6:1.5)*(strength+.27+this.nextDust()*.66);
       p.vx=-ax*kick;p.vz=-az*kick;
-      if(!hit)p.vy*=.74;
+      if(!hit)p.vy*=scrape?.72:1.26;
       if(stone)p.life=p.duration=2*p.vy/p.gravity;
-      else {p.size*=.72;p.opacity*=.68;}
+      else {
+        p.size*=scrape?.96:1.18;p.opacity*=scrape?.63:.86;
+        p.vx+=drive.vx*.16||0;p.vz+=drive.vz*.16||0;
+      }
     }
   }
 

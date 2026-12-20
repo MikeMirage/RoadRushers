@@ -69,13 +69,19 @@ export function trip(car,closing,side,width,t,obstacleHeight){
 
 // Contact impulses at the bottom of a rolling 2D cross section. A point
 // may push the body away from the ground, never pull it back onto a face.
+import {rockFloor} from './rally-stone.js';
+
 function integrate(car,s,dt,floor,at){
+  if(s.dentDelay>0)s.dentDelay-=dt;
   s.vy-=g*dt;
   s.y+=s.vy*dt;s.angle+=s.omega*dt;
   car.x+=car.vx*dt;car.z+=car.vz*dt;car.heading+=s.yaw*dt;
   const sin=Math.sin(s.angle),cos=Math.cos(s.angle),fx=Math.sin(car.heading),fz=Math.cos(car.heading);
   const I=s.inertia;
-  const terrain=x=>Math.max(SEA,at(car.x+fz*x,car.z-fx*x).height);
+  const terrain=x=>{
+    const px=car.x+fz*x,pz=car.z-fx*x;
+    return rockFloor(car.circuit.route,px,pz,s.y+.1,Math.max(SEA,at(px,pz).height));
+  };
   const slope=at&&s.slope;
   let gap=Infinity,highTyre=-Infinity,normal=0,hit=0,body=false;
   for(let pass=0;pass<3;pass++)for(let i=0;i<s.points.length;i++){
@@ -113,6 +119,11 @@ function integrate(car,s,dt,floor,at){
   if(hit>1.45){
     s.hit={strength:Math.min(1,hit/8)};
     car.contactKick?.(fz,-fx,s.hit.strength);
+    if(hit>3.2&&car.rally&&!(s.dentDelay>0)){
+      const side=Math.sign(sin)||1;
+      car.rally.strike={x:car.x+fz*side,z:car.z-fx*side,strength:s.hit.strength};
+      s.dentDelay=.24;
+    }
   }
   if(cos>.6)s.downTime=0;
   else if(body||s.downTime>0)s.downTime+=dt;
@@ -148,7 +159,10 @@ export function rollTick(car,dt){
   const steps=Math.ceil(dt*240),h=dt/steps;
   let floor=car.y,landed=false;
   for(let i=0;i<steps;i++){
-    if(at)floor=Math.max(SEA,at(car.x+car.vx*h,car.z+car.vz*h).height);
+    if(at){
+      const px=car.x+car.vx*h,pz=car.z+car.vz*h;
+      floor=rockFloor(car.circuit.route,px,pz,spin.y+.1,Math.max(SEA,at(px,pz).height));
+    }
     landed=integrate(car,spin,h,floor,at);
   }
   car.speed=Math.hypot(car.vx,car.vz);
