@@ -1,6 +1,14 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { bindTouchSteering,readDrivingInput,touchDirection,trackpadSteer } from '../src/input.js';
+
+test('the mobile steering surface only exposes the two steering buttons',()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const controls=html.split('id="touch-steering"')[1].split('id="touch-guide"')[0];
+  assert.equal(controls.match(/<button\b/g)?.length,2);
+  for(const id of ['steer-left','steer-right'])assert.ok(controls.includes('id="'+id+'"'));
+});
 
 function surface(){
   const handlers=new Map(),captures=new Set(),nodes=new Map();

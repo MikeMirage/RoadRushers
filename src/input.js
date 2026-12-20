@@ -46,7 +46,6 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
   const active=new Map(),left=container.querySelector('#steer-left'),right=container.querySelector('#steer-right'),feedback=container.querySelector('#trackpad-feedback');
   let primary=null;
   const paint=()=>{
-    container.querySelector('#foot-brake')?.classList.toggle('pressed',[...pointers.values()].some(v=>v?.brake));
     left.classList.toggle('pressed',[...pointers.values()].includes(-1));right.classList.toggle('pressed',[...pointers.values()].includes(1));
     if(!feedback)return;
     const p=active.get(primary),input=pointers.get(primary),show=getOptions().touchMode==='trackpad'&&p&&input;
@@ -57,11 +56,10 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
     pointers.clear();
     if(!isRunning()){paint();return;}
     const bounds=container.getBoundingClientRect(),options=getOptions();
-    for(const [id,p] of active)if(p.brake)pointers.set(id,{brake:true,steer:0});
     if(options.touchMode!=='trackpad'){
-      for(const [id,p]of active){if(p.brake)continue;const direction=touchDirection(p.x,p.y,bounds);if(direction)pointers.set(id,direction);}
+      for(const [id,p]of active){const direction=touchDirection(p.x,p.y,bounds);if(direction)pointers.set(id,direction);}
     }else{
-      const inside=[...active].filter(([,p])=>!p.brake&&p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<bounds.bottom);
+      const inside=[...active].filter(([,p])=>p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<bounds.bottom);
       if(!inside.some(([id])=>id===primary))primary=inside[0]?.[0]??null;
       const p=active.get(primary);
       if(p&&inside.length)pointers.set(primary,{steer:trackpadSteer(p.x,bounds,options.sensitivity),brake:inside.length>1});
@@ -71,7 +69,7 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
   const move=e=>{const p=active.get(e.pointerId);if(!p)return;e.preventDefault();p.x=e.clientX;p.y=e.clientY;update();};
   const down=e=>{
     if(!isRunning()||(e.pointerType==='mouse'&&e.button!==0))return;
-    e.preventDefault();active.set(e.pointerId,{x:e.clientX,y:e.clientY,brake:!!e.target?.closest?.('#foot-brake')});
+    e.preventDefault();active.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(primary==null)primary=e.pointerId;container.setPointerCapture(e.pointerId);update();
   };
   const release=e=>{active.delete(e.pointerId);if(primary===e.pointerId)primary=null;update();};

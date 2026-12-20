@@ -12,7 +12,7 @@
     "public/iridiscencia.html"
   ],
   "files": {
-    "index.html": "25eebe1309cba6178d90868a06b15d529fc514d954bfa065db1bb5f778c672ec",
+    "index.html": "dfe0950ec6e542dffc2a9750027beb3b91758849a97f665fe25c01684c86d16f",
     "mobile/capacitor.config.json": "7dcef40449d51e23f10df6617a9e45b97bd8c60f418a31e35fd13d6d9bbfb592",
     "package-lock.json": "0f4a15ff7c7b2945cb1cae6fbed10cb481d525e8bffafc54afdd3b49f68011db",
     "package.json": "3be508805e99dd68fdfe9a207d73ac30349e0f0f38a971d17fa15aeac7fbe316",
@@ -124,7 +124,7 @@
     "src/gp-circuits.js": "77639757aac2f675d49625a39216932bfd5299e1f7f32e7acb04d306d1403b90",
     "src/haptic-feedback.js": "853409424aef477a4efb421a5d48f02134b6927e30a71c199545ea301a7dcac9",
     "src/hero-vehicle-models.js": "9eb5f912eb93992575f34e63c829b847026f1eee2d2e5a81db230439a2bcc171",
-    "src/input.js": "a720ca2ef20db7939dcb49729f6be782feab2b092bbe91f98b78c12ee432e4bc",
+    "src/input.js": "6127a8a6d2ab0d2308cf891e3a3e170c898d48df1fbe1abc53c865bcccbae89b",
     "src/insertion-preview.js": "b6a3f58407e83ad9320e4643018b4a0b0f6055b1c33429f18a6708d1dc88b59a",
     "src/jump-pieces.js": "56b4d891a9cf69219935c2810573b0bb3f8bf82cf66847f9cfe1e1aa61d2f563",
     "src/landscape-assets.js": "c63ddbf3f6e33687113f7475edf52975f65ec18197ed9c7b96e094d6f0dd9d11",
@@ -138,7 +138,7 @@
     "src/main.js": "4afc4b7e15c98c28142b7dd0a5bf5c716cb7e14084d2840b1153ed3a352e4dc4",
     "src/manual-props.js": "163ae682705c64271614f4c45406f8c0c63256c2739b350dd0040ac0ea4eef31",
     "src/meta-leagues.css": "a14561cba227d8c60fa9d28df2850874c31c145e6f5ea5a94128d52f8207b755",
-    "src/mobile-gameplay.css": "694ecb1e3ede24ffe6cbb0e52d79bfbe03d21adcf1aa4aa6c7c6216feac3f9bf",
+    "src/mobile-gameplay.css": "23a17bf227b2fa3e72ca926134511bc4ace789d72c02d2541739e820186af2de",
     "src/music-library.js": "219ffc1b0c34f055ddcab3c7a6b15471645800fcbe2967735f2fd65af3078219",
     "src/native-haptics.js": "1878d9ced11ef538e723236da1dce6458e4140c8e462ce53e9aee0ebad204fad",
     "src/new-car-unlocked.wav": "6a8bc34aad10dc53dd574ca22312027b3976ec2b9147366921f6938001480b4f",
