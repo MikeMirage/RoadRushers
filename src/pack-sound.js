@@ -115,6 +115,19 @@ export function packSound(audio){
       for(const f of [110,164.81,220,277.18])voice(t,1.34,.047,.105,f*.98,f,'triangle');
       voice(t+.16,1.24,.89,.3,420,5100,'bandpass');
       scale.forEach((hz,j)=>chime(t+.15+j*.139,hz,.075));
+    }else if(cue==='charge'){
+      voice(t,.55,.38,.38,330,8300,'bandpass');
+      voice(t,.47,.34,.1,83,330,'triangle');
+    }else if(cue==='deal'){
+      voice(t,.22,.075,.41,6800,730,'bandpass');
+      voice(t+.08,.095,.003,.22,4200,1300,'lowpass');
+    }else if(cue==='card'||cue==='crown'){
+      voice(t,.31,.005,.34,192,56);
+      chime(t+.022,scale[i%scale.length],.136);
+      if(cue==='crown'){
+        [220,330,440,554.37,659.26,880,1318.51].forEach((hz,j)=>chime(t+.058*j,hz,.098));
+        voice(t+.11,.95,.17,.22,2700,10800,'bandpass');
+      }
     }else if(cue==='reveal'){
       [440,554.37,659.26,987.77].forEach((hz,j)=>chime(t+j*.068,hz,.162));
       voice(t,.55,.008,.35,191,91);

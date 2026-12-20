@@ -143,7 +143,14 @@ test('Thematic packs respect garage access, vehicle category and item inventory'
 });
 
 import {renderLeague} from '../src/league-ui.js';
-import {deliveries} from '../src/pack-opening.js';
+import {deliveries,packTier} from '../src/pack-opening.js';
+
+test('Pack reveal builds from Small to VIP and reserves the finale for VIP',()=>{
+  assert.deepEqual(['small','medium','big','super','vip'].map(packTier),[1,2,3,4,5]);
+  assert.deepEqual(cardPacks.filter(p=>packTier(p.id)===5).map(p=>p.id),['vip']);
+  assert.deepEqual(['asphalt','rally','exotic','cosmetics','tuning'].map(packTier),[2,3,4,3,2]);
+  assert.equal(packTier('unknown'),1);
+});
 
 test('Store goes straight to a revision-bound purchase and routes only positive rewards',()=>{
   const league=new League(storage());

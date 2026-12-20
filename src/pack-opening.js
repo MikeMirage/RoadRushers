@@ -61,17 +61,93 @@ function prepare(hub,drop,league){
   }};
 }
 
+// Pack spectacle belongs to the pack, never to the odds or the receipt.
+export function packTier(id){
+  return ({small:1,medium:2,big:3,super:4,vip:5,asphalt:2,rally:3,exotic:4,cosmetics:3,tuning:2})[id]??1;
+}
+
+function spotlight(drops,offer,title){
+  return `<div class="pack-parade" aria-hidden="true">
+    <div class="pack-edition">${title}</div>
+    <div class="pack-stack">${drops.map((d,i)=>`
+      <div class="prize-shell" style="--slot:${i};z-index:${drops.length-i}">
+        <div class="prize-turn">
+          <div class="prize-back"><i></i><span>${offer.name}</span></div>
+          <div class="prize-face">
+            <div class="prize-brand"><i></i><span>${String(i+1).padStart(2,'0')} / ${String(drops.length).padStart(2,'0')}</span></div>
+            <div class="prize-subject">${d.art}</div>
+            <strong>${d.label}</strong><b>+${d.count}${d.car?'<small> CARTAS</small>':''}</b>
+          </div>
+        </div>
+      </div>`).join('')}</div>
+    <div class="pack-slots">${drops.map(d=>`<div><span>${d.art}</span><b>+${d.count}</b></div>`).join('')}</div>
+  </div>`;
+}
+
+// A single silhouette condenses from the spiral. The same cards turn in
+// sequence and each physically lands in its own slot before the recap.
+async function revealHand(stage,tier,fx,sound,wait,skipped){
+  const show=stage.querySelector('.pack-parade'),stack=show.querySelector('.pack-stack');
+  const cards=[...stack.children],slots=[...show.querySelector('.pack-slots').children];
+  const wind=360+tier*82;
+  const fan=(index)=>'translate3d('+Math.min(index,3)*3+'%,'+(-Math.min(index,3)*2.4)+'%,'+(-index*7)+'px) rotateZ('+Math.min(index,3)*4+'deg)';
+  show.classList.add('playing');
+  fx.form(stack,wind+100,tier);
+  for(const [i,el] of cards.entries()){
+    el.style.transform=fan(i);
+    el.animate([{opacity:0,transform:'scale(.54) rotateZ(-19deg)'},{opacity:1,transform:fan(i)}],
+      {duration:wind*.42,delay:wind*.54,easing:'ease-out',fill:'backwards'});
+  }
+  await wait(wind);
+  for(const [i,el] of cards.entries()){
+    if(skipped())return;
+    const finale=tier===5&&i===cards.length-1;
+    if(finale){
+      show.classList.add('finale');
+      sound('charge');
+      await wait(390);
+      if(skipped())return;
+    }
+    const flip=finale?580:290+tier*18;
+    const side=i%2?1:-1;
+    const turn=el.querySelector('.prize-turn');
+    turn.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(90deg) rotateZ('+side*7+'deg) scale(.86)',offset:.41},
+      {transform:'rotateY(-12deg) scale(1.08)',offset:.76},{transform:'rotateY(0)'}],
+      {duration:flip,easing:'ease-in-out',fill:'forwards'});
+    sound('deal',i);
+    await wait(flip*.44);
+    if(skipped())return;
+    el.classList.add('face-up');
+    fx.strike(stack,tier,finale);
+    sound(finale?'crown':'card',i);
+    await wait(flip*.56+(finale?1030:cards.length===1?970:560));
+    if(skipped())return;
+    const [x,y]=center(stack),[a,b]=center(slots[i]);
+    const ratio=slots[i].clientWidth/stack.clientWidth;
+    el.animate([{transform:'none'},{transform:'translate3d('+(a-x)+'px,'+(b-y)+'px,0) scale('+ratio+')'}],
+      {duration:300,easing:'cubic-bezier(.55,.02,.32,1)',fill:'forwards'});
+    for(let j=i+1;j<cards.length;j++)cards[j].style.transform=fan(j-i-1);
+    await wait(270);
+    el.hidden=true;slots[i].classList.add('received');
+  }
+  await wait(210);
+  show.remove();
+}
+
 export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,showGarage}){
   const offer=cardPacks.find(p=>p.id===id);
   const drops=deliveries(receipt);
+  const tier=packTier(id);
   const garage=receipt.cards.length||receipt.extras?.length;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.dataset.clubMotion==='off';
   const stage=document.createElement('dialog');
+  stage.dataset.tier=tier;
   stage.className='pack-cinema '+id+(reduced?' still':'');
   stage.setAttribute('aria-label',receipt.pack||'Pack diario');
   stage.innerHTML=`<div class="pack-show">
     <div class="pack-thanks" role="status">¡GRACIAS DE PARTE DE PRL,<strong>ERES PARTE DEL JUEGO!</strong></div>
     <div class="pack-hero">${packArt(offer)}</div>
+    ${reduced?'':spotlight(drops,offer,receipt.pack||'Pack diario')}
     <section class="pack-wins" aria-live="polite" hidden>
       <small>${receipt.pack||'Pack diario'}</small><h2>¡Todo tuyo!</h2>
       <div class="pack-deal">${drops.map((d,i)=>`<div class="pack-loot" style="--deal:${i*100}ms">
@@ -104,19 +180,16 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
     if(!skip&&!reduced){
       hero.classList.add('burst');
       sound('burst');
-      fx.explode();
+      fx.explode(tier);
       await wait(220);
     }
     if(!skip&&!reduced)wave=holdFoilRenderer();
     hero.remove();
     stage.querySelector('.pack-thanks').remove();
+    if(!skip&&!reduced)await revealHand(stage,tier,fx,sound,wait,()=>skip);
     wins.hidden=false;
-    if(!skip&&!reduced){
-      fx.form(cards);
-      await wait(990);
-    }
     if(!skip)sound('reveal');
-    await wait(1650+100*drops.length);
+    await wait(reduced?2100:900+120*drops.length);
     if(garage)showGarage();
     if(skip||reduced)return;
     pending=drops.map(d=>prepare(hub,d,league));

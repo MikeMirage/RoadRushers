@@ -159,9 +159,9 @@ dialog.pack-cinema::backdrop{background:transparent}
 .pack-loot img,.pack-bolt img,.pack-hand img{display:block;width:100%;height:100%;object-fit:contain}
 .pack-loot strong{font:800 clamp(12px,3.6vw,19px)/1 'Barlow Condensed',sans-serif}
 .pack-loot b{font:italic 900 clamp(24px,7vw,42px)/1 'Barlow Condensed',sans-serif;color:#c7ff41}
-.pack-cinema:not(.still) .pack-loot{animation:pack-deal .41s calc(.99s + var(--deal)) cubic-bezier(.16,.88,.26,1.2) both}
+.pack-cinema:not(.still) .pack-loot{animation:pack-deal .31s var(--deal) cubic-bezier(.16,.88,.26,1.2) both}
 .pack-cinema:not(.still) .pack-loot:after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 41%,#fff9,transparent 59%);
-  animation:pack-sheen 3s calc(var(--deal) + 1.28s) both;pointer-events:none}
+  animation:pack-sheen 3s calc(var(--deal) + .18s) both;pointer-events:none}
 @keyframes pack-deal{
  from{opacity:0;filter:brightness(3.2)}
  43%{opacity:1;filter:brightness(1.7);transform:scale(1.06)}
@@ -196,7 +196,7 @@ body #playground-hub .pit-car.awaiting-drop .car-meter i{animation:none;transfor
   font:italic 800 clamp(17px,4.7vw,25px)/1.15 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-shadow:0 2px 4px #020617}
 .pack-thanks strong{display:block;color:color-mix(in srgb,var(--foil) 66%,white);
   font-size:clamp(26px,7.5vw,44px);text-shadow:0 3px #070c21,0 0 20px color-mix(in srgb,var(--foil) 60%,transparent)}
-.pack-cinema:not(.still) .pack-wins :is(h2,small){animation:pack-title .38s .91s ease-out both}
+.pack-cinema:not(.still) .pack-wins :is(h2,small){animation:pack-title .28s ease-out both}
 .pack-cinema:not(.still) .pack-show:before{animation:pack-spin 18s linear infinite}
 @keyframes pack-title{from{opacity:0;filter:blur(5px)}}
 @keyframes pack-spin{to{transform:rotate(360deg)}}
@@ -302,3 +302,61 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
 .delivery-studio.unveiled:not(.still,.settled) .delivery-world{animation:delivery-light .86s ease-out both}
 @keyframes delivery-light{0%{filter:brightness(1)}32%{filter:brightness(1.52)}100%{filter:none}}
 @keyframes delivery-title{from{opacity:0;transform:translate(-12%,12px) skewX(-12deg)}to{opacity:1;transform:none}}
+
+/* Cards fan out of the wrapper and flip in the same perspective. */
+.pack-parade{display:none;--size:min(66vw,42dvh,355px);--ink:color-mix(in srgb,var(--foil) 45%,white)}
+.pack-parade.playing{display:grid;position:absolute;inset:0;place-content:center;justify-items:center;gap:clamp(18px,5dvh,54px);
+ background:radial-gradient(ellipse at center,color-mix(in srgb,var(--foil) 38%,transparent),#020715bf 72%)}
+.pack-edition{color:var(--ink);font:italic 900 clamp(21px,4dvh,36px)/1 'Barlow Condensed',sans-serif;
+ text-transform:uppercase;text-shadow:0 2px 6px #070e22;display:flex;gap:12px;align-items:center}
+.pack-edition:before,.pack-edition:after{content:'';width:34px;height:12px;transform:skewX(-23deg);
+ background:repeating-linear-gradient(90deg,var(--foil) 0 7px,transparent 7px 11px)}
+.pack-stack{position:relative;width:var(--size);aspect-ratio:5/7;perspective:1050px;isolation:isolate}
+.pack-stack:before{content:'';position:absolute;inset:-38% -65%;z-index:-1;pointer-events:none;
+ background:radial-gradient(closest-side,var(--foil),transparent);opacity:.68}
+.prize-shell,.prize-turn,.prize-back,.prize-face{position:absolute;inset:0;border-radius:calc(var(--size)*.065)}
+.prize-shell{transition:transform .29s ease-out;transform-style:preserve-3d}
+.prize-turn{transform:rotateY(180deg);transform-style:preserve-3d}
+.prize-back,.prize-face{overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ border:3px solid var(--ink);box-shadow:inset 0 0 0 3px #0a152b,inset 0 0 0 4px var(--foil),0 5px 0 #0b1326,0 13px 24px #02050e8c;
+ background:linear-gradient(143deg,#fff3 0%,transparent 24%,#fff2 24.2%,transparent 45%),linear-gradient(147deg,var(--foil),#111e38 60%,#070b16 60.2%)}
+.prize-back{transform:rotateY(180deg) translateZ(1px);display:grid;place-items:center;
+ background:repeating-linear-gradient(125deg,#fff1 0 1px,transparent 1px 6px),linear-gradient(145deg,#07152e 20%,var(--foil) 20.2% 23%,#0d1734 23.2% 27%,var(--foil) 27.2% 28%,#101b31 28.2% 72%,var(--foil) 72.2% 73%,#101b31 73.2% 77%,var(--foil) 77.2% 80%,#081129 80.2%)}
+.prize-back>i,.prize-brand i{background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;width:64%;aspect-ratio:2.12;display:block}
+.prize-back span{position:absolute;top:61%;font:italic 900 calc(var(--size)*.074)/1 'Barlow Condensed',sans-serif;color:var(--ink);text-transform:uppercase}
+.prize-face{display:grid;grid-template-rows:14% 55% 12% 19%;justify-items:center;align-items:center;
+ padding:3% 4% 5%;transform:translateZ(1px);text-shadow:0 3px 4px #0007}
+.prize-face:before{content:'';position:absolute;inset:0;pointer-events:none;
+ background:repeating-conic-gradient(#fff2 0 25%,transparent 25% 50%) 0 0/42px 42px;transform:skew(-19deg);
+ mask-image:linear-gradient(130deg,black,transparent 56%)}
+.prize-brand{width:91%;display:flex;align-items:center;justify-content:space-between;font:italic 900 calc(var(--size)*.064)/1 'Barlow Condensed',sans-serif}
+.prize-brand i{width:28%;filter:drop-shadow(0 2px 4px #0006)}
+.prize-subject{width:100%;height:100%;display:grid;place-items:center;min-height:0;position:relative}
+.prize-subject img,.pack-slots img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.prize-subject img{scale:1.1;filter:drop-shadow(0 10px 9px #04062388)}
+.prize-face strong,.prize-face b{font:italic 900 calc(var(--size)*.098)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;white-space:nowrap}
+.prize-face b{color:var(--ink);font-size:calc(var(--size)*.21)}
+.prize-face b small{font-size:calc(var(--size)*.082)}
+.pack-slots{display:flex;gap:1.5vmin;justify-content:center;align-items:center}
+.pack-slots>div{position:relative;width:min(15vw,8dvh,72px);aspect-ratio:5/6.5;
+ background:#0308159e;border-radius:8px;border:1px solid #ffffff40}
+.pack-slots span{position:absolute;inset:0 0 18%;display:grid;place-items:center}
+.pack-slots b{position:absolute;bottom:4%;left:0;right:0;color:var(--ink);font:italic 900 min(5vw,2.4dvh)/1 'Barlow Condensed',sans-serif}
+.pack-slots>div:not(.received)>*{visibility:hidden}
+.pack-slots>div:not(.received):before{content:'';position:absolute;inset:25% 10%;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;opacity:.24}
+.pack-slots .received{border-color:var(--ink);box-shadow:0 0 13px var(--foil);animation:prize-land .31s ease-out}
+@keyframes prize-land{from{transform:scale(1.32);filter:brightness(2)}}
+.face-up .prize-face:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(45deg,transparent 36%,#fff4 47%,#fffc 50%,transparent 58%);animation:pack-sheen 2.9s both}
+.face-up .prize-subject,.face-up .prize-face>b{animation:prize-subject .38s cubic-bezier(.18,.85,.34,1.3) both}
+.face-up .prize-face>b{animation-delay:.1s}
+@keyframes prize-subject{from{opacity:0;transform:translateY(12%) scale(.55)}}
+.pack-cinema.vip .prize-face,.pack-cinema.vip .prize-back{
+ border-color:#fff3ba;box-shadow:inset 0 0 0 2px #71330a,inset 0 0 0 4px #ffdc5d,inset 0 0 28px #ffb500a1,0 3px 0 #ae600e,0 0 24px #ffb52188}
+.pack-cinema.vip .prize-face{background:linear-gradient(148deg,#6c3604,#ffd057 27%,#996320 46%,#2a1922 60%,#060b18 60.2%)}
+.pack-cinema.vip .prize-back{background:linear-gradient(145deg,#100f1a 23%,#a36017 23.1%,#ffdf77 27%,#100e1d 27.2% 73%,#ffdf77 73.2%,#a36017 77%,#0a1024 77.2%)}
+.pack-cinema.vip .prize-face:after{background:linear-gradient(45deg,transparent 33%,#84ffff40,#f682ff52,#fff9bfaf 50%,#fff8 51%,transparent 64%)}
+.pack-parade.finale .pack-stack:before{inset:-55% -97%;background:repeating-conic-gradient(from 0deg,#ffce49 0deg,#ff8e0022 5deg,transparent 12deg),
+ radial-gradient(closest-side,#fff8bc,#ff8a009e 50%,transparent 75%);mask-image:radial-gradient(closest-side,black,transparent);animation:pack-spin 8s linear infinite}
+.pack-parade.finale .prize-back{animation:prize-charge .46s ease-in both}
+@keyframes prize-charge{to{filter:brightness(2.2);box-shadow:0 0 54px gold}}
+@media(max-height:520px){.pack-parade.playing{gap:12px}.pack-parade{--size:36dvh}.pack-slots>div{width:7dvh}}
