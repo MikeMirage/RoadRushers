@@ -1,3 +1,5 @@
+import {showCurrency} from './reward-shower.js';
+export {coinPath} from './reward-shower.js';
 import {duelFlag} from './duel-flags.js';
 import {trophyDesign} from './league-art.js';
 import { LatheGeometry, TubeGeometry, Vector2, Vector3, CatmullRomCurve3 } from 'three';
@@ -201,69 +203,8 @@ function coinFrame(doc,index){
   return mint.frames[step];
 }
 
-// The depth component moves the coin towards the camera, then back into the HUD.
-export function coinPath(t,i,start,end,width){
-  const arc=Math.sin(t*Math.PI),depth=arc*(.41+.045*(i%3));
-  const bend=Math.max(0,width-Math.max(start.x,end.x)-25);
-  return {
-    x:start.x+(end.x-start.x)*t+arc*bend*(.78+.085*(i%3)),
-    y:start.y+(end.y-start.y)*t*t*(2-t)-arc*(3+(i%4)*3),
-    scale:(.65+.32*arc)/(1-depth)
-  };
-}
-
-function coinBurst(lane,slot,target,count,lag,play,later,sound,showBalance){
-  const doc=lane.ownerDocument,win=doc.defaultView;
-  const box=lane.getBoundingClientRect(),from=slot.getBoundingClientRect(),to=target.getBoundingClientRect();
-  if(!box.width||!to.width||!from.width)return null;
-  const start={x:from.left+from.width/2-box.left,y:from.top+from.height*.52-box.top};
-  const end={x:to.left+16-box.left,y:to.top+to.height/2-box.top};
-  const layer=doc.createElement('canvas'),dpr=Math.min(2,win.devicePixelRatio||1);
-  layer.width=Math.ceil(box.width*dpr);layer.height=Math.ceil(box.height*dpr);
-  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none';
-  const ctx=layer.getContext('2d');
-  if(!ctx||!coinFrame(doc,0))return null;
-  ctx.scale(dpr,dpr);lane.append(layer);
-  const glow=ctx.createRadialGradient(0,0,2,0,0,34);
-  glow.addColorStop(0,'#fff7ad94');glow.addColorStop(.52,'#ffad2c40');glow.addColorStop(1,'#ff920000');
-  const duration=570,spacing=58,last=duration+(count-1)*spacing;
-  const point=(t,i)=>coinPath(t,i,start,end,box.width);
-  const deadline=win.performance.now()+lag;
-  let frame=0,awarded=0;
-  function step(now){
-    const elapsed=now-deadline;
-    ctx.clearRect(0,0,box.width,box.height);
-    for(let i=0;i<count;i++){
-      const t=(elapsed-spacing*i)/duration;
-      if(t<0||t>=1)continue;
-      const {x,y,scale}=point(t,i);
-      const trail=point(Math.max(0,t-.22),i);
-      const paint=ctx.createLinearGradient(trail.x,trail.y,x,y);
-      paint.addColorStop(0,'#ff812000');paint.addColorStop(1,'#ffe276de');
-      ctx.save();ctx.strokeStyle=paint;ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(trail.x,trail.y);ctx.lineTo(x,y);ctx.stroke();
-      ctx.translate(x,y);ctx.rotate(-.42+.64*t);ctx.scale(scale,scale);
-      ctx.fillStyle=glow;ctx.fillRect(-34,-34,68,68);
-      const coin=coinFrame(doc,Math.round(t*48)+i*13);
-      if(coin)ctx.drawImage(coin,-17,-17,34,34);
-      ctx.restore();
-    }
-    const hits=Math.min(count,1+Math.floor((elapsed-duration)/spacing));
-    if(hits>awarded){awarded=hits;showBalance(hits/count);}
-    if(elapsed<last)frame=win.requestAnimationFrame(step);
-  }
-  later(lag,()=>{frame=win.requestAnimationFrame(step);});
-  later(lag+duration,()=>sound('coins'));
-  const hit={scale:'1.12',backgroundColor:'#aa5a05',color:'#fff',boxShadow:'0 0 22px #ffbb28',offset:.32};
-  play(target,[{scale:'1'},hit,{scale:'1'}],300,lag+duration-45);
-  if(count>4)play(target,[{scale:'1'},hit,{scale:'1'}],245,lag+last-16);
-  for(let i=0;i<9;i++){
-    const a=2*Math.PI*i/9;
-    const glint=doc.createElement('i');glint.className='coin-glint';
-    glint.style.left=end.x+'px';glint.style.top=end.y+'px';lane.append(glint);
-    play(glint,[{opacity:1,transform:'scale(.5)'},{opacity:1,offset:.34},
-      {opacity:0,transform:'translate('+Math.cos(a)*38+'px,'+Math.sin(a)*27+'px) scale(1.4)'}],340,lag+last-30);
-  }
-  return ()=>win.cancelAnimationFrame(frame);
+export function animateCurrencies(root,source,receipt,options){
+  return showCurrency(root,source,receipt,{...options,coinFrame});
 }
 
 // Every animation is decorative. No timers resolve game state or confer prizes.
@@ -481,7 +422,7 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
     if(!dest.width||!source.width||dest.top>=box.bottom)return;
     const x=source.left+source.width/2-box.left,y=source.top+source.height*.56-box.top;
     const tx=dest.left+dest.width/2-box.left,ty=dest.top+dest.height/2-box.top;
-    const side=icon==='coin'?box.width-24:24;
+    const side=24;
     for(let i=0;i<count;i++){
       const pin=doc.createElement('span');pin.className='prl-fx-token';
       pin.innerHTML=emblem(icon,24);lane.append(pin);
@@ -495,16 +436,9 @@ export function animateReward(root,{kind='cup',credits=0,cards=0,reduced=false,e
   };
   const cashAt=intro+(special?435:255);
   const cardsAt=cashAt+(credits?840:30);
-  const complete=delivery?2310:cards?cardsAt+790:cashAt+1230;
-  if(credits&&wallet){
-    const count=Math.min(8,Math.max(3,Math.ceil(credits/20)));
-    const deposit=fraction=>{wallet.textContent=Math.round(end-credits*(1-fraction))+' CR';};
-    try{cancelBurst=coinBurst(lane,slot,wallet,count,cashAt,play,later,sound,deposit);}
-    catch{ /* Use the original SVG tokens when canvas is unavailable. */ }
-    if(!cancelBurst){
-      fly('coin',wallet,count,cashAt);
-      later(cashAt+485,()=>{sound('coins');showEnd();});
-    }
+  const complete=delivery?2310:cards?cardsAt+790:cashAt+1350;
+  if(credits>0&&wallet&&Number.isFinite(end)){
+    cancelBurst=animateCurrencies(root,slot,{credits,balanceAfter:end},{delay:cashAt,sound});
   }else showEnd();
   if(cards){
     for(const note of root.querySelectorAll('.award-source'))enter(note,cardsAt+280,190);

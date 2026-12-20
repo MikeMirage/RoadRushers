@@ -27,7 +27,7 @@ export function renderRallyWelcome(vm){
     `<button type="button" data-welcome="${key}" class="${style}"${ready===false||!allowed?' disabled':''}>${label}</button>`;
   const main=(key,label,allowed)=>action(key,label,'primary-button rw-go',allowed);
   const fact=(icon,text)=>`<span>${clubIcon(icon)}${text}</span>`;
-  const balance=`<strong class="rw-wallet"><small>Saldo</small>${credits} CR</strong>`;
+  const balance=`<strong class="rw-wallet"><small>Saldo</small><span class="rw-total">${credits} CR</span></strong>`;
   const start=grid?`Sales en P${grid}`:'En parrilla';
   const score=`${points} ${points===1?'punto':'puntos'}`;
   let tag,title,summary,details='',primary,options='',crest='',showTrack=false;
@@ -64,7 +64,7 @@ export function renderRallyWelcome(vm){
       title=step==='cup1'?'Primera manga':'Última manga';
       crest=cup;
       summary=step==='cup1'?`Completa las dos mangas para ganar 700 CR y 12 cartas de tu ${carName}.`:'Termina la copa para ganar otros 350 CR y 6 cartas.';
-      details=fact('users-three','4 coches')+fact('flag-checkered',start);
+      details=fact('users-three','4 coches')+fact('flag-checkered',start)+(step==='cup2'?balance:'');
       primary=main('play','Correr gratis');
       showTrack=true;
       break;

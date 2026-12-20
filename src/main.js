@@ -105,7 +105,7 @@ import './club-motion.css';
 import {mountCarCollection,updateCarChoice} from './race-setup-ui.js';
 import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeActions} from './driver-home.js';
 import {modelName,nextDrive,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
-import {animateReward} from './club-motion.js';
+import {animateReward,animateCurrencies} from './club-motion.js';
 import './club-workshop.css';
 import './club-setup.css';
 import './meta-leagues.css';
@@ -250,7 +250,7 @@ function prepareLeague(id,reviewed=false){
 const celebration=new EconomyCelebration({
   thumbnail:async id=>(await cardView()).thumbnail(id,'meta'),
   onNavigate:page=>{leaguePage=page;leagueSelection=null;showHub();},
-  sound:()=>audio.ui('confirm'),
+  sound:(kind='confirm')=>audio.ui(kind),
   onStateChange:syncNavigation
 });
 let pilotDialog=null, prizeCleanup=null, invitedRace=null;
@@ -432,6 +432,11 @@ function displayUpgrade(dialog,receipt){
   const slot=document.createElement('div');
   slot.hidden=true;parent.querySelector('h1,h2')?.after(slot);
   revealTeam(slot,{vehicle,job:'engine'});
+}
+function collectCurrency(root,source,receipt){
+  if(root&&source)animateCurrencies(root,source,receipt,{
+    sound:kind=>audio.ui(kind),reduced:!league.state.animations
+  });
 }
 function presentPrize(d,r,kind){
   const reduced=!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1357,7 +1362,12 @@ function showHub(){
   timeAttackEventId=null;timeAttackSplits=null;delete settings.timeAttackEventId;delete document.body.dataset.timeAttack;splitHUD.hidden=true;timeAttackRestart.hidden=true;
   closeSetup(false);
   if(!league.owns(playgroundOptions.vehicleId))playgroundOptions.vehicleId=defaultDriverCar();
+  const award=activeReport?.leagueReceipt;
   celebration.close();testSetup=false;workshopLoaner=null;stopResultCalculation();leagueAttempt=null;closeGarage();closeKit();refreshPlayground();setState('hub');$('playground-hub').scrollTop=0;
+  if(award?.welcome&&award.credits>0){
+    const welcome=$('playground-hub').querySelector('.rally-welcome');
+    collectCurrency(welcome,welcome?.querySelector('.rw-car'),award);
+  }
 }
 async function launchTimeAttack(eventId,{competitionTicket=null}={}){
   if(!world||state==='loading'||raceLaunching||!timeAttackEvent(eventId))return;
@@ -2299,7 +2309,10 @@ function setupInput(){
         }
         const r=await league.execute(()=>collect(league,+d.passClaim,+d.season));
         if(form.isConnected){refreshPlayground();$('playground-form').scrollTop=offset;}
-        audio.ui('confirm');
+        const pass=$('playground-form');
+        if(r.credits>0||r.gems>0){
+          collectCurrency(pass,pass?.querySelector('[data-pass-claim="'+d.passClaim+'"]'),r);
+        }else audio.ui('confirm');
         const cards=r.cards[0];
         toast(r.credits>0?'+'+r.credits+' CR'+(r.gems?' · +'+r.gems+' gemas':''):'+'+cards.count+' cartas · '+(cards.id?modelName(cards.id):'Reserva'));
       }catch(error){toast(error.message);}finally{economyBusy=false;}

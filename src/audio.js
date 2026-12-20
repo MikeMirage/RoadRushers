@@ -1,6 +1,7 @@
 import {engineSignature,MotorVoice} from './engine-voice.js';
 import {ContactAudioEvents,bodyScrape} from './contact-audio.js';
 import {CrashPlayer} from './crash-audio.js';
+import {playChips} from './chip-audio.js';
 import {RoadPlayer} from './road-audio.js';
 import {WashPlayer} from './wash-audio.js';
 import {ToolPlayer} from './tool-audio.js';
@@ -162,11 +163,16 @@ export class EngineAudio {
   ui(kind='confirm'){
     if(!this.context||!this.enabled||this.hidden||!this.options.uiVolume||!this.options.masterVolume)return;
     const c=this.context,t=c.currentTime;if(t-this.lastUI<.065&&(kind==='navigate'||kind===this.lastUIKind))return;
+    if(kind==='chip'||kind==='chip-stack'||kind==='gem-chip'){
+      this.chipVariant=((this.chipVariant??0)+1)%5;
+      playChips(c,this.uiBus,kind,this.chipVariant);
+      return;
+    }
     // Short stingers use the existing UI bus, including its mute and volume settings.
-    const notesByCue={podium:[392,494,587,784,988],coins:[1175,1568,1976],settled:[784,1175],ignition:[196,294,392,587,784]};
+    const notesByCue={podium:[392,494,587,784,988],settled:[784,1175],ignition:[196,294,392,587,784]};
     const cue=notesByCue[kind];
     if(cue){
-      const fast=kind==='coins'||kind==='settled';
+      const fast=kind==='settled';
       cue.forEach((hz,i)=>{
         const o=c.createOscillator(),g=c.createGain(),at=t+i*(fast ? .054 : .082);
         o.type=fast?'sine':'triangle';
