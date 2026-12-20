@@ -84,7 +84,30 @@ export function installChassis(car,back,nose,batch,roof){
     const height=Math.min(h,cap-bottom)
     if(height>0)box(name,tint,0,bottom+height*.5,z,w,height,d,Math.min(edge,height*.45))
   }
-  if(o.tricycle){
+  if(o.pram){
+    // Rigid crossed rails carry the basket. The four short outboard
+    // dampers articulate independently with the steering knuckles.
+    floorPanel('Bandeja del capazo',carbon,b-.014,.074,.798,.058,1.575,.021)
+    box('Cárter',steel,0,.448,z,.386,.192,.466,.044)
+    for(const a of [z,f]){
+      const low=a===f?.295:.372
+      rod('Travesaño de eje',steel,[-.446,low,a],[.446,low,a],.035)
+      box(a===f?'Cuna de dirección':'Diferencial',steel,0,low,a,.29,.137,.191,.022)
+      if(a===f)rod('Cremallera',steel,[-.346,r-.036,a-.18],[.346,r-.036,a-.18],.023)
+    }
+    for(const s of sides){
+      rod('Tubo de escape',bronze,[s*.148,.438,z],[s*o.outletX,o.outletY,back+.026],.029)
+      rod('Tijera anterior',chrome,[s*.468,.301,f],[s*.468,b+.015,z-.109],.029)
+      rod('Tijera posterior',chrome,[s*.414,.385,z],[s*.414,b+.018,f+.122],.029)
+      rod('Pivote de tijera',bronze,[s*.382,.477,-.187],[s*.509,.477,-.187],.045)
+      for(const a of [z,f]){
+        const low=a===f?.295:.372
+        box('Pasarruedas',liner,s*.421,(low+b)*.5,a,.056,b-low+.023,.153,.011)
+        box('Torretas',steel,s*.479,mounting(a)-.023,a,.163,.085,.124,.015)
+        rod('Pivote de trapecio',steel,[s*.31,low,a-.228],[s*.31,low,a+.228],.031)
+      }
+    }
+  }else if(o.tricycle){
     floorPanel('Piso de pasajeros',carbon,y+.028,-.196,.741,.088,1.429,.018)
     box('Motor trasero',steel,0,y+.094,z,.451,.201,.374,.032)
     rod('Eje trasero',steel,[-.492,r,z],[.492,r,z],.042)
@@ -282,8 +305,8 @@ export function installChassis(car,back,nose,batch,roof){
     }
     link('Amortiguador',o.tricycle?[s*.331,.489,z-.067]:top,foot,'damper')
     if(full){
-      link('Palier',[s*.11,diffY,a],[-s*(knuckle-.045),0,0],'shaft')
-      for(const side of sides)link('Brazo inferior',[s*(o.formula?.132:rearBeam(a)?.109:.31),y+.053,a+side*.204],[-s*knuckle,-.134,o.street?side*.024:0],'control')
+      link('Palier',[s*.11,o.pram?pivot.position.y:diffY,a],[-s*(knuckle-.045),0,0],'shaft')
+      for(const side of sides)link('Brazo inferior',[s*(o.formula?.132:rearBeam(a)?.109:.31),o.pram?pivot.position.y:y+.053,a+side*.204],[-s*knuckle,-.134,o.street?side*.024:0],'control')
       if(front)link('Dirección',[s*(o.formula?.16:.31),r-.036,a-.18],[-s*knuckle,-.025,-.09],'tie')
       box('Mangueta',steel,-s*knuckle,-.045,0,.081,.225,.093,.026)
       if(o.sculpted||o.street)box('Horquilla',steel,-s*(knuckle+.018),-.107,-.084,.064,.057,.132,.012)

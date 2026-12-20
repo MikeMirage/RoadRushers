@@ -12,6 +12,7 @@ import {jdmSpoke,jdmTrim,jdmHeight,jdmGlass} from './japon.js'
 import {grandSpoke,grandTrim,grandHeight,grandGlass} from './turismo.js'
 import {asiaSpoke,asiaTrim,asiaHeight,asiaGlass} from './oriente.js'
 import {paddockSpoke,paddockTrim,paddockHeight,paddockGlass} from './paddock.js'
+import {toyTrim} from './juguetes.js'
 import {serviceGlass,serviceHeight,serviceTrim} from './servicio.js'
 import {conceptSpoke,conceptTrim,conceptHeight,conceptGlass} from './laboratorio.js'
 import {compactTrim} from './compactos.js'
@@ -48,6 +49,16 @@ export function streetHeight(o,z,t,y,f){
   return crown-roll+(swell+fold)*(1-a**3)*sin(PI*q)**2
 }
 export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
+  if(o.pram){
+    // A pair of spokes crosses on alternate sides of the hub flange.
+    const point=(u,v,d=0)=>{
+      const r=R*(.177+.76*v)
+      return [s*x*(.875+.116*v+.072*(i%2)*(1-v)-.111*d),r,R*((i%2?1:-1)*(.086-.169*v)+.053*(u-.5))]
+    }
+    surface('Radio de alambre',m,1,2,point,[s,0,0],parent)
+    for(const edge of [0,1])surface('Canto de radio',m,1,1,(u,v)=>point(edge,u,v),[0,0,edge*2-1],parent)
+    return
+  }
   if(o.id==='recreo'){
     // Deep stamped steel ring with genuine ventilation holes between the ribs.
     const point=(u,v,k=0)=>{
@@ -146,6 +157,7 @@ export function streetBody(c,a){
       box('Soporte de visera',ink,x,y-height*.5,z,.035,height+.009,.121,.005,g)
     }
   }
+  if(o.toy)return toyTrim(c,{...a,map,dir,projector,diode})
   if(o.street==='service')return serviceTrim(c,{...a,map,dir,projector,diode})
   if(o.street==='paddock')return paddockTrim(c,{...a,map,dir,projector,diode})
   if(o.street==='europe')return europeTrim(c,{...a,map,dir})

@@ -270,7 +270,7 @@ export function installPower(car,kit={}){
       box(body,'Bandeja de motor',gunmetal,0,.658,rear-.071,.467,.043,.264,.017)
       for(const s of sides)box(body,'Escuadra de motor',alloy,s*.193,.694,rear-.014,.044,.105,.115,.012)
     }
-    const z=opt.shell?opt.front:truck?1.54:road?1.06:hf?1.064:1.30
+    const z=opt.pram?.956:opt.shell?opt.front:truck?1.54:road?1.06:hf?1.064:1.30
     const height=(x,z)=>{
       ray.ray.origin.set(x,3,z)
       return ray.intersectObjects(decks,false)[0]?.point.y??(truck?1.11:road?.79:hf?.78:.93)
@@ -279,6 +279,12 @@ export function installPower(car,kit={}){
       if(opt.tricycle){
         const f=frame(body,'Bancada',x*.54,.679,rear-.104)
         f.rotation.y=PI;f.scale.setScalar(.53)
+        return f
+      }
+      if(opt.pram){
+        // Leave the folding glass and the pilot's sightline clear.
+        const f=frame(body,'Bancada',x*.582,height(x*.582,z)-.003,z)
+        f.scale.setScalar(.582)
         return f
       }
       const a=height(x,z-len*.5),b=height(x,z+len*.5)
@@ -356,6 +362,11 @@ export function installPower(car,kit={}){
     if(opt.tricycle){
       for(const o of [...body.children])if(o.name==='Moldura frontal')remove(o)
       f.scale.set(.274,.663,.689)
+    }
+    if(opt.pram){
+      for(const o of [...body.children])if(o.name==='Lama de radiador')remove(o)
+      f.position.set(0,.834,front+.052)
+      f.scale.set(.529,.873,.691)
     }
     box(f,'Carcasa',dark,0,0,-.019,w+.012,h+.01,.085,.031)
     box(f,'Fondo de rejilla',black,0,0,.018,w-.031,h-.014,.027,.012)
@@ -481,6 +492,14 @@ export function installPower(car,kit={}){
         box(body,'Perfil inferior',dark,s*.564,y+.021,-.034,.054,.047,.934,.011)
         box(body,'Tubo de neón',rails,s*.564,y,-.034,.033,.026,.886,.01)
         box(body,'Neón transversal',rails,0,y,-.034+s*.434,1.116,.024,.03,.01)
+      }
+      return
+    }
+    if(opt.pram){
+      for(const s of sides){
+        box(body,'Perfil inferior',dark,s*.562,y+.026,.009,.072,.041,1.621,.012)
+        box(body,'Tubo de neón',rails,s*.571,y,.009,.035,.026,1.582,.01)
+        box(body,'Neón transversal',rails,0,y,.009+s*.789,1.125,.024,.03,.01)
       }
       return
     }

@@ -194,7 +194,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   }
   const wheelDist=z=>min(abs(z-front),abs(z-rear))
   function sill(z){
-    if(opt.formula)return base
+    if(opt.formula||opt.exposed)return base
     if(opt.tricycle&&z>.38){
       const k=clamp((z-.38)/.441)
       return mix(base,.619,k*k*(3-2*k))
@@ -321,8 +321,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     return rs||opt.poster?carreraNormals(panel,v=>cuts[Math.round(v*(cuts.length-1))]):panel
   }
   // Open cockpit / bed cut directly into the deck.
-  const hole=opt.formula?[-.31,.444,.713]:opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
-  const wellFloor=opt.formula?.371:opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527
+  const hole=opt.cockpit??(opt.formula?[-.31,.444,.713]:opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null)
+  const wellFloor=opt.wellFloor??(opt.formula?.371:opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527)
   if(hole){
     const [a,b,l]=hole
     const interior=z=>road?l-.201*(1-clamp((z-a)/.319))**2-.063*(1-clamp((b-z)/.147))**2:l
@@ -346,7 +346,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       const [x,y,d]=deckPt(z,(u*2-1)*interior(z))
       return [x,mix(wellFloor+.008,y,v),d]
     },[0,0,z<-.7?1:-1])
-    box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.formula?.539:opt.open?1.264:opt.bed?1.59:road?1.315:1.739,.05,b-a+.027,.01)
+    box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.floorWidth??(opt.formula?.539:opt.open?1.264:opt.bed?1.59:road?1.315:1.739),.05,b-a+.027,.01)
   }else slice(back,nose,-1,1)
   for(const s of [-1,1]){
     // Split the enamel on a shared rail so the second colour follows even
@@ -360,7 +360,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       },[s,0,0])
       if(rs||opt.poster)carreraNormals(flank,station,s)
     }
-    if(opt.formula){
+    if(opt.formula||opt.exposed){
       // Exposed wheels. Close the narrow tub instead of enclosing the axles.
       surface('Quilla inferior',ink,zs.length-1,1,(u,v)=>{
         const z=at(u),[x,y,d]=sidePt(z,base,s)
@@ -399,7 +399,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
 
   // Sculpted bolt-on arches share an exact lower seam with the wheel tub.
   // More overhang on the pickup, a soft flare on the roadster.
-  if(!rs&&!opt.formula&&!opt.tricycle)for(const s of sides)for(const a of [front,rear]){
+  if(!rs&&!opt.formula&&!opt.tricycle&&!opt.exposed)for(const s of sides)for(const a of [front,rear]){
     const arc=zs.filter(z=>abs(z-a)<1.169*(a===rear?opt.rearArch??arch:arch))
     const band=(u,v)=>{
       const z=arc[Math.round(u*(arc.length-1))],bottom=sill(z)
@@ -927,16 +927,17 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
         if(!evo)box('Nervio',mat,s*face*.713,R*.554,0,.032,R*.735,wide*1.36,0,p)
       }
     }
+    if(opt.pram)turned('Banda de marfil',white,[[r*.745,face*1.014],[r*.797,face*1.03],[r*.9,face*.99]])
     if(opt.street==='classic'||opt.street==='europe')vintageWheel(opt,turned,bar,spin,s,face,R,r,metal,white,rim)
     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
     if(rs||opt.shell){
-      box('Pinza de serie',red,s*face*(opt.tricycle?.681:opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
+      box('Pinza de serie',red,s*face*(opt.tricycle||opt.pram?.681:opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
       if(opt.id==='zeta-c'||opt.id==='suzuka')turned('Labio diamantado',red,[[R*.95,face*1.036],[R*1.014,face*1.036]])
       else if(opt.street)turned('Labio diamantado',metal,[[R*.955,face*1.043],[R*.979,face*1.043]])
       else turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
       if(opt.id!=='burbuja'){
         shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
-        shaft('Centro de llanta',amber,face*(opt.tricycle?1.031:1.04),face*(opt.tricycle?1.073:1.055),R*.064,12)
+        shaft('Centro de llanta',amber,face*(opt.tricycle||opt.pram?1.031:1.04),face*(opt.tricycle||opt.pram?1.073:1.055),R*.064,12)
       }
     }
     if(sil){
@@ -1499,8 +1500,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   installChassis(car,back,nose,batch,(x,z)=>{
     if(hole&&z>=hole[0]-.015&&z<=hole[1]+.015&&abs(x)<=hole[2])return wellFloor-.025
     // An exposed hub has no fender above it. Only the safety cell bounds the inboard links.
-    if(opt.formula&&abs(x)>width(z)+.04)return Infinity
-    const t=opt.formula?clamp(abs(x)/width(z)):x/width(z)
+    if((opt.formula||opt.exposed)&&abs(x)>width(z)+.04)return Infinity
+    const t=opt.formula||opt.exposed?clamp(abs(x)/width(z)):x/width(z)
     return top(z+z-depth(z,t),t)
   })
   root.updateMatrixWorld(true)

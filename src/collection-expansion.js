@@ -69,6 +69,7 @@ const entries=[
   ['sorbet','GB','heritage','forest','special','p1',1.044,1.047,1.052],
   ['metro-v8','US','americana','reunion','special','p2',1.028,1.076,1.016],
   ['sabai','TH','adventure','tokyo','special','p1',1.082,1.113,1.009],
+  ['landau','GB','heritage','pyrenees','special','p1',1.086,1.128,1.073],
 ];
 export const additions=entries.map(([id,origin,batch,league,rarity,category,turn,response,yawResponse],i)=>Object.freeze({
   id,origin,batch,league,rarity,category,turn,response,yawResponse,
