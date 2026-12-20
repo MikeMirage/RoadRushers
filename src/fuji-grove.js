@@ -121,7 +121,7 @@ export function leafSwirl(u,random,fall){
         vec3 p=skogFocus+vec3(d.x,dy-.24,d.y);
         vec4 view=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*view;
-        gl_PointSize=clamp(${fall?'139.':'102.'}/max(1.,-view.z),1.8,15.);
+        gl_PointSize=clamp(${fall?'139.':'125.'}/max(1.,-view.z),${fall?'1.8,15.':'2.2,18.'});
         tilt=vec2(sin(phase),cos(phase));
         light=(.72+.23*sin(seed))*(1.-smoothstep(12.,17.5,length(d)))*smoothstep(0.,.55,dy)*(1.-smoothstep(7.,9.,dy));
       }`,
