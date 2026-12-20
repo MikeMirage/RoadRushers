@@ -280,7 +280,7 @@ for(const car of ['fairwind','borough'])test('the first '+car+' gets the standar
   const award=run(l,'grid','play',8),ledger=JSON.stringify(l.state.ledger);
   const loaded=fresh(db);
   assert.equal(await presentWelcomeGift(loaded,async()=>false),false);
-  assert.ok(!fresh(db).state.welcome.deliverySeen);
+  assert.equal(fresh(db).state.welcome.step,'gift');
   assert.ok(await presentWelcomeGift(loaded,play));
   const after=fresh(db);
   assert.equal(after.state.ledger.find(r=>r.gift===car).id,award.id);
@@ -288,7 +288,6 @@ for(const car of ['fairwind','borough'])test('the first '+car+' gets the standar
   assert.equal(await presentWelcomeGift(after,play),false);
   assert.deepEqual(after.state.owned,[car]);
   assert.equal(after.state.credits,0);
-  welcomeAction(after,'play');
   assert.equal(after.state.welcome.step,'cup1');
   assert.equal(await presentWelcomeGift(after,play),false);
   assert.deepEqual(calls,[car]);
@@ -298,4 +297,24 @@ for(const car of ['fairwind','borough'])test('the first '+car+' gets the standar
   const before=db.getItem(LEAGUE_KEY);
   assert.ok(await presentWelcomeGift(after,async(v,receipt)=>v.id===car&&receipt.gift===car,true));
   assert.equal(db.getItem(LEAGUE_KEY),before);
+});
+
+test('a pending first car can be presented from ownership when the receipt is unavailable',async()=>{
+  const l=fresh();
+  welcomeAction(l,'borough');
+  run(l,'duel');run(l,'grid');
+  l.transaction(s=>{s.ledger=[];});
+  assert.ok(await presentWelcomeGift(l,async(vehicle,r)=>vehicle.id==='borough'&&r.gift===vehicle.id&&r.welcome==='grid'));
+  assert.equal(l.state.welcome.step,'cup1');
+  assert.deepEqual(l.state.owned,['borough']);
+  assert.deepEqual(l.state.ledger,[]);
+});
+
+test('a first car acknowledged before the cup shortcut is not delivered twice',async()=>{
+  const db=store(),l=fresh(db);
+  run(l,'duel');run(l,'grid');
+  l.transaction(s=>{s.welcome.deliverySeen=true;});
+  const loaded=fresh(db);
+  assert.equal(loaded.state.welcome.step,'cup1');
+  assert.equal(await presentWelcomeGift(loaded,()=>assert.fail('already presented')),false);
 });

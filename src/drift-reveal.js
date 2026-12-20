@@ -107,6 +107,36 @@ function layout(){
   route={points,seeds,source,times,art};
   return route;
 }
+
+// Canvas-only devices still draw the same PRL artwork in the order in
+// which the rear axle passes each tile. Paint each tile just once.
+export function canvasLogo(host){
+  const {art,times}=layout(),tiles=[];
+  const canvas=document.createElement('canvas');
+  canvas.width=art.width;canvas.height=art.height;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return null;
+  for(let y=0;y<art.height;y+=12)for(let x=0;x<art.width;x+=12){
+    const at=y>=450?3.12+.15*x/art.width:times[y/12*113+x/12]*4/255;
+    tiles.push({x,y,at});
+  }
+  tiles.sort((a,b)=>a.at-b.at);
+  const car=host.querySelector('img');
+  car.style.opacity='0';
+  canvas.style.objectFit='contain';
+  canvas.style.padding='6%';
+  canvas.style.boxSizing='border-box';
+  host.append(canvas);
+  let i=0;
+  return {draw(t){
+    while(i<tiles.length&&tiles[i].at<=t){
+      const {x,y}=tiles[i++];
+      ctx.drawImage(art,x,y,12,12,x,y,12,12);
+    }
+    canvas.style.opacity=1-ease((t-3.85)/.4);
+    car.style.opacity=ease((t-4.05)/.5);
+  },dispose(){canvas.remove();car.style.opacity='';}};
+}
 // Two narrow light trails remain continuous between the glyphs.
 function twinTracks(clock){
   const {points}=layout(),geo=new T.BufferGeometry(),coords=[],uv=[],index=[];

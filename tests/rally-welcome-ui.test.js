@@ -18,7 +18,7 @@ test('Welcome owns a single labelled surface and only declares the permitted act
     assert.match(html,/^<section id="playground-form" class="rally-welcome .*aria-labelledby="rw-title">/);
     assert.match(html,/<h1 id="rw-title">/);
     assert.doesNotMatch(html,/<nav|<select|href=|onclick=|data-(?!welcome=)/);
-    assert.deepEqual(actions(html),step==='duel'?['fairwind','borough','play']:play.includes(step)?['play']:step==='upgrade'?['upgrade','later']:['enter','qualify','challenge']);
+    assert.deepEqual(actions(html),step==='duel'?['fairwind','borough','play']:step==='gift'?['reveal','play']:play.includes(step)?['play']:step==='upgrade'?['upgrade','later']:['enter','qualify','challenge']);
     assert.equal(buttons(html).length,html.match(/<button /g).length);
     assert.ok(buttons(render(step,{ready:false,canLeave:true})).every(([tag])=>tag.includes('disabled')));
     for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)){
@@ -46,12 +46,14 @@ test('the duel previews both models and carries the choice through the gift, cup
       assert.ok(html.includes('Sales en P'+grid));assert.match(html,/8 coches/);
       assert.ok(html.includes('cualquier posición para llevarte el '+carName));
     }
-    for(const step of ['gift','cup1','cup2','upgrade','invite','open1','open2','open3','done']){
+    for(const step of ['cup1','cup2','upgrade','invite','open1','open2','open3','done']){
       const html=render(step,loan);
       assert.ok(html.includes(model+'-0-meta.webp')&&html.includes(carName),step);
       assert.doesNotMatch(html,/kafer|Käffa/);
     }
-    assert.match(render('gift',loan),/2 mangas.*4 coches/);
+    assert.doesNotMatch(render('gift',loan),/rw-confetti|rw-car|¡Coche desbloqueado!/);
+    assert.ok(render('gift',loan).includes(carName));
+    assert.match(render('gift',loan),/Ver mi coche/);
     assert.match(render('gift',loan),/Ir a la copa · Gratis/);
   }
 });

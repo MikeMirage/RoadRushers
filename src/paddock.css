@@ -285,6 +285,7 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
  color:#091324;background:linear-gradient(155deg,#f6ff86,#acff00 60%,#67e117);border:0;
  width:min(86%,410px);height:clamp(48px,7dvh,72px);font:italic 900 26px/1 'Barlow Condensed',sans-serif;
  text-transform:uppercase;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);cursor:pointer}
+.delivery-studio button.to-cup:not([hidden]){padding:0 min(18%,84px) 0 min(4%,18px);font-size:clamp(19px,6vw,26px)}
 .delivery-studio button span{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(#03caff,#0042bb);width:20%;color:white;
  display:grid;place-items:center;font-size:38px;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
 .delivery-studio button.delivery-skip:not([hidden]){position:absolute;top:max(9px,env(safe-area-inset-top));right:12px;background:#030819cc;color:white;
