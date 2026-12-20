@@ -9,23 +9,54 @@ export function proSection(circuit,progress){
   return {u,kerb,stack,pit:u>=pit.entry&&u<=pit.exit};
 }
 
+// The private tyre view widens contact up to the rail. Draw and classify
+// surfaces using the original public road profile, including its tapers.
+const halfWidth=(circuit,u)=>(circuit.route??circuit).widthAt(u)/2;
+export function proRail(circuit,s,side){
+  const d=(s+circuit.length)%circuit.length;
+  const span=circuit.config.pro.runoff?.find(([a,b,x])=>x===side&&d>=a&&d<=b);
+  const extra=span?span[3]*smooth(Math.min(d-span[0],span[1]-d)/32):0;
+  const nominal=halfWidth(circuit,d/circuit.length)+4+extra;
+  const tight=circuit.config.pro.inside?.find(([a,,,b,x])=>x===side&&d>=a&&d<=b);
+  if(!tight)return nominal;
+  const [a,start,end,b,,radius]=tight;
+  const weight=smooth(Math.min((d-a)/(start-a),(b-d)/(b-end)));
+  return nominal+(radius-nominal)*weight;
+}
+
 export function proLimit(circuit,road){
   const {pit}=circuit.config.pro;
   const {u,stack}=proSection(circuit,road.progress);
   const side=Math.sign(road.offset);
   if(side<0&&u>=pit.wall-1.6&&u<=pit.end+1.6)return 7.12;
-  return circuit.config.width/2+(stack===side&&side?3.17:3.89);
+  return proRail(circuit,road.progress*circuit.length,side)-(stack===side&&side ? .83 : .11);
 }
 
 export function proSurface(circuit,road){
-  const edge=Math.abs(road.offset)-circuit.config.width/2;
+  const edge=Math.abs(road.offset)-halfWidth(circuit,road.progress);
   if(edge<0)return 'asphalt';
   const q=proSection(circuit,road.progress),side=Math.sign(road.offset);
   if(q.kerb===side&&edge<=1)return 'kerb';
-  if(-q.kerb===side)return 'gravel';
+  if(-q.kerb===side||circuit.config.pro.runoff?.some(([a,b,x])=>side===x&&road.progress*circuit.length>=a&&road.progress*circuit.length<=b))return 'gravel';
   if(q.pit&&side===-1)return 'asphalt';
   return 'grass';
 }
+
+// Apply partial grip as soon as the outer tyre crosses the painted edge.
+// A car with two wheels on asphalt must retain more grip than one in gravel.
+export function proContact(car){
+  const {road,circuit,vehicle}=car;
+  const reach=(vehicle.bodyWidth??(vehicle.design?.width*2||1.75))*.43;
+  const edge=Math.abs(road.offset)-halfWidth(circuit,road.progress);
+  if(edge< -reach)return null;
+  const side=Math.sign(road.offset);
+  const near=proSurface(circuit,{...road,offset:road.offset-side*reach});
+  const far=proSurface(circuit,{...road,offset:road.offset+side*reach});
+  const kerb=near==='kerb'||far==='kerb';
+  return {kerb,grip:(friction[near]+friction[far])/2,drag:(resistance[near]+resistance[far])/2};
+}
+const friction={asphalt:1,grass:.58,kerb:.89,gravel:.42};
+const resistance={asphalt:0,grass:.33,kerb:.035,gravel:1.1};
 
 export const PRO_CRITICAL=.70;
 export const proPower=damage=>1-.62*damage;
@@ -56,11 +87,11 @@ export function proAfterStep(car,previous,dt){
   const {pit,road,circuit}=car,damage=car.wear?.total||0;
   pit.time+=dt;
   if(pit.auto&&damage>=.45)pit.requested=true;
-  const s=proSurface(circuit,road);
-  if(s!=='asphalt'){
-    const drag=Math.exp(-dt*({gravel:1.1,grass:.33,kerb:.035})[s]);
+  const contact=proContact(car);
+  if(contact){
+    const drag=Math.exp(-dt*contact.drag);
     car.vx*=drag;car.vz*=drag;car.speed*=drag;
-    if(s==='kerb')car.heave+=.003*Math.sin(car.distance*4);
+    if(contact.kerb)car.heaveVelocity+=dt*.9*Math.sin(car.distance*4);
   }
   // Only a forward crossing triggers a stop. A reverse trip across the
   // stripe or spawning on the grid cannot silently pay the service time.
@@ -106,8 +137,14 @@ export function serviceTick(car,dt){
       car.wear=car.impaired=pit.strike=null;
     }
   }
-  const x=enter?pit.startX+(p.lane-pit.startX)*smooth((pit.s-p.entry)/(p.wall-p.entry)):
-    p.lane*(1-smooth((pit.s-p.end)/(p.exit-p.end)));
+  // Distinct transit and work lanes let a car pass a stationary crew.
+  // Rejoin close to the right edge, leaving the racing line free.
+  const fast=p.fast??p.lane;
+  const approach=enter?smooth((pit.s-p.entry)/(p.wall-p.entry)):1;
+  const box=1-smooth(Math.abs(pit.s-pit.bay)/19);
+  const release=smooth((pit.s-p.end)/(p.exit-p.end));
+  const x=(1-approach)*(pit.startX??0)+approach*fast+(p.lane-fast)*box+
+    (-halfWidth(circuit,p.exit/circuit.length)+1.8-fast)*release;
   const progress=(pit.s+circuit.length)%circuit.length/circuit.length;
   const a=circuit.at(progress,x);
   const dx=a.x-car.x,dz=a.z-car.z;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {FIXED_STEP as dt} from '../src/timing.js';
 import {lombardiaCourse,LOMBARDIA_ID} from '../src/lombardia.js';
 import {raceCircuit} from '../src/pro-circuit.js';
-import {proSurface,proSection,proLimit,PRO_CRITICAL,requestPit} from '../src/pro-course.js';
+import {proSurface,proSection,proLimit,proRail,proContact,PRO_CRITICAL,requestPit} from '../src/pro-course.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {createDrive} from '../src/rally-drive.js';
 import {RaceSession,resolveCarContacts} from '../src/race.js';
@@ -32,6 +32,9 @@ test('Lombardia uses the metric line, continuous grade, physical width and a sin
   const {settings,error}=resolvePlayground({trackId:LOMBARDIA_ID,width:16,mode:'race'});
   assert.ok(!error);
   assert.equal(settings.track.width,10);
+  assert.equal(circuit.widthAt(0),12);
+  assert.equal(circuit.widthAt(625/L),10);
+  assert.equal(circuit.widthAt(3100/L),11);
   assert.equal(settings.track.pro.curves.length,11);
   assert.ok(Math.abs(L-5793)<1);
   const ys=circuit.samples.map(p=>p.y);
@@ -46,16 +49,40 @@ test('Lombardia uses the metric line, continuous grade, physical width and a sin
   assert.ok(Math.abs(proSection(circuit,.999).u+.001*L)<1e-6);
 });
 
+test('barriers follow the road through the chicanes without reversing or crossing the asphalt',()=>{
+  for(const side of [-1,1]){
+    let last=circuit.at(0,side*proRail(circuit,0,side));
+    for(let s=.25;s<L;s+=.25){
+      const rail=proRail(circuit,s,side);
+      assert.ok(rail>=circuit.widthAt(s/L)/2+.95);
+      const next=circuit.at(s/L,side*rail);
+      const along=(next.x-last.x)*next.tangent.x+(next.z-last.z)*next.tangent.z;
+      assert.ok(along>0,'reversed rail at '+s+' m on side '+side);
+      last=next;
+    }
+  }
+});
+
+test('two wheels on gravel preserve some tarmac grip and an inside tyre feels the kerb',()=>{
+  const car=createDrive(circuit,vehicle);
+  assert.equal(proContact(at(car,610,0)),null);
+  const partial=proContact(at(car,610,4.9));
+  const full=proContact(at(car,610,6.5));
+  assert.ok(full.grip<partial.grip&&partial.grip<1);
+  assert.ok(full.drag>partial.drag);
+  assert.ok(proContact(at(car,610,-4.9)).kerb);
+});
+
 test('PRO distinguishes a kerb, gravel, grass, solid pit wall and a real tyre impact',()=>{
   const road=(s,offset)=>({progress:(s+L)%L/L,offset});
   assert.equal(proSurface(circuit,road(610,-5.6)),'kerb');
   assert.equal(proSurface(circuit,road(610,5.6)),'gravel');
-  assert.equal(proSurface(circuit,road(320,6)),'grass');
+  assert.equal(proSurface(circuit,road(320,6.2)),'grass');
   assert.equal(proSurface(circuit,road(-25,-12)),'asphalt');
   assert.ok(proLimit(circuit,road(-25,-5))<proLimit(circuit,road(-25,5)));
   const car=createDrive(circuit,vehicle);
   for(const [s,offset,tyres] of [[-387,6.9,true],[-500,7.5,false]]){
-    at(car,s,offset,18,true);
+    at(car,s,offset+circuit.widthAt(s/L)/2-5,18,true);
     for(let i=0;i<10;i++)advance(car);
     assert.equal(car.edgeHitId,1);
     assert.equal(car.pit.impact.tyres,tyres);
@@ -126,6 +153,7 @@ test('pit lane limits speed, isolates passing traffic, bills stationary time and
   assert.ok(stationary>=8&&stationary<8+dt*2);
   assert.equal(car.pit.phase,'track');
   assert.equal(car.pit.stops,1);
+  assert.ok(car.road.offset< -3&&car.road.offset> -5);
   assert.ok(Math.abs(car.road.progress*L-pit.exit)<.2);
   assert.equal(car.wear,null);
   assert.equal(car.impaired,null);

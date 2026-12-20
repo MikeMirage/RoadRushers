@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {createRallyDamage} from './rally-car-damage.js';
 import {createCharacter} from './team-character.js';
-import {proSection} from './pro-course.js';
+import {proRail,proSection} from './pro-course.js';
 const {clamp}=T.MathUtils;
 const white=0xfaf7dc,red=0xe52934,black=0x202330,steel=0xbcc8cf,yellow=0xffcc21;
 const palette=[0x1762b4,white,0x162b51,red,0xffa71d,0x46a5ae];
@@ -26,7 +26,8 @@ function print(text,bg,fg,width=1024){
  return new T.MeshBasicMaterial({map,side:T.DoubleSide});
 }
 export function buildProVenue(scene,circuit){
- const spec=circuit.config.pro,L=circuit.length,half=spec.width/2,p=spec.pit;
+ const spec=circuit.config.pro,L=circuit.length,p=spec.pit;
+ const half=s=>circuit.widthAt(s/L)/2;
  const at=(s,x=0)=>circuit.at(s/L,x);
  const ground=z=>-z*spec.slope;
  const signs=new Set(),banners=[],cells=[];
@@ -39,8 +40,8 @@ export function buildProVenue(scene,circuit){
  const grass=new T.Mesh(new T.PlaneGeometry(5000,5000).rotateX(-Math.PI/2),surface(0x719046,'grass'));
  grass.rotation.x=Math.atan(spec.slope);
  grass.position.set(500,ground(-400)-.045,-400);grass.receiveShadow=true;scene.add(grass);
- function put(s,x,y,w,h,d,c,rot=0,geo=cube){
-  const a=at(s,x),key=[geo.id,Math.floor(a.x/130),Math.floor(a.z/130)].join('/');
+ function put(s,x,y,w,h,d,c,rot=0,geo=cube,a=at(s,x)){
+  const key=[geo.id,Math.floor(a.x/130),Math.floor(a.z/130)].join('/');
   if(!batches.has(key))batches.set(key,{geo,items:[]});
   unit.position.set(a.x,a.y+y,a.z);unit.rotation.set(0,a.heading+rot,0);unit.scale.set(w,h,d);unit.updateMatrix();
   batches.get(key).items.push([unit.matrix.clone(),new T.Color(c),s,x,y,a.normal]);
@@ -58,12 +59,13 @@ export function buildProVenue(scene,circuit){
  const road=surface(0x54575b,'asphalt'),stone=surface(0xd3b18a,'gravel');
  const line=new T.MeshStandardMaterial({color:white,side:T.DoubleSide});
 
- for(const side of [-1,1])ribbon(0,L,side*half-.075,side*half+.075,.054,line);
+ for(const side of [-1,1])ribbon(0,L,s=>side*half(s)-.075,s=>side*half(s)+.075,.054,line);
  for(const [a,b,side] of spec.curves){
-  ribbon(a,b,-side*(half+4),-side*half,.003,stone);
+  const escape=spec.runoff?.find(([lo,hi,x])=>x===-side&&lo<=a&&hi>=b);
+  ribbon(escape?.[0]??a,escape?.[1]??b,s=>-side*proRail(circuit,s,-side),s=>-side*half(s),.003,stone);
   for(let s=a;s<b;s+=1.55){
-   put(s,side*(half+.5),.044,1,.076,1.59,Math.round((s-a)/1.55)%2?white:red);
-   put(s,side*(half+1.25),.002,.5,.025,1.59,0x189272);
+   put(s,side*(half(s)+.5),.044,1,.076,1.59,Math.round((s-a)/1.55)%2?white:red);
+   if(proRail(circuit,s,side)>half(s)+1.5)put(s,side*(half(s)+1.25),.002,.5,.025,1.59,0x189272);
   }
  }
  const brands=[print('PRL  ///  '+spec.name.toUpperCase(),'#112548','#fff9e5'),print('VOLT   •   RACING','#ffce1b','#161d35'),print('APICE   /   CORSE','#c52032','white')];
@@ -72,39 +74,57 @@ export function buildProVenue(scene,circuit){
   m.rotation.y=a.heading+Math.PI+angle;m.position.set(a.x,y+a.y,a.z);scene.add(m);signs.add(mat.map);return m;
  }
  for(const [i,s] of spec.bridges.entries()){
-  for(const side of [-1,1])put(s,side*8.8,3.4,.58,6.8,1,steel);
-  const face=sign(s-.52,0,6.25,18.25,2.28,brands[i%3]);
+  const left=proRail(circuit,s,1),right=s>=p.wall&&s<=p.end?-7.4:-proRail(circuit,s,-1);
+  const span=left-right+.58,center=(left+right)/2;
+  for(const x of [left,right])put(s,x,3.4,.58,6.8,1,steel);
+  const face=sign(s-.52,center,6.25,span-.04,2.28,brands[i%3]);
   const beam=new T.Mesh(cube,paint);
-  const a=at(s);beam.position.set(a.x,a.y+6.25,a.z);beam.rotation.y=a.heading;beam.scale.set(18.3,2.34,1);
+  const a=at(s,center);beam.position.set(a.x,a.y+6.25,a.z);beam.rotation.y=a.heading;beam.scale.set(span,2.34,1);
   scene.add(beam);banners.push({s,face,beam});
  }
- spec.boards.forEach((s,i)=>{for(const side of [-1,1])sign(s,side*9.36,1.66,10,1.25,brands[(i+1)%3],side*1.48)});
+ spec.boards.forEach((s,i)=>{for(const side of [-1,1])sign(s,side*(proRail(circuit,s,side)+.36),1.66,10,1.25,brands[(i+1)%3],side*1.48)});
  const boards=new Map([150,100,50].map(m=>[m,print(String(m),'white','#0b1422',224)]));
  for(const s of [624,1836,2257,2576,3645,4884]){
   for(const m of [150,100,50]){
-   put(s-m,8.9,1.55,1.35,1,.16,white);
-   sign(s-m-.1,8.9,1.55,1.23,.74,boards.get(m));
+   const x=proRail(circuit,s-m,1);
+   put(s-m,x,1.55,1.35,1,.16,white);
+   sign(s-m-.1,x,1.55,1.23,.74,boards.get(m));
   }
  }
- // Guardarraíles, postes y cerramiento. La mediana de boxes sólo existe en la zona recta.
+ // Each rail connects its actual posts. Distances along the outside of
+ // a hairpin can be twice the corresponding centreline spacing.
+ function beam(s,side,spacing,setback,heights,w,h,color){
+  const end=Math.min(L,s+spacing);
+  const offset=d=>side*(proRail(circuit,d,side)+setback);
+  const x=offset(s),a=at(s,x),b=at(end,offset(end));
+  const dx=b.x-a.x,dz=b.z-a.z;
+  const frame={x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2,heading:Math.atan2(dx,dz)};
+  for(const y of heights)put(s,x,y,w,h,Math.hypot(dx,dz)+.044,color,0,cube,frame);
+ }
  for(let s=0;s<L;s+=3){
   const {pit,u}=proSection(circuit,s/L);
   for(const side of [-1,1]){
-   const x=side*(half+4);
+   const x=side*proRail(circuit,s,side);
    if(side<0&&pit){
     if(u>=p.wall&&u<=p.end)put(s,-7.4,.55,.48,1.1,3.1,0xe2e1d7);
     continue;
    }
    put(s,x,.55,.16,1.1,.16,black);
-   for(const h of [.34,.64,.94])put(s,x,h,.21,.24,3.24,steel);
+   beam(s,side,3,0,[.34,.64,.94],.21,.24,steel);
    if(s%6===0){
     put(s,x+side*.28,1.79,.075,3.58,.085,black);
-    for(const h of [1.48,2.45,3.48])put(s,x+side*.28,h,.035,.032,6.25,black);
+    beam(s,side,6,.28,[1.48,2.45,3.48],.035,.032,black);
    }
   }
  }
- for(const [a,b,side] of spec.tyres)for(let s=a;s<b;s+=.84)
-  for(let i=0;i<4;i++)put(s,side*(half+3.6),.13+i*.25,1,1,1,Math.floor(s/5)%3===0?red:0x202331,0,ring);
+ for(const [a,b,side] of spec.tyres){
+  const offset=s=>side*(proRail(circuit,s,side)-.4);
+  for(let s=a;s<b;){
+   const x=offset(s),here=at(s,x),next=at(s+.42,offset(s+.42));
+   for(let i=0;i<4;i++)put(s,x,.13+i*.25,1,1,1,Math.floor(s/5)%3===0?red:0x202331,0,ring,here);
+   s+=clamp(.84*.42/Math.hypot(next.x-here.x,next.z-here.z),.22,1.14);
+  }
+ }
  for(const s of spec.stands){
   for(let i=0;i<9;i++){
    put(s,14+i*.95,.42+i*.32,1,.76+i*.64,59,steel);
@@ -125,8 +145,8 @@ export function buildProVenue(scene,circuit){
   put(s,x,h*.77,3+rand()*3,h*.47,4.6,[0x2e583d,0x4f783e,0x416534,0x688940][Math.floor(rand()*4)],rand()*3,leaf);
  }
  // Talleres, calle de servicio, cajón del equipo y parrilla.
- const apron=s=>-half-13*clamp(Math.min((s-p.entry)/(p.wall-p.entry),(p.exit-s)/(p.exit-p.end)),0,1);
- ribbon(p.entry,p.exit,apron,-half,-.004,road);
+ const apron=s=>-half(s)-12*clamp(Math.min((s-p.entry)/(p.wall-p.entry),(p.exit-s)/(p.exit-p.end)),0,1);
+ ribbon(p.entry,p.exit,apron,s=>-half(s),-.004,road);
  ribbon(p.wall,p.end,-10.15,-10,.017,line);
  // A fixed beacon marks the decision point. The stripe matches the solver.
  const pitBoard=print('BOXES  ↗','#ffcf32','#101c2f',490);
@@ -135,8 +155,8 @@ export function buildProVenue(scene,circuit){
   put(s,-10.65,2.38,3.77,1.04,.14,black);
   sign(s-.08,-10.65,2.38,3.7,.98,pitBoard);
  }
- for(let s=p.entry;s<p.wall;s+=6)ribbon(s,s+3.3,-half-.2,-half-.06,.021,line);
- for(let s=p.end;s<p.exit-4;s+=6)ribbon(s,s+3.3,-half-.2,-half-.06,.021,line);
+ for(let s=p.entry;s<p.wall;s+=6)ribbon(s,s+3.3,-half(s)-.2,-half(s)-.06,.021,line);
+ for(let s=p.end;s<p.exit-4;s+=6)ribbon(s,s+3.3,-half(s)-.2,-half(s)-.06,.021,line);
  put(p.wall,-7.4,1.21,.63,.24,.7,yellow);
  put(p.end,-7.4,1.21,.63,.24,.7,yellow);
  for(let s=-132;s<=132;s+=12){
@@ -164,12 +184,13 @@ export function buildProVenue(scene,circuit){
   put(s,x,.052,2.9,.02,.13,white);
   for(const side of [-1,1])put(s-.6,x+side*1.4,.052,.09,.02,1.3,white);
  }
- for(let i=0;i<24;i++)for(let j=0;j<3;j++)put(j*.41,-4.8+i*.417,.052,.42,.02,.42,(i+j)%2?black:white);
+ const squares=Math.round(half(0)*2/.415),tile=half(0)*2/squares;
+ for(let i=0;i<squares;i++)for(let j=0;j<3;j++)put(j*tile,-half(0)+(i+.5)*tile,.052,tile+.003,.02,tile+.003,(i+j)%2?black:white);
  for(const {items,geo} of batches.values()){
   const mesh=new T.InstancedMesh(geo,paint,items.length);
   items.forEach(([m,c,s,x,y,normal],i)=>{
    mesh.setMatrixAt(i,m);mesh.setColorAt(i,c);
-   if(geo===ring&&Math.abs(x)<half+4)tyres.push({mesh,i,s,x,y,normal,rest:m,d:0,v:0});
+   if(geo===ring&&Math.abs(x)<proRail(circuit,s,Math.sign(x)))tyres.push({mesh,i,s,x,y,normal,rest:m,d:0,v:0});
   });
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
   mesh.computeBoundingSphere();cells.push(mesh);
@@ -235,7 +256,7 @@ export function buildProVenue(scene,circuit){
    debris.forEach((m,i)=>{
     m.visible=!!last?.tyres&&last.normal>6;if(!m.visible)return;
     m.userData.age=0;m.rotation.set(0,0,0);
-    const a=at(last.s+i*.8,last.side*(half+3.4));m.position.set(a.x,a.y+.48+i*.14,a.z);
+    const a=at(last.s+i*.8,last.side*(proRail(circuit,last.s,last.side)-.6));m.position.set(a.x,a.y+.48+i*.14,a.z);
     m.userData.v=a.normal.clone().multiplyScalar(-last.side*(1+i*.29)).addScaledVector(a.tangent,last.normal*.32);m.userData.v.y=2+i*.68;
    });
   }

@@ -1,4 +1,4 @@
-import {createPit,proLimit,proAfterStep,proSection,proSurface,proVehicle,serviceTick,pitDistance} from './pro-course.js';
+import {createPit,proLimit,proAfterStep,proSection,proContact,proVehicle,serviceTick,pitDistance} from './pro-course.js';
 import {forestRoad,forestWeather,basin} from './sweden-stage.js';
 import {SURFACES} from './config.js';
 import { winterSites,springSnow,powderAt } from './winter-pass.js';
@@ -134,8 +134,8 @@ class RaceDrive extends DriveModel {
   }
   contactSurface(surface,dt){
     if(this.pit){
-      const off=proSurface(this.circuit,this.road);
-      if(off!=='asphalt')surface={...surface,grip:surface.grip*({grass:.58,kerb:.89,gravel:.42})[off]};
+      const off=proContact(this);
+      if(off)surface={...surface,grip:surface.grip*off.grip};
     }
     if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
@@ -188,6 +188,7 @@ class RaceDrive extends DriveModel {
       // Only the local solver sees the run-off up to the current barrier.
       // The shared public width stays the asphalt width for AI and rendering.
       this.circuit=Object.create(circuit);
+      this.circuit.route=circuit.route??circuit;
       this.circuit.widthAt=()=>2*proLimit(circuit,this.road);
     }
     this.transmission=new AutoBox(this.vehicle.powertrain);

@@ -193,7 +193,7 @@ export class RaceSession {
   advanceGrid(field,dt,elapsed,input,surface,weather,pace){
     const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
     field.forEach((r,i)=>{
-      if((this.circuit.config.pointToPoint||r.drive.pit)&&r.finishTime!=null)return;
+      if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
       r.drive.step(dt,decisions[i].steer,surface,weather,pace,decisions[i].brake,decisions[i].throttle??1);
     });
     if(this.interaction==='contact')this.contacts+=resolveCarContacts(field,this.circuit);
