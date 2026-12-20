@@ -6,6 +6,7 @@ import {modelName} from './driver-journey.js';
 import {vehiclePowerClass,vehicleOrigin,ORIGINS} from './vehicle-regulations.js';
 import {parts,gain} from './car-progression.js';
 import {workshopThumb} from './workshop-thumbs.js';
+import {revealEngine} from './reveal-engine.js';
 import {packSound} from './pack-sound.js';
 
 const clamp=x=>Math.max(0,Math.min(x,1));
@@ -191,7 +192,7 @@ function studio(view,vehicle,host,unlock){
     beam.value=unlock?(intro?-6:t<wide?1.8-(t-closeUp)*1.22:5):
       done?2.8-smooth((t-wide)/1.24)*5.6:2.9-t*3;
     flares?.set(intro?flare*.75+on*.64:tracing?.26:t<slideStart?0:.32+.53*(1-smooth((t-slideStart)/.73)));
-    floor.visible=unlock?(time<.85||t>=slideStart):done;
+    floor.visible=unlock?t>=slideStart:done;
     scene.environmentIntensity=.11+lightUp*.57;
     fill.intensity=.14+lightUp*1.45;
     key.intensity=.21+lightUp*3.9;
@@ -207,7 +208,6 @@ function studio(view,vehicle,host,unlock){
     };
     if(drift){
       drift.move(time,camera,shot,h,distance,axle);
-      if(time<.85)shot(V(0,h*.48,0),.64,.16,distance*.96);
       scan.position.set(2.5*Math.cos(t*3),h+.66,1.6);
       scan.intensity=tracing||intro?0:done?2:4.6;
     }else if(done){
@@ -222,20 +222,19 @@ function studio(view,vehicle,host,unlock){
     renderer.render(scene,camera);
     drift?.mask(renderer,time);
   }
-  return {draw,dispose(){
+  return {draw,car,dispose(){
     drift?.dispose();flares?.dispose();floor.dispose();floor.geometry.dispose();car.dispose();
     canvas.remove();renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);canvas.style.cssText=oldStyle;
     if(oldParent?.isConnected)oldParent.append(canvas);
   }};
 }
 
-export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}){
+export async function presentCar({stage,vehicle,receipt,view,audio,reduced,priorScore}){
   const unlock=receipt.type==='vehicle_unlocked',name=modelName(vehicle.id);
   const part=parts[receipt.level-2];
   const specs=vehicle.stats.map((stat,i)=>`<div><b>${stat.toFixed(1).replace('.',',')}</b>${['Velocidad','Control','Derrape'][i]}</div>`).join('');
   const country=ORIGINS[vehicleOrigin(vehicle)];
   const details=[vehiclePowerClass(vehicle).toUpperCase(),vehicle.category,country].filter(Boolean).join(' · ');
-  const stage=document.createElement('dialog');
   stage.className='delivery-studio '+(unlock?'new-car':'tuned-car')+(reduced?' still':'');
   stage.setAttribute('aria-label',unlock?'Nuevo coche':'Mejora de nivel');
   stage.innerHTML=`<canvas class="garage-sky"></canvas><div class="delivery-world"></div>
@@ -245,18 +244,16 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
       <span>${part.name} · ${part.stat} +${(gain(receipt.level-2,1)/10).toLocaleString('es-ES')} %</span>`}</div>
     <footer><div class="delivery-specs">${specs}</div>
       <button class="delivery-accept" hidden>Aceptar <span>»</span></button></footer>
-    <div class="delivery-intro"><small>PRL &nbsp; / &nbsp; COLECCIÓN</small><h3>Un nuevo coche</h3></div>
-    <button class="delivery-reveal" hidden>Revelar <span>»</span></button>
     <button class="delivery-skip" hidden>Omitir »</button>`;
   const find=s=>stage.querySelector(s),host=find('.delivery-world');
-  const accept=find('.delivery-accept'),skip=find('.delivery-skip'),reveal=find('.delivery-reveal');
-  document.body.append(stage);
+  const accept=find('.delivery-accept'),skip=find('.delivery-skip');
+  if(!stage.isConnected)document.body.append(stage);
   const sound=packSound(audio);
-  let world,frame,start,final=false,accepted=false;
+  let world,frame,stopEngine,final=false,accepted=false;
   try{
-    stage.showModal();
+    if(!stage.open)stage.showModal();
     if(view?.renderer){
-      try{world=studio(view,vehicle,host,unlock);world.draw(reduced?13:-1);}
+      try{world=studio(view,vehicle,host,unlock);world.draw(reduced?13:0);}
       catch(error){console.warn('Presentación 3D',error);world?.dispose();world=null;}
     }
     if(!world){
@@ -272,11 +269,11 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
       function finish(immediate){
         if(!final){
           final=true;
-          stage.classList.remove('covering');stage.classList.add('unveiled','covered');
+          stage.classList.remove('covering');stage.classList.add('unveiled');
           if(!immediate)sound('reveal');
         }
         if(immediate){
-          cancelAnimationFrame(frame);
+          cancelAnimationFrame(frame);stopEngine?.();
           if(!reduced&&world)sound('skip');
           stage.classList.add('settled');
           fireworksFrame(4);
@@ -289,8 +286,7 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
       function tick(now){
         const t=Math.max(0,(now-start)/1000);
         try{
-          if(unlock&&t>=.85)stage.classList.add('covered');
-          if(unlock&&t>=1.07)stage.classList.remove('covering');
+          if(unlock&&t>=lightsOn)stage.classList.remove('covering');
           world?.draw(t);
           if(t>=wide){
             finish(false);
@@ -307,28 +303,21 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
           finish(true);
         }
       }
-      function play(){
-        if(start!==undefined)return;
-        start=performance.now();
-        reveal.hidden=true;
-        stage.classList.add('rolling');
-        if(reduced||!world){finish(true);return;}
-        if(unlock)stage.classList.add('covering');
-        sound(unlock?'tiles':'burst');
-        skip.hidden=false;
-        skip.focus({preventScroll:true});
-        frame=requestAnimationFrame(tick);
-      }
-      reveal.onclick=play;
       skip.onclick=()=>finish(true);
       accept.onclick=()=>{accepted=true;resolve();};
-      stage.oncancel=e=>{e.preventDefault();if(final)resolve();else if(start===undefined)play();else finish(true);};
-      if(unlock&&world&&!reduced){
-        reveal.hidden=false;reveal.focus({preventScroll:true});
-      }else play();
+      stage.oncancel=e=>{e.preventDefault();if(final)resolve();else finish(true);};
+      stage.classList.add('rolling');
+      if(reduced||!world){finish(true);return;}
+      if(unlock){
+        stage.classList.add('covering');
+        stopEngine=revealEngine(audio,world.car,{lightsOn,traceStart,closeUp,slideStart,parked});
+      }else sound('burst');
+      const start=performance.now();
+      skip.hidden=false;
+      frame=requestAnimationFrame(tick);
     });
   }finally{
-    cancelAnimationFrame(frame);sound(accepted?'close':'skip');
+    cancelAnimationFrame(frame);stopEngine?.();sound(accepted?'close':'skip');
     world?.dispose();stage.close();stage.remove();
   }
 }

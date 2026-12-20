@@ -454,15 +454,23 @@ async function economyAction(fn){
      const collection=leaguePage==='collection';
      dismissPilot();
      garageLoading=true;
+     const stage=document.createElement('dialog');
      try{
+       if(receipt.type==='vehicle_unlocked'){
+         stage.className='delivery-studio delivery-loading';
+         stage.setAttribute('aria-label','Nuevo coche');
+         stage.oncancel=e=>e.preventDefault();
+         document.body.append(stage);
+         stage.showModal();
+       }
        const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage()]);
        if(garageSurface==='home'){view.hide();garageSurface=null;}
-       await presentCar({vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
+       await presentCar({stage,vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
          reduced:!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
      }catch(error){
        console.warn('Presentación de garaje',error);
        refreshPlayground();showClubPrize(receipt);return;
-     }finally{garageLoading=false;}
+     }finally{stage.remove();garageLoading=false;}
      if(collection){
        if(garageFilter==='goals'&&receipt.gift)garageFilter='all';
        refreshPlayground();

@@ -3,7 +3,7 @@ import logo from '../studio/identity/PRL-Azul.svg?raw';
 
 // All beats use absolute seconds. The curtain, tracks and fragments have no
 // simulation state to catch up if a frame is skipped or the film is dismissed.
-export const lightsOn=1.05, traceStart=2.38, closeUp=6.19, slideStart=7.05, parked=9.05;
+export const lightsOn=.42, traceStart=1.75, closeUp=5.56, slideStart=6.42, parked=8.42;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>clamp(x)**2*(3-2*clamp(x));
 const point=(...v)=>new T.Vector3(...v);
@@ -37,10 +37,9 @@ function shutter(clock){
   const sheet=cubes(seeds,{clock},`
 
     void main(){
-      float wave=seed.y*.39+abs(seed.x-.5)*.2+seed.z*.105;
-      float rise=smoothstep(wave,wave+.24,clock);
-      float sink=smoothstep(.92,1.065,clock);
-      float size=rise*(1.-sink);
+      float wave=.16+abs(seed.y-.5)*.58+abs(seed.x-.5)*.29+seed.z*.12;
+      float rise=1.-smoothstep(wave,wave+.27,clock);
+      float size=rise;
       vec3 p=position;
       vec3 n=normal;
       float a=(1.-rise)*1.55;
@@ -48,7 +47,7 @@ function shutter(clock){
       p.xz=turn(a*.72)*p.xz;n.xz=turn(a*.72)*n.xz;
       vec2 stepSize=vec2(1./13.,1./29.);
       vec2 uv=seed.xy+p.xy*stepSize*size*1.06;
-      float glint=(.05+.46*seed.z)*max(0.,1.-rise);
+      float glint=(.03+.23*seed.z)*max(0.,1.-rise);
       tint=vec3(.54,.72,1.)*glint*(.12+.88*abs(dot(n,normalize(vec3(.3,.9,.22)))));
       gl_Position=vec4(uv*2.-1.,-p.z*.2,1.);
     }`);
@@ -302,7 +301,7 @@ export function driftingCar(scene,car,lamps){
     move(t,camera,shot,h,distance,axle){
       const u=t-lightsOn,b=t-closeUp,d=t-slideStart;
       const tracing=t>=traceStart&&t<closeUp;
-      transition.value=t;headlights.value=u;peel.value=b;slide.value=d;
+      transition.value=t/lightsOn;headlights.value=u;peel.value=b;slide.value=d;
       tiles.visible=u>=-.18&&t<traceStart;
       layer.visible=b>=-.2&&b<3.28;
       track.visible=tracing;smoke.visible=d>=0&&d<3.2;
@@ -334,7 +333,7 @@ export function driftingCar(scene,car,lamps){
         shot(look,az,el,dist);
         camera.rotateZ((.17*Math.cos(4*elapsed)-.07)*(1-rise));
         travel=7+elapsed*49;
-      }else if(t>=.85&&t<traceStart){
+      }else if(t<traceStart){
         const entry=ease((u-.12)/1.33);
         shot(point(0,h*.47,0),.018+.11*entry,.21-.13*entry,distance*(.87-entry*.38));
         travel=entry*7;
@@ -365,7 +364,7 @@ export function driftingCar(scene,car,lamps){
       local.value.copy(rig.matrix).invert();
     },
     mask(renderer,t){
-      if(t<0||t>=1.065)return;
+      if(t<0||t>=lightsOn)return;
       const auto=renderer.autoClear;
       renderer.autoClear=false;
       try{renderer.render(pass,ortho);}finally{renderer.autoClear=auto;}

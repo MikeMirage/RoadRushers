@@ -248,6 +248,8 @@ dialog.delivery-studio[open]{--accent:#83dfff;display:block;position:fixed;inset
   max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;color:white;text-align:center;
   background:radial-gradient(ellipse at 50% 54%,#203d68 0%,#0a172e 36%,#030611 68%,#010207 100%);
   font:700 14px/1.2 'DM Sans',sans-serif;isolation:isolate}
+dialog.delivery-studio.delivery-loading[open]{background:#000}
+.delivery-loading:before,.delivery-loading:after{display:none}
 dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ellipse at 50% 51%,#71552c,#181828 45%,#050611 77%)}
 .delivery-studio .garage-sky,.delivery-world,.delivery-world canvas,.delivery-studio:before{
  position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -263,21 +265,18 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
 .delivery-studio.new-car.rolling:not(.unveiled){background:radial-gradient(ellipse at 50% 54%,#101b2f,#020306 54%,#000 84%)}
 .delivery-studio.new-car.rolling:before{opacity:0}
 .delivery-studio.new-car.covering .delivery-world{z-index:4}
-.delivery-studio.new-car.covering:not(.covered) .delivery-intro{visibility:visible;animation:prl-cover-title .72s linear forwards}
 .delivery-studio.new-car.covering .delivery-skip{visibility:hidden}
-@keyframes prl-cover-title{0%,58%{opacity:1}98%,100%{opacity:0}}
 .delivery-studio.new-car.unveiled:before{opacity:.5}
 .delivery-studio.new-car:not(.still,.settled).unveiled:after{animation:delivery-flare .68s ease-out both}
 @keyframes delivery-flare{0%{box-shadow:inset 0 0 0 100vmax #ceefffbf}100%{box-shadow:inset 0 0 0 100vmax #ceefff00}}
 .delivery-studio:after{content:"";pointer-events:none;position:absolute;inset:0;
  background:linear-gradient(#010512aa,transparent 31% 59%,#030614ed 83%,#030614);z-index:1}
-.delivery-studio :is(header,footer,.delivery-level,.delivery-intro){position:absolute;left:0;right:0;z-index:2}
-.delivery-studio :is(header,.delivery-intro){top:max(12%,env(safe-area-inset-top));padding:0 10px}
+.delivery-studio :is(header,footer,.delivery-level){position:absolute;left:0;right:0;z-index:2}
+.delivery-studio header{top:max(12%,env(safe-area-inset-top));padding:0 10px}
 .delivery-studio small{display:inline-block;font:italic 800 clamp(16px,4.5vw,22px)/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;
  text-transform:uppercase;border-left:4px solid #ff1642;color:var(--accent);padding-left:9px}
-.delivery-studio :is(h2,h3){margin:9px 0;font:italic 900 min(10vw,6.4dvh)/1 'Barlow Condensed',sans-serif;
+.delivery-studio h2{margin:9px 0;font:italic 900 min(10vw,6.4dvh)/1 'Barlow Condensed',sans-serif;
  text-shadow:0 4px 8px #02071e;text-transform:uppercase}
-.delivery-studio h3{font-size:min(10.8vw,6.5dvh)}
 .delivery-studio p{margin:8px 0;color:#d5e5fc;font-size:clamp(12px,3.5vw,18px)}
 .delivery-studio footer{bottom:max(5%,env(safe-area-inset-bottom));height:17%;display:flex;align-items:center;flex-direction:column;
  justify-content:space-between}
@@ -291,10 +290,9 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
  text-transform:uppercase;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);cursor:pointer}
 .delivery-studio button span{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(#03caff,#0042bb);width:20%;color:white;
  display:grid;place-items:center;font-size:38px;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
-.delivery-studio button.delivery-reveal:not([hidden]){position:absolute;inset:auto 0 max(7%,env(safe-area-inset-bottom));margin:auto}
 .delivery-studio button.delivery-skip:not([hidden]){position:absolute;top:max(9px,env(safe-area-inset-top));right:12px;background:#030819cc;color:white;
  border:1px solid #ffffff50;border-radius:8px;clip-path:none;font:700 14px 'DM Sans',sans-serif;width:90px;height:44px;text-transform:none}
-.delivery-studio:not(.unveiled) :is(header,footer,.delivery-level),.delivery-studio.rolling .delivery-intro{visibility:hidden}
+.delivery-studio:not(.unveiled) :is(header,footer,.delivery-level){visibility:hidden}
 .delivery-studio .delivery-level{bottom:25%;color:var(--accent)}
 .delivery-level b{display:block;font:italic 900 35px/1 'Barlow Condensed',sans-serif;margin-bottom:6px}
 .delivery-studio.unveiled:not(.still,.settled) header{animation:delivery-title .62s ease-out both}

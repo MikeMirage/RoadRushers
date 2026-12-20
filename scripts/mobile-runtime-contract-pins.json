@@ -2,7 +2,7 @@
   "schema": "prl.mobile-runtime-contract.v1",
   "id": "two-entry-driver-journey-v1",
   "review": "Rally stages on a continuous terrain field, local recovery timer and tyre effects. Circuit kerbs and venue assets are generated locally. Includes desktop editor preview and closure improvements. No new entry point or external service. Official time trials retain their original drive model. Day 1: driver home, card target guidance, free grid and control rehearsal. Same runtime imports, loader graph, entry points and assets. Club thumbnails use the existing CanvasGarage on phones. Reviewed generated terrain shaders and instanced vegetation, landmarks and sandstone on the local race stages. The optional car studio is outside the mobile entry graph. Reviewed procedural canopy, surface shaders, pooled sand, race spare, lens and player silhouette pass. No new services, asset loaders or HTML entries. Race results and upgrades render local articulated characters. Grand Prix pit sites use the same rig, only on tracks with garages. Three.js, internal modules and existing vehicle assets only. FTUE: Club pass uses existing track, vehicle and reward data. Local CSS, existing gallery and car previews, Web Animations and in-game audio buses only. No new service, HTML, loader or simulation change. Driver pass and offline 3D credit flight. Reuses the trophy projection, local helmet and existing profile. All driver and rival vehicles use four workshop chassis, local artwork and procedural wheels. Reviewed assembly, colour saves, World and Canvas consumers, service choreography, the day and night lighting of the service hall, brake and position lights and driver rig. The static tuning artwork is bundled via Vite. No new network or HTML entry. No change to the approved driving rules. Reviewed the local garage scenery, camera depth pass, lamps and procedural particles. No additional external assets or gameplay state. Reviewed workshop fit timing and previous vehicle visibility for new purchases. Uses existing local ownership data. Reviewed car shading and rim defaults, the depth pass for workshop silhouettes and the timed fitting effect. No new data collection or external assets. Shared driver pass and nine local illustrated league posters. No external assets, storage keys or event rule changes. E2 Lima / Azul meta controls and player-facing model labels. No change to vehicle IDs or progression. Reviewed workshop camera, rally scenery, local collisions, driving effects, cosmetic damage and simulated shifts. No new network access, permissions or data collection. Reviewed the optional car film grid, procedural track, moving chassis, local team badge and location preference. Saves only a user-requested canvas photo or canvas recording with track audio when driving via local download or the device share sheet. No camera, microphone, new network service or league writes. Reviewed procedural underbody, optics, motion blur and local rally recovery from water and rock rollovers. Track film mixes packaged vehicle samples and optional music using Web Audio. No camera, microphone or new network service. Reviewed Club invitations, driver ranks, team colours and emblems. Local WebP groups in assets/prl/{duels,courses,crests,ranks}. The rank and team showcases load local Three.js chunks on demand, including podium-3d.js. Same two HTML entries. League flags use a local ISO allowlist, with no location lookup. The film card reads rank and team locally. Competition trophies derive normals from bundled crests. No changes to driving, rewards, network or native capabilities in this UI update. Garage cards open the workshop directly. Cosmetic trials are local and payment requires explicit installation. Includes C7 and S15 workshop models, fitness of previous saved kits, the animated driver card and the local PRL video and sound ending. Sahara sandstone and solid arch feet, capsule contacts, rollover and landing dust, flexible instanced PRL and sponsor sails. Four-column mobile parts catalog. Unowned slots are view-only and cannot enter Cinema or preview fitments. Mobile component families and grade selection, fitted studio camera, card rating and staged meters. Award net race credits for equipped cosmetics only. Web-only testing links, direct garage and track editor entry, visible rating and aura, review of models with optional descriptions. Navigation, season rewards and daily card pack, draggable car strip. Cache unchanged HUD text and standings, update visibility of rival labels only when needed and use the renderer viewport dimensions. Desktop portrait preview, native device viewport and editor exceptions.",
-  "reviewedSourceFiles": 253,
+  "reviewedSourceFiles": 254,
   "entries": [
     "index.html",
     "vehicle-review.html"
@@ -120,14 +120,14 @@
     "src/league.css": "7774d407d159c7c9802d7c5630a9ca74ff1382e9ab18b7caa6fb4e5412ee1dec",
     "src/league.js": "9669bd325b045f6b04e66e92a20ebd20b490bdf230ea1a9b4cfa765c9628c0ac",
     "src/local-occlusion.js": "2f5b877ee2767ae5233d247549730eb64c0b04845d35714691e8cd4ab51e0f81",
-    "src/main.js": "4ce4784ec243cfd641d35ec19421ed614c86bffab5e16c2254df90cb6695fc8f",
+    "src/main.js": "6ba716090051e5c181a3545ad724b9034586593e8ac324766cf34d8a085d4ea3",
     "src/manual-props.js": "163ae682705c64271614f4c45406f8c0c63256c2739b350dd0040ac0ea4eef31",
     "src/meta-leagues.css": "a14561cba227d8c60fa9d28df2850874c31c145e6f5ea5a94128d52f8207b755",
     "src/mobile-gameplay.css": "23a17bf227b2fa3e72ca926134511bc4ace789d72c02d2541739e820186af2de",
     "src/music-library.js": "219ffc1b0c34f055ddcab3c7a6b15471645800fcbe2967735f2fd65af3078219",
     "src/native-haptics.js": "1878d9ced11ef538e723236da1dce6458e4140c8e462ce53e9aee0ebad204fad",
     "src/paddock-ui.js": "204c182c1bc2a0ad4aee81de9312c9d8633e6b9728783d1661ee2009514abdb6",
-    "src/paddock.css": "f2dfcb51dd1fdef5605607f7a9b1b96391968d65d0eb2bc8390cec0d81547cfe",
+    "src/paddock.css": "27c66640f9ed55c19969548219fdd919b01312071677070f03bb238b0db84216",
     "src/pause-menu.css": "b9d61bd8b7eb174f492551a3f75b49936df0f73b37ffe764f9f261cd1ea7fc32",
     "src/performance.js": "135cfff4f0d85b309e3d4ccf063034980b194ad5262d5f4cf3a32f2d68b4ee4b",
     "src/physics.js": "0f64093937bdcd0ab01f4be29d909256e899a7af03e16e464d4fae29176c9c36",
@@ -279,9 +279,10 @@
     "src/pack-model.js": "e62513d6f91e0fefcfefa9e98ba886a199be8cda9007b479c6c607cc9ad74534",
     "src/pack-opening.js": "334a6905fce379577903625a8f426a4f22d8141926b573930d882a1b15fcdc65",
     "src/pack-effects.js": "6aa7af6c425ac97b9155f8b89110d3b86ffb4626f33956b19babca3240d63fca",
-    "src/pack-sound.js": "5e0ba015a68ee9fad91c8b0de10f1b3c7daeac2e11c21bfd20d32b4cdcb16f1d",
-    "src/car-reveal.js": "8aef1c25c0b81ef62f66465ffe852dff79d4b4fc46b3a5605cf2cbb24cb4baed",
-    "src/drift-reveal.js": "4573fc1ffe9fd95983d30c399b410b02f1a80d365c4035983d61f61f1ee2e8e7",
-    "studio/identity/PRL-Azul.svg": "87d5c3dc4ef8c4928c62b054a783e077deec1b65f5964b7fb42d5f27157930a4"
+    "src/pack-sound.js": "8d3613a347ffa3212c427c2923b4090105b8d6cefc9262c266a9c1c118fd0a7f",
+    "src/car-reveal.js": "5cdc766e3e3cd64b70503bfbdeae1446d1c3985a68cb1accd8e7135cb0d3686b",
+    "src/drift-reveal.js": "aa8eaa67beed118a003140d1016acd79fbed6b0b3abfa7d125913485f0ee725d",
+    "studio/identity/PRL-Azul.svg": "87d5c3dc4ef8c4928c62b054a783e077deec1b65f5964b7fb42d5f27157930a4",
+    "src/reveal-engine.js": "0c92c0614293fc9dc529f96cdbae563a11fd3da85ed02b74bba84b90d138f219"
   }
 }
