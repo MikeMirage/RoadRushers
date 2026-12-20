@@ -70,3 +70,9 @@ body[data-test-profile=true] .driver-strip .prl-id small::before{content:"TEST Â
 .graphics-motion:has(:disabled) p{color:#ffdb8e}
 .graphics-motion button{border-radius:8px;background:#21476b;color:white;margin:6px 0;padding:8px 12px;min-height:42px;font:700 13px 'DM Sans',sans-serif}
 #preferences-content .preferences-grid+.preferences-help{margin:10px 0 18px}
+
+@media(max-height:510px) and (orientation:landscape){
+  #preferences-content .preferences-footer button[data-preferences-close].primary-button{
+    white-space:nowrap;font-size:20px;min-width:152px;
+  }
+}
