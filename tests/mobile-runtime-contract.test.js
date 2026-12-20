@@ -32,7 +32,7 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 387);
+  assert.equal(checked.checkedFiles, 388);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/collection-expansion.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/america.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/berlinas.js']);
@@ -49,6 +49,7 @@ test('reviewed runtime and build configuration match the static pins', async () 
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/records.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/suv.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/tramo.js']);
+  assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/turismo.js']);
   for(const file of ['src/garage-icons.js','src/garage-price-ui.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[file],file);
   for(const file of ['arcade-fx.js','race-calls.js','announcer-lines.js','race-announcer.mp3','chip-audio.js','reward-shower.js','coach-glove.svg'])
     assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+file],file);

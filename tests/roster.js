@@ -21,5 +21,6 @@ export const promoted=[
   'rocoso','fenix77','stinger63','tempesta',
   'boreal22','selene4','ingol-s','lago37',
   'kaze240','sakura-na','hako71','sen-2',
+  'ingol-q','sangue','stern-63','levanto',
 ];
 export const productionCount=38+promoted.length;

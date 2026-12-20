@@ -51,6 +51,10 @@ const entries=[
   ['sakura-na','JP','drivers','forest','series','p1',1.109,1.188,1.099],
   ['hako71','JP','drivers','tokyo','special','p1',1.048,1.104,1.057],
   ['sen-2','JP','drivers','tokyo','special','p2',1.065,1.14,1.073],
+  ['ingol-q','DE','adventure','winter','special','p2',1.015,1.085,1.019],
+  ['sangue','IT','adventure','reunion','icon','p3',1.04,1.11,1.055],
+  ['stern-63','DE','adventure','desert','special','p2',.973,1.069,1.023],
+  ['levanto','IT','adventure','pyrenees','special','p2',1.004,1.08,1.027],
 ];
 export const additions=entries.map(([id,origin,batch,league,rarity,category,turn,response,yawResponse],i)=>Object.freeze({
   id,origin,batch,league,rarity,category,turn,response,yawResponse,

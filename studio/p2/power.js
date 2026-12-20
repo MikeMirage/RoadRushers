@@ -8,7 +8,7 @@ const factoryEngines=new Set([
   'midori','viper','rosso','enduro','volt',
   'miura','cuneo','testa','vector',
   'woking','stern','jag','nord',
-  'tridente','p1','spyder','zen','siete','yang','neyo','cyber',
+  'tridente','p1','spyder','zen','siete','yang','neyo','cyber','ingol-q','sangue',
   'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>

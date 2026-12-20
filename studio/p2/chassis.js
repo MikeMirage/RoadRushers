@@ -75,7 +75,7 @@ export function installChassis(car,back,nose,batch,roof){
   // The low prototype has room for the strut under its raised pods,
   // outside the central cooling ducts. Keep the cap and linkage together.
   const mounting=a=>Math.min(r+(truck?.32:.277),clearance(strutX(a)-.015,a,.285,.27)-.082)
-  const diffY=truck?r+.02:r-(o.id==='neyo'?.062:o.id==='vantor'||o.id==='kaze240'?.06:.074)
+  const diffY=truck?r+.02:r-(o.id==='neyo'||o.id==='sangue'?.062:o.id==='vantor'||o.id==='kaze240'?.06:.074)
   // A shallow centre floor with an open bay on either side of each axle.
   function floorPanel(name,tint,centre,z,w,h,d,edge){
     // Keep the lower face fixed. Low noses and open footwells set the upper face.

@@ -104,7 +104,8 @@ test('all workshop production models pass mesh QA and keep braking confined to r
       'paris-2':2.38,'burbuja':1.6,'montane-110':2.32,'d21':2.58,
       'rocoso':2.26,'fenix77':2.42,'stinger63':2.34,'tempesta':2.44,
       'boreal22':2.2,'selene4':2.24,'ingol-s':2.04,'lago37':2.02,
-      'kaze240':2.42,'sakura-na':2.06,'hako71':2.51,'sen-2':2.10}[v.id];
+      'kaze240':2.42,'sakura-na':2.06,'hako71':2.51,'sen-2':2.10,
+      'ingol-q':2.12,'sangue':2.26,'stern-63':2.22,'levanto':2.28}[v.id];
     assert.ok(Math.abs(aspect-reference)<.04,'workshop silhouette including mirrors and side exhausts');
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);

@@ -48,7 +48,7 @@ test('every car shows its factory ratings, class and original paint, with the co
     assert.doesNotMatch(panel,/\.glb|\/models\/|vehicle-review|garage-package/);
     assert.match(panel,/id="vehicle-wrap-file"/);
     for(const key of ['secondary','rimColor','glass','glassOpacity'])assert.ok(panel.includes('data-custom="'+key+'"'));
-    const factory=['miura','cuneo','testa','midori','viper','rosso','enduro','volt','woking','molsheim','modena','sovereign','boxer','tridente','p1','spyder','zen','alsace16','zeta-c','iska','serpe','siete','yang','neyo','cyber'].includes(v.id);
+    const factory=['miura','cuneo','testa','midori','viper','rosso','enduro','volt','woking','molsheim','modena','sovereign','boxer','tridente','p1','spyder','zen','alsace16','zeta-c','iska','serpe','siete','yang','neyo','cyber','ingol-q','sangue'].includes(v.id);
     for(const key of [...Object.keys(options),'plate','label']){
       const offered=!(factory&&(key==='engine'||key==='turbo'));
       assert.equal(panel.includes('data-kit="'+key+'"'),offered,v.id+' / '+key);

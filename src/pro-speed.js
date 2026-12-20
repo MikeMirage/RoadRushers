@@ -24,7 +24,8 @@ const referenceKmh={
   'paris-2':121,burbuja:115,'montane-110':210,d21:183,
   rocoso:210,fenix77:194,stinger63:229,tempesta:214,
   boreal22:241,selene4:245,'ingol-s':249,lago37:225,
-  kaze240:205,'sakura-na':194,hako71:202,'sen-2':242
+  kaze240:205,'sakura-na':194,hako71:202,'sen-2':242,
+  'ingol-q':211,sangue:310,'stern-63':282,levanto:300
 };
 
 // The flat-road reference sets gearbox ratios and the drag coefficient.

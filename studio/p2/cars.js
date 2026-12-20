@@ -229,7 +229,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     const edge=width(z)+fade*((.038+.035*road)*sin(t*pi)-.021*(1-t)+fender)
     return [s*(edge+d),y,depth(z,1)]
   }
-  const lipHeight=truck?.103:road?.115:.111
+  const lipHeight=opt.cladding??(truck?.103:road?.115:.111)
   const lipDepth=(z,t)=>{
     if(rs)return 0
     const amount=truck?.079:opt.shell?(opt.raid?.057:.021):road?.025:hf?.052:.043
@@ -393,7 +393,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
       const y=mix(bottom,min(shoulder(z)-.01,bottom+lipHeight),v)
       return sidePt(z,y,s,lipDepth(z,v))
     }
-    surface('Ensanche',duotone&&a<0?accent:paint,arc.length-1,6,band,[s,0,0])
+    surface('Ensanche',opt.cladding?frame:duotone&&a<0?accent:paint,arc.length-1,6,band,[s,0,0])
   }
   // Decals are fitted to the curved panels, including bonnet crown and fender flare.
   function strip(m,a,b,x0,x1,x2=x0,x3=x1,method=deckPt,lift=.006,hint=[0,1,0]){

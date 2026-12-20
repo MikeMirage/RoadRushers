@@ -9,6 +9,7 @@ import {europeTrim,europeHeight,europeGlass} from './europa.js'
 import {americanSpoke,americanTrim,americanHeight,americanGlass} from './america.js'
 import {stageSpoke,stageTrim,stageHeight,stageGlass} from './tramo.js'
 import {jdmSpoke,jdmTrim,jdmHeight,jdmGlass} from './japon.js'
+import {grandSpoke,grandTrim,grandHeight,grandGlass} from './turismo.js'
 import {compactTrim} from './compactos.js'
 const {PI,sin,cos,abs,max,min,exp}=Math
 const clamp=k=>max(0,min(1,k))
@@ -16,6 +17,7 @@ const smooth=k=>clamp(k)**2*(3-2*clamp(k))
 const bell=k=>exp(-k*k)
 export function streetHeight(o,z,t,y,f){
   if(o.street==='saloon')return saloonHeight(o,z,t,y,f)
+  if(o.grand)return grandHeight(o,z,t,y,f)
   if(o.street==='suv')return suvHeight(o,z,t,y,f)
   if(o.street==='classic')return classicHeight(o,z,t,y,f)
   if(o.street==='ev')return evHeight(o,z,t,y,f)
@@ -38,6 +40,7 @@ export function streetHeight(o,z,t,y,f){
   return crown-roll+(swell+fold)*(1-a**3)*sin(PI*q)**2
 }
 export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
+  if(o.grand)return grandSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='jdm')return jdmSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='stage')return stageSpoke(o,surface,parent,m,s,x,R,i,black)
   if(o.street==='american')return americanSpoke(o,surface,parent,m,s,x,R,i,black)
@@ -56,6 +59,7 @@ export function streetSpoke(o,surface,parent,m,s,x,R,i,black){
 function pillar(o){return o.post??(o.id==='b95'?.414:o.id==='gulf-gt'?.388:o.id==='suzuka'?.597:.548)}
 export function streetGlass(o,pane,frame,glass,surface,flank,s,accent){
   if(o.street==='saloon')return saloonGlass(o,pane,frame,glass,surface,flank,s,accent)
+  if(o.grand)return grandGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='suv')return suvGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='classic')return classicGlass(o,pane,frame,glass,surface,flank,s,accent)
   if(o.street==='ev')return evGlass(o,pane,frame,glass,surface,flank,s,accent)
@@ -136,7 +140,7 @@ export function streetBody(c,a){
     const rearCut=o.street==='suv'?[[o.rear+.124,belt(o.rear+.124)],[o.rear+.287,.813],[from-.001,.608],[from+.055,lo+.014]]:o.street==='saloon'?[[o.rear+.105,belt(o.rear+.105)],[o.rear+.249,.756],[from-.024,.553],[from+.062,lo+.014]]:cut(exit,1)
     seam('Junta de puerta',frame,p,dir,[...rearCut,...cut(z1,-1).reverse()],.007,.008)
     if(o.doors===4)seam('Pilar de puerta',frame,p,dir,[[post,belt(post)],[post+.01,.623],[post-.013,lo+.025]],.007,.008)
-    for(const z of o.doors===4?[post+.172,o.street==='saloon'||o.street==='suv'?from+.027:from+.173]:[post+.195]){
+    for(const z of o.id==='sangue'?[post+.161,post-.159]:o.doors===4?[post+.172,o.street==='saloon'||o.street==='suv'?from+.027:from+.173]:[post+.195]){
       const y=belt(z)-.086
       oval('Cazoleta del tirador',frame,p,dir,z,y,.094,.024,.009,4,.001)
       box('Tirador',baby?metal:paint,...p(z,y+.007,.013),.026,.029,.146,.011)
@@ -168,6 +172,7 @@ export function streetBody(c,a){
   const tools={...a,map,dir,projector,diode,roofLip}
   if(o.street==='coupe')return coupeTrim(c,tools)
   if(o.street==='saloon')return saloonTrim(c,tools)
+  if(o.grand)return grandTrim(c,tools)
   if(o.street==='suv')return suvTrim(c,tools)
   if(o.street==='ev')return evTrim(c,tools)
   if(o.street==='american')return americanTrim(c,tools)
