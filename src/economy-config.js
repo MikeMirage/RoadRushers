@@ -15,9 +15,39 @@ export const LEAGUES=[
 ].map(([id,name,owned,previousMastery,fee,cap,tier,category,tracks],index)=>({id,name,owned,previousMastery,fee,cap,tier,category,tracks,index,masteryCap:[40,60,80,100,120,140,160,180,200][index]}));
 export const leagueById=id=>LEAGUES.find(l=>l.id===id);
 export const acquisition=id=>({band:band(id),cards:{series:10,special:20,icon:40}[band(id)],league:Object.keys(groups).find(l=>groups[l].includes(id))});
+// Base rewards only. Boxes, invitations and livery bonuses are separate.
+export const FINISH_CARDS=2;
+export const DUEL_MASTERY=Object.freeze({win:12,finish:6});
+// Collection and sporting results advance independently. Only prize-bearing
+// finishes count after the four introductory races. No clock or daily limit.
+const anchor=9,tenth=720,year=2920;
+const exponent=Math.log((year-anchor)/(tenth-anchor))/Math.log((22-2)/(10-2));
+export function collectionMilestone(n){
+ if(n<3)return 0;
+ return anchor+Math.round((tenth-anchor)*((n-2)/8)**exponent);
+}
+export const collectionFinishes=s=>(s.validFinishes||0)+(s.cups?.welcome?.completions?4:0);
+export function garageProgress(s){
+ if(!s.welcome||s.testAccess||s.owned.length<2)return null;
+ const number=s.owned.length+1,goal=Math.max(0,collectionMilestone(number)-(s.collectionCredit||0));
+ const count=collectionFinishes(s);
+ return {number,goal,count,remaining:Math.max(0,goal-count)};
+}
+export const garageHint=g=>g.remaining===1?'Falta 1 carrera':'Faltan '+g.remaining+' carreras';
+export function collectionTarget(state,id){
+ const count=state.cards[id]||0,need=acquisition(id).cards;
+ if(state.owned.includes(id))return null;
+ const missing=Math.max(0,need-count);
+ return {id,count,need,missing,finishes:Math.ceil(missing/FINISH_CARDS)};
+}
 export const UPGRADE_CARDS=[8,16,30,50];
 // Existing drivers who previously deferred the motor keep the original card price.
 export const upgradeCardsFor=(state,id)=>state.welcome&&id===state.welcome.starter?[12,...UPGRADE_CARDS.slice(1)]:UPGRADE_CARDS;
+export function usefulCardsLeft(s,id){
+ const unlock=s.owned.includes(id)?0:acquisition(id).cards;
+ const upgrades=upgradeCardsFor(s,id).slice((s.levels[id]||1)-1).reduce((a,b)=>a+b,0);
+ return Math.max(0,unlock+upgrades-(s.cards[id]||0));
+}
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
 export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
 /** Never mutate factory catalogue. Caps apply equally to player and rivals. */

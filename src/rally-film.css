@@ -119,7 +119,13 @@ body:has(#result-overlay[data-finish]:not(.hidden)) :is(#race-hud,.rival-name-la
              linear-gradient(-45deg,transparent 43%,white 43% 57%,transparent 57%);
 }
 .race-actions,.pause-actions{display:flex;align-items:stretch;gap:6px;min-width:0}
-.pilot-opening .race-actions{margin-top:13px}
+body dialog.pilot-dialog[data-kind=race]>.race-actions{
+  box-sizing:border-box;flex:none;margin:0 auto;width:min(100%,480px);
+  padding:8px var(--meta-gutter,14px) 10px;background:#090c15
+}
+body dialog.pilot-dialog[data-kind=race] .pilot-opening:has(.pit-award+.pit-award) [data-prize-art]:has(.winner-silk){
+  height:clamp(92px,calc(100dvh - 660px),240px)
+}
 :is(#pause-overlay,#result-overlay,dialog.pilot-dialog[data-kind=race]) :is(.pause-actions,.race-actions) button.finish-exit{
   min-width:0;width:auto;height:auto;text-shadow:none;letter-spacing:0;
 }

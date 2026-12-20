@@ -200,3 +200,26 @@ body #playground-hub:has(>.rally-welcome){
   40%{opacity:.92}
   75%,100%{opacity:0;transform:translate(-50%,-50%) scale(2.3)}
 }
+
+.rally-welcome .rw-net>div{display:flex;margin-top:3px;padding:7px 0;background:#101b2e;border-radius:5px}
+.rally-welcome .rw-net span{flex:1;text-align:center;font-size:12px;color:#ccdaed}
+.rally-welcome .rw-net span+span{border-left:1px solid #31405b}
+.rally-welcome .rw-net b{display:block;font:italic 800 clamp(20px,5.6vw,24px)/1 'Barlow Condensed',sans-serif}
+.rally-welcome .rw-net .gain{color:#d6ff6e}
+.rally-welcome .rw-net .cost{color:#ff8696}
+.rally-welcome .rw-net small,.rally-welcome .rw-target small,.rally-welcome .rw-per-heat{font:600 13px/1.2 'DM Sans',sans-serif;color:#bfeeff}
+.rally-welcome .rw-target{display:flex;align-items:center;gap:12px;margin:4px 0 8px}
+.rally-welcome .rw-target img{width:24%;height:62px;object-fit:contain;background:#182942;border-radius:5px}
+.rally-welcome .rw-target>div{flex:1;min-width:0}
+.rally-welcome .rw-target strong{display:flex;justify-content:space-between;gap:4px;font-size:15px}
+.rally-welcome .rw-target progress{appearance:none;display:block;width:100%;height:7px;margin:5px 0;border:0;background:#203451;border-radius:4px;overflow:hidden;accent-color:var(--ice)}
+.rally-welcome .rw-target progress::-webkit-progress-bar{background:#203451}
+.rally-welcome .rw-target progress::-webkit-progress-value{background:linear-gradient(90deg,#008bf2,var(--ice))}
+.rally-welcome .rw-target progress::-moz-progress-bar{background:var(--ice)}
+.rally-welcome.rw-invite .rw-panel p{margin:0}
+@media(max-height:710px) and (orientation:portrait){
+  .rally-welcome.rw-invite .rw-podium{flex-basis:90px}
+  .rally-welcome.rw-invite .rw-net>div{padding:4px 0}
+  .rally-welcome.rw-invite .rw-panel button{min-height:44px}
+  .rally-welcome.rw-invite .rw-panel .rw-secondary img{height:29px}
+}
