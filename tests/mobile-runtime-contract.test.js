@@ -32,7 +32,7 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 393);
+  assert.equal(checked.checkedFiles, 398);
   for(const name of ['first-week.js','week-route-ui.js','week-route.css'])assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+name],name);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/collection-expansion.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/america.js']);
@@ -53,6 +53,8 @@ test('reviewed runtime and build configuration match the static pins', async () 
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/tramo.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/turismo.js']);
   for(const file of ['src/garage-icons.js','src/garage-price-ui.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES[file],file);
+  for(const file of ['stage','scene','rocks','water','volcano'])
+    assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/iceland-'+file+'.js'],file);
   for(const file of ['arcade-fx.js','race-calls.js','announcer-lines.js','race-announcer.mp3','chip-audio.js','reward-shower.js','coach-glove.svg'])
     assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+file],file);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/race-results.js']);
