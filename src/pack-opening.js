@@ -25,7 +25,7 @@ function center(el){
   const r=el.getBoundingClientRect();
   return [r.left+r.width/2,r.top+r.height/2];
 }
-function shoot(stage,drop,from,to){
+function shoot(stage,drop,from,to,duration){
   const dx=to[0]-from[0],dy=to[1]-from[1];
   const bolt=document.createElement('div');
   bolt.className='pack-bolt';
@@ -35,7 +35,7 @@ function shoot(stage,drop,from,to){
   const translate=([x,y])=>'translate('+x+'px,'+y+'px) translate(-50%,-50%) ';
   bolt.animate([{transform:translate(from)+'scale(1.1)'},
     {transform:translate([from[0]+dx*.1,from[1]+dy*.1-20])+'scale(1.3)',offset:.32},
-    {transform:translate(to)+'scale(.42)'}],{duration:350,easing:'ease-in',fill:'forwards'});
+    {transform:translate(to)+'scale(.42)'}],{duration,easing:'ease-in',fill:'forwards'});
   return bolt;
 }
 
@@ -70,7 +70,7 @@ function spotlight(drops,offer,title){
   return `<div class="pack-parade" aria-hidden="true">
     <div class="pack-edition">${title}</div>
     <div class="pack-stack">${drops.map((d,i)=>`
-      <div class="prize-shell" style="--slot:${i};z-index:${drops.length-i}">
+      <div class="prize-shell" style="z-index:${drops.length-i}">
         <div class="prize-turn">
           <div class="prize-back"><i></i><span>${offer.name}</span></div>
           <div class="prize-face">
@@ -80,16 +80,14 @@ function spotlight(drops,offer,title){
           </div>
         </div>
       </div>`).join('')}</div>
-    <div class="pack-slots">${drops.map(d=>`<div><span>${d.art}</span><b>+${d.count}</b></div>`).join('')}</div>
   </div>`;
 }
 
-// A single silhouette condenses from the spiral. The same cards turn in
-// sequence and each physically lands in its own slot before the recap.
+// Clear the top card as the next one turns. Only the recap shows the full set.
 async function revealHand(stage,tier,fx,sound,wait,skipped){
   const show=stage.querySelector('.pack-parade'),stack=show.querySelector('.pack-stack');
-  const cards=[...stack.children],slots=[...show.querySelector('.pack-slots').children];
-  const wind=360+tier*82;
+  const cards=[...stack.children];
+  const wind=340+tier*58;
   const fan=(index)=>'translate3d('+Math.min(index,3)*3+'%,'+(-Math.min(index,3)*2.4)+'%,'+(-index*7)+'px) rotateZ('+Math.min(index,3)*4+'deg)';
   show.classList.add('playing');
   fx.form(stack,wind+100,tier);
@@ -105,10 +103,10 @@ async function revealHand(stage,tier,fx,sound,wait,skipped){
     if(finale){
       show.classList.add('finale');
       sound('charge');
-      await wait(390);
+      await wait(245);
       if(skipped())return;
     }
-    const flip=finale?580:290+tier*18;
+    const flip=finale?485:265+tier*13;
     const side=i%2?1:-1;
     const turn=el.querySelector('.prize-turn');
     turn.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(90deg) rotateZ('+side*7+'deg) scale(.86)',offset:.41},
@@ -120,17 +118,15 @@ async function revealHand(stage,tier,fx,sound,wait,skipped){
     el.classList.add('face-up');
     fx.strike(stack,tier,finale);
     sound(finale?'crown':'card',i);
-    await wait(flip*.56+(finale?1030:cards.length===1?970:560));
+    await wait(flip*.56+(finale?785:cards.length===1?850:425));
     if(skipped())return;
-    const [x,y]=center(stack),[a,b]=center(slots[i]);
-    const ratio=slots[i].clientWidth/stack.clientWidth;
-    el.animate([{transform:'none'},{transform:'translate3d('+(a-x)+'px,'+(b-y)+'px,0) scale('+ratio+')'}],
-      {duration:300,easing:'cubic-bezier(.55,.02,.32,1)',fill:'forwards'});
+    if(i===cards.length-1)break;
+    el.animate([{transform:'none',opacity:1},
+      {transform:'translateX('+side*45+'%) rotateZ('+side*13+'deg) scale(.84)',opacity:0}],
+      {duration:165,easing:'ease-in',fill:'forwards'}).onfinish=()=>{el.hidden=true;};
     for(let j=i+1;j<cards.length;j++)cards[j].style.transform=fan(j-i-1);
-    await wait(270);
-    el.hidden=true;slots[i].classList.add('received');
+    await wait(95);
   }
-  await wait(210);
   show.remove();
 }
 
@@ -150,7 +146,7 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
     ${reduced?'':spotlight(drops,offer,receipt.pack||'Pack diario')}
     <section class="pack-wins" aria-live="polite" hidden>
       <small>${receipt.pack||'Pack diario'}</small><h2>¡Todo tuyo!</h2>
-      <div class="pack-deal">${drops.map((d,i)=>`<div class="pack-loot" style="--deal:${i*100}ms">
+      <div class="pack-deal">${drops.map(d=>`<div class="pack-loot">
         <span>${d.art}</span><strong>${d.label}</strong><b>+${d.count}</b></div>`).join('')}</div>
     </section></div>
     <button type="button" class="pack-skip">Omitir »</button>`;
@@ -165,7 +161,7 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
   const wins=stage.querySelector('.pack-wins'),hero=stage.querySelector('.pack-hero');
   const cards=[...wins.querySelectorAll('.pack-loot')];
   let pending=[],wave,fx;
-  const sound=packSound(audio);
+  const sound=packSound(audio,tier);
   document.body.append(stage);
   try{
     stage.showModal();
@@ -189,56 +185,44 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
     if(!skip&&!reduced)await revealHand(stage,tier,fx,sound,wait,()=>skip);
     wins.hidden=false;
     if(!skip)sound('reveal');
-    await wait(reduced?2100:900+120*drops.length);
+    await wait(reduced?2100:900+50*drops.length);
     if(garage)showGarage();
     if(skip||reduced)return;
     pending=drops.map(d=>prepare(hub,d,league));
     const origin=cards.map(center);
     stage.classList.add('delivering');
     wins.hidden=true;
-    // Keep a small hand of the outstanding prizes while the collection scrolls.
-    const hand=document.createElement('div');
-    hand.className='pack-hand';
-    stage.append(hand);
-    for(const [i,d] of drops.entries()){
-      const chip=document.createElement('span');
-      chip.innerHTML=d.art+'<b>+'+d.count+'</b>';
-      hand.append(chip);
-    }
-    for(const [i,chip] of [...hand.children].entries()){
-      const [x,y]=center(chip);
-      chip.animate([{transform:'translate('+(origin[i][0]-x)+'px,'+(origin[i][1]-y)+'px) scale(1.6)'},{transform:'none'}],{duration:340,easing:'ease-in-out'});
-    }
-    await wait(370);
-    for(const [i,{el,finish}] of pending.entries()){
+    // Sweep the visible garage in reading order. Keep the receipt index for
+    // each flight, and never scroll while a bolt is still in the air.
+    const targets=pending.map(({el,finish},i)=>({el,finish,i,box:el?.getBoundingClientRect()}))
+      .filter(d=>d.box).sort((a,b)=>a.box.top-b.box.top||a.box.left-b.box.left);
+    const flight=targets.length>1?190:280;
+    for(const [j,{el,finish,i}] of targets.entries()){
       if(skip)break;
-      const chip=hand.children[i];
-      if(!el?.isConnected){chip.hidden=true;continue;}
+      if(!el.isConnected)continue;
       const {top,bottom}=el.getBoundingClientRect();
-      if(garage&&(top<155||bottom>innerHeight-70)){
+      if(garage&&!el.closest('.pilot-balances')&&(top<72||bottom>innerHeight-70)){
         el.scrollIntoView({block:'center',behavior:'instant'});
-        await wait(90);
+        await wait(40);
       }
       if(skip)break;
       const dest=center(el);
-      sound('launch');
-      const bolt=shoot(stage,drops[i],center(chip),dest);
-      chip.style.visibility='hidden';
-      await wait(350);
+      sound('launch',j);
+      const bolt=shoot(stage,drops[i],origin[i],dest,flight);
+      await wait(flight);
       bolt.remove();
       finish?.();
       if(skip)break;
       const color=el.hasAttribute('data-charge-full')?'#ffd34e':'#acff35';
-      sound(i===pending.length-1?'final':'hit',i);
+      sound(j===targets.length-1?'final':'hit',j);
       fx.edge(el,color);
       wave?.impact(el,color);
       el.classList.add('pack-struck');
       el.style.setProperty('--impact',color);
       const halo='0 0 0 3px '+color+',0 0 32px '+color;
       el.animate([{transform:'scale(.94)',boxShadow:halo},{transform:'scale(1.035)',boxShadow:halo,offset:.25},{transform:'scale(1)'}],{duration:610,easing:'ease-out'});
-      await wait(340);
     }
-    await wait(420);
+    await wait(540);
   }finally{
     sound(skip?'skip':'close');
     fx?.stop();

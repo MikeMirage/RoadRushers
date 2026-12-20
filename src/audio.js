@@ -94,7 +94,7 @@ export class EngineAudio {
       this.music.set(target,{element,gain,blocked:false,pending:false,retired:false});
     }
     const duck=1-clamp(Math.max((s.slip||0)*.22,(s.impact||0)*.35));
-    approach(this.musicBus.gain,clamp(this.options.musicVolume)*musicPresence(s.scene)*duck,c.currentTime,.15);
+    approach(this.musicBus.gain,clamp(this.options.musicVolume)*musicPresence(s.scene)*duck*(this.packFocus?.22:1),c.currentTime,.15);
     for(const [name,track] of this.music){const audible=name===target&&this.enabled&&!this.hidden&&this.options.musicVolume>0&&this.options.masterVolume>0;
       track.element.loop=this.musicDirector.plan?.tracks.length===1;
       approach(track.gain.gain,audible?1:0,c.currentTime,.45);

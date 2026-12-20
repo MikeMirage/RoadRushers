@@ -42,10 +42,16 @@ test('player advances at the end and routes Suno sources through the music bus',
  class FakeAudio{constructor(src){this.src=src;this.dataset={};this.duration=100;this.currentTime=0;this.paused=true;created.push(this);}play(){this.paused=false;return Promise.resolve();}pause(){this.paused=true;}}
  globalThis.Audio=FakeAudio;
  try{
-  const audio=new EngineAudio();audio.musicBus={gain:{setTargetAtTime(){}}};
+  const audio=new EngineAudio();audio.musicBus={gain:{setTargetAtTime(v){this.value=v;}}};
   audio.context={currentTime:1,createGain(){return {gain:{value:0,setTargetAtTime(v){this.value=v;}},connect(){}};},createMediaElementSource(){return {connect(){}};}};
   const scene={scene:{screen:'race',trackId:'puerto'}};
   audio.updateMusic(scene);await Promise.resolve();assert.equal(created.length,1);assert.ok(created[0].src.endsWith('coastal-velocity-a.mp3'));
+  const normal=audio.musicBus.gain.value;
+  audio.packFocus=true;audio.updateMusic(scene);
+  assert.ok(audio.musicBus.gain.value>0&&audio.musicBus.gain.value<normal);
+  audio.packFocus=false;audio.updateMusic(scene);
+  assert.equal(audio.musicBus.gain.value,normal);
+  assert.equal(created.length,1);
   created[0].currentTime=99;audio.updateMusic(scene);await Promise.resolve();assert.equal(created.length,2);assert.ok(created[1].src.endsWith('coastal-velocity-b.mp3'));assert.equal(created[1].loop,false);
   created[1].currentTime=99;audio.updateMusic(scene);await Promise.resolve();assert.equal(created.length,2);assert.equal(created[0].currentTime,0);assert.equal(created[0].paused,false);
   audio.setOptions=()=>{};audio.hidden=true;const id=audio.musicFor(scene);audio.updateMusic(scene);assert.equal(audio.musicFor(scene),id);
