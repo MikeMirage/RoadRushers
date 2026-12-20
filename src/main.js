@@ -55,6 +55,7 @@ import { EngineAudio } from './audio.js';
 import { roadFrame } from './road-audio.js';
 import {menuCue} from './arcade-fx.js';
 import {resolveWorkshopKit} from './workshop-vehicle.js';
+import {refitTyres} from './workshop-store.js';
 import {workshopThumb as garageThumb} from './workshop-thumbs.js';
 import { createHapticFeedback } from './haptic-feedback.js';
 import { createNativeHaptics } from './native-haptics.js';
@@ -74,7 +75,7 @@ import './rally-film.css';
 import './test-pilot.css';
 import './league.css';
 import './economy.css';
-import {upgradedVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
+import {upgradedVehicle,playerVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 import {EconomyCelebration} from './economy-celebration.js';
 import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
 import {League,eventById,LEAGUES} from './league.js';
@@ -1318,7 +1319,8 @@ function showSetup(step='circuit',focus=true){
     const event=eventPreparation&&league.event(eventPreparation.id);
     const progress=event?entryProgress(league,event):'';
     const seed=(event&&entryFor(league,event.id)?.seed)||league.state.stats.races+1;
-    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,!!eventPreparation&&league.event(eventPreparation.id)?.kind==='duel');
+    const allowKit=!event||(!event.loaner&&playgroundOptions.mode==='race');
+    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit);
   }
   if(!testSetup){
     const previous=!eventPreparation&&!quickBriefing&&setupStep!=='circuit';
@@ -1519,7 +1521,7 @@ async function launchPlayground(startNow=true,trial=null){
     if(!welcome&&!leagueAttempt?.loan){Object.assign(playgroundOptions,prepared.options);savePlayground(storage,playgroundOptions);}
     Object.assign(settings,prepared.settings);
     const effective=workshopLoaner?1:leagueAttempt?.level||1,cap=leagueAttempt?.cap||5;
-    settings.vehicle=upgradedVehicle(settings.vehicle,effective,cap,leagueAttempt?.components);
+    settings.vehicle=playerVehicle(settings.vehicle,workshopLoaner||testSetup?null:leagueAttempt,resolveWorkshopKit);
     settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed||38171,vehiclePool:settings.raceRules.vehiclePool.map(v=>upgradedVehicle(v,effective,cap))};
     raceLaunching=false;competitionRun=null;closeSetup(false);closeGarage();makeSession(true);if(startNow&&foregroundLaunch.mayStart(launchTicket))start();
   }catch(error){if(trial)showHub();console.error(error);toast(error.message||'No se ha podido preparar la salida. Vuelve a intentarlo.');}
@@ -2506,7 +2508,24 @@ function setupInput(){
     if(destination==='tracks'){navigateJourney('tracks');return;}
     if(['events','rankings','profile'].includes(destination)){navigateJourney('modes');leaguePage=destination;refreshPlayground();}
   });
-  $('playground-hub').addEventListener('change',e=>{
+  $('playground-hub').addEventListener('change',async e=>{
+    if(e.target.hasAttribute('data-grid-tyres')){
+      const picker=e.target,id=picker.dataset.gridTyres,setup=$('club-setup'),event=eventPreparation;
+      if(!setupOpen||raceLaunching||economyBusy||id!==playgroundOptions.vehicleId||!setup.contains(picker))return;
+      const startButton=setup.querySelector('[data-setup-next]'),disabled=startButton.disabled;
+      economyBusy=true;picker.disabled=true;startButton.disabled=true;
+      try{
+        await refitTyres(league,id,Number(picker.value));
+        if(event&&event===eventPreparation)event.revision=league.state.revision;
+        world.vehicleDirty=true;
+      }catch(error){toast(error.message);}
+      finally{
+        economyBusy=false;
+        if(setup.isConnected)startButton.disabled=disabled;
+        if(picker.isConnected)updateCarChoice(setup,id,league);
+      }
+      return;
+    }
     if(e.target.hasAttribute('data-ranking-track')){rankingTrack=e.target.value;refreshPlayground();return;}
     if(e.target.hasAttribute('data-economy-animations')){economyAction(()=>league.setAnimations(e.target.value==='true'));return;}
     const key=e.target.dataset.playground;if(!key)return;

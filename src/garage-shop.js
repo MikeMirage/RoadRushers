@@ -2,7 +2,7 @@ import {showUpgrade,compareUpgrade} from './upgrade-show.js';
 import {serviceDuration} from './team-service.js';
 import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
-import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
+import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,performanceParts,tyreCompounds} from './car-progression.js';
 import {options} from '../studio/p2/fitment.js';
 import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
@@ -14,7 +14,7 @@ import {previewStyle,quotePart,installPart,partCurrency,paintKeys,prices} from '
 import {modelName} from './driver-journey.js';
 import {carGoal,esc,carMeter} from './league-ui.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
-import {UPGRADE_CARDS,UPGRADE_COSTS} from './economy-config.js';
+import {UPGRADE_CARDS,UPGRADE_COSTS,upgradedVehicle} from './economy-config.js';
 import {emblem} from './club-motion.js';
 import {mechanicalArt,customArt,cardArt,cardMetals,paintBadges} from './garage-card-art.js';
 
@@ -22,13 +22,27 @@ import {mechanicalArt,customArt,cardArt,cardMetals,paintBadges} from './garage-c
 const families=[
   ['rims','Llantas',1,'#2268ce','rimColor'],['skin','Vinilos',0,'#d62241'],
   ['color','Pintura','#ef1535','#fc4128'],['glass','Cristales','#39dcff','#0089aa','glassOpacity'],
-  ['tires','Bandas',3,'#b7491b'],['plateStyle','Matrícula',2,'#d77a14','plate'],
-  ['wing','Alerón',3,'#713ecd'],['bodykit','Carrocería',2,'#d53065'],
+  ['tires','Neumáticos',3,'#b7491b'],['plateStyle','Matrícula',2,'#d77a14','plate'],
+  ['wing','Alerón',3,'#713ecd'],['bodykit','Kit de carrocería',2,'#d53065'],
   ['brakes','Frenos',2,'#cd1d34'],['engine','Capó',3,'#255ec8'],
   ['turbo','Turbo',1,'#008eae'],['exhaust','Escape',2,'#7a52c2'],
   ['neon','Neón',1,'#0d52a2'],['flame','Llamarada',0,'#c32b30'],
   ['lettering','Rótulos',3,'#784ec6','label'],['secondary','Detalles','#ffca22','#f39c1b']
 ];
+const tuningKeys=['tires','turbo','exhaust','wing','bodykit','engine','brakes','rims'];
+const statNames={force:'Aceleración',speed:'Punta',steer:'Respuesta',braking:'Frenada',grip:'Agarre'};
+const changeText=n=>(n>0?'+':'')+n.toLocaleString('es-ES')+' %';
+const effect=(name,n)=>`<span>${name} <b class="${n<0?'loss':n>0?'gain':''}">${changeText(n)}</b></span>`;
+function performanceNote(key,index){
+  if(key==='tires'){
+    const t=tyreCompounds[index];
+    return `<div class="bay-effects" aria-label="Agarre según el terreno">${effect('Seco',t.dry)}${effect('Lluvia',t.wet)}${effect('Nieve y arena',t.loose)}</div>`;
+  }
+  const chosen=performanceParts[key]?.[index];
+  if(!chosen)return '';
+  if(!index)return '<div class="bay-effects"><span>Rendimiento de serie</span></div>';
+  return '<div class="bay-effects">'+Object.entries(chosen).map(([k,n])=>effect(statNames[k],n)).join('')+'</div>';
+}
 const sections={rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
 const grid=cards=>`<div class="bay-grid">${cards.join('')}</div>`;
 const costText=(price,currency)=>price+(currency==='gems'?' gemas':' CR');
@@ -61,7 +75,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
-  let family,menuScroll=0;
+  let family,menuScroll=0,fromUpgrades=false,upgradeScroll=0;
   const flat=!garage.previewKit;
   const owned=()=>id===garage.selectedId&&league.owns(id);
   const tools=find('.bay-tools'),wash=find('.bay-wash');
@@ -214,14 +228,21 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):'Sin desbloquear';
     displayed={id,level,bonus};
     const spec=vehicle.powertrain;
+    const kit=resolveWorkshopKit(id);
+    const fitted=upgradedVehicle(vehicle,goal.n,5,loadout(league.state,id).map(slot=>slot.grade),kit);
+    const top=spec.top*(fitted.speed/vehicle.speed);
+    // Same dry, straight-line launch curve used by the catalogue powertrain.
+    const launch=spec.zeroTo100*vehicle.acceleration/fitted.acceleration*
+      (top*Math.atanh(100/top))/(spec.top*Math.atanh(100/spec.top));
+    const control=vehicle.stats[1]*(fitted.response/vehicle.response)*(fitted.grip/vehicle.grip);
     const box=spec.gears===1?'Directa':spec.gears+' vel.';
     find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b>${badge}</div><h2>${esc(modelName(id))}</h2>
-      <span class="bay-engine">${spec.engine} · ${spec.drive} · ${box}</span>`;
+      <span class="bay-engine">${spec.engine} · ${spec.drive} · ${box}${kit.tires?' · '+tyreCompounds[kit.tires].name:''}</span>`;
     const decimal=value=>value.toFixed(1).replace('.',',');
     find('.bay-stats').innerHTML=[
-      ['0–100',decimal(spec.zeroTo100)+' s',100*Math.sqrt(2.1/spec.zeroTo100)],
-      ['km/h',spec.top,100*spec.top/162],
-      ['Control',decimal(vehicle.stats[1]),vehicle.stats[1]*10]
+      ['0–100',decimal(launch)+' s',100*Math.sqrt(2.1/launch)],
+      ['km/h',Math.round(top),Math.min(100,100*top/162)],
+      ['Control',decimal(control),Math.min(100,control*10)]
     ].map(([label,value,fill])=>
       `<div>${label}<b>${value}</b><i style="--fill:${fill}%"></i></div>`
     ).join('');
@@ -282,7 +303,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     tray.dataset.catalog='parts';
     components(goal.n-1,1);
   }
-  function upgrades(){
+  function upgrades(restore=false){
     if(!owned())return;
     direct=false;discard();mode='upgrade';washStatus();identify();frame('hero');
     tray.dataset.catalog='parts';
@@ -291,12 +312,23 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       <span class="bay-art">${mechanicalArt(key,3)}</span><span>${name}</span>
       <small>${build[i].grade?names[build[i].grade]:i===goal.n-1?'Mejorar':'Serie'} ›</small>
     </button>`);
-    tray.innerHTML=header('Mejorar','back','Volver al taller')+grid(cards);
-    find('[data-component="'+parts[step??Math.min(goal.n-1,3)].key+'"]').focus({preventScroll:true});
+    const {model}=catalogSlot(id),kit=resolveWorkshopKit(id);
+    for(const key of tuningKeys){
+      if(!allowsPart(model,key,id))continue;
+      const [,name,sample,tone]=families.find(f=>f[0]===key);
+      cards.push(`<button type="button" data-bay-key="${key}" style="--tone:${tone}">
+        <span class="bay-art">${customArt(key,sample,true)}</span><span>${name}</span>
+        <small>${esc(options[key][kit[key]])} ›</small></button>`);
+    }
+    tray.innerHTML=header('Mejorar','back','Volver al taller','<span class="bay-count">'+cards.length+' piezas</span>')+grid(cards);
+    if(!restore)upgradeScroll=0;
+    find('.bay-grid').scrollTop=upgradeScroll;
+    const focus=restore&&fromUpgrades?find('[data-bay-key="'+family[0]+'"]'):find('[data-component="'+parts[step??Math.min(goal.n-1,3)].key+'"]');
+    focus?.focus({preventScroll:true});
   }
   function components(i,selection,message=''){
     if(!owned()||!parts[i])return;
-    if(mode!=='component'||step!==i)frame(parts[i].key);
+    if(mode!=='component'||step!==i)frame(parts[i].key==='differential'?'gears':parts[i].key);
     step=i;mode='component';washStatus();
     const slot=loadout(league.state,id)[i];
     const part=parts[i];
@@ -351,7 +383,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
 
   function customize(key,message=''){
     if(!owned())return;
+    if(mode!=='custom')fromUpgrades=mode==='upgrade';
     if(mode==='categories')menuScroll=find('.bay-grid').scrollTop;
+    if(mode==='upgrade')upgradeScroll=find('.bay-grid').scrollTop;
     discard();mode='custom';category=key;tray.dataset.catalog='parts';
     family=families.find(([primary,,,,other])=>key===primary||key===other);
     const [primary,title,,tone,other]=family;
@@ -380,7 +414,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     });
     const toggle=other?`<div class="bay-toggle">${[primary,other].map((k,i)=>
       `<button type="button" data-bay-key="${k}" aria-pressed="${k===key}">${sections[primary][i]}</button>`).join('')}</div>`:'';
-    tray.innerHTML=header(title,'families','Volver a categorías',toggle)+
+    tray.innerHTML=header(title,'families',fromUpgrades?'Volver a mejoras':'Volver a categorías',toggle)+
       (cards.length?grid(cards):`<label class="bay-text">${title} · ${developer?'Gratis':prices[key]+' CR'}<input data-bay-input type="text" maxlength="${key==='plate'?6:12}" value="${esc(current)}"></label>`)+
       '<div class="bay-confirm" aria-live="polite"></div>';
     if(key==='skin')paintBadges(tray,choices);
@@ -398,10 +432,14 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       :flat&&category!=='skin'?'Vista de esta pieza solo en 3D'
       :selected?'En prueba · Gratis':choices.length?'Toca una tarjeta para probar gratis':'Escribe para probar gratis');
     const projected=selected?{carStyle:{[id]:previewStyle(league.state,order).active}}:league.state;
-    const info=developer?'Solo en Developer':cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'Solo visual';
+    const value=(order?.kit||base)[category];
+    const effects=performanceNote(category,value);
+    const info=developer?'Solo en Developer':cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':effects?'':'Solo visual';
+    const blocked=goal.blocked&&!!performanceParts[category];
     const label=developer?(selected||!choices.length?'Equipar gratis':'Instalado'):
       !selected?(!choices.length?'Instalar · '+prices[category]+' CR':'Instalado'):order.included?'Usar pack · Instalar':price?'Instalar · '+costText(price,currency):'Equipar gratis';
-    find('.bay-confirm').innerHTML=`<div class="bay-note">${esc(status)} <strong>${info}</strong></div>`+footer(label,!selected||!goal.owned||price>balance);
+    const note=blocked?'En competición':!effects||message||price>balance?status:category==='tires'?'Agarre frente a serie':'Máximo frente a serie · sujeto a liga';
+    find('.bay-confirm').innerHTML=effects+`<div class="bay-note">${esc(note)}${info?'<strong>'+info+'</strong>':''}</div>`+footer(label,!selected||!goal.owned||price>balance||blocked);
   }
   function preview(value){
     if(!owned()||mode!=='custom')return;
@@ -457,7 +495,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
         notify(installed?'Pieza instalada':error.message);
       }finally{busy=false;}
       if(direct&&installed){done();return;}
-      identify();frame(parts[step].key);components(step,grade,installed?'Instalado':'');
+      identify();frame(parts[step].key==='differential'?'gears':parts[step].key);components(step,grade,installed?'Instalado':'');
       return;
     }
     if(!order||!goal.owned||mode!=='custom')return;
@@ -492,7 +530,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(busy||guided)return;
     if(mode==='washing')return garage.finishService();
     if(!mode)return done();
-    if(mode==='custom')return openCategories(true);
+    if(mode==='custom')return fromUpgrades?upgrades(true):openCategories(true);
     if(mode==='component')return direct?done():upgrades();
     const previous=mode==='categories'?'custom':mode;
     overview();
@@ -511,7 +549,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       case 'exit':return done();
       case 'back':case 'done':return backToCars();
       case 'custom':return openCategories();
-      case 'families':return openCategories(true);
+      case 'families':return fromUpgrades?upgrades(true):openCategories(true);
       case 'unlock':if(!goal.owned&&goal.actionable)progress(id);return;
       case 'upgrade':return upgrades();
       case 'earn':return earn(id,goal.owned);

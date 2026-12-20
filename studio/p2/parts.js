@@ -5,7 +5,7 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 export const partLabels={
   wing:['De serie','Cola de pato','Puente GT','Doble plano'],
   rims:['De serie','Seis palas','Doble radio','Turbina'],
-  tires:['De serie','Banda blanca','Semislick','Todoterreno'],
+  tires:['De serie','Lluvia','Slick','Offroad'],
   brakes:['De serie','Ventilados','Perforados','Carbonocerámicos'],
   bodykit:['De serie','Sport','Tramo nocturno','Ataque al crono'],
 }

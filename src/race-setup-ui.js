@@ -1,4 +1,5 @@
-import {carLevel} from './car-progression.js';
+import {carLevel,tyreCompounds,tyreTerrain} from './car-progression.js';
+import {gridTyres} from './workshop-store.js';
 import {duelFlag} from './duel-flags.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import { modelName } from './driver-journey.js';
@@ -92,7 +93,7 @@ export function previewRacers(options,tracks,seed){
 
 const rating=(league,id)=>carLevel(league.state,VEHICLES.find(v=>v.id===id));
 // Use the already filtered race grid. Choosing a card never starts a race.
-export function mountCarCollection(setup,options,league,progress,open,tracks,seed,duel=false){
+export function mountCarCollection(setup,options,league,progress,open,tracks,seed,duel=false,allowKit=true){
   const grid=setup.querySelector('#race-car-grid');
   const cards=grid.querySelectorAll('[data-race-car]');
   if(!cards.length)return;
@@ -117,11 +118,38 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
     <h2>${esc(track.name)}</h2>
     <div class="race-spline">${svg}</div>
   </div><div class="preview-grid" aria-label="Participantes"></div>`);
-  briefs.set(setup,{options,tracks,seed,many,duel});
+  briefs.set(setup,{options,tracks,seed,many,duel,allowKit,track});
   if(!open||!many)updateCarChoice(setup,options.vehicleId,league);
   setup.classList.toggle('choosing-car',open&&many);
 }
 
+export function gridTyreHint(track,options){
+  const type=stageType(track),local=!options.surface||options.surface==='track';
+  const mixed=track.zones?.some(z=>z.surface!==track.surface)||Array.isArray(track.layout)&&track.layout.some(piece=>String(piece).startsWith('surface-'));
+  if(local&&(type==='forest'||!type&&mixed))return {label:'Mixto',best:'Según tramo'};
+  const surface=local?track.surface||'asphalt':options.surface;
+  const terrain=tyreTerrain(surface,type,options.weather);
+  const label=type==='sand'?'Arena':type==='snow'||options.weather==='snow'?'Nieve':
+    terrain==='loose'?SURFACES[surface]?.name||'Tierra':terrain==='wet'?'Lluvia':'Seco';
+  const best=tyreCompounds.reduce((a,b)=>a[terrain]>=b[terrain]?a:b).name;
+  return {label,best,terrain};
+}
+function showGridTyres(setup,brief,id,league){
+  const photo=setup.querySelector('.race-photo');
+  photo.querySelector('.grid-tyres')?.remove();
+  if(!brief.allowKit)return;
+  const choices=gridTyres(league,id);
+  if(!choices.length)return;
+  const {label,best,terrain}=gridTyreHint(brief.track,brief.options);
+  const select=choices.map(({value,applied})=>{
+    const tyre=tyreCompounds[value],gain=tyre[terrain];
+    return `<option value="${value}" ${applied?'selected':''}>${tyre.name}${terrain?' · '+(gain>0?'+':'')+gain+' %':''}</option>`;
+  }).join('');
+  photo.insertAdjacentHTML('beforeend',`<label class="grid-tyres">
+    <span>${esc(label)} · ${terrain?'ideal ':''}${best}</span>
+    <select data-grid-tyres="${esc(id)}" aria-label="Neumáticos en propiedad · agarre" ${choices.length===1?'disabled':''}>${select}</select>
+  </label>`);
+}
 export function updateCarChoice(setup,id,league){
   const label=modelName(id);
   const brief=briefs.get(setup);
@@ -129,6 +157,7 @@ export function updateCarChoice(setup,id,league){
   setup.querySelector('#race-car-selected-name').textContent=label+(brief?borrowed?' · Préstamo de serie':' · NV. '+rating(league,id):'');
   if(!brief)return;
   const {options,tracks,seed,many}=brief;
+  showGridTyres(setup,brief,id,league);
   const racers=previewRacers({...options,vehicleId:id},tracks,seed);
   const row=setup.querySelector('.preview-grid');
   const versus=brief.duel&&racers.length===2;

@@ -5,7 +5,14 @@ import {flameSwatches} from '../studio/p2/power.js';
 import {drawLivery} from '../studio/p2/liveries.js';
 
 export function mechanicalArt(key,grade){
-  const row=['engine','gears','tires','suspension'].indexOf(key);
+  if(key==='differential'){
+    const accent=['#a9b4c7','#50c8ff','#d3b2ff','#ffcb57'][grade];
+    const shaft=path('M-44 -6H44V6H-44Z',metal)+path('M-46 -13H-39V13H-46Z M39 -13H46V13H39Z',accent);
+    const gear=radial(14,path('M-3 -31H3L5 -22H-5Z',metal))+disc(25,metal)+disc(20,dark)+
+      radial(8,disc(2,accent,0,-16))+disc(12,accent)+disc(8,dark)+disc(5,metal);
+    return art(shaft+gear);
+  }
+  const row=['engine','gears','differential','suspension'].indexOf(key);
   return `<span class="mechanical-part" aria-hidden="true" style="background-position:${grade*100/3}% ${row*100/3}%"></span>`;
 }
 

@@ -1,5 +1,6 @@
 import {forestRoad,forestWeather,basin} from './sweden-stage.js';
-import {SURFACES} from './config.js';
+import {SURFACES,WEATHER} from './config.js';
+import {tyreTerrain} from './car-progression.js';
 import { winterSites,springSnow,powderAt } from './winter-pass.js';
 import { accumulateDamage,impairedVehicle,steeringShake } from './race-damage.js';
 import { sandProfile } from './road-relief.js';
@@ -119,15 +120,24 @@ class RaceDrive extends DriveModel {
       this.impaired=impairedVehicle(this.vehicle,wear.severity);
     this.wear=wear;
   }
-  contactSurface(surface,dt){
+  contactSurface(surface,dt,activeSurface,weather){
+    let wet=weather===WEATHER.rain;
     if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
       const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress).water;
       const pool=!g.dry&&!g.wood&&!sheltered&&d<0&&basin(this.circuit.length*progress,g.local,g.mud,water)>0;
       const bed=g.wood?SURFACES.asphalt:g.branch?SURFACES[g.surface]:surface;
+      activeSurface=g.beach>.5?'sand':g.wood?'asphalt':g.branch?g.surface:activeSurface;
+      wet||=pool||water>.2;
       const grip=bed.grip*(1-water*(g.wood?.31:g.mud?.18:.13))*(pool?.77:1)*(1-.24*g.leaves)*(1-.16*g.beach);
       const loose=smoothStep(-.19,.58,d);
       surface={...bed,grip:grip+(Math.min(3.65,grip*.67)-grip)*loose};
+    }
+    // Apply compound after the snow/forest model, at the actual contact patch.
+    // The sealed Time Attack simulation never imports race equipment.
+    if(this.vehicle.tyres){
+      const ground=tyreTerrain(activeSurface,this.rally?.type,weather===WEATHER.snow?'snow':wet?'rain':'clear');
+      surface={...surface,grip:surface.grip*(1+this.vehicle.tyres[ground]/100)};
     }
     const gripLoss=this.contactSlip;
     if(!gripLoss)return surface;
@@ -135,14 +145,17 @@ class RaceDrive extends DriveModel {
     return {...surface,grip:surface.grip*(1-.74*gripLoss)};
   }
   stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
-    surface=this.contactSurface(snowSurface(this,surface),dt);
+    surface=this.contactSurface(snowSurface(this,surface),dt,activeSurface,weather);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     return super.stepHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);
   }
   stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle){
-    surface=this.contactSurface(snowSurface(this,surface),dt);
+    surface=this.contactSurface(snowSurface(this,surface),dt,activeSurface,weather);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
-    return super.stepLegacyHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);
+    const pedal=this.brake;
+    this.brake*=this.vehicle.brakePower??1;
+    try{return super.stepLegacyHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);}
+    finally{this.brake=pedal;}
   }
   stepReverse(dt,input,surface,weather,pedal){
     const v=this.vehicle,grip=Math.min(1.1,surface.grip/9.5*v.grip*weather.grip);
@@ -155,7 +168,7 @@ class RaceDrive extends DriveModel {
     const wheelbase=v.handling?.wheelbase??2*(v.design?.wheelbase??1.12);
     this.angularSpeed=damp(this.angularSpeed,Math.tan(this.steeringAngle)*speed/wheelbase,7*grip,dt);
     this.heading=wrap(this.heading+this.angularSpeed*dt);
-    const forward=this.braking?Math.sign(speed)*Math.max(0,Math.abs(speed)-13*grip*dt):
+    const forward=this.braking?Math.sign(speed)*Math.max(0,Math.abs(speed)-13*grip*dt*(v.brakePower??1)):
       damp(speed,-6.25*Math.min(1,pedal),1.75*grip,dt);
     const lateral=side*Math.exp(-11*grip*dt);
     this.vx=forward*Math.sin(this.heading)+lateral*Math.cos(this.heading);
