@@ -1,3 +1,4 @@
+import {gpHeight} from './pocket-gp.js';
 import {Circuit} from './circuit.js';
 
 // Keep the certified time-trial sampler independent from the high-density
@@ -6,7 +7,8 @@ import {Circuit} from './circuit.js';
 class ProCircuit extends Circuit {
   constructor(config){
     super(config);
-    for(const p of this.curve.points)p.y=-p.z*config.pro.slope;
+    this.gp=config.pro.pocket;
+    for(const p of this.curve.points)p.y=this.gp?gpHeight(this.gp,p.x,p.z):-p.z*config.pro.slope;
     this.curve.arcLengthDivisions=8192;
     this.curve.updateArcLengths();
     this.length=this.curve.getLength();
@@ -15,6 +17,12 @@ class ProCircuit extends Circuit {
   }
   at(progress,offset=0){
     const a=super.at(progress,offset);
+    if(this.gp){
+      const {x,z,normal:n}=a;
+      a.y=gpHeight(this.gp,x,z);
+      a.bank=Math.atan(gpHeight(this.gp,x+n.x*.5,z+n.z*.5)-gpHeight(this.gp,x-n.x*.5,z-n.z*.5));
+      return a;
+    }
     a.y=-a.z*this.config.pro.slope;
     a.bank=Math.atan(-a.normal.z*this.config.pro.slope);
     return a;
@@ -44,6 +52,14 @@ class ProCircuit extends Circuit {
       }
     }
     road??=super.nearest(x,z,options);
+    if(this.gp){
+      const h=gpHeight(this.gp,x,z);
+      const dx=gpHeight(this.gp,x+.5,z)-gpHeight(this.gp,x-.5,z);
+      const dz=gpHeight(this.gp,x,z+.5)-gpHeight(this.gp,x,z-.5);
+      road.y=h;road.grade=dx*road.tx+dz*road.tz;
+      road.bank=Math.atan(dx*road.nx+dz*road.nz);
+      return road;
+    }
     const slope=this.config.pro.slope;
     road.grade=-road.tz*slope;
     road.bank=Math.atan(-road.nz*slope);

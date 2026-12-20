@@ -1,3 +1,5 @@
+import {buildPocketScenery} from './pocket-scenery.js';
+import {gpHeight} from './pocket-gp.js';
 import * as T from 'three';
 import {createRallyDamage} from './rally-car-damage.js';
 import {createCharacter} from './team-character.js';
@@ -29,7 +31,7 @@ export function buildProVenue(scene,circuit){
  const spec=circuit.config.pro,L=circuit.length,p=spec.pit;
  const half=s=>circuit.widthAt(s/L)/2;
  const at=(s,x=0)=>circuit.at(s/L,x);
- const ground=z=>-z*spec.slope;
+ const ground=(z,x)=>spec.pocket?gpHeight(spec.pocket,x,z):-z*spec.slope;
  const signs=new Set(),banners=[],cells=[];
  const actors=new T.Group();scene.add(actors);
  const local=s=>s-L*Math.round(s/L);
@@ -37,9 +39,12 @@ export function buildProVenue(scene,circuit){
  let seed=317;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const cube=new T.BoxGeometry(),leaf=new T.IcosahedronGeometry(1,0),ring=new T.TorusGeometry(.31,.114,6,14).rotateX(Math.PI/2);
  const paint=new T.MeshStandardMaterial({roughness:.75}),batches=new Map(),unit=new T.Object3D();
- const grass=new T.Mesh(new T.PlaneGeometry(5000,5000).rotateX(-Math.PI/2),surface(0x719046,'grass'));
- grass.rotation.x=Math.atan(spec.slope);
- grass.position.set(500,ground(-400)-.045,-400);grass.receiveShadow=true;scene.add(grass);
+ const backdrop=spec.pocket?buildPocketScenery(scene,circuit,surface(0xffffff,'grass')):null;
+ if(!backdrop){
+  const grass=new T.Mesh(new T.PlaneGeometry(5000,5000).rotateX(-Math.PI/2),surface(0x719046,'grass'));
+  grass.rotation.x=Math.atan(spec.slope);
+  grass.position.set(500,ground(-400)-.045,-400);grass.receiveShadow=true;scene.add(grass);
+ }
  function put(s,x,y,w,h,d,c,rot=0,geo=cube,a=at(s,x)){
   const key=[geo.id,Math.floor(a.x/130),Math.floor(a.z/130)].join('/');
   if(!batches.has(key))batches.set(key,{geo,items:[]});
@@ -65,7 +70,7 @@ export function buildProVenue(scene,circuit){
   ribbon(escape?.[0]??a,escape?.[1]??b,s=>-side*proRail(circuit,s,-side),s=>-side*half(s),.003,stone);
   for(let s=a;s<b;s+=1.55){
    put(s,side*(half(s)+.5),.044,1,.076,1.59,Math.round((s-a)/1.55)%2?white:red);
-   if(proRail(circuit,s,side)>half(s)+1.5)put(s,side*(half(s)+1.25),.002,.5,.025,1.59,0x189272);
+   if(proRail(circuit,s,side)>half(s)+1.5)put(s,side*(half(s)+1.25),.002,.5,.025,1.59,backdrop?.accent??0x189272);
   }
  }
  const brands=[print('PRL  ///  '+spec.name.toUpperCase(),'#112548','#fff9e5'),print('VOLT   •   RACING','#ffce1b','#161d35'),print('APICE   /   CORSE','#c52032','white')];
@@ -139,7 +144,7 @@ export function buildProVenue(scene,circuit){
   for(let i=-28;i<=28;i+=14)put(s+i,22,5.7,.32,11.4,.32,steel);
   put(s,17.1,11.5,13,.38,61,white);put(s,10.64,11.26,.19,.66,61,red);
  }
- for(let s=0;s<L;s+=3.6)for(const side of [-1,1]){
+ if(!backdrop)for(let s=0;s<L;s+=3.6)for(const side of [-1,1]){
   const x=side*(34+rand()*47),h=6+rand()*12,a=at(s,x);
   if(circuit.nearest(a.x,a.z).distance<29)continue;
   put(s,x,h*.32,.62,h*.64,.7,0x604c34);
@@ -151,7 +156,7 @@ export function buildProVenue(scene,circuit){
  ribbon(p.wall,p.end,-10.15,-10,.017,line);
  // A fixed beacon marks the decision point. The stripe matches the solver.
  const pitBoard=print('BOXES  ↗','#ffcf32','#101c2f',490);
- for(const s of [p.entry-100,p.entry]){
+ for(const s of [p.entry-(backdrop?54:100),p.entry]){
   for(const dx of [-1.3,1.3])put(s,-10.65+dx,1.15,.11,2.3,.11,steel);
   put(s,-10.65,2.38,3.77,1.04,.14,black);
   sign(s-.08,-10.65,2.38,3.7,.98,pitBoard);
@@ -160,7 +165,7 @@ export function buildProVenue(scene,circuit){
  for(let s=p.end;s<p.exit-4;s+=6)ribbon(s,s+3.3,-half(s)-.2,-half(s)-.06,.021,line);
  put(p.wall,-7.4,1.21,.63,.24,.7,yellow);
  put(p.end,-7.4,1.21,.63,.24,.7,yellow);
- for(let s=-132;s<=132;s+=12){
+ for(let s=backdrop?-120:-132;s<=(backdrop?42:132);s+=12){
   put(s,-22,4,11,8,11.98,0xe2e0d4);put(s,-16.4,2.1,.32,4.2,10.6,black);
   put(s,-16.25,5,.58,.86,12,red);put(s,-16.36,6.64,.31,2.1,11.2,0x234664);
   put(s,-20,8.4,14,.43,12,white);put(s,-15.9,3.93,.45,.1,9,white);
@@ -203,18 +208,20 @@ export function buildProVenue(scene,circuit){
  const debris=Array.from({length:5},()=>{const m=new T.Mesh(ring,new T.MeshStandardMaterial({color:black}));actors.add(m);m.visible=false;return m});
  let last,previous,damage,model,strike;
  return {
+ backdrop,
  dispose(){
   damage?.dispose();
   for(const actor of crew)actor.dispose();
   for(const texture of signs)texture.dispose();
  },
  update(drive,dt,vehicle){
+  backdrop?.update(drive,dt);
   const car=drive.pit;
   if(!car)return;
   if(model!==vehicle){
    damage?.dispose();
    model=vehicle;
-   damage=model?createRallyDamage(scene,model,p=>ground(p.z)+.04):null;
+   damage=model?createRallyDamage(scene,model,p=>ground(p.z,p.x)+.04):null;
    strike=null;
   }
   if(strike!==car.strike){
@@ -274,7 +281,7 @@ export function buildProVenue(scene,circuit){
    m.userData.age+=dt;
    if(m.userData.age>7){m.visible=false;continue;}
    const v=m.userData.v;v.y-=9.81*dt;m.position.addScaledVector(v,dt);
-   const floor=ground(m.position.z)+.39;
+   const floor=ground(m.position.z,m.position.x)+.39;
    if(m.position.y<floor){m.position.y=floor;v.y*=-.36;v.x*=.91;v.z*=.91}
    m.rotation.x+=dt*Math.hypot(v.x,v.z)*2.5;
   }

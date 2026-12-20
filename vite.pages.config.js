@@ -13,5 +13,5 @@ export default {
   ...web,
   plugins:[...web.plugins,circuitos()],
   worker:{plugins:()=>[circuitos()]},
-  build: {...web.build, rollupOptions: {...rollup, input: [...rollup.input, 'test/index.html', 'studio/p2/index.html']}}
+  build: {...web.build, rollupOptions: {...rollup, input: [...rollup.input, 'test/index.html', 'test/gp/index.html', 'studio/p2/index.html']}}
 };

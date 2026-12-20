@@ -62,3 +62,11 @@ nav.sahara-routes,nav.pro-routes{grid-template-columns:repeat(4,minmax(0,1fr));g
 .pro-routes a{background:linear-gradient(115deg,#123d44,#101c31)}
 .pro-routes em{color:#75f8c4;font:italic 900 25px Race,sans-serif}
 .pro-routes small{color:#bceaff}
+
+.gp-cover{position:relative;isolation:isolate;display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;margin:18px 0 25px;overflow:hidden;border-radius:13px;padding:clamp(17px,3vw,38px);min-height:195px;background:#122542;color:white}
+.gp-cover img,.gp-cover:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;object-position:50% 51%}
+.gp-cover:before{content:'';z-index:-1;background:linear-gradient(70deg,#07162def,transparent 92%)}
+.gp-cover strong,.gp-cover small{display:block}
+.gp-cover strong{font:italic 900 clamp(44px,6vw,76px)/1 Race,sans-serif}
+.gp-cover small{margin:6px 0 0;font-size:14px}
+.gp-cover b{border-radius:7px;padding:14px 20px;background:#ffce31;color:#0b1f35}
