@@ -103,7 +103,7 @@ test('loading blocks the launch but leaves settings and navigation available', (
     assert.match(html, /<button[^>]*data-play-action="preferences" aria-label="Abrir ajustes">/);
     assert.match(html, /data-journey-content/);
   }
-  for (const active of ['career', 'tracks', 'leagues', 'garage', 'modes']) {
+  for (const active of ['home','career','garage','pass','store']) {
     const nav = renderJourneyNavigation({active});
     assert.equal((nav.match(/data-journey-nav=/g) || []).length, 5);
     assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);
@@ -115,6 +115,8 @@ test('loading blocks the launch but leaves settings and navigation available', (
 
 test('modes links use existing handlers and keep IA progression separate', () => {
   const html = render({}, {view: 'modes'});
+  assert.match(html,/data-journey-nav="trials"[^]*Crono/);
+  assert.doesNotMatch(renderJourneyNavigation(),/Crono|Modos/);
   for (const page of ['home', 'events', 'profile', 'rankings']) assert.match(html, new RegExp(`data-league-page="${page}"`));
   for (const action of ['data-league-quick', 'data-league-practice', 'data-test-quick', 'data-play-action="kit"']) assert.ok(html.includes(action));
   assert.match(html, /licencias IA/);

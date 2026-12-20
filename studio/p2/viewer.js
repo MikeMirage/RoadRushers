@@ -17,8 +17,10 @@ import {mechanics} from './dynamics.js'
 import {withWheelMotion} from './wheel-motion.js'
 import {putIcons,icon,defaultState,checked,pristine,inspector} from './panel.js'
 
-const factoryThumb=id=>'../../src/workshop-thumbs/'+id+'-0.webp'
-const photos={apex:'./apex.jpg',stratos:'./stratos.jpg',velo:'./velo.jpg',raptor:'./raptor.jpg','c7-sport':'./c7-sport.jpg',s15:'./s15.jpg'}
+const referenceIds=['apex','stratos','velo','raptor','c7-sport','s15']
+const thumbs=Object.fromEntries(referenceIds.map(id=>[id,new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href]))
+const factoryThumb=id=>thumbs[id]
+const photos=Object.fromEntries(referenceIds.map(id=>[id,new URL(`./${id}.jpg`,import.meta.url).href]))
 const el=id=>document.getElementById(id)
 const degree=T.MathUtils.degToRad
 const clamp=T.MathUtils.clamp

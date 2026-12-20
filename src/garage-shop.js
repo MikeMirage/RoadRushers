@@ -77,7 +77,31 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
   function focusCurrent(){
     (tray.querySelector('[aria-pressed=true]')||tray.querySelector('button'))?.focus({preventScroll:true});
   }
+  // Touch uses native inertial scrolling. Capture the mouse only once it is a drag.
   const scrollToActive=row=>{
+    let origin=null,dragged=false;
+    row.addEventListener('dragstart',e=>e.preventDefault());
+    row.addEventListener('pointerdown',e=>{
+      dragged=false;
+      if(e.pointerType==='mouse'&&e.button===0)
+        origin={x:e.clientX,left:row.scrollLeft,id:e.pointerId};
+    });
+    row.addEventListener('pointermove',e=>{
+      if(origin?.id!==e.pointerId||!(e.buttons&1))return;
+      const dx=e.clientX-origin.x;
+      if(!dragged&&Math.abs(dx)<5)return;
+      if(!dragged){
+        dragged=true;
+        row.setPointerCapture(e.pointerId);
+        row.classList.add('dragging');
+      }
+      row.scrollLeft=origin.left-dx;
+    });
+    const release=()=>{origin=null;row.classList.remove('dragging');};
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])row.addEventListener(event,release);
+    row.addEventListener('click',e=>{
+      if(dragged&&e.detail){e.preventDefault();e.stopPropagation();}
+    },true);
     const active=row.querySelector('[aria-pressed=true]');
     if(active)row.scrollLeft+=active.getBoundingClientRect().left-row.getBoundingClientRect().left-(row.clientWidth-active.offsetWidth)/2;
   };
@@ -101,12 +125,19 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     find('.bay-flat')?.remove();
     order=null;
   }
+  let displayed;
   function identify(){
     id=garage.selectedId;
     vehicle=garage.pageVehicles.find(v=>v.id===id);
     goal=carGoal(league,id);
-    const badge=goal.owned?'NV. '+carLevel(league.state,vehicle)+' · Aura +'+aura(league.state,id)+' %':'Sin desbloquear';
-    find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b> ${badge}</div><h2>${esc(modelName(id))}</h2>`;
+    const level=carLevel(league.state,vehicle),bonus=aura(league.state,id);
+    const prior=displayed?.id===id?displayed:null;
+    const meter=(name,label,value,max,from)=>`<span class="bay-gauge ${name}" ${from!=null&&value!==from?'data-changed':''}>
+      ${label}${carMeter(name==='rating'?'Nivel del coche':'Aura',value,max,from??0)}</span>`;
+    const badge=goal.owned?meter('rating','NV. '+level,level,101,prior?.level)+
+      meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):'Sin desbloquear';
+    displayed={id,level,bonus};
+    find('.bay-info').innerHTML=`<div><b>${vehiclePowerClass(vehicle)}</b>${badge}</div><h2>${esc(modelName(id))}</h2>`;
     find('.bay-stats').innerHTML=['Velocidad','Control','Derrape'].map((label,i)=>{
       const value=vehicle.stats[i];
       return `<div>${label}<b>${value.toFixed(1).replace('.',',')}</b><i style="--fill:${value*10}%"></i></div>`;
@@ -189,7 +220,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     const hint=message||(q.installed?'Instalado':goal.blocked?'En competición':q.required?'Requiere '+q.required
       :missing?goal.cards+' / '+goal.need+' cartas':short>0?'Faltan '+short+' CR':q.milestone?goal.need+' cartas':'');
     const current=carLevel(league.state,vehicle),change=3*(grade-slot.grade);
-    find('.bay-info > div').innerHTML=`<b>${vehiclePowerClass(vehicle)}</b> NV. ${current}${change?'<em> → '+(current+change)+'</em>':''}`;
+    const rating=find('.bay-gauge.rating');
+    rating.querySelector('em')?.remove();
+    if(change)rating.querySelector('.car-meter').insertAdjacentHTML('beforebegin',`<em> → ${current+change}</em>`);
     const effect=(gain(i,grade)/10).toLocaleString('es-ES');
     tray.innerHTML=header(part.name,'upgrade','Volver a mejoras')+grid(cards)+
       `<div class="bay-confirm" aria-live="polite"><div class="bay-note">${part.stat} +${effect} % <strong>${esc(hint)}</strong></div>`+
@@ -365,7 +398,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     preview(value);
   },{signal:abort.signal});
   overview();
-  return {select,neighbor,back:backToCars,upgrades,get busy(){return busy;},get editing(){return !!mode;},
+  return {select,neighbor,back:backToCars,upgrades,skins(){openCategories();customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
     dispose(){
       abort.abort();observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}

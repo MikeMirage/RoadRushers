@@ -84,7 +84,7 @@ import './driver-home.css';
 import './club-motion.css';
 import {mountCarCollection,updateCarChoice} from './race-setup-ui.js';
 import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeActions} from './driver-home.js';
-import {nextDrive,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
+import {modelName,nextDrive,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
 import {animateReward} from './club-motion.js';
 import './club-workshop.css';
 import './club-setup.css';
@@ -96,6 +96,9 @@ import { loadPaint, savePaint, selectedPaint, newPaints, applyRacingPaint } from
 
 import { createShop,shopShell } from './garage-shop.js';
 import './garage-shop.css';
+import './paddock.css';
+import {paddock} from './paddock-ui.js';
+import {collect,buyPack} from './season.js';
 import { renderStudioPanel } from './vehicle-collection-ui.js';
 import { renderPlayground,renderHomeCarLink } from './playground-ui.js';
 import { PLAYGROUND_KEY,loadPlayground,savePlayground,normalizePlayground,resolvePlayground,playgroundTracks } from './playground.js';
@@ -142,12 +145,12 @@ window.addEventListener('popstate',()=>{historyGuard=false;if(historyRemoving){h
 function raceSetupVehicles(){if(testSetup)return VEHICLES;const e=eventPreparation&&league.event(eventPreparation.id),run=e&&entryFor(league,e.id);return e?.loaner?VEHICLES.filter(v=>v.id===e.loaner):VEHICLES.filter(v=>league.owns(v.id)&&(!run?.vehicleId||v.id===run.vehicleId));}
 function rememberLeagueOrigin(selector){leagueOrigin=leaguePage;leagueReturn={scroll:$('playground-hub').scrollTop,selector};}
 function leaveLeagueDetail(){leaguePage=leagueOrigin;leagueSelection=null;refreshPlayground();if(leagueReturn){$('playground-hub').scrollTop=leagueReturn.scroll;document.querySelector(leagueReturn.selector)?.focus({preventScroll:true});}}
-function prepareQuick(vehicleId,practice=false,invite=null,direct=false){
+function prepareQuick(vehicleId,practice=false,invite=null,direct=false,trackId){
   invitedRace=invite;
   testSetup=false;quickBriefing=!practice;eventPreparation=null;leagueAttempt=null;workshopLoaner=null;
   const current=vehicleId||playgroundOptions.vehicleId;
   Object.assign(playgroundOptions,freeGrid(league.owns(current)?current:league.state.owned[0],
-    practice?playgroundOptions.trackId:invite?.trackId));
+    practice?playgroundOptions.trackId:invite?.trackId??trackId));
   if(practice)playgroundOptions.mode='practice';
   if(direct){
     quickBriefing=false;
@@ -326,7 +329,7 @@ function syncDay(){
   const day=league.today();
   if(renderedDay===day)return;
   if(showingToday)openToday();
-  else if(!pilotDialog&&isJourneyRoot())refreshPlayground();
+  else if(!pilotDialog&&leaguePage==='time-attack'&&(isJourneyRoot()||['home','pass','store'].includes(journeyView)))refreshPlayground();
 }
 document.addEventListener('visibilitychange',syncDay);
 window.addEventListener('focus',syncDay);
@@ -539,6 +542,9 @@ function backFromMenu(){
   if(state==='finished'||state==='ready'){navigateJourney('career');return;}
   if(state==='hub'&&raceLaunching){vehicleLoadRequest++;raceLaunching=false;competition?.cancel();refreshPlayground();return;}
   if(state==='hub'&&leaguePage==='time-attack'&&competitionView==='daily'){setCompetitionView('local');return;}
+  if(state==='hub'&&leaguePage==='time-attack'&&['tracks','trials','modes'].includes(journeyView)){
+    navigateJourney(journeyView==='modes'?'home':'modes');return;
+  }
   if(state==='hub'&&!isJourneyRoot()){if(leagueSelection)leaveLeagueDetail();else if(['events','rankings','profile'].includes(leaguePage))navigateJourney('leagues');else navigateJourney('career');return;}
   if(state==='paused'){setState('running');return;}
   if(state==='running'||state==='countdown')pause();
@@ -815,7 +821,7 @@ function readJourney(){
   return {records,journey:deriveTimeAttackJourney({events:TIME_ATTACK_EVENTS,records})};
 }
 function navigateJourney(destination){
-  if(!['career','trials','tracks','leagues','garage','modes'].includes(destination)||state==='loading')return;
+  if(!['career','trials','tracks','leagues','garage','modes','home','pass','store'].includes(destination)||state==='loading')return;
   if(destination==='leagues')roadId=null;
   if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
   competitionView='local';competition?.cancel();
@@ -835,15 +841,16 @@ function refreshPlayground(){
     const {records,journey}=readJourney(),club=clubOverview(league);
     const ready=state!=='loading'&&!raceLaunching;
     renderedDay=league.today();
-    hub.innerHTML=journeyView==='career'
+    const pad=['home','pass','store'].includes(journeyView);
+    hub.innerHTML=pad?paddock(league,journeyView):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
       : renderJourneyHub({club,flat:world?.flat,events:TIME_ATTACK_EVENTS,selectedId:selectedTimeAttackId,records,journey,view:journeyView,touchMode:preferences.touchMode,paintId,paintSaved,ready,saveAvailable:timeAttackProgress.saveAvailable});
     // showSetup replaces this anchor on demand. Avoid building a hidden grid
     // of cars and circuits every time the player changes a paint or retries.
     hub.insertAdjacentHTML('beforeend',renderJourneyNavigation({active:journeyView,club}));
     hub.insertAdjacentHTML('beforeend','<div id="club-setup" class="hidden"></div>');
-    if(journeyView!=='career')hub.querySelector('.journey-header').outerHTML=driverHeader(league);
-    if(world?.flat&&journeyView!=='career'){
+    if(!pad&&journeyView!=='career')hub.querySelector('.journey-header').outerHTML=driverHeader(league);
+    if(!pad&&world?.flat&&journeyView!=='career'){
       hub.querySelector('.journey-header').insertAdjacentHTML('afterbegin','<span class="journey-label" style="order:1;margin-inline:auto">VISTA 2D</span>');
       hub.querySelector('.journey-settings').style.order=2;
     }
@@ -1153,7 +1160,7 @@ async function openGarage(inspectId,context,upgrade=false) {
         host.dataset.changed='true';
       }
     });
-    if(upgrade)shop.upgrades();
+    if(upgrade==='skin')shop.skins();else if(upgrade)shop.upgrades();
     updateInputPrompts();syncNavigation();
   }catch(error){
     if(stage.isConnected){console.error(error);toast('No se ha podido cargar el coche del garaje.');closeGarage();}
@@ -1625,6 +1632,26 @@ function setupInput(){
     if(e.target.closest('[data-pilot-today]')){openToday();return;}
     const trophy=e.target.closest('[data-claim-trophy]')?.dataset.claimTrophy;
     if(trophy){await economyAction(()=>league.claimTrophy(trophy));return;}
+    if(e.target.closest('[data-daily-race]')){
+      const {invitation}=league.calendar();
+      prepareQuick(null,false,invitation.completed?null:invitation,false,invitation.trackId);return;
+    }
+    const link=e.target.closest('[data-shop-link]');
+    if(link){await openGarage('coda','hub',link.dataset.shopLink);return;}
+    const item=e.target.closest('[data-pass-claim],[data-pack]');
+    if(item){
+      if(economyBusy||item.disabled)return;
+      economyBusy=true;
+      const d=item.dataset,form=$('playground-form'),offset=form.scrollTop;
+      try{
+        const r=await league.execute(()=>d.pack?buyPack(league,+d.pack):collect(league,+d.passClaim,+d.season));
+        if(form.isConnected){refreshPlayground();$('playground-form').scrollTop=offset;}
+        audio.ui('confirm');
+        const cards=r.cards[0];
+        toast(r.credits>0?'+'+r.credits+' CR':'+'+cards.count+' cartas · '+(cards.id?modelName(cards.id):'Reserva'));
+      }catch(error){toast(error.message);}finally{economyBusy=false;}
+      return;
+    }
     const journeyDestination=e.target.closest('[data-journey-nav]')?.dataset.journeyNav;
     if(journeyDestination){navigateJourney(journeyDestination==='tracks'&&e.target.closest('[data-journey-navigation]')?'trials':journeyDestination);return;}
     const paint=e.target.closest('[data-racing-paint]')?.dataset.racingPaint;
@@ -1855,6 +1882,13 @@ async function init(){
     if(!world.flat)await world.loadCar(settings.vehicle);
     makeSession(true);startButton.disabled=false;
     $('loading-status').textContent=innerWidth<=760?'Mitad inferior izquierda / derecha · Ambas: freno':'← → / A D girar · Ambas: frenar · R reintentar';refreshPlayground();setState('hub');brandUI.setReady();lastFrame=performance.now();requestAnimationFrame(frame);
+    const entry=new URLSearchParams(location.search).get('abrir');
+    const destinations={garaje:'garage',pass:'pass',inicio:'home',tienda:'store'};
+    if(Object.hasOwn(destinations,entry))navigateJourney(destinations[entry]);
+    if(entry==='circuitos'){
+      if(world.flat)toast('El editor de circuitos necesita WebGL 2.');
+      else await openKit();
+    }
   }catch(error){brandUI.dismiss();console.error(error);$('fatal-error').classList.remove('hidden');$('error-message').textContent=`No se ha podido preparar la carrera. ${error.message}`;}
 }
 requestAnimationFrame(init);

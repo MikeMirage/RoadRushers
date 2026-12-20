@@ -1,3 +1,4 @@
+import {recordFinish} from './season.js';
 import {loadout,parts,partOffer,carLevel,aura} from './car-progression.js';
 /** Local economic authority. UI animation never grants currency. */
 import {localDay,readCalendar,calendarFor,trophyPrize,deliverCar} from './club-calendar.js';
@@ -199,7 +200,7 @@ export class League {
     medal=e.targets.filter(t=>best<=t).length;const prior=number(s.medals[e.id]);credits=Math.max(0,medal-prior)*150+(medal?50:0);xp=medal?15+Math.max(0,medal-prior)*25:0;s.medals[e.id]=Math.max(prior,medal);s.run=null;finished=true;
    }else{
     s.stats.races++;s.stats.wins+=position===1?1:0;s.stats.podiums+=position<=3?1:0;
-    if(a.eligible){xp=40+(position===1||a.count>2&&position<=3?20:0);s.validFinishes++;this.addCards(s,a.focus,2,awards);
+    if(a.eligible){xp=40+(position===1||a.count>2&&position<=3?20:0);s.validFinishes++;recordFinish(s,this.today());this.addCards(s,a.focus,2,awards);
      if(!s.claims.firstContract){this.addCards(s,'borough',4,awards);s.claims.firstContract=true;}
      if(s.validFinishes%5===0){const pool=VEHICLES.filter(v=>this.available(v.id,s));const target=pool[s.boxIndex++%pool.length];this.addCards(s,target.id,4,awards);}
     }

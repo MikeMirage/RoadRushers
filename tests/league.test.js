@@ -72,7 +72,7 @@ test('storage failure remains playable and receipt reports same wallet as state'
 test('UI keeps five destinations with direct league access, closing controls and gross/net before charging',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit'};
  const html=renderLeague(args),navigation=html.match(/<nav class="journey-navigation"[\s\S]*?<\/nav>/)?.[0];
- for(const name of ['Inicio','Crono','Ligas','Garaje','Modos'])assert(navigation.includes(name));
+ for(const name of ['Inicio','Competir','Garaje','Pass','Tienda'])assert(navigation.includes(name));
  assert.equal((navigation.match(/data-journey-nav=/g)||[]).length,5);
  for(const name of ['Ligas IA','Copas y retos','Perfil IA','Marcas IA'])assert(html.includes(name));
  assert(html.includes('Créditos, cartas, licencias y mejoras pertenecen a las carreras IA.'));

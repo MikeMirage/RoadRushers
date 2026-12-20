@@ -73,7 +73,7 @@ function focusCard(league) {
 }
 
 function header(league,page,detail) {
-  const tabs=[['home','Duelos','Ligas IA'],['events','Copas','Copas y retos'],['profile','Ruta','Perfil IA'],['rankings','Marcas','Marcas IA']];
+  const tabs=[['home','Duelos','Ligas IA'],['events','Copas','Copas y retos'],['profile','Progreso','Perfil IA'],['rankings','Marcas','Marcas IA']];
   const top=driverHeader(league)+(detail?detailHeader('Volver',detail.kind?'Cerrar competición':'Cerrar ficha del coche'):'');
   return `${top}${!detail && page!=='collection'?`<nav class="pit-tabs" aria-label="Ligas y trayectoria">${tabs.map(([id,label,title])=>`<button type="button" aria-label="${label} · ${title}" data-league-page="${id}" ${page===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav>`:''}`;
 }
@@ -335,7 +335,7 @@ function profile(league,selected,journey) {
       <label>Animación de premios<select data-economy-animations><option value="true" ${s.animations?'selected':''}>Activada</option><option value="false" ${s.animations?'':'selected'}>Reducida</option></select></label>
       ${btn('Exportar progreso de ligas IA','data-economy-export')}
       <h3>Últimos movimientos</h3>
-      ${s.ledger.slice(-8).reverse().map(r=>`<p>${esc(r.type==='daily'?'Premio diario':r.type==='trophy'?'Trofeo de liga':r.type==='vehicle_unlocked'?'Nuevo · '+carName(r.gift):r.type==='workshop'?'Taller · '+carName(r.vehicleId):r.type==='vehicle_upgraded'?'Mejora · '+carName(r.vehicleId):eventById(r.eventId)?.name||'Carrera libre')} · ${signed(r.credits)} CR${r.cards?.length?' · '+r.cards.reduce((n,c)=>n+c.count,0)+' cartas':''}</p>`).join('')||'<p>Tu primer premio aparecerá aquí.</p>'}
+      ${s.ledger.slice(-8).reverse().map(r=>`<p>${esc(r.type==='pass'?'Season Pass':r.type==='pack'?'Pack diario':r.type==='daily'?'Premio diario':r.type==='trophy'?'Trofeo de liga':r.type==='vehicle_unlocked'?'Nuevo · '+carName(r.gift):r.type==='workshop'?'Taller · '+carName(r.vehicleId):r.type==='vehicle_upgraded'?'Mejora · '+carName(r.vehicleId):eventById(r.eventId)?.name||'Carrera libre')} · ${signed(r.credits)} CR${r.cards?.length?' · '+r.cards.reduce((n,c)=>n+c.count,0)+' cartas':''}</p>`).join('')||'<p>Tu primer premio aparecerá aquí.</p>'}
     </details>
   </section></div>`;
 }
