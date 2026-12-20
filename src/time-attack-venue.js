@@ -382,6 +382,6 @@ export function buildTimeAttackVenue(world,circuit) {
   world.environment.add(root);
   root.updateMatrixWorld(true);
   root.traverse(node=>{node.matrixAutoUpdate=false;});
-  if(circuit.config.nordLoop)world.occlusion?.bind(root,circuit);
+  if(circuit.config.nordLoop||circuit.config.spring)world.occlusion?.bind(root,circuit);
   return update;
 }

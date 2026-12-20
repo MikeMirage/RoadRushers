@@ -1,7 +1,7 @@
 import { sandProfile } from './road-relief.js';
 import { rallyAnchor } from './rally-anchors.js';
 import { addTrestle,bridgeSite,timberCrossing,DECK_TOP } from './sahara-bridge.js';
-import { winterSites } from './winter-pass.js';
+import { winterSites,springSnow } from './winter-pass.js';
 import { dressPass } from './fjord-scenery.js';
 import { copperCanyon } from './copper-canyon.js';
 import { stageType, venueId, bankHeight } from './rally-stage.js';
@@ -59,6 +59,7 @@ export function setRallyLight(world,weather) {
   // Sun, upper and lower hemisphere, haze, key strength, fill, X/Y/Z, exposure.
   const [key,sky,bounce,mist,power,fill,x,y,z,exposure]=
     !place ? [0xffe3b2,0xe2f5ff,0x768254,0x8faaa1,3.1,2.6,-65,100,45,1.15] :
+    world.circuit?.config?.spring ? [0xffbb7a,0xa5c4ff,0xb48187,0xffccae,4.32,2.09,-82,46,52,1.06] :
     city ? [kind==='tokyo'?0xaccdff:0xffbdd8,0x9cc7ff,0xb76f93,kind==='tokyo'?0x273759:0x60456c,2.5,1.85,-86,68,41,1.08] :
     jungle&&!haze ? [0xffedc1,0xb6d7ec,0x78a685,0xffedbd,3.95,1.94,-47,74,84,1.09] :
     overcast ? [0xdeecff,0xd1e8ff,0x869ea4,haze?0xc9d6da:0x819ea9,2.05,2.66,-53,90,35,1.04] :
@@ -92,11 +93,13 @@ function groundField(circuit,stage,viaduct) {
   const {x:x0,z:z0}=box.min;
   // Sample the tyre path finely enough to resolve the short dune crests.
   const mountain=circuit.config.saharaRoute==='cumbre';
-  const step=viaduct?1.28:circuit.config.nord?1.63:mountain?2.06:circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
+  const spring=circuit.config.spring&&winterSites(circuit);
+  const step=viaduct?1.28:spring?1.89:circuit.config.nord?1.63:mountain?2.06:circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
   const w=Math.ceil((box.max.x-x0)/step)+1,h=Math.ceil((box.max.z-z0)/step)+1;
   const clear=new Float32Array(w*h).fill(46);
   const shelf=mountain?new Float32Array(w*h):null;
-  const passSide=circuit.config.nord?new Float32Array(w*h):null;
+  const thaw=spring?new Float32Array(w*h*3):null;
+  const passSide=!spring&&circuit.config.nord?new Float32Array(w*h):null;
   const trail=stage?new Float32Array(w*h*3):null;
   const heights=stage?new Float32Array(w*h):null;
   const dunes=circuit.config.saharaRoute?circuit.layout.sections.filter(s=>s.spec.id==='bumps'):[];
@@ -136,12 +139,17 @@ function groundField(circuit,stage,viaduct) {
         }
         trail[index*3]=side;trail[index*3+1]=half;
         const metres=(k+3*t)*circuit.length/circuit.count;
+        if(thaw){
+          thaw[index*3]=metres;
+          thaw[index*3+1]=springSnow(spring,metres);
+          thaw[index*3+2]=ramp(spring.tunel-2,spring.tunel+5,metres)*(1-ramp(spring.rampa-6,spring.rampa+2,metres));
+        }
         heights[index]=p.y+t*(end.y-p.y)+slope*side+bankHeight(stage,d,metres);
         if(relief&&d<-.35)heights[index]+=relief(metres,side,d,(end.y-p.y)/len);
       }
     }
   }
-  return {x0,z0,w,h,step,clear,trail,heights,wind,shelf,passSide};
+  return {x0,z0,w,h,step,clear,trail,heights,wind,shelf,passSide,thaw};
 }
 
 // A tiny seamless tile adds directional wind ripples on dunes and broken
@@ -406,13 +414,43 @@ const jungleReflection=`
 // The worn ribbon is a field on the terrain, not a second, hard-edged mesh.
 // Use world space for wind, with the lateral coordinate continuous across
 // the lap seam. Separate sets of tracks wander and overlap on the same soil.
-function paintTrail(material,type,relief,wet,clock,ice){
+// Wet, worn tarmac under melting snow. The same route-space attributes
+// place the paint through hairpins and the ceiling lamps through the bore.
+const thawRoad=`
+  float tarmac=(1.-smoothstep(-.26,.02,vTrail.z+.055*waves+.031*wind))*
+                (1.-smoothstep(.08,.97,vThaw.y+grit+.082*waves));
+  float puddles=smoothstep(.56,1.07,.72*breath+.36*waves+.36*wind+.54*grit+.09*abs(lateral));
+  float mottled=texture2D(map,vMapUv*3.3).r;
+  float aa=clamp(fwidth(lateral),.025,.32);
+  vec3 tar=vec3(.119,.143,.175)*(.91+.076*waves+.52*grit+.33*(mottled-.83)-.096*brushed);
+  vec3 reflection=mix(vec3(.22,.34,.52),vec3(.77,.61,.48),.55+.39*breath);
+  tar=mix(tar,reflection,puddles*(1.-vThaw.z)*.61);
+  float border=1.-smoothstep(.052,.072+aa,abs(vTrail.z+.54));
+  float center=(1.-smoothstep(.051,.066+aa,abs(lateral)))*(1.-smoothstep(1.46,1.71,abs(mod(vThaw.x,7.)-3.5)));
+  float opacity=clamp(.72+grit*2.4+wind*.1,.24,.91);
+  tar=mix(tar,vec3(.86,.85,.79),border*opacity);
+  tar=mix(tar,vec3(1.,.65,.13),center*opacity);
+  float slush=smoothstep(.22,1.3,vTrail.z+1.48+.21*wind+.28*waves+.19*breath+grit);
+  float driftBank=smoothstep(.36,.84,breath*.32+.36*waves+.29*wind+.37*grit);
+  float verge=(1.-smoothstep(.05,1.29,vTrail.z))*(1.-vThaw.y)*(1.-vThaw.z);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.175,.16)*(.85+.21*waves),verge*.79);
+  diffuseColor.rgb=mix(diffuseColor.rgb,tar,tarmac*(1.-slush*driftBank*(1.-vThaw.z)));
+`;
+
+const boreLight=`
+  float falloff=abs(mod(vThaw.x,8.)-4.);
+  float pool=exp(-falloff*falloff*.23)*smoothstep(.0,6.5,abs(lateral));
+  outgoingLight+=vThaw.z*vec3(.49,.67,1.)*(.035+.133*pool);
+  #include <opaque_fragment>`;
+
+function paintTrail(material,type,relief,wet,clock,ice,spring){
   const sand=type==='sand',snow=type==='snow';
   const tint=new THREE.Color(sand?'#ff9c4f':wet?'#a45f37':'#9dc1e4');
   if(sand)material.userData.bedTint=tint;
   const pools=wet&&puddleMap();
   if(wet)material.addEventListener('dispose',()=>pools.dispose());
-  material.customProgramCacheKey=()=> 'rally-ground-'+type+'-'+Number(relief)+'-'+Number(!!wet)+(ice?.lake?'-lake':'');
+  material.customProgramCacheKey=()=> 'rally-ground-'+type+'-'+Number(relief)+'-'+Number(!!wet)+(ice?.lake?'-lake':spring?'-spring':'');
+  material.userData.thaw=!!spring;
   material.onBeforeCompile=shader=>{
     if(relief||wet)shader.uniforms.bedTint={value:tint};
     if(ice){
@@ -430,6 +468,11 @@ function paintTrail(material,type,relief,wet,clock,ice){
       shader.uniforms.decalFrame={value:new THREE.Vector4(wet.x,wet.z,wet.normal.x,wet.normal.z)};
       shader.uniforms.poolTime=clock;
       shader.vertexShader='varying float waterY;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n waterY=position.y;');
+    }
+    if(spring){
+      shader.vertexShader='attribute vec3 aThaw; varying vec3 vThaw;\n'+shader.vertexShader
+        .replace('#include <uv_vertex>','#include <uv_vertex>\n vThaw=aThaw;');
+      shader.fragmentShader='varying vec3 vThaw;\n'+shader.fragmentShader;
     }
     shader.vertexShader='attribute vec3 aTrail; varying vec3 vTrail; varying vec2 vDune;\n'+shader.vertexShader
       .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -549,7 +592,9 @@ function paintTrail(material,type,relief,wet,clock,ice){
         wear=1.;slope=0.;
       `:''}
       ${wet?jungleFloor:'diffuseColor.rgb=mix(diffuseColor.rgb,worn,wear)*(1.-slope*.052);'}
+      ${spring?thawRoad:''}
     `);
+    if(spring)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',boreLight);
     if(wet)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',jungleReflection);
     if(sand&&relief)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',copperShade);
   };
@@ -583,9 +628,32 @@ function tileGround(root,land,w){
   }
 }
 
+// Extend the very same painted asphalt, lane dashes and grit onto the
+// raised deck. Its final cross-section ends exactly at the take-off line.
+function addLaunchDeck(root,circuit,span,material){
+  const n=Math.ceil((span.lip-span.start)/.7),pos=[],uv=[],rgb=[],trail=[],thaw=[],idx=[];
+  for(let i=0;i<=n;i++){
+    const m=span.start+(span.lip-span.start)*i/n,p=span.point(m),half=circuit.widthAt(m/circuit.length)/2;
+    for(const j of [-1,0,1]){
+      const side=j*half,x=p.x+side*p.normal.x,z=p.z+side*p.normal.z;
+      pos.push(x,p.y+.008,z);uv.push((x*.86-z*.51)/11,(z*.86+x*.51)/11);rgb.push(.83,.89,1);
+      trail.push(side,half,Math.abs(side)-half);thaw.push(m,0,0);
+      const k=pos.length/3-1;
+      if(i&&j>-1)idx.push(k-4,k-1,k-3,k-3,k-1,k);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  for(const [key,data] of Object.entries({position:pos,uv,color:rgb,aTrail:trail,aThaw:thaw}))
+    g.setAttribute(key,new THREE.Float32BufferAttribute(data,key==='uv'?2:3));
+  g.setIndex(idx);g.computeVertexNormals();
+  const mesh=new THREE.Mesh(g,material);
+  mesh.name='sol-viaduct';mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);
+}
+
 function makeTerrain(circuit,root,place,random) {
   const crossing=timberCrossing(circuit);
-  const pass=winterSites(circuit);
+  const spring=circuit.config.spring&&winterSites(circuit),pass=!spring&&winterSites(circuit);
+  const span=spring?.span;
   const viaduct=circuit.config.nordLoop?
     bridgeSite(circuit,circuit.layout.sections.find(s=>s.spec.kind==='bridge'),false):null;
   const bridges=crossing?[crossing]:[];
@@ -597,7 +665,7 @@ function makeTerrain(circuit,root,place,random) {
   }
   const stage=stageType(circuit.config);
   const wet=stage==='mud'&&place.wetland!==false;
-  const {x0,z0,w,h,step,clear,trail,heights,wind,shelf,passSide}=groundField(circuit,stage,viaduct);
+  const {x0,z0,w,h,step,clear,trail,heights,wind,shelf,passSide,thaw}=groundField(circuit,stage,viaduct);
   const loose=new THREE.Color(stage==='snow'?'#ecf7ff':stage==='sand'?'#ffc681':'#985532');
   const {kind,coastal,city}=place,desert=kind==='desert',fjord=kind==='fjord';
   const position=new Float32Array(w*h*3),rgb=new Float32Array(w*h*3),uv=new Float32Array(w*h*2),index=[];
@@ -645,7 +713,7 @@ function makeTerrain(circuit,root,place,random) {
     }else {
       y=(.45+wave)*(.5+rise*(kind==='pass'||fjord?10:4));
       const river=Math.abs(x-cx+Math.sin(z*.11)*3);
-      if(fjord&&!pass&&!viaduct)y=y*ramp(12,28,river)-2.2*(1-ramp(10,22,river));
+      if(fjord&&!pass&&!viaduct&&!spring)y=y*ramp(12,28,river)-2.2*(1-ramp(10,22,river));
       color.lerp(sand,ramp(.55,.8,wave)*.32);
     }
     if(city){
@@ -685,6 +753,28 @@ function makeTerrain(circuit,root,place,random) {
           const seat=height-.045+.17*ramp(width*.5-2,width*.5+2,v);
           const profile=THREE.MathUtils.lerp(lower,seat,crest)+wave*.14*crest*(1-crest);
           position[k*3+1]=THREE.MathUtils.lerp(position[k*3+1],profile,weight);
+        }
+      }
+      if(spring){
+        // A continuous crest below the five descending bends. The finish
+        // forecourt stays level so the terraces and fan zone seat cleanly.
+        const far=x<356?x*.694:x<844?255-.293*(x-356):x<1135?112:112-.147*(x-1135);
+        const plaza=ramp(spring.fiesta-15,spring.fiesta+42,thaw[k*3]);
+        const summit=Math.max(0,far)+10*wave+3.2*ripple;
+        const apron=heights[k]+(.47*ripple+1.35*wave)*ramp(1,8,d)*(1-plaza);
+        const high=thaw[k*3+2]*ramp(.7,9,d)*(1-ramp(19,38,d));
+        position[k*3+1]=THREE.MathUtils.lerp(apron,summit,ramp(9+11*plaza,43,d))+high*(15+4*ripple);
+        color.lerp(ridgeTint.setHex(0x415875),(.33+.24*wave)*ramp(1.4,8,d)*(1-plaza)+.3*high);
+        // The snowfield carries on below the actual deck. Carve a broad
+        // hollow with a rounded landing shoulder, never a vertical asphalt cut.
+        const m=thaw[k*3];
+        if(m>span.start&&m<span.land+6){
+          const out=ramp(span.start+3,span.start+55,m);
+          const depth=out*(1-ramp(span.lip-6,span.land-2,m))*(1-ramp(8,33,d));
+          position[k*3+1]-=depth*(8.9+1.6*wave);
+          const shadow=(1-ramp(-.6,1.4,Math.abs(trail[k*3]+out*6.4)-6.7))*out*(1-ramp(span.lip+1,span.land,m));
+          color.multiplyScalar(1-.68*shadow-.21*depth*(1-ramp(0,8,d)));
+          thaw[k*3+1]=Math.max(thaw[k*3+1],ramp(span.start+1,span.start+9,m));
         }
       }
       if(pass&&d>1){
@@ -786,9 +876,10 @@ function makeTerrain(circuit,root,place,random) {
       g.setAttribute('cove',new THREE.BufferAttribute(cove,3));
       g.setAttribute('ochre',new THREE.BufferAttribute(ochre,2));
     }
-    const iceU=176.13/circuit.length;
+    if(thaw)g.setAttribute('aThaw',new THREE.BufferAttribute(thaw,3));
+    const iceU=(spring?spring.bosque+75:176.13)/circuit.length;
     const ice=lake||stage==='snow'&&place.bankRelief!==false&&circuit.at(iceU,-circuit.widthAt(iceU)*.5-3.9);
-    paintTrail(mat,stage,(stage==='snow'||stage==='sand')&&place.bankRelief!==false,wet&&circuit.at(.31),root.userData.clock,ice);
+    paintTrail(mat,stage,(stage==='snow'||stage==='sand')&&place.bankRelief!==false,wet&&circuit.at(.31),root.userData.clock,ice,spring);
     mat.name='open-'+stage;
   }
   if(city){
@@ -807,11 +898,16 @@ function makeTerrain(circuit,root,place,random) {
   const land=new THREE.Mesh(g,mat);
   land.name='rally-terrain';land.receiveShadow=true;root.add(land);
   waterSheet(root,position,index,place,g);
-  if(crossing||viaduct)tileGround(root,land,w);
+  if(crossing||viaduct||spring)tileGround(root,land,w);
   if(crossing)addTrestle(root,crossing);
+  if(span)addLaunchDeck(root,circuit,span,mat);
 
   // Place props at the actual interpolated face, including steep dune slopes.
   function at(x,z,pigment,heightOnly=false,level) {
+    if(span){
+      const y=span.sample(x,z);
+      if(y!==null&&(level==null||level>y-1.7))return heightOnly?y:{height:y,d:circuit.nearest(x,z).distance-span.half};
+    }
     if(viaduct&&level>viaduct.height-1.5&&viaduct.onDeck(x,z)){
       return heightOnly?viaduct.height:{height:viaduct.height,d:Math.abs(z-viaduct.p.z)-viaduct.width/2};
     }

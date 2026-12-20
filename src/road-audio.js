@@ -17,7 +17,7 @@ const beds={
 export function roadFrame(pose,stage,base,geometry,override=false){
   const r=pose.rally,wood=pose.road?.wood??pose.wood,sink=pose.sink??r?.sink;
   const recovering=pose.recovering||pose.respawned||r?.penaltyLeft>0;
-  const surface=wood?'wood':!override&&stage?stage:base;
+  const surface=wood?'wood':!override&&(pose.road?.packed??pose.packed)<.5?'asphalt':!override&&stage?stage:base;
   return {surface,grounded:pose.grounded!==false&&!sink&&!recovering&&!pose.rollover&&!r?.roll,
     splash:sink&&!sink.falling&&!recovering?sink:null,heave:pose.heave,bodyRoll:pose.bodyRoll,bodyPitch:pose.bodyPitch,
     wheelFL:pose.wheelFL??r?.contacts?.[0],wheelFR:pose.wheelFR??r?.contacts?.[1],

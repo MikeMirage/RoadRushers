@@ -102,7 +102,7 @@ function receiveWeather(material,uniforms,sandy,snowy){
           outgoingLight=mix(outgoingLight,sandLight,dust*prlWeather.z*.68);
         }
       `:''}
-      ${snowy?snowLight:''}
+      ${snowy?material.userData.thaw?`if(vThaw.y>.15||vTrail.z>0.||vThaw.z>0.)${snowLight}`:snowLight:''}
       #include <opaque_fragment>
     `);
   };
@@ -244,6 +244,19 @@ export class EnvironmentLook{
     const {data,key,sky,bounce,mist}=this.passLight;
     const metres=(pose.progress??0)*w.circuit.length;
     const phase=T.MathUtils.smoothstep;
+    if(w.circuit.config.spring){
+      const tunnel=phase(metres,s.tunel-6,s.tunel+9)*(1-phase(metres,s.rampa-10,s.rampa+5));
+      const forest=phase(metres,s.bosque,s.bosque+30)*(1-phase(metres,s.cumbre,s.cumbre+21));
+      sun.intensity=b.sun*data.sun*.01*(1-.96*tunnel);
+      hemisphere.color.copy(sky).lerp(evening,.75*tunnel);
+      hemisphere.intensity=b.ambient*data.ambient*.01*(1-.65*tunnel);
+      w.alpineDusk=tunnel;
+      u.prlNight.value=tunnel;
+      u.prlBeam.value.set(pose.x,pose.z,Math.sin(pose.heading),Math.cos(pose.heading));
+      u.prlWeather.value.z=data.spindrift*.01*(.12+.43*forest+.5*phase(metres,s.esqui,s.esqui+26))*(1-tunnel);
+      this.flakes.geometry.setDrawRange(0,Math.round(BASE_FLAKES*data.flurry*.0012*forest));
+      return;
+    }
     const sunset=phase(metres,s.cima-66,s.valle+135);
     const night=phase(metres,s.valle+140,s.piedra-20);
     const squall=phase(metres,s.subida,s.cima)*(1-phase(metres,s.bajada,s.valle));

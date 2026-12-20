@@ -1,3 +1,4 @@
+import {smoothStep} from './rally-stage.js';
 import {presetConfig} from './track-pieces.js';
 
 const line=(length,widthFactorTo,rise=0)=>({id:rise?(rise>0?'ramp-up':'ramp-down'):'straight',length,rise,widthFactorTo});
@@ -55,12 +56,75 @@ export function winterLoop(){
     subtitle:'Circuito de nieve · Viaducto y horquilla'};
 }
 
+export const springSections={deshielo:'Deshielo',bosque:'Abetos',cumbre:'Cumbre',horquillas:'Horquillas',
+  tunel:'Túnel',rampa:'Salto',esqui:'Esquí',fiesta:'Après-ski'};
+
+export function firstLight(){
+  const pieces=[],markers={};
+  const add=(name,...list)=>{markers[name]=pieces.length;pieces.push(...list);};
+  add('salida',line(95),...sweep(-32,78,3),line(84,1,12),...switchSide(29,71,5),line(92,1,12));
+  add('deshielo',bend(-105,69,14),line(52,1,6),bend(-75,57,8),line(70,1,9),
+    ...sweep(-36,62,3),line(114,1,16),...sweep(31,60,3),line(99,1,12),
+    ...sweep(38,70,0),line(83,1),bend(180,49,13));
+  add('bosque',line(46,.82,5),...sweep(-46,57,0),line(85,.82),...sweep(-35,58,2),line(62,.82,8),...sweep(32,49,2),line(83,.83,8),
+    ...switchSide(48,51,4),line(30),...switchSide(-48,51,4),line(92,.86,11),bend(-180,48,12));
+  add('cumbre',line(65,.9,5),...sweep(38,59,1),line(85,1,10),...sweep(-33,67,2),line(76,1,4));
+  add('horquillas',bend(161,37,-11),line(190,1,-22),bend(-161,32,-10),line(178,1,-21),
+    bend(161,35,-10),line(193,1,-23),bend(-161,34,-9),line(194,1,-21),bend(161,38,-9),line(64,1,-7));
+  add('tunel',line(32),bend(-71,104),line(32));
+  add('rampa',line(97,1.04),{id:'gap-jump-short',launchLength:19,height:1.92,gapLength:9,landingLength:35});
+  add('esqui',line(117,1.8,-20),...sweep(30,79,-2),...sweep(-23,102,-4),line(115,1.92,-14),bend(62,108,-17),
+    ...switchSide(-36,90,-9),line(121,1.7,-19));
+  add('fiesta',line(115,1.25),line(84,1.13));
+  return {...presetConfig({id:'norway-sunrise',name:'Noruega · Primer sol',environmentTheme:'norway',pieces}),
+    closed:false,pointToPoint:true,spring:true,nord:markers,width:12,region:'NORUEGA',weather:'clear',
+    subtitle:'Del asfalto al descenso de esquí',difficulty:'Experto'};
+}
+
+// Road material, grip, snow spray and the sound of each contact share these
+// two snow lines. The landing is fully covered just beyond the broken deck.
+export function springSnow(s,m){
+  return smoothStep(s.bosque,s.bosque+20,m)*(1-smoothStep(s.cumbre-8,s.cumbre+37,m))
+    +smoothStep(s.span.lip+.4,s.span.land-2,m);
+}
+
+// The viaduct rises out of the tunnel. The far bank is a separate snow
+// slope several metres below the cantilever. Share the same profile between
+// the roadbed, suspension and shadow sampler, including in qualifying.
+function launchSpan(circuit,portal){
+  const gap=circuit.gaps[0],lip=gap.from*circuit.length,land=gap.to*circuit.length;
+  const start=portal+9,climb=68,height=6.4,origin=circuit.at(start/circuit.length);
+  const end=circuit.at(gap.from),half=circuit.widthAt(gap.from)/2;
+  const distance=(x,z)=>(x-origin.x)*origin.tangent.x+(z-origin.z)*origin.tangent.z;
+  const length=distance(end.x,end.z);
+  function lift(m){
+    return height*smoothStep(start,start+climb,m)*(1-smoothStep(lip,land,m));
+  }
+  function grade(m){
+    const t=(m-start)/climb;
+    return t>0&&t<1?6*height*t*(1-t)/climb:0;
+  }
+  function point(m){
+    const p=circuit.at(m/circuit.length);
+    p.y+=lift(m)-.14;
+    return p;
+  }
+  function sample(x,z){
+    const d=distance(x,z);
+    if(d<0||d>length||Math.abs((x-origin.x)*origin.normal.x+(z-origin.z)*origin.normal.z)>half+.2)return null;
+    const u=Math.max(0,(d-(gap.launchFrom-start))/(length-(gap.launchFrom-start)));
+    return origin.y-.14+lift(start+d)+(end.y-origin.y)*u*u;
+  }
+  return {start,lip,land,half,lift,grade,point,sample};
+}
+
 const sites=new WeakMap();
 export function winterSites(circuit){
   if(!circuit.config.nord)return null;
   if(!sites.has(circuit)){
     const markers={};
     for(const [k,i] of Object.entries(circuit.config.nord))markers[k]=circuit.layout.sections[i].from;
+    if(circuit.config.spring)markers.span=launchSpan(circuit,markers.rampa);
     sites.set(circuit,markers);
   }
   return sites.get(circuit);
@@ -68,7 +132,8 @@ export function winterSites(circuit){
 
 export function winterPracticeSection(circuit,key){
   const sites=winterSites(circuit);
-  if(!sites||!Object.hasOwn(winterSections,key))return null;
+  const sections=circuit.config.spring?springSections:winterSections;
+  if(!sites||!Object.hasOwn(sections,key))return null;
   const metres=sites[key];
-  return {metres,label:winterSections[key],speed:16,turn:0,offset:0,progress:metres/circuit.length};
+  return {metres,label:sections[key],speed:16,turn:0,offset:0,progress:metres/circuit.length};
 }

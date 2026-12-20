@@ -1,5 +1,5 @@
 import {saharaStages} from './sahara-stages.js';
-import {winterPass,winterLoop} from './winter-pass.js';
+import {winterPass,winterLoop,firstLight} from './winter-pass.js';
 import { TRACKS } from './config.js';
 import { KIT_PRESETS,presetConfig } from './track-pieces.js';
 import { makeRaceTrack } from './race.js';
@@ -11,7 +11,7 @@ import { COMMUNITY_TRACKS } from './community-tracks.js';
 export function availableRaceTracks(current){
   const tracks=[...TRACKS,...KIT_PRESETS.map(presetConfig),...COMMUNITY_TRACKS],base=current.raceBaseConfig||current;
   tracks.splice(tracks.findIndex(t=>t.id==='world-sahara')+1,0,...saharaStages());
-  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop());
+  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight());
   // Give dune and snow stages room for a pack. Explicit practice
   // widths are resolved later by makeRaceTrack, including custom layouts.
   for(const track of tracks){

@@ -1,3 +1,4 @@
+import { winterSites,springSnow } from './winter-pass.js';
 import { accumulateDamage,impairedVehicle,steeringShake } from './race-damage.js';
 import { sandProfile } from './road-relief.js';
 import { snowPatches, snowSurface, snowTyres } from './snowpack.js';
@@ -40,6 +41,7 @@ function slopeGrip(car,dt,grade,cross,fx,fz,blend){
 // circuits keep the unmodified route, including its varying width and gaps.
 function terrainSupport(route,type){
   const terrain=Object.create(route);
+  const spring=route.config.spring&&winterSites(route);
   const deck=(route.config.saharaRoute||route.config.nord||route.config.nordLoop)&&route.layout.sections.find(s=>s.spec.kind==='bridge');
   terrain.route=route;
   if(type==='sand')terrain.sandProfile=sandProfile(route);
@@ -49,10 +51,19 @@ function terrainSupport(route,type){
     const d=road.distance-route.widthAt(road.progress)/2;
     const m=road.progress*route.length;
     road.edgeDistance=d;
+    if(spring)road.packed=Math.max(springSnow(spring,m),smoothStep(-.35,1.45,d));
     const elevated=!!deck&&m>=deck.from&&m<=deck.to&&d<=.9;
     road.wood=elevated&&!route.config.nordLoop;
     road.viaduct=elevated&&!!route.config.nordLoop;
     road.terrainHeight=bankHeight(type,elevated?-3:d,m);
+    if(spring&&m>=spring.span.start&&m<spring.span.land){
+      const span=spring.span;
+      road.viaduct=d<=.2&&m<=span.lip;
+      if(road.viaduct||!road.supported){
+        road.terrainHeight=-.14+span.lift(m);
+        road.grade+=span.grade(m);
+      }
+    }
     road.y+=road.terrainHeight;
     return road;
   };
@@ -152,7 +163,7 @@ class RaceDrive extends DriveModel {
       input=Math.max(-1,Math.min(1,input+steeringShake(this)));
       this.vehicle=impaired;
     }
-    if(this.rally?.snow&&!this.homologated&&this.road.edgeDistance<=.2)this.vehicle=snowTyres(this.vehicle);
+    if(this.rally?.snow&&!this.homologated&&this.road.edgeDistance<=.2&&(this.road.packed??1)>.5)this.vehicle=snowTyres(this.vehicle);
     try{super.step(dt,input,surface,weather,pace,brake,throttle);}
     finally{this.vehicle=original;}
     if(this.respawned){
@@ -317,6 +328,18 @@ class RallyDrive extends RaceDrive {
     const road=this.road,r=this.rally,at=terrainSampler(this.circuit.route);
     const d=road.edgeDistance;
     r.rockSupport=false;
+    if((this.activeGap||road.gap)&&this.circuit.route.config.spring){
+      // Keep the nose above the receiving slope at touchdown. Unlike the
+      // velocity vector, chassis pitch is constrained by the front axle.
+      super.stepHeight(dt);
+      if(road.supported&&!this.respawned){
+        const clearance=Math.max(0,this.y-road.y);
+        const slope=Math.atan(road.grade||0);
+        const limit=Math.min(.27,clearance/2.1);
+        this.pitch=Math.max(slope-limit,Math.min(slope+limit,this.pitch));
+      }
+      return;
+    }
     if(!at||road.wood||road.viaduct||road.supported===false||this.activeGap||d<=0&&!r.airborne){
       r.mesh=false;r.airborne=false;r.bankRate=r.noseRate=0;
       return super.stepHeight(dt);
@@ -488,6 +511,7 @@ class RallyDrive extends RaceDrive {
     pose.rockStrike=this.rally.strike;
     pose.offRoad=this.rally.offTime>0;
     pose.edgeDistance=this.road.edgeDistance;
+    if(this.road.packed!=null)pose.packed=this.road.packed;
     pose.recovering=this.rally.penaltyLeft>0;
     return pose;
   }

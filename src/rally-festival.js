@@ -3,6 +3,7 @@ import {makeFeatherFlags} from './feather-flags.js';
 import {crowdModel} from './rally-camp.js';
 import {supporterMaterial,roadsideFans} from './rally-fans.js';
 import {eventPortal,eventPrints,grandstand,servicePark,inflatable,launchers} from './rally-event-kit.js';
+import {skiParty} from './ski-party.js';
 import {raceMessage} from './rally-led.js';
 import {resultWall} from './rally-finish.js';
 import {eventJets} from './rally-jets.js';
@@ -23,6 +24,7 @@ export function rallyFestival(world,circuit){
   const venue=world.environment.getObjectByName('time-attack-venue');
   const terrain=venue?.userData.rallyAt;
   const own=[],models=new Map(),local={};
+  let party;
   function glow(parent,color){
     const sprite=new T.Sprite(new T.SpriteMaterial({map,color,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
     parent.add(sprite);return sprite;
@@ -37,6 +39,7 @@ export function rallyFestival(world,circuit){
       return {height:Number.isFinite(point?.height)?point.height-p.y:0,d:point?.d??Math.abs(x)-half};
     };
     const floor=(x,z)=>sample(x,z).height;
+    if(finish&&circuit.config.spring)party=skiParty(world,area,half);
     const fans=roadsideFans(sample),solids=[];
     const sites=[],crowd=Array.from({length:6},()=>[]),cams=[],balloons=[];
     function seat(x,y,z,yaw,n,loose=false,photo=false){
@@ -51,6 +54,12 @@ export function rallyFestival(world,circuit){
       }
     }
     for(const s of [-1,1]){
+      if(finish&&party){
+        for(let i=0;i<51;i++){
+          const z=-23-i*1.22,x=s*(half+2.71+.73*Math.sin(i*9.2)**2);
+          seat(x,floor(x,z),z,-s*Math.PI/2,i+55,true,i%14===6);
+        }
+      }
       solids.push({x:(half+1.31)*s,z:gateZ,radius:1});
       for(const [i,z] of (finish?[-10,-1]:[-5,6]).entries()){
         // Keep a short gap behind the front row. The local relief test
@@ -135,6 +144,7 @@ export function rallyFestival(world,circuit){
       local.x=x*p.normal.x+z*p.normal.z;local.z=x*p.tangent.x+z*p.tangent.z;
       local.vx=pose.vx*p.normal.x+pose.vz*p.normal.z;local.vz=pose.vx*p.tangent.x+pose.vz*p.tangent.z;
       local.y=pose.y-p.y;local.sink=pose.sink;local.recovering=pose.recovering;
+      if(finish)party?.update(pose,local.z,fx,dt,reduced,screenAge);
       fans.update(local,dt);
       for(const {mesh,s} of balloons)mesh.rotation.z=.071*Math.sin(2.8*clock.value+s);
       cams.forEach(({actor,spot,flare},i)=>{
@@ -159,5 +169,5 @@ export function rallyFestival(world,circuit){
       if(document.body.dataset.rallyGrid!==grid)document.body.dataset.rallyGrid=grid;
     }
   }
-  return {update,updateGrid,prepareResult,hideResult,dispose(){map?.dispose();disposeSceneGroup(scene);}};
+  return {update,updateGrid,prepareResult,hideResult,broadcast:party?.broadcast,dispose(){party?.dispose();map?.dispose();disposeSceneGroup(scene);}};
 }

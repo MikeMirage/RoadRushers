@@ -389,7 +389,7 @@ export class DriftEffects {
   update(dt, drive, running, surface, config, sun, keyColor, terrainAt, alpha=1) {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
-    const stage=stageType(config);
+    const stage=drive.packed<.5?null:stageType(config);
     if(stage)surface=stage==='snow'?'ice':stage;
     const loose=drive.inWater?ROOST.water:ROOST[surface];
     const sand=surface==='sand',snow=stage==='snow';

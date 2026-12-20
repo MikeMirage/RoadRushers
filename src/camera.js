@@ -80,15 +80,22 @@ export class CameraRig {
     const turn=desired-this.travelHeading;
     this.travelHeading=initialize?desired:this.travelHeading+Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-6*dt));
     const pass=circuit.config?.nord&&winterSites(circuit);
-    let lake=0,overlook=0,stone=0;
+    let lake=0,overlook=0,stone=0,bore=0,launch=0;
     if(pass){
       const m=u*circuit.length;
       const vista=(start,peak,leave,end)=>MathUtils.smoothstep(m,start,peak)*(1-MathUtils.smoothstep(m,leave,end));
-      lake=vista(pass.cascada-33,pass.cascada+34,pass.cascada+75,pass.cascada+122);
-      overlook=vista(pass.balcon-80,pass.balcon+65,pass.cima+52,pass.bajada+125);
-      stone=vista(pass.piedra-39,pass.piedra+32,pass.piedra+61,pass.piedra+122);
+      if(circuit.config.spring){
+        bore=vista(pass.tunel-62,pass.tunel-9,pass.rampa+11,pass.rampa+65);
+        launch=vista(pass.rampa+28,pass.rampa+96,pass.span.lip,pass.esqui+46);
+        overlook=vista(pass.rampa+14,pass.rampa+88,pass.esqui+665,pass.fiesta);
+        stone=.34*vista(pass.fiesta-30,pass.fiesta+60,pass.fiesta+119,pass.fiesta+181);
+      }else{
+        lake=vista(pass.cascada-33,pass.cascada+34,pass.cascada+75,pass.cascada+122);
+        overlook=vista(pass.balcon-80,pass.balcon+65,pass.cima+52,pass.bajada+125);
+        stone=vista(pass.piedra-39,pass.piedra+32,pass.piedra+61,pass.piedra+122);
+      }
     }
-    const yaw=this.travelHeading-.29*stone;
+    const yaw=this.travelHeading-.29*stone+.324*launch;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone);
     const lead=distance*(.133+.026*pace);
@@ -96,7 +103,17 @@ export class CameraRig {
     this.focus.x+=3.87*lake;
     this.look.copy(this.focus);
     this.position.set(-.793*sin,.61,-.793*cos).multiplyScalar(distance).add(this.look);
-    this.fov=initialize?46+4*pace:MathUtils.damp(this.fov,46+4*pace,4,dt);
+    // Drop inside the tunnel before the portal fills the chase view. The
+    // exit climbs back out in time to see the broken bridge and landing.
+    this.position.y-=launch*distance*.139;
+    if(bore){
+      this.position.x+=bore*(drive.x-sin*8.7-this.position.x);
+      this.position.y+=bore*((drive.y||0)+3.61-this.position.y);
+      this.position.z+=bore*(drive.z-cos*8.7-this.position.z);
+      this.look.y+=.28*bore;
+    }
+    const aperture=46+4*pace+11*bore;
+    this.fov=initialize?aperture:MathUtils.damp(this.fov,aperture,4,dt);
     this.mode='chase-high';this.initialized=true;
     return this;
   }

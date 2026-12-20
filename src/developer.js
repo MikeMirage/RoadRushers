@@ -1,6 +1,6 @@
 import {playgroundTracks,resolvePlayground} from './playground.js';
 import {atlasSections} from './sahara-stages.js';
-import {winterSections} from './winter-pass.js';
+import {winterSections,springSections} from './winter-pass.js';
 import {circuitPreview} from './circuit-preview.js';
 import {clubIcon} from './club-ui.js';
 import {garageSections} from './garage-order.js';
@@ -13,6 +13,7 @@ const routes=[
   ['sahara-cumbre','Ascenso y descenso · 4 min aprox.'],
   ['norway-cascade','Del hielo al pueblo · 3–4 min'],
   ['norway-eight','Viaducto, horquilla y cambios de rasante'],
+  ['norway-sunrise','Amanecer, horquillas y salto · 4 min'],
   ['world-norway','Noruega · Nieve y placas de hielo'],
   ['world-sahara','Curvas rápidas y dunas'],
   ['sahara-palmeral','Puente de madera y salto'],
@@ -35,7 +36,7 @@ export function developerCourses(){
 // custom track with a colliding id, or replace the player's usual grid.
 export function developerPractice(trackId,sector,vehicleId){
   const route=developerCourses().find(r=>r.id===trackId);
-  if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(route.track.nord?winterSections:atlasSections,sector)))return null;
+  if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(route.track.spring?springSections:route.track.nord?winterSections:atlasSections,sector)))return null;
   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
     camera:'chase-high',weather:'track',surface:'track',width:'original',pace:'normal',laps:1},[route.track]);
   if(prepared.error||prepared.settings.vehicle.id!==vehicleId)return null;
@@ -64,7 +65,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15){
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':'3 vueltas'} ${clubIcon('arrow-right')}</button>
     <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button></div>`;
-  const [atlas,pass,loop,...circuits]=developerCourses();
+  const [atlas,pass,loop,sol,...circuits]=developerCourses();
   return `<div class="dev-menu">
     <div class="dev-heading">
       <button type="button" data-journey-nav="${back}" aria-label="Volver">${clubIcon('arrow-right')}</button>
@@ -83,18 +84,18 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15){
       </button>
       ${raceButton(loop)}
     </section>
-    <section class="dev-atlas dev-north">
-      <button type="button" data-dev-track="${pass.id}">
-        <img class="dev-art" src="${base}assets/prl/courses/norway-cascade.webp" alt="">
+    ${[[sol,springSections],[pass,winterSections]].map(([run,sections])=>`<section class="dev-atlas dev-north">
+      <button type="button" data-dev-track="${run.id}">
+        <img class="dev-art" src="${base}assets/prl/courses/${run.id}.webp" alt="">
         <span>NORUEGA · WIP</span>
-        <strong>${pass.title}</strong>
-        <small>${pass.length} km · ${pass.description}</small>
+        <strong>${run.title}</strong>
+        <small>${run.length} km · ${run.description}</small>
         <b>Práctica libre · Tu fantasma ${clubIcon('arrow-right')}</b>
       </button>
-      ${raceButton(pass)}
-      <h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(winterSections).map(([key,label])=>
-        `<button type="button" data-dev-track="${pass.id}" data-sector="${key}">${label}</button>`).join('')}</div>
-    </section>
+      ${raceButton(run)}
+      <h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(sections).map(([key,label])=>
+        `<button type="button" data-dev-track="${run.id}" data-sector="${key}">${label}</button>`).join('')}</div>
+    </section>`).join('')}
     <section class="dev-atlas">
       <button type="button" data-dev-track="${atlas.id}">
         <img class="dev-art" src="${base}assets/prl/courses/world-sahara.webp" alt="">

@@ -365,6 +365,7 @@ export class World {
     this.updateShadows(dt,drive,running);
     const focus=this.renderPipeline.aperture&&this.effectsEnabled&&cameraMode==='chase-high'
       ? this.camera.position.distanceTo(this.car.position) : 0;
+    this.rallyFilm?.festival?.broadcast?.();
     this.renderPipeline.render(dt,focus);
   }
 

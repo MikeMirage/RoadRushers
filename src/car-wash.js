@@ -37,7 +37,7 @@ export class RaceDust{
   }
   step(car,dt,settings){
     if(!this.id)return;
-    const surface=settings.surface==='track'&&car.rally?.type||
+    const surface=settings.surface==='track'&&!(car.road?.packed<.5)&&car.rally?.type||
       car.circuit.surfaceAt(car.road.progress,settings.surface);
     const dose=dustDose(car,dt,surface,settings.weather);
     if(!dose)return;

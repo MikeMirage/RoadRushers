@@ -80,7 +80,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
 
 
 // Rendered with the game's road, scenery and vehicles. Custom tracks keep their own SVG.
-const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
+const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
 const briefs=new WeakMap();
 export function previewRacers(options,tracks,seed){
   const {circuit,settings,error}=resolvePlayground(options,tracks);
@@ -109,7 +109,7 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
     <button type="button" data-picker-back aria-label="Volver">×</button><h2>Elige coche</h2><span>${cards.length} aptos</span>
   </div>${progress}`);
   const track=tracks.find(t=>t.id===options.trackId)||tracks[0];
-  const photoId=track.saharaRoute?'world-sahara':track.nord?'norway-cascade':track.nordLoop?'norway-eight':track.id;
+  const photoId=track.saharaRoute?'world-sahara':track.spring?'norway-sunrise':track.nord?'norway-cascade':track.nordLoop?'norway-eight':track.id;
   const photo=coursePhotos.has(photoId)?(import.meta.env?.BASE_URL??'/')+'assets/prl/courses/'+photoId+'.webp':'';
   const svg=setup.querySelector('.setup-map-svg').innerHTML;
   grid.insertAdjacentHTML('afterend',`<div class="race-photo">

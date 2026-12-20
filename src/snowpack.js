@@ -60,7 +60,9 @@ export function snowSurface(car,base){
     const z=car.road.progress*route.length-(span.from+span.to)*.5;
     patch=Math.max(patch,.72*(1-smoothStep(.44,1.06,Math.hypot(car.road.offset*.15,z*.061))));
   }
-  r.snow.ice=patch;
+  const packed=car.road.packed??1;
+  r.snow.ice=patch*packed;
   r.snow.surface.grip=Math.min(base.grip,7.45-4.65*patch);
+  if(packed<1)r.snow.surface.grip+=(base.grip*.96-r.snow.surface.grip)*(1-packed);
   return r.snow.surface;
 }

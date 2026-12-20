@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {Circuit} from '../src/circuit.js';
 import {developerPractice,developerRace} from '../src/developer.js';
-import {winterSections,winterSites,winterPracticeSection} from '../src/winter-pass.js';
+import {springSections,winterSections,winterSites,winterPracticeSection} from '../src/winter-pass.js';
 import {TestPilot} from '../src/test-pilot.js';
 import {RaceSession,makeRaceTrack,resolveCarContacts} from '../src/race.js';
 import {RallyInteraction} from '../src/rally-interaction.js';
@@ -13,6 +13,7 @@ import {disposeSceneGroup} from '../src/basic-scene.js';
 import {EnvironmentLook} from '../src/environment-look.js';
 import {DriftEffects} from '../src/drift-effects.js';
 import {snowSurface} from '../src/snowpack.js';
+import {skiParty} from '../src/ski-party.js';
 import {RallyTape} from '../src/rally-tape.js';
 
 const dt=1/120;
@@ -155,4 +156,68 @@ test('Paso de la Cascada ranks a single downhill finish against fifteen rivals',
   assert.equal(race.player.tracker.completed,1);
   assert.equal(race.standings()[race.position-1],race.player);
   assert.ok(race.rivals.every(r=>r.tracker.absolute>.48));
+});
+
+test('Primer sol rises on a separate viaduct and lands on the lower ski slope',t=>{
+  const {settings}=developerPractice('norway-sunrise',null,'coda');
+  const {c,root,at}=venue(t,settings);
+  assert.ok(!c.closed&&c.length>6200&&c.length<6300);
+  assert.deepEqual(c.layout.errors,[]);
+  assert.equal(settings.weather,'clear');
+  const s=winterSites(c),{span}=s;
+  assert.equal(c.layout.sections.filter(r=>r.from>=s.horquillas&&r.to<=s.tunel&&r.spec.angle>120).length,5);
+  for(const key of Object.keys(springSections))assert.equal(winterPracticeSection(c,key).metres,s[key]);
+  for(const name of ['sol-viaduct','sol-girders','sol-vault','botany-cabins','botany-spruce'])
+    assert.ok(root.getObjectByName(name),name);
+  const car=createDrive(c,settings.vehicle);
+  for(const [m,packed] of [[700,0],[s.bosque+110,1],[s.tunel+18,0],[s.esqui+30,1]]){
+    car.reset(c,m/c.length);
+    assert.equal(car.road.packed,packed);
+  }
+  for(let m=span.start+2;m<span.lip;m+=1.5){
+    car.reset(c,m/c.length);
+    assert.ok(Math.abs(car.y-at.contactHeight(car.x,car.z,car.y))<.03);
+    assert.ok(Math.abs(car.y-span.point(m).y)<.03);
+  }
+  const p=span.point(span.lip-11);
+  assert.ok(p.y-at.contactHeight(p.x,p.z,-Infinity)>10);
+  assert.ok(span.point(span.lip).y-span.point(span.land).y>6);
+  assert.equal(span.sample(p.x+16*p.tangent.x,p.z+16*p.tangent.z),null);
+  const timer=new LapTracker(0,true),pilot=new TestPilot(c);
+  car.reset(c);
+  let time=null,air=0;
+  for(let i=0;i<265/dt&&!time;i++){
+    const a=pilot.input(dt,car,{weather:'clear'});
+    car.step(dt,a.steer,'track','clear','normal',a.brake,a.throttle??1);
+    if(car.activeGap)air=Math.max(air,car.airTime);
+    time=timer.step(dt,scoringProgress(car));
+  }
+  assert.ok(air>.9&&air<1.5);
+  assert.equal(car.recoveries,0);
+  assert.ok(time>=205&&time<=255);
+});
+
+test('ski finish only films the approach, hides the screen during capture and restores render state',t=>{
+  const scene=new T.Scene(),area=new T.Group(),shadowMap={autoUpdate:false,needsUpdate:true};
+  scene.add(area);
+  const old={},pose={x:0,y:0,z:-47,heading:0};
+  let target=old,captures=0;
+  const renderer={getRenderTarget:()=>target,setRenderTarget:v=>target=v,shadowMap,clear(){},
+    render(s,camera){
+      assert.equal(s,scene);
+      assert.ok(camera.isPerspectiveCamera);
+      assert.equal(area.getObjectByName('Après-ski · directo').visible,false);
+      assert.notEqual(target,old);captures++;
+    }};
+  const party=skiParty({renderer,scene},area,6);
+  t.after(()=>{party.dispose();disposeSceneGroup(scene);});
+  party.update(pose,-47,-1,1/60,false,-1);party.broadcast();
+  assert.equal(captures,1);
+  assert.equal(target,old);assert.equal(shadowMap.needsUpdate,true);
+  assert.ok(area.getObjectByName('Après-ski · fuegos').visible);
+  party.update(pose,-46,-1,1/60,false,-1);party.broadcast();
+  party.update(pose,2,.5,.21,true,.4);party.broadcast();
+  assert.equal(captures,1);
+  assert.equal(area.getObjectByName('Après-ski · directo').visible,false);
+  assert.equal(area.getObjectByName('Après-ski · fuegos').visible,false);
 });

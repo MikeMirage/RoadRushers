@@ -1,3 +1,4 @@
+import {dressSunrise} from './sol-scenery.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {firGeometry,frondMaterial} from './biome-foliage.js';
@@ -363,6 +364,10 @@ export function dressPass(circuit,root,ground,random){
   function rocks(m,side,d,r,h){
     const p=point(m,side,d);
     rock(p.x,p.z,r,h);
+  }
+  if(circuit.config.spring){
+    dressSunrise(circuit,root,ground,sites,random,{point,rocks,tree,cabins,add,finish});
+    return;
   }
   if(ground.viaduct){
     dressLoop(circuit,root,ground,random,add,point,rocks,tree);
