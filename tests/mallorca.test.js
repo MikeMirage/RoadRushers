@@ -9,6 +9,9 @@ import {mallorcaCourses,mallorcaSites,mallorcaSections,mallorcaSection,mallorcaG
   mallorcaContactHeight,mallorcaPracticeSection,mallorcaWeather,mallorcaWind,mallorcaAmbience,
   lightningPulse} from '../src/mallorca-stage.js';
 import {islandCue,IslandPlayer} from '../src/mallorca-audio.js';
+import {TestPilot} from '../src/test-pilot.js';
+import {registerWater} from '../src/rally-water.js';
+import {registerBoulders} from '../src/rally-boulders.js';
 import {buildVenueBackdrop} from '../src/time-attack-venue.js';
 
 const routes=mallorcaCourses().map(t=>new Circuit(t));
@@ -112,5 +115,24 @@ test('the three local scenes expose spectators, seabirds, landmarks and independ
     assert.equal(!!root.getObjectByName('tramuntana-hojarasca'),i===1);
     assert.ok(root.userData.rallyProps.length>30);
     assert.ok(root.userData.forest.u.skogWet);
+  }
+});
+
+test('powerful rivals keep a steering reserve in both directions at Albercutx',()=>{
+  const root=buildVenueBackdrop(cape),dt=1/120;
+  registerWater(cape,root.userData.rallyAt);
+  for(const id of ['velo','c7-sport']){
+    registerBoulders(cape,root.userData.rallyProps);
+    const {settings:s}=developerPractice(cape.config.id,null,id);
+    const car=createDrive(cape,s.vehicle),pilot=new TestPilot(cape);
+    let peak=0;
+    for(let i=0;i<150/dt&&car.road.progress*cape.length<2300;i++){
+      const a=pilot.input(dt,car,s);
+      car.step(dt,a.steer,s.surface,s.weather,s.pace,a.brake);
+      peak=Math.max(peak,car.speed);
+    }
+    assert.ok(car.road.progress*cape.length>=2300,id);
+    assert.ok(peak>24,id);
+    assert.equal(car.recoveries,0,id);
   }
 });
