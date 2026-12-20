@@ -351,13 +351,15 @@ function roadCard(league,l,mission) {
   </section>`;
 }
 
+const deliveryButton=s=>s.welcome&&s.owned.includes(s.welcome.starter)?
+  btn('Revive la entrega','data-replay-starter aria-haspopup="dialog"',false,'camera'):'';
 const resetButton=()=>btn('Reiniciar progreso','data-reset-progress aria-haspopup="dialog"',false,'arrow-clockwise');
 export function progressPrompt(s,confirm){
   const cars=s.owned.length,races=s.stats.races;
   const stats=`<div class="reset-totals"><span><b>${cars}</b>${cars===1?'coche':'coches'}</span>
     <span><b>${races}</b>${races===1?'carrera':'carreras'}</span><span><b>${cr(s.credits)}</b>CR</span></div>`;
   if(!confirm)return `<span class="pilot-kicker">Perfil de piloto</span><h2 id="pilot-title">${esc(s.name)}</h2>
-    ${stats}<div class="reset-actions">${resetButton()}</div>`;
+    ${stats}<div class="reset-actions">${deliveryButton(s)}${resetButton()}</div>`;
   return `<span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
     <h2 id="pilot-title">¿Reiniciar progreso?</h2>${stats}
     <div id="reset-description">
@@ -394,6 +396,7 @@ function profile(league,selected,journey) {
     ${rankCard(s)}
     ${teamPicker()}
     <div class="pit-stakes">${pair('Carreras',s.stats.races)}${pair('Victorias',s.stats.wins)}${pair('Experiencia',s.xp+' XP')}</div>
+    ${deliveryButton(s)}
     ${league.storage?.testMode?'<p>Sal del perfil de prueba para reiniciar tu partida.</p>':league.saved&&!league.readOnly?resetButton():''}
     ${targetXP ? `<section class="pit-block">
       ${heading('Licencia '+LICENSES[tier+1],tag(s.xp+' / '+targetXP+' XP'))}

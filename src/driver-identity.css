@@ -188,13 +188,13 @@ body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-s
 #driver-name-form input{font-size:16px;box-sizing:border-box}
 #driver-name-form button{justify-content:center;text-align:center}
 /* Keep the reset action visible but reserve red for the explicit confirmation. */
-.pit-driver-profile button[data-reset-progress]{
+.pit-driver-profile button:is([data-reset-progress],[data-replay-starter]){
   display:flex;align-items:center;gap:9px;width:100%;min-height:46px;
   padding:9px 13px;font:700 15px/1.2 "DM Sans",sans-serif;text-align:left;
   color:#f7faff;background:#18263b;border:1px solid #41526b;border-radius:9px
 }
-button[data-reset-progress] .club-icon{width:20px;height:20px}
-button[data-reset-progress] .club-icon:last-child{margin-left:auto;width:16px}
+button:is([data-reset-progress],[data-replay-starter]) .club-icon{width:20px;height:20px}
+button:is([data-reset-progress],[data-replay-starter]) .club-icon:last-child{margin-left:auto;width:16px}
 body dialog.pilot-dialog.progress-dialog[open][aria-labelledby]{
   width:min(92vw,410px);height:fit-content;max-height:calc(100dvh - 32px);inset:0;margin:auto;
   border:1px solid #425b7b;border-radius:18px;background:#0d192b;color:white
@@ -212,7 +212,7 @@ body dialog.pilot-dialog.progress-dialog>.pilot-scroll{padding:19px 15px 15px;ov
 .progress-dialog .reset-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:20px}
 .progress-dialog .reset-actions:has([data-reset-progress]){grid-template-columns:1fr}
 dialog.progress-dialog .reset-actions button{width:100%;min-height:48px;padding:10px 8px;font-size:15px;justify-content:center}
-.progress-dialog .reset-actions button[data-reset-progress]{display:flex;align-items:center;gap:9px}
+.progress-dialog .reset-actions button:is([data-reset-progress],[data-replay-starter]){display:flex;align-items:center;gap:9px}
 .progress-dialog .reset-actions button[data-confirm-reset]{background:#bd263f;border-color:#ff6b7b;color:#fff}
-.progress-dialog button:focus-visible,.pit-driver-profile [data-reset-progress]:focus-visible{outline:3px solid #9eeeff;outline-offset:3px}
+.progress-dialog button:focus-visible,.pit-driver-profile :is([data-reset-progress],[data-replay-starter]):focus-visible{outline:3px solid #9eeeff;outline-offset:3px}
 .progress-dialog .pilot-error:empty{display:none}

@@ -76,6 +76,27 @@ export function welcomeView(league,ready,message=''){
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
 
+// The grid already granted the car. Present that exact receipt on the first
+// visit to the gift screen, including a reload after crossing the line.
+export async function presentWelcomeGift(league,present,replay=false){
+  const s=league.state,w=s.welcome;
+  if(!w||!s.owned.includes(w.starter)||!replay&&(w.step!=='gift'||w.deliverySeen))return false;
+  const vehicle=VEHICLES.find(v=>v.id===w.starter);
+  if(!vehicle)return false;
+  // Even after the original receipt ages out of the ledger, the profile
+  // can replay the cinematic from the owned starter without a new award.
+  if(replay)return present(vehicle,{gift:w.starter},s);
+  const receipt=s.ledger.findLast(r=>r.welcome==='grid'&&r.gift===w.starter);
+  if(!receipt)return false;
+  const played=await present(vehicle,receipt,s);
+  if(!played)return false;
+  await league.execute(()=>{
+    if(league.state.welcome?.step==='gift'&&!league.state.welcome.deliverySeen)
+      league.transaction(next=>{next.welcome.deliverySeen=true;});
+  });
+  return true;
+}
+
 // Non-racing actions are committed once, including the optional motor purchase.
 export function welcomeAction(league,action){
   const s=league.state,w=s.welcome;
