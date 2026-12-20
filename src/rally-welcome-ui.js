@@ -53,12 +53,15 @@ export function renderRallyWelcome(vm){
       showTrack=true;
       break;
     case 'gift':
-      tag='¡Coche desbloqueado!';
-      title=carName;
-      summary='Tu primer coche ya está en el garaje. Estrénalo en la Copa de iniciación.';
-      details=fact('flag-checkered','2 mangas')+fact('users-three','4 coches');
-      primary=main('play','Ir a la copa · Gratis');
-      break;
+      // The delivery dialog covers this recovery surface synchronously.
+      // Do not show the car or another celebration before or after the film.
+      return `<section id="playground-form" class="rally-welcome rw-gift" aria-labelledby="rw-title">
+        <div class="rw-panel">
+          <h1 id="rw-title">Tu primer coche</h1>
+          <p>Tu ${carName} ya está en el garaje.</p>
+          ${main('reveal','Ver mi coche')}${action('play','Ir a la copa · Gratis')}
+        </div>
+      </section>`;
     case 'cup1':case 'cup2':
       tag='Copa de iniciación · '+(step==='cup1'?'1/2':'2/2');
       title=step==='cup1'?'Primera manga':'Última manga';
@@ -111,7 +114,7 @@ export function renderRallyWelcome(vm){
   if(canLeave&&step!=='done')options+=action('home','Dejarlo para más tarde','rw-home');
   const loan=step==='grid';
   const track=showTrack&&course&&vm.trackName?clubIcon('map-pin')+escape(vm.trackName):'';
-  const celebration=step==='gift'||step==='done';
+  const celebration=step==='done';
   return `<section id="playground-form" class="rally-welcome rw-${step}" aria-labelledby="rw-title">
     <div class="rw-stage">
       ${course?`<img class="rw-scenery${course==='world-sahara'?' rw-dunes':''}" src="${assets}courses/${course}.webp" alt="">`:''}
@@ -125,7 +128,7 @@ export function renderRallyWelcome(vm){
         ${celebration?'<i class="rw-confetti" aria-hidden="true"></i>':''}
         ${step==='duel'?`<img class="rw-rival" src="${renderCar(vm.rivalId)}" alt="Rival · ${escape(catalogSlot(vm.rivalId).name)}">`: ''}
         <img class="rw-car" src="${renderCar(car)}" alt="" fetchpriority="high">
-        ${step==='gift'||step==='duel'?'':`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
+        ${step==='duel'?'':`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
         ${vm.showProfile?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {driftingCar,lightsOn,traceStart,closeUp,slideStart,parked} from './drift-reveal.js';
+import {driftingCar,canvasLogo,lightsOn,traceStart,closeUp,slideStart,parked} from './drift-reveal.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {buildVehicle} from './vehicles.js';
 import {modelName} from './driver-journey.js';
@@ -244,7 +244,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
     <div class="delivery-level">${unlock?'':`<b>NV. ${priorScore} → ${receipt.score}</b>
       <span>${part.name} · ${part.stat} +${(gain(receipt.level-2,1)/10).toLocaleString('es-ES')} %</span>`}</div>
     <footer><div class="delivery-specs">${specs}</div>
-      <button class="delivery-accept" hidden>Aceptar <span>»</span></button></footer>
+      <button class="delivery-accept${receipt.welcome==='grid'?' to-cup':''}" hidden>${receipt.welcome==='grid'?'Ir a la copa · Gratis':'Aceptar'} <span>»</span></button></footer>
     <button class="delivery-skip" hidden>Omitir »</button>`;
   const find=s=>stage.querySelector(s),host=find('.delivery-world');
   const accept=find('.delivery-accept'),skip=find('.delivery-skip');
@@ -267,8 +267,13 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
     }
     if(!world){
       host.innerHTML=`<img src="${workshopThumb(vehicle.id,'meta')}" alt="">`;
+      if(unlock&&!reduced){
+        try{world=canvasLogo(host);}
+        catch(error){console.warn('Presentación 2D',error);}
+      }
     }
-    const wide=unlock?parked:1.38;
+    const flatLogo=unlock&&world&&!world.car;
+    const wide=flatLogo?4.55:unlock?parked:1.38;
     const fireworksFrame=fireworks(find('.garage-sky'));
     await new Promise(resolve=>{
       function ready(){
@@ -293,7 +298,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
           ready();
         }
       }
-      const beats=[[lightsOn,'ignite'],[traceStart,'trace'],[closeUp,'chips'],[slideStart,'drift']];
+      const beats=flatLogo?[[.2,'trace'],[3.85,'chips']]:[[lightsOn,'ignite'],[traceStart,'trace'],[closeUp,'chips'],[slideStart,'drift']];
       let cut=0;
       function tick(now){
         const t=Math.max(0,(now-start)/1000);
@@ -322,7 +327,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
       if(reduced||!world){finish(true);return;}
       if(unlock){
         stage.classList.add('covering');
-        stopEngine=cue(revealEngine,audio,world.car,{lightsOn,traceStart,closeUp,slideStart,parked});
+        if(world.car)stopEngine=cue(revealEngine,audio,world.car,{lightsOn,traceStart,closeUp,slideStart,parked});
       }else sound('burst');
       const start=performance.now();
       skip.hidden=false;

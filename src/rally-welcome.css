@@ -86,11 +86,13 @@ body #playground-hub:has(>.rally-welcome){
 .rally-welcome button:disabled{background:#242f44;color:#b2c4db;cursor:default}
 .rally-welcome button:focus-visible{outline:3px solid white;outline-offset:2px}
 .rally-welcome .rw-secondary:active:enabled{background:#234776}
-.rally-welcome:is(.rw-gift,.rw-done) .rw-stage{
+#playground-form.rally-welcome.rw-gift{display:flex;align-items:center;justify-content:center;background:#010309}
+.rally-welcome.rw-gift .rw-panel{align-self:center;width:min(100%,440px);flex:0 0 auto;text-align:center}
+.rally-welcome.rw-done .rw-stage{
   background:radial-gradient(ellipse at 50% 49%,#fff1a5,#d58925 17%,#81254c 42%,#291942 70%,var(--asphalt))
 }
-.rally-welcome:is(.rw-gift,.rw-done) .rw-scenery{opacity:.18;mix-blend-mode:luminosity}
-.rally-welcome:is(.rw-gift,.rw-done) .rw-car{object-position:center}
+.rally-welcome.rw-done .rw-scenery{opacity:.18;mix-blend-mode:luminosity}
+.rally-welcome.rw-done .rw-car{object-position:center}
 .rally-welcome .rw-confetti{
   position:absolute;inset:0;background:
     repeating-conic-gradient(from 16deg,#ffc951 0 5deg,transparent 5deg 22deg,#91eaff 22deg 25deg,transparent 25deg 49deg);
@@ -98,11 +100,9 @@ body #playground-hub:has(>.rally-welcome){
   transform:rotate(-9deg)
 }
 @media(prefers-reduced-motion:no-preference){
-  body:not([data-club-motion=off]) .rally-welcome:is(.rw-gift,.rw-done) .rw-confetti{animation:rw-burst .85s cubic-bezier(.09,.72,.2,1) both}
-  body:not([data-club-motion=off]) .rw-gift .rw-car{animation:rw-award .65s cubic-bezier(.13,.9,.23,1.08) both}
+  body:not([data-club-motion=off]) .rally-welcome.rw-done .rw-confetti{animation:rw-burst .85s cubic-bezier(.09,.72,.2,1) both}
 }
 @keyframes rw-burst{from{transform:scale(.1) rotate(-36deg);opacity:0}to{transform:scale(1.1) rotate(-9deg)}}
-@keyframes rw-award{from{opacity:0;transform:scale(.75) translateX(10%)}}
 @media(max-height:620px){
   .rally-welcome.rw-invite .rw-podium{flex-basis:119px}
 }

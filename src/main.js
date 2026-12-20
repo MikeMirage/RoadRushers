@@ -542,8 +542,12 @@ async function presentDelivery(vehicle,receipt,prior){
       document.body.append(stage);
       stage.showModal();
     }
-    const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage()]);
-    if(garageSurface==='home'){view.hide();garageSurface=null;}
+    const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage().catch(error=>{
+      if(!receipt.gift)throw error;
+      console.warn('Garaje 3D no disponible',error);
+      return null;
+    })]);
+    if(garageSurface==='home'){view?.hide();garageSurface=null;}
     await presentCar({stage,vehicle,receipt,view,audio,priorScore:carLevel(prior,vehicle),
       reduced:!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches});
   }catch(error){
@@ -1015,7 +1019,7 @@ async function showStarterDelivery(replay=false){
   economyBusy=true;
   try{
     const shown=await presentWelcomeGift(league,presentDelivery,replay);
-    if(!shown&&replay)toast('No se pudo abrir la presentación.');
+    if(!shown)toast('No se pudo abrir la presentación.');
   }catch(error){toast(error.message);}
   finally{
     economyBusy=false;
@@ -1029,6 +1033,7 @@ async function handleWelcome(action){
   if(state!=='hub'||raceLaunching||economyBusy||resultsSettling)return;
   const step=league.state.welcome?.step;
   if(!step)return;
+  if(step==='gift'&&action==='reveal')return showStarterDelivery();
   economyBusy=true;welcomeMessage='';
   for(const b of document.querySelectorAll('[data-welcome]'))b.disabled=true;
   try{

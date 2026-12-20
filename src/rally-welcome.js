@@ -45,6 +45,8 @@ export function validateWelcome(s){
     (!welcomeCars.includes(w.starter)&&(loan||w.starter!=='kafer'))||
     !loan&&!s.owned.includes(w.starter)||
     w.step.startsWith('open')&&!w.paid)throw Error('Progreso de bienvenida incompatible');
+  // Saves that already acknowledged the old interstitial go straight to the cup.
+  if(w.step==='gift'&&w.deliverySeen)w.step='cup1';
 }
 export function welcomeCourse(id){
   const course=currentCourses().find(t=>t.id===id);
@@ -76,23 +78,22 @@ export function welcomeView(league,ready,message=''){
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
 
-// The grid already granted the car. Present that exact receipt on the first
-// visit to the gift screen, including a reload after crossing the line.
+// The grid already granted the car. "gift" is the film itself, including
+// when returning after a reload. Only its final button opens the cup.
 export async function presentWelcomeGift(league,present,replay=false){
   const s=league.state,w=s.welcome;
-  if(!w||!s.owned.includes(w.starter)||!replay&&(w.step!=='gift'||w.deliverySeen))return false;
+  if(!w||!s.owned.includes(w.starter)||!replay&&w.step!=='gift')return false;
   const vehicle=VEHICLES.find(v=>v.id===w.starter);
   if(!vehicle)return false;
   // Even after the original receipt ages out of the ledger, the profile
   // can replay the cinematic from the owned starter without a new award.
   if(replay)return present(vehicle,{gift:w.starter},s);
-  const receipt=s.ledger.findLast(r=>r.welcome==='grid'&&r.gift===w.starter);
-  if(!receipt)return false;
+  const receipt=s.ledger.findLast(r=>r.welcome==='grid'&&r.gift===w.starter)??{welcome:'grid',gift:w.starter};
   const played=await present(vehicle,receipt,s);
   if(!played)return false;
   await league.execute(()=>{
-    if(league.state.welcome?.step==='gift'&&!league.state.welcome.deliverySeen)
-      league.transaction(next=>{next.welcome.deliverySeen=true;});
+    const current=league.state.welcome;
+    if(current?.step==='gift'&&current.starter===w.starter)welcomeAction(league,'play');
   });
   return true;
 }
