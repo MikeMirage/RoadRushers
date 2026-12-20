@@ -1,5 +1,6 @@
 import {voicing} from '../studio/p2/film-audio.js';
 import {motorLoops} from './engine-voice.js';
+import {garageIcon} from './garage-icons.js';
 import {parts,gain} from './car-progression.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {prepareCelebration} from './reveal-audio.js';
@@ -9,7 +10,8 @@ const percent=n=>(n?'+' : '')+(n/10).toLocaleString('es-ES')+' %';
 const stat=i=>i===1?'Fuerza de motor':parts[i].stat;
 export function compareUpgrade(i,from,to){
   const a=percent(gain(i,from)),b=percent(gain(i,to));
-  return '<span>'+stat(i)+' '+(from===to?a:a+' → <b>'+b+'</b>')+'</span>';
+  const symbol=garageIcon(['force','force','grip','steer'][i],19);
+  return `<span class="bay-compare" title="${stat(i)}">${symbol}<span class="sr-only">${stat(i)} </span>${a}${from===to?'':garageIcon('arrow',15)+'<span class="sr-only"> a </span><b>'+b+'</b>'}</span>`;
 }
 
 // Use the same crank loop as Cinema and driving, including the electric motor.
@@ -43,7 +45,7 @@ function meter(label,value,from,to,max){
     '<div style="--old:'+100*from/max+'%;--new:'+100*to/max+'%"><i></i><b></b></div></div>';
 }
 export async function showUpgrade({host,garage,audio,guided=false,step,from,grade,before,after,reduced}){
-  const part=parts[step],job=part.key==='tires'?'tool':part.key;
+  const part=parts[step],job=part.key==='differential'?'tool':part.key;
   const title=part.name+' '+part.names[grade];
   const voice=reduced?null:prepareCelebration(audio,false,true);
   const modal=document.createElement('dialog');

@@ -8,7 +8,9 @@ import {awardName,modelName,nextDrive,starterMotor} from './driver-journey.js';
 import {LEAGUES,LICENSES,licenseTier} from './league.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {trophyPrize} from './club-calendar.js';
-import {VEHICLES,TRACKS} from './game-catalog.js';
+import {VEHICLES} from './game-catalog.js';
+import {playerCourses} from './course-roster.js';
+import {FINISH_CARDS,DUEL_MASTERY,usefulCardsLeft} from './economy-config.js';
 
 const base=import.meta.env?.BASE_URL??'/';
 const art=file=>base+'assets/prl/'+file;
@@ -24,6 +26,8 @@ const launch=(label,attrs)=>`<button type="button" class="pilot-launch" ${attrs}
 export function routeSummary(league,m){
   const s=league.state;
   if(!m.next)return 'Última liga · '+m.points+' / '+m.level.masteryCap+' de dominio';
+  if(s.welcome)return [m.points+' / '+m.next.previousMastery+' dominio',
+    licenseTier(s)<m.next.tier?'Licencia '+LICENSES[m.next.tier]:''].filter(Boolean).join(' · ');
   const qualifies=s.owned.some(id=>vehiclePowerClass(VEHICLES.find(c=>c.id===id))===m.next.category);
   return [s.owned.length+' / '+m.next.owned+' coches',m.points+' / '+m.next.previousMastery+' dominio',
     licenseTier(s)<m.next.tier?'Licencia '+LICENSES[m.next.tier]:'',!qualifies?'Coche '+m.next.category.toUpperCase():''].filter(Boolean).join(' · ');
@@ -49,6 +53,25 @@ export function motorCard(league,{primary=false,showMeter=true}={}){
 
 function milestone(league,m){
   const {trophy,level,next}=m;
+  if(m.garage&&['duel','quick','event'].includes(m.kind)){
+    const {number,count,goal,remaining}=m.garage;
+    const hint=m.target?modelName(m.target.id)+' · '+(m.target.missing?m.target.count+' / '+m.target.need+' cartas':'Cartas completas'):
+      'Ver modelos y cartas';
+    return `<button type="button" data-league-page="collection" class="pilot-next pilot-target">${emblem('garage',46)}<div>
+      ${badge('Coche '+number+' · Garaje')}
+      ${meter('Carreras con premio',Math.min(count,goal),goal)}
+      <small>${esc(remaining?hint:'Carreras completadas · '+hint)}</small>
+    </div></button>`;
+  }
+  if(m.target&&['duel','quick'].includes(m.kind)){
+    const {id,count,need,finishes}=m.target;
+    return `<div class="pilot-next pilot-target">${car(id)}<div>
+      ${badge(league.state.owned.length===1?'Tu segundo coche':'Objetivo de garaje')}
+      ${meter(modelName(id),count,need)}
+      <small>+${FINISH_CARDS} cartas · ${finishes===1?'Última carrera':finishes+' carreras o menos'}</small>
+    </div></div>`;
+  }
+  if(m.second)return `<div class="pilot-next">${leagueCrest(level)}<div>${badge('Colección')}<strong>Tu segundo coche</strong><small>Se usarán ${m.target.need} cartas de ${esc(m.title)}. Conservas tus CR.</small></div></div>`;
   if(m.kind==='school')return `<div class="pilot-next">${car('borough')}<div>${badge('Primer objetivo')}<strong>Gana el ${esc(modelName('borough'))}</strong><small>Termina 3 carreras en cualquier puesto.</small></div></div>`;
   if(m.kind==='collect')return `<div class="pilot-next">${emblem('cup',52)}<div>${badge('A continuación')}<strong>${esc(m.then)}</strong><small>${m.level.index?'Suma coches para ascender.':'Compite contra un rival y gana dominio.'}</small></div></div>`;
   if(m.kind==='unlock'||m.kind==='target')return `<div class="pilot-next">${car(m.car)}<div>${badge(m.then||'En tu garaje')}<strong>${m.kind==='unlock'?'Listo para conducir':m.kind==='target'?'Consigue sus cartas':modelName(m.car)}</strong><small>${'Recoge tus premios en el garaje.'}</small></div></div>`;
@@ -84,8 +107,13 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const note=m.kind==='school'?'':m.reward;
   const invite=club&&!m.points;
-  const action=club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
-  const goal=m.kind==='collect'?meter('Cartas · '+modelName(m.car),m.count,m.need):m.kind==='duel'?meter('Dominio · '+m.level.name,m.points,m.level.masteryCap):'';
+  const rallyDuel=s.welcome&&m.kind==='duel';
+  const action=rallyDuel?'Preparar duelo · '+m.fee+' CR':club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
+  const goal=m.kind==='collect'||m.second?meter('Cartas · '+modelName(m.car),m.second?m.target.count:m.count,m.second?m.target.need:m.need):
+    m.kind==='duel'?meter('Dominio · '+m.level.name,m.points,m.level.masteryCap):'';
+  const stakes=rallyDuel?`<div class="pilot-risk" aria-label="Balance del duelo sin extras">
+    <span>Victoria <b>+${m.fee} CR</b></span><span>Derrota <b>−${m.fee} CR</b></span>
+    </div>`:'';
   const heroCar=m.car||s.run?.vehicleId||(m.kind==='school'?'coda':s.owned[0]);
   const quiet=league.saved?'':'<p class="pilot-hint" role="status">El progreso solo se guardará en esta sesión.</p>';
   return `<section id="playground-form" class="journey-home pilot-home" data-journey-content data-journey-view="guide" aria-label="Tu próximo paso">
@@ -97,8 +125,9 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
         <h1>${esc(m.title)}</h1>
       </div>
       <div class="pilot-brief">
-        ${club?'':'<p>'+esc(why)+'</p>'}${goal}
-        ${note?`<div class="pilot-value">${emblem(m.fee?'coin':m.kind==='school'?'star':m.car?'card':'flag',20)}${esc(note)}</div>`:''}
+        ${club&&!rallyDuel?'':'<p>'+esc(why)+'</p>'}${goal}
+        ${m.loaner?'<small>'+esc(modelName(m.loaner))+' · Préstamo de serie</small>':''}
+        ${stakes||(note?`<div class="pilot-value">${emblem(m.fee?'coin':m.kind==='school'?'star':m.car?'card':'flag',20)}${esc(note)}</div>`:'')}
         ${launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'))}
       </div>
     </section>
@@ -124,7 +153,7 @@ export function dailyContents(league){
     <ol class="pilot-stamps">${row}</ol>
     <p>${canClaim?'Si te saltas un día, conservas tu progreso.':visits%7?'Vuelve mañana para el siguiente regalo.':'Mañana empieza una nueva semana de premios.'}</p>
     ${canClaim?launch('Recoger '+awardName(reward),'data-get-gift="'+day+'"'):''}
-    ${canClaim&&reward.cards?`<p>Cartas para ${esc(modelName(league.state.focus))}</p>`:''}
+    ${canClaim&&reward.cards?`<p>${league.state.welcome&&usefulCardsLeft(league.state,league.state.focus)<reward.cards?'Las cartas sobrantes se reparten entre modelos de la misma rareza o pasan a la reserva.':'Cartas para '+esc(modelName(league.state.focus))}</p>`:''}
   </div><section class="pilot-event">
     <img src="${art(invitation.art)}" alt="">${emblem(invitation.completed?'check':'invite',36)}${badge(invitation.completed?'Evento completado':'Invitación · Solo hoy')}
     <h3>${invitation.title}</h3>
@@ -186,13 +215,14 @@ export function clubPass(league){
   const track=e.tracks[s.stats.races%e.tracks.length];
   const due=trophy.earned&&!trophy.claimed;
   const practice=starterMotor(league);
-  const name=TRACKS.find(t=>t.id===track)?.name;
+  const name=playerCourses().find(t=>t.id===track)?.name;
   const remaining=cap-points;
-  const low=Math.ceil(remaining/12),high=Math.ceil(remaining/6);
+  const win=Math.min(remaining,DUEL_MASTERY.win),finish=Math.min(remaining,DUEL_MASTERY.finish);
+  const low=Math.ceil(remaining/DUEL_MASTERY.win),high=Math.ceil(remaining/DUEL_MASTERY.finish);
   const distance=low===high?(low===1?'1 duelo':low+' duelos'):low+'–'+high+' duelos';
   const enroll=separateEntry(league)&&!entryFor(league,e.id);
   const prize=trophy.claimed?'Club completado':awardName(trophy);
-  const training=practice?.kind==='target'?'data-motor-target data-training aria-label="Entrenar gratis · Cartas para el Badlands"':'data-free-drive="'+(league.owns('borough')?'borough':'coda')+'"';
+  const training=practice?.kind==='target'?'data-motor-target data-training aria-label="Entrenar gratis · Cartas para el Badlands"':'data-free-drive="'+esc(s.welcome?.starter||(league.owns('borough')?'borough':'coda'))+'"';
   return `<div class="pilot-opening club-pass">
     <div class="club-banner">${duelShot(level)}<div class="duel-caption">${leagueCrest(level)}${badge(points?'Duelo · 1 carrera':'Invitación · 1 carrera')}
       <h2 id="pilot-title">Liga Club</h2></div></div>
@@ -205,13 +235,14 @@ export function clubPass(league){
       <div class="route-map">${meter('Dominio',points,cap)}
         <div class="route-steps">${[0,cap/2,cap].map((n,i)=>`<span class="${points>=n?'reached':''}">${['Debut',n+' puntos',n+' puntos'][i]}</span>`).join('')}</div>
         <p>${esc(prize)} · ${remaining>0?distance+' para el trofeo':'Trofeo alcanzado'}</p>
-        <p>${s.opened.includes(next.id)?'Liga Bosque abierta':'Para abrir Bosque · '+next.previousMastery+' puntos, '+next.owned+' coches y uno P1.'}</p>
+        <p>${s.opened.includes(next.id)?'Liga Bosque abierta':'Para abrir Bosque · '+next.previousMastery+(s.welcome?' de dominio.':' puntos, '+next.owned+' coches y uno P1.')}</p>
       </div>
       <div class="club-terms"><b>Entrada por duelo · ${cost} CR</b>
         <p>${esc(name)} · 1 vuelta contra IA. ${enroll?'La inscripción se cobra una sola vez.':'Solo pagas al confirmar.'}</p>
-        <p><b class="win-terms">Ganas</b> · +12 puntos y ${e.prizes[0]} CR (+${profit} netos)<br><b class="loss-terms">Pierdes</b> · +6 puntos y −${cost} CR<br>Empatas · +6 puntos y recuperas la entrada</p>
+        <p><b class="win-terms">Ganas</b> · +${win} puntos y ${e.prizes[0]} CR (+${profit} netos)<br><b class="loss-terms">Pierdes</b> · +${finish} puntos y −${cost} CR<br>Empatas · +${finish} puntos y recuperas la entrada</p>
       </div>
     </details>
+    ${s.welcome&&!due&&cost>0&&s.credits>=cost?`<p class="club-stake">${esc(name)} · 1 vuelta<br>Al salir te quedarán <b>${s.credits-cost} CR</b>. Si ganas, cobras ${e.prizes[0]} CR.</p>`:''}
     ${due?launch('Recoger trofeo','data-take-club'):cost>s.credits?
       `<p>Te faltan ${cost-s.credits} CR. Conservas tus ${points} puntos.</p>${launch('Correr gratis','data-free-drive')}`:
       enroll?launch('Inscribirme · '+cost+' CR',`data-club-setup data-league-enroll="${e.id}" data-revision="${s.revision}"`):
@@ -221,8 +252,9 @@ export function clubPass(league){
 }
 
 export function prizeActions(league,m,r){
+  if(m.second)return launch('Desbloquear '+m.title,'data-collect-car="'+esc(m.ref)+'"');
   if(m.kind==='unlock'&&m.ref==='borough')
-    return launch('Desbloquear gratis','data-collect-borough');
+    return launch('Desbloquear gratis','data-collect-car="borough"');
   const motor=starterMotor(league);
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const training=club&&r.eventId==='quick'&&motor&&motor.kind!=='target';

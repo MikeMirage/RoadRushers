@@ -1,6 +1,6 @@
 import {allowsPart} from '../studio/p2/power.js';
-import {cosmetics,auraFamily} from './car-progression.js';
-// One selection per order. The race's power upgrades keep their own prices and cards.
+import {cosmetics,auraFamily,performanceParts,tyreCompounds,equipmentCards} from './car-progression.js';
+// One selection per order. Factory exhausts support the flame effect too.
 import {installation,keyFor,palette,validateKit} from '../studio/p2/fitment.js';
 import {catalogSlot} from './catalog-slot.js';
 import {resolveWorkshopKit,purchaseWorkshopKit} from './workshop-vehicle.js';
@@ -22,7 +22,6 @@ export function quotePart(league,id,base,tint,key,value){
   const draft={...base};
   if(!paint)draft[key]=value;
   if(key==='label'&&value&&!base.lettering)draft.lettering=1;
-  if(key==='flame'&&value&&!base.exhaust)draft.exhaust=1;
   if(!allowsPart(model,key,id))throw Error('Componente de fábrica no modificable.');
   const kit=validateKit(model,draft,id);
   const applied=paint?tint[key]===value:same(base,kit);
@@ -32,8 +31,25 @@ export function quotePart(league,id,base,tint,key,value){
   const token=key+'='+value;
   // Cosmetic variants include any required supporting piece in the displayed price.
   const fresh=paint?!unlocked.includes(token):!!installation(id,model,base,kit,key).piece;
-  const included=!applied&&fresh&&league.state.packItems?.[key]===true;
-  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price:applied||!fresh||included||league.storage?.testMode&&league.state.testAccess?0:prices[key],revision:league.state.revision};
+  // A paid Semislick or Slick grade from the old card track also owns Slick.
+  const inherited=key==='tires'&&value===2&&league.state.components?.[id]?.tires?.owned>=2;
+  const included=!applied&&fresh&&!inherited&&league.state.packItems?.[key]===true;
+  const price=applied||!fresh||included||inherited||league.storage?.testMode&&league.state.testAccess?0:prices[key];
+  const cards=price?equipmentCards(key,value):0;
+  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price,cards,revision:league.state.revision};
+}
+
+// The grid only refits owned compounds. Never spend a pack or currency here.
+export function gridTyres(league,id){
+  if(!league.owns(id))return [];
+  const base=resolveWorkshopKit(id);
+  return tyreCompounds.map((_,i)=>quotePart(league,id,base,{},'tires',i))
+    .filter(q=>!q.price&&!q.included);
+}
+export async function refitTyres(league,id,value){
+  const q=gridTyres(league,id).find(q=>q.value===value);
+  if(!q)throw Error('Consigue estos neumáticos en el taller.');
+  if(!q.applied)await installPart(league,q);
 }
 
 // Use the original finish for each channel. Preview does not change the save.
@@ -57,12 +73,16 @@ export function installPart(league,order){
     const {id,base,tint,key,value,revision}=order;
     const storage=league.storage,prior=league.state;
     if(!league.owns(id))throw Error('Desbloquea el coche primero.');
+    // Tyres may be swapped between stages. The rest of the build is locked.
+    if(performanceParts[key]&&(prior.run?.vehicleId===id||league.activeRuns?.().some(r=>r.vehicleId===id)))
+      throw Error('Termina la competición antes de cambiar esta pieza.');
     if(!league.saved||!storage||league.readOnly)throw Error('No se puede guardar en este dispositivo.');
     if(revision!==prior.revision||JSON.parse(storage.getItem(LEAGUE_KEY))?.revision!==revision||
       !same(base,resolveWorkshopKit(id)))throw Error('El garaje ha cambiado. Vuelve a abrirlo.');
     const next=quotePart(league,id,base,tint,key,value);
-    if(next.included!==order.included||next.currency!==order.currency||next.price!==order.price||next.applied)throw Error('Selecciona la pieza de nuevo.');
+    if(next.included!==order.included||next.currency!==order.currency||next.price!==order.price||next.cards!==order.cards||next.applied)throw Error('Selecciona la pieza de nuevo.');
     if(next.price>prior[next.currency])throw Error(next.currency==='gems'?'Gemas insuficientes.':'Créditos insuficientes.');
+    if((prior.cards[id]||0)<next.cards)throw Error('Cartas del coche insuficientes.');
     const slot=keyFor(id),oldKit=storage.getItem(slot),oldColors=storage.getItem(CUSTOMIZATION_KEY);
     let receipt,colorsWritten=false;
     try{
@@ -85,8 +105,13 @@ export function installPart(league,order){
         s.carStyle??={};s.carStyle[id]=style.active;
         s.styleDefaults??={};s.styleDefaults[id]=style.defaults;
         if(next.included)delete s.packItems[key];
+        if(next.cards)s.cards[id]-=next.cards;
+        if(performanceParts[key]&&value){
+          s.equipment??={};
+          s.equipment[id]=[...new Set([...(s.equipment[id]||[]),next.token])];
+        }
         s[next.currency]-=next.price;
-        if(next.price)league.receipt(s,{type:'workshop',id:'fit-'+(revision+1),vehicleId:id,part:key,credits:0,gems:0,[next.currency]:-next.price,balanceAfter:s.credits,gemsAfter:s.gems});
+        if(next.price)league.receipt(s,{type:'workshop',id:'fit-'+(revision+1),vehicleId:id,part:key,cardsSpent:next.cards,credits:0,gems:0,[next.currency]:-next.price,balanceAfter:s.credits,gemsAfter:s.gems});
       });
       if(!league.saved)throw Error('No se pudo guardar el saldo.');
       return receipt?.piece;

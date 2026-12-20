@@ -1,5 +1,5 @@
 // Local calendar, no clock or store entitlement inferred from the UI.
-import {groups,acquisition,upgradeCardsFor} from './economy-config.js';
+import {groups,acquisition,usefulCardsLeft} from './economy-config.js';
 import {VEHICLES} from './game-catalog.js';
 import {garageClass} from './garage-order.js';
 const duration=28;
@@ -38,7 +38,7 @@ export function collect(league,index,expected){
 export const pack={cost:120,cards:4};
 export function buyPack(league,expectedDay){
   const day=league.today();
-  if(day!==expectedDay||league.state.packDay>=day||league.level('coda')>=5)
+  if(day!==expectedDay||league.state.packDay>=day||usefulCardsLeft(league.state,'coda')<pack.cards)
     throw Error('Oferta no disponible.');
   if(league.state.credits<pack.cost)throw Error('Créditos insuficientes.');
   return league.transaction(s=>{
@@ -50,7 +50,7 @@ export function buyPack(league,expectedDay){
   });
 }
 
-export const packExtras={neon:'Neón',flame:'Llamarada',wing:'Alerón',turbo:'Turbo visual'};
+export const packExtras={neon:'Neón',flame:'Llamarada',wing:'Alerón',turbo:'Turbo'};
 export const cardPacks=[
   {id:'small',name:'Small Pack',cost:150,models:1,each:4},
   {id:'medium',name:'Medium Pack',cost:450,models:2,each:7},
@@ -86,9 +86,7 @@ export function packPool(league,offer){
   const s=league.state;
   return Object.values(groups).flat().filter(id=>{
     if(!league.available(id)||!matchesPack(league,id,offer))return false;
-    const unlock=league.owns(id)?0:acquisition(id).cards;
-    const upgrades=upgradeCardsFor(s,id).slice(league.level(id)-1).reduce((a,b)=>a+b,0);
-    return unlock+upgrades-(s.cards[id]||0)>=offer.each;
+    return usefulCardsLeft(s,id)>=offer.each;
   });
 }
 
