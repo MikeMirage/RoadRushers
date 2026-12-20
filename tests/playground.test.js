@@ -48,8 +48,10 @@ test('all presets and a custom assembly are available together without duplicati
   const tracks=playgroundTracks();
   const stages=tracks.filter(t=>t.saharaRoute);
   assert.deepEqual(stages.map(t=>t.id),['sahara-palmeral','sahara-macizo','sahara-cumbre']);
-  assert.equal(tracks.length,TRACKS.length+KIT_PRESETS.length+COMMUNITY_TRACKS.length+stages.length);
-  for(const stage of stages)assert.equal(playgroundTracks(stage).length,tracks.length);
+  const winter=tracks.filter(t=>t.nord||t.nordLoop);
+  assert.deepEqual(winter.map(t=>t.id),['norway-cascade','norway-eight','norway-sunrise']);
+  assert.equal(tracks.length,TRACKS.length+KIT_PRESETS.length+COMMUNITY_TRACKS.length+stages.length+winter.length);
+  for(const stage of [...stages,...winter])assert.equal(playgroundTracks(stage).length,tracks.length);
   const custom=kitConfig(KIT_PRESETS[0].pieces,'Mi test','custom-test');assert.equal(playgroundTracks(custom).at(-1).id,custom.id);
   assert.equal(playgroundTracks(TRACKS[0]).length,tracks.length);
   const prepared=resolvePlayground({...DEFAULT_PLAYGROUND,trackId:custom.id},playgroundTracks(custom));assert.equal(prepared.settings.track.id,custom.id);
