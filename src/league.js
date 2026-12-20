@@ -10,6 +10,14 @@ import {League as LegacyLeague,EVENTS as OLD_EVENTS,licenseTier,nextLicense,LICE
 import {LEAGUES,leagueById,acquisition,upgradeCardsFor,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 export {licenseTier,nextLicense,LICENSES,LEAGUES,acquisition};
 export const LEAGUE_KEY='prl.league.v2';
+// Local progress only. Online identity, driver livery, settings and editor
+// documents have independent lifecycles, even on a shared Pages origin.
+const progressKeys=new Set([
+ 'prl.league.v1','roadrushers.career.v1','roadrushers.results.v1',
+ 'roadrushers.time-attack.v1','roadrushers.time-attack.paint.v1','roadrushers.time-attack-capture.v1',
+ 'roadrushers.customization.v1','prl.garage.favorites.v1'
+]);
+const progressPrefixes=['roadrushers.ghost.v1.','roadrushers.v3.','prl.p2.garage.1.'];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
 const validId=id=>VEHICLES.some(v=>v.id===id);
@@ -82,6 +90,45 @@ export class League {
  }
  // Web Locks serializes writers across tabs; synchronous revision check rejects stale UI.
  async execute(fn){return globalThis.navigator?.locks?globalThis.navigator.locks.request(LEAGUE_KEY,()=>fn()):fn();}
+ // Called under the same cross-tab lock as race settlements and purchases.
+ resetProgress(){
+  const store=this.storage,previous=this.state;
+  if(!this.saved||this.readOnly||store?.testMode||typeof store?.key!=='function')
+   throw Error('El reinicio solo está disponible en el perfil local guardado.');
+  const raw=store.getItem(LEAGUE_KEY);
+  if(!raw||number(JSON.parse(raw).revision)!==previous.revision)
+   throw Error('Tu partida ha cambiado en otra pestaña. Recarga antes de reiniciar.');
+  const next=extend(new LegacyLeague(null).state);
+  beginNewDriver(next);
+  next.name=previous.name;
+  next.animations=previous.animations;
+  // Never rewind the revision: a stale tab must not restore the old garage.
+  next.revision=previous.revision+1;
+  const removed=new Map();
+  for(let i=0;i<store.length;i++){
+   const key=store.key(i);
+   if(key&&(progressKeys.has(key)||progressPrefixes.some(prefix=>key.startsWith(prefix)))){
+    const value=store.getItem(key);
+    if(value!==null)removed.set(key,value);
+   }
+  }
+  const save=JSON.stringify(next);
+  try{
+   store.setItem(LEAGUE_KEY,save);
+   if(store.getItem(LEAGUE_KEY)!==save)throw Error();
+   for(const key of removed.keys()){
+    store.removeItem(key);
+    if(store.getItem(key)!==null)throw Error();
+   }
+  }catch{
+   try{
+    if(store.getItem(LEAGUE_KEY)!==raw)store.setItem(LEAGUE_KEY,raw);
+    for(const [key,value] of removed)if(store.getItem(key)===null)store.setItem(key,value);
+   }catch{throw Error('No se pudo restaurar toda la partida. Revisa el almacenamiento del dispositivo.');}
+   throw Error('No se pudo guardar el reinicio. Tu partida sigue intacta.');
+  }
+  this.state=next;
+ }
  owns(id){return this.state.owned.includes(id);}
  level(id){return this.state.levels[id]||1;}
  available(id,s=this.state){return s.opened.includes(acquisition(id).league)||s.owned.includes(id)||Boolean(s.claims[`contract-${id}`]);}

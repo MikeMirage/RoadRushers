@@ -72,6 +72,7 @@ export function welcomeView(league,ready,message=''){
     credits:s.credits,cards:s.cards[car]||0,level:league.level(car),place:w.place,
     grid:welcomeGrid(w,key),points:w.scores.player||0,qualified:w.qualified,challengeDone:w.challengeDone,
     entry:open.fee,time:w.time,paid:w.paid,ready,canLeave:step==='invite',
+    showProfile:step!=='duel'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
 

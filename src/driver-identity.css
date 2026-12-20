@@ -187,3 +187,32 @@ body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-s
 #driver-name-form label{grid-column:1/-1}
 #driver-name-form input{font-size:16px;box-sizing:border-box}
 #driver-name-form button{justify-content:center;text-align:center}
+/* Keep the reset action visible but reserve red for the explicit confirmation. */
+.pit-driver-profile button[data-reset-progress]{
+  display:flex;align-items:center;gap:9px;width:100%;min-height:46px;
+  padding:9px 13px;font:700 15px/1.2 "DM Sans",sans-serif;text-align:left;
+  color:#f7faff;background:#18263b;border:1px solid #41526b;border-radius:9px
+}
+button[data-reset-progress] .club-icon{width:20px;height:20px}
+button[data-reset-progress] .club-icon:last-child{margin-left:auto;width:16px}
+body dialog.pilot-dialog.progress-dialog[open][aria-labelledby]{
+  width:min(92vw,410px);height:fit-content;max-height:calc(100dvh - 32px);inset:0;margin:auto;
+  border:1px solid #425b7b;border-radius:18px;background:#0d192b;color:white
+}
+body dialog.pilot-dialog.progress-dialog>.pilot-scroll{padding:19px 15px 15px;overflow:auto}
+.progress-dialog .pilot-kicker{display:block;text-align:center;overflow-wrap:anywhere}
+.progress-dialog #pilot-title{font-size:clamp(28px,8vw,34px)!important;overflow-wrap:anywhere}
+.progress-dialog .reset-totals{display:flex;justify-content:space-around;margin:16px 0;background:#071020;border-radius:10px;padding:12px 0}
+.progress-dialog .reset-totals span{flex:1;min-width:0;color:#afd0ef;font:600 13px/1.3 'DM Sans',sans-serif}
+.progress-dialog .reset-totals span+span{border-left:1px solid #33445e}
+.progress-dialog .reset-totals b{display:block;color:#fff;font:italic 700 23px/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+.progress-dialog #reset-description{text-align:left}
+.progress-dialog #reset-description p{font-size:14px;color:#e6edfc}
+.progress-dialog #reset-description strong{display:block;color:#ffaaa7;font-size:14px}
+.progress-dialog .reset-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin-top:20px}
+.progress-dialog .reset-actions:has([data-reset-progress]){grid-template-columns:1fr}
+dialog.progress-dialog .reset-actions button{width:100%;min-height:48px;padding:10px 8px;font-size:15px;justify-content:center}
+.progress-dialog .reset-actions button[data-reset-progress]{display:flex;align-items:center;gap:9px}
+.progress-dialog .reset-actions button[data-confirm-reset]{background:#bd263f;border-color:#ff6b7b;color:#fff}
+.progress-dialog button:focus-visible,.pit-driver-profile [data-reset-progress]:focus-visible{outline:3px solid #9eeeff;outline-offset:3px}
+.progress-dialog .pilot-error:empty{display:none}

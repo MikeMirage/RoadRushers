@@ -159,3 +159,14 @@ body #playground-hub:has(>.rally-welcome){
 .rally-welcome .rw-stage:has(.rw-dunes)::before{
   background:linear-gradient(158deg,#140d29df,transparent 47%),linear-gradient(#17163966,transparent 39%,#1d0d200d 53%,var(--asphalt))
 }
+.rally-welcome .rw-podium button.rw-profile{
+  position:absolute;right:var(--gutter);bottom:0;min-height:44px;display:flex;align-items:center;gap:6px;
+  padding:8px 12px;color:#fff;background:#0b1829ed;border:1px solid #617a98;border-radius:9px;
+  font:700 14px/1 "DM Sans",sans-serif;touch-action:manipulation;cursor:pointer
+}
+.rally-welcome .rw-profile .club-icon{width:20px;height:20px}
+.rally-welcome .rw-podium:has(.rw-profile) .rw-model{right:calc(var(--gutter) + 90px);min-height:44px;flex-wrap:wrap;gap:2px 8px}
+@media(max-width:360px){
+  .rally-welcome .rw-podium button.rw-profile{padding-inline:8px}
+  .rally-welcome .rw-podium:has(.rw-profile) .rw-model{font-size:22px}
+}

@@ -76,7 +76,7 @@ import {upgradedVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-confi
 import {EconomyCelebration} from './economy-celebration.js';
 import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
 import {League,eventById,LEAGUES} from './league.js';
-import {renderLeague,renderReward,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
+import {renderLeague,renderReward,progressPrompt,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
 import {vehiclePowerClass} from './vehicle-regulations.js';
 import {TestPilot,testPilotEnabled,testSessionStorage} from './test-pilot.js';
 import { PerformanceStats, AdaptiveResolution } from './performance.js';
@@ -313,8 +313,18 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     <button type="button" data-pilot-close aria-label="Cerrar">×</button>
     ${!league.saved||testingWithAI?'<p class="pilot-hint" role="status">Solo esta sesión</p>':''}
     ${content}<p role="status" class="pilot-error"></p></div>`;
-  mountMetaBars(d,before,kind==='pass'?'leagues':undefined);
   const back=d.querySelector('[data-pilot-close]');
+  if(kind==='reset'||kind==='welcome-profile'){
+    const confirm=kind==='reset';
+    d.classList.add('progress-dialog');
+    if(confirm){
+      d.setAttribute('role','alertdialog');
+      d.setAttribute('aria-describedby','reset-description');
+    }
+    back.textContent=confirm?'Cancelar':'Volver';
+    back.removeAttribute('aria-label');
+    d.querySelector('.reset-actions').prepend(back);
+  }else mountMetaBars(d,before,kind==='pass'?'leagues':undefined);
   const primary=d.querySelector('.pilot-launch');
   if(kind==='race'&&primary){
     const row=document.createElement('div');
@@ -332,6 +342,8 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
   d.addEventListener('click',async e=>{
     const b=e.target.closest('button');
     if(!b||economyBusy)return;
+    if(b.hasAttribute('data-reset-progress')){openProgressPrompt(true);return;}
+    if(b.hasAttribute('data-confirm-reset')&&kind==='reset'){await confirmProgressReset(d);return;}
     if(b.matches('[data-motor-target],[data-motor-detail],[data-free-drive]')){await motorAction(b);return;}
     if(b.hasAttribute('data-collect-borough')){
       const next=nextDrive(league);
@@ -1038,8 +1050,35 @@ function editDriverName(open){
     form.reset();button.focus({preventScroll:true});
   }
 }
+function openProgressPrompt(confirm=false){
+  if(state!=='hub'||economyBusy||raceLaunching||testingWithAI||storage?.testMode)return;
+  openPilot(progressPrompt(league.state,confirm),{kind:confirm?'reset':'welcome-profile'});
+}
+async function confirmProgressReset(dialog){
+  if(dialog!==pilotDialog||state!=='hub'||economyBusy||testingWithAI||storage?.testMode)return;
+  economyBusy=true;
+  const button=dialog.querySelector('[data-confirm-reset]');
+  button.disabled=true;
+  try{
+    const changed=await league.execute(()=>{
+      if(dialog!==pilotDialog||state!=='hub')return false;
+      league.resetProgress();
+      return true;
+    });
+    if(!changed)return;
+    // Drop launch shortcuts so the new driver always returns to the first duel.
+    const url=new URL(location.href);
+    for(const key of ['abrir','play','track','sector','grupo','art','width','ia','camera'])url.searchParams.delete(key);
+    history.replaceState(null,'',url);
+    location.reload();
+  }catch(error){
+    button.disabled=false;
+    dialog.querySelector('.pilot-error').textContent=error.message;
+  }finally{economyBusy=false;}
+}
 function openDriverProfile(editTeam=false){
   if(state!=='hub'||economyBusy)return;
+  if(showingWelcome()){openProgressPrompt();return;}
   driverFirst=true;
   roadId=null;
   if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
@@ -2289,6 +2328,7 @@ function setupInput(){
       return;
     }
     const metric=e.target.closest('[data-ranking-metric]')?.dataset.rankingMetric;if(metric){rankingMetric=metric;refreshPlayground();$('playground-hub').querySelector('[data-ranking-metric][aria-pressed=true]')?.focus({preventScroll:true});return;}
+    if(e.target.closest('[data-reset-progress]')){openProgressPrompt(true);return;}
     const edit=e.target.closest('[data-edit-driver]');
     if(edit){editDriverName(edit.getAttribute('aria-expanded')!=='true');return;}
     if(e.target.closest('[data-cancel-driver]')){editDriverName(false);return;}

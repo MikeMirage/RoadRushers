@@ -126,6 +126,7 @@ export function renderRallyWelcome(vm){
         ${step==='duel'?`<img class="rw-rival" src="${renderCar(vm.rivalId)}" alt="Rival · ${escape(catalogSlot(vm.rivalId).name)}">`: ''}
         <img class="rw-car" src="${renderCar(car)}" alt="" fetchpriority="high">
         ${step==='gift'||step==='duel'?'':`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
+        ${vm.showProfile?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
       </div>
     </div>
     <div class="rw-panel">
