@@ -5,8 +5,8 @@ import {circuitPreview} from './circuit-preview.js';
 import {clubIcon} from './club-ui.js';
 import {garageSections} from './garage-order.js';
 import {VEHICLES} from './game-catalog.js';
-
 import {trialFields} from './race.js';
+import {START_INTERVAL} from './rally-qualifying.js';
 
 const base=import.meta.env?.BASE_URL??'/';
 const routes=[
@@ -44,12 +44,12 @@ export function developerPractice(trackId,sector,vehicleId){
 
 // Keep this local field out of league entries, prizes and saved presets.
 // Four distinct rally bodies let the renderer batch by model on mobile.
-export function developerRace(trackId,vehicleId,rivals=16){
+export function developerRace(trackId,vehicleId,rivals=15,qualifying=false){
   if(!trialFields.includes(rivals))return null;
   const trial=developerPractice(trackId,null,vehicleId);
   if(!trial)return null;
   trial.settings.mode='race';
-  Object.assign(trial.settings.raceRules,{count:rivals+1,laps:trial.settings.track.pointToPoint?1:3,interaction:'contact',
+  Object.assign(trial.settings.raceRules,{count:rivals+1,qualifying,laps:qualifying||trial.settings.track.pointToPoint?1:3,interaction:qualifying?'ghost':'contact',
     vehiclePool:VEHICLES.filter(v=>['apex','delta','stratos','turbine'].includes(v.id))});
   return trial;
 }
@@ -59,10 +59,11 @@ export function developerLink(){
     ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara y Noruega · ${routes.length} pistas WIP</span>${clubIcon('caret-right')}</button>`;
 }
 
-export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=16){
+export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15){
   const cars=garageSections(VEHICLES,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
-  const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':'3 vueltas'} ${clubIcon('arrow-right')}</button></div>`;
+  const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':'3 vueltas'} ${clubIcon('arrow-right')}</button>
+    <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button></div>`;
   const [atlas,pass,loop,...circuits]=developerCourses();
   return `<div class="dev-menu">
     <div class="dev-heading">
@@ -78,7 +79,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=16){
         <span>NORUEGA · WIP</span>
         <strong>${loop.title}</strong>
         <small>${loop.length} km · ${loop.description}</small>
-        <b>Entrenar en solitario ${clubIcon('arrow-right')}</b>
+        <b>Práctica libre · Tu fantasma ${clubIcon('arrow-right')}</b>
       </button>
       ${raceButton(loop)}
     </section>
@@ -88,7 +89,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=16){
         <span>NORUEGA · WIP</span>
         <strong>${pass.title}</strong>
         <small>${pass.length} km · ${pass.description}</small>
-        <b>Tramo completo ${clubIcon('arrow-right')}</b>
+        <b>Práctica libre · Tu fantasma ${clubIcon('arrow-right')}</b>
       </button>
       ${raceButton(pass)}
       <h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(winterSections).map(([key,label])=>
@@ -100,7 +101,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=16){
         <span>SÁHARA · WIP</span>
         <strong>${atlas.title}</strong>
         <small>${atlas.length} km · ${atlas.description}</small>
-        <b>Tramo completo ${clubIcon('arrow-right')}</b>
+        <b>Práctica libre · Tu fantasma ${clubIcon('arrow-right')}</b>
       </button>
       ${raceButton(atlas)}
       <h2>Empezar en un sector</h2><div class="dev-sectors">${['subida','ladera','cima','barranco','bajada','meta'].map(key=>
@@ -108,8 +109,8 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=16){
     </section>
     <h2>Circuitos de rally</h2>
     <div class="dev-courses">${circuits.map(r=>`<div class="dev-short"><button type="button" data-dev-track="${r.id}">
-      ${r.svg}<span><strong>${r.title}</strong><small>${r.description}</small></span><b>${r.length} km</b>${clubIcon('caret-right')}
+      ${r.svg}<span><strong>${r.title}</strong><small>${r.description}</small><em>Práctica libre · Tu fantasma</em></span><b>${r.length} km</b>${clubIcon('caret-right')}
     </button>${raceButton(r)}</div>`).join('')}</div>
-    <p role="status">Pruebas locales · Sin premios ni récords</p>
+    <p role="status">Tu mejor fantasma se guarda en este navegador. Sin premios.</p>
   </div>`;
 }

@@ -332,7 +332,8 @@ export class DriftEffects {
     const near=this.nearby;
     near.length=0;
     for(const item of this.followers){
-      const r=item.rival.replayPose??item.rival.drive;
+      const r=item.rival.replayPose??item.rival.livePose??item.rival.drive;
+      if(r.offStage)continue;
       const distance=(drive.x-r.x)**2+(drive.z-r.z)**2;
       if(distance>38*38||r.rally?.penaltyLeft||!r.wear&&(r.speed<3||!r.grounded||!loose&&r.slip<.21))continue;
       item.distance=distance;
@@ -341,7 +342,7 @@ export class DriftEffects {
       if(j<3){near.splice(j,0,item);if(near.length>3)near.length=3;}
     }
     for(const item of near){
-      const r=item.rival.replayPose??item.rival.drive.interpolated(alpha);
+      const r=item.rival.replayPose??item.rival.livePose??item.rival.drive.interpolated(alpha);
       if(r.wear)emitDamage(this,item.damage,r,dt,.32);
       item.time-=dt;
       if(item.time>0||r.speed<3||!r.grounded||!loose&&r.slip<.21)continue;

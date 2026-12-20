@@ -1,3 +1,4 @@
+import {setupInterval,stepInterval,intervalOrder} from './rally-qualifying.js';
 import {edgeRadius} from './edge-contact.js';
 import { createDrive,scoringProgress } from './rally-drive.js';
 import { Circuit } from './circuit.js';
@@ -10,9 +11,9 @@ const NAMES=['NOVA.7','Mika','HACHI','Río','VOLT','Luna','ApexKid','KAI_88','Co
 const COLORS=['#327d9c','#c44a32','#61913b','#67579c','#ba8127','#ad446d','#357c68','#4166a6','#557482','#a97038','#b53d31','#1dbdda','#d2427f','#f18622','#5951c6','#008b63'];
 // Only the local Developer picker exposes extended grids. Other modes keep
 // their own rules and saved player counts.
-export const trialFields=Object.freeze([7,11,15,16,20,24,32,40,48,64]);
+export const trialFields=Object.freeze([3,7,11,15]);
 const validGridSizes=trialFields.map(n=>n+1);
-const gridSize=count=>count===2||count===4||validGridSizes.includes(count)?count:12;
+const gridSize=count=>Number.isInteger(count)&&count>16?16:count===2||validGridSizes.includes(count)?count:12;
 const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296;};
 
 export function makeRaceTrack(base,width='original') {
@@ -32,6 +33,11 @@ export function makeRaceTrack(base,width='original') {
 /** Ordered eighth-lap gates, starting behind the line on a real staggered grid. */
 export class RaceProgress {
   constructor(raw,behind,length){this.previous=raw;this.absolute=-behind/length;this.nextGate=behind>0?0:1;this.completed=0;this.finishTime=null;this.wrongWay=false;this.lapTimes=[];this.lapStartedAt=0;}
+  rewind(car){
+    if(!car.respawned||car.rally?.respawn)return;
+    this.absolute-=car.recoveryRewind;this.previous=car.road.progress;
+    this.nextGate=Math.max(this.completed*8+1,Math.min(this.nextGate,Math.floor(this.absolute*8)+1));
+  }
   step(dt,raw,elapsed,laps){
     const delta=progressDelta(raw,this.previous);this.previous=raw;this.wrongWay=delta<-.00008;
     if(Math.abs(delta)>.04)return false;
@@ -101,16 +107,18 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
 }
 
 export class RaceSession {
-  constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',vehiclePool=[vehicle]}={}){
+  constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',qualifying=false,vehiclePool=[vehicle]}={}){
     if(!circuit.closed&&!circuit.config.pointToPoint)throw new Error('La carrera requiere un circuito cerrado.');
     this.circuit=circuit;this.vehicle=vehicle;this.count=gridSize(count);
     this.interaction=interaction==='contact'?'contact':'ghost';this.lapCount=circuit.config.pointToPoint?1:[1,3,5].includes(laps)?laps:3;this.seed=seed;
+    this.qualifying=qualifying&&this.interaction==='ghost';
+    if(this.qualifying)this.lapCount=1;
     this.difficulty=aiLevel(difficulty);this.fieldLevels=fieldLevels==='uniform'?'uniform':'mixed';
     const random=seeded(seed),guide=new RaceGuide(circuit),levels=gridLevels(this.count-1,this.difficulty,this.fieldLevels,random);
     const grid=raceGridVehicles(vehicle,{count:this.count,seed,vehiclePool});
     this.racers=Array.from({length:this.count},(_,index)=>{
       const isPlayer=index===this.count-1,controller=isPlayer?null:new RivalDriver(random,index,levels[index],guide);
-      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index]??NAMES[index%NAMES.length]+'·'+(index+1),color:isPlayer?vehicle.color:COLORS[(index+Math.floor(index/COLORS.length)*5)%COLORS.length],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
+      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index],color:isPlayer?vehicle.color:COLORS[index],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
     });
     this.player=this.racers.at(-1);this.rivals=this.racers.slice(0,-1);this.reset();
   }
@@ -118,17 +126,19 @@ export class RaceSession {
     this.elapsed=0;this.finishers=[];this.contacts=0;this.finished=false;
     for(const racer of this.racers){
       const slot=racer.slot;
-      const behind=this.circuit.config.pointToPoint?
+      const behind=this.qualifying?0:this.circuit.config.pointToPoint?
         -(Math.floor((this.count-1-slot)/2)*5.1+((this.count-1-slot)%2)*.5):
         3+Math.floor(slot/2)*5.1+(slot%2)*.5;
       const u=this.circuit.closed?((1-behind/this.circuit.length)%1+1)%1:-behind/this.circuit.length;
-      const lane=(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);
+      const lane=this.qualifying?0:(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);
       racer.drive.reset(this.circuit,u,lane);racer.tracker=new RaceProgress(u,behind,this.circuit.length);racer.finishTime=null;racer.place=null;
       racer.controller?.reset(lane);
     }
+    if(this.qualifying)setupInterval(this);
   }
   step(dt,input,surface='track',weather='clear',pace='normal'){
     if(this.finished)return false;this.elapsed+=dt;
+    if(this.qualifying)return stepInterval(this,dt,input,surface,weather,pace);
     const decisions=this.racers.map(r=>r.isPlayer?input:r.controller.decide(dt,r,this.racers,this.circuit,this.interaction,surface,weather,pace));
     this.racers.forEach((r,i)=>{
       if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
@@ -137,7 +147,7 @@ export class RaceSession {
     if(this.interaction==='contact')this.contacts+=resolveCarContacts(this.racers,this.circuit);
     const arrivals=[];
     for(const r of this.racers){
-      if(r.drive.respawned&&!r.drive.rally?.respawn){r.tracker.absolute-=r.drive.recoveryRewind;r.tracker.previous=r.drive.road.progress;r.tracker.nextGate=Math.max(r.tracker.completed*8+1,Math.min(r.tracker.nextGate,Math.floor(r.tracker.absolute*8)+1));}
+      r.tracker.rewind(r.drive);
       if(r.tracker.step(dt,scoringProgress(r.drive),this.elapsed,this.lapCount)){r.finishTime=r.tracker.finishTime;arrivals.push(r);}
     }
     arrivals.sort((a,b)=>a.finishTime-b.finishTime||a.slot-b.slot);
@@ -145,7 +155,7 @@ export class RaceSession {
     if(this.player.finishTime!=null){this.finished=true;return true;}
     return false;
   }
-  standings(){return [...this.racers].sort((a,b)=>a.place&&b.place?a.place-b.place:a.place?-1:b.place?1:b.tracker.absolute-a.tracker.absolute||a.slot-b.slot);}
+  standings(){return this.qualifying?intervalOrder(this):[...this.racers].sort((a,b)=>a.place&&b.place?a.place-b.place:a.place?-1:b.place?1:b.tracker.absolute-a.tracker.absolute||a.slot-b.slot);}
   get position(){return this.player.place||this.standings().indexOf(this.player)+1;}
 }
 

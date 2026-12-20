@@ -63,7 +63,13 @@ export class RivalFleet {
     if(this.fleets){for(const fleet of this.fleets)fleet.update(...arguments);return;}
     const c=this.session.circuit,temp=this.temp;
     for(let i=0;i<this.actors.length;i++){
-      const actor=this.actors[i],drive=this.session.rivals[i].replayPose??this.session.rivals[i].drive.interpolated(alpha);
+      const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.replayPose??rival.livePose??rival.drive.interpolated(alpha);
+      if(drive.offStage){
+        const hidden=temp.matrix.makeScale(0,0,0);
+        for(const part of this.parts)part.setMatrixAt(i,hidden);
+        this.glows.setMatrixAt(i,hidden);
+        continue;
+      }
       actor.pose.position.set(drive.x,drive.y+(contact?.loose?0:.075),drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
       const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
       animateVehicle(actor.animation,pose,dt,running);

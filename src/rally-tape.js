@@ -21,7 +21,7 @@ function snapshot(drive){
 function interpolate(a,b,u){
   // Cut on a rescue. Travelling through the mountain would create false
   // tyre marks, damage and camera motion on the way back to the road.
-  if(!b||a===b||u<=0||a.recovering!==b.recovering||
+  if(a.offStage||b?.offStage||!b||a===b||u<=0||a.recovering!==b.recovering||
     Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>5)return {...a};
   const pose={...a,heading:a.heading+trim(b.heading-a.heading)*u};
   for(const key of fields)if(Number.isFinite(a[key])&&Number.isFinite(b[key]))pose[key]=mix(a[key],b[key],u);
@@ -44,7 +44,7 @@ export class RallyTape{
     if(this.frames.length>=Math.floor(9600/Math.max(1,(rivals.length+1)/4))){
       this.frames=this.frames.filter((_,i)=>!(i%2));this.interval*=2;
     }
-    this.frames.push({time,car:snapshot(drive),field:rivals.map(r=>snapshot(r.drive))});
+    this.frames.push({time,car:snapshot(drive),field:rivals.map(r=>r.livePose?{...r.livePose}:snapshot(r.drive))});
     this.duration=time;
   }
   sample(time,rivals=[]){

@@ -18,7 +18,7 @@ function rankingPanel(r){
   const row=e=>`<tr class="${e.isPlayer?'your-result':''}"><th>${e.rank}</th><td><strong>${esc(e.name)}</strong><small>${e.isPlayer?'TU RÉCORD LOCAL':'IA · FICTICIO'}</small></td><td>${time(e.time)}</td></tr>`;
   return `${controls}${ranking.player?`<div class="report-your-rank"><span>Tu récord frente a estas referencias</span><strong>#${ranking.player.rank}<small>${ranking.player.rank>50?'Fuera del top 50':'Top 50 provisional'}</small></strong><b>${time(score)}</b></div>`:'<p class="report-note">Completa una vuelta para situar tu tiempo entre las referencias.</p>'}<table class="report-table report-top50" aria-label="Top 50 de pilotos IA"><thead><tr><th>POS.</th><th>PILOTO</th><th>${metric==='total'?'TOTAL':'VUELTA'}</th></tr></thead><tbody>${ranking.rows.map(row).join('')}</tbody></table>${ranking.player&&!ranking.rows.includes(ranking.player)?`<table class="report-table report-pinned" aria-label="Tu posición fuera del top 50"><tbody>${row(ranking.player)}</tbody></table>`:''}`;
 }
-function fieldPanel(r){return `<p class="report-note">${r.complete?'Orden al cruzar tu meta.':'Orden al detener la sesión.'} Los rivales señalados como «En pista» no habían terminado.</p><table class="report-table" aria-label="Clasificación de la carrera"><thead><tr><th>POS.</th><th>PILOTO</th><th>TOTAL</th></tr></thead><tbody>${r.racers.map((p,i)=>`<tr class="${p.isPlayer?'your-result':''}"><th>${i+1}</th><td><strong>${esc(p.name)}</strong><small>${p.isPlayer?'TÚ':`IA · ${esc(AI_LEVELS[p.level]?.name||'Club')}`}</small></td><td>${p.finishTime==null?'En pista':time(p.finishTime)}</td></tr>`).join('')}</tbody></table>`;}
+function fieldPanel(r){return `<p class="report-note">${r.qualifying?'Tiempos individuales · Salidas cada 15 s':`${r.complete?'Orden al cruzar tu meta.':'Orden al detener la sesión.'} Los rivales señalados como «En pista» no habían terminado.`}</p><table class="report-table" aria-label="Clasificación de la carrera"><thead><tr><th>POS.</th><th>PILOTO</th><th>TOTAL</th></tr></thead><tbody>${r.racers.map((p,i)=>`<tr class="${p.isPlayer?'your-result':''}"><th>${i+1}</th><td><strong>${esc(p.name)}</strong><small>${p.isPlayer?'TÚ':`IA · ${esc(AI_LEVELS[p.level]?.name||'Club')}`}</small></td><td>${p.finishTime==null?'En pista':time(p.finishTime)}</td></tr>`).join('')}</tbody></table>`;}
 
 
 const icon=paths=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -30,7 +30,7 @@ export function rallySummary(r,retry,auto,paused){
   const kicker=receipt?.qualifying?(receipt.qualified?'Corte superado':'Corte pendiente'):
     rank?'P'+rank+' / '+(r.racers.length||c.count):
     r.developerCourse||r.practiceSection?'Práctica':r.newLapRecord?'Nuevo récord':'Entrenamiento';
-  const detail=!r.developerCourse&&!r.practiceSection;
+  const detail=!!rank||!r.developerCourse&&!r.practiceSection;
   const retryLabel=retry||(r.developerCourse?'Repetir tramo':r.practiceSection?'Repetir sector':rank?'Revancha':'Volver a probar');
   return `<div class="finish-tools">
       <span class="finish-caption">Repetición</span>
@@ -70,6 +70,8 @@ function reportActions(label,exit){
 
 export function renderSessionResult(r,recorded=false){
   const back=recorded?`<button type="button" class="report-close" data-result="summary" aria-label="Volver al resumen">${icon('<path d="m15 5-7 7 7 7"/>')}</button>`:'';
+  if(r.developerCourse&&r.racers?.length)return `<div class="report-header">${back}<div><span class="eyebrow">${r.qualifying?'CLASIFICATORIA':'CARRERA'} · ${esc(r.developerCourse)}</span><h2 tabindex="-1">P${r.position} / ${r.racers.length} · ${time(r.totalTime)}</h2></div></div>
+    <div class="report-body" tabindex="0">${fieldPanel(r)}</div>${reportActions(r.qualifying?'Repetir clasificatoria':'Revancha','Salir a Developer')}`;
   if(r.practiceSection||r.developerCourse)return `<div class="report-header">${back}<div><span class="eyebrow">PRÁCTICA · ${esc(r.practiceSection||r.developerCourse)}</span><h2 tabindex="-1">${r.complete?r.practiceSection?'Sector completado':'Tramo completado':'Fin de práctica'}</h2></div><p>${r.practiceSection?'Salida lanzada':'Developer'} · Sin récords ni fantasma</p></div>
     <div class="report-summary"><div><span role="img" aria-label="TIEMPO TOTAL">${clubIcon('timer')} Tiempo</span><strong>${time(r.totalTime)}</strong></div></div>
     <div class="report-body"></div>${reportActions(r.practiceSection?'Repetir sector':'Repetir tramo',r.developerCourse?'Salir a Developer':'Salir al menú')}`;

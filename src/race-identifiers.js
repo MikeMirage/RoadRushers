@@ -32,8 +32,10 @@ export class RivalNameTags{
   update(camera,width,height,alpha){
     const candidates=[];
     for(const label of this.labels){
-      const pose=label.racer.drive.interpolated(alpha),p=rivalLabelPlacement(pose,label.racer.drive.vehicle,camera,width,height);
+      const pose=label.racer.livePose??label.racer.drive.interpolated(alpha);
       label.shown=false;
+      if(pose.offStage)continue;
+      const p=rivalLabelPlacement(pose,label.racer.drive.vehicle,camera,width,height);
       if(p)candidates.push(Object.assign(label,p));
     }
     candidates.sort((a,b)=>a.distance-b.distance);const occupied=[];

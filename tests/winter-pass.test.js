@@ -109,7 +109,7 @@ test('both branches of the closed figure eight share XZ without sharing a road, 
   assert.ok(root.userData.rallyProps.some(p=>p.clearance>8));
 });
 
-test('Ocho boreal starts 16 named AI plus the player, counts three laps and retains the full replay field',t=>{
+test('Ocho boreal starts 15 named AI plus the player, counts three laps and retains the full replay field',t=>{
   assert.equal(developerRace('unknown','coda'),null);
   assert.equal(developerRace('norway-eight','missing-car'),null);
   const {settings}=developerRace('norway-eight','coda');
@@ -117,10 +117,10 @@ test('Ocho boreal starts 16 named AI plus the player, counts three laps and reta
   assert.equal(settings.mode,'race');
   assert.equal(race.interaction,'contact');
   assert.equal(race.lapCount,3);
-  assert.equal(race.rivals.length,16);
-  assert.equal(race.position,17);
+  assert.equal(race.rivals.length,15);
+  assert.equal(race.position,16);
   assert.equal(resolveCarContacts(race.racers,c),0);
-  assert.equal(new Set(race.rivals.map(r=>r.name)).size,16);
+  assert.equal(new Set(race.rivals.map(r=>r.name)).size,15);
   assert.ok(race.rivals.every(r=>r.controller&&r.color&&r.name));
   const pilot=new TestPilot(c),tape=new RallyTape();
   for(let i=0;i<420/dt&&!race.finished;i++){
@@ -134,18 +134,18 @@ test('Ocho boreal starts 16 named AI plus the player, counts three laps and reta
   tape.sample(race.elapsed/2,race.rivals);
   assert.ok(race.rivals.every(r=>Number.isFinite(r.replayPose.x)));
   race.reset();
-  assert.equal(race.position,17);
+  assert.equal(race.position,16);
   assert.equal(race.player.tracker.completed,0);
 });
 
-test('Paso de la Cascada ranks a single downhill finish against sixteen rivals',t=>{
+test('Paso de la Cascada ranks a single downhill finish against fifteen rivals',t=>{
   const {settings}=developerRace('norway-cascade','coda');
   const {c}=venue(t,settings),race=new RaceSession(c,settings.vehicle,settings.raceRules);
   assert.equal(settings.raceRules.laps,1);
   assert.equal(race.lapCount,1);
-  assert.equal(race.rivals.length,16);
+  assert.equal(race.rivals.length,15);
   assert.equal(resolveCarContacts(race.racers,c),0);
-  assert.equal(race.position,17);
+  assert.equal(race.position,16);
   const pilot=new TestPilot(c);
   for(let i=0;i<350/dt&&!race.finished;i++){
     const input=pilot.input(dt,race.player.drive,{race,weather:'snow'});

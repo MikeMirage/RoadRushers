@@ -511,7 +511,8 @@ export class CanvasTimeTrial {
     if(this.race){
       const viewRange=Math.hypot(w,h)/scale;
       for(const rival of this.race.rivals){
-        const pose=rival.drive.interpolated(alpha);
+        const pose=rival.livePose??rival.drive.interpolated(alpha);
+        if(pose.offStage)continue;
         if(Math.abs(pose.x-drive.x)>viewRange||Math.abs(pose.z-drive.z)>viewRange)continue;
         drawCar(ctx,pose,this.rivalSprites.get(rival.drive.vehicle.id),this.race.interaction==='ghost',rival.color);
       }

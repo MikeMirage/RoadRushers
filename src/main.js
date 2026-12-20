@@ -542,8 +542,9 @@ if(linkedCourse)Object.assign(playgroundOptions,{trackId:linkedCourse.id,width:'
 // An explicit practice link uses the normal start grid and lap timer. It never
 // enrolls the player or writes a new default session to their saved settings.
 const linkedPractice=linkedCourse&&launchParams.get('play')==='practice'&&!testingWithAI;
-const linkedRace=linkedCourse&&launchParams.get('play')==='race'&&!testingWithAI?
-  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Number(launchParams.get('ia')??16)):null;
+const linkedQualifying=launchParams.get('play')==='qualifying';
+const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
+  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying):null;
 if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
   camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
 let preferences=loadPreferences(storage),preferencesOpen=false,preferencesTab='game',preferencesFocus,preferencesContext='settings';
@@ -565,7 +566,8 @@ const splitHUD=document.createElement('div');splitHUD.id='time-attack-split';spl
 const raceHUD=mountTimeAttackHUD(splitHUD);
 const timeAttackRestart=document.createElement('button');timeAttackRestart.type='button';timeAttackRestart.id='time-attack-restart';timeAttackRestart.innerHTML=clubIcon('arrow-clockwise')+'<span>Reiniciar</span>';timeAttackRestart.title='Reiniciar (R)';timeAttackRestart.setAttribute('aria-label','Reiniciar intento de contrarreloj');timeAttackRestart.hidden=true;timeAttackRestart.addEventListener('click',()=>reset());document.body.append(timeAttackRestart);
 let ghostRecorder,ghostLap=null;
-const initialPlayground=linkedRace||resolvePlayground(playgroundOptions,playgroundTracks(undefined,storage));
+const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId);
+const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playgroundTracks(undefined,storage));
 const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
 let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
@@ -1419,7 +1421,12 @@ function updateOptions() {
   startButton.innerHTML=competing?'Tomar la salida <span>↗</span>':'Salir a pista <span>↗</span>';
   if(developerRun&&!practiceSection)$('intro-targets').innerHTML=competing?
     `<span class="practice-note">${race.rivals.length} rivales · Contacto físico · Sin premios ni récords</span>`:
-    '<span class="practice-note">Developer · Sin premios ni récords</span>';
+    `<span class="practice-note">${ghostLap?'Tu fantasma · '+formatTime(ghostLap.duration):'Completa '+(linear?'el tramo':'una vuelta')+' para guardar tu primer fantasma.'}</span>`;
+  if(race?.qualifying){
+    $('session-kind').textContent='CLASIFICATORIA · '+race.count+' COCHES';
+    $('intro-kicker').textContent='SALIDA 3 · INTERVALO DE 15 S';
+    $('intro-targets').innerHTML='<span class="practice-note">Sales tercero. Dos pilotos ya están en pista. Cuenta tu tiempo desde la salida hasta la meta, sin contacto.</span>';
+  }
   $('intro-race-btn').classList.toggle('hidden',Boolean(timeAttackEventId||developerRun));$('intro-race-btn').textContent=competing?'Configurar parrilla →':'Competir contra IA →';
   if(timeAttackEventId){$('session-kind').textContent='CONTRARRELOJ · COCHE DE SERIE';$('intro-kicker').textContent='UNA VUELTA · SALIDA DESDE PARADO';}
   document.querySelector('.current-time>.tiny-label').textContent=competing?'TIEMPO DE CARRERA':'TIEMPO ACTUAL';
@@ -1473,7 +1480,7 @@ function setState(next) {
   if(next==='hub'||next==='finished')refreshCompetitionPanels();
 }
 let practiceSection=null,sceneLook,environmentPanel,film=null;
-let developerRun=linkedRace,developerCar=null,developerField=linkedRace?linkedRace.settings.raceRules.count-1:16,developerBack='home';
+let developerRun=linkedRace||directPractice,developerCar=null,developerField=linkedRace?linkedRace.settings.raceRules.count-1:15,developerBack='home';
 function openCheats(){
   openPreferences();preferencesTab='cheats';paintPreferences();
 }
@@ -1518,6 +1525,7 @@ function makeSession(rebuild,sector=null) {
     timingContext.key+='-rally-'+revision+'-'+drive.rally.type;
     timingContext.category={...timingContext.category,rally:drive.rally.type,stageRevision:revision};
   }
+  if(developerRun&&!race&&!practiceSection)timingContext.key+='-free-practice';
   if(competitionRun&&(competitionRun.courseEventId!==timeAttackEventId||competitionRun.contextKey!==timingContext.key||competitionRun.rulesSignature!==timingContext.timeAttack?.signature))throw new Error('Las reglas del reto han cambiado. Vuelve a elegirlo.');
   timeAttackSplits=timeAttackEventId?new TimeAttackSplits({contextKey:timingContext.key}):null;
   timeAttackAttempt?.cancel();
@@ -1618,7 +1626,7 @@ function resetGhost(){
   pendingTimeAttackGhost=null;
   ghostRecorder=new GhostRecorder(drive);
   raceHUD.reset();comparison=null;
-  if(!timeAttackEventId){ghostLap=race||practiceSection||developerRun?null:ghostRecords.get(timingContext);return;}
+  if(!timeAttackEventId){ghostLap=race||practiceSection?null:ghostRecords.get(timingContext);return;}
   const record=timeAttackProgress.get(timeAttackEventId,timingContext);
   const personalGhost=ghostRecords.getForDuration(timingContext,record.bestTime);
   comparison=raceReference({event:timeAttackEvent(timeAttackEventId),circuit,contextKey:timingContext.key,
@@ -1627,7 +1635,7 @@ function resetGhost(){
   timeAttackSplits.reset({reference:comparison?.splits??null});
 }
 function recordGhost(elapsed,crossing){
-  if(testingWithAI||practiceSection||developerRun)return;
+  if(testingWithAI||practiceSection||developerRun&&race)return;
   if(timeAttackEventId&&!timeAttackSplits?.valid)return;
   const recorded=ghostRecorder.step(elapsed,drive,crossing);
   if(timeAttackEventId){if(recorded)pendingTimeAttackGhost=recorded;return;}
@@ -1708,6 +1716,7 @@ async function showTimingResults(complete){
   activeReport=createReport({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,records:practiceSection||developerRun?new ResultRecords(null):resultRecords,previousBestLap:previousPersonalLap});
   if(practiceSection)activeReport.practiceSection=practiceSection.label;
   if(developerRun)activeReport.developerCourse=developerRun.title;
+  if(race?.qualifying)activeReport.qualifying=true;
   if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}
   resultsSettling=false;
   finishedTime=totalTime;best=activeReport.personalBest;$('best-time').textContent=formatTime(best);
@@ -1719,6 +1728,10 @@ async function showTimingResults(complete){
 }
 function finish(lap){
   if(timeAttackEventId){finishTimeAttack(lap);return;}
+  if(developerRun&&!race&&!practiceSection&&circuit.closed){
+    toast('Vuelta · '+formatTime(lap)+(ghostLap?'   ◇ '+formatTime(ghostLap.duration):''));
+    return;
+  }
   if(developerRun||circuit.config.pointToPoint||leagueAttempt?.mode==='practice'||film&&!race){showTimingResults(true);return;}
   if(testingWithAI&&!race){toast(`Vuelta de prueba IA · ${formatTime(lap)}`);return;}
   if(race){showTimingResults(true);return;}
@@ -1765,7 +1778,7 @@ function updateHUD(){
   }else if(circuit.config.pointToPoint){
     const left=Math.round((1-scoringProgress(drive))*circuit.length);
     $('ghost-status').hidden=false;
-    hudText('ghost-status',left>0?'Meta a '+left+' m · Alt. '+Math.max(0,Math.round(drive.y))+' m':'Meta');
+    hudText('ghost-status',left>0?'Meta a '+left+' m · '+(ghostLap?'◇ '+formatTime(ghostLap.duration):'Alt. '+Math.max(0,Math.round(drive.y))+' m'):'Meta');
     $('ghost-status').title='Distancia a meta y altitud';
     raceHUD.guide({drive,circuit,laps:race?race.player.tracker:laps,trackpad:preferences.touchMode==='trackpad',playing:state==='running'});
   }else if(race){
@@ -1811,7 +1824,10 @@ function drawMap(){
     ctx.fillStyle=color;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#071321';ctx.stroke();
   };
   dot(circuit.at(0),10,'#fff');
-  for(const rival of race?.rivals||[])dot(rival.drive,12,'#ff9565');
+  for(const rival of race?.rivals||[]){
+    const pose=rival.replayPose??rival.livePose??rival.drive;
+    if(!pose.offStage)dot(pose,12,'#ff9565');
+  }
   if(ghost)dot(ghost,14,'#54efff');
   dot(drive,19,'#cbff43');
 }
@@ -1963,7 +1979,7 @@ function setupInput(){
     const route=e.target.closest('[data-dev-track],[data-dev-race]');
     if(route&&state==='hub'&&journeyView==='developer'&&!raceLaunching){
       developerCar=$('dev-car').value;developerField=Number($('dev-field').value);
-      const trial=route.dataset.devRace?developerRace(route.dataset.devRace,developerCar,developerField):
+      const trial=route.dataset.devRace?developerRace(route.dataset.devRace,developerCar,developerField,route.hasAttribute('data-qualify')):
         developerPractice(route.dataset.devTrack,route.dataset.sector,developerCar);
       if(!trial){toast('No se ha podido preparar el tramo.');return;}
       const menu=route.closest('.dev-menu');
@@ -2234,7 +2250,7 @@ function frame(now){
         updateHaptics(drivingInput.brake);
         const completed=race.player.tracker.lapTimes.length>previous;
         recordGhost(race.elapsed,completed?race.player.tracker.lapStartedAt:null);
-        if(completed)resultRecords.recordLap(timingContext,race.player.tracker.lapTimes.at(-1));
+        if(completed&&!developerRun)resultRecords.recordLap(timingContext,race.player.tracker.lapTimes.at(-1));
         if(done){finish(race.player.finishTime);break;}
       }
       else{
