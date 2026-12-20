@@ -156,6 +156,10 @@ export class EnvironmentLook{
       prlBeam:{value:new T.Vector4()},prlNight:{value:0},prlBlow:{value:0},prlDrift:{value:0}
     };
   }
+  setGlobalBlur(value){
+    this.globalBlur=value;
+    this.world.renderPipeline.motionStrength=(value??this.saved?.motionBlur??100)/100;
+  }
   begin(){
     const w=this.world,{sun,hemisphere,scene}=w;
     const stage=stageType(w.circuit.config);
@@ -220,7 +224,7 @@ export class EnvironmentLook{
     scene.fog?.color.set(data.mist);
     w.hazeScale=data.haze/100;
     w.renderPipeline.setLens(b.aperture*data.focus/100);
-    w.renderPipeline.motionStrength=data.motionBlur/100;
+    w.renderPipeline.motionStrength=(this.globalBlur??data.motionBlur)/100;
     renderer.domElement.parentElement?.style.setProperty('--stage-vignette',data.vignette/100);
     const a=data.direction*rad,wind=this.snowy?data.spindrift/100:this.sandy?data.wind/100:0;
     u.prlWind.value.set(Math.cos(a),Math.sin(a));

@@ -1,5 +1,6 @@
 import {controls,colors} from './environment-look.js';
 import './environment-panel.css';
+import {motionAvailability} from './preferences.js';
 
 const groups={
   Luz:['sun','exposure','ambient','key','sky','azimuth','elevation'],
@@ -10,7 +11,7 @@ const groups={
   Lente:['vignette','focus','motionBlur']
 };
 
-export function mountEnvironmentPanel(host,look,notify){
+export function mountEnvironmentPanel(host,look,notify,camera=()=>look.world.cameraRig.mode){
   const root=document.createElement('section');
   root.className='env-panel';root.hidden=true;
   root.setAttribute('aria-label','Entorno');
@@ -37,12 +38,25 @@ export function mountEnvironmentPanel(host,look,notify){
   function show(id){
     tab=id;
     for(const button of nav.children)button.setAttribute('aria-pressed',String(button.textContent===id));
+    if(tab==='Sombras'&&!look.world.renderer.shadowMap.enabled){
+      list.innerHTML='<p>Para ajustar la intensidad, la suavidad y el color, activa Sombras en Opciones → Gráficos.</p>';
+      return;
+    }
     list.innerHTML=groups[tab].map(key=>{
-      if(key==='focus'&&(!look.base.aperture||!look.world.renderPipeline.composer||!look.world.effectsEnabled))return '';
-      if(key==='motionBlur'){
-        if(look.world.cameraRig.reducedMotionQuery?.matches)return '<p>El desenfoque de velocidad está desactivado por el ajuste de movimiento reducido del dispositivo.</p>';
-        if(!look.world.renderPipeline.motion)return '<p>Para activar el desenfoque de velocidad, usa Equilibrado o Nitidez con efectos y antialiasing.</p>';
+      const w=look.world;
+      let reason='';
+      if(key==='focus'){
+        if(!look.base.aperture)reason='Esta pista no usa desenfoque lejano.';
+        else if(!w.effectsEnabled||!w.renderPipeline.composer)reason='Activa Efectos visuales y MSAA en Opciones → Gráficos.';
+        else if(camera()!=='chase-high')reason='Selecciona la cámara 3ª persona cenital para ver el desenfoque lejano.';
       }
+      if(key==='motionBlur'){
+        reason=motionAvailability({effects:w.effectsEnabled,samples:w.renderPipeline.samples},
+          {reduced:w.cameraRig.reducedMotionQuery?.matches,maxSamples:w.renderer.capabilities.maxSamples}).reason;
+        if(look.globalBlur!=null)reason='Valor global de '+look.globalBlur+' %. '+reason+' Para cambiarlo, abre Opciones → Gráficos.';
+        else if(reason)reason+=' Revisa Opciones → Gráficos.';
+      }
+      if(reason)return `<p class="env-blocked"><strong>${colors[key]||controls[key][0]}</strong> · ${reason}</p>`;
       const v=draft[key],label=colors[key];
       if(label)return `<label class="env-color"><span>${label}</span><output>${v}</output><input type="color" data-value="${key}" value="${v}" aria-label="${label}"></label>`;
       const [name,min,max,,unit='%']=controls[key];
@@ -50,7 +64,7 @@ export function mountEnvironmentPanel(host,look,notify){
     }).join('');
     if(tab==='Aire')list.insertAdjacentHTML('beforeend','<p>En vista cenital verás la sombra de las nubes sobre la pista.</p>');
     if(tab==='Lente'&&list.querySelector('[data-value="motionBlur"]'))
-      list.insertAdjacentHTML('beforeend','<p>El efecto aumenta al acelerar. Ponlo al 0 % para desactivarlo en esta pista.</p>');
+      list.insertAdjacentHTML('beforeend','<p>Solo para esta pista y clima. Para todas las pistas, usa Opciones → Gráficos.</p>');
     list.scrollTop=0;
   }
   function close(save=false){

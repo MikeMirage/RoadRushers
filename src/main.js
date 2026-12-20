@@ -1,6 +1,6 @@
 import {brasilPracticeSection,brasilWeather} from './brasil-stage.js';
 import {fujiPracticeSection} from './fuji-stage.js';
-import {forestSites,forkOffset} from './sweden-stage.js';
+import {prepareMap,renderMap} from './local-minimap.js';
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
@@ -629,7 +629,7 @@ const initialPlayground=linkedRace||directPractice||resolvePlayground(playground
 const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
 if((directPractice||linkedRace)&&['chase-rally','helicopter'].includes(launchParams.get('camera')))settings.camera=launchParams.get('camera');
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
-let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
+let lastFrame = performance.now(), uiTimer = 0, localMap, modalFocus, garage;
 let workbench,kitFocus,touchControls,mouseControls,rallyRescue,garageContext='session',garageSurface=null;
 let timingContext,previousPersonalLap=null,previousLaps=null,activeReport=null,leaderboardAbort;
 let garageLoading=false,kitLoading=false;
@@ -790,7 +790,9 @@ function paintPreferences(){
   const host=$('preferences-content'),open=host.querySelector('.preferences-advanced')?.open,scroll=host.querySelector('.preferences-body')?.scrollTop||0;
   const canTest=testAccess()&&state==='hub'&&!!testSession&&!testingWithAI;
   if(preferencesTab==='cheats'&&!canTest)preferencesTab='game';
-  host.innerHTML=renderPreferences(preferences,preferencesTab,{cheats:canTest,active:storage?.testMode,soundEnabled:audio.enabled,profile:preferencesContext==='profile',allowTeam:state==='hub',notices:thirdPartyNotices});
+  host.innerHTML=renderPreferences(preferences,preferencesTab,{
+    device:{flat:world?.flat,maxSamples:world?.renderer?.capabilities.maxSamples,reduced:world?.cameraRig?.reducedMotionQuery?.matches},
+    trackBlur:state==='paused'?sceneLook?.saved?.motionBlur:100,cheats:canTest,active:storage?.testMode,soundEnabled:audio.enabled,profile:preferencesContext==='profile',allowTeam:state==='hub',notices:thirdPartyNotices});
   if(preferencesTab==='cheats')host.querySelector('.preferences-body').innerHTML=renderCheats(league.state,storage?.testMode);
   if(preferencesTab==='audio'){const settings=host.querySelector('.audio-settings');settings.insertAdjacentHTML('afterbegin','<div class="pause-music"><span class="pause-music-label">BANDA SONORA</span><p id="pause-current-music" aria-live="polite" aria-atomic="true">Sin canción seleccionada</p><button type="button" id="pause-next-music" class="text-button">Siguiente canción <span aria-hidden="true">→</span></button><small>Lista de esta pantalla</small><label class="pause-music-test"><input type="checkbox" id="pause-all-music"> Todas las canciones</label></div>' );settings.querySelector('#pause-next-music').addEventListener('click',()=>{audio.unlock({scene:audioScene()});audio.nextMusic({all:$('pause-all-music')?.checked===true});updatePauseMusic();});const scope=settings.querySelector('#pause-all-music');scope.checked=allMusic;scope.addEventListener('change',e=>{allMusic=e.target.checked;audio.setMusicScope({all:allMusic});updatePauseMusic();});updatePauseMusic();}
   enhanceStyledSelects(host);
@@ -849,6 +851,7 @@ function changePreferences(next){
   const before=preferences;preferences=normalizePreferences(next);audio.setOptions(preferences);clearPointers();
   haptics.setEnabled(preferences.hapticsEnabled);
   const graphicsChanged=['quality','resolution','samples','effects','shadows','targetFPS'].some(k=>before[k]!==preferences[k]);
+  if(before.motionBlur!==preferences.motionBlur)sceneLook?.setGlobalBlur(preferences.motionBlur);
   if(graphicsChanged)applyGraphics();applyHUDPreferences();updateTouchGuide();const saved=savePreferences(storage,preferences);paintPreferences();
   $('preferences-save-status').textContent=saved?'Ajustes guardados.':'Aplicado durante esta sesión.';
 }
@@ -1780,9 +1783,7 @@ function makeSession(rebuild,sector=null) {
       if(developerRun?.look)studyDirector(world,developerRun.look);
       else updateDrivingLine=buildTimeAttackVenue(world,circuit);
     }
-    const xs=circuit.samples.map(p=>p.x),zs=circuit.samples.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
-    const scale=Math.min(290/(maxX-minX),180/(maxZ-minZ));mapProjection={minX,minZ,scale,dx:(360-(maxX-minX)*scale)/2,dz:(250-(maxZ-minZ)*scale)/2};
-    cacheMap();
+    localMap=prepareMap(circuit);
   }else world.setConditions(settings.surface,settings.weather);
   sceneLook?.begin();
   race=settings.mode==='race'?new RaceSession(circuit,settings.vehicle,settings.raceRules):null;
@@ -2103,48 +2104,10 @@ function updateHUD(){
   const underpass=circuit.layout?.crossings.some(c=>drive.y<c.upperY-3&&Math.hypot(drive.x-c.x,drive.z-c.z)<circuit.config.width*.9);
   hudText('status-text',drive.reversing?'MARCHA ATRÁS':wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`);
 }
-function cacheMap(){
-  const theme=getComputedStyle(document.documentElement);
-  mapPalette={blue:theme.getPropertyValue('--prl-blue').trim(),pink:theme.getPropertyValue('--prl-pink').trim(),ink:theme.getPropertyValue('--ui-ink').trim()};
-  mapBackground=document.createElement('canvas');mapBackground.width=360;mapBackground.height=250;
-  const ctx=mapBackground.getContext('2d'),p=mapProjection,project=(x,z)=>[p.dx+(x-p.minX)*p.scale,p.dz+(z-p.minZ)*p.scale];
-  ctx.clearRect(0,0,360,250);ctx.beginPath();circuit.samples.forEach((v,i)=>{const[x,y]=project(v.x,v.z);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});if(circuit.closed)ctx.closePath();ctx.lineWidth=14;ctx.strokeStyle='#9bdaff20';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=mapPalette.blue;ctx.stroke();
-  ctx.lineWidth=12;ctx.strokeStyle='#eef6ff';ctx.stroke();
-  if(circuit.config.sweden){
-    // Keep both alternatives legible within the compact HUD.
-    for(const fork of forestSites(circuit).forks){
-      ctx.beginPath();
-      for(let m=fork.from;m<=fork.to;m+=2){
-        const p=circuit.at(m/circuit.length,forkOffset(fork,m));
-        ctx.lineTo(...project(p.x,p.z));
-      }
-      ctx.lineWidth=4;ctx.strokeStyle='#ccff50';ctx.stroke();
-    }
-  }
-  for(const crossing of circuit.layout?.crossings||[]){const a=circuit.at(crossing.upperProgress-.015),b=circuit.at(crossing.upperProgress+.015);ctx.beginPath();ctx.moveTo(...project(a.x,a.z));ctx.lineTo(...project(b.x,b.z));ctx.lineWidth=11;ctx.strokeStyle='#242a32';ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle=mapPalette.ink;ctx.stroke();}
-  if(circuit.config.pointToPoint){
-    const end=circuit.at(1),[x,z]=project(end.x,end.z);
-    ctx.fillStyle='#ff7048';ctx.strokeStyle='white';ctx.lineWidth=4;
-    ctx.beginPath();ctx.arc(x,z,10,0,Math.PI*2);ctx.fill();ctx.stroke();
-  }
-  const start=circuit.at(0),[sx,sy]=project(start.x,start.z);ctx.beginPath();ctx.moveTo(sx-start.normal.x*9,sy-start.normal.z*9);ctx.lineTo(sx+start.normal.x*9,sy+start.normal.z*9);ctx.strokeStyle=mapPalette.ink;ctx.lineWidth=4;ctx.stroke();
-}
 function drawMap(){
   if(!preferences.showMinimap)return;
-  const ctx=$('minimap').getContext('2d'),p=mapProjection,project=(x,z)=>[p.dx+(x-p.minX)*p.scale,p.dz+(z-p.minZ)*p.scale];
-  ctx.clearRect(0,0,360,250);ctx.drawImage(mapBackground,0,0);
   const ghost=!race&&['countdown','running','paused'].includes(state)&&sampleGhost(ghostLap,laps.time);
-  const dot=(point,radius,color)=>{
-    ctx.beginPath();ctx.arc(...project(point.x,point.z),radius,0,Math.PI*2);
-    ctx.fillStyle=color;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#071321';ctx.stroke();
-  };
-  dot(circuit.at(0),10,'#fff');
-  for(const rival of race?.rivals||[]){
-    const pose=rival.replayPose??rival.livePose??rival.drive;
-    if(!pose.offStage)dot(pose,12,'#ff9565');
-  }
-  if(ghost)dot(ghost,14,'#54efff');
-  dot(drive,19,'#cbff43');
+  renderMap($('minimap').getContext('2d'),localMap,world,settings.camera,drive,race?.rivals,ghost);
 }
 
 function setupInput(){
@@ -2249,6 +2212,12 @@ function setupInput(){
     const button=e.target.closest('button');
     const host=$('preferences-content');
     if(!button||!host.contains(button))return;
+    if(button.hasAttribute('data-enable-motion')||button.hasAttribute('data-inherit-motion')){
+      changePreferences(button.hasAttribute('data-enable-motion')?
+        {...preferences,effects:true,samples:preferences.samples||2}:{...preferences,motionBlur:null});
+      $('motion-strength')?.focus({preventScroll:true});
+      return;
+    }
     if(button.dataset.cheat&&testAccess()&&state==='hub'&&testSession&&!testingWithAI){
       const action=button.dataset.cheat;
       try{
@@ -2283,13 +2252,17 @@ function setupInput(){
       host.querySelector('button[data-touch-mode][aria-pressed=true]').focus({preventScroll:true});
     }
   });
+  $('preferences-overlay').addEventListener('input',e=>{
+    if(e.target.id==='motion-strength')e.target.closest('section').querySelector('output').textContent=e.target.value+'%';
+  });
   $('preferences-overlay').addEventListener('change',e=>{
     const key=e.target.dataset.preference;if(!key)return;
-    const value=['samples','sensitivity','targetFPS'].includes(key)?Number(e.target.value):typeof preferences[key]==='boolean'?e.target.value==='true':e.target.value;
+    const value=['samples','sensitivity','targetFPS','motionBlur'].includes(key)?Number(e.target.value):typeof preferences[key]==='boolean'?e.target.value==='true':e.target.value;
     const next={...preferences,[key]:value};
     if(key==='statsDetailed'&&value)next.showStats=true;
     if(key==='showStats'&&!value)next.statsDetailed=false;
     changePreferences(next);
+    if(key==='motionBlur')$('motion-strength')?.focus({preventScroll:true});
   });
   $('playground-hub').addEventListener('click',async e=>{
     const welcomeButton=e.target.closest('[data-welcome]');
@@ -2663,7 +2636,11 @@ async function init(){
       if(linkedRace)await Promise.all([prepareRivalDetail(),...[...new Set(raceGridVehicles(settings.vehicle,settings.raceRules))].map(v=>preloadVehicles(v))]);
       await world.loadCar(settings.vehicle);
       sceneLook=new EnvironmentLook(world,storage);
-      environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast);
+      sceneLook.setGlobalBlur(preferences.motionBlur);
+      environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast,()=>settings.camera);
+      world.cameraRig.reducedMotionQuery?.addEventListener?.('change',()=>{
+        if(preferencesOpen&&preferencesTab==='graphics')paintPreferences();
+      });
       $('environment-btn').hidden=false;
       $('environment-btn').onclick=()=>{if(state==='paused')environmentPanel.show();};
     }

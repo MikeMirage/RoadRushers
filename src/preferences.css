@@ -61,3 +61,12 @@ body #preferences-content .preferences-body button[aria-pressed=true]{
 #preferences-content .cheat-sheet button:active{transform:scale(.985)}
 #preferences-content .cheat-sheet button:disabled{opacity:.58}
 body[data-test-profile=true] .driver-strip .prl-id small::before{content:"TEST · ";color:#ffce47}
+
+#preferences-content .graphics-motion{margin:0 0 20px;padding:14px;background:#102c48;border:1px solid #416283;border-radius:12px}
+.graphics-motion label{display:flex;align-items:center;justify-content:space-between;color:white;font:700 17px 'DM Sans',sans-serif}
+.graphics-motion output{color:#cefa54;font-variant-numeric:tabular-nums}
+.graphics-motion input[type=range]{display:block;appearance:auto;width:100%;padding:0;height:42px;accent-color:#cefa54;touch-action:pan-y}
+.graphics-motion p,.graphics-motion small{display:block;font:500 13px/1.4 'DM Sans',sans-serif;color:#c7d7ef;margin:4px 0}
+.graphics-motion:has(:disabled) p{color:#ffdb8e}
+.graphics-motion button{border-radius:8px;background:#21476b;color:white;margin:6px 0;padding:8px 12px;min-height:42px;font:700 13px 'DM Sans',sans-serif}
+#preferences-content .preferences-grid+.preferences-help{margin:10px 0 18px}

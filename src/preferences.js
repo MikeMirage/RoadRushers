@@ -4,7 +4,7 @@ export const GRAPHICS_PRESETS={
   balanced:{name:'Equilibrado',maxRatio:2,minRatio:1.5,samples:2,effects:true,shadows:'medium'},
   high:{name:'Nitidez',maxRatio:3,minRatio:2,samples:4,effects:true,shadows:'high'},
 };
-export const DEFAULT_PREFERENCES={quality:'balanced',resolution:'auto',samples:2,
+export const DEFAULT_PREFERENCES={quality:'balanced',resolution:'auto',samples:2,motionBlur:null,
   targetFPS:60,effects:true,shadows:'medium',showMinimap:true,showSpeed:true,showStats:false,statsDetailed:false,touchMode:'buttons',sensitivity:1,
   soundEnabled:true,hapticsEnabled:true,masterVolume:.8,musicVolume:.5,engineVolume:.8,effectsVolume:.8,ambientVolume:.6,uiVolume:.55,voiceVolume:.8};
 export function normalizePreferences(input={}){
@@ -14,6 +14,8 @@ export function normalizePreferences(input={}){
   for(const [key,values]of Object.entries(choices))if(values.includes(input?.[key]))p[key]=input[key];
   for(const key of ['soundEnabled','hapticsEnabled'])if(typeof input?.[key]==='boolean')p[key]=input[key];
   for(const key of ['masterVolume','musicVolume','engineVolume','effectsVolume','ambientVolume','uiVolume','voiceVolume'])if(typeof input?.[key]==='number'&&Number.isFinite(input[key]))p[key]=Math.round(Math.max(0,Math.min(1,input[key]))*100)/100;
+  // null inherits existing track/weather settings until a global value is chosen.
+  if(Number.isFinite(input?.motionBlur))p.motionBlur=Math.round(Math.max(0,Math.min(180,input.motionBlur)));
   return p;
 }
 export function loadPreferences(storage){
@@ -41,4 +43,14 @@ export function graphicsPolicy(options,deviceRatio=1){
   const maximum=p.resolution==='native'?native:Math.min(native,p.resolution==='auto'?preset.maxRatio:Number(p.resolution));
   return {maximum,minimum:p.resolution==='auto'?Math.min(maximum,preset.minRatio):maximum,adaptive:p.resolution==='auto',
     targetFPS:p.targetFPS,effects:p.effects,shadowSize:{off:0,medium:1024,high:2048}[p.shadows],shadowHz:p.shadows==='high'?120:60,samples:p.samples,postProcessing:false};
+}
+
+export function motionAvailability(p,{flat=false,maxSamples=4,reduced=false}={}){
+  if(flat)return {reason:'El modo 2D no admite desenfoque de velocidad.'};
+  if(reduced)return {reason:'El dispositivo tiene activada la reducción de movimiento. Desactívala en Accesibilidad para usar este efecto.'};
+  if(maxSamples<2)return {reason:'Este dispositivo no admite el suavizado MSAA necesario para este efecto.'};
+  const missing=[];
+  if(!p.effects)missing.push('efectos visuales');
+  if(!p.samples)missing.push('suavizado MSAA');
+  return missing.length?{reason:'Necesitas activar '+missing.join(' y ')+'.',fix:true}:{reason:''};
 }

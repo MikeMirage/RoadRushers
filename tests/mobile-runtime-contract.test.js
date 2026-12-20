@@ -32,7 +32,8 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 369);
+  assert.equal(checked.checkedFiles, 370);
+  assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/local-minimap.js']);
   for(const file of ['arcade-fx.js','race-calls.js','announcer-lines.js','race-announcer.mp3','chip-audio.js','reward-shower.js','coach-glove.svg'])
     assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+file],file);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/race-results.js']);

@@ -48,7 +48,7 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-split{
 #time-attack-split[data-state=behind] strong{color:#ff9b81}
 #time-attack-split[data-state=invalid] span{font-size:9px;color:#ffad89}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
-  top:calc(var(--hud-top) + 52px);left:auto;right:var(--hud-right);width:clamp(86px,23vw,124px);padding:0;
+  top:calc(var(--hud-top) + 52px);left:auto;right:var(--hud-right);width:clamp(110px,30vw,164px);padding:0;
   background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 1px 4px #041122ab);
 }
 body:is([data-time-attack=true],[data-club-drive=true])[data-minimap=false] .minimap-wrap{display:none!important}
@@ -264,3 +264,15 @@ body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark{
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-goal{top:calc(100% + 3px)}
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-time::before{background:currentColor}
 body[data-time-attack=true]:has(#lap-goal:not(:empty)) #time-attack-split{top:calc(var(--hud-top) + 79px)}
+
+body:is([data-state=running],[data-state=countdown],[data-state=paused]) aside.minimap-wrap{
+  background:none;border:0;box-shadow:none;backdrop-filter:none;
+}
+.minimap-wrap #minimap{
+  aspect-ratio:360/330;
+  mask-image:radial-gradient(ellipse closest-side,#000 74%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse closest-side,#000 74%,transparent 100%);
+}
+@media(max-height:510px){
+  body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{width:clamp(92px,25dvh,122px)}
+}

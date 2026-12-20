@@ -126,3 +126,30 @@ test('direct starts keep a stable 60 Hz window but still respond to overload',()
   for(let i=0;i<300;i++)quality.sample(1/42);
   assert.ok(quality.ratio<quality.maximum);
 });
+
+test('global motion blur persists across presets and can return to track values',()=>{
+  const storage=memory();
+  assert.equal(loadPreferences(storage).motionBlur,null);
+  for(const motionBlur of [0,125,180,null]){
+    savePreferences(storage,selectGraphicsPreset({...DEFAULT_PREFERENCES,motionBlur},'performance'));
+    assert.equal(loadPreferences(storage).motionBlur,motionBlur);
+  }
+  assert.equal(normalizePreferences({motionBlur:999}).motionBlur,180);
+  assert.equal(normalizePreferences({motionBlur:'0'}).motionBlur,null);
+});
+test('graphics always shows the blur control, with a repair only for user settings',()=>{
+  const html=(p,device)=>renderPreferences({...DEFAULT_PREFERENCES,...p},'graphics',{device});
+  assert.match(html({}),/Gráficos/);
+  for(const p of [{samples:0},{effects:false},{effects:false,samples:0}]){
+    const panel=html(p);
+    assert.match(panel,/id="motion-strength"[^>]*disabled/);
+    assert.match(panel,/data-enable-motion/);
+    assert.doesNotMatch(panel,/Ajustes avanzados/);
+  }
+  for(const device of [{reduced:true},{flat:true},{maxSamples:0}]){
+    const panel=html({},device);
+    assert.match(panel,/id="motion-strength"[^>]*disabled/);
+    assert.doesNotMatch(panel,/data-enable-motion/);
+  }
+  assert.match(html({motionBlur:0}),/data-inherit-motion/);
+});

@@ -24,7 +24,15 @@ test('the lens slider is local to the track and weather, bounded and backwards c
   assert.equal(world.renderPipeline.focus,.9);
   world.weatherId='rain';look.begin();
   assert.equal(world.renderPipeline.motionStrength,1);
-  world.weatherId='clear';look.begin();look.save(look.original);
+  look.setGlobalBlur(145);
+  world.weatherId='clear';look.begin();
+  assert.equal(world.renderPipeline.motionStrength,1.45);
+  look.setGlobalBlur(0);
+  look.apply(look.original);
+  assert.equal(world.renderPipeline.motionStrength,0);
+  look.setGlobalBlur(null);
+  assert.equal(world.renderPipeline.motionStrength,0);
+  look.save(look.original);
   assert.equal(world.renderPipeline.motionStrength,1);
   assert.equal(data.has(key),false);
 });
