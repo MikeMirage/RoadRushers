@@ -5,7 +5,7 @@ import { buildWorkshopVehicle } from './workshop-vehicle.js';
 
 export const vehicleAvailable=vehicle=>!!vehicle?.id&&catalogSlot(vehicle.id).id===vehicle.id;
 
-// All four chassis and their liveries are local procedural assets. Keep
+// All chassis and their liveries are local procedural assets. Keep
 // the async contract used by the race, portrait renderer and garage.
 export async function preloadVehicles(){}
 

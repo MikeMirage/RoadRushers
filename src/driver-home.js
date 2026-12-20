@@ -70,7 +70,7 @@ export function driverHeader(league,{wallet}={}){
           ${next?line('Progreso hacia '+next.title,progress,100):''}
         </span>
       </button>
-      <span class="pilot-wallet" data-economy-wallet>${emblem('coin',20)}${wallet===undefined?s.credits+' CR':'<span data-prize-wallet>'+wallet+' CR</span>'}</span>
+      <span class="pilot-wallet" data-economy-wallet>${emblem('coin',20)}${s.testBalance!=null?'∞ CR':wallet===undefined?s.credits+' CR':'<span data-prize-wallet>'+wallet+' CR</span>'}</span>
       <button type="button" class="pilot-gift" data-pilot-today aria-label="${canClaim?'Recoger premio diario':hasInvitation?'Ver invitación de hoy':'Ver premios diarios'}">
         ${emblem(canClaim?'gift':'invite',30)}<span>Hoy</span>${canClaim||hasInvitation&&!invitation.seen?'<i></i>':''}</button>
       <button type="button" class="journey-settings" data-play-action="preferences" aria-label="Abrir ajustes">${clubIcon('gear-six')}</button>

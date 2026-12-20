@@ -1,10 +1,12 @@
+import {profileStorage} from '../../src/test-profile.js';
 import * as T from 'three'
 import {buildCar,catalog} from './cars.js'
-import {skins,drawLivery,fittedSkin} from './liveries.js'
+import {skins,drawLivery,fittedSkin,priorBody} from './liveries.js'
 import {partLabels,installParts} from './parts.js'
-import {powerLabels,installPower} from './power.js'
+import {powerLabels,installPower,allowsPart} from './power.js'
 
 import {fitPlate,mountPlate,plateStyles,registration} from './plate.js'
+import {fitVisor,mountVisor,visorSettings} from './windscreen.js'
 import {flanks,inscription,fitLettering,mountLettering} from './sidewall.js'
 
 export const options={...partLabels,plateStyle:plateStyles,lettering:flanks,...powerLabels}
@@ -13,11 +15,11 @@ export function findSkin(id,kit){
   const key=fittedSkin(id,kit.skin)
   return skins[id]?.find(row=>row.id===key)
 }
-export function validateKit(id,values){
-  const result={skin:findSkin(id,values||{})?.id||'',label:inscription(values?.label),plate:registration(id,values?.plate)}
+export function validateKit(id,values,slot=id){
+  const result={...visorSettings(values),skin:findSkin(id,values||{})?.id||'',label:inscription(values?.label),plate:registration(id,values?.plate)}
   for(const [key,list] of Object.entries(options)){
     const v=values?.[key]??(id==='s15'&&key==='plateStyle'?3:0)
-    result[key]=Number.isInteger(v)&&v>0&&v<list.length?v:0
+    result[key]=allowsPart(id,key,slot)&&Number.isInteger(v)&&v>0&&v<list.length?v:0
   }
   return result
 }
@@ -27,15 +29,15 @@ const studioSlot=id=>id==='raptor'?'coda':id
 export function readKit(id){
   try{
     const key=keyFor(studioSlot(id))
-    const data=localStorage.getItem(key)
+    const data=profileStorage().getItem(key)
     if(!data&&id==='raptor'){
-      const old=JSON.parse(localStorage.getItem(keyFor('raptor')))
+      const old=JSON.parse(profileStorage().getItem(keyFor('raptor')))
       if(old&&typeof old==='object'&&!Array.isArray(old)&&old.model!=='stratos'&&
          old.plate!=='HF1975'&&!(typeof old.skin==='string'&&old.skin.startsWith('stratos-'))){
         const kit=validateKit(id,old)
         // Copy before the legacy key can be reused. Keep the original as a
         // backup until the player customizes that separate slot.
-        try{localStorage.setItem(key,JSON.stringify(kit))}catch{}
+        try{profileStorage().setItem(key,JSON.stringify(kit))}catch{}
         return kit
       }
     }
@@ -52,8 +54,8 @@ export function installation(slot,model,previous,next,preferred){
     for(const value of values)valid.add(k+'='+value)
   }
   let stored
-  try{stored=JSON.parse(globalThis.localStorage?.getItem(keyFor(slot))||'null')}catch{}
-  if(slot==='c7-sport'&&model===slot&&(!stored?.model||stored.model==='apex')&&Array.isArray(stored?.acquired)){
+  try{stored=JSON.parse(profileStorage()?.getItem(keyFor(slot))||'null')}catch{}
+  if(priorBody[model]&&(!stored?.model||stored.model===priorBody[model])&&Array.isArray(stored?.acquired)){
     stored.acquired=stored.acquired.map(k=>typeof k==='string'&&k.startsWith('skin=')?
       'skin='+fittedSkin(model,k.slice(5)):k)
     stored.model=model
@@ -64,6 +66,12 @@ export function installation(slot,model,previous,next,preferred){
   for(const key of keys){
     const old=key+'='+previous[key],part=key+'='+next[key]
     if(valid.has(old))owned.add(old)
+    if(!allowsPart(model,key,slot)){
+      // Old saves predate the acquisition list. Retain the receipt only.
+      const legacy=key+'='+stored?.[key]
+      if((!stored?.model||stored.model===model||stored.model===priorBody[model])&&valid.has(legacy))owned.add(legacy)
+      continue
+    }
     if(!valid.has(part)||owned.has(part))continue
     owned.add(part);fresh.push(key)
   }
@@ -74,10 +82,10 @@ export function installation(slot,model,previous,next,preferred){
 }
 
 export function confirmInstallation(slot,model,previous,values,preferred){
-  const next=validateKit(model,values)
+  const next=validateKit(model,values,slot)
   const {piece,acquired}=installation(slot,model,previous,next,preferred)
   try{
-    globalThis.localStorage.setItem(keyFor(slot),JSON.stringify({...next,model,acquired}))
+    profileStorage().setItem(keyFor(slot),JSON.stringify({...next,model,acquired}))
     return {saved:true,piece}
   }catch{return {saved:false}}
 }
@@ -109,7 +117,8 @@ function clearVinyl(car){
 }
 
 export function customCar(id,kit,{service=true}={}){
-  return buildCar(id,{prepare(car){
+  if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
+  return buildCar(id,{solar:!!kit.visorMode,prepare(car){
     const skin=findSkin(id,kit)
     if(skin)clearVinyl(car)
     car.skin=skin
@@ -128,6 +137,7 @@ export function customCar(id,kit,{service=true}={}){
         w.spin.add(hub);anchors.push(hub)
       }
     }
+    fitVisor(car)
     fitLettering(car)
     fitPlate(car)
     car.power=installPower(car,kit)
@@ -153,14 +163,15 @@ function wrapTexture(skin,face,scale,engine){
 export function wrapCar(car,scale=1){
   const releaseInk=mountLettering(car,scale)
   const releasePlate=mountPlate(car,scale)
-  const releaseDetails=()=>{releasePlate?.();releaseInk?.()}
+  const releaseVisor=mountVisor(car,scale)
+  const releaseDetails=()=>{releaseVisor?.();releasePlate?.();releaseInk?.()}
   if(!car.skin)return releaseDetails
   const {body,opt,materials:m,skin}=car
   const [front,rear,width,belly,belt]={
     apex:[2.04,2,.96,.14,1.015],velo:[1.946,1.895,.98,.175,.815],
     stratos:[2.05,2,.98,.14,.91],raptor:[2.29,2.305,1.04,.36,1.112],
-    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928]
-  }[opt.id]
+    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928],c992:[2.2595,2.2595,.926,.137,.884]
+  }[opt.id]??opt.wrap
   const top=wrapTexture(skin,'top',scale,car.kit.engine),side=wrapTexture(skin,'side',scale)
   body.updateWorldMatrix(true,true)
   const inverse=body.matrixWorld.clone().invert(),p=new T.Vector3(),n=new T.Vector3()

@@ -6,7 +6,7 @@ import {driverHeader,separateEntry,entryFor,activeEntries} from './driver-home.j
 import { trophyDue,awardName,nextDrive,modelName } from './driver-journey.js';
 import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
-import { workshopThumb } from './workshop-thumbs.js';
+import { workshopThumb, workshopLiveryThumb } from './workshop-thumbs.js';
 import { EVENTS, eventById, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
 import { UPGRADE_CARDS, UPGRADE_COSTS, freeRacePrizes } from './economy-config.js';
 import { vehiclePowerClass } from './vehicle-regulations.js';
@@ -18,7 +18,8 @@ const cr = x => Number(x || 0).toLocaleString('es');
 const signed = x => `${x>0?'+':''}${cr(x)}`;
 const byId = id => VEHICLES.find(v => v.id === id);
 const carName = id => byId(id) ? modelName(id) : id;
-const image = (id, label='') => `<img data-league-thumbnail="${esc(id)}" src="${esc(workshopThumb(id,'meta'))}" alt="${esc(label)}" loading="lazy"><span hidden class="pit-shadow" aria-hidden="true">${clubIcon('car-profile')}</span>`;
+const factoryImage=id=>workshopLiveryThumb(byId(id).model,0,'meta');
+const image = (id, label='',stock=false) => `<img data-league-thumbnail="${esc(id)}" src="${esc(stock?factoryImage(id):workshopThumb(id,'meta'))}" alt="${esc(label)}" loading="lazy"><span hidden class="pit-shadow" aria-hidden="true">${clubIcon('car-profile')}</span>`;
 const tag = text => `<span class="pit-tag">${text}</span>`;
 const btn = (text, attr, primary=false, icon='') => `<button type="button" class="pit-btn${primary?' pit-go':''}" ${attr}>${icon?clubIcon(icon):''}<span>${text}</span>${clubIcon(primary?'arrow-right':'caret-right')}</button>`;
 const pair = (key,value) => `<div><small>${key}</small><b>${value}</b></div>`;
@@ -116,7 +117,7 @@ function duel(league,ready,tracks) {
     </div></section>
     <aside class="pit-stack">
       <button type="button" class="pit-mastery pit-goal" data-league-page="profile" ${next&&!run?'data-pit-league="'+next.id+'"':''}>
-        ${!run&&!award.claimed&&award.gift?`<span class="pilot-mini">${image(award.gift)}</span>`:''}
+        ${!run&&!award.claimed&&award.gift?`<span class="pilot-mini">${image(award.gift,'',true)}</span>`:''}
         <span class="pit-goal-body">
           <span class="pit-between">${tag(due?'Premio listo':!run&&!award.claimed?'Premio de liga':'Dominio · '+badge.name)}<b>${s.mastery[badge.id]||0} / ${badge.masteryCap}</b></span>
           ${!run&&!award.claimed?`<strong>${esc(awardName(award))}</strong>`:''}
@@ -205,7 +206,7 @@ function vehicleCard(v,league) {
     : !league.available(v.id)?'Liga '+g.source.name
     : g.need ? `${g.cards} / ${g.need} cartas` : 'Nivel máximo';
   return `<button type="button" class="pit-car${g.actionable?' is-ready':''}" style="--car-tone:${g.owned?carTone(level):'#000'}" data-league-car="${v.id}" aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
-    <span class="pit-car-art"${g.owned?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'NV. '+level:league.available(v.id)?'Cartas':'Bloqueado'}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id)}</span>
+    <span class="pit-car-art"${g.owned?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'NV. '+level:league.available(v.id)?'Cartas':'Bloqueado'}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',!g.owned)}</span>
     <strong>${esc(carName(v.id))}</strong><small>${state}${clubIcon('caret-right')}</small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
   </button>`;
@@ -410,7 +411,7 @@ export function finishPrize(league,r) {
       :g.missing?('Faltan '+g.missing+(g.missing===1?' carta':' cartas'))
       :g.blocked?'En competición':!g.need?'Nivel máximo':'Faltan '+cr(g.price-s.credits)+' CR';
     return `<section class="pit-award">
-      <img class="prize-model" src="${esc(workshopThumb(g.id,'meta'))}" alt="">
+      <img class="prize-model" src="${esc(factoryImage(g.id))}" alt="">
       <div><b>${esc(carName(g.id))}</b><strong class="celebration-card-count">+${g.count} cartas</strong></div>
       ${g.need?carMeter('Cartas de '+carName(g.id),g.cards,g.need,g.cards-g.count):''}
       <div><span>${how}</span><b>${g.need?g.cards+' / '+g.need:''}</b></div>

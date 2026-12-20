@@ -1,26 +1,38 @@
 import { options, palette, validateKit, installation } from '../studio/p2/fitment.js';
+import { allowsPart } from '../studio/p2/power.js';
 import { skins } from '../studio/p2/liveries.js';
+import { visorModes, visorText } from '../studio/p2/windscreen.js';
+import { escapeTeamName } from './team-liveries.js';
 import { plateInput } from '../studio/p2/plate.js';
 import { catalogSlot } from './catalog-slot.js';
 import { workshopLiveryThumb } from './workshop-thumbs.js';
 import { resolveWorkshopKit, purchaseWorkshopKit } from './workshop-vehicle.js';
 import { clubIcon } from './club-ui.js';
 
-const groups=[
+const groups=(model,id)=>[
   ['Carrocería', [['bodykit','Carrocería'],['wing','Alerón'],['neon','Neón']]],
   ['Ruedas y frenos', [['rims','Llantas'],['tires','Neumáticos'],['brakes','Frenos'],['lettering','Rótulo de rueda'],['label','Texto del neumático']]],
-  ['Motor y escape', [['engine','Motor'],['turbo','Turbo'],['exhaust','Escape'],['flame','Llamarada']]],
-  ['Matrícula', [['plateStyle','Estilo'],['plate','Matrícula']]]
+  [allowsPart(model,'engine',id)?'Motor y escape':'Escape', [
+    ['engine','Motor'],['turbo','Turbo'],['exhaust','Escape'],['flame','Llamarada']
+  ].filter(([key])=>allowsPart(model,key,id))],
+  ['Matrícula', [['plateStyle','Estilo'],['plate','Matrícula']]],
+  ['Parasol', [['visorMode','Mostrar'],['visorPilot','Piloto'],['visorTeam','Escudería']]]
 ];
 
 function partControl(kit,[key,name]){
+  if(key==='visorPilot'||key==='visorTeam'){
+    const flag=key==='visorPilot'?1:2;
+    const fallback=visorText({visorMode:flag})[0];
+    return `<label data-visor-field="${flag}"${kit.visorMode&flag?'':' hidden'}>${name}<input type="text" data-kit="${key}" value="${escapeTeamName(kit[key])}" maxlength="20"
+      placeholder="${escapeTeamName(fallback)}" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done"><small>En blanco se usa el perfil</small></label>`;
+  }
   if(key==='plate'||key==='label'){
     const plate=key==='plate';
     return `<label class="kit-${key}">${name}<input type="text" data-kit="${key}" value="${kit[key]}" maxlength="${plate?6:12}"
       placeholder="${plate?'6 caracteres':'Hasta 12 caracteres'}" autocapitalize="characters" autocomplete="off" autocorrect="off"
       spellcheck="false" enterkeyhint="done">${plate?'<small>6 letras o cifras</small>':''}</label>`;
   }
-  return `<label>${name}<select data-kit="${key}">${options[key].map((label,i)=>
+  return `<label>${name}<select data-kit="${key}">${(key==='visorMode'?visorModes:options[key]).map((label,i)=>
     `<option value="${i}"${kit[key]===i?' selected':''}>${label}</option>`).join('')}</select></label>`;
 }
 
@@ -47,7 +59,7 @@ export function workshopPanel(v,cfg,paintPalette){
     </div>
     <div class="kit-section" id="kit-section-1" hidden>
       <p>Las piezas cambian el aspecto y mantienen las prestaciones de serie.</p>
-      ${groups.map(([label,keys])=>`<details name="kit-parts"><summary>${label}${clubIcon('caret-down')}</summary>
+      ${groups(model,v.id).map(([label,keys])=>`<details name="kit-parts"><summary>${label}${clubIcon('caret-down')}</summary>
         <div class="workshop-fields">${keys.map(pair=>partControl(kit,pair)).join('')}</div>
       </details>`).join('')}
     </div>
@@ -108,6 +120,7 @@ export function bindWorkshop(panel,garage,onSaved){
     cards.forEach((card,i)=>card.setAttribute('aria-current',String(i===current())));
     editor.querySelector('[data-kit-name]').textContent=cards[current()].getAttribute('aria-label');
     editor.querySelector('[data-kit-count]').textContent=(current()+1)+' / '+cards.length;
+    for(const label of editor.querySelectorAll('[data-visor-field]'))label.hidden=!(kit.visorMode&Number(label.dataset.visorField));
     for(const field of editor.querySelectorAll('[data-kit]')){
       if(field.value===String(kit[field.dataset.kit]))continue;
       field.value=String(kit[field.dataset.kit]);
@@ -139,7 +152,7 @@ export function bindWorkshop(panel,garage,onSaved){
     const draft={...kit,[key]:value};
     if(key==='label'&&value.trim()&&!draft.lettering)draft.lettering=1;
     if(key==='flame'&&value&&!draft.exhaust)draft.exhaust=1;
-    const next=validateKit(slot.model,draft);
+    const next=validateKit(slot.model,draft,slot.id);
     if(next[key]===kit[key]){displayKit();return;}
     const changed=Object.keys(next).some(k=>next[k]!==installed[k]);
     const paint=palette(slot.model,next);

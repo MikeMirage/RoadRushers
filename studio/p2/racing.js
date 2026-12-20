@@ -1,6 +1,18 @@
 // Team registry. Every row describes a works entry, in order of appearance.
 // Lettering, race numbers and partner marks below are entirely vector drawn.
 const entries={
+  c992:[
+    ['Nord','Eifel',92,'f6f4ea','143794','ee2f30','383548'],
+    ['Adler','Weissach',33,'1a477f','feefca','db3838','c3cbd6'],
+    ['Alpen','Cup',12,'ff6620','182244','feefcb','33364e'],
+    ['Berg','Tirol',46,'d8e341','287249','192c45','f9efdf'],
+    ['Komet','Berlin',7,'44126d','ed3d77','fcdf51','eaba62'],
+    ['Silber','Hockenheim',68,'a7b0c7','f12e35','273473','323446'],
+    ['Blau','Spa',21,'39bddd','ed5724','fff3e7','e77122'],
+    ['Vektor','Sprint',28,'d72d44','ecad2b','f5ead9','342f42'],
+    ['Brix','Enduro',54,'114e4d','ffaa37','d6e8d6','e8b148'],
+    ['Nacht','24 H',99,'17182b','f7ca45','ff584c','35364c']
+  ],
   s15:[
     ['Hoshi','Suzuka',15,'f7f5e6','c61638','16366e','b47841'],
     ['Kaido','Tokio',43,'2f2942','1cdfc0','fb476c','f2dc81'],
@@ -192,7 +204,7 @@ const partners=['TEXAL','DUROX','NARIX','HELTO','AXOIL','KORVA','EXERA','VORIX',
 
 export function drawRacing(ctx,s,face,engine){
   const {car,layout:v,accent:A,foil:B,paint:P,team}=s
-  const sil=car==='s15',c7=car==='c7-sport',raid=car==='raptor',gt=car==='velo',hf=car==='stratos'
+  const rs=car==='c992',sil=car==='s15'||rs,c7=car==='c7-sport',raid=car==='raptor',gt=car==='velo',hf=car==='stratos'
   const style=raid?'raid':gt||hf&&v%3!==1?'round':'square'
   const W=gt?cream:paper
   const fill=(c,d)=>{ctx.fillStyle=c;ctx.fill(new Path2D(d))}
@@ -529,14 +541,14 @@ export function drawRacing(ctx,s,face,engine){
     // screen left, so reflect once here before composing oriented lettering.
     ctx.translate(100,0);ctx.scale(-1,1)
     topPaint()
-    const y=c7?128:gt?165:hf?105:raid?103:119
-    number(ctx,s,50,y,c7||sil?38:gt?43:hf?35:raid?39:47,style)
+    const y=rs?113:c7?128:gt?165:hf?105:raid?103:119
+    number(ctx,s,50,y,rs?33:c7||sil?38:gt?43:hf?35:raid?39:47,style)
     const cut=engine!==0
     placed(50,cut?(gt?18:14):sil?33:c7?53:gt?34:hf?31:27,Math.PI,()=>{
       if(gt&&!cut){
         number(ctx,s,0,0,45,style)
       }else{
-        const w=c7?44:hf?43:cut?47:66
+        const w=rs?48:c7?44:hf?43:cut?47:66
         word(0,0,w,w*.24)
         if(!cut){
           partner(1,-9,12.8,16,5,true)

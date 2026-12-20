@@ -17,7 +17,10 @@ test('the four rally pods have full circular UV apertures and a halo for each so
     assert.equal(pods.length,4,id)
     air.update(camera,car,0,true)
     assert.ok(glare.index.count>=glare.drawRange.count,id)
-    assert.equal(glare.drawRange.count,car.lights.length*6,id)
+    const split=id==='cuneo'||id==='testa'
+    const lit=split?car.lights.filter(({o})=>o.userData.circuit==='low'||pods.some(p=>p.o===o)):car.lights
+    if(split)assert.equal(lit.length,2+4,id)
+    assert.equal(glare.drawRange.count,lit.length*6,id)
     for(const {o} of pods){
       const {position:p,uv}=o.geometry.attributes
       let centres=0,edges=0
@@ -31,7 +34,7 @@ test('the four rally pods have full circular UV apertures and a halo for each so
       }
       assert.ok(centres>0&&edges>=20,id)
       const centre=o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)
-      assert.ok(new Vector3().fromBufferAttribute(glare.attributes.position,car.lights.findIndex(l=>l.o===o)*4).distanceTo(centre)<1e-5,id)
+      assert.ok(new Vector3().fromBufferAttribute(glare.attributes.position,lit.findIndex(l=>l.o===o)*4).distanceTo(centre)<1e-5,id)
     }
     car.materials.Faros.emissiveIntensity=0
     air.update(camera,car,0,true)

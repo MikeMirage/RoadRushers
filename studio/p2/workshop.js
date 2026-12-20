@@ -1,18 +1,25 @@
 import {skins,drawLivery} from './liveries.js'
 import {validateKit,options,findSkin,palette,installation,confirmInstallation,studioSlot,readKit} from './fitment.js'
 
+import {teamName} from '../../src/team-liveries.js'
+import {visorFields,visorModes,visorSettings,visorText} from './windscreen.js'
 import {inkColor,inscription} from './sidewall.js'
 import {plateInput,plateColors} from './plate.js'
-import {flameSwatches} from './power.js'
+import {flameSwatches,allowsPart} from './power.js'
 
 const $=id=>document.getElementById(id)
 const groups={
-  Exterior:['bodykit','wing','neon','plateStyle'],
+  Exterior:['bodykit','wing','neon','plateStyle','visorMode'],
   Ruedas:['rims','brakes','tires','lettering'],
   Motor:['engine','turbo','exhaust','flame']
 }
-const titles={plateStyle:'Matrícula',lettering:'Letras',flame:'Fuego',bodykit:'Carrocería',wing:'Alerón',neon:'Neones',rims:'Llantas',brakes:'Frenos',tires:'Neumáticos',engine:'Motor',turbo:'Turbo',exhaust:'Escape'}
+function groupsFor(id){
+  if(allowsPart(id,'engine'))return groups
+  return {Exterior:groups.Exterior,Ruedas:groups.Ruedas,Escape:groups.Motor.filter(k=>allowsPart(id,k))}
+}
+const titles={visorMode:'Parasol',plateStyle:'Matrícula',lettering:'Letras',flame:'Fuego',bodykit:'Carrocería',wing:'Alerón',neon:'Neones',rims:'Llantas',brakes:'Frenos',tires:'Neumáticos',engine:'Motor',turbo:'Turbo',exhaust:'Escape'}
 const signs={
+  visorMode:'M2 18 5 6q7-2 14 0l3 12q-10-2-20 0ZM4 10q8-2 16 0M9 8l1-2m2 2 1-2',
   lettering:'M3 13a9 9 0 0 1 18 0m-17 5 2-7 2 7m-3-2h2m5-5v7h2a1.75 1.75 0 0 0 0-3.5H12h2a1.75 1.75 0 0 0 0-3.5zm9 0q-4 0-4 3.5t4 3.5',
   plateStyle:'M2 6h20v12H2zM5 6v12m3-8 1-1v6m3-6h3l-3 6m5-6h2v6h-2z',
   flame:'M12 2q6 4 4 10l4-4c3 9-2 14-8 14S1 17 5 10l2 4Q7 8 12 2ZM10 21q-2-4 2-7 5 5 1 7',
@@ -33,18 +40,19 @@ const builds={
   'Circuito':{lettering:3,flame:1,wing:3,rims:2,brakes:3,tires:2,bodykit:3,engine:2,turbo:3,exhaust:3,neon:1}
 }
 const kitKeys=Object.keys(builds.Rally)
-const fields=['skin','plate','label',...Object.keys(options)]
+const fields=['skin','plate','label',...visorFields,...Object.keys(options)]
 const same=(a,b)=>fields.every(k=>a[k]===b[k])
 const swatches=['transparent','#3ddfff','#fe418c','#a2fd4b','#ffb11a','#ae74ff','linear-gradient(110deg,#ff4182,#9862ff,#37eafc,#b1ff2a)']
 function marker(key,i,accent){
   const color=key==='flame'?flameSwatches[i]:key==='neon'?swatches[i]:key==='plateStyle'?plateColors[i]:null
   if(color)return '<i style="background:'+color+'"></i>'
+  if(key==='visorMode')return ''
   if(key==='lettering')return '<strong data-ink="'+i+'" style="color:'+(inkColor(i,accent)||'#848899')+'">'+(i?'GT':'–')+'</strong>'
   return '<b>0'+i+'</b>'
 }
 
 export function createShop({model,notify,edit,focus,rev,style,draw,team}){
-  let mode='skins',group='Exterior',key='bodykit'
+  let mode='skins',key='bodykit'
   let collection='racing',previousModel='',previousSkin=''
   const rack=$('rack'),modes=$('workModes')
   function updatePit(valid=true){
@@ -57,13 +65,15 @@ export function createShop({model,notify,edit,focus,rev,style,draw,team}){
     $('undoKit').disabled=valid&&picked
   }
   function face(part){
-    const selected=Object.keys(groups).find(k=>groups[k].includes(part))
-    if(!selected)return
-    group=selected;key=part
+    const id=model().opt.id
+    if(!allowsPart(id,part))part='exhaust'
+    if(!Object.values(groupsFor(id)).some(list=>list.includes(part)))return
+    key=part
     show('tune');rack.scrollTop=0;focus(key)
     if(key==='flame'&&model().kit.exhaust)rev()
   }
   function show(next=mode){
+    if(!allowsPart(model().opt.id,key))key='exhaust'
     const changed=next!==mode
     if(team.active)team.stop()
     if($('markText')?.getAttribute('aria-invalid')==='true')model().printPlate()
@@ -97,19 +107,41 @@ export function createShop({model,notify,edit,focus,rev,style,draw,team}){
         $('decals').append(b)
       }
     }else{
+      const groups=groupsFor(opt.id)
+      const group=Object.keys(groups).find(k=>groups[k].includes(key))
       const tier=kit[key]
       const groupBar=Object.entries(groups).map(([name,items])=>'<button data-group="'+name+'" aria-pressed="'+(name===group)+'">'+name+'</button>').join('')
       const choices=groups[group].map(k=>'<button data-piece="'+k+'" aria-pressed="'+(key===k)+'">'+glyph(k)+titles[k]+'</button>').join('')
-      const list=options[key].map((name,i)=>'<button data-fix="'+i+'" aria-pressed="'+(i===tier)+'">'+marker(key,i,skin?.accent||opt.accent)+'<span>'+name+'</span></button>').join('')
-      const presets=Object.entries(builds).map(([name,pack])=>'<button data-build="'+name+'" aria-pressed="'+kitKeys.every(k=>pack[k]===kit[k])+'">'+name+'</button>').join('')
+      const visor=key==='visorMode'
+      const list=(visor?visorModes:options[key]).map((name,i)=>'<button data-fix="'+i+'" aria-pressed="'+(i===tier)+'">'+marker(key,i,skin?.accent||opt.accent)+'<span>'+name+'</span></button>').join('')
+      const presets=Object.entries(builds).map(([name,pack])=>'<button data-build="'+name+'" aria-pressed="'+kitKeys.every(k=>!allowsPart(opt.id,k)||pack[k]===kit[k])+'">'+name+'</button>').join('')
       const plate=key==='plateStyle',letter=key==='lettering',fire=key==='flame'
       const field=plate||letter&&tier?
         '<label class="customText">'+(plate?'Matrícula':'Flanco')+'<input id="markText" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="'+(plate?6:12)+'" placeholder="'+(plate?'ABC123':'De serie')+'"><output id="remaining"></output></label>':''
       const help=fire&&!kit.exhaust?'<p class="hint">Elige un color para montar el escape de titanio y probarlo.</p>':''
       const controls='<div class="rpm"><button id="rev">Dar gas</button><button data-build="stock">Quitar piezas</button></div>'
-      rack.innerHTML='<div class="family">'+groupBar+'</div><div class="pieces">'+choices+'</div>'+
-        field+help+(fire?controls:'')+'<div class="variants'+(fire?' flames':'')+'">'+list+'</div>'+
-        (fire?'':controls)+'<small>KITS COMPLETOS</small><div class="bundles">'+presets+'</div><p>Las piezas cambian el aspecto. Todos compiten en igualdad de condiciones.</p>'
+      const names=visor&&tier?'<div class="visor-edit">'+
+        [['visorPilot','Piloto',1],['visorTeam','Escudería',2]].filter(([,label,flag])=>tier&flag).map(([k,label])=>
+          '<label class="customText">'+label+'<input data-visor="'+k+'" type="text" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>').join('')+
+        '<p>Deja el campo vacío para usar el nombre del perfil.</p></div>':''
+      rack.innerHTML='<div class="family">'+groupBar+'</div><div class="pieces'+(group==='Exterior'?' exterior':'')+'">'+choices+'</div>'+
+        field+help+(fire?controls:'')+'<div class="variants'+(fire?' flames':visor?' visor-options':'')+'">'+list+'</div>'+
+        names+(fire?'':controls)+'<small>KITS COMPLETOS</small><div class="bundles">'+presets+'</div><p>Las piezas cambian el aspecto. Todos compiten en igualdad de condiciones.</p>'
+      if(names){
+        const fromProfile=visorText({visorMode:3})
+        for(const input of rack.querySelectorAll('[data-visor]')){
+          const k=input.dataset.visor
+          input.value=kit[k]
+          input.placeholder=fromProfile[k==='visorPilot'?0:1]
+          input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)input.blur()}
+          input.oninput=()=>{
+            kit[k]=teamName(input.value)
+            car.printVisor?.()
+            updatePit();draw()
+          }
+          input.onblur=()=>{input.value=kit[k]}
+        }
+      }
       if(field){
         const box=$('markText'),count=$('remaining')
         box.value=plate?kit.plate:kit.label
@@ -158,14 +190,14 @@ export function createShop({model,notify,edit,focus,rev,style,draw,team}){
       const next=validateKit(opt.id,{...kit,skin:d.skin})
       edit(next,palette(opt.id,next))
     }else if(d.group||d.piece){
-      face(d.piece||groups[d.group][0])
+      face(d.piece||groupsFor(opt.id)[d.group]?.[0])
     }else if('fix' in d){
       const n=Number(d.fix)
       const mount=key==='flame'&&!kit.exhaust
       if(n!==kit[key]||mount)edit({...kit,[key]:n,...(mount?{exhaust:1}:{})})
       if(key==='engine'||key==='turbo'||key==='exhaust'||key==='flame')rev()
     }else if(d.build){
-      const next=validateKit(opt.id,{skin:kit.skin,plate:kit.plate,plateStyle:kit.plateStyle,label:kit.label,...builds[d.build]})
+      const next=validateKit(opt.id,{skin:kit.skin,plate:kit.plate,plateStyle:kit.plateStyle,label:kit.label,...visorSettings(kit),...builds[d.build]})
       edit(next);rack.scrollTop=0;focus('hero')
     }else if(b.id==='rev')rev()
   }

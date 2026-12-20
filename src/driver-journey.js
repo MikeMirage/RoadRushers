@@ -5,12 +5,7 @@ import { acquisition, freeRacePrizes, UPGRADE_CARDS, UPGRADE_COSTS } from './eco
 import { vehiclePowerClass } from './vehicle-regulations.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
-// Keep the workshop's technical slot name out of player-facing copy.
-export function modelName(id){
-  const v=model(id);
-  const serial=v?.placeholder&&/^placeholder_(\d+)$/.exec(v.name);
-  return serial&&v.modelName ? v.modelName+' #'+serial[1] : v?.name||'Coche sorpresa';
-}
+export function modelName(id){return model(id)?.name||'Coche sorpresa';}
 export const currentLevel=s=>LEAGUES.filter(l=>s.opened.includes(l.id)).at(-1)||LEAGUES[0];
 export const awardName=p=>p.gift?modelName(p.gift):p.credits?p.credits+' CR':'+'+p.cards+' cartas';
 

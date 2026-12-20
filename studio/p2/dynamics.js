@@ -163,7 +163,7 @@ export function mechanics(car){
   const parts=car.loose.map(node=>({node,home:node.position.clone(),rotation:node.quaternion.clone()}))
   const pitch=new Spring(),roll=new Spring(),heave=new Spring(),open=new Spring()
   const rotation=new Float64Array(4)
-  let phase=0,lastImpact='',steer=0,speed=0
+  let phase=0,rearPhase=0,lastImpact='',steer=0,speed=0
   const center=vec(),spray=impactSpray(root)
   let glassHit=false,skipSpray=false
   const chassisZ=opt.id==='raptor'?2.29:opt.id==='velo'?1.93:2.02
@@ -187,7 +187,7 @@ export function mechanics(car){
       if(i>=total&&part.from)restore(part,body)
     })
     if(instant){
-      steer=s.steer;speed=s.speed;phase=0;rotation.fill(0)
+      steer=s.steer;speed=s.speed;phase=rearPhase=0;rotation.fill(0)
       for(const spring of [pitch,roll,heave]){spring.x=0;spring.v=0}
       open.x=s.popup?1:0;open.v=0
     }
@@ -216,23 +216,29 @@ export function mechanics(car){
     steer=lerp(steer,s.steer,1-Math.exp(-dt*12))
     if(abs(steer-s.steer)<.01)steer=s.steer
     phase=(phase+speed*dt/(3.6*opt.radius))%(2*PI)
+    rearPhase=opt.rearRadius?(rearPhase+speed*dt/(3.6*opt.rearRadius))%(2*PI):phase
     const curve=Math.tan(yaw)/wheelbase
     for(const {pivot,spin,s:side,front} of wheels){
       const i=(front?0:2)+(side>0?0:1)
-      const offset=1-side*opt.axle*curve
+      const track=front?opt.axle:opt.rearAxle??opt.axle
+      const radius=front?opt.radius:opt.rearRadius??opt.radius
+      const offset=1-side*track*curve
       pivot.rotation.y=front?Math.atan(wheelbase*curve/offset):0
-      pivot.position.y=opt.radius+(drive?.road[i]||0)
+      pivot.position.y=radius+(drive?.road[i]||0)
       if(drive){
         // Front and outer wheels travel longer arcs for the same steering input.
         const relative=front?Math.hypot(offset,curve*wheelbase):offset
-        rotation[i]=(rotation[i]+drive.advance*relative/opt.radius)%(2*PI)
+        rotation[i]=(rotation[i]+drive.advance*relative/radius)%(2*PI)
         drive.travel[i]=drive.road[i]-(body.position.y-s.height*.01)-
-          side*opt.axle*sin(body.rotation.z)+(front?opt.front:opt.rear)*sin(body.rotation.x)
+          side*track*sin(body.rotation.z)+(front?opt.front:opt.rear)*sin(body.rotation.x)
       }
-      spin.rotation.x=drive?rotation[i]:phase
+      spin.rotation.x=drive?rotation[i]:front?phase:rearPhase
     }
     const up=clamp(open.step(dt,123,20,s.popup?1:0),0,1)
-    for(const pivot of flaps)pivot.rotation.x=.78*(1-up)
+    for(const pivot of flaps){
+      const {closedX=.78,openX=0}=pivot.userData
+      pivot.rotation.x=closedX*(1-up)+openX*up
+    }
     let active=spray.step(dt)
     for(const q of parts)if(animatePart(q,dt))active=true
     root.updateMatrixWorld(true)

@@ -4,6 +4,8 @@ import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import {series} from '../series.js'
 import {skins} from '../liveries.js'
 import {workshopLiveryThumb} from '../../../src/workshop-thumbs.js'
 
@@ -24,16 +26,36 @@ try{
   await p.addScriptTag({content:code})
   assert.deepEqual(errors,[])
   await mkdir(resolve(root,'src/workshop-thumbs'),{recursive:true})
-  const id=process.argv.includes('--s15')?'s15':'c7-sport'
-  for(let i=0;i<=skins[id].length;i++){
-    const photos=await p.evaluate(([index,id])=>Mini.photos(index,id),[i,id])
+  const record=process.argv.includes('--control'), fingerprint=[]
+  const idDefault=process.argv.includes('--992')?'c992':process.argv.includes('--s15')?'s15':'c7-sport'
+  const ids=process.argv.includes('--serie')?series.map(o=>o.id):process.argv.includes('--coches')?process.argv.slice(process.argv.indexOf('--coches')+1):[idDefault]
+  for(const id of ids)for(let i=0;i<=(process.argv.includes('--base')?0:skins[id].length);i++){
+    console.log(id,i)
+    const photos=await p.evaluate(async ([index,id])=>{
+      const frames=Mini.photos(index,id)
+      const sizes={garage:[416,250],meta:[1080,810],top:[96,192],mask:[304,192]}
+      for(const [key,url] of Object.entries(frames)){
+        const img=new Image()
+        img.src=url
+        await img.decode()
+        if(img.naturalWidth!==sizes[key][0]||img.naturalHeight!==sizes[key][1])throw Error(id+' '+index+' '+key)
+      }
+      return frames
+    },[i,id])
     assert.deepEqual(errors,[])
     assert.equal(Object.keys(photos).length,4)
     for(const [key,data] of Object.entries(photos)){
       assert.ok(data.startsWith('data:image/webp;base64,'))
-      await writeFile(new URL(workshopLiveryThumb(id,i,key)),Buffer.from(data.split(',')[1],'base64'))
+      const file=new URL(workshopLiveryThumb(id,i,key))
+      const bytes=Buffer.from(data.split(',')[1],'base64')
+      if(record)fingerprint.push([fileURLToPath(file).split('/').at(-1),bytes.length,createHash('sha256').update(bytes).digest('hex')])
+      await writeFile(file,bytes)
     }
-    console.log(i,skins[id][i-1]?.name||id)
+    if(process.argv.includes("--base"))console.log("OK",id)
+  }
+  if(record){
+    assert.equal(new Set(fingerprint.map(f=>f[0])).size,ids.length*21*4)
+    await writeFile(resolve(root,'artifacts/parrilla/miniaturas.json'),JSON.stringify(fingerprint,null,1)+'\n')
   }
   await p.evaluate(()=>Mini.close())
 }finally{await browser.close()}

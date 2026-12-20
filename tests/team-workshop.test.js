@@ -11,23 +11,23 @@ import {crewCount, jobs, pitService, serviceFor, serviceDuration} from '../src/t
 import {garageLighting} from '../studio/p2/hangar.js';
 import {customCar,validateKit,confirmInstallation} from '../studio/p2/fitment.js';
 import {registration} from '../studio/p2/plate.js';
+import {series} from '../studio/p2/series.js';
 import {skins} from '../studio/p2/liveries.js';
 
 const profile={paint:'#1448be',accent:'#ffc523',foil:'#f44062'};
 
-test('five workshop chassis cover every saved slot without changing its stats',()=>{
-  assert.deepEqual(ORIGINAL_VEHICLES.map(v=>v.model).sort(),['apex','c7-sport','raptor','stratos','velo']);
-  assert.equal(NEW_VEHICLES.length,49);
-  assert.equal(new Set(NEW_VEHICLES.map(v=>v.name)).size,49);
-  assert.deepEqual(VEHICLES.map(v=>v.id),slots.map(v=>v.id));
+test('one factory car per chassis preserves the numerical ratings of the surviving profiles',()=>{
+  assert.deepEqual(ORIGINAL_VEHICLES.map(v=>v.model).sort(),['apex','raptor','stratos','velo']);
+  assert.equal(NEW_VEHICLES.length,34);
+  assert.equal(new Set(VEHICLES.map(v=>v.name)).size,38);
+  assert.equal(new Set(VEHICLES.map(v=>v.model)).size,38);
+  for(const o of series)assert.ok(VEHICLES.some(v=>v.model===o.id));
   for(const v of VEHICLES){
     const item=slots.find(x=>x.id===v.id);
     for(const key of Object.keys(item))if(typeof item[key]==='number')assert.equal(v[key],item[key]);
     assert.equal(skins[v.model].length,20);
-    if(v.placeholder){
-      assert.match(v.name,/^placeholder_\d{3}$/);
-      assert.ok(skins[v.model].some(s=>s.id===v.skin));
-    }
+    assert.equal(v.placeholder,false);
+    assert.equal(v.skin,'');
   }
 });
 
@@ -122,7 +122,7 @@ test('changing lights pulses their emission and cleanup restores its exact value
 });
 
 test('the crew carries the fitted plate texture and restores the original on skip',()=>{
-  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15']){
+  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15','c992']){
     assert.equal(registration(id,'míke02'),'MIKE02');
     const car=customCar(id,validateKit(id,{plate:'MIKE02'}));
     const {face,y,z}=car.plateMount;
@@ -189,7 +189,7 @@ test('only a confirmed new part triggers service and ownership belongs to the sl
 });
 
 test('service moves the chosen wing and tailpipes and leaves side pipes on the body',()=>{
-  for(const id of ['apex','stratos','raptor','velo','c7-sport','s15']){
+  for(const id of ['apex','stratos','raptor','velo','c7-sport','s15','c992']){
     const car=customCar(id,validateKit(id,{wing:3,exhaust:3}));
     for(const [type,parts] of [['wing',[car.wingMount]],['exhaust',car.exhaustMounts]]){
       assert.equal(parts.length,type==='wing'?1:4);
@@ -304,7 +304,7 @@ test('a full kit uses one four-person stop and reveals all fitted parts when the
 });
 
 test('actual carried mounts survive rewinding and skipping a confirmed purchase',()=>{
-  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15']){
+  for(const id of ['apex','stratos','velo','raptor','c7-sport','s15','c992']){
     const old=customCar(id,validateKit(id,{wing:1,exhaust:1}));
     const car=customCar(id,validateKit(id,{wing:3,exhaust:3}));
     const scene=new Scene();scene.add(car.root);

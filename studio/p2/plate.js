@@ -1,27 +1,28 @@
+import {byId} from './series.js'
 import * as T from 'three'
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export const plateStyles=['Blanca','Clásica','Ámbar','Nipona']
 export const plateColors=['#f5f4e9','#282129','#ffbe27','#d3e9cd']
-const factory={apex:'PRL007',stratos:'HF1975',velo:'GT0427',raptor:'RAID01','c7-sport':'C7GT07',s15:'S15JPN'}
+const factory={apex:'PRL007',stratos:'HF1975',velo:'GT0427',raptor:'RAID01','c7-sport':'C7GT07',s15:'S15JPN',c992:'PRL992'}
 export const plateInput=s=>typeof s==='string'?s.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6):''
 export function registration(id,s){
   const code=plateInput(s)
-  return code.length===6?code:factory[id]
+  return code.length===6?code:factory[id]??byId[id]?.plate
 }
 
 // Width, mounting height and the outer face measured on each rear panel.
 // The HF must clear both its louvres and the twin exhausts.
 const mounts={
   apex:[.592,.507,-2.03],stratos:[.567,.383,-2.018],
-  velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344],'c7-sport':[.551,.499,-2.035],s15:[.534,.477,-2.036]
+  velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344],'c7-sport':[.551,.499,-2.035],s15:[.534,.477,-2.036],c992:[.504,.275,-2.258]
 }
 export function fitPlate(car){
   const {body,materials:m,opt}=car
   const old=body.getObjectByName('Matrícula')
   if(old){old.removeFromParent();old.geometry.dispose()}
-  const [w,y,z]=mounts[opt.id],h=w*.302
+  const [w,y,z]=mounts[opt.id]??[.508,opt.plateY,opt.back-.032],h=w*.302
   const box=new RoundedBoxGeometry(w+.028,h+.026,.074,2,.012)
   const frame=new T.Mesh(mergeVertices(box),m.Grafito)
   box.dispose()

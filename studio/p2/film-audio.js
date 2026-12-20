@@ -6,9 +6,10 @@ import {loadPreferences} from '../../src/preferences.js'
 
 const clamp=v=>Math.min(1,Math.max(0,v))
 const sat=(x,a,b)=>clamp((x-a)/(b-a))
-const banks={apex:[4,1.01],stratos:[6,1.08],velo:[8,.79],raptor:[8,.72],'c7-sport':[8,.92],s15:[4,1.13]}
+import {byId} from './series.js'
+const banks={apex:[4,1.01],stratos:[6,1.08],velo:[8,.79],raptor:[8,.72],'c7-sport':[8,.92],s15:[4,1.13],c992:[6,.975]}
 export function voicing(id,{engine=0,exhaust=0,turbo=0,tires=0,brakes=0}={}){
-  const [cylinders,pitch]=engine===3?[8,.86]:banks[id]
+  const [cylinders,pitch]=engine===3?[8,.86]:banks[id]??byId[id]?.bank
   return {cylinders,pitch,intake:[.62,1,1.3,1.15][engine],pipe:[.65,1.08,1.17,1.38][exhaust],
     cutoff:[1200,3400,2250,2780][exhaust],spread:[.04,.1,.3,.44][exhaust],
     boost:[0,.68,.88,1][turbo],turboHz:[0,1210,1730,1460][turbo],

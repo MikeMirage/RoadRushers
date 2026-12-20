@@ -1,8 +1,21 @@
+import {series} from './series.js'
 import {racing,drawRacing} from './racing.js'
 
 // The collection is painted in normalized panel coordinates, independent
 // of texture resolution. All motifs, race marks and numerals are local art.
 const collection={
+  c992:[
+    ['pass','Paso alpino',92,'123e98','8ee7ff','2f3345','ff5039'],
+    ['stallion','Corcel de Suabia',19,'f7e8cb','d22d44','ac7438','eab539'],
+    ['ibex','Rey del puerto',71,'184443','81e3bc','d59e52','ffe8b0'],
+    ['comet','Cometa de hielo',86,'382565','67ddff','56557b','fa5992'],
+    ['lynx','Lince ártico',43,'e3f6ff','31879d','2e344a','ff7456'],
+    ['bolt','Pulso eléctrico',64,'efbe13','363953','272837','f24a31'],
+    ['rose','Rosa del Rin',32,'561337','ffb095','c08854','ed3553'],
+    ['swallow','Costa azul',58,'31b6d7','eae9d8','eae9d8','ff5429'],
+    ['piston','Seis opuestos',6,'f43b32','ffdd89','343544','71889e'],
+    ['falcon','Halcón negro',11,'171b2b','dfac45','deb357','cc3657']
+  ],
   s15:[
     ['sakura','Sakura nocturna',15,'29234d','ff86aa','d58a52','6056ca'],
     ['tanuki','Tanuki turbo',55,'dc7242','f9ce70','573f4d','48bbad'],
@@ -76,17 +89,34 @@ const collection={
     ['bear','Oso de la sierra',74,'8f392b','ffb236','ffbd45','196457']
   ]
 }
+// Rotate the graphic plates, keep each driver's twenty finishes local.
+const origins=['c992','s15','apex','stratos','velo','raptor','c7-sport']
+for(const [i,c] of series.entries()){
+  const key=origins[i%origins.length],art=collection[key],race=racing[key]
+  collection[c.id]=art.map((_,j)=>{
+    const [motif,title,n,ink,accent,rim,foil]=art[(j+i)%10]
+    return [motif,title,(n+i*7)%99+1,j===0?c.paint.slice(1):ink,accent,rim,foil]
+  })
+  racing[c.id]=race.map((r,j)=>({...r,car:c.id,id:c.id+'-racing-'+r.motif,number:String(1+(+r.number+i*3)%99).padStart(2,'0'),layout:(j+i)%10}))
+}
 export const skins=Object.fromEntries(Object.entries(collection).map(([car,list])=>[car,
   list.map(([motif,name,n,paint,accent,rim,foil],i)=>({
     id:car+'-'+motif,car,motif,name,number:String(n).padStart(2,'0'),layout:i%5,
     paint:'#'+paint,accent:'#'+accent,rim:'#'+rim,foil:'#'+foil
   })).concat(racing[car])
 ]))
-// Saved placeholder finishes used the Evo list. Match within each collection,
-// retaining the old key on disk until the player installs a part.
+// Previous award bodies. Preserve the selected finish by collection and index.
+export const priorBody={
+ julia:'stratos',vier:'apex',classic:'raptor',buggy:'apex',titan:'apex',s15:'velo',c992:'velo',vector:'apex',nord:'stratos',jag:'raptor',stern:'raptor',
+ woking:'raptor',miura:'stratos',cuneo:'apex',testa:'velo',
+ 'c7-sport':'apex',delta:'apex',turbine:'stratos',hakone:'stratos',aichi:'velo',rotor:'raptor',
+ midori:'apex',mustang:'velo',charger:'apex',viper:'apex',superbird:'apex',dune:'raptor',
+ trailmaster:'velo',borough:'velo',kafer:'raptor',hachiro:'stratos',rosso:'raptor',enduro:'velo',volt:'raptor'
+}
 export function fittedSkin(model,value){
-  if(model!=='c7-sport'||typeof value!=='string'||!value.startsWith('apex-'))return value
-  const index=skins.apex.findIndex(item=>item.id===value)
+  const prior=priorBody[model]
+  if(!prior||typeof value!=='string'||!value.startsWith(prior+'-'))return value
+  const index=skins[prior].findIndex(item=>item.id===value)
   return skins[model][index]?.id??value
 }
 
@@ -480,6 +510,28 @@ function emblem(ctx,s){
       })
       p(K,'M40 77Q50 70 60 77L50 86Z')
       break
+    case 'pass':
+      disc(A)
+      p(B,'M8 63L35 23L45 32L62 9L98 63L68 87L26 86Z',6)
+      p(W,'M11 62L35 23L45 32L62 9L86 45L66 32L58 46L51 34L30 57L35 38Z')
+      p(K,'M4 60L51 48L34 61L77 50L94 62L57 93L22 83Z')
+      p(W,'M20 80Q18 69 65 58Q66 53 47 54Q99 52 61 66Q33 74 44 90Z')
+      l(B,'M31 84Q24 74 62 63',3);star(14,31,8,Y)
+      break
+    case 'stallion':
+      disc(B)
+      p(K,'M67 12L71 32L91 55L83 66L68 61L60 55Q50 66 64 81L40 94L16 81L31 70L9 72L28 49L7 52L29 28L48 23L41 9L58 20Z',6,W)
+      p(A,'M17 46L35 30L54 26L35 35ZM20 65L39 42L52 34L36 58Z')
+      p(W,'M62 36L72 43L63 42ZM65 50L81 56L80 59Z')
+      l(B,'M72 41L62 50L49 56L42 66L43 80',3)
+      star(19,19,8);break
+    case 'comet':
+      disc(K)
+      p(B,'M5 71Q10 35 95 9L67 30L90 25L55 48L89 41L51 75Z',4)
+      p(A,'M10 67Q16 43 74 23L44 47L72 39L32 77Z')
+      e(W,33,64,22,22,4);e(A,33,64,15);e(W,28,58,5)
+      l(W,'M6 82Q32 97 78 60',4)
+      star(68,62,10,Y);star(27,25,9);break
     case 'swallow':
       disc(A)
       p(K,'M2 40L35 39L16 8Q49 16 58 36L94 14L67 54L96 87L51 64L54 94L28 55Z',6,W)
@@ -795,7 +847,11 @@ function body(ctx,s,face,engine){
     ctx.save();ctx.translate(0,7);draw(W,side);ctx.restore()
     draw(A,side)
     box(K,0,91,400,9);box(B,0,86,400,4)
-    if(s.car==='s15'){
+    if(s.car==='c992'){
+      draw(K,'M0 69Q96 86 163 72Q221 64 258 39Q291 21 400 21L400 37Q321 25 283 48Q222 90 122 83L0 78Z')
+      draw(B,'M0 86Q210 92 262 57L305 43Q250 90 153 90L0 88Z')
+      for(let i=0;i<5;i++)draw(i%2?W:A,'M'+(243+i*10)+' 62l19 -16h6l-16 16Z')
+    }else if(s.car==='s15'){
       draw(K,'M0 68L107 76Q215 68 295 29L400 11L400 24Q290 29 242 84L133 82Z')
       draw(B,'M28 77Q173 81 339 32L304 51Q198 78 119 83Z')
       for(let i=0;i<4;i++)draw(i%2?W:B,'M'+(257+i*13)+' 72l19 -19h7l-16 19Z')
@@ -818,7 +874,7 @@ function body(ctx,s,face,engine){
       for(let j=0;j<3;j++)for(let i=0;i<11;i++)box((i+j)%2?B:K,251+i*7+j*3,24+j*6,7,6)
     }
     for(let i=0;i<3;i++)draw(i===0?A:i===1?W:K,'M'+(98+i*13)+' 31l15 -14h9l-15 14Z')
-    if(s.car==='s15'){
+    if(s.car==='s15'||s.car==='c992'){
       raceNumber(ctx,s,163,47,.74)
       stamp(218,49,79,-.055)
     }else if(s.car==='c7-sport'){
@@ -845,13 +901,13 @@ function body(ctx,s,face,engine){
     // Bonnet reads from the front. Roof and tonneau read from chase view.
     const layouts={
       apex:   [29,50,116,55], stratos:[32,50,105,37],
-      velo:   [35,56,165,47], raptor: [28,49,102,42], 'c7-sport':[51,38,128,39],s15:[33,47,119,40]
+      velo:   [35,56,165,47], raptor: [28,49,102,42], 'c7-sport':[51,38,128,39],s15:[33,47,119,40],c992:[33,43,113,34]
     }
-    const [bonnet,size,roof,roofSize]=layouts[s.car]
+    const [bonnet,size,roof,roofSize]=layouts[s.car]??[29,42,110,39]
     if(engine>=2 && s.car==='stratos'){
       // Stay in front of the scoop and between the retractable lamp hinges.
       stamp(50,18,30,Math.PI)
-    } else if(engine>=2 || (engine===1 && (s.car==='apex'||s.car==='c7-sport'||s.car==='s15'))){
+    } else if(engine>=2 || (engine===1 && (s.car==='apex'||s.car==='c7-sport'||s.car==='s15'||s.car==='c992'))){
       // The blower and its support displace the artwork onto both fenders.
       const width=s.car==='raptor'?23:25
       for(const x of [20,80])stamp(x,bonnet-2,width,Math.PI)

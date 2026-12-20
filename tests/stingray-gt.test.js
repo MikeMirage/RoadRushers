@@ -18,14 +18,14 @@ test('C7 uses the current US P3 slot without changing vehicle handling or reassi
   assert.equal(vehicleOrigin(c7),'US')
   assert.equal(vehiclePowerClass(c7),'p3')
   assert.equal(c7.color,'#fff01a')
-  assert.equal(new Set(slotKeys).size,54)
+  assert.equal(new Set(slotKeys).size,38)
   assert.equal(catalogSlot('coda').model,'raptor')
   assert.equal(catalogSlot('raptor').model,'stratos')
-  assert.equal(catalogSlot('bambino').name,'placeholder_002')
-  assert.equal(catalogSlot('seven').name,'placeholder_050')
-  assert.notEqual(catalogSlot('stingray').model,id)
-  for(const [i,original] of profiles.entries()){
-    const v=VEHICLES[i]
+  assert.equal(catalogSlot('bambino').name,'Júlia QV')
+  assert.equal(catalogSlot('seven').name,'Hachiro 86')
+  assert.equal(catalogSlot('stingray').model,id)
+  for(const v of VEHICLES){
+    const original=profiles.find(x=>x.id===v.id)
     for(const key of ['id','unlock','stats','speed','grip','handling','bodyWidth','character'])
       assert.deepEqual(v[key],original[key],v.id+' / '+key)
   }

@@ -1,3 +1,4 @@
+import {profileStorage} from './test-profile.js';
 import * as THREE from 'three';
 import { defaultCustomization, customizeVehicle, applyWrapTexture, WRAP_STYLES, RIM_STYLES, TIRE_STYLES } from './vehicle-modeler.js';
 import { PRODUCTION_VEHICLES } from './vehicle-assets.js';
@@ -12,7 +13,7 @@ export function loadCustomization(vehicle,storage){
   const cfg=production?{color:vehicle.color,finish:'gloss',wrap:'none',rimColor:'#252b31',tire:'street',rideHeight:0,trail:'none'}:vehicle.design?defaultCustomization(vehicle):{color:vehicle.color,glass:'#567681',glassOpacity:.85,wrap:'none',trail:'none'};
   try{
     let saved=sessionConfigurations.get(vehicle.id);
-    if(!saved){storage??=globalThis.localStorage;saved=JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}')[vehicle.id];}
+    if(!saved){storage??=profileStorage();saved=JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}')[vehicle.id];}
     if(!saved)return cfg;
     for(const key of ['color','secondary','rimColor','glass'])if(color(saved[key]))cfg[key]=saved[key];
     for(const [key,choices]of [['wrap',production?['none','stripes','race']:WRAP_STYLES],['rim',RIM_STYLES],['tire',production?['street','sport','slick']:TIRE_STYLES],['trail',['none','amber','cyan','violet']]])if(choices.includes(saved[key]))cfg[key]=saved[key];
@@ -28,7 +29,7 @@ export function loadCustomization(vehicle,storage){
 export function saveCustomization(id,cfg,storage){
   sessionConfigurations.set(id,{...cfg});
   try{
-    storage??=globalThis.localStorage;
+    storage??=profileStorage();
     const all=JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}');all[id]={...cfg};
     storage?.setItem(CUSTOMIZATION_KEY,JSON.stringify(all));return Boolean(storage);
   }catch{return false;}

@@ -1,3 +1,4 @@
+import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,aura,cosmetics,auraFamily,gain} from './car-progression.js';
 import {options} from '../studio/p2/fitment.js';
 import {skins,drawLivery} from '../studio/p2/liveries.js';
@@ -153,7 +154,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       const g=carGoal(league,v.id);
       const level=carLevel(league.state,v);
       return `<button type="button" style="--car-tone:${g.owned?carTone(level):'#000'}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
-        <img src="${workshopThumb(v.id,'meta')}" alt="" loading="lazy">
+        <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
         <span>${esc(modelName(v.id))}</span>
         <small>${g.owned?'NV. '+level+' · ':''}${g.need?g.cards+'/'+g.need+' cartas':'Máx.'}</small>
       </button>`;
@@ -235,7 +236,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     discard();frame('hero');identify();mode='categories';tray.dataset.catalog='categories';
     if(!restore)menuScroll=0;
     const {model}=catalogSlot(id);
-    const cards=families.map(([key,name,sample,tone])=>{
+    const cards=families.filter(([key])=>allowsPart(model,key,id)).map(([key,name,sample,tone])=>{
       const visual=key==='skin'?'<canvas width="192" height="192" aria-hidden="true"></canvas>'
         :cardArt(key,sample);
       return `<button type="button" data-bay-key="${key}" style="--tone:${tone}">
@@ -273,7 +274,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
     const cards=choices.map(({value,name,src,skin},i)=>{
       const q=quote(value);
       const factory=!value&&['turbo','wing','bodykit','engine'].includes(key);
-      const visual=factory?'<img alt="" src="'+workshopThumb(id,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
+      const visual=factory?'<img alt="" src="'+workshopLiveryThumb(model,0,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
       return `<button type="button" data-option="${i}" aria-pressed="${q.applied}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${esc(name)}</span>
         <small>${q.applied?'Instalado':credits(q.price)}</small></button>`;
@@ -339,7 +340,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       try{
         await league.execute(()=>league.fitComponent(id,step,grade));
         saved(id);identify();
-        find('.pilot-wallet').lastChild.nodeValue=league.state.credits+' CR';
+        find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
         components(step,grade,'Instalado');
       }catch(error){notify(error.message);}
       finally{busy=false;}
@@ -353,7 +354,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify})
       const piece=await installPart(league,q);
       order=null;
       saved(id);
-      find('.pilot-wallet').lastChild.nodeValue=league.state.credits+' CR';
+      find('.pilot-wallet').lastChild.nodeValue=league.state.testBalance!=null?'∞ CR':league.state.credits+' CR';
       if(flat){await garage.select(id);garage.setView('customize');}
       else garage.installPreview(q.base,q.kit,piece);
       identify();customize(category,'Instalado'+(q.price?' · −'+q.price+' CR':''));

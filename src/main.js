@@ -125,8 +125,18 @@ const icons = {
 };
 const testingWithAI=testPilotEnabled(location.search);
 let testPilot=null;
-let storage;
-try { storage = localStorage; } catch { storage = null; }
+import {selectProfile,beginTest,endTest} from './test-profile.js';
+import {applyCheat,renderCheats} from './cheats.js';
+import {LEAGUE_KEY as driverSaveKey} from './league.js';
+let storage,testSession;
+try { storage=localStorage; } catch { storage=null; }
+try {
+  if(!testingWithAI){
+    testSession=sessionStorage;
+    storage=selectProfile(storage,testSession);
+    if(storage?.testMode)document.body.dataset.testProfile='true';
+  }
+}catch{testSession=null;}
 if(testingWithAI){storage=testSessionStorage(storage);const badge=document.createElement('div');badge.id='test-pilot-status';badge.textContent='PRUEBA IA · SIN GUARDAR';badge.setAttribute('role','status');document.body.append(badge);}
 const playgroundOptions=loadPlayground(storage);
 let paintId=loadPaint(storage),paintSaved=true,restorePaint=null,updateDrivingLine=null,comparison=null;
@@ -226,6 +236,7 @@ function placeMetaBack(back,primary){
 }
 // Modal sheets own focus. Keep both navigation bars inside the active surface.
 function mountMetaBars(sheet,wallet,active){
+  for(const bar of sheet.querySelectorAll(':scope > .driver-strip,:scope > .journey-navigation'))bar.remove();
   sheet.classList.add('meta-frame');
   const selected=active||$('playground-hub').querySelector(':scope > .journey-navigation [aria-current]')?.dataset.journeyNav;
   sheet.insertAdjacentHTML('afterbegin',driverHeader(league,{wallet}));
@@ -491,7 +502,7 @@ const keys = new Set(), pointers = new Map(), audio = new EngineAudio();
 audio.setOptions(preferences);
 const haptics=createHapticFeedback({bridge:createNativeHaptics()});
 haptics.setEnabled(preferences.hapticsEnabled);
-if(competitionConfig.enabled&&!testingWithAI)competition=new TimeAttackCompetitionController({
+if(competitionConfig.enabled&&!testingWithAI&&!storage?.testMode)competition=new TimeAttackCompetitionController({
   client:new TimeAttackCompetitionClient({baseURL:competitionConfig.baseURL}),storage,
   resolveContext:competitionContext,onChange:()=>{if(competition)refreshCompetitionPanels();},
 });
@@ -617,7 +628,10 @@ function updateTouchGuide(){
 function paintPreferences(){
   closeStyledSelect();
   const host=$('preferences-content'),open=host.querySelector('.preferences-advanced')?.open,scroll=host.querySelector('.preferences-body')?.scrollTop||0;
-  host.innerHTML=renderPreferences(preferences,preferencesTab,{soundEnabled:audio.enabled,profile:preferencesContext==='profile',allowTeam:state==='hub',notices:thirdPartyNotices});
+  const canTest=state==='hub'&&!!testSession&&!testingWithAI;
+  if(preferencesTab==='cheats'&&!canTest)preferencesTab='game';
+  host.innerHTML=renderPreferences(preferences,preferencesTab,{cheats:canTest,active:storage?.testMode,soundEnabled:audio.enabled,profile:preferencesContext==='profile',allowTeam:state==='hub',notices:thirdPartyNotices});
+  if(preferencesTab==='cheats')host.querySelector('.preferences-body').innerHTML=renderCheats(league.state,storage?.testMode);
   if(preferencesTab==='audio'){const settings=host.querySelector('.audio-settings');settings.insertAdjacentHTML('afterbegin','<div class="pause-music"><span class="pause-music-label">BANDA SONORA</span><p id="pause-current-music" aria-live="polite" aria-atomic="true">Sin canción seleccionada</p><button type="button" id="pause-next-music" class="text-button">Siguiente canción <span aria-hidden="true">→</span></button><small>Siguiente respeta los temas de esta pantalla</small><label class="pause-music-test"><input type="checkbox" id="pause-all-music"> Escuchar también lobby y resultados</label></div>' );settings.querySelector('#pause-next-music').addEventListener('click',()=>{audio.unlock({scene:audioScene()});audio.nextMusic({all:$('pause-all-music')?.checked===true});updatePauseMusic();});const scope=settings.querySelector('#pause-all-music');scope.checked=allMusic;scope.addEventListener('change',e=>{allMusic=e.target.checked;audio.setMusicScope({all:allMusic});updatePauseMusic();});updatePauseMusic();}
   enhanceStyledSelects(host);
   const advanced=host.querySelector('.preferences-advanced');if(advanced&&open)advanced.open=true;
@@ -1696,6 +1710,24 @@ function setupInput(){
     const button=e.target.closest('button');
     const host=$('preferences-content');
     if(!button||!host.contains(button))return;
+    if(button.dataset.cheat&&state==='hub'&&testSession&&!testingWithAI){
+      const action=button.dataset.cheat;
+      try{
+        if(action==='leave'){endTest(testSession);location.reload();return;}
+        if(!storage?.testMode){
+          const copy=JSON.parse(JSON.stringify(league.state));
+          applyCheat(copy,action);
+          beginTest(storage,testSession,driverSaveKey,copy);
+          testSession.setItem('prl.cheats.v1/open','1');
+          location.reload();return;
+        }
+        league.transaction(s=>applyCheat(s,action));
+        refreshPlayground();paintPreferences();
+        mountMetaBars($('preferences-overlay'));
+        $('preferences-save-status').textContent='Aplicado en la copia de prueba.';
+      }catch{$('preferences-save-status').textContent='No se pudo guardar la prueba en esta pestaña.';}
+      return;
+    }
     if(button.hasAttribute('data-edit-team')&&state==='hub'){
       preferencesSetupReturn=null;closePreferences();openDriverProfile(true);return;
     }
@@ -1990,7 +2022,10 @@ async function init(){
     brandUI.setReady();lastFrame=performance.now();requestAnimationFrame(frame);
     const entry=new URLSearchParams(location.search).get('abrir');
     const destinations={garaje:'garage',pass:'pass',inicio:'home',tienda:'store'};
-    if(Object.hasOwn(destinations,entry))navigateJourney(destinations[entry]);
+    if(storage?.testMode&&testSession.getItem('prl.cheats.v1/open')){
+      testSession.removeItem('prl.cheats.v1/open');
+      openPreferences();preferencesTab='cheats';paintPreferences();
+    }else if(Object.hasOwn(destinations,entry))navigateJourney(destinations[entry]);
     if(entry==='circuitos'){
       if(world.flat)toast('El editor de circuitos necesita WebGL 2.');
       else await openKit();

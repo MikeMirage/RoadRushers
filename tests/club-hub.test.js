@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES} from '../src/league.js';
 import {clubOverview,renderLeague,finishPrize,freeRaceCards} from '../src/league-ui.js';
-import {VEHICLES} from '../src/config.js';
+import {VEHICLES} from '../src/game-catalog.js';
 
 const fresh=()=>new League({getItem(){return null;},setItem(){}});
 const copy=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
@@ -33,7 +33,7 @@ test('duel rotation is one race, and a paid return never quotes another entry',(
 });
 test('garage starts with owned cars, distinguishes obtainable models, and retains full browsing',()=>{
   const league=fresh(), page='collection';
-  for(const [garageFilter,n] of [['owned',2],['goals',4],['all',VEHICLES.length]]){
+  for(const [garageFilter,n] of [['owned',2],['goals',2],['all',VEHICLES.length]]){
     const html=renderLeague({league,page,garageFilter});
     assert.equal((html.match(/class="pit-car"/g)||[]).length,n);
     assert.match(html,/Primera carrera gratis · \+6 cartas/);

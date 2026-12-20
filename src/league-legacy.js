@@ -1,3 +1,4 @@
+import {migrateCollection} from './catalog-slot.js';
 /** Offline league: deterministic rewards, resumable events and atomic save transactions. */
 import {VEHICLES} from './game-catalog.js';
 import {Career} from './career.js';
@@ -19,6 +20,7 @@ export function carOffer(v){const tier={p1:0,p2:1,p3:2}[vehiclePowerClass(v)],in
 const clone=x=>JSON.parse(JSON.stringify(x));
 const initial=()=>({version:1,name:'Piloto',credits:600,xp:0,owned:['coda','bambino'],stats:{races:0,wins:0,podiums:0,laps:0},cups:{},medals:{},records:{},ledger:[],run:null,pending:null});
 function restore(raw){
+ migrateCollection(raw);
  const fresh=initial();if(raw?.version!==1)return fresh;
  const number=(v,fallback=0)=>Number.isFinite(v)&&v>=0?Math.floor(Math.min(v,1e9)):fallback;
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
@@ -28,7 +30,7 @@ function restore(raw){
  state.pending=null; // A reload resumes the stage with a new receipt token, never an old completed result.
  return state;
 }
-export function licenseTier(s){return s.xp>=850&&s.cups.sport?.podium?2:s.xp>=240&&s.cups.club?.podium?1:0;}
+export function licenseTier(s){return s.testAccess?2:s.xp>=850&&s.cups.sport?.podium?2:s.xp>=240&&s.cups.club?.podium?1:0;}
 export function nextLicense(s){return licenseTier(s)===0?'Sport: 240 XP + podio en Copa de iniciación':licenseTier(s)===1?'Pro: 850 XP + podio en Sport Touring Series':'Licencia Pro · todas las categorías abiertas';}
 export class League {
  constructor(storage,{legacyVehicle}={}){this.storage=storage;this.saved=true;try{const raw=JSON.parse(storage?.getItem(LEAGUE_KEY)||'null');this.state=restore(raw);if(!raw){let old;try{old=JSON.parse(storage?.getItem('roadrushers.career.v1')||'null');}catch{}for(const id of [...new Career(storage).unlocked,...(old?.unlocked||[]),legacyVehicle].filter(Boolean))if(VEHICLES.some(v=>v.id===id)&&!this.state.owned.includes(id))this.state.owned.push(id);this.persist(this.state);}}catch{this.state=initial();this.saved=false;}}

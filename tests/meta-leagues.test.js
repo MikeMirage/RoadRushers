@@ -58,7 +58,7 @@ test('cars use the dedicated studio view without a photograph or poster behind t
   assert.ok(duel.includes(duelShot(LEAGUES[0])));
   assert.doesNotMatch(duel,/-meta\.webp|league-art|paddock|backdrop|suzuka/);
   const garage=renderLeague({league,page:'collection'});
-  assert.match(garage,/stratos-11-meta\.webp/);
+  assert.match(garage,/julia-0-meta\.webp/);
   assert.doesNotMatch(garage,/placeholder_/);
 });
 
@@ -79,7 +79,7 @@ test('duel shots cover the nine leagues and use local, allowlisted assets',async
 test('the Club invitation keeps rules folded and quotes the cost before vehicle selection',()=>{
   const league=fresh(), pass=clubPass(league);
   const compact=pass.replace(/<\/summary>[\s\S]*?<\/details>/,'');
-  assert.match(compact,/Invitación · 1 carrera[\s\S]*Liga Club[\s\S]*Premio de liga[\s\S]*Badlands R/);
+  assert.match(compact,/Invitación · 1 carrera[\s\S]*Liga Club[\s\S]*Premio de liga[\s\S]*Käffa 63/);
   assert.match(compact,/data-club-setup>Ver inscripción · 100 CR[\s\S]*Entrenar gratis/);
   assert.doesNotMatch(compact,/Bosque|Empatas|Entrada por duelo|Dominio|20 puntos/);
   assert.match(pass,/<details class="club-rules">[\s\S]*<summary[\s\S]*40 puntos[\s\S]*200 CR/);

@@ -45,6 +45,22 @@ export function photos(index,id='c7-sport'){
     const target=new T.Vector3(0,y,0)
     camera.position.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)).multiplyScalar(10).add(target)
     camera.lookAt(target);camera.zoom=3/d;camera.top=3*h/w;camera.bottom=-camera.top
+    if(car.opt.shell){
+      // The raid truck, roof racks and high tail of the oval racer need
+      // individual framing. Fit the actual vertices in camera space.
+      camera.updateMatrixWorld(true);car.root.updateMatrixWorld(true)
+      const q=new T.Vector3(),mat=new T.Matrix4(),range=new T.Box3()
+      car.root.traverseVisible(node=>{
+        if(!node.isMesh)return
+        const pos=node.geometry.attributes.position
+        mat.multiplyMatrices(camera.matrixWorldInverse,node.matrixWorld)
+        for(let i=0;i<pos.count;i++)range.expandByPoint(q.fromBufferAttribute(pos,i).applyMatrix4(mat))
+      })
+      const center=range.getCenter(q)
+      camera.translateX(center.x);camera.translateY(center.y)
+      const size=range.getSize(q)
+      camera.zoom=6/(Math.max(size.x,size.y*w/h)*1.092)
+    }
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(ratio);renderer.setSize(w,h)
     finish.update(state,camera,time,up)
@@ -68,10 +84,12 @@ export function photos(index,id='c7-sport'){
     if(n<w*h*.12)throw Error('Miniatura vacía')
     return image(ctx,quality)
   }
-  const garage=[47,22,2.4,.60],top=[180,74,1.28,car.opt.h*.5]
+  const {opt:o}=car
+  const zoom=o.shell?Math.max(2.26,(o.nose-o.back)*.583,o.h*1.53):2.4
+  const garage=[47,22,zoom,o.shell?o.h*.473:.60],top=[180,74,o.shell?Math.max(1.25,(o.nose-o.back)*.282):1.28,o.h*.5]
   const results={
     garage:photo(416,250,2,garage,.91),top:photo(96,192,3,top,.9),
-    meta:photo(1080,810,1.5,[40,30,2.39,.57],.92)
+    meta:photo(1080,810,1.5,[40,30,o.shell?zoom:2.39,o.shell?o.h*.48:.57],.92)
   }
   const ctx=sheet(304,192)
   for(const [x,w,h,ratio,view] of [[0,208,125,4,garage],[208,96,192,3,top]]){

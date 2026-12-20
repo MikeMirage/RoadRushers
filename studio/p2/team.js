@@ -1,3 +1,4 @@
+import {allowsPart} from './power.js'
 import {createCharacter} from '../../src/team-character.js'
 import {pitService,podium,serviceDuration,jobs,serviceFor,serviceCamera,crewCount,isCompleteKit} from '../../src/team-service.js'
 
@@ -9,7 +10,8 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
   let action='photo',active=null,t=0,length=4,playing=false,once=false,slow=false,returnMode
   const isJob=key=>Object.hasOwn(jobs,key)
   const move=key=>key==='photo'?'wave':key
-  const choices=(options)=>Object.entries(options).map(([id,label])=>
+  const allowed=key=>allowsPart(model().opt.id,key)
+  const choices=(options)=>Object.entries(options).filter(([id])=>allowed(id)).map(([id,label])=>
     '<button type="button" data-act="'+id+'" aria-pressed="'+(action===id)+'">'+label+'</button>').join('')
   function ui(){
     panel.innerHTML='<small>PILOTO &nbsp; / &nbsp; '+(model().skin?.name||model().opt.name)+'</small>'+
@@ -45,6 +47,7 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
     draw()
   }
   function stage(key,automatic=false,previous=null){
+    if(!allowed(key))key='photo'
     if(!isJob(key)&&!Object.hasOwn(menu,key))return
     stop();prepare()
     const car=model(),s=colors(),skin=car.skin
@@ -102,9 +105,10 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
     stop,
     show(key=action){stage(key)},
     fit(previous,kit,mode,piece,settled){
-      if(reduced.matches)return false
+      const job=serviceFor(previous,kit,piece)
+      if(reduced.matches||!allowed(job))return false
       returnMode=mode
-      stage(serviceFor(previous,kit,piece),true,previous)
+      stage(job,true,previous)
       finishFit=settled
       return true
     },

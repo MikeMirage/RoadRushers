@@ -17,10 +17,8 @@ import {mechanics} from './dynamics.js'
 import {withWheelMotion} from './wheel-motion.js'
 import {putIcons,icon,defaultState,checked,pristine,inspector} from './panel.js'
 
-const referenceIds=['apex','stratos','velo','raptor','c7-sport','s15']
-const thumbs=Object.fromEntries(referenceIds.map(id=>[id,new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href]))
-const factoryThumb=id=>thumbs[id]
-const photos=Object.fromEntries(referenceIds.map(id=>[id,new URL(`./${id}.jpg`,import.meta.url).href]))
+const factoryThumb=id=>new URL(`../../src/workshop-thumbs/${id}-0.webp`,import.meta.url).href
+const photos=Object.fromEntries(['apex','stratos','velo','raptor','c7-sport','s15','c992'].map(id=>[id,new URL(`./${id}.jpg`,import.meta.url).href]))
 const el=id=>document.getElementById(id)
 const degree=T.MathUtils.degToRad
 const clamp=T.MathUtils.clamp
@@ -227,8 +225,8 @@ function start(){
   function framing(opt){
     const [azimuth,elevation,width,target]={
       apex:[39.8,27.5,5.64,.59],stratos:[45,27,5.56,.59],
-      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606]
-    }[opt.id]
+      velo:[40,29,5.63,.565],raptor:[43,30,6.08,.8],'c7-sport':[41,28,5.64,.56],s15:[43,25,5.56,.606],c992:[43,18,5.77,.584]
+    }[opt.id]??[42,opt.raid?26:22,Math.max(5.16,opt.h>2?6.8:(opt.nose-opt.back)*1.315),opt.h*.46]
     return {azimuth,elevation,width,target}
   }
   function halt(){
@@ -242,8 +240,8 @@ function start(){
     const [angle,tilt,zoom,x=0,y=base.target,z=0]={
       hero:workshop&&!compare&&!live.on?[37,17.5,.825,-.133,base.target+.26,.115]:[base.azimuth,base.elevation,1],
       hall:[42,23,.422,0,1.05,0],
-      front:[0,9,1.22],side:[90,7,.97],rear:[180,10,1.16],top:[90,89.4,.96],
-      under:[12,-76,1.38,0,.22,0],spring:[3,-39,4,.575,c.radius,c.front],
+      front:[0,9,1.22],side:c.id==='c992'?[90,0,1.02]:[90,7,.97],rear:[180,10,1.16],top:[90,89.4,.96],
+      under:c.poster?[width>=height?88:12,-80,.96,0,.36,0]:[12,-76,1.38,0,.22,0],spring:[3,-39,4,.575,c.radius,c.front],
       low:[36,6,1.07],wheel:[66,15,2.45,c.axle,c.radius,c.front]
     }[view]
     halt();team.freeCamera()
@@ -376,6 +374,7 @@ function start(){
     const c=car.opt
     const view={
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
+      visorMode:[4,17,2.15,[0,c.h-.14,c.id==='titan'?1.49:.36]],
       plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],
       lettering:[79,6,stage.clientHeight<420?3.06:3.6,[c.axle,c.radius,c.front]],
       exhaust:c.id==='velo'?[119,10,1.59,[.63,.32,-.28]]:[145,9,1.18,[0,c.base+.25,-.65]],
@@ -457,7 +456,7 @@ function start(){
     power=withWheelMotion(car,car.power.mount())
     el('name').textContent=item.name;el('type').textContent=item.type
     el('index').textContent=String(index+1).padStart(2,'0')
-    el('reference').src=photos[id]
+    el('reference').src=photos[id]??factoryThumb(id)
     el('comparison').style.setProperty('--bg',baseline.floor)
     for(const b of el('models').children)b.setAttribute('aria-pressed',b.dataset.id===id)
     showCar()
@@ -586,14 +585,15 @@ function start(){
   const id=modelById(launch.get('car'))?.id||catalog[0].id
   const setup=readKit(id)
   if(launch.has('taller'))try{Object.assign(setup,validateKit(id,JSON.parse(launch.get('taller'))))}catch{}
-  for(const k of ['plate','label'])if(launch.has(k))setup[k]=launch.get(k)
+  for(const k of ['plate','label','visorPilot','visorTeam'])if(launch.has(k))setup[k]=launch.get(k)
   if(launch.has('skin')){
     const pick=launch.get('skin')
     setup.skin=skins[id].find(row=>row.id===pick||row.motif===pick)?.id||skins[id][Number(pick)-1]?.id||''
   }
-  for(const k of Object.keys(options))if(launch.has(k))setup[k]=Number(launch.get(k))
+  for(const k of ['visorMode',...Object.keys(options)])if(launch.has(k))setup[k]=Number(launch.get(k))
   kits.set(id,validateKit(id,setup))
   select(id)
+  if(launch.has('faros')&&car.flaps.length)change({popup:launch.get('faros')==='1'})
   const style=launch.get('estilo')||(launch.get('rim')==='anime'?'rim':'')
   if(style){
     change(styleFlags(style))
@@ -616,10 +616,15 @@ function start(){
   if(launch.get('vista')==='suspension'&&!team.active)positionView('spring')
   if(launch.get('vista')==='trasera'&&!team.active)positionView('rear')
   if(launch.get('vista')==='frente'&&!team.active)positionView('front')
-  if(id==='s15'&&!team.active){
+  if((id==='s15'||id==='c992'||car.opt.shell)&&!team.active){
     const view=launch.get('vista')
-    const angles={perfil:'side',cenital:'top',bronce:'wheel'}
+    const angles={perfil:'side',cenital:'top',bronce:'wheel',llanta:'wheel'}
     if(Object.hasOwn(angles,view))positionView(angles[view])
+    if(id==='c992'&&view==='morro')setView(39,4,1.22,[0,framing(car.opt).target,0])
+    if(view==='faros'&&car.opt.poster&&car.flaps.length){
+      const {x,y,z}=car.flaps[1].position
+      setView(20,car.opt.covers?23:8,3.91,car.opt.covers?[.673,.55,2.005]:[x,y+.012,z+.253])
+    }
     if(view==='angulo')setView(223,6,1.16,[0,framing(car.opt).target,0])
     if(view==='zaga')setView(137,19,1.035,[0,framing(car.opt).target,0])
     if(view==='estudio'){if(workshop)bayButton.click();positionView('hero')}

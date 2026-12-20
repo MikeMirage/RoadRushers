@@ -1,3 +1,4 @@
+import {profileStorage} from './test-profile.js';
 import {countries,flagUrl,flagPicker} from './flag-countries.js';
 // Symbol names are stable cosmetic IDs. Each mark is drawn on a 32 × 32 grid.
 export const SYMBOLS = [
@@ -78,7 +79,7 @@ export function normalizeTeam(raw){
 }
 
 export function currentTeam(){
-  try{return sessionTeam??normalizeTeam(JSON.parse(globalThis.localStorage?.getItem(preference)??'null'));}
+  try{return sessionTeam??normalizeTeam(JSON.parse(profileStorage()?.getItem(preference)??'null'));}
   catch{return normalizeTeam(null);}
 }
 
@@ -209,7 +210,7 @@ if(globalThis.customElements && !customElements.get('prl-teams')){
           }
           sessionTeam=normalizeTeam(draft);
           let saved=true;
-          try{localStorage.setItem(preference,JSON.stringify(sessionTeam));}
+          try{profileStorage().setItem(preference,JSON.stringify(sessionTeam));}
           catch{saved=false;status.textContent='Tu diseño solo se guardará durante esta sesión.';}
           for(const el of document.querySelectorAll('[data-current-team]'))el.innerHTML=teamMark(sessionTeam);
           if(debut){

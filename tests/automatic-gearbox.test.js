@@ -64,7 +64,7 @@ test('the automatic gearbox has no effect on acceleration or handling',()=>{
 })
 
 test('all stock and modified outlets burn only during a pulse, with separate tuning colours',()=>{
- for(const id of ['apex','raptor','stratos','velo','c7-sport','s15'])for(const exhaust of [0,1,2,3]){
+ for(const id of ['apex','raptor','stratos','velo','c7-sport','s15','c992'])for(const exhaust of [0,1,2,3]){
   const car=customCar(id,validateKit(id,{exhaust,flame:exhaust?2:0}))
   const fx=car.power.mount()
   const box=new AutoBox().step(.016,0,1)

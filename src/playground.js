@@ -33,7 +33,9 @@ export const playgroundTracks=(current=TRACKS[0],storage)=>{
   return [...availableRaceTracks(current).filter(t=>!ids.has(t.id)&&!(t.id.startsWith('saved-')&&saved.some(s=>s.name===t.name))),...saved];
 };
 
+import {canonicalCar} from './catalog-slot.js';
 export function normalizePlayground(input={},tracks=playgroundTracks()){
+  if(input?.vehicleId)input={...input,vehicleId:canonicalCar(input.vehicleId)};
   const options={...DEFAULT_PLAYGROUND};
   const choices={mode:['practice','race'],vehicleId:VEHICLES.map(v=>v.id),trackId:tracks.map(t=>t.id),
     surface:['track',...Object.keys(SURFACES)],weather:['track',...Object.keys(WEATHER)],theme:Object.keys(CIRCUIT_THEMES),

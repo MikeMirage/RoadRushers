@@ -1,3 +1,4 @@
+import {profileStorage} from './test-profile.js';
 import {teamMark, teamViews, currentTeam, escapeTeamName} from './team-liveries.js';
 
 const deferredKey='prl.driver.debut.deferred.v1';
@@ -6,7 +7,7 @@ let deferred=false;
 export function needsDebut(state,team=currentTeam()){
   if(team.name||deferred||state.mastery?.club||state.opened?.length>1||state.run?.eventId==='duel-club')return false;
   if(state.ledger?.some(r=>r.eventId==='duel-club' && r.finished))return false;
-  try{return globalThis.localStorage?.getItem(deferredKey)!=='1';}catch{return true;}
+  try{return profileStorage()?.getItem(deferredKey)!=='1';}catch{return true;}
 }
 
 // The invitation returns to the existing preview. Only that preview can start enrolment.
@@ -24,7 +25,7 @@ export function inviteTeam(openPilot,animations,onSkip){
   </div>`,{kind:'team'});
   d.querySelector('[data-defer-team]').onclick=()=>{
     deferred=true;
-    try{localStorage.setItem(deferredKey,'1');}catch{ /* This session only. */ }
+    try{profileStorage().setItem(deferredKey,'1');}catch{ /* This session only. */ }
     onSkip();
   };
   d.addEventListener('team-created',event=>{

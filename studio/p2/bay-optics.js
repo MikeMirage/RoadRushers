@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {lightsRoad} from './optics.js'
 
 // The building and resting mechanics form one depth layer. Render the working
 // team, car and UI straight to the regular antialiased buffer afterwards. This
@@ -185,8 +186,8 @@ export function headlightAir(scene){
   const uniforms={clock,strength,colour,size,left:{value:left},right:{value:right},
     ahead:{value:ahead},up:{value:up},across:{value:across},
     spread:{value:0},air:{value:0},pixel:{value:1}}
-  // Two main lights, four roof spots on the Badlands and four rally pods.
-  const n=2+4+4,centres=new T.BufferAttribute(new Float32Array(n*12),3).setUsage(T.DynamicDrawUsage)
+  // Up to six front emitters, six roof lamps and four rally pods on the Titan.
+  const n=6+6+4,centres=new T.BufferAttribute(new Float32Array(n*12),3).setUsage(T.DynamicDrawUsage)
   const glare=new T.BufferGeometry(),uv=[],indices=[],factors=[]
   for(let i=0;i<n;i++){
     const k=i*4
@@ -300,16 +301,22 @@ export function headlightAir(scene){
     across.normalize();up.setFromMatrixColumn(matrix,1).normalize();ahead.setFromMatrixColumn(matrix,2).normalize()
     colour.value.copy(lamps.emissive)
     colour.value.lerp(white,.036)
-    let aux=2
+    const lowered=car.opt?.poster&&car.flaps[0]?.rotation.x>.31
+    const sidelights=lowered&&car.opt.id==='cuneo'&&!car.beamModes.value.y
+    const covered=car.opt?.covers&&car.flaps[0].rotation.x>-.51
+    let aux=sidelights||covered?0:2
     for(const {o,s,amplitude} of car.lights){
+      if(lowered&&car.flaps.includes(o.parent)||!lightsRoad(car,o))continue
       o.updateWorldMatrix(true,false)
       if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere()
       v.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld)
-      const k=amplitude===1?(s<0?0:1):aux++
+      const dipped=lowered&&o.userData.dipped
+      const k=amplitude===1||dipped?(s<0?0:1):aux++
       if(k<2)(k===0?left:right).copy(v)
       for(let i=k*4;i<k*4+4;i++)centres.setXYZ(i,v.x,v.y,v.z)
     }
     glare.setDrawRange(0,aux*6);centres.needsUpdate=true
+    if(!aux){root.visible=false;return}
     eye.lerpVectors(left,right,.5).sub(camera.position).normalize()
     const facing=-eye.dot(ahead)
     const amount=glow*.01724*Math.min(1.68,Math.pow(power,.78))
@@ -319,8 +326,8 @@ export function headlightAir(scene){
     uniforms.pixel.value=pixel*Math.min(1,size.value*1.14)
     uniforms.air.value=amount*(night?1.28:.36)
     flares.visible=strength.value>.001
-    beams.visible=facing<.996
-    dust.visible=particles>0
+    beams.visible=!sidelights&&!covered&&facing<.996
+    dust.visible=!sidelights&&!covered&&particles>0
     dustGeo.setDrawRange(0,2*Math.round(particles*1.14))
   }
   return {update,hide(){root.visible=false},dispose(){

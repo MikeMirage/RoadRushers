@@ -31,7 +31,7 @@ test('Atlas is open, takes about four minutes and scores only once at the finish
   const {circuit:c}=pass(t)
   assert.equal(c.closed,false)
   assert.ok(c.length>5500&&c.length<5600)
-  const racer=VEHICLES.find(v=>v.id==='raptor')
+  const racer=VEHICLES.find(v=>v.id==='turbine')
   const race=new RaceSession(c,racer,{count:4,laps:5,seed:38171})
   assert.equal(race.lapCount,1)
   assert.ok(race.racers.every(r=>r.drive.road.progress>=0&&r.drive.road.progress<.01))
@@ -75,7 +75,7 @@ test('three rock silhouettes have hulls and camera crews pan from dry land',t=>{
 })
 test('a lateral cliff departure preserves spin during free fall and a steep climb runs out of traction',t=>{
   const {circuit:c}=pass(t)
-  const car=createDrive(c,VEHICLES.find(v=>v.id==='raptor'))
+  const car=createDrive(c,VEHICLES.find(v=>v.id==='coda'))
   const laps=new LapTracker(0,true)
   assert.equal(atlasPracticeSection(c,'__proto__'),null)
   startAtlasSection(c,car,laps,atlasPracticeSection(c,'barranco'))
@@ -138,7 +138,7 @@ test('a palm brakes the car once at contact and stays down until a restart',()=>
 test('nose-first and oblique Atlas drops tumble in 3D, damage panels and recover only at rest or the deadline',t=>{
   const {circuit:c}=pass(t)
   for(const turn of [1.35,1.75,.42]){
-    const car=createDrive(c,VEHICLES.find(v=>v.id==='raptor'))
+    const car=createDrive(c,VEHICLES.find(v=>v.id==='coda'))
     startAtlasSection(c,car,new LapTracker(0,true),{...atlasPracticeSection(c,'barranco'),turn})
     let spin,up=1,hits=new Set(),elapsed=0,lastClock=0,quiet=0
     for(;elapsed<11&&!car.respawned;elapsed+=dt){

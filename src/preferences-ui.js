@@ -15,7 +15,7 @@ function renderThirdPartyNotices(notices){
   return `<details class="preferences-licenses" data-third-party-licenses${notices?.open===true?' open':''}><summary>Licencias de terceros</summary><div class="preferences-licenses-body" data-third-party-licenses-body>${renderThirdPartyNoticesBody(notices)}</div></details>`;
 }
 
-export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,allowTeam=false,notices={status:'idle',text:'',open:false}}={}){
+export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,profile=false,cheats=false,active=false,allowTeam=false,notices={status:'idle',text:'',open:false}}={}){
   const select=(key,label,values)=>`<label class="preference-field">${label}<select data-preference="${key}">${values.map(([v,text])=>`<option value="${v}" ${p[key]===v?'selected':''}>${text}</option>`).join('')}</select></label>`;
   const toggle=(key,label)=>select(key,label,[[true,'Activado'],[false,'Desactivado']]);
   const auto=graphicsPolicy({...p,resolution:'auto'},globalThis.devicePixelRatio||1);
@@ -44,6 +44,7 @@ export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,
     </details>`;
   const game = `
     ${allowTeam?'<button type="button" class="team-shortcut" data-edit-team>Personalizar escudería<span aria-hidden="true">›</span></button>':''}
+    ${cheats?'<button type="button" class="team-shortcut cheat-link" data-preferences-tab="cheats">Cheats<span>'+(active?'Prueba activa':'Solo local')+' ›</span></button>':''}
     <p class="preferences-section-label">En pista</p>
     <div class="preferences-grid">
       ${toggle('showMinimap','Minimapa')}
@@ -85,7 +86,7 @@ export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,
       <button type="button" data-preferences-close aria-label="Cerrar opciones">×</button>
     </div>
     <nav class="preferences-tabs" aria-label="Opciones de juego">
-      ${tabs.map(([id,label])=>`<button type="button" data-preferences-tab="${id}" aria-pressed="${tab===id}">${label}</button>`).join('')}
+      ${tabs.map(([id,label])=>`<button type="button" data-preferences-tab="${id}" aria-pressed="${tab===id||tab==='cheats'&&id==='game'}">${label}</button>`).join('')}
     </nav>
     <div class="preferences-body">${body}</div>
     <footer class="preferences-footer">

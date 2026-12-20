@@ -2,6 +2,18 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 
+// Workshop equipment only. A borrowed award body must obey its slot's rule.
+// Performance, original induction and Club levels are independent of this list.
+const factoryEngines=new Set([
+  'midori','viper','rosso','enduro','volt',
+  'miura','cuneo','testa','vector',
+  'woking','stern','jag','nord',
+  'tridente','p1','spyder','zen',
+  'molsheim','modena','iska','veneno'
+])
+export const allowsPart=(id,key,slot=id)=>
+  (key!=='engine'&&key!=='turbo')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
+
 export const powerLabels={
   engine:['De serie','Tomas gemelas','Ram Air','V8 expuesto'],
   turbo:['De serie','Turbo simple','Biturbo','Turbo de pista'],
@@ -150,14 +162,15 @@ function withStopLamps(car,power){
 // paint, metal and stripe materials as the original body. Only mechanical
 // pivots survive the body batch. Translucent effects are attached afterwards.
 export function installPower(car,kit={}){
-  const engine=level(kit,'engine'),turbo=level(kit,'turbo')
+  const engine=allowsPart(car.opt.id,'engine')?level(kit,'engine'):0
+  const turbo=allowsPart(car.opt.id,'turbo')?level(kit,'turbo'):0
   const exhaust=level(kit,'exhaust'),neon=level(kit,'neon'),flame=level(kit,'flame')
 
   const {body,root,opt,materials:m,loose}=car
   const anchors=[],outlets=[],fans=[],valves=[]
   const truck=opt.id==='raptor',road=opt.id==='velo',hf=opt.id==='stratos'
-  const front=truck?2.29:road?1.946:hf?2.05:2.04
-  const rear=truck?-2.305:road?-1.895:-2
+  const front=opt.shell?opt.nose:opt.id==='c992'?2.242:truck?2.29:road?1.946:hf?2.05:2.04
+  const rear=opt.shell?opt.back:opt.id==='c992'?-2.218:truck?-2.305:road?-1.895:-2
   const paint=m.Esmalte,trim=m.Franjas,alloy=m.Aluminio,gunmetal=m.Discos
   const dark=m.Grafito,black=m.Interior,red=m.Bermellon
 
@@ -206,6 +219,9 @@ export function installPower(car,kit={}){
   const rails=neon?led('Neón',colors[neon]):null
   if(engine)bonnet()
   if(turbo)compressors()
+  if(engine&&opt.id==='charger')for(const o of [...body.children]){
+    if(['Compresor original','Admisión original','Boca original','Mariposa original'].includes(o.name))remove(o)
+  }
   if(exhaust)tailpipes()
   else {
     // Capture stock outlets before material batching. The truck's muffler
@@ -244,7 +260,7 @@ export function installPower(car,kit={}){
     root.updateMatrixWorld(true)
     const decks=body.children.filter(o=>o.name==='Cubierta'&&o.isMesh)
     const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
-    const z=truck?1.54:road?1.06:hf?1.064:1.30
+    const z=opt.shell?opt.front:truck?1.54:road?1.06:hf?1.064:1.30
     const height=(x,z)=>{
       ray.ray.origin.set(x,3,z)
       return ray.intersectObjects(decks,false)[0]?.point.y??(truck?1.11:road?.79:hf?.78:.93)
@@ -318,9 +334,9 @@ export function installPower(car,kit={}){
   }
 
   function compressors(){
-    const y=truck?.704:road?.435:hf?.342:.529
-    const h=truck?.287:hf?.149:road?.203:.241
-    const w=road?.692:.831
+    const y=opt.shell?opt.base+.14:opt.id==='c992'?.29:truck?.704:road?.435:hf?.342:.529
+    const h=opt.shell?.17:opt.id==='c992'?.201:truck?.287:hf?.149:road?.203:.241
+    const w=car.panels?.682:road?.692:.831
     const f=frame(body,'Intercooler',0,y,front+.011)
     box(f,'Carcasa',dark,0,0,-.019,w+.012,h+.01,.085,.031)
     box(f,'Fondo de rejilla',black,0,0,.018,w-.031,h-.014,.027,.012)
@@ -405,6 +421,16 @@ export function installPower(car,kit={}){
           outlet(body,s*1.183,y,-.561,-s*.586,r)
         }
       }
+    }else if(car.panels){
+      const y=opt.outletY??.274
+      const offset=opt.outletX??.467
+      const tips=opt.id==='woking'?(exhaust===3?[.059,.177]:[exhaust===1?0:.096]):
+        exhaust===3?[offset-.061,offset+.095]:[offset]
+      for(const s of exhaust===1?[1]:sides)for(const x of tips){
+        const r=exhaust===3?.06:.077
+        const z=car.panels.rearPt(s*x,y,.071)[2]
+        outlet(body,s*x,y,z,-s*(opt.id==='c992'?.214:.095),r)
+      }
     }else if(opt.id==='c7-sport'){
       const tips=exhaust===3?[-.258,-.086,.086,.258]:exhaust===2?[-.114,.114]:[0]
       for(const x of tips)outlet(body,x,.234,rear-.154,0,exhaust===3?.073:.097)
@@ -427,7 +453,7 @@ export function installPower(car,kit={}){
   }
   function underbody(){
     const y=opt.base-.017
-    const side=truck?.917:road?.818:hf?.883:.93
+    const side=car.panels?car.panels.width(0)-.042:truck?.917:road?.818:hf?.883:.93
     for(const s of sides){
       const z=(s>0?front:rear)-s*(truck?.11:.103),length=(opt.front-opt.rear)-2*opt.arch-.098
       box(body,'Perfil inferior',dark,s*(side-.022),y+.021,.012,.089,.036,length+.042,.011)

@@ -16,10 +16,10 @@ test('garage, catalogue and preview use the same public names without altering s
   const silver=silviaTrial(VEHICLES.find(v=>v.id==='c7-sport'))
   assert.equal(silver.name,expected.s15)
   assert.ok(!slotKeys.includes(silver.id))
-  assert.equal(slotKeys.length,54)
-  assert.deepEqual(VEHICLES.map(v=>v.id),physics.map(v=>v.id))
-  VEHICLES.forEach((car,i)=>{
-    assert.deepEqual(car.handling,physics[i].handling)
+  assert.equal(slotKeys.length,38)
+  assert.deepEqual(VEHICLES.map(v=>v.id),physics.filter(v=>slotKeys.includes(v.id)).map(v=>v.id))
+  VEHICLES.forEach(car=>{
+    assert.deepEqual(car.handling,physics.find(x=>x.id===car.id).handling)
     assert.doesNotMatch([car.name,car.modelName,car.description,car.inspiration].join(' '),/\b(?:Nissan|Silvia|Cobra|Corvette|Stingray|Porsche|Chevrolet|Lancer Evolution)\b/i)
   })
 })
