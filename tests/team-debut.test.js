@@ -1,8 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {needsDebut} from '../src/team-debut.js';
+import {clubEntryStep,needsDebut} from '../src/team-debut.js';
 import {normalizeTeam,teamName,escapeTeamName,teamBands,teamMark} from '../src/team-liveries.js';
 import {promotion} from '../src/driver-rank.js';
+
+test('preparing a rally duel skips team creation and a second invitation without enrolling',()=>{
+ for(const welcome of [{step:'complete'},{step:'invite',parked:true}]){
+   const s={welcome,mastery:{club:0},credits:100,opened:['club'],ledger:[]};
+   const before=structuredClone(s);
+   assert.equal(clubEntryStep(s),'setup');
+   assert.equal(clubEntryStep(s,'prizes'),'pass');
+   assert.equal(clubEntryStep(s,'setup'),'setup');
+   assert.deepEqual(s,before);
+ }
+ assert.equal(clubEntryStep({mastery:{club:6}}),'pass');
+ assert.equal(clubEntryStep({},'setup'),'setup');
+});
 
 test('offer once before Club, preserving existing team, active runs and veteran profiles',()=>{
  const s={xp:180,mastery:{},opened:['club'],ledger:[]};

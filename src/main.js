@@ -3,7 +3,7 @@ import {fujiPracticeSection} from './fuji-stage.js';
 import {mallorcaPracticeSection,mallorcaAmbience} from './mallorca-stage.js';
 import {icelandPracticeSection,icelandWeather} from './iceland-stage.js';
 import {forestSites,forkOffset} from './sweden-stage.js';
-import {needsDebut,inviteTeam} from './team-debut.js';
+import {clubEntryStep,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
 import {scoreLabel,carLevel} from './car-progression.js';
@@ -271,20 +271,23 @@ async function enrollFromPreview(button){
     dismissPilot();
     navigateJourney('leagues');
     leaguePage='events';refreshPlayground();
-    prepareLeague(id,true);
+    prepareLeague(id,'setup');
   }catch(error){
     button.disabled=false;
     if(pilotDialog)pilotDialog.querySelector('.pilot-error').textContent=error.message;
     else{leagueMessage=error.message;refreshPlayground();}
   }finally{economyBusy=false;}
 }
-function prepareLeague(id,reviewed=false){
+function prepareLeague(id,request='prepare'){
  const enrolled=entryFor(league,id);
- if(!reviewed&&id==='duel-club'&&!enrolled){
-   const preview=()=>openPilot(clubPass(league),{kind:'pass'});
-   if(needsDebut(league.state))inviteTeam(openPilot,league.state.animations,preview);
-   else preview();
-   return;
+ if(id==='duel-club'&&!enrolled){
+   const step=clubEntryStep(league.state,request);
+   if(step!=='setup'){
+     const preview=()=>openPilot(clubPass(league),{kind:'pass'});
+     if(step==='team')inviteTeam(openPilot,league.state.animations,preview);
+     else preview();
+     return;
+   }
  }
  if(separateEntry(league)&&!enrolled){
    leagueOrigin=leaguePage;leagueSelection=id;leaguePage='events';showHub();
@@ -412,7 +415,7 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
       dismissPilot();
       if(state!=='hub')navigateJourney('career');
       if(reviewed&&!league.state.welcome&&league.owns('borough')&&!league.state.mastery.club)playgroundOptions.vehicleId='borough';
-      prepareLeague('duel-club',reviewed);
+      prepareLeague('duel-club',reviewed?'setup':'prizes');
       return;
     }
     if(b.hasAttribute('data-take-club')){

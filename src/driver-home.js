@@ -109,7 +109,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
   const why=m.kind==='school'&&touchMode==='trackpad'?'El coche acelera solo. Desliza para girar y vuelve al centro para ir recto.':m.why;
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const note=m.kind==='school'?'':m.reward;
-  const invite=club&&!m.points;
+  const invite=club&&!m.points&&!s.welcome;
   const rallyDuel=s.welcome&&m.kind==='duel';
   const action=rallyDuel?'Preparar duelo · '+m.fee+' CR':club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
   const primary=launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'));

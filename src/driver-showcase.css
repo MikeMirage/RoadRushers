@@ -5,6 +5,9 @@ body dialog.pilot-dialog:is([data-kind=team],[data-kind=flag]){
 body .pilot-dialog .debut-panel h2#pilot-title{font:italic 800 clamp(28px,9.5vw,46px)/1 'Barlow Condensed',sans-serif!important;color:#fff;text-align:center;margin:6px 0 12px;overflow-wrap:anywhere}
 .debut-panel .pilot-kicker,.rank-reveal small{background:#080c18;border-left:4px solid #ff183c;color:white;font:italic 800 15px 'Barlow Condensed',sans-serif;padding:2px 8px}
 .debut-panel prl-teams{display:block}
+.debut-panel prl-teams .meta-actions{
+  position:sticky;bottom:0;z-index:2;background:#090c18
+}
 .team-proof{display:flex;align-items:center;justify-content:center;min-height:clamp(65px,11dvh,110px);box-sizing:content-box;gap:10px;position:relative;isolation:isolate;overflow:hidden;margin-bottom:10px;padding:9px;border-radius:10px;background:linear-gradient(110deg,#1361bb,#101e45 55%,#31142e);border:1px solid #38527a}
 .team-proof::before{content:'';position:absolute;inset:-50px 0;transform:skew(-24deg);background:conic-gradient(#fff2 25%,transparent 0 50%,#fff2 0 75%,transparent 0) 0/38px 38px;mask-image:linear-gradient(90deg,#000,transparent 66%);z-index:-1}
 .team-proof .prl-team{width:clamp(65px,11dvh,110px);filter:drop-shadow(0 3px 3px #0007)}
