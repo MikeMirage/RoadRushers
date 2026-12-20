@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {series} from '../series.js'
+import {studioSeries as series} from '../series.js'
 import {skins} from '../liveries.js'
 import {workshopLiveryThumb} from '../../../src/workshop-thumbs.js'
 

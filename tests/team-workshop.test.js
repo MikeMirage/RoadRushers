@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {styleName,styleFlags} from '../studio/p2/anime.js';
@@ -5,7 +6,7 @@ import {defaultState,checked} from '../studio/p2/panel.js';
 import {buildVehicle} from '../src/vehicles.js';
 import {ShaderLib, Vector3, Scene, DirectionalLight, HemisphereLight, ShadowMaterial} from 'three';
 import {VEHICLES,ORIGINAL_VEHICLES,NEW_VEHICLES} from '../src/game-catalog.js';
-import {VEHICLES as slots,SURFACES} from '../src/config.js';
+import {garageProfiles as slots,SURFACES} from '../src/game-catalog.js';
 import {createCharacter} from '../src/team-character.js';
 import {crewCount, jobs, pitService, serviceFor, serviceDuration} from '../src/team-service.js';
 import {garageLighting} from '../studio/p2/hangar.js';
@@ -18,9 +19,9 @@ const profile={paint:'#1448be',accent:'#ffc523',foil:'#f44062'};
 
 test('one factory car per chassis retains its slot and uses the body-specific performance ratings',()=>{
   assert.deepEqual(ORIGINAL_VEHICLES.map(v=>v.model).sort(),['apex','raptor','stratos','velo']);
-  assert.equal(NEW_VEHICLES.length,34);
-  assert.equal(new Set(VEHICLES.map(v=>v.name)).size,38);
-  assert.equal(new Set(VEHICLES.map(v=>v.model)).size,38);
+  assert.equal(NEW_VEHICLES.length,productionCount-4);
+  assert.equal(new Set(VEHICLES.map(v=>v.name)).size,productionCount);
+  assert.equal(new Set(VEHICLES.map(v=>v.model)).size,productionCount);
   for(const o of series)assert.ok(VEHICLES.some(v=>v.model===o.id));
   for(const v of VEHICLES){
     const item=slots.find(x=>x.id===v.id);

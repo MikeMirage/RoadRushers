@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import {buildCar,catalog} from './cars.js'
+import {buildCar,studioCatalog as catalog} from './cars.js'
 import {Box3,Vector3} from 'three'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -14,7 +14,8 @@ const dir=path.resolve(process.argv[2]||'artifacts/p2')
 const parts=path.resolve(process.argv[3]||'artifacts/p2-parts')
 await Promise.all([dir,parts].map(p=>fs.mkdir(p,{recursive:true})))
 const stats=[]
-for(const {id,name} of catalog)for(const batch of [true,false]){
+const selected=process.argv.slice(4)
+for(const {id,name} of catalog.filter(o=>!selected.length||selected.includes(o.id)))for(const batch of [true,false]){
  const {root,body,wheels,flaps,loose,lights,beamModes,materials}=buildCar(id,{batch,prepare:fitPlate})
  // glTF viewers do not execute the workshop shader. Bake the raised
  // low-beam appearance without changing the live shared lamp material.

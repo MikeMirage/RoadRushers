@@ -10,7 +10,23 @@ const referenceKmh={
   mustang:218,charger:234,superbird:258,hachiro:192,
   raptor:195,buggy:172,trailmaster:155,titan:160,dune:270,
   jag:338,viper:275,stern:325,rosso:324,cuneo:292,miura:275,
-  testa:290,woking:370,vector:319,nord:342,enduro:310,volt:365
+  testa:290,woking:370,vector:319,nord:342,enduro:310,volt:365,
+  // The 48 workshop additions use the same Pro solver. The values below
+  // are in-game targets, including a small Pro uplift for the microcars.
+  tridente:348,p1:349,spyder:344,zen:307,
+  alsace16:405,'zeta-c':354,iska:390,serpe:351,
+  'stern-a':270,'gulf-gt':240,b95:215,suzuka:268,
+  ingol:280,fuji:226,azur:264,vantor:314,
+  munich:273,crown:322,'boxer-s':252,fiera:314,
+  stelva:283,'ursa-sv':305,cayen:299,'ranger-sv':278,
+  'silber-300':251,'sovereign-e':243,speed56:181,'belle-57':173,
+  siete:311,yang:365,neyo:333,cyber:202,
+  'paris-2':121,burbuja:115,'montane-110':210,d21:183,
+  rocoso:210,fenix77:194,stinger63:229,tempesta:214,
+  boreal22:241,selene4:245,'ingol-s':249,lago37:225,
+  kaze240:205,'sakura-na':194,hako71:202,'sen-2':242,
+  'ingol-q':211,sangue:310,'stern-63':282,levanto:300,
+  'jade-y':253,'zeta-7x':210,'neyo-el':200,'avatar-11':200
 };
 
 // The flat-road reference sets gearbox ratios and the drag coefficient.

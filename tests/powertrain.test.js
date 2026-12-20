@@ -25,7 +25,7 @@ function launch(car){
   throw Error('Did not reach 100 km/h in '+car.vehicle.name);
 }
 
-test('all 38 powertrains reproduce their flat 0–100, top speed and braking on the same solver',()=>{
+test('all production powertrains reproduce their flat 0–100, top speed and braking on the same solver',()=>{
   assert.deepEqual(Object.keys(powertrains).sort(),VEHICLES.map(v=>v.model).sort());
   for(const v of VEHICLES){
     const car=createDrive(straight,v),time=launch(car);

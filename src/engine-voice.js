@@ -5,10 +5,11 @@ const clamp=x=>Math.max(0,Math.min(1,x));
 const reference=3600;
 const follow=(param,target,time,lag)=>param.setTargetAtTime(target,time,lag);
 const pulses={
-  I4:[1,.72,.93,.76],F4:[1,.54,.73,.92],I6:[1,.81,.87,1,.84,.91],
+  I1:[1],F2:[1,.768],I4:[1,.72,.93,.76],F4:[1,.54,.73,.92],I5:[1,.66,.92,.71,.84],I6:[1,.81,.87,1,.84,.91],
   V6:[1,.63,.95,.73,.87,.55],F6:[1,.8,.58,.96,.84,.68],
   V8:[1,.45,.68,.93,.49,1,.82,.52],V10:[1,.58,.94,.76,.81,1,.73,.81,.57,.95],
   V12:[1,.64,.8,.89,.71,.92,1,.69,.91,.85,.74,.88],
+  W16:[1,.57,.85,.44,.95,.64,.75,.53,.99,.62,.89,.49,.91,.65,.8,.54],
   F12:[1,.72,.55,.94,.75,.68,1,.86,.57,.93,.76,.6],
   '2R':[1,.93,.99,.96]
 };
@@ -17,10 +18,10 @@ export function engineSignature(spec,kit={}){
   const engine=spec.engine==='EV'?'EV':kit.engine===3?'V8':spec.engine;
   const [bank,induction]=engine.split(' ');
   const electric=bank==='EV',diesel=induction==='D',rotary=bank==='2R';
-  const low=diesel||bank==='V8'||spec.limit<5500;
-  const inductionLevel=induction==='TT'?.89:induction==='T'?.67:diesel?.5:0;
+  const low=diesel||bank==='W16'||bank==='V8'||spec.limit<5500;
+  const inductionLevel=induction==='QT'?.96:induction==='TT'?.89:induction==='T'?.67:diesel?.5:0;
   return {
-    spec,bank,electric,diesel,rotary,low,
+    spec,bank,electric,diesel,rotary,low,blower:induction==='SC',
     boost:electric?0:Math.max(inductionLevel,[0,.64,.83,1][kit.turbo]??0),
     intake:kit.engine===2?1.32:kit.engine?1.18:1,
     pipe:[1,1.09,1.13,1.22][kit.exhaust]??1,
@@ -76,7 +77,7 @@ export function motorLoops(ctx,s){
     const b=k%order;
     // Alternating banks feed different pipes. Emphasise the lower bank order
     // on a twelve to retain body below the top-end harmonics.
-    const separation=twelve?(flat?.35:.49):s.bank==='V6'?.27:0;
+    const separation=s.bank==='W16'?.28:twelve?(flat?.35:.49):s.bank==='V6'?.27:0;
     const w=weights[b]*(b%2?1-separation:1);
     wander=.71*wander+rough*noise();
     const delay=(s.bank==='V10'?(b%2)*.165:0)+(flat?.22:twelve?.24:.13)*(1-w);
@@ -103,11 +104,26 @@ export function motorLoops(ctx,s){
     if(i<0)continue;
     const hit=dry[i],wave=hit-.54*dry[(i+n-delay)%n]+.36*dry[(i+n-echo)%n];
     const shell=(.34+Math.abs(hit))*((s.diesel?.78:1.04)*slow+.245*mid);
+    // The belt-driven blower rises immediately with shaft speed. It belongs
+    // in the intake loop so it follows rpm without a turbo release on shifts.
+    if(s.blower){
+      const crank=tau*(cycles*2)*i/n
+      const speed=redline>6700?8.5:9
+      inlet[i]+=.094*Math.sin(crank*speed+.145*Math.sin(crank*2))+.025*Math.sin(crank*speed*2)
+    }
     pipe[i]=Math.tanh((coarse?1.86:1.54)*wave+shell);
     air[i]=Math.tanh(.68*inlet[i]-.36*inlet[(i+n-delay)%n]+
       (.42+1.2*Math.abs(hit))*((s.rotary?1.15:.87)*mid+.49*fast));
   }
   balance(pipe,coarse?.34:.325);
+  // A single cylinder has long quiet intervals. The limiter clips its
+  // positive impulses asymmetrically. Centre the loop after saturation
+  // and reserve the corresponding headroom without clipping again.
+  if(order===1){
+    const bias=pipe.reduce((sum,x)=>sum+x,0)/n;
+    const trim=1/(1+Math.abs(bias));
+    for(let i=0;i<n;i++)pipe[i]=(pipe[i]-bias)*trim;
+  }
   balance(air,s.rotary?.34:.265);
   return buffers;
 }

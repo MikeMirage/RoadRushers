@@ -3,7 +3,7 @@
 <style>html,body{margin:0;background:#785f71}body{margin:0;width:max-content;display:grid;grid-template-columns:1fr 1fr}canvas{display:block}</style></head><body>
 <script type=module>
 import * as T from 'three'
-import {catalog,buildCar,setStopPower} from './cars.js'
+import {studioCatalog as catalog,buildCar,setStopPower} from './cars.js'
 import {fitPlate,mountPlate,registration} from './plate.js'
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap

@@ -1,5 +1,5 @@
-import { VEHICLES } from './game-catalog.js';
-import { collectionPage, vehiclesOnPage } from './vehicle-catalog.js';
+import { VEHICLES, collectionPage } from './game-catalog.js';
+import { vehiclesOnPage } from './vehicle-catalog.js';
 import { loadCustomization, saveCustomization } from './vehicle-customization.js';
 import { workshopImage, workshopThumb } from './workshop-thumbs.js';
 

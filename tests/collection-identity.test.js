@@ -1,3 +1,4 @@
+import {productionCount} from './roster.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {statSync} from 'node:fs';
@@ -12,11 +13,11 @@ import {workshopThumb} from '../src/workshop-thumbs.js';
 test('Every league and pack card points to one production body and its own thumbnails',()=>{
   const ids=Object.values(groups).flat();
   assert.equal(Object.keys(groups).length,9);
-  assert.equal(catalog.length,38);
-  assert.equal(new Set(ids).size,38);
+  assert.equal(catalog.length,productionCount);
+  assert.equal(new Set(ids).size,productionCount);
   assert.deepEqual([...ids].sort(),VEHICLES.map(v=>v.id).sort());
   assert.deepEqual(VEHICLES.map(v=>v.model).sort(),catalog.map(c=>c.id).sort());
-  assert.equal(new Set(VEHICLES.map(v=>v.name)).size,38);
+  assert.equal(new Set(VEHICLES.map(v=>v.name)).size,productionCount);
   const drops=deliveries({cards:ids.map(id=>({id,count:1}))});
   assert.equal(drops.length,ids.length);
   for(const [i,id] of ids.entries()){
