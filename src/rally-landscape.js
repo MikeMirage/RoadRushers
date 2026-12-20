@@ -1,6 +1,6 @@
 import { sandProfile } from './road-relief.js';
 import { rallyAnchor } from './rally-anchors.js';
-import { addTrestle,timberCrossing } from './sahara-bridge.js';
+import { addTrestle,timberCrossing,DECK_TOP } from './sahara-bridge.js';
 import { copperCanyon } from './copper-canyon.js';
 import { stageType, venueId, bankHeight } from './rally-stage.js';
 import * as THREE from 'three';
@@ -745,16 +745,17 @@ function makeTerrain(circuit,root,place,random) {
   }
 
   // Place props at the actual interpolated face, including steep dune slopes.
-  function at(x,z,pigment) {
+  function at(x,z,pigment,heightOnly=false) {
     const u=(x-x0)/step,v=(z-z0)/step,i=Math.floor(u),j=Math.floor(v);
-    if(!(i>=0&&j>=0&&i<w-1&&j<h-1))return {height:sea-1,d:-1};
+    if(!(i>=0&&j>=0&&i<w-1&&j<h-1))return heightOnly?sea-1:{height:sea-1,d:-1};
     const a=i+j*w,s=u-i,t=v-j;
     const mix=(values,stride,offset)=>{
       const q=a*stride+offset,r=stride*w;
       return s+t<=1?values[q]*(1-s-t)+values[q+stride]*s+values[q+r]*t
         :values[q+r+stride]*(s+t-1)+values[q+stride]*(1-t)+values[q+r]*(1-s);
     };
-    if(crossing?.onDeck(x,z))return {height:crossing.height,d:mix(clear,1,0),wood:true};
+    if(crossing?.onDeck(x,z))return heightOnly?crossing.height+DECK_TOP:{height:crossing.height,d:mix(clear,1,0),wood:true};
+    if(heightOnly)return mix(position,3,1);
     const d=mix(clear,1,0);
     if(pigment&&stage==='sand'){
       // Interpolate the same triangle as the wheels. Ignore small rut details
@@ -800,6 +801,7 @@ function makeTerrain(circuit,root,place,random) {
       return ink>.5+.14*ramp(.52,1.12,waves+.68*Math.sin(z*.17+x*.30))+.044*wind;
     };
   }
+  if(stage)at.contactHeight=(x,z)=>at(x,z,null,true);
   if(stage)root.userData.rallyAt=at;
   // Exclude the wet sand around the shallows from planted foliage.
   function isWet(x,z){

@@ -358,6 +358,7 @@ export class DriftEffects {
       t.wet=!!(drive.inWater||sample&&!sample.wood&&
         ((sample.d>0&&sample.height<=SEA)||terrainAt.puddle?.(t.x,t.z,sample.d)));
       if(t.wet&&sample?.height<SEA)t.y=SEA+.035;
+      else if(sand&&sample&&!sample.wood&&Math.abs(sample.height-t.y)<.32)t.y=sample.height+.013;
     }
     const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
     const touching=running&&!this.terrain?.onDeck?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;

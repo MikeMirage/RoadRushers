@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import {bankHeight,smoothStep} from './rally-stage.js';
 
+// The collision plane runs through the span, the planks rise above it.
+export const DECK_TOP=.017;
+
 // One local frame drives the inlet, tyre contact, planks and plume cut-off.
 // The deck replaces a straight section. Width follows the grid selection.
 export function timberCrossing(circuit){
@@ -60,7 +63,7 @@ export function addTrestle(root,site){
   }
   for(let i=0;i<count;i++){
     const z=-half+(i+.5)*step;
-    beam(0,-.073,z,2*edge+.14+.1*Math.sin(i*41),.18,step-.019,
+    beam(0,DECK_TOP-.09,z,2*edge+.14+.1*Math.sin(i*41),.18,step-.019,
       timber[(i*13+Math.floor(i*.41))%timber.length],0,0,i);
   }
   const bays=Math.ceil(half/3.5),gap=2*half/bays;

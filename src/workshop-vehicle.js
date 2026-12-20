@@ -179,7 +179,7 @@ function anchors(root,opt,scale) {
 
 function wheelData(wheels,opt,materials,scale) {
   return wheels.map(({pivot,spin,s,front,width,radius})=>{
-    pivot.userData.side=s;spin.userData.radius=radius*scale;
+    pivot.userData.side=s;spin.userData.radius=radius*scale;spin.userData.treadWidth=width*scale;
     // Carried through cloned rival rigs as well as the player model.
     pivot.userData.restY??=pivot.position.y;
     pivot.userData.roadField=front?(s<0?'wheelFL':'wheelFR'):(s<0?'wheelRL':'wheelRR');
