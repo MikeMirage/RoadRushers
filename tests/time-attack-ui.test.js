@@ -54,7 +54,7 @@ test('new recognition is the actual completed school milestone with no synthetic
   records[third.id]={bestTime:time,medal:0};
   const journey=journeyFor(records),transition=journeyTransition(before,journey);
   const html=renderTimeAttackResult({event:third,time,receipt:{bestTime:time,medal:0},journey,transition,nextEvent:TIME_ATTACK_EVENTS[3]});
-  assert.match(html,/Nuevo rango · Escuela/);assert.match(html,/3 \/ 6 pistas completadas/);
+  assert.match(html,/Crono · Escuela/);assert.match(html,/3 \/ 6 pistas completadas/);
   assert.match(html,/data-time-attack-result="next"/);assert.doesNotMatch(html,/ CR| XP|coche desbloqueado/i);
 });
 
@@ -63,7 +63,7 @@ test('invalid result ignores even supplied fake progress, milestones and next ta
   const transition={...journeyTransition(before,journey),newMilestones:[{name:'Premio falso',description:'Falso'}]};
   const html=renderTimeAttackResult({event:first,time:1,valid:false,receipt:{newRecord:true,medal:3},journey,transition,nextEvent:TIME_ATTACK_EVENTS[1],saved:false});
   assert.doesNotMatch(html,/data-time-attack-result="next"|Premio falso|Objetivo cumplido|pistas completadas|Medalla de oro|No se ha podido guardar/);
-  assert.match(html,/Tu Carrera no avanza/);assert.match(html,/data-time-attack-result="retry"/);
+  assert.match(html,/Tu progreso de Crono no avanza/);assert.match(html,/data-time-attack-result="retry"/);
 });
 
 test('same-course next medal offers one retry action and an explicit target',()=>{
@@ -80,7 +80,7 @@ test('all gold completion honestly ends the route with optional personal improve
   records[last.id]={bestTime:last.medals.silver,medal:2};const before=journeyFor(records);
   records[last.id]={bestTime:last.medals.gold,medal:3};const journey=journeyFor(records),transition=journeyTransition(before,journey);
   const html=renderTimeAttackResult({event:last,time:last.medals.gold,receipt:{bestTime:last.medals.gold,medal:3},journey,transition,nextEvent:TIME_ATTACK_EVENTS[0]});
-  assert.match(html,/Nuevo rango · Oro/);assert.match(html,/Mejorar tus marcas es opcional/);
+  assert.match(html,/Crono · Oro/);assert.match(html,/Mejorar tus marcas es opcional/);
   assert.doesNotMatch(html,/data-time-attack-result="next"/);assert.match(html,/data-time-attack-result="retry"/);
 });
 
@@ -141,12 +141,12 @@ test('rival analysis is separate from PB and rejects invalid, stale or mismatche
 test('time trial keeps exit next to the main action for both retry and continue',()=>{
   const nextEvent=TIME_ATTACK_EVENTS.find(e=>e.id!==event.id);
   const transition={objectiveCompleted:true,nextObjective:{kind:'finish',eventId:nextEvent.id}};
-  for(const [args,exit,action] of [[{valid:false},'career','retry'],[{transition,nextEvent},'career','next'],[{transition,nextEvent,firstCar:true},'tracks','career']]){
+  for(const [args,exit,action] of [[{valid:false},'home','retry'],[{transition,nextEvent},'home','next']]){
     const html=renderTimeAttackResult({event,time:39.25,receipt:{medal:2},...args});
     const actions=html.split('class="race-actions">')[1].split('</div>')[0];
     assert.deepEqual([...actions.matchAll(/data-time-attack-result="(\w+)"/g)].map(m=>m[1]),[exit,action]);
-    if(args.firstCar)assert.match(html,/Ir a por mi primer coche[\s\S]*Seguir en crono/);
-    assert.equal(html.match(/data-time-attack-result="career"/g)?.length,1);
+    assert.doesNotMatch(html,/mi primer coche/);
+    assert.equal(html.match(/data-time-attack-result="home" aria-label="Salir a Inicio"/g)?.length,1);
     assert.match(html,/data-time-attack-result="tracks"/);
   }
 });

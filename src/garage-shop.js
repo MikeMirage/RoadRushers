@@ -132,7 +132,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     washComplete();
   }
   // Match the collection order and keep the camera framing when the tray resizes.
-  const roster=garageSections(garage.pageVehicles,league,favorites).flatMap(s=>s.cars);
+  const roster=garageSections(garage.pageVehicles,league,favorites,{ownedFirst:true}).flatMap(s=>s.cars);
   const initialZoom=garage.camera?.zoom;
   const stage=find('#garage-stage');
   let cameraPart;

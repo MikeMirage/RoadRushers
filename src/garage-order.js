@@ -31,10 +31,14 @@ export function garageFavorites(storage){
   };
 }
 
-export function garageSections(vehicles,league,favorites=new Set()){
-  const sections=new Map(['Favoritos',...garageClasses].map(name=>[name,[]]));
+export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=false}={}){
+  const names=ownedFirst?['Favoritos','Mis coches',...garageClasses]:['Favoritos',...garageClasses];
+  const sections=new Map(names.map(name=>[name,[]]));
   const priority=id=>league.owns(id)?0:league.available(id)?1:2;
-  for(const v of vehicles)sections.get(favorites.has(v.id)?'Favoritos':garageClass(v)).push(v);
+  for(const v of vehicles){
+    const group=favorites.has(v.id)?'Favoritos':ownedFirst&&league.owns(v.id)?'Mis coches':garageClass(v);
+    sections.get(group).push(v);
+  }
   return [...sections].filter(([,list])=>list.length).map(([name,list])=>({
     name,cars:list.sort((a,b)=>priority(a.id)-priority(b.id)||a.name.localeCompare(b.name,'es',{numeric:true}))
   }));
@@ -43,7 +47,7 @@ export function garageSections(vehicles,league,favorites=new Set()){
 // Separate UI state from ownership and points. A blocked storage API still
 // allows the garage to fold, expand and star cars for the current visit.
 export function garageFolds(storage){
-  const key='prl.garage.collapsed.v1',names=['Favoritos',...garageClasses];
+  const key='prl.garage.collapsed.v1',names=['Favoritos','Mis coches',...garageClasses];
   const closed=new Set();
   try{
     const value=JSON.parse(storage?.getItem(key)||'[]');

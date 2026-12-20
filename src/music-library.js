@@ -9,11 +9,14 @@ const selections=[
 export const MUSIC_TRACKS=Object.fromEntries(selections.flatMap(([slug,title,group,variants])=>variants.map(variant=>{
   const id=`suno-${slug}-${variant}`;return [id,{id,title,variant:variant.toUpperCase(),group,file:`./audio/suno/ready/${id}.mp3`}];
 })));
+// Alternate titles before playing a second mix of the same song.
+const menuTracks=Object.values(MUSIC_TRACKS).filter(t=>t.group!=='sunset')
+  .sort((a,b)=>a.variant.localeCompare(b.variant)).map(t=>t.id);
 const ids=group=>Object.values(MUSIC_TRACKS).filter(x=>x.group===group).map(x=>x.id);
 export function musicPlan(scene){
   if(!scene||scene.screen==='loading')return null;
   if(scene.screen==='results')return {key:'results',tracks:ids('sunset')};
-  if(scene.screen!=='race')return {key:'lounge',tracks:ids('lounge')};
+  if(scene.screen!=='race')return {key:'lounge',tracks:menuTracks};
   const weather=scene.weather||'clear';
   const group=['rain','night'].includes(weather)?'night':scene.trackId==='faro'||weather==='sunset'?'sunset':scene.biome==='forest'||scene.trackId==='aserradero'?'forest':'coast';
   const tracks=scene.mode==='time-trial'?ids('practice'):group==='sunset'?ids('coast'):ids(group);
@@ -39,7 +42,9 @@ export class MusicDirector{
   }
   skip(options={}){
     const previous=this.current?.id;if(!this.setScope(options))return null;
-    this.index=(this.plan.tracks.indexOf(previous)+1)%this.plan.tracks.length;return this.current;
+    this.index=(this.plan.tracks.indexOf(previous)+1)%this.plan.tracks.length;
+    if(this.plan.key==='lounge'&&!options.all)this.nextStarts.set('lounge',(this.index+1)%this.plan.tracks.length);
+    return this.current;
   }
   advance(){if(!this.plan)return null;this.index=(this.index+1)%this.plan.tracks.length;if(!this.plan.manual)this.nextStarts.set(this.plan.key,(this.index+1)%this.plan.tracks.length);return this.plan.tracks[this.index];}
 }

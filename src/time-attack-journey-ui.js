@@ -55,7 +55,7 @@ function objectiveCopy(objective) {
 function rankProgress(journey) {
   const next = journey.nextMilestone;
   const current = number(next?.progress), total = Math.max(1, number(next?.total));
-  return `<section class="journey-rank" aria-label="Progreso de tu carrera"><div><span class="journey-label">TU RANGO</span><strong>${escape(journey.rank?.name || 'Debutante')}</strong></div><div class="journey-rank-progress">${next
+  return `<section class="journey-rank" aria-label="Progreso de Crono"><div><span class="journey-label">PROGRESO DE CRONO</span><strong>${escape(journey.rank?.name || 'Debutante')}</strong></div><div class="journey-rank-progress">${next
     ? `<div><span>Hacia ${escape(next.name)}</span><strong>${current} / ${total}</strong></div><progress aria-label="Progreso hacia ${escape(next.name)}" value="${Math.min(current, total)}" max="${total}"></progress>`
     : `<span class="journey-complete">${clubIcon('check')} Ruta de oro completada</span>`}</div></section>`;
 }
@@ -89,7 +89,7 @@ function route(events, journey, paintId, paintSaved) {
     ${trackRow(events,journey)}
     ${rankProgress(journey)}
     ${paints(journey,paintId,paintSaved)}
-    <details class="journey-ranks"><summary>Rangos y medallas</summary><ol class="journey-milestones">${(journey.milestones || []).map(milestone => {
+    <details class="journey-ranks"><summary>Objetivos y medallas</summary><ol class="journey-milestones">${(journey.milestones || []).map(milestone => {
     const active = milestone.id === journey.nextMilestone?.id;
     return `<li class="${milestone.earned ? 'is-earned' : active ? 'is-next' : ''}"${active ? ' aria-current="step"' : ''}><span class="journey-milestone-mark" aria-hidden="true">${milestone.earned ? clubIcon('check') : active ? '→' : '·'}</span><div><strong>${escape(milestone.name)}</strong><p>${escape(milestone.description)}</p></div><span class="journey-milestone-count">${milestone.earned ? 'Logrado' : `${number(milestone.progress)}/${number(milestone.total)}`}</span></li>`;
   }).join('')}</ol><p class="journey-note">Todas las pistas están disponibles desde el inicio.</p></details></section>`;
@@ -108,7 +108,8 @@ function career(events, journey, ready, touchMode, saveAvailable, paintId, paint
   const chapter = journey.chapters?.find(item => item.eventIds.includes(event.id));
   const objective = objectiveCopy(courseObjective(event, course, journey));
   const first=journey.completedCount===0;
-  const photo=chapter?.id==='coast'?'club/coastal-paddock.webp':course?.completed?'meta/home-suzuka.jpg':'club/studio-backdrop.webp';
+  const photo=['puerto','faro','aserradero'].includes(event.trackId)
+    ? 'courses/'+event.trackId+'.webp' : 'meta/home-suzuka.jpg';
   const index=String(events.indexOf(event)+1).padStart(2,'0');
   const tip=touchMode==='trackpad'?'Acelera solo · Centro para ir recto':'Acelera solo · Gira con toques cortos';
   const next = journey.nextMilestone;
@@ -122,6 +123,7 @@ function career(events, journey, ready, touchMode, saveAvailable, paintId, paint
     <section class="journey-hero" aria-labelledby="journey-title">
       <div class="journey-hero-art"><img src="${base}assets/prl/${photo}" alt="" fetchpriority="high">
         <div class="journey-course-tag"><b>${index}</b>${journey.phase==='complete'?'RETO OPCIONAL':escape(chapter?.name)} · 1 VUELTA</div>
+        ${outline(event)}
         <h1 id="journey-title">${escape(event.name)}</h1>
       </div>
       <div class="journey-hero-body">
@@ -180,13 +182,13 @@ function modes(club, flat) {
         </button>
         <div class="pit-twins">
           ${scene('club/coastal-paddock.webp',run?'Continuar':'Duelo de liga',run?escape(event.name):escape(level?.name||'Club')+(fee?' · '+fee+' CR':''),'data-league-page="home"')}
-          ${scene('club/studio-backdrop.webp','Copas y retos','Compite por premios','data-league-page="events"')}
+          ${scene('club/coastal-paddock.webp','Copas y retos','Compite por premios','data-league-page="events"')}
         </div>
       </section>
       <section>
         <details class="pilot-options pilot-training"><summary>Entrenar y crear</summary>
         ${card('Entrenamiento','Elige circuito y coche','steering-wheel','data-league-practice')}
-        ${card('Carrera personalizada','Todos los coches · Sin premios','sliders-horizontal','data-test-quick')}
+        ${card('Carrera personalizada','Tus coches · Elige las reglas','sliders-horizontal','data-custom-race')}
         ${flat?'<p class="pit-footnote">El editor de pistas requiere vista 3D.</p>':card('Editor de pistas','Diseña tu circuito','path','data-play-action="kit"')}
         </details>
         <details class="pilot-options pilot-profile"><summary>Mi perfil y marcas</summary>

@@ -94,17 +94,17 @@ function careerProgress(journey, transition, unlockedPaints) {
   const awards = unlockedPaints.length ? racingPaints(journey).filter(p=>p.available && unlockedPaints.includes(p.id)) : [];
   const gain = transition?.medalDelta || 0;
   const milestones = transition?.newMilestones || [];
-  return `<section class="ta-result-progress" aria-label="Progreso de Carrera">
-    ${journey ? `<strong>${transition?.objectiveCompleted ? 'Objetivo cumplido' : 'Tu Carrera'} · ${esc(journey.rank.name)}</strong>
+  return `<section class="ta-result-progress" aria-label="Progreso de Crono">
+    ${journey ? `<strong>${transition?.objectiveCompleted ? 'Objetivo cumplido' : 'Crono'} · ${esc(journey.rank.name)}</strong>
     <p>${journey.completedCount} / ${journey.courses.length} pistas completadas · ${journey.medalPoints} / ${journey.maxMedalPoints} puntos de medalla${gain > 0 ? ` <b>(+${gain})</b>` : ''}</p>` : ''}
-    ${milestones.map(milestone => `<div class="ta-result-milestone">${clubIcon('check')}<strong>Nuevo rango · ${esc(milestone.name)}</strong></div>`).join('')}
+    ${milestones.map(milestone => `<div class="ta-result-milestone">${clubIcon('check')}<strong>Crono · ${esc(milestone.name)}</strong></div>`).join('')}
     ${awards.map(p=>`<button class="ta-new-paint" type="button" data-equip-finish="${p.id}" aria-pressed="false">
       <i aria-hidden="true" style="background:${p.color}"></i><b>Nueva pintura · ${esc(p.name)}</b><span>Equipar</span>
     </button>`).join('')}
   </section>`;
 }
 
-export function renderTimeAttackResult({event, time, receipt, firstCar = false, valid = true, reason = '', saved = true,
+export function renderTimeAttackResult({event, time, receipt, valid = true, reason = '', saved = true,
   journey = null, transition = null, nextEvent = null, splits = null, reference = null, referenceKind = null, unlockedPaints = []}) {
   const medal = valid && medalId(receipt?.medal);
   const previous = receipt?.previousBest;
@@ -112,7 +112,6 @@ export function renderTimeAttackResult({event, time, receipt, firstCar = false, 
   const next = receipt?.nextMedal;
   const objective = valid && transition?.objectiveCompleted ? transition.nextObjective : null;
   const canContinue = objective && objective.kind !== 'personal-best' && nextEvent?.id === objective.eventId && nextEvent.id !== event.id;
-  const offerCar = canContinue && firstCar;
   const sameCourseMedal = objective?.kind === 'medal' && objective.eventId === event.id;
   const nextMedalName = medalNames[medalId(objective?.targetMedal)]?.toLowerCase();
   const title = !valid ? 'Vuelve a intentarlo' : firstMark ? 'Primera vuelta válida' : receipt?.newRecord ? 'Nuevo récord personal' : 'Vuelta completada';
@@ -130,24 +129,21 @@ export function renderTimeAttackResult({event, time, receipt, firstCar = false, 
         ${medal && Object.hasOwn(medalNames, medal) ? `<span class="ta-result-medal" data-medal="${medal}">Medalla de ${medalNames[medal].toLowerCase()}</span>` : ''}</div>
       ${showPersonal ? `<p class="ta-result-delta" data-delta="${deltaState(delta)}">${signedTime(delta)} respecto a tu récord anterior · ${formatTime(previous)}</p>` : ''}
       ${valid && delta === 0 && receipt?.newRecord ? '<p>Has mejorado tu récord por menos de 0.01 s.</p>' : ''}
-      ${!valid ? `<p class="ta-invalid">${esc(reason || 'Vuelta no válida. No se guarda como récord.')} Tu Carrera no avanza en este intento.</p>` : ''}
+      ${!valid ? `<p class="ta-invalid">${esc(reason || 'Vuelta no válida. No se guarda como récord.')} Tu progreso de Crono no avanza en este intento.</p>` : ''}
       ${!saved && valid ? '<p class="ta-save-warning" role="status">No se ha podido guardar en el dispositivo. Tu progreso se conserva durante esta sesión.</p>' : ''}
     </header>
     ${comparison}
     ${valid ? careerProgress(journey, transition, unlockedPaints) : ''}
     <div class="ta-result-actions">
-      ${offerCar ? '<p class="ta-result-next">Siguiente paso · Gana cartas en carreras gratis</p>'
-        : canContinue ? `<p class="ta-result-next"><strong>${esc(nextEvent.name)}</strong> · ${objective.kind === 'finish' ? 'Completa una vuelta' : `${esc(nextMedalName)} en ${formatTime(objective.targetTime)}`}</p>`
+      ${canContinue ? `<p class="ta-result-next"><strong>${esc(nextEvent.name)}</strong> · ${objective.kind === 'finish' ? 'Completa una vuelta' : `${esc(nextMedalName)} en ${formatTime(objective.targetTime)}`}</p>`
         : objective?.kind === 'personal-best' && transition.newMilestones?.some(item => item.id === 'gold') ? '<p class="ta-result-next">Todas las medallas de oro conseguidas. Mejorar tus marcas es opcional.</p>'
         : valid && targetName && validTime(target) ? `<p class="ta-result-next">Próxima medalla · <strong>${esc(targetName)} · ${formatTime(target)}</strong></p>` : ''}
       <div class="race-actions">
-        <button type="button" class="finish-exit" data-time-attack-result="${offerCar ? 'tracks' : 'career'}" aria-label="Salir a ${offerCar ? 'Pistas' : 'Inicio'}">Salir</button>
-        ${offerCar ? '<button type="button" class="primary-button" data-time-attack-result="career">Ir a por mi primer coche</button>'
-          : canContinue ? `<button type="button" class="primary-button" data-time-attack-result="next">Siguiente prueba ${clubIcon('arrow-right')}</button>` : retry}
+        <button type="button" class="finish-exit" data-time-attack-result="home" aria-label="Salir a Inicio">Salir</button>
+        ${canContinue ? `<button type="button" class="primary-button" data-time-attack-result="next">Siguiente prueba ${clubIcon('arrow-right')}</button>` : retry}
       </div>
       <div class="ta-result-secondary">${canContinue ? retry : ''}
-        ${offerCar ? '<button type="button" data-time-attack-result="next">Seguir en crono</button>'
-          : `<button type="button" data-time-attack-result="tracks">${clubIcon('path')} Pistas</button>`}
+        <button type="button" data-time-attack-result="tracks">${clubIcon('path')} Pistas</button>
       </div>
     </div>
   </section>`;

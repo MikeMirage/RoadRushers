@@ -137,3 +137,10 @@
   .journey-hero .journey-medals>span strong{font-size:15px}
   .journey-home .primary-button.journey-launch{min-height:44px;margin-top:7px}
 }
+
+.journey-home .journey-hero-art>.journey-outline{
+ position:absolute;z-index:1;right:4%;top:5%;width:min(30%,13dvh);height:auto;
+ color:#fff;filter:drop-shadow(0 1px 2px #00122d) drop-shadow(0 0 6px #0066ad);pointer-events:none
+}
+.journey-home .journey-hero-art>.journey-outline polyline{stroke-width:6}
+.journey-home .journey-hero-art::after{background:linear-gradient(0deg,#081325 0%,#0310239c 23%,transparent 65%,#07163161)}

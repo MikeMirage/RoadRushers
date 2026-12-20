@@ -118,14 +118,15 @@ function studioFacts(v){
   const strength=strengths[v.stats.indexOf(Math.max(...v.stats))];
   return `<div class="studio-sheet">
     <p class="studio-model-spec">${studioClass(v)}</p>
+    <dl>
+      ${factoryStats.map((label,i)=>`<div><dt>${label} de serie</dt><dd>${formatValue(v.stats[i])} / 10</dd></div>`).join('')}
+    </dl>
     <p>${v.description}</p>
-    <a class="vehicle-download" href="${import.meta.env?.BASE_URL||'/'}vehicle-review.html" target="_blank" rel="noopener">Ver los cuatro modelos del taller ↗</a>
     ${character?`<p class="studio-advice">${clubIcon('steering-wheel')}${character.technique}</p>`:''}
     <dl>
       <div><dt>Punto fuerte</dt><dd>${character?.strength||strength}</dd></div>
       ${character?`<div><dt>En curva</dt><dd>${character.compromise}</dd></div>`:''}
       ${v.handling?`<div><dt>Tracción</dt><dd>${v.handling.drive==='AWD'?'Integral':v.handling.drive==='FWD'?'Delantera':'Trasera'}</dd></div>`:''}
-      ${factoryStats.map((label,i)=>`<div><dt>${label} de serie</dt><dd>${formatValue(v.stats[i])} / 10</dd></div>`).join('')}
     </dl>
   </div>`;
 }
@@ -135,7 +136,7 @@ export function renderStudioPanel(selectedId,mode,cfg){
   const customize=mode==='customize';
   const content=customize?workshopPanel(v,cfg??loadCustomization(v),studioPalette):studioFacts(v);
   return `<header>
-    <div><small>${v.name}</small><h2>${customize?'Personalizar':'Ficha del coche'}</h2></div>
+    <div><small>${customize?v.name:'Ficha del coche'}</small><h2>${customize?'Personalizar':v.name}</h2></div>
     <button type="button" class="icon-button" data-studio-close-panel aria-label="Cerrar ${customize?'personalización':'ficha'}">${clubIcon('x')}</button>
   </header>
   <div class="studio-panel-body">${content}</div>

@@ -35,8 +35,10 @@ test('garage shows all models once in collapsible sections without filter tabs',
   const league=fresh(), page='collection';
   const collection=renderLeague({league,page});
   const ids=Array.from(collection.matchAll(/data-league-car="([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(ids.slice(0,league.state.owned.length).sort(),[...league.state.owned].sort());
+  assert.match(collection,/data-pit-fold="Mis coches"/);
   assert.deepEqual(ids.sort(),VEHICLES.map(v=>v.id).sort());
-  assert.doesNotMatch(collection,/data-pit-filter|Filtrar coches|Mis coches|Por ganar/);
+  assert.doesNotMatch(collection,/data-pit-filter|Filtrar coches|Por ganar/);
   assert.match(collection,/data-pit-fold="Standard"/);
   assert.match(collection,/Primera carrera gratis · \+6 cartas/);
   const html=renderLeague({league,page,selection:'car:coda'});

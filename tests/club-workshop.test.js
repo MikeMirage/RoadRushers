@@ -38,6 +38,7 @@ test('every car shows its factory ratings, class and original paint, with the co
     }
     assert.ok(summary.includes(vehiclePowerClass(v).toUpperCase()));
     assert.ok(facts.includes(v.description));
+    assert.doesNotMatch(facts,/vehicle-review|cuatro modelos|target="_blank"/);
     assert.doesNotMatch(facts+summary+panel,/undefined|NaN/);
     assert.ok(panel.includes('aria-pressed="true" data-studio-paint="'+v.color+'"'));
     assert.equal((panel.match(/aria-pressed="true"/g)||[]).length,1);

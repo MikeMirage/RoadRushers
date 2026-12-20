@@ -17,7 +17,8 @@ test('all nine user selections have preserved originals and prepared playback fi
 
 test('screens, circuits and weather select their intended songs',()=>{
  const group=scene=>musicPlan(scene).tracks.map(id=>MUSIC_TRACKS[id].group);
- assert.deepEqual(group({screen:'menu'}),['lounge']);assert.deepEqual(group({screen:'garage'}),['lounge']);
+ assert.deepEqual(group({screen:'menu'}),group({screen:'garage'}));
+ assert.equal(group({screen:'menu'})[0],'lounge');
  assert.deepEqual(group({screen:'results'}),['sunset']);
  assert.deepEqual(group({screen:'race',trackId:'puerto'}),['coast','coast']);
  assert.deepEqual(group({screen:'race',trackId:'aserradero'}),['forest','forest']);
@@ -85,7 +86,15 @@ test('normal next-song excludes lobby and results during driving',()=>{
  const d=new MusicDirector(),scene={screen:'race',trackId:'puerto'};d.select(scene);
  const visited=new Set();for(let i=0;i<14;i++){const track=d.skip();assert.ok(!['lounge','sunset'].includes(track.group));visited.add(track.id);assert.equal(d.select(scene),track.id);}
  assert.equal(visited.size,7);
- d.select({screen:'menu'});for(let i=0;i<4;i++)assert.equal(d.skip().group,'lounge');
+ d.select({screen:'menu'});
+ const menu=new Set();
+ for(let i=0;i<8;i++){
+  const before=d.current.title,track=d.skip();
+  assert.notEqual(track.title,before);
+  assert.equal(d.select({screen:'garage'}),track.id);
+  menu.add(track.id);
+ }
+ assert.equal(menu.size,8);
  d.select({screen:'results'});assert.equal(d.skip().group,'sunset');
 });
 
@@ -94,7 +103,7 @@ test('metagame, briefing, driving and results have explicit routing and presence
   const scene=gameAudioScene({state,track:{id:'puerto'}});assert.ok(musicPlan(scene));
   const groups=musicPlan(scene).tracks.map(id=>MUSIC_TRACKS[id].group);
   if(['running','countdown','paused'].includes(state))assert.ok(groups.every(group=>!['lounge','sunset'].includes(group)));
-  if(['hub','ready'].includes(state))assert.deepEqual(groups,['lounge']);
+  if(['hub','ready'].includes(state))assert.ok(groups.length>1&&groups.includes('lounge')&&!groups.includes('sunset'));
   if(state==='finished')assert.deepEqual(groups,['sunset']);
  }
  assert.equal(gameAudioScene({state:'ready'}).screen,'briefing');

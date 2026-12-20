@@ -236,18 +236,19 @@ const shelfLivery=`<svg class="pit-livery" aria-hidden="true" viewBox="0 0 400 6
 
 function garageGroup({name,cars},league,favorites,folds){
   // Favorites still count toward their original category totals.
-  const members=name==='Favoritos'?VEHICLES.filter(v=>favorites.has(v.id)):VEHICLES.filter(v=>garageClass(v)===name);
+  const groupId=name.replaceAll(' ','-');
+  const members=name==='Favoritos'||name==='Mis coches'?cars:VEHICLES.filter(v=>garageClass(v)===name);
   const count=members.filter(v=>league.owns(v.id)).length;
   const due=members.filter(v=>!league.owns(v.id)&&carGoal(league,v.id).actionable).length;
   const closed=folds.has(name);
   return `<section class="pit-group" data-pit-group="${name}">
-    <h2 class="pit-group-title"><button type="button" class="pit-fold" data-pit-fold="${name}" aria-expanded="${!closed}" aria-controls="garage-${name}">
+    <h2 class="pit-group-title"><button type="button" class="pit-fold" data-pit-fold="${name}" aria-expanded="${!closed}" aria-controls="garage-${groupId}">
       ${shelfLivery}<span class="pit-label">${name}</span>
       ${due?`<span class="pit-due">${due} con cartas</span>`:''}
       <span class="pit-total" aria-label="${count} de ${members.length} desbloqueados">${count} <i>/ ${members.length}</i></span>
       ${clubIcon('caret-right')}
     </button></h2>
-    <div class="pit-grid" id="garage-${name}"${closed?' hidden':''}>${cars.map((v,i)=>`<div class="pit-entry">
+    <div class="pit-grid" id="garage-${groupId}"${closed?' hidden':''}>${cars.map((v,i)=>`<div class="pit-entry">
       ${vehicleCard(v,league,i)}
       <button type="button" class="pit-star" aria-label="Favorito · ${esc(v.name)}" aria-pressed="${favorites.has(v.id)}" data-pit-favorite="${v.id}">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.06 6.52 7.17.97-5.25 5.05L18.3 22 12 18.44 5.7 22l1.32-7.46L1.77 9.5l7.17-.97Z"/></svg>
@@ -264,7 +265,7 @@ function garage(league,favorites,folds) {
       ${extras.map(k=>`<span data-pack-part="${k}">${packExtras[k]}</span>`).join('')}</div>`:''}
     <div class="pit-garage">
     <section>
-      <div class="pit-groups">${garageSections(VEHICLES,league,favorites).map(s=>garageGroup(s,league,favorites,folds)).join('')}</div>
+      <div class="pit-groups">${garageSections(VEHICLES,league,favorites,{ownedFirst:true}).map(s=>garageGroup(s,league,favorites,folds)).join('')}</div>
       <details class="pit-info pit-paddock"><summary>Caja de paddock · ${s.validFinishes%5} / 5</summary>
       <small>${!s.claims.firstContract?'Primera carrera gratis · +6 cartas':'Carrera gratis · +2 cartas'}</small>
       <div class="pit-box"><span class="pit-box-icon">${clubIcon('garage')}</span>

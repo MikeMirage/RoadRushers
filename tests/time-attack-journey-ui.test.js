@@ -118,10 +118,10 @@ test('modes links use existing handlers and keep IA progression separate', () =>
   assert.match(html,/data-journey-nav="trials"[^]*Crono/);
   assert.doesNotMatch(renderJourneyNavigation(),/Crono|Modos/);
   for (const page of ['home', 'events', 'profile', 'rankings']) assert.match(html, new RegExp(`data-league-page="${page}"`));
-  for (const action of ['data-league-quick', 'data-league-practice', 'data-test-quick', 'data-play-action="kit"']) assert.ok(html.includes(action));
+  for (const action of ['data-league-quick', 'data-league-practice', 'data-custom-race', 'data-play-action="kit"']) assert.ok(html.includes(action));
   assert.match(html, /licencias IA/);
   assert.match(html, /Rivales del juego/);
-  assert.doesNotMatch(html, /data-time-attack-launch|próximamente|ranking mundial/i);
+  assert.doesNotMatch(html, /data-test-quick|data-time-attack-launch|próximamente|ranking mundial/i);
 });
 
 test('unavailable persistence is disclosed without claiming a durable saved career', () => {
@@ -164,7 +164,9 @@ test('all illustration and shared icon paths emitted by the three views exist lo
   const html = ['career', 'tracks', 'modes'].map(view => render({}, {view})).join('') + renderJourneyNavigation();
   const artworks=html+render(recordsAt())+render(Object.fromEntries(events.slice(0,3).map(e=>[e.id,{bestTime:40}])));
   const paths = new Set([...artworks.matchAll(/<img[^>]*src="([^"]+)"/g)].map(match => match[1]));
-  for(const art of ['club/coastal-paddock.webp','club/studio-backdrop.webp','meta/home-suzuka.jpg']) assert.ok(paths.has('/assets/prl/'+art));
+  for(const art of ['club/coastal-paddock.webp','meta/home-suzuka.jpg']) assert.ok(paths.has('/assets/prl/'+art));
+  assert.doesNotMatch(html,/studio-backdrop|TU RANGO/);
+  assert.match(html,/journey-hero-art[^]*?journey-outline[^]*?PROGRESO DE CRONO/);
   for (const path of paths) {
     assert.ok(path.startsWith('/assets/'));
     await access(new URL(`../public${path}`, import.meta.url));
