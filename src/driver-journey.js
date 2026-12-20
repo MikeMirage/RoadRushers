@@ -2,7 +2,7 @@ import { VEHICLES } from './game-catalog.js';
 import { LEAGUES, licenseTier, LICENSES } from './league.js';
 import { trophyPrize } from './club-calendar.js';
 import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
-import { vehiclePowerClass } from './vehicle-regulations.js';
+import { vehiclePowerClass,eligibleScore } from './vehicle-regulations.js';
 import {garageProgress} from './economy-config.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
@@ -88,7 +88,7 @@ export function nextDrive(league,journey={}) {
   // The rally starter is already eligible for Club. Older profiles still
   // have the original free Borough contract before their first duel.
   const firstCar=!s.welcome&&s.owned.length<3;
-  const canRace=s.owned.some(id=>vehiclePowerClass(model(id))===next?.category);
+  const canRace=s.owned.some(id=>next&&eligibleScore(s,model(id),next.category));
   const needsCar=!s.welcome&&next&&(s.owned.length<next.owned||!canRace);
   const cupId=next?.tier===2?'sport':'club';
   if(!firstCar&&next&&points>0&&licenseTier(s)<next.tier){
@@ -98,7 +98,7 @@ export function nextDrive(league,journey={}) {
   if(firstCar||(needsCar&&points>=level.masteryCap)){
     const choices=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
       .sort((a,b)=>{
-        const score=v=>(!canRace&&vehiclePowerClass(v)===next?.category?-1000:0)
+        const score=v=>(!canRace&&next&&eligibleScore(s,v,next.category)?-1000:0)
           +(s.focus===v.id?-100:0)+acquisition(v.id).cards-(s.cards[v.id]||0);
         return score(a)-score(b);
       });

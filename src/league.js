@@ -2,11 +2,11 @@ import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome} from './rally
 import {migrateCollection} from './catalog-slot.js';
 import {keyFor} from '../studio/p2/fitment.js';
 import {recordFinish} from './season.js';
-import {starterMotor,loadout,parts,partOffer,carLevel,aura,performanceParts} from './car-progression.js';
+import {starterMotor,loadout,parts,partOffer,aura,performanceParts} from './car-progression.js';
 /** Local economic authority. UI animation never grants currency. */
 import {localDay,readCalendar,calendarFor,trophyPrize,prizeCar,deliverCar} from './club-calendar.js';
 import {VEHICLES} from './game-catalog.js';
-import {vehiclePowerClass} from './vehicle-regulations.js';
+import {vehiclePowerClass,eligibleScore,garageScore,rangeLabel} from './vehicle-regulations.js';
 import {collectionMilestone,collectionFinishes,garageProgress,garageHint,usefulCardsLeft} from './economy-config.js';
 import {League as LegacyLeague,EVENTS as OLD_EVENTS,licenseTier,nextLicense,LICENSES} from './league-legacy.js';
 import {LEAGUES,leagueById,acquisition,upgradeCardsFor,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible,FINISH_CARDS,DUEL_MASTERY} from './economy-config.js';
@@ -49,7 +49,7 @@ function driverEvent(s,e){
  const run=s.run?.eventId===e.id?s.run:null;
  if(run)return run.loan?{...e,loaner:run.vehicleId}:e;
  if(s.owned.includes(stock))return e;
- const eligible=s.owned.some(id=>vehiclePowerClass(VEHICLES.find(v=>v.id===id))===e.category);
+ const eligible=s.owned.some(id=>eligibleScore(s,VEHICLES.find(v=>v.id===id),e.category));
  return eligible?{...e,stock}:{...e,loaner:stock};
 }
 export const carOffer=v=>({...acquisition(v.id),tier:{p1:0,p2:1,p3:2}[vehiclePowerClass(v)]});
@@ -101,7 +101,7 @@ function refreshUnlocks(s){
  for(const l of LEAGUES.slice(1)){
   const prev=LEAGUES[l.index-1];
   if(s.opened.includes(l.id)||!s.opened.includes(prev.id)||licenseTier(s)<l.tier||(s.mastery[prev.id]||0)<l.previousMastery)continue;
-  if(!s.welcome&&(s.owned.length<l.owned||!s.owned.some(id=>vehiclePowerClass(VEHICLES.find(v=>v.id===id))===l.category)))continue;
+  if(!s.welcome&&(s.owned.length<l.owned||!s.owned.some(id=>eligibleScore(s,VEHICLES.find(v=>v.id===id),l.category))))continue;
   s.opened.push(l.id);
  }
 }
@@ -289,7 +289,7 @@ export class League {
   if(this.state.run?.vehicleId===id)throw Error('Termina la competición antes de mejorar este coche');
   return this.transaction(s=>{s.credits-=cost;if(cards)s.cards[id]-=cards;s.levels[id]=n+1;
    if(s.welcome?.step==='upgrade'&&id===s.welcome.starter)s.welcome.step='invite';
-   return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,part:parts[n-1].key,level:n+1,score:carLevel(s,v),credits:gift?0:-cost,cardsSpent:cards,cards:[],balanceAfter:s.credits});});
+   return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,part:parts[n-1].key,level:n+1,score:garageScore(s,v),credits:gift?0:-cost,cardsSpent:cards,cards:[],balanceAfter:s.credits});});
  }
  buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}
  retire(){return this.transaction(s=>{s.run=null;s.pending=null;});}
@@ -304,7 +304,9 @@ export class League {
   if(id!=='quick'&&!e)throw Error('Evento desconocido');
   if(!v||!loan&&!this.owns(v.id))throw Error('Elige un coche de tu garaje');
   if(e&&(licenseTier(this.state)<e.tier||e.league&&!this.state.opened.includes(e.league)))throw Error('Esta liga o licencia todavía está bloqueada');
-  if(e&&!['any','same-model'].includes(e.category)&&vehiclePowerClass(v)!==e.category)throw Error(`Necesitas un coche ${e.category.toUpperCase()}`);
+  const rule=e?.category??quick.carCategory;
+  const continuing=e&&this.state.run?.eventId===id&&this.state.run.vehicleId===v.id;
+  if(!continuing&&!eligibleScore(loan?null:this.state,v,rule))throw Error(`Necesitas un coche de ${rangeLabel(rule)}`);
   if(this.state.run&&id!==this.state.run.eventId&&id!=='quick')throw Error('Continúa o retira la competición pendiente');
   if(quick.quoteRevision!=null&&quick.quoteRevision!==this.state.revision)throw Error('La inscripción cambió. Revisa el importe de nuevo.');
   return this.transaction(s=>{

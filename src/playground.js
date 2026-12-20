@@ -58,10 +58,11 @@ export function loadPlayground(storage){
 export function savePlayground(storage,options){
   try{storage?.setItem(PLAYGROUND_KEY,JSON.stringify({version:1,options}));return Boolean(storage);}catch{return false;}
 }
-export function resolvePlayground(input,tracks=playgroundTracks()){
+export function resolvePlayground(input,tracks=playgroundTracks(),state){
   const options=normalizePlayground(input,tracks),base=tracks.find(t=>t.id===options.trackId);
   const variant=makeRaceTrack(base,options.width);
-  const eligible=eligibleVehicles(VEHICLES,options.carCategory),vehicle=eligible.find(v=>v.id===options.vehicleId)||eligible[0];
+  const eligible=eligibleVehicles(VEHICLES,options.carCategory,state),vehicle=eligible.find(v=>v.id===options.vehicleId)||eligible[0];
+  if(!vehicle)return {options,error:'No hay coches en este rango de puntos.'};
   options.vehicleId=vehicle.id;
   const track={...(options.width==='original'?base:variant.config)};
   applyCircuitTheme(track,options.theme);
