@@ -44,7 +44,8 @@ export class DriveModel {
     const pressure=typeof brakeInput==='number'?Math.max(0,Math.min(1,brakeInput)):1;
     this.brake=this.braking?damp(this.brake,pressure,3.8,dt):0;
     const speed = Math.hypot(this.vx, this.vz);
-    if (vehicle.handling) this.stepHandling(dt, input, surface, weather, activeSurface, paceId, throttleInput);
+    if(this.reversing)this.stepReverse(dt,input,surface,weather,throttleInput);
+    else if (vehicle.handling) this.stepHandling(dt, input, surface, weather, activeSurface, paceId, throttleInput);
     else this.stepLegacyHandling(dt, input, surface, weather, activeSurface, paceId, throttleInput);
     this.x += this.vx * dt;
     this.z += this.vz * dt;
@@ -59,10 +60,30 @@ export class DriveModel {
     const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
     const forward = this.vx * fx + this.vz * fz;
     const lateral = this.vx * fz - this.vz * fx;
-    this.driftAngle = Math.atan2(lateral, Math.max(0.1, forward));
+    this.driftAngle = Math.atan2(lateral, Math.max(0.1, this.reversing?-forward:forward));
     this.slip = this.speed > 3 ? Math.min(1, Math.abs(this.driftAngle) / 0.75) : 0;
     if(vehicle.handling&&!this.respawned)this.stepSuspension(dt);
     return this;
+  }
+
+  stepReverse(dt,input,surface,weather,pedal){
+    const v=this.vehicle,grip=Math.min(1.1,surface.grip/9.5*v.grip*weather.grip);
+    const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
+    const speed=this.vx*fx+this.vz*fz,side=this.vx*fz-this.vz*fx;
+    this.steer=damp(this.steer,input,9*v.response,dt);
+    this.steeringAngle=-.51*this.steer;
+    this.drift=0;
+    if(!this.grounded)return;
+    const wheelbase=v.handling?.wheelbase??2*(v.design?.wheelbase??1.12);
+    this.angularSpeed=damp(this.angularSpeed,Math.tan(this.steeringAngle)*speed/wheelbase,7*grip,dt);
+    this.heading=wrap(this.heading+this.angularSpeed*dt);
+    const forward=this.braking?Math.sign(speed)*Math.max(0,Math.abs(speed)-13*grip*dt):
+      damp(speed,-6.25*Math.min(1,pedal),1.75*grip,dt);
+    const lateral=side*Math.exp(-11*grip*dt);
+    this.vx=forward*Math.sin(this.heading)+lateral*Math.cos(this.heading);
+    this.vz=forward*Math.cos(this.heading)-lateral*Math.sin(this.heading);
+    this.longitudinalAcceleration=damp(this.longitudinalAcceleration,(forward-speed)/dt,12,dt);
+    this.lateralAcceleration=damp(this.lateralAcceleration,this.angularSpeed*speed,12,dt);
   }
 
   stepLegacyHandling(dt,input,surface,weather,activeSurface,paceId,throttleInput){
@@ -232,7 +253,7 @@ export class DriveModel {
 }
 
 export class LapTracker {
-  constructor(progress = START_PROGRESS) { this.reset(progress); }
+  constructor(progress = START_PROGRESS,pointToPoint=false) { this.pointToPoint=pointToPoint;this.reset(progress); }
   reset(progress = START_PROGRESS) {
     this.previous = progress;
     this.nextGate = 1;
@@ -247,8 +268,10 @@ export class LapTracker {
     this.time += dt;
     this.elapsed += dt;
     let delta = progress - this.previous;
-    if (delta < -0.5) delta += 1;
-    if (delta > 0.5) delta -= 1;
+    if(!this.pointToPoint){
+      if (delta < -0.5) delta += 1;
+      if (delta > 0.5) delta -= 1;
+    }
     this.wrongWay = delta < -0.00008;
     const prev = this.previous;
     this.previous = progress;
@@ -256,7 +279,8 @@ export class LapTracker {
     if (delta <= 0 || delta > 0.06) return null;
     const gate = this.nextGate / 8;
     if (this.nextGate < 8 && prev < gate && progress >= gate) this.nextGate++;
-    if (prev > 0.94 && progress < 0.06 && this.nextGate === 8) {
+    const crossed=this.pointToPoint?progress>=1-1e-9&&this.last===null:progress<.06;
+    if (prev > 0.94 && crossed && this.nextGate === 8) {
       const crossing=this.elapsed-dt+dt*(1-prev)/delta;
       this.last=crossing-this.lapStartedAt;this.lapTimes.push(this.last);this.lapStartedAt=crossing;
       this.time=this.elapsed-crossing;

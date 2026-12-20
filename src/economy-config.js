@@ -5,7 +5,7 @@ export const LEAGUES=[
  ['club','Club',2,0,100,2,0,'p1',['puerto','faro']],
  ['forest','Bosque',4,40,200,2,0,'p1',['world-woodland']],
  ['mediterranean','Mediterráneo',6,60,400,3,1,'p2',['world-amalfi']],
- ['desert','Desierto',8,80,700,3,1,'p2',['world-sahara']],
+ ['desert','Desierto',8,80,700,3,1,'p2',['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre']],
  ['winter','Invierno',10,100,1000,3,1,'p2',['world-norway']],
  ['pyrenees','Pirineos',12,120,1500,4,1,'p2',['world-pyrenees']],
  ['reunion','Reunión',15,140,2200,4,2,'p3',['world-reunion']],

@@ -1,6 +1,7 @@
 import {World} from '../../src/world.js'
 import {Circuit} from '../../src/circuit.js'
-import {createDrive} from '../../src/rally-drive.js'
+import {createDrive,scoringProgress} from '../../src/rally-drive.js'
+import {formatTime} from '../../src/physics.js'
 import {updateStageNotice} from '../../src/rally-stage.js'
 import {VEHICLES} from '../../src/config.js'
 import {playgroundTracks} from '../../src/playground.js'
@@ -20,10 +21,11 @@ let lakeTest=false,impactRun=false,flagTime=Infinity
 // Compare two approaches to the same boulder at exactly the same speed.
 // These are initial poses only. The physics step decides the outcome.
 const approaches=new Map([
+  ['duna',   {start:.21,turn:.74,speed:27}],
   ['roce',   {start:.533,  turn:-.27,speed:23}],
   ['golpe',  {start:.533,  turn:-.32,speed:23}],
-  ['lateral',{start:.55715,turn: .32,speed:27}],
-  ['vuelco', {start:.53515,turn:-.32,speed:27}]
+  ['lateral',{start:.458064516129,turn:1.21,speed:27}],
+  ['vuelco', {start:.615,turn:.60,speed:27}]
 ])
 const id=Object.hasOwn(variants,params.get('tipo'))?params.get('tipo'):'sahara'
 const choices=['a','b','c']
@@ -37,9 +39,18 @@ const resize=()=>{
   world.camera.aspect=w/h;world.camera.updateProjectionMatrix()
   world.cameraReady=false;draw()
 }
-const routeId=demo=>id==='sahara'&&['palmeral','macizo'].includes(demo)?'sahara-'+demo:'world-'+id
+const routeId=demo=>id==='sahara'&&['palmeral','macizo','cumbre'].includes(demo)?'sahara-'+demo:'world-'+id
 const track=playgroundTracks().find(t=>t.id===routeId(params.get('demo')))
 const circuit=new Circuit(track),guide=new TestPilot(circuit)
+const sections={salida:0,subida:1320,cima:2672,bajada:3260,meta:circuit.length-250,barranco:2720,ladera:1892}
+const slopeTests={barranco:{turn:.42,speed:21,inset:1},ladera:{turn:1.46,speed:13,inset:.5}}
+const section=el('section')
+el('sectors').hidden=!track.pointToPoint
+section.value=Object.hasOwn(sections,params.get('sector'))?params.get('sector'):'salida'
+section.onchange=()=>{restart();showMenu(false)}
+let elapsed=0,finished=false
+el('again').onclick=()=>{section.value='salida';restart()}
+
 const views={
   sahara:.235,norway:.363,reunion:.31,woodland:.064,grandprix:.169,amalfi:.225,tokyo:.781,bund:.544,pyrenees:.766
 }
@@ -61,9 +72,20 @@ if(trial){
   el('back').title='Volver al taller'
 }
 world.cameraRig.timeAttack=true
+const dustMode=el('sand-mode')
+el('sand-tune').hidden=id!=='sahara'
+dustMode.value=params.get('polvo')==='a'?'classic':'spray'
+function applySpray(){
+  if(world.driftEffects)world.driftEffects.sandMode=dustMode.value
+}
+dustMode.onchange=()=>{
+  params.set('polvo',dustMode.value==='classic'?'a':'b')
+  applySpray()
+}
 function appearance(n){
   v=n
   world.build(circuit,'track',track.weather)
+  applySpray()
   animate=applyDirection(world,choices[v])
   blur=world.renderPipeline.aperture||0
   soft=world.penumbra||0
@@ -105,19 +127,21 @@ function draw(){
 }
 function restart(){
   driver=createDrive(circuit,car)
+  elapsed=0;finished=false;el('arrival').hidden=true
   lakeTest=params.get('demo')==='lago'&&id==='sahara'
   // Start on the timed route. Only the starting pose changes, so an
   // early manual turn can still avoid the boulder or the water entirely.
-  const approach=id==='sahara'&&approaches.get(params.get('demo'))
+  const slopeTest=track.pointToPoint&&slopeTests[section.value]
+  const approach=slopeTest||id==='sahara'&&approaches.get(params.get('demo'))
   impactRun=!!approach
   const flags=params.get('demo')==='banderas'&&id==='sahara'
   el('panel').classList.remove('intro')
   flagTime=flags&&v===1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Infinity
-  const start=approach?approach.start:lakeTest?.746:flags?.963:track.saharaRoute?0:views[id]
-  driver.reset(circuit,start);driver.y=driver.road.y
+  const start=track.pointToPoint?sections[section.value]/circuit.length:approach?approach.start:lakeTest?.746:flags?.963:track.saharaRoute?0:views[id]
+  driver.reset(circuit,start,slopeTest?circuit.widthAt(start)*.5-slopeTest.inset:0);driver.y=driver.road.y
   if(lakeTest)driver.previousPose.heading=driver.heading+=Math.PI*.5
   if(approach)driver.previousPose.heading=driver.heading+=approach.turn
-  driver.speed=approach?approach.speed:flags?5:18
+  driver.speed=track.pointToPoint&&start===0?0:approach?approach.speed:flags?5:18
   driver.vx=driver.speed*Math.sin(driver.heading);driver.vz=driver.speed*Math.cos(driver.heading)
   Object.assign(driver.previousPose,{speed:driver.speed,vx:driver.vx,vz:driver.vz})
   driver.pitch=Math.atan(driver.road.grade);driver.roll=driver.road.bank
@@ -129,11 +153,12 @@ function driveMode(value){
   el('auto').classList.toggle('active',!manual)
   el('speed').querySelector('i').textContent=manual?'MAN':'AUTO'
   el('hint').hidden=false
-  el('hint').textContent=manual?'Control manual · Pulsa la velocidad para volver':'Piloto automático · Toca para conducir'
+  el('hint').textContent=manual?'Mantén FRENO al parar para dar marcha atrás':'Piloto automático · Toca para conducir'
   clearTimeout(timer);timer=setTimeout(()=>el('hint').hidden=true,3000)
 }
 function pause(value){
   paused=value;last=0
+  if(paused){keys.clear();fingers.clear()}
   el('pause').textContent=paused?'▶':'Ⅱ'
   el('pause').setAttribute('aria-label',paused?'Reanudar':'Pausa')
 }
@@ -142,19 +167,19 @@ const press=e=>{
   const area=canvas.getBoundingClientRect()
   if(!manual)driveMode(true)
   e.currentTarget.setPointerCapture(e.pointerId)
-  fingers.set(e.pointerId,e.clientX<area.left+area.width/2?'ArrowLeft':'ArrowRight')
+  fingers.set(e.pointerId,e.currentTarget===el('brake')?'Space':e.clientX<area.left+area.width/2?'ArrowLeft':'ArrowRight')
 }
-for(const control of [canvas,el('left'),el('right')]){
+for(const control of [canvas,el('left'),el('right'),el('brake')]){
   control.onpointerdown=press
   control.onlostpointercapture=control.onpointerup=control.onpointercancel=e=>fingers.delete(e.pointerId)
 }
 window.onkeydown=e=>{
   if(e.target.matches('input,select'))return
-  if(['ArrowLeft','ArrowRight','Space'].includes(e.code)){e.preventDefault();if(!manual)driveMode(true);keys.add(e.code)}
+  if(!paused&&['ArrowLeft','ArrowRight','KeyA','KeyD','Space','ArrowDown','KeyS'].includes(e.code)){e.preventDefault();if(!manual)driveMode(true);keys.add(e.code)}
   if(!e.repeat){
     if(e.code==='KeyP')pause(!paused)
     if(e.code==='KeyR')restart()
-    if(choices.includes(e.key.toLowerCase()))appearance(choices.indexOf(e.key.toLowerCase()))
+    if((paused||e.code!=='KeyA')&&choices.includes(e.key.toLowerCase()))appearance(choices.indexOf(e.key.toLowerCase()))
   }
 }
 window.onkeyup=e=>keys.delete(e.code)
@@ -215,7 +240,7 @@ function flagShot(delta){
 function frame(now){
   const delta=last?Math.min(.08,(now-last)*.001):0;last=now
   requestAnimationFrame(frame)
-  if(paused||document.hidden)return
+  if(paused||document.hidden||finished)return
   const insert=flagTime<5.2&&!manual&&v===1
   if(insert){
     el('panel').classList.add('intro')
@@ -228,13 +253,25 @@ function frame(now){
     world.cameraReady=false
   }
   acc+=delta
-  const left=down('ArrowLeft'),right=down('ArrowRight')
+  const left=down('ArrowLeft')||down('KeyA'),right=down('ArrowRight')||down('KeyD')
+  const brake=down('Space')||down('ArrowDown')||down('KeyS')||left&&right
+  el('brake').classList.toggle('down',brake)
   el('left').classList.toggle('down',left);el('right').classList.toggle('down',right)
   while(acc>=dt){
     if(lakeTest&&(manual||driver.rally.penaltyLeft>0))lakeTest=false
     if(impactRun&&(manual||driver.contactPulse||driver.edgeHitId||driver.rally.penaltyLeft>0))impactRun=false
-    const input=lakeTest||impactRun?{steer:0}:manual?{steer:Number(right)-Number(left),brake:keys.has('Space')||left&&right}:guide.input(dt,driver,{weather:track.weather})
+    const input=lakeTest||impactRun?{steer:0}:manual?{steer:Number(right)-Number(left),brake}:guide.input(dt,driver,{weather:track.weather})
     driver.step(dt,input.steer,'track',track.weather,'normal',input.brake)
+    if(track.pointToPoint){
+      elapsed+=dt
+      if(scoringProgress(driver)>=1-1e-9){
+        finished=true;acc=dt
+        el('arrival').hidden=false
+        el('arrival-time').textContent=formatTime(elapsed)
+        el('finish-label').textContent=section.value==='salida'?'Paso del Atlas · Meta':'Fin de sector · Prueba'
+        break
+      }
+    }
     if(driver.rally?.respawn){
       world.cameraReady=false;world.resetDrivingEffects(true);guide.reset()
     }
@@ -243,8 +280,12 @@ function frame(now){
   const pose=driver.interpolated(acc/dt)
   animate?.(delta,pose)
   world.update(delta,pose,'chase-high',true,true)
+  if(track.pointToPoint){
+    const metres=Math.round((1-scoringProgress(driver))*circuit.length)
+    el('variation').textContent=formatTime(elapsed)+'   ·   Meta a '+metres+' m   ·   Alt. '+Math.max(0,Math.round(driver.y))+' m'
+  }
   updateStageNotice(el('notice'),driver,true)
-  el('speed').querySelector('i').textContent=(manual?'MAN':'AUTO')+' '+pose.transmission.gear
+  el('speed').querySelector('i').textContent=pose.reversing?'R':pose.braking?'FRENO':(manual?'MAN':'AUTO')+' '+pose.transmission.gear
   el('speed').firstElementChild.textContent=String(Math.round(pose.speed*3.6)).padStart(3,'0')
 }
 ;(async()=>{

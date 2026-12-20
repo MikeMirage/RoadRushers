@@ -445,8 +445,15 @@ async function economyAction(fn){
 
 if(!league.owns(playgroundOptions.vehicleId))playgroundOptions.vehicleId=league.state.owned[0];
 playgroundOptions.ownedVehicleIds=league.state.owned;
-const linkedTrack=new URLSearchParams(location.search).get('track');
-if(linkedTrack&&playgroundTracks(undefined,storage).some(track=>track.id===linkedTrack))Object.assign(playgroundOptions,{trackId:linkedTrack,width:'original'});
+const launchParams=new URLSearchParams(location.search);
+const linkedTrack=launchParams.get('track');
+const linkedCourse=linkedTrack&&playgroundTracks(undefined,storage).find(t=>t.id===linkedTrack);
+if(linkedCourse)Object.assign(playgroundOptions,{trackId:linkedCourse.id,width:'original'});
+// An explicit practice link uses the normal start grid and lap timer. It never
+// enrolls the player or writes a new default session to their saved settings.
+const linkedPractice=linkedCourse&&launchParams.get('play')==='practice'&&!testingWithAI;
+if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
+  camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
 let preferences=loadPreferences(storage),preferencesOpen=false,preferencesTab='game',preferencesFocus,preferencesContext='settings';
 const thirdPartyNotices={status:'idle',text:'',open:false};
 let setupOpen=false,setupFocus,setupStep='circuit',thumbnailRequest=0,raceLaunching=false;
@@ -1218,9 +1225,10 @@ function updateOptions() {
   document.body.dataset.mode=settings.mode;
   updateCameraUI();
   $('session-kind').innerHTML=competing?`<i></i> CARRERA IA · ${race.count} COCHES`:'<i></i> PRUEBAS DE CONDUCCIÓN';
-  $('intro-kicker').textContent=competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
+  const linear=circuit.config.pointToPoint;
+  $('intro-kicker').textContent=linear?'TRAMO LINEAL · ≈ 4 MIN':competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
   $('intro-title').textContent=settings.track.name;$('intro-description').textContent=settings.track.subtitle;
-  $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${race.lapCount}</strong>VUELTAS</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
+  $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${linear?'5,54':race.lapCount}</strong>${linear?'KM':'VUELTAS'}</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${linear?'Sube hasta el puerto y desciende hasta la meta. El punto naranja marca la llegada.':ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
   $('intro-car').innerHTML=`${carIllustration(settings.vehicle)}<span><strong>${settings.vehicle.name}</strong>${settings.vehicle.description}</span>`;
   startButton.innerHTML=competing?'Tomar la salida <span>↗</span>':'Salir a pista <span>↗</span>';
   $('intro-race-btn').classList.toggle('hidden',Boolean(timeAttackEventId));$('intro-race-btn').textContent=competing?'Configurar parrilla →':'Competir contra IA →';
@@ -1287,7 +1295,7 @@ function makeSession(rebuild) {
     cacheMap();
   }else world.setConditions(settings.surface,settings.weather);
   race=settings.mode==='race'?new RaceSession(circuit,settings.vehicle,settings.raceRules):null;
-  drive=race?race.player.drive:createDrive(circuit,settings.vehicle);laps=new LapTracker();finishedTime=null;world.setRivals(race);
+  drive=race?race.player.drive:createDrive(circuit,settings.vehicle);laps=new LapTracker(0,circuit.config.pointToPoint);finishedTime=null;world.setRivals(race);
   haptics.reset({edgeHitId:drive.edgeHitId});
   timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
   if(drive.rally){
@@ -1459,7 +1467,7 @@ async function showTimingResults(complete){
 }
 function finish(lap){
   if(timeAttackEventId){finishTimeAttack(lap);return;}
-  if(leagueAttempt?.mode==='practice'){showTimingResults(true);return;}
+  if(circuit.config.pointToPoint||leagueAttempt?.mode==='practice'){showTimingResults(true);return;}
   if(testingWithAI&&!race){toast(`Vuelta de prueba IA · ${formatTime(lap)}`);return;}
   if(race){showTimingResults(true);return;}
   resultRecords.recordLap(timingContext,lap);
@@ -1502,19 +1510,29 @@ function updateHUD(){
   }
   const wrongWay=race?race.player.tracker.wrongWay:laps.wrongWay;
   const status=$('driving-status');status.classList.toggle('warning',wrongWay||drive.impact>.15);
+  if(circuit.config.pointToPoint){
+    const left=Math.round((1-scoringProgress(drive))*circuit.length);
+    $('ghost-status').textContent=left>0?'Meta a '+left+' m · Alt. '+Math.max(0,Math.round(drive.y))+' m':'Meta';
+    $('ghost-status').title='Distancia a meta y altitud';
+  }
   status.classList.toggle('braking',drive.braking&&drive.grounded);
-  $('drive-mode-label').textContent=testingWithAI?'IA':drive.braking?'FRENO':'AUTO';
+  $('drive-mode-label').textContent=testingWithAI?'IA':drive.reversing?'R':drive.braking?'FRENO':'AUTO';
   const underpass=circuit.layout?.crossings.some(c=>drive.y<c.upperY-3&&Math.hypot(drive.x-c.x,drive.z-c.z)<circuit.config.width*.9);
-  $('status-text').textContent=wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`;
+  $('status-text').textContent=drive.reversing?'MARCHA ATRÁS':wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`;
 }
 function cacheMap(){
   const theme=getComputedStyle(document.documentElement);
   mapPalette={blue:theme.getPropertyValue('--prl-blue').trim(),pink:theme.getPropertyValue('--prl-pink').trim(),ink:theme.getPropertyValue('--ui-ink').trim()};
   mapBackground=document.createElement('canvas');mapBackground.width=360;mapBackground.height=250;
   const ctx=mapBackground.getContext('2d'),p=mapProjection,project=(x,z)=>[p.dx+(x-p.minX)*p.scale,p.dz+(z-p.minZ)*p.scale];
-  ctx.clearRect(0,0,360,250);ctx.beginPath();circuit.samples.forEach((v,i)=>{const[x,y]=project(v.x,v.z);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.closePath();ctx.lineWidth=14;ctx.strokeStyle='#9bdaff20';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=mapPalette.blue;ctx.stroke();
+  ctx.clearRect(0,0,360,250);ctx.beginPath();circuit.samples.forEach((v,i)=>{const[x,y]=project(v.x,v.z);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});if(circuit.closed)ctx.closePath();ctx.lineWidth=14;ctx.strokeStyle='#9bdaff20';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=mapPalette.blue;ctx.stroke();
   ctx.lineWidth=12;ctx.strokeStyle='#eef6ff';ctx.stroke();
   for(const crossing of circuit.layout?.crossings||[]){const a=circuit.at(crossing.upperProgress-.015),b=circuit.at(crossing.upperProgress+.015);ctx.beginPath();ctx.moveTo(...project(a.x,a.z));ctx.lineTo(...project(b.x,b.z));ctx.lineWidth=11;ctx.strokeStyle='#242a32';ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle=mapPalette.ink;ctx.stroke();}
+  if(circuit.config.pointToPoint){
+    const end=circuit.at(1),[x,z]=project(end.x,end.z);
+    ctx.fillStyle='#ff7048';ctx.strokeStyle='white';ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(x,z,10,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
   const start=circuit.at(0),[sx,sy]=project(start.x,start.z);ctx.beginPath();ctx.moveTo(sx-start.normal.x*9,sy-start.normal.z*9);ctx.lineTo(sx+start.normal.x*9,sy+start.normal.z*9);ctx.strokeStyle=mapPalette.ink;ctx.lineWidth=4;ctx.stroke();
 }
 function drawMap(){
@@ -1854,7 +1872,10 @@ async function init(){
     applyGraphics();
     if(!world.flat)await world.loadCar(settings.vehicle);
     makeSession(true);startButton.disabled=false;
-    $('loading-status').textContent=innerWidth<=760?'Mitad inferior izquierda / derecha · Ambas: freno':'← → / A D girar · Ambas: frenar · R reintentar';refreshPlayground();setState('hub');brandUI.setReady();lastFrame=performance.now();requestAnimationFrame(frame);
+    $('loading-status').textContent=innerWidth<=760?'Mitad inferior izquierda / derecha · Ambas: freno':'← → / A D girar · Ambas: frenar · R reintentar';
+    refreshPlayground();
+    if(!linkedPractice||initialPlayground.error)setState('hub');
+    brandUI.setReady();lastFrame=performance.now();requestAnimationFrame(frame);
   }catch(error){brandUI.dismiss();console.error(error);$('fatal-error').classList.remove('hidden');$('error-message').textContent=`No se ha podido preparar la carrera. ${error.message}`;}
 }
 requestAnimationFrame(init);

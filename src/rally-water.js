@@ -10,16 +10,20 @@ export function registerWater(circuit,at){
   return ()=>{if(lakes.get(circuit)===map)lakes.delete(circuit);};
 }
 
+export const terrainSampler=circuit=>lakes.get(circuit)?.at;
+
 // The rendered terrain and the water sheet share the same triangles. A
 // shallow flood, an invalid sample beyond the grid, and mud decals are safe.
 const deep=p=>p.d>.05&&SEA-p.height>.16;
 export function checkLake(car){
   const at=lakes.get(car.circuit.route)?.at;
-  if(!at||!car.grounded||!deep(at(car.x,car.z)))return;
+  if(!at||!deep(at(car.x,car.z)))return;
+  const channel=at.overChannel?.(car.x,car.z);
+  if(!channel&&(!car.grounded||car.y>SEA+.09))return;
   // Leaving a trestle above the inlet starts a free fall. Start the water
   // clock at the surface, while the regular excursion timer keeps running.
-  const falling=car.y>SEA+2&&!!at.overChannel?.(car.x,car.z);
-  if(falling){car.grounded=false;car.vy=0;}
+  const falling=car.y>SEA+.02&&!!channel;
+  if(falling)car.grounded=false;
   car.rally.sink={age:0,falling,entryX:car.x,entryZ:car.z,speed:car.speed,
     duration:Math.max(.001,Math.min(2.2,(OFF_COURSE_LIMIT-car.rally.offTime)*.88))};
 }
@@ -32,9 +36,13 @@ export function sinkTick(car,dt){
   if(sink.falling){
     const x=car.x+car.vx*dt,z=car.z+car.vz*dt;
     const surface=lakes.get(car.circuit.route)?.at;
-    if(surface&&deep(surface(x,z))){car.x=x;car.z=z;}
-    else car.vx=car.vz=0;
-    car.y+=car.vy*dt-12*dt*dt;car.vy-=24*dt;
+    car.x=x;car.z=z;
+    if(!surface||!deep(surface(x,z))){
+      car.rally.sink=null;
+      return;
+    }
+    car.y+=car.vy*dt-4.905*dt*dt;car.vy-=9.81*dt;
+    car.pitch+=(Math.atan2(car.vy,Math.max(6,car.speed))-car.pitch)*(1-Math.exp(-3.5*dt));
     if(car.y>SEA)return;
     car.y=SEA;car.vy=0;sink.falling=false;
     sink.duration=Math.max(.001,Math.min(2.2,(OFF_COURSE_LIMIT-car.rally.offTime)*.88));

@@ -11,7 +11,7 @@ export function animateVehicle(model,pose,dt=0,running=true,distance=null){
   for(const wheel of model.wheels||[]){
     const rollingRadius=wheel.userData.radius>0?wheel.userData.radius*(model.visualScale||1):radius;
     if(distance!=null)wheel.rotation.x=distance/rollingRadius;
-    else if(running)wheel.rotation.x+=pose.speed*dt/rollingRadius;
+    else if(running)wheel.rotation.x+=(pose.reversing?-1:1)*pose.speed*dt/rollingRadius;
   }
   const steering=pose.steeringAngle??-pose.steer*.35,base=root.userData.wheelbase,track=root.userData.track;
   for(const pivot of model.frontWheels||[]){

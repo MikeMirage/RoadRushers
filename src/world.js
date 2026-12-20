@@ -331,7 +331,7 @@ export class World {
     if(this.scene.fog){
       // Keep the driving corridor clear at every zoom, including portrait.
       const near=this.camera.position.distanceTo(this.car.position)+(this.weatherId==='fog'?7:19);
-      this.scene.fog.near=near;this.scene.fog.far=near+this.mistDepth;
+      this.scene.fog.near=near;this.scene.fog.far=near+this.mistDepth+(this.circuit.config.pointToPoint?Math.max(0,drive.y)*1.76:0);
     }
     if(animateWeather&&this.effectsEnabled&&this.waveTime&&!this.cameraRig.reducedMotionQuery?.matches)
       this.waveTime.value+=Math.min(.05,dt);

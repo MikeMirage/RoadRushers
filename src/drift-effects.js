@@ -1,3 +1,4 @@
+import { SEA } from './rally-water.js';
 import { stageType } from './rally-stage.js';
 import * as THREE from 'three';
 
@@ -295,7 +296,7 @@ export class DriftEffects {
   reset() {
     for(const entry of this.followers??[])entry.time=0;
     this.lastRockStrike=null;this.lastBodyHit=null;
-    this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.wasInWater=false; this.activeCount = 0;
+    this.emitted=false;this.trailIndex = 0; this.smokeIndex = 0; this.emitTime = 0; this.hasLastTires = false; this.activeCount = 0;
     this.trailGeometry.setDrawRange(0, 0);
     this.opacities.fill(0); this.sizes.fill(0);this.dust.fill(0);this.dustSeed=82465;
     this.smoke.geometry.attributes.aOpacity.needsUpdate = true;
@@ -335,6 +336,12 @@ export class DriftEffects {
       tires[i].y=(drive.groundY??drive.y??0)-Math.tan(drive.pitch||0)*offset+Math.tan(drive.roll||0)*side*track+.075;
       tires[i].x = backX + fz * side * track; tires[i].z = backZ - fx * side * track;
     }
+    if(running)for(const t of tires){
+      const sample=stage&&terrainAt?.(t.x,t.z);
+      t.wet=!!(drive.inWater||sample&&!sample.wood&&
+        ((sample.d>0&&sample.height<=SEA)||terrainAt.puddle?.(t.x,t.z,sample.d)));
+      if(t.wet&&sample?.height<SEA)t.y=SEA+.035;
+    }
     const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
     const touching=running&&!this.terrain?.onDeck?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
@@ -354,28 +361,52 @@ export class DriftEffects {
     }
     if(running&&this.followers?.length)this.emitFleet(dt,drive,ROOST[surface],alpha);
     if ((sliding||throwing) && this.hasLastTires) {
-      if(!drive.inWater&&!this.wasInWater&&(sliding||onLooseGround))for(let side=0;side<2;side++)
-        this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
+      if(sliding||onLooseGround)for(let side=0;side<2;side++){
+        if(!tires[side].wet&&!this.lastTires[side].wet)
+          this.mark(this.lastTires[side],tires[side],onLooseGround,stage&&terrainAt);
+      }
       this.emitTime+=dt;
       const interval=1/(sand?8+strength*14:loose?12+strength*23:48);
       while(this.emitTime>=interval){
         this.emitTime-=interval;
         const mix=this.emitTime/dt;
         // Lateral tyre speed breaks up the paired plumes in a slide.
-        const drift=sand?Math.min(1,(drive.slip||0)*3.5):0;
+        const drift=Math.min(1,(drive.slip||0)*3.5);
         for(let i=0;i<2;i++){
           const side=i?1:-1;
+          if(tires[i].wet){
+            // Never interpolate across a dry bank on entry. Break the
+            // leading splash into a fan of short-lived ballistic droplets.
+            const prev=this.lastTires[i],entry=!prev.wet;
+            const drops=(entry?5:1)+Math.round(3*drift);
+            for(let j=0;j<=drops;j++)
+              this.emit(tires[i],prev,entry?0:Math.min(1,mix),fx,fz,side,strength,ROOST.water,j>0,false,drift);
+            continue;
+          }
           this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,false,drift);
           if(throwing&&loose===ROOST.sand){
             this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,false,true,drift);
           }
           if(throwing)this.emit(tires[i],this.lastTires[i],Math.min(1,mix),fx,fz,side,strength,loose,true);
+          if(loose===ROOST.sand&&this.sandMode!=='classic'&&strength>.32&&
+             Math.hypot(tires[i].x-this.lastTires[i].x,tires[i].z-this.lastTires[i].z)>.03){
+            // Stagger the fine grit between the large lobes. This remains
+            // in the shared draw and dies before the long suspended tail.
+            const count=1+Math.floor(this.nextDust()*3);
+            for(let n=0;n<count;n++){
+              this.emit(tires[i],this.lastTires[i],Math.min(1,mix+this.nextDust()*.58),fx,fz,side,strength,loose,true);
+              const grit=this.particles[(this.smokeIndex-1)%SMOKE_COUNT];
+              const kick=3+strength*6*this.nextDust();
+              grit.vx-=fx*kick;grit.vz-=fz*kick;
+              grit.size*=.78;grit.opacity=.83;grit.life=grit.duration*=.62;
+            }
+          }
         }
       }
     } else this.emitTime=0;
     if (running) {
-      for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y; }
-      this.hasLastTires = touching;this.wasInWater=drive.inWater;
+      for (let i = 0; i < 2; i++) { this.lastTires[i].x = tires[i].x; this.lastTires[i].z = tires[i].z; this.lastTires[i].y=tires[i].y;this.lastTires[i].wet=tires[i].wet; }
+      this.hasLastTires = touching;
     }
     if (!sliding && !throwing && !this.activeCount && !this.emitted) return;
     this.emitted=false;
@@ -386,21 +417,32 @@ export class DriftEffects {
       p.life = Math.max(0, p.life - dt);
       if (p.life > 0) this.activeCount++;
       const age = 1 - p.life / p.duration;
-      this.positions[i * 3] += p.vx * dt;
-      this.positions[i * 3 + 1] += (p.vy-.5*p.gravity*dt)*dt;
-      p.vy-=p.gravity*dt;
-      this.positions[i * 3 + 2] += p.vz * dt;
+      if(p.jet){
+        // Exact exponential drag. A high initial burst converges to a
+        // gentle breeze without travelling further on low frame rates.
+        const k=p.core?8.6:6.1,loss=-Math.expm1(-dt*k),travel=loss/k;
+        const x=p.vx-.39,y=p.vy-.11,z=p.vz+.18;
+        this.positions[i*3]+=.39*dt+x*travel;
+        this.positions[i*3+1]+=.11*dt+y*travel;
+        this.positions[i*3+2]+=-.18*dt+z*travel;
+        p.vx-=x*loss;p.vy-=y*loss;p.vz-=z*loss;
+      }else{
+        this.positions[i * 3] += p.vx * dt;
+        this.positions[i * 3 + 1] += (p.vy-.5*p.gravity*dt)*dt;
+        p.vy-=p.gravity*dt;
+        this.positions[i * 3 + 2] += p.vz * dt;
+      }
       this.opacities[i] = p.life > 0 ? (1-age)*p.opacity : 0;
       if(p.cloud){
         const seconds=p.duration-p.life;
         this.dust[2*i+1]=age;
         // The dense core leaves fast. Settling grains hang in the air and
         // drift with the same crosswind in world space after the car turns.
-        const drag=1-Math.exp(-dt*(p.core?2.3:1.66));
+        const drag=p.jet?0:1-Math.exp(-dt*(p.core?2.3:1.66));
         p.vx+=(.93-p.vx)*drag;p.vz+=(-.41-p.vz)*drag;
         p.vy+=(.13-p.vy)*drag;
         const grow=Math.sqrt(1-Math.exp(-seconds*2.1));
-        this.sizes[i]=p.size*(.29+1.27*grow+.54*age);
+        this.sizes[i]=p.size*(p.jet?.16+1.43*grow+.5*age:.29+1.27*grow+.54*age);
         const density=p.core?1:.45+.55*Math.exp(-seconds*2.3);
         this.opacities[i]*=density*Math.min(1,(1-age)*2.5)*Math.min(1,seconds*18);
       }else this.sizes[i]=p.size*(p.gravity?1:.72+age*2.15);
@@ -470,6 +512,8 @@ export class DriftEffects {
     const snow=loose===ROOST.ice;
     const rand=sand||snow||!loose?this.nextDust:Math.random;
     p.sand=sand&&!stone;
+    p.jet=p.sand&&this.sandMode!=='classic';
+    p.water=loose===ROOST.water;
     p.cloud=(sand||snow||!loose)&&!stone;
     p.core=inner;
     if(p.cloud&&!this.volume.value)this.volume.value=cloudVolume();
@@ -478,7 +522,7 @@ export class DriftEffects {
     const spread=p.sand?side*(inner?-.67-rand()*1.56:-.15+rand()*1.97)*(.33+strength+.83*drift):
       side*(stone?1.2+rand()*2.4:.3+rand()*1.2)*(.55+strength);
     const speed=stone?2.5+rand()*4.5:loose?.45+rand()*1.5:-.75;
-    const wake=p.sand?.36+.64*rand():0;
+    const wake=p.sand?(p.jet?.07+.13*rand():.36+.64*rand()):0;
     const jitter=p.sand?.31+.18*drift:.16;
     this.positions[index]=tire.x+(prev.x-tire.x)*mix+(rand()-.5)*jitter-fx*wake;
     this.positions[index+1]=tire.y+(prev.y-tire.y)*mix+.08;
@@ -504,11 +548,22 @@ export class DriftEffects {
       const heat=.92+.13*rand();
       this.grain.multiplyScalar(heat).toArray(this.colors,index);
       p.vy=(inner?1.12:.55)+rand()*1.24+drift*.64;
+      if(p.jet){
+        const kick=(.32+.68*strength)*(1+.24*drift);
+        const jet=(inner?11:6.5)*kick*(.55+rand()*.96);
+        p.vx+=fz*spread*.84-fx*jet;p.vz-=fx*spread*.84+fz*jet;
+        p.size*=.82+.31*rand();
+        p.vy=(p.vy+1.18)*kick*1.46;
+      }
       p.size*=(inner?.79:1.11)+.1*drift;
       p.life=p.duration=inner?.54+.2*rand():1.85+.55*rand();
       p.opacity*=inner?.66:.82+.17*rand();
     }else if(sand){
       this.grain.multiplyScalar(color===loose[0]?1.24:.56).toArray(this.colors,index);
+      if(this.sandMode!=='classic'){
+        p.vx-=fx*strength*4.5;p.vz-=fz*strength*4.5;
+        p.gravity=16;p.life=p.duration=p.vy/8;
+      }
       p.size*=.82;
     }else if(snow&&stone){
       p.vy*=1.32;p.gravity=9;p.life=p.duration=p.vy*.22;
@@ -520,9 +575,12 @@ export class DriftEffects {
       p.vy+=.52*rand();
       if(snow){p.vx+=side*fz*strength*1.72;p.vz-=side*fx*strength*1.72;}
     }else if(loose===ROOST.water){
-      p.gravity=11;p.vy=stone?2.5+rand()*2:1.5+rand();p.life=p.duration=p.vy*.18;
-      p.vx+=fz*side*strength*2.45;p.vz-=fx*side*strength*2.45;
-      if(stone)p.size*=.65;
+      const fan=side*(.6+rand()*2.8)*(.42+strength+drift*.7);
+      const jet=(2.6+strength*(3.8+rand()*4.4))*(1+.25*drift);
+      p.vx=fz*fan-fx*jet;p.vz=-fx*fan-fz*jet;
+      p.gravity=16;p.vy=(stone?1.4+rand()*3:1.6)*(.5+.52*strength+.36*drift);
+      p.life=p.duration=2*p.vy/p.gravity;
+      p.size*=stone?.67:.84;p.opacity=stone?.96:.54;
     }else if(loose===ROOST.mud&&stone){
       p.size*=1.43;
       p.opacity=1;

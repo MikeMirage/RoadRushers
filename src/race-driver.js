@@ -31,6 +31,11 @@ export class RaceGuide {
     });
   }
   at(u,offset=0){
+    if(!this.circuit.closed&&(u<=0||u>=1-1/this.count)){
+      const t=clamp(u,0,1),p=this.circuit.at(t,offset),extra=(u-t)*this.length;
+      return {...p,x:p.x+extra*Math.sin(p.heading),z:p.z+extra*Math.cos(p.heading),
+        curvature:0,width:this.circuit.widthAt(t)};
+    }
     const f=((u%1+1)%1)*this.count,i=Math.floor(f),t=f-i,a=this.points[i%this.count],b=this.points[(i+1)%this.count];
     const heading=a.heading+wrap(b.heading-a.heading)*t,bank=a.bank+(b.bank-a.bank)*t;
     return {x:a.x+(b.x-a.x)*t+Math.cos(heading)*offset,z:a.z+(b.z-a.z)*t-Math.sin(heading)*offset,

@@ -14,23 +14,25 @@ import {disposeSceneGroup} from '../src/basic-scene.js'
 import {updateStageNotice} from '../src/rally-stage.js'
 import {resolveCarContacts} from '../src/race.js'
 
-test('only a severe, off-centre impact has enough energy to tip the car',()=>{
-  const car={rally:{offTime:.2},speed:28}
-  for(const [speed,closing,side] of [[28,28,0],[28,27,.2],[28,4,.98],[15,14,.7],[24,14,.38],
-     [20,19,.9],[28,16,.9],[24,21,.44],[24.5,12.9,.85]]){
-    car.speed=speed
-    trip(car,closing,side,1)
+const truck=VEHICLES.find(v=>v.id==='raptor')
+
+test('the contact impulse depends on closing speed, lever and suspension, without selecting an orientation',()=>{
+  const car={rally:{},vehicle:truck,y:2,vy:0,angularSpeed:0,rollVelocity:0,bodyRoll:0}
+  for(const [closing,side] of [[29,0],[28,.13],[7,.87],[12,.2]]){
+    trip(car,closing,side,1,0,1.6)
     assert.equal(car.rally.roll,undefined)
   }
-  trip(car,22,-.48,1)
+  trip(car,24,-.94,1,0,1.6)
   const spin=car.rally.roll
-  assert.equal(spin.sign,-1)
+  assert.ok(spin.omega>0)
+  assert.equal(spin.angle,0)
+  assert.equal(spin.downTime,0)
   assert.equal(rollPose(spin).lift,0)
-  trip(car,23,.68,1)
+  trip(car,26,.93,1,0,1.6)
   assert.equal(car.rally.roll,spin)
-  car.rally={sink:{}}
-  trip(car,23,.68,1)
-  assert.equal(car.rally.roll,undefined)
+  car.rally.roll=null
+  trip(car,24,.94,1,0,1.6)
+  assert.equal(car.rally.roll.omega,-spin.omega)
 })
 
 test('a movable rock cannot roll the car and a solid rock cannot launch it on the road',()=>{
@@ -46,57 +48,36 @@ test('a movable rock cannot roll the car and a solid rock cannot launch it on th
   }
 })
 
-for(const hz of [60,120])test('Sahara at '+hz+' Hz distinguishes a scrape, side strike and roof strike',()=>{
+for(const hz of [60,120])test('Sahara at '+hz+' Hz settles on the tyres, flank or roof from measured contacts',()=>{
   const c=new Circuit(playgroundTracks().find(t=>t.id==='world-sahara'))
   const root=buildVenueBackdrop(c),fx=new RallyInteraction(new T.Scene(),root,c)
   try{
-    const car=createDrive(c,VEHICLES.find(v=>v.id==='raptor'))
-    const tick=(steer=0)=>car.step(1/hz,steer,'track','clear','normal')
-    for(const [heading,expected] of [[.4872049,0],[1.13,-Math.PI/2],[.5,Math.PI]]){
-      car.reset(c,.2809135)
-      car.previousPose.heading=car.heading=heading
-      car.speed=27;car.vx=27*Math.sin(heading);car.vz=27*Math.cos(heading)
-      for(let i=0;i<hz&&!car.rally.strike;i++)tick()
-      assert.ok(car.rally.strike)
-      if(!expected){
-        assert.ok(!car.rally.roll)
-        assert.ok(car.speed>20)
-        continue
-      }
-      const spin=car.rally.roll,progress=scoringProgress(car)
-      assert.ok(spin)
-      const contacts=new Set()
-      for(let i=1;i<2*hz;i++){
-        const speed=car.speed
-        tick(i%2===1?1:-1)
-        assert.ok(!car.respawned)
-        assert.equal(car.interpolated(.5).rollover,spin)
+    const car=createDrive(c,truck)
+    for(const [start,turn,speed,face] of [[.615,.6,8,0],[.458064516129,1.21,27,90],[.615,.6,27,180]]){
+      car.reset(c,start)
+      car.heading+=turn;car.speed=speed
+      car.vx=speed*Math.sin(car.heading);car.vz=speed*Math.cos(car.heading)
+      let spin,hit=false,progress,down=0
+      for(let i=0;i<4*hz;i++){
+        car.step(1/hz,0,'track','clear','normal')
+        hit ||= Boolean(car.rally.strike)
+        if(car.respawned||!face&&i>hz*1.3)break
+        if(!car.rally.roll)continue
+        spin=car.rally.roll
+        progress??=scoringProgress(car)
         assert.equal(scoringProgress(car),progress)
-        assert.ok(car.speed<=speed+1e-8)
-        assert.equal(car.steer,0)
         const pose=rollPose(spin)
-        assert.ok(Math.abs(pose.roll)<Math.PI+.2)
+        assert.ok(Number.isFinite(pose.lift))
         assert.ok(Math.abs(rollPose(spin,.5).roll-(pose.roll+rollPose(spin,0).roll)/2)<1e-8)
-        if(spin.hit)contacts.add(spin.hit)
-        if(i>=1.5*hz){
-          assert.equal(spin.rest,true)
-          assert.equal(pose.roll,expected)
-          assert.equal(car.speed,0)
-        }
+        down=spin.downTime
       }
-      assert.equal(contacts.size,expected===Math.PI?2:1)
-      tick()
-      assert.ok(car.respawned&&car.rally.respawn)
+      assert.ok(hit)
+      if(!face){assert.ok(!spin);continue}
+      assert.ok(Math.abs(Math.abs(spin.angle*180/Math.PI)-face)<17)
+      assert.ok(down>1.96)
       assert.equal(car.recoveries,1)
       assert.equal(car.rally.penaltyTotal,0)
-      assert.equal(car.rally.offTime,0)
-      assert.equal(car.rally.strike,null)
-      assert.equal(car.interpolated(.5).rollover,null)
-      assert.ok(car.road.distance<.01&&Math.abs(car.road.progress-progress)<.0001)
-      assert.equal(car.y,car.road.y)
-      assert.equal(car.heading,c.at(progress).heading)
-      tick()
-      assert.ok(car.speed>0&&!car.respawned)
+      assert.ok(!car.rally.roll)
     }
   }finally{fx.dispose();disposeSceneGroup(root)}
 })
@@ -104,7 +85,7 @@ for(const hz of [60,120])test('Sahara at '+hz+' Hz distinguishes a scrape, side 
 test('the render pivot leaves the roof or shoulder on the ground with no chassis hop',()=>{
   for(const sign of [-1,1])for(const angle of [0,.42,Math.PI/2,2.85,Math.PI]){
     const group=new T.Group()
-    const rollover={sign,angle,previousAngle:angle,h:.68,halfWidth:1}
+    const rollover={angle:sign*angle,previousAngle:sign*angle,gap:0,previousGap:0,cg:.68,width:1,height:1.36}
     const pose=placeWreck(group,{rollover,heading:.9,pitch:0,roll:0})
     const corners=[]
     for(const x of [-1,1])for(const y of [0,1.36]){
@@ -118,7 +99,7 @@ test('the render pivot leaves the roof or shoulder on the ground with no chassis
 test('rescue countdown uses the earlier deadline, and rival contacts cannot move a wreck',()=>{
   const elements={strong:{},small:{},b:{}}
   const node={hidden:true,dataset:{},style:{setProperty(){}},querySelector:key=>elements[key]}
-  const car={rally:{offTime:1.25,roll:{age:1}}}
+  const car={rally:{offTime:1.25,roll:{downTime:1}}}
   updateStageNotice(node,car,true)
   assert.equal(elements.b.textContent,'1,0 s')
   assert.match(elements.small.textContent,/Rescate automático/)

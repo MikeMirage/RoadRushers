@@ -5,6 +5,16 @@
   body[data-state=running] .touch-steering,body[data-state=countdown] .touch-steering{display:grid}
   .touch-steering button,.touch-steering button.pressed,.touch-steering button:active{width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:transparent;font-size:0;transform:none;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .touch-brake-hint{display:none!important}
+  #touch-steering #foot-brake,#touch-steering #foot-brake.pressed{
+  pointer-events:auto;touch-action:none;position:absolute;z-index:1;left:50%;bottom:calc(var(--ta-bottom,24px) + 72px);
+  width:104px;min-height:44px;height:46px;transform:translateX(-50%);border-radius:15px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:#171d30ea;color:#ff9879;border:1px solid #ff9778b3;box-shadow:inset 0 -3px #040c2455,0 3px 10px #2223;
+  font:italic 800 19px/1 'Barlow Condensed',sans-serif;
+}
+#touch-steering #foot-brake::before,#touch-steering #foot-brake::after{display:none}
+#touch-steering #foot-brake.pressed{background:#eb4427;color:white;box-shadow:inset 0 3px #8f180b55}
+@media (max-height:480px){#touch-steering #foot-brake{left:68%;bottom:var(--ta-bottom,20px);width:88px}}
   body[data-state=countdown] .mobile-touch-guide{position:fixed;inset:64% 0 14%;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;gap:10px;font-size:9px;letter-spacing:1px;pointer-events:none;z-index:7}
   .mobile-touch-guide small{grid-column:1/-1;font-size:8px;letter-spacing:.2px}
 }

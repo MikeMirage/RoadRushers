@@ -1,9 +1,35 @@
-import { rollTick } from './rally-roll.js';
-import { checkLake,sinkTick } from './rally-water.js';
+import { releaseBank,rollTick } from './rally-roll.js';
+import { checkLake,sinkTick,terrainSampler,SEA } from './rally-water.js';
 import { AutoBox } from '../studio/p2/gearbox.js';
 import { resolveBoulders } from './rally-boulders.js';
 import { DriveModel } from './physics.js';
 import { CRASH_SECONDS, OFF_COURSE_LIMIT, RECOVERY_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
+
+// Project the previous momentum onto the new tangent. Drive and braking
+// impulses share the finite grip available on the slope. Gravity still
+// acts down the fall line with the throttle held or the wheels locked.
+function slopeGrip(car,dt,grade,cross,fx,fz,blend){
+  const r=car.rally
+  const slope=Math.hypot(grade,cross)*blend
+  const loose=smoothStep(.32,.73,slope)
+  r.skid=0
+  if(!loose)return
+  const nx=(grade*fx+cross*fz)*blend/slope,nz=(grade*fz-cross*fx)*blend/slope
+  const denom=1+slope*slope
+  const uphill=r.vx*nx+r.vz*nz
+  const normalSpeed=Math.max(0,uphill*slope-car.vy)
+  const projection=normalSpeed*slope/denom
+  const vX=r.vx-nx*projection,vZ=r.vz-nz*projection
+  const dx=car.vx-r.vx,dz=car.vz-r.vz
+  const demand=Math.hypot(dx,dz,(dx*nx+dz*nz)*slope)
+  const grip=(r.type==='snow'?.32:.54)*9.81*dt/Math.sqrt(denom)
+  const applied=Math.min(1,grip/Math.max(1e-8,demand))
+  const slide=9.81*dt*slope/denom
+  const scrub=Math.max(0,uphill-projection)*(1-Math.exp(-dt*slope*1.52))
+  car.vx+=loose*(vX+applied*dx-(slide+scrub)*nx-car.vx)
+  car.vz+=loose*(vZ+applied*dz-(slide+scrub)*nz-car.vz)
+  r.skid=loose*Math.max(1-applied,Math.min(1,Math.abs(uphill)*.24))
+}
 
 // On a rally stage the timed course is narrower than the supporting terrain.
 // This view is private to the tyre solver. Timing, AI, geometry and conventional
@@ -33,6 +59,7 @@ class RaceDrive extends DriveModel {
   reset(circuit,progress,offset){
     super.reset(circuit,progress,offset);
     this.transmission=new AutoBox();
+    this.stopHold=0;this.reversing=false;
     this.contactPulse=null;this.pulseCooldown=0;
   }
   // Render-only event. Do not retrigger damage or audio during sustained contact.
@@ -41,6 +68,16 @@ class RaceDrive extends DriveModel {
     this.contactPulse={nx,nz,strength};this.pulseCooldown=.15;
   }
   step(dt,input,surface,weather,pace,brake,throttle){
+    // Only a continued brake command at a complete stop selects reverse.
+    // The short neutral interval lets a player stop without backing up.
+    const pedal=Number(brake)||0;
+    if(!this.reversing){
+      this.stopHold=pedal>.05&&this.grounded&&Math.hypot(this.vx,this.vz)<.001?this.stopHold+dt:0;
+      if(this.stopHold>=.32)this.reversing=true;
+    }else if(!pedal&&this.speed<.001){
+      this.reversing=false;this.stopHold=0;
+    }
+    if(this.reversing){throttle=pedal;brake=!pedal;}
     super.step(dt,input,surface,weather,pace,brake,throttle);
     this.pulseCooldown=Math.max(0,this.pulseCooldown-dt);
     if(!this.respawned)this.transmission.step(dt,this.speed,throttle,this.braking);
@@ -51,6 +88,7 @@ class RaceDrive extends DriveModel {
     // The hit ID is discrete. Sample its normal and strength from the same tick.
     pose.edgeImpact=this.edgeImpact;pose.edgeNormalX=this.edgeNormalX;pose.edgeNormalZ=this.edgeNormalZ;
     pose.contactPulse=this.contactPulse;
+    pose.reversing=this.reversing;
     pose.transmission=this.transmission;
     pose.throttle=this.transmission.pedal;
     return pose;
@@ -85,6 +123,10 @@ class RallyDrive extends RaceDrive {
     if(state.roll){
       rollTick(this,dt);
       resolveBoulders(this,dt,true);
+      if(!state.roll&&this.road.edgeDistance<=0){
+        state.offTime=0;state.progress=this.road.progress;
+        return this;
+      }
       return this.excursion(dt);
     }
     if(state.sink){
@@ -103,11 +145,14 @@ class RallyDrive extends RaceDrive {
         throttle=Math.min(throttle,1-.34*state.drag);
       }
     }
+    state.vx=this.vx;state.vz=this.vz;state.skid=0;
     super.step(dt,input,surface,weather,pace,brake,throttle);
     if(this.respawned){ // Existing failed jump recovery on authored layouts.
       this.rally.penaltyTotal=state.penaltyTotal;
       return this;
     }
+    if(state.roll)return this.excursion(dt);
+    this.slip=Math.max(this.slip,state.skid);
     if(!this.vehicle.handling)this.stepSuspension(dt);
     if(this.road.supported===false||this.activeGap)return this;
     if(state.escapeLeft>0)state.escapeLeft-=dt;
@@ -125,7 +170,7 @@ class RallyDrive extends RaceDrive {
     const state=this.rally;
     state.offTime+=dt;
     const overtime=state.offTime>OFF_COURSE_LIMIT+1e-9;
-    if(overtime||state.roll?.age>=CRASH_SECONDS-1e-9){
+    if(overtime||state.roll?.downTime>=CRASH_SECONDS-1e-9){
       const count=this.recoveries+1,travel=this.distance;
       // Progress was frozen on departure. An excursion cannot collect
       // split gates or finish the lap, and returning never rewinds twice.
@@ -134,6 +179,7 @@ class RallyDrive extends RaceDrive {
       this.recoveries=count;this.distance=travel;
       this.respawned=state.respawn=true;
       state.sink=state.roll=null;
+      state.mesh=state.airborne=false;state.bankRate=state.skid=0;
       state.offTime=0;state.drag=0;state.escapeLeft=0;state.strike=null;
       // The wreck already cost real race time. Only an expired excursion
       // incurs the stage's separate stop, never two recoveries.
@@ -143,13 +189,90 @@ class RallyDrive extends RaceDrive {
     return this;
   }
 
+  // On the timed bed, including authored jumps, keep the homologated
+  // solver. Beyond the berm the four contact patches move onto the mesh.
+  stepHeight(dt){
+    const road=this.road,r=this.rally,at=terrainSampler(this.circuit.route);
+    const d=road.edgeDistance;
+    if(!at||road.wood||road.supported===false||this.activeGap||d<=0&&!r.airborne){
+      r.mesh=false;r.airborne=false;r.bankRate=0;
+      return super.stepHeight(dt);
+    }
+    const {x,z,heading,vehicle:v}=this,centre=at(x,z);
+    if(centre.d<0&&d>2){r.mesh=false;return super.stepHeight(dt);}
+    const base=v.handling?.wheelbase??2*(v.design?.wheelbase??1.04);
+    const track=v.handling?.track??1.87*(v.design?.width??.8);
+    const fx=Math.sin(heading),fz=Math.cos(heading);
+    const wheel=(i,j)=>{
+      const p=at(x+fx*i+fz*j,z+fz*i-fx*j);
+      return Math.max(SEA,p.height);
+    };
+    const fl=wheel(base/2,-track/2),fr=wheel(base/2,track/2);
+    const rl=wheel(-base/2,-track/2),rr=wheel(-base/2,track/2);
+    const pitch=Math.atan2(fl+fr-rl-rr,2*base),bank=Math.atan2(fr+rr-fl-rl,2*track);
+    // A single hanging wheel cannot pull the chassis through the other
+    // three. A bridge drop, on the other hand, can release both axles.
+    const blend=smoothStep(0,1.65,d);
+    const mesh=Math.max((fl+rr)*.5,(fr+rl)*.5,Math.max(SEA,centre.height)-.07);
+    const roadBase=road.y,floor=roadBase+(mesh-roadBase)*blend;
+    const channel=at.overChannel?.(x,z)&&centre.height<SEA-.16;
+    const g=24-(24-9.81)*blend,freeY=this.y+(this.vy-.5*g*dt)*dt;
+    // Compare the ballistic path to the new contact plane, not merely
+    // the height at the centre. A convex crest cannot pull the car down.
+    const rise=(floor-this.y)/dt;
+    const leaving=this.vy>1&&rise<this.vy-g*dt;
+    const airborne=channel||freeY>floor+(this.grounded&&!leaving?.88*dt:0);
+    r.mesh=true;r.airborne=airborne;
+    road.y=floor;
+    this.landing=Math.max(0,this.landing-dt*3);
+    const cross=Math.tan(bank),grade=Math.tan(pitch);
+    const highSide=Math.abs(bank)*blend;
+    const falling=this.vy< -3&&this.airTime>.29;
+    const exposed=highSide>.25&&airborne&&floor<roadBase-.34&&this.airTime<.10;
+    const tip=highSide>.73&&!airborne&&d>1.45;
+    const landing=falling&&!airborne&&Math.abs(bank-this.roll)>.22;
+    if(!channel&&(exposed||tip||landing)){
+      releaseBank(this,bank*blend,track,r.bankRate||0);
+      return;
+    }
+    if(airborne){
+      this.grounded=false;this.airTime+=dt;
+      this.y=freeY;this.vy-=g*dt;
+      const aim=Math.atan2(this.vy,Math.max(5,Math.hypot(this.vx,this.vz)));
+      this.pitch+=(aim-this.pitch)*(1-Math.exp(-3.5*dt));
+      this.roll+=(r.bankRate||0)*dt;
+    }else{
+      slopeGrip(this,dt,grade,cross,fx,fz,blend);
+      const slope=grade*(this.vx*fx+this.vz*fz)+cross*(this.vx*fz-this.vz*fx);
+      const along=Math.hypot(this.vx,this.vz);
+      const support=Math.min(11.5,Math.max(-11.5,slope))*blend/
+        Math.hypot(1,slope/Math.max(1,along));
+      if(this.airTime>.08){
+        this.landing=Math.max(0,Math.min(1,(support-this.vy)/10));
+        if(this.landing>.12)this.contactKick(fx,fz,this.landing*.55);
+      }
+      this.y=floor;
+      // Suspension can push the chassis up. A falling contact plane
+      // cannot accelerate it downward faster than gravity.
+      this.vy+=Math.max(-g*dt,(support-this.vy)*(this.grounded?1-Math.exp(-28*dt):1));
+      this.airTime=0;this.grounded=true;
+      const follow=1-Math.exp(-13*dt);
+      this.pitch+=(pitch-this.pitch)*follow;
+      const delta=(bank-this.roll)*follow;
+      const rate=r.bankRate||0;
+      const maxRate=Math.sqrt(2*g/track);
+      r.bankRate=Math.max(-maxRate,Math.min(maxRate,rate+(delta/dt-rate)*(1-Math.exp(-dt*8))));
+      this.roll+=delta;
+    }
+  }
+
   // Resolve the bank under all four wheels in the vehicle's own frame.
   // The road centre sample supports the tyres. The shell compresses over
   // a crest and extends in a hollow. All samples use the mesh's profile.
   stepSuspension(dt){
     const {handling:h,design}=this.vehicle,road=this.road;
     let pitch=0,roll=0,heave=0;
-    if(this.grounded&&!road.wood&&road.edgeDistance> -4){
+    if(this.grounded&&!this.rally.mesh&&!road.wood&&road.edgeDistance> -4){
       const type=this.rally.type,d=road.edgeDistance,m=road.progress*this.circuit.length;
       const base=h?.wheelbase??2*(design?.wheelbase??1),track=h?.track??1.94*(design?.width??.72);
       const fx=Math.sin(this.heading),fz=Math.cos(this.heading),side=Math.sign(road.offset);
@@ -181,6 +304,8 @@ class RallyDrive extends RaceDrive {
 
   interpolated(alpha){
     const pose=super.interpolated(alpha);
+    pose.sceneryPhysics=true;
+    pose.meshSupport=!!this.rally.mesh;
     pose.rollover=this.rally.roll??null;
     pose.rollAlpha=Math.max(0,Math.min(1,alpha));
     pose.sink=this.rally.sink??null;

@@ -10,12 +10,15 @@
 button,select,a{appearance:none;font:700 13px DM,system-ui;color:white;cursor:pointer;text-decoration:none;touch-action:manipulation;min-height:42px;padding:0 13px;border:0;border-radius:10px;background:#121926ed;display:inline-grid;place-items:center}
 .toolbar,.foot,.dock{align-items:center;position:absolute;display:flex;gap:6px;justify-content:space-between;left:10px;right:10px}
 .toolbar{top:max(10px,env(safe-area-inset-top))}.toolbar a{font-size:21px;width:43px}.dock{top:max(62px,calc(52px + env(safe-area-inset-top)));justify-content:center;pointer-events:none}
-#variation{font-weight:bold;text-align:center;border-radius:9px;background:#131923c9;padding:6px 12px;font-size:12px}
+#arrival{position:absolute;z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);width:min(310px,86%);display:grid;gap:12px;background:#0a152bef;padding:22px;color:white;border-radius:20px;text-align:center;font:800 15px DM}
+#arrival-time{font:italic 800 58px Display}#again{background:#cefc63;color:#071429;font-weight:800}#variation{font-variant-numeric:tabular-nums;font-weight:bold;text-align:center;border-radius:9px;background:#131923c9;padding:6px 12px;font-size:12px}
 #abc{background:#131923ed;border-radius:10px;padding:3px;display:flex;justify-content:center}
 #abc button{background:none;width:42px;font:800 italic 22px Display;min-height:38px;border-radius:7px}
 #abc .current,#auto.active{color:#14201a;background:#cefc63}#pause{width:42px;font-size:15px}
 .foot{bottom:max(20px,env(safe-area-inset-bottom));justify-content:space-around}.arrow,#speed{width:22%;height:clamp(44px,7.4dvh,66px);font:800 italic 32px/.8 Display;background:#131923b8;touch-action:none}
 #speed{width:29%;display:flex;gap:6px;align-items:center;justify-content:center;background:#121926ef;cursor:default}small{font:700 10px/1 DM;text-align:left;color:#8ae5ff}
+#brake{width:20%;padding:0 2px;display:flex;flex-direction:column;justify-content:center;gap:4px;height:clamp(44px,7.4dvh,66px);font:800 italic 16px/1 Display;touch-action:none;color:#ff9979;background:#171d30ed;border:1px solid #ff9778b3}
+#brake.down{background:#eb4427;color:white}#speed,.arrow{padding:0;min-width:0}#speed{font-size:clamp(23px,7.8vw,32px);gap:3px}
 .arrow.down{background:#ec4f28}.middle{position:absolute;bottom:max(103px,calc(env(safe-area-inset-bottom) + 77px));left:0;right:0;text-align:center;pointer-events:none}.middle span{background:#111721c2;font-size:12px;border-radius:7px;padding:6px 9px}
 #settings{max-height:calc(100% - 164px);overflow-y:auto;border-radius:14px;background:#101522ed;position:absolute;bottom:max(103px,calc(env(safe-area-inset-bottom) + 77px));left:7%;right:7%;padding:16px 19px;backdrop-filter:blur(16px)}
 #settings label,#settings div{display:flex;align-items:center;justify-content:space-between;margin:7px 0;gap:6px;font-size:12px}input{width:44%;accent-color:#cefc63}select{background:#303843;padding:0 10px;max-width:60%}option{color:white;background:#303843}#settings button{background:#303843;padding:0 10px}#settings input{height:28px}#settings output{min-width:36px;text-align:right}#settings p{font-size:12px;line-height:1.4;margin:7px 0;color:#c7cfde}
@@ -32,18 +35,21 @@ button,select,a{appearance:none;font:700 13px DM,system-ui;color:white;cursor:po
 <div class="toolbar"><a id="back" href="./index.html" title="Volver al atlas">←</a><div id="abc"><button>A</button><button>B</button><button>C</button></div><button id="pause" aria-label="Pausa">Ⅱ</button><button id="tune">Ajustes</button></div>
 <div class="dock"><span id="variation"></span></div>
 <div id="notice" hidden><b></b><strong></strong><small></small></div>
+<section id="arrival" hidden><span id="finish-label"></span><strong id="arrival-time"></strong><button id="again">Volver a la salida</button></section>
 <div class="middle"><span id="hint">Piloto automático · Toca para conducir</span></div>
-<div class="foot"><button id="left" class="arrow" aria-label="Girar a la izquierda">❮</button><button id="speed" aria-label="Velocidad y piloto automático"><b>000</b><small>KM/H<br><i>AUTO</i></small></button><button id="right" class="arrow" aria-label="Girar a la derecha">❯</button></div>
+<div class="foot"><button id="left" class="arrow" aria-label="Girar a la izquierda">❮</button><button id="brake" aria-label="Frenar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M4 5q-6 7 0 14m16-14q6 7 0 14m-8-10v3m0 3v.1"/></svg>FRENO</button><button id="speed" aria-label="Velocidad y piloto automático"><b>000</b><small>KM/H<br><i>AUTO</i></small></button><button id="right" class="arrow" aria-label="Girar a la derecha">❯</button></div>
 <div id="settings" hidden>
 <div><strong>Vista de carrera</strong><button id="done">Listo</button></div>
-<label id="stage" hidden>Escena<select id="scene"><option value="tramo">Cañón</option><option value="palmeral">El Palmeral · 1,5×</option><option value="macizo">Gran Macizo · 2,5×</option><option value="banderas">Banderas</option><option value="roce">Cámara · toque leve</option><option value="golpe">Cámara · choque fuerte</option><option value="lateral">Vuelco · de lado</option><option value="vuelco">Vuelco · techo</option><option value="lago">Lago</option></select></label>
+<label id="stage" hidden>Escena<select id="scene"><option value="tramo">Cañón</option><option value="palmeral">El Palmeral · 1,5×</option><option value="macizo">Gran Macizo · 2,5×</option><option value="cumbre">Paso del Atlas · 4 min</option><option value="duna">Cresta de duna</option><option value="banderas">Banderas</option><option value="roce">Cámara · toque leve</option><option value="golpe">Cámara · choque fuerte</option><option value="lateral">Impacto lateral</option><option value="vuelco">Impacto oblicuo</option><option value="lago">Lago</option></select></label>
 <label>Coche<select id="car"></select></label>
+<label id="sectors" hidden>Comenzar en<select id="section"><option value="salida">Salida · Completo</option><option value="subida">Subida al puerto</option><option value="cima">La cumbre</option><option value="bajada">Descenso</option><option value="meta">Últimos 250 m</option><option value="barranco">Caída lateral</option><option value="ladera">Ladera empinada</option></select></label>
+<label id="sand-tune">Polvo<select id="sand-mode"><option value="classic">A · Anterior</option><option value="spray" selected>B · Impulso</option></select></label>
 <label id="contrast">Huella <input id="tone" type="range" min="55" max="142" value="100"><output>100%</output></label>
 <label>Luz <input id="exposure" type="range" min="64" max="152" value="100"><output>100%</output></label>
 <label hidden>Fondo <input id="blur" aria-label="Desenfoque del fondo" type="range" min="0" max="180" value="100"><output>100%</output></label>
 <label hidden>Penumbra <input id="soft" aria-label="Suavidad de las sombras" type="range" min="0" max="170" value="100"><output>100%</output></label>
 <div><button id="auto">Auto</button><button id="clear">Sin HUD</button><button id="reset">Reiniciar</button></div>
-<p>Compara A, B o C en el mismo punto con la pausa. Gira con ← → o tocando los lados. Frena con espacio o los dos pulgares. Toca la velocidad para volver al piloto automático.</p>
+<p>Compara A, B o C en el mismo punto con la pausa. Gira con ← → o tocando los lados. Mantén FRENO, ↓, S o espacio para frenar. Al parar, mantén el freno para dar marcha atrás. Toca la velocidad para volver al piloto automático.</p>
 </div>
 </main>
 <script type="module" src="./run.js"></script></html>

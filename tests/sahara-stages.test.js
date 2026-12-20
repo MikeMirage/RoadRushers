@@ -21,7 +21,7 @@ const vehicle=VEHICLES.find(c=>c.id==='raptor'),dt=1/120
 
 const base=new Circuit(playgroundTracks().find(t=>t.id==='world-sahara'))
 
-for(const stage of saharaStages()){
+for(const stage of saharaStages().filter(s=>!s.pointToPoint)){
   const short=stage.saharaRoute==='palmeral'
   test(stage.name+' keeps the correct distance and usable timber deck at every grid width',()=>{
     for(const width of [12,14,16]){

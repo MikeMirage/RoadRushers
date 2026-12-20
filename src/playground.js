@@ -41,6 +41,7 @@ export function normalizePlayground(input={},tracks=playgroundTracks()){
     interaction:['ghost','contact'],difficulty:Object.keys(AI_LEVELS),fieldLevels:['mixed','uniform'],carCategory:CAR_CATEGORIES.map(c=>c.id)};
   for(const [key,values]of Object.entries(choices))if(values.includes(input?.[key]))options[key]=input[key];
   if(!tracks.some(t=>t.id===options.trackId))options.trackId=tracks[0].id;
+  if(tracks.find(t=>t.id===options.trackId)?.pointToPoint)options.laps=1;
   return options;
 }
 export function loadPlayground(storage){

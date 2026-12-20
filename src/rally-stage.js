@@ -47,14 +47,15 @@ export function updateStageNotice(node,drive,playing){
     return;
   }
   node.hidden=false;
-  const limit=penalty?RECOVERY_SECONDS:stage.roll?CRASH_SECONDS:OFF_COURSE_LIMIT;
+  const overturned=stage.roll?.downTime>0;
+  const limit=penalty?RECOVERY_SECONDS:overturned?CRASH_SECONDS:OFF_COURSE_LIMIT;
   const outsideLeft=OFF_COURSE_LIMIT-stage.offTime;
-  const left=penalty?stage.penaltyLeft:Math.max(0,stage.roll?Math.min(outsideLeft,limit-stage.roll.age):outsideLeft);
-  const mode=penalty?'penalty':stage.sink?'water':stage.roll?'roll':'outside';
+  const left=penalty?stage.penaltyLeft:Math.max(0,overturned?Math.min(outsideLeft,limit-stage.roll.downTime):outsideLeft);
+  const mode=penalty?'penalty':stage.sink?'water':overturned?'roll':'outside';
   if(node.dataset.mode!==mode){
     node.dataset.mode=mode;
-    node.querySelector('strong').textContent=penalty?'Penalización +'+RECOVERY_SECONDS+' s':stage.sink?'¡Al agua!':stage.roll?'¡Vuelco!':'Vuelve a la pista';
-    node.querySelector('small').textContent=penalty?'Salida automática':stage.sink||stage.roll?'Rescate automático':'Regresa antes de que se agote el tiempo';
+    node.querySelector('strong').textContent=penalty?'Penalización +'+RECOVERY_SECONDS+' s':stage.sink?'¡Al agua!':overturned?'¡Vuelco!':'Vuelve a la pista';
+    node.querySelector('small').textContent=penalty?'Salida automática':stage.sink||overturned?'Rescate automático':'Regresa antes de que se agote el tiempo';
   }
   const number=node.querySelector('b');
   const text=(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';

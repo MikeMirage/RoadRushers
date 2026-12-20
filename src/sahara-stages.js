@@ -32,12 +32,43 @@ function macizo(){
   ];
 }
 
+// One open traverse. The first two valleys lead to a switchback climb,
+// a high shelf around the massif, and a longer descent on its far side.
+// The paired half bends create an S with no net change of heading.
+function cumbre(){
+  const sweep=(a,r,h=0)=>[turn(a,r,h),turn(-2*a,r,h),turn(a,r,h)];
+  const cut=(a,r,h)=>[turn(a,r,h),turn(-a,r,h)];
+  return [
+    flat(46),...sweep(31,59),flat(20),whoops(28,.32,2),flat(39),crest(16,1.57),flat(66),
+    turn(121,55),flat(36),turn(59,46),
+    flat(51),...cut(39,54,0),flat(36),ramp(63,8),deck(56),ramp(63,-8),flat(56),
+    turn(-180,54,6),
+    ramp(88,10),...sweep(-41,64,4),ramp(98,13),flat(13),
+    turn(96,50,7),flat(31),turn(84,44,7),
+    ...cut(47,66,7),ramp(90,14),...cut(-51,72,8),ramp(85,10),
+    turn(-180,51,13),
+    ramp(98,10),...sweep(36,76,4),ramp(104,9),flat(24),
+    turn(119,65,6),turn(61,49,2),
+    flat(46),...sweep(-49,71,-1),whoops(45,.22,2),flat(32),
+    turn(-180,53,-11),
+    ramp(88,-12),...cut(-47,64,-7),flat(51),...cut(47,64,-8),ramp(75,-9),
+    turn(78,52,-6),flat(34),turn(102,49,-9),
+    ramp(113,-14),...sweep(42,62,-5),ramp(118,-14),
+    turn(-180,45,-10),
+    ramp(91,-10),...sweep(33,78,-3),flat(39),ramp(91,-9),
+    turn(105,57),turn(75,53),
+    flat(48),crest(16,1.55),flat(82),...sweep(-30,62),whoops(34,.27,2),flat(87)
+  ];
+}
+
 export function saharaStages(){
   return [
     ['palmeral','Sáhara · El Palmeral','1,5× · Puente del oasis y dunas',palmeral()],
-    ['macizo','Sáhara · Gran Macizo','2,5× · Puerto del cañón y doble salto',macizo()]
+    ['macizo','Sáhara · Gran Macizo','2,5× · Puerto del cañón y doble salto',macizo()],
+    ['cumbre','Sáhara · Paso del Atlas','Tramo lineal · Ascenso al macizo y descenso a meta',cumbre()]
   ].map(([route,name,subtitle,pieces])=>({
     ...presetConfig({id:'sahara-'+route,name,environmentTheme:'sahara',pieces}),
-    saharaRoute:route,region:'SÁHARA',subtitle,width:12,difficulty:route==='macizo'?'Avanzado':'Intermedio'
+    ...(route==='cumbre'?{closed:false,pointToPoint:true}:{}),
+    saharaRoute:route,region:'SÁHARA',subtitle,width:12,difficulty:route!=='palmeral'?'Avanzado':'Intermedio'
   }));
 }

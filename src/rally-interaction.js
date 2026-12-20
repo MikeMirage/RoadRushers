@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {registerWater,SEA,createSplash} from './rally-water.js';
-import { LOOSE_RADIUS, registerBoulders } from './rally-boulders.js';
+import { LOOSE_RADIUS, registerBoulders, isTrunk } from './rally-boulders.js';
 import { stageType } from './rally-stage.js';
 import { createRallyDamage } from './rally-car-damage.js';
 
-// The kart and its wheels read the installed terrain triangles. These
-// offsets are presentation only: never write back into drive / replay data.
+// Legacy preview poses may still need visual alignment. Simulated cars
+// already have suspension and ground heights from the fixed physics tick.
 const {clamp,smoothstep}=T.MathUtils;
 const CELL=9;
 const cell=x=>Math.floor(x/CELL);
@@ -115,12 +115,18 @@ export class RallyInteraction {
     this.maxRadius=0;
     const props=root.userData.rallyProps||[];
     this.centre=protectView(props);
-    this.unregister=registerBoulders(circuit,props);
+    this.falls=[];
+    const trunks=new Map();
+    this.unregister=registerBoulders(circuit,props,(prop,{x,z,speed,vx,vz,heading})=>{
+      const item=trunks.get(prop);
+      if(item)this.falls.push({item,drive:{x,z,speed,vx,vz,heading}});
+    });
     this.releaseWater=registerWater(circuit,this.at);
     for(const prop of props){
       if(prop.kind==='rock'&&prop.radius>=LOOSE_RADIUS)continue;
       if(!prop.pieces.length)continue;
       const entry={prop,x:prop.x,z:prop.z,y:prop.y};
+      if(isTrunk(prop))trunks.set(prop,entry);
       this.insert(entry);
       this.maxRadius=Math.max(this.maxRadius,prop.radius);
     }
@@ -137,6 +143,7 @@ export class RallyInteraction {
   align(drive){
     if(drive.sink?.falling)return drive;
     if(drive.sink)return Object.assign(this.pose,drive,{inWater:true,y:SEA,groundY:SEA,pitch:0,roll:0});
+    if(drive.meshSupport)return drive;
     if(!this.at||drive.grounded===false||drive.roadSupported===false)return drive;
     const {x,z,heading}=drive;
     if(!drive.offRoad&&drive.edgeDistance< -1)return drive;
@@ -160,9 +167,9 @@ export class RallyInteraction {
     const vx=drive.vx??fx*speed,vz=drive.vz??fz*speed;
     const theta=Math.atan2(vx,vz)+side*(p.kind==='rock'?.54:.34);
     const ax=Math.sin(theta),az=Math.cos(theta);
-    if(speed>2&&!this.moved.has(item)&&(p.kind==='palm'||p.kind==='rock'&&p.radius>=.3)){
+    if(speed>2&&!this.moved.has(item)&&p.kind==='rock'&&p.radius>=.3){
       const distance=Math.hypot(dx,dz)||1;
-      this.onBump?.(dx/distance,dz/distance,Math.min(.31,speed*(p.kind==='palm'?.011:p.radius*.016)));
+      this.onBump?.(dx/distance,dz/distance,Math.min(.31,speed*p.radius*.016));
     }
     if(p.kind==='rock'&&p.radius>=.48&&speed>3.25&&!this.moved.has(item)){
       const strength=clamp((p.radius-.28)*speed*.086,.12,.74);
@@ -259,12 +266,15 @@ export class RallyInteraction {
     this.splash?.update(drive);
     if(!(dt>0))return;
     dt=Math.min(.14,dt);
+    for(const fall of this.falls)if(!fall.item.felled)this.contact(fall.item,fall.drive);
+    this.falls.length=0;
     if(drive.rockStrike&&drive.rockStrike!==this.lastStrike){
       this.damage?.hit({...drive.rockStrike,drive});
       this.lastStrike=drive.rockStrike;
       this.onDamage?.();
     }
     const {x,z,heading}=drive;
+    this.root.userData.watchCar?.(x,z);
     const last=this.last,dist=last?Math.hypot(last.x-x,last.z-z):0;
     const contact=!drive.sink&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const continuous=contact&&last&&dist<Math.max(2,drive.speed*dt*1.65+.7);
@@ -281,6 +291,7 @@ export class RallyInteraction {
         for(const item of items){
           if(item.felled||item.cooldown>0)continue;
           const p=item.prop;
+          if(drive.sceneryPhysics&&isTrunk(p))continue;
           if((drive.y??0)>item.y+p.height+.62)continue;
           const dx=item.x-x,dz=item.z-z;
           const k=continuous&&dist>.001?clamp(((last.x-x)*dx+(last.z-z)*dz)/(dist*dist),0,1):0;
@@ -300,6 +311,7 @@ export class RallyInteraction {
     this.damage?.update(dt,drive);
   }
   reset(){
+    this.unregister.reset();this.falls.length=0;
     if(this.lastStrike||this.moved.size)this.onDamage?.();
     this.splash?.dispose();this.splash=null;
     this.lastStrike=null;this.damage?.reset();this.last=null;

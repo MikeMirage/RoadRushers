@@ -86,9 +86,11 @@ function groundField(circuit,stage) {
   const box=new THREE.Box3().setFromPoints(circuit.samples).expandByScalar(64);
   const {x:x0,z:z0}=box.min;
   // Sample the tyre path finely enough to resolve the short dune crests.
-  const step=circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
+  const mountain=circuit.config.saharaRoute==='cumbre';
+  const step=mountain?2.06:circuit.config.saharaRoute?1.55:Math.max(2.15,(box.max.x-x0)/142,(box.max.z-z0)/142);
   const w=Math.ceil((box.max.x-x0)/step)+1,h=Math.ceil((box.max.z-z0)/step)+1;
   const clear=new Float32Array(w*h).fill(46);
+  const shelf=mountain?new Float32Array(w*h):null;
   const trail=stage?new Float32Array(w*h*3):null;
   const heights=stage?new Float32Array(w*h):null;
   const dunes=circuit.config.saharaRoute?circuit.layout.sections.filter(s=>s.spec.id==='bumps'):[];
@@ -117,13 +119,19 @@ function groundField(circuit,stage) {
         clear[index]=d;
         if(wind)wind[index]=rough;
         const side=(x*dz-z*dx)/len;
+        if(shelf){
+          // The slope faces the central ridge on the ascent and switches
+          // aspect across the pass. Blend through the hairpins.
+          const face=(2*ramp(.48,.56,m/circuit.length)-1)*dz/len;
+          shelf[index]=face*Math.sign(side);
+        }
         trail[index*3]=side;trail[index*3+1]=half;
         heights[index]=p.y+t*(end.y-p.y)+slope*side+
           bankHeight(stage,d,(k+3*t)*circuit.length/circuit.count);
       }
     }
   }
-  return {x0,z0,w,h,step,clear,trail,heights,wind};
+  return {x0,z0,w,h,step,clear,trail,heights,wind,shelf};
 }
 
 // A tiny seamless tile adds directional wind ripples on dunes and broken
@@ -552,11 +560,12 @@ function makeTerrain(circuit,root,place,random) {
   const crossing=timberCrossing(circuit);
   const stage=stageType(circuit.config);
   const wet=stage==='mud'&&place.wetland!==false;
-  const {x0,z0,w,h,step,clear,trail,heights,wind}=groundField(circuit,stage);
+  const {x0,z0,w,h,step,clear,trail,heights,wind,shelf}=groundField(circuit,stage);
   const loose=new THREE.Color(stage==='snow'?'#ecf7ff':stage==='sand'?'#ffc681':'#985532');
   const {kind,coastal,city}=place,desert=kind==='desert',fjord=kind==='fjord';
   const position=new Float32Array(w*h*3),rgb=new Float32Array(w*h*3),uv=new Float32Array(w*h*2),index=[];
   const base=new THREE.Color(place.base),ridge=new THREE.Color(place.top),sand=new THREE.Color(place.sand);
+  const ridgeTint=new THREE.Color();
   const color=new THREE.Color(),cx=x0+(w-1)*step*.5,cz=z0+(h-1)*step*.5;
   const inlet=desert?circuit.at(.075,circuit.widthAt(.075)/2+23):null;
   // Sheltered coves in the sand. Project each small bay in the road's
@@ -627,6 +636,34 @@ function makeTerrain(circuit,root,place,random) {
       trail[k*3+2]=d;
       const wild=ramp(5,17,d);
       position[k*3+1]=heights[k]*(1-wild)+position[k*3+1]*wild;
+      if(shelf&&d>15){
+        // Distant, wind-cut mesas are still visible down in the ravine.
+        // Give adjacent slopes a common valley floor independent of the
+        // nearest hairpin. A level desert backdrop would read as a void.
+        const ridgeMask=ramp(115,354,-x)*(1-ramp(742,962,-x));
+        const bed=wave*11+9*Math.cos(x*.054+2.5*Math.sin(z*.067))+2.4*ripple;
+        const terrace=31+bed+10*ramp(1.2,5.1,bed)+12*ramp(9,11,bed);
+        const weight=ridgeMask*ramp(13,38,d);
+        position[k*3+1]+=weight*terrace;
+        color.lerp(ridgeTint.setHex(bed<8?0x5b4270:0xb15943),weight*(.92-.2*wave));
+      }
+      if(shelf&&heights[k]>9&&d>.55){
+        const high=ramp(9,32,heights[k]);
+        const ledge=d+.44*ripple+.35*Math.sin(z*.31-x*.27);
+        // A bench carved into stratified orange sandstone. The downhill
+        // edge has a narrow lip, then falls away to a blue-violet gorge.
+        const wall=ramp(-.32,.4,shelf[k]);
+        const cut=ramp(1.45,6.7,ledge);
+        const bands=.5+.5*Math.cos(.42*x+.38*z+1.7*ripple);
+        const strata=(2.8+bands*2.6)*cut+11*ramp(5,15,ledge)+5*ramp(14,17,ledge);
+        const drop=Math.min(heights[k]-.9,10*cut+18*ramp(5,14,ledge)+12*ramp(13,26,ledge));
+        const ridge=heights[k]+wall*strata-(1-wall)*drop;
+        const mix=high*(1-ramp(19,44,d));
+        position[k*3+1]+=mix*(ridge-position[k*3+1]);
+        const tint=wall>.5?0xbf6439:0x60405b;
+        color.lerp(ridgeTint.setHex(tint),high*cut*(.89-.14*bands));
+        color.multiplyScalar(1+high*cut*(.115*Math.sin(position[k*3+1]*2.31)-.09));
+      }
       if(cove){
         // Long bands of iron-rich sand and pale wind deposits. Keep the
         // established oasis palette, with stronger strata on the long routes.
@@ -745,6 +782,20 @@ function makeTerrain(circuit,root,place,random) {
   if(crossing){
     at.onDeck=crossing.onDeck;
     at.overChannel=(x,z)=>crossing.channel(x,z)>.01;
+  }
+  // Read the very same triangles and painted puddle mask as the road shader.
+  // A wheel can be on wet clay while the other still runs on dry dirt.
+  if(wet){
+    const p=circuit.at(.31),nx=p.normal.x,nz=p.normal.z;
+    at.puddle=(x,z,margin)=>{
+      const waves=Math.sin(x*.46+z*.16)+Math.cos(z*.73-x*.27);
+      const breath=Math.sin(z*.23+x*.21+waves*.18),wind=Math.sin(x*2.24+z*1.8+.71*waves);
+      if(margin+.158*waves+.098*breath+.044*wind>=-.16)return false;
+      const u=((x-p.x)*nx+(z-p.z)*nz)/28+.5+.0031*wind+.0089*breath;
+      const v=(-(x-p.x)*nz+(z-p.z)*nx-3)/28+.5+.012*waves;
+      const ink=poolPixels[((Math.floor(u*512)&511)+512*(Math.floor(v*512)&511))*4+3]/255;
+      return ink>.5+.14*ramp(.52,1.12,waves+.68*Math.sin(z*.17+x*.30))+.044*wind;
+    };
   }
   if(stage)root.userData.rallyAt=at;
   // Exclude the wet sand around the shallows from planted foliage.
