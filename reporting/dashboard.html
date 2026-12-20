@@ -1,0 +1,35 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoadRushers · Parte diario</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#101d36;font:16px/1.48 system-ui}header{background:#101d36;color:white;border-bottom:5px solid #315ef1}nav,main{max-width:1140px;margin:auto;padding:20px 4%}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}strong{font:italic 900 25px Arial;letter-spacing:-1px}strong:before{content:"";display:inline-block;background:repeating-linear-gradient(90deg,#69e9ca 0 6px,transparent 6px 10px);width:30px;height:18px;transform:skew(-22deg);margin-right:9px}
+select,input{font:inherit;padding:8px 12px;border:1px solid #becbd8;background:white;color:#101d36;border-radius:5px;max-width:100%}main{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:35px;padding-top:34px}h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.05em;line-height:1.04;margin:14px 0 24px;text-wrap:balance}h2{font-size:20px;margin:22px 0 9px}a{color:#234dc1;text-decoration-thickness:1px;text-underline-offset:3px}small,time{color:#516178}.ok{color:#00735d;font-weight:650}section{background:white;padding:18px 21px;border-radius:8px;margin:16px 0}section h2:first-child{margin-top:0}p{margin:6px 0 15px}video{width:100%;border-radius:13px;background:#101d36;aspect-ratio:414/800;display:block}aside{min-width:0}details{margin:14px 0}summary{cursor:pointer;font-weight:650}article{padding:13px 0;border-bottom:1px solid #cbd6e2;overflow-wrap:anywhere}article small{display:block;margin-top:4px}code{font:14px monospace}input{width:100%}#tags{display:flex;gap:14px;flex-wrap:wrap}#tags a{font-weight:650}b{color:#243d71}#list{max-height:560px;overflow:auto}aside a{display:inline-block;margin:12px 0}summary:focus-visible,a:focus-visible{outline:3px solid #315ef1} @media(max-width:760px){main{display:flex;flex-direction:column;gap:8px}aside{order:-1}video{max-height:45vh}nav{padding:14px 4%}section{padding:15px}}
+</style>
+<header><nav><strong>RoadRushers</strong><label>Parte diario &nbsp;<select aria-label="Informe" id="day"></select></label></nav></header>
+<main><div><div class="row"><time></time><a class="ok" target="_blank">✓ Pruebas, build y Pages</a></div>
+<h1></h1><div id="tags"></div>
+<section><h2>Qué cambió</h2><div id="story"></div><b>Siguiente prueba</b><div id="next"></div></section>
+<details><summary>Alcance del prototipo</summary>Progreso y recompensas locales. Multijugador real, economía conectada y compras con dinero real pendientes según el plan del equipo.</details>
+<h2 id="total"></h2><input aria-label="Filtrar cambios" placeholder="Buscar por cambio, autor o commit"><div id="list"></div></div>
+<aside><video playsinline preload="metadata" controls></video><div class="row"><a id="save" download>Descargar MP4</a><small>Voz sintética · ES</small></div><small>Grabación de la web publicada en Chrome con pantalla móvil simulada. Las etiquetas corresponden al historial local.</small></aside></main>
+<script>
+const data=/*DATA*/, $=q=>document.querySelector(q), repo='https://github.com/MikeMirage/RoadRushers/'
+function link(name,hash){const a=document.createElement('a');a.textContent=name;a.href=repo+'commit/'+hash;return a}
+function show(){
+ const r=data[$('select').selectedIndex];if(!r)return
+ $('time').textContent=new Date(r.time).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})
+ $('h1').textContent=r.title;$('.ok').href=r.checks
+ $('#tags').replaceChildren(link('main · '+r.sha.slice(0,8),r.sha),...r.tags.map(([name,hash])=>link(name+' · '+hash,hash)))
+ $('video').src=r.id+'.mp4';$('#save').href=r.id+'.mp4'
+ $('#story').replaceChildren(...r.scenes.map(([name,text])=>{const p=document.createElement('p');p.textContent=text;return p}))
+ $('#next').textContent=r.next
+ $('#total').textContent=r.commits.length+' commits '+(r.previous?'desde el parte anterior':'desde medianoche')
+ const input=$('input');input.value=''
+ input.oninput=()=>{const rows=r.commits.filter(c=>c.join(' ').toLowerCase().includes(input.value.toLowerCase()))
+ $('#list').replaceChildren(...rows.map(([hash,author,subject])=>{
+ const el=document.createElement('article'),sub=document.createElement('small');sub.append(link(hash.slice(0,8),hash),' · '+author);el.append(subject,sub);return el
+ }));if(!rows.length)$('#list').textContent='Sin cambios para mostrar.'}
+ input.oninput()
+}
+data.forEach((r,i)=>$('select').add(new Option(r.date+' · '+r.sha.slice(0,7),i)))
+$('select').onchange=show;show()
+</script></html>

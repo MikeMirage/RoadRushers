@@ -1,0 +1,55 @@
+{
+  "revision": "eb15833",
+  "title": "Cartas, taller y pase gratuito",
+  "next": "Probar en un teléfono el recorrido de abrir un sobre, mejorar el coche y volver a competir.",
+  "scenes": [
+    [
+      "Garaje",
+      "Hoy en Pocket Racing League, el garaje reúne cincuenta y cuatro coches. Al elegir uno de los nuestros, podemos verlo en tres dimensiones.",
+      [
+        [
+          2,
+          96,
+          293
+        ]
+      ],
+      "Velocidad"
+    ],
+    [
+      "Taller",
+      "En el taller, la vista previa permite comparar la siguiente mejora antes de gastar cartas. El último cambio también añade una celebración al instalar la pieza.",
+      [
+        [
+          0.5,
+          67,
+          696
+        ]
+      ],
+      "Motor"
+    ],
+    [
+      "Sobres",
+      "La tienda del prototipo ofrece sobres de distintos tamaños. El pequeño incluye seis cartas y cuesta ciento cincuenta créditos del juego.",
+      [
+        [
+          0.5,
+          363,
+          770
+        ]
+      ],
+      "TIENDA"
+    ],
+    [
+      "Pase de temporada",
+      "El pase gratuito avanza al completar carreras. Aquí vemos los primeros premios. La economía sigue siendo local, sin pagos reales ni multijugador en línea.",
+      [
+        [
+          0.4,
+          287,
+          770
+        ]
+      ],
+      "SEASON PASS"
+    ]
+  ]
+}
