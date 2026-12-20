@@ -22,8 +22,8 @@ index 8b404f7..99ead98 100644
 @@ -11,5 +13,5 @@ const preset=id=>presetConfig(KIT_PRESETS.find(p=>p.id===id));
  const base=id=>({...preset(id),width:12});
  export function currentCourses(){
--  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses()];
-+  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),lombardiaCourse(),...pocketTracks()];
+-  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),...icelandCourses()];
++  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),...icelandCourses(),lombardiaCourse(),...pocketTracks()];
  }
 
 diff --git a/src/developer.js b/src/developer.js
@@ -41,7 +41,7 @@ index 96dc7c7..61a4db9 100644
 -  const route=study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
 +  const pocket=pocketCourse(trackId);
 +  const route=pocket?{track:pocket}:trackId===LOMBARDIA_ID?{track:lombardiaCourse()}:study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
-   if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(brasilSections[route.track.brasil]??fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
+   if(!route||sector&&(!route.track.pointToPoint&&!route.track.iceland||!Object.hasOwn(icelandSections[route.track.iceland]??brasilSections[route.track.brasil]??fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
    const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
 @@ -70,5 +73,11 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,optio
    trial.settings.mode='race';
@@ -59,8 +59,8 @@ index 96dc7c7..61a4db9 100644
 @@ -76,5 +85,5 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,optio
  export function developerLink(){
    return `<button type="button" class="dev-link" data-journey-nav="developer">
--    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
-+    ${clubIcon('road-horizon')}<strong>Developer</strong><span>GP Pocket · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
+-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Islandia · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
++    ${clubIcon('road-horizon')}<strong>Developer</strong><span>GP Pocket · Islandia · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
  }
 
 @@ -144,4 +153,23 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
@@ -85,7 +85,7 @@ index 96dc7c7..61a4db9 100644
 +      </button>
 +      ${raceButton({id:LOMBARDIA_ID,track:lombardiaCourse()})}
 +    </section>
-     ${[costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
+     ${[arenas,valle,lava,aurora,costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
        <button type="button" data-dev-track="${run.id}">
 diff --git a/src/economy-config.js b/src/economy-config.js
 index 7bd35df..d32df47 100644
@@ -406,13 +406,13 @@ index c97442c..8f27803 100644
 @@ -50,5 +52,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
    const map=circuitPreview(chosen.config||track,{adaptive:true});
    const forecast=WEATHER[options.weather==='track'?track.weather:options.weather]?.name||'Despejado';
--  const location=track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
-+  const location=track.pro?track.subtitle:track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
+-  const location=track.iceland||track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
++  const location=track.pro?track.subtitle:track.iceland||track.japan||track.brasil?track.subtitle:track.sweden==='mill'?'Bosque · Asfalto, grava y tierra':track.sweden?'Circuito mixto · 1 vuelta · 2 min 30 s':track.nord?'Tramo lineal · 3–4 min':track.pointToPoint?'Tramo lineal · ≈ 4 min':rally?'Rally · '+terrain:track.gp?`${track.gp.country} · ${track.gp.inspiration}`:(track.region||'PRL').split(' · ')[0];
    return `<section id="club-setup" class="club-setup hidden" role="dialog" aria-modal="true" aria-labelledby="club-setup-title">
      <div class="club-setup-card race-setup-screen ${all?'test-setup-screen':''}">
 @@ -57,5 +59,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
        <section class="setup-circuit setup-body ${all||step==='circuit'?'':'hidden'}" data-setup-step="circuit" aria-label="Elegir circuito">
-         <div class="setup-circuit-selector">${select('trackId',stepNames[0],tracks.map(t=>[t.id,`${t.name}${t.pointToPoint&&!t.japan&&!t.brasil?' · 4 min':''}${t.editorError?' · Revisar en editor':''}`]))}
+         <div class="setup-circuit-selector">${select('trackId',stepNames[0],tracks.map(t=>[t.id,`${t.name}${t.pointToPoint&&!t.iceland&&!t.japan&&!t.brasil?' · 4 min':''}${t.editorError?' · Revisar en editor':''}`]))}
 -        ${rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
 +        ${track.pro?`<p class="setup-rally-rule"><b>Boxes · B</b> Con un 70 % de daño, solicita reparación antes de la próxima entrada o quedarás fuera de carrera.</p>`:rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
          <div class="setup-map-panel" role="img" aria-label="Trazado de ${esc(track.name)}"><div class="setup-map-svg">${map.svg}</div></div>
@@ -420,8 +420,8 @@ index c97442c..8f27803 100644
 @@ -85,5 +87,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
 
  // Rendered with the game's road, scenery and vehicles. Custom tracks keep their own SVG.
--const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
-+const coursePhotos=new Set('prl-lombardia-v1 aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
+-const coursePhotos=new Set('aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama iceland-arenas iceland-valle iceland-lava iceland-aurora puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
++const coursePhotos=new Set('prl-lombardia-v1 aserradero faro gp-albert-park-compact-v1 gp-austin-compact-v1 gp-interlagos-compact-v1 gp-monaco-compact-v1 gp-monza-compact-v1 gp-silverstone-compact-v1 gp-spa-compact-v1 gp-suzuka-compact-v1 kit-club-v1 kit-eight-v1 kit-gallery-v2 kit-granprix-v2 kit-jump-school-v3 kit-mixed-v2 kit-mountain-v2 kit-rally-v1 kit-speedway-v2 kit-spirals-v2 lawson-superstar-v1 norway-cascade norway-eight norway-sunrise sweden-skog sweden-mill fuji-lake fuji-pass fuji-train brasil-costa brasil-quedas brasil-lama iceland-arenas iceland-valle iceland-lava iceland-aurora puerto world-amalfi world-bund world-grandprix world-norway world-pyrenees world-reunion world-sahara world-tokyo world-woodland'.split(' '));
  const briefs=new WeakMap();
  export function previewRacers(options,tracks,seed,state){
 @@ -121,4 +123,5 @@ export function mountCarCollection(setup,options,league,progress,open,tracks,see
@@ -442,8 +442,8 @@ index 76a8f2d..ca423aa 100644
 @@ -15,5 +17,5 @@ export function availableRaceTracks(current){
    const tracks=[...TRACKS,...KIT_PRESETS.map(presetConfig),...COMMUNITY_TRACKS],base=current.raceBaseConfig||current;
    tracks.splice(tracks.findIndex(t=>t.id==='world-sahara')+1,0,...saharaStages());
--  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses());
-+  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),lombardiaCourse(),...pocketTracks());
+-  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),...icelandCourses());
++  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),...icelandCourses(),lombardiaCourse(),...pocketTracks());
    // Give dune and snow stages room for a pack. Explicit practice
    // widths are resolved later by makeRaceTrack, including custom layouts.
 diff --git a/src/race.js b/src/race.js

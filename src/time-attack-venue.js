@@ -1,3 +1,4 @@
+import {icelandScene} from './iceland-scene.js';
 import {brasilScene} from './brasil-scene.js';
 import {fujiScene} from './fuji-scene.js';
 import {swedishForestScene} from './swedish-forest.js';
@@ -365,7 +366,8 @@ export function buildVenueBackdrop(circuit,place=rallyLocation(circuit.config)) 
   const random=randomSequence(Math.round(circuit.length*100));
   const root=new THREE.Group();root.name='time-attack-venue';
   root.userData.clock={value:0};
-  if(circuit.config.brasil)brasilScene(circuit,root,random);
+  if(circuit.config.iceland)icelandScene(circuit,root,random);
+  else if(circuit.config.brasil)brasilScene(circuit,root,random);
   else if(circuit.config.japan)fujiScene(circuit,root,random);
   else if(circuit.config.sweden)swedishForestScene(circuit,root,random);
   else furnish(circuit,root,place,random);
@@ -388,6 +390,6 @@ export function buildTimeAttackVenue(world,circuit) {
   world.environment.add(root);
   root.updateMatrixWorld(true);
   root.traverse(node=>{node.matrixAutoUpdate=false;});
-  if(circuit.config.nordLoop||circuit.config.spring||circuit.config.sweden||circuit.config.japan||circuit.config.brasil)world.occlusion?.bind(root,circuit);
+  if(circuit.config.nordLoop||circuit.config.spring||circuit.config.sweden||circuit.config.japan||circuit.config.brasil||circuit.config.iceland)world.occlusion?.bind(root,circuit);
   return update;
 }

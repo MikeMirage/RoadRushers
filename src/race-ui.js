@@ -1,5 +1,6 @@
 import {brasilCourses} from './brasil-stage.js';
 import {fujiCourses} from './fuji-stage.js';
+import {icelandCourses} from './iceland-stage.js';
 import {swedishForest,millLoop} from './sweden-stage.js';
 import {saharaStages} from './sahara-stages.js';
 import {winterPass,winterLoop,firstLight} from './winter-pass.js';
@@ -14,7 +15,7 @@ import { COMMUNITY_TRACKS } from './community-tracks.js';
 export function availableRaceTracks(current){
   const tracks=[...TRACKS,...KIT_PRESETS.map(presetConfig),...COMMUNITY_TRACKS],base=current.raceBaseConfig||current;
   tracks.splice(tracks.findIndex(t=>t.id==='world-sahara')+1,0,...saharaStages());
-  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses());
+  tracks.splice(tracks.findIndex(t=>t.id==='world-norway')+1,0,winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses(),...icelandCourses());
   // Give dune and snow stages room for a pack. Explicit practice
   // widths are resolved later by makeRaceTrack, including custom layouts.
   for(const track of tracks){
