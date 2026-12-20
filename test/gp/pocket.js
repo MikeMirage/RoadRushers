@@ -1,5 +1,5 @@
 import {pocketTracks} from '../../src/pocket-gp.js';
-import cars from './coches.json' with {type:'json'};
+import cars from 'virtual:prl-gp-cars';
 
 const el=id=>document.getElementById(id);
 const tracks=pocketTracks(),url=new URL(location.href),form=el('grid');
@@ -31,7 +31,7 @@ function show(index){
   el('name').textContent=t.name;
   el('name').classList.toggle('long',t.name.length>13);
   el('region').innerHTML=`<b>${fmt(cursor+1)} / ${tracks.length}</b> ${p.region}`;
-  el('distance').textContent=length(t)+' · '+p.turns.length+' curvas · Boxes';
+  el('distance').textContent=length(t)+' · '+p.turns.length+' curvas · '+p.relief+' m de desnivel';
   el('note').textContent=p.note;
   el('track').value=t.id;
   el('map').innerHTML=trace(t);

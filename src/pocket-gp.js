@@ -12,7 +12,8 @@ export const gpHeight=(gp,x,z)=>{
 function build(row,index){
   const [slug,name,region,note,theme,rise,width,vertices]=row;
   const xmax=Math.max(...vertices.map(p=>p[0]));
-  const gp={slug,theme,note,region,rise,roll:Math.PI/(xmax*(index%3===0?.68:.84)),
+  const crest=theme==='canyon'?.87:index%3===0?.68:.84;
+  const gp={slug,theme,note,region,rise,roll:Math.PI/(xmax*crest),
     wave:tau/(420+(index%4)*57),phase:index*1.92,seed:7169+233*index};
   const points=[[0,0]],turns=[];
   let metres=0,last=points[0];
@@ -46,13 +47,16 @@ function build(row,index){
   }
   line(0,0);points.pop();
   const L=metres,curves=[],runoff=[],tyres=[],braking=[],boards=[];
-  const widths=[[0,12],[115/L,12]];
+  // Keep the garage wall and grid on their 12 m apron. Open a second
+  // line before heavy braking, then ease back in through the tighter arcs.
+  const widths=[[0,12],[74/L,12]];
   for(const [i,t] of turns.entries()){
     const {start,end,r,side}=t;
     const room=start-(turns[i-1]?.end??turns.at(-1).end-L);
     const middle=(start+end)/2;
     curves.push([start,end,side]);
-    if(start>119&&end<L-180)widths.push([middle/L,r<37?Math.max(width-1,12):width]);
+    if(room>85&&start>130)widths.push([(start-39)/L,Math.min(17,width+1)]);
+    widths.push([middle/L,r<37?Math.max(width-1,14):width]);
     if(Math.abs(t.angle)>.45){
       runoff.push([start-3,end+3,-side,Math.min(4,r*.085)]);
       if(r<60)tyres.push([middle-8,middle+9,-side]);
@@ -65,6 +69,7 @@ function build(row,index){
   }
   widths.push([1-175/L,12],[1,12]);
   gp.length=Math.round(L);
+  gp.relief=Math.round(Math.max(...points.map(([x,z])=>gpHeight(gp,x,z))));
   gp.turns=turns.map(t=>({s:(t.start+t.end)*.5,r:t.r,side:t.side}));
   const pro={name,width:12,grid:{back:45,aim:85},slope:0,
     pit:{entry:-214,wall:-138,box:-6,end:52,exit:116,lane:-12,fast:-9.1,limit:60},
