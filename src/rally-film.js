@@ -1,6 +1,7 @@
 import {Vector3} from 'three';
 import {AutoBox} from '../studio/p2/gearbox.js';
 import {FINISH_CROSS,FINISH_CUT,FINISH_DURATION,slideToBoard,finishCamera} from './rally-finish.js';
+import {HelicopterCamera} from './helicopter-camera.js';
 import {RallyTape} from './rally-tape.js';
 import {flareBeats} from './rally-jets.js';
 import {rallyFestival} from './rally-festival.js';
@@ -20,9 +21,11 @@ export class RallyFilm{
     this.eye=new Vector3();this.target=new Vector3();
     const panel=document.createElement('aside');
     this.panel=panel;panel.className='rally-screen';panel.setAttribute('aria-label','Retransmisión del rally');panel.hidden=true;
-    panel.innerHTML='<div><b></b><time></time></div><footer><progress max="1"></progress><button type="button" data-film="pause">Pausa</button><button type="button" data-film="close">Ver resultados</button></footer>';
+    panel.innerHTML='<div><b></b><time></time><button type="button" data-film="camera" aria-label="Fijar cámara de helicóptero" aria-pressed="false">Helicóptero</button></div><footer><progress max="1"></progress><button type="button" data-film="pause">Pausa</button><button type="button" data-film="close">Ver resultados</button></footer>';
     this.meter=panel.querySelector('progress');
-    this.resume=panel.querySelector('button');
+    this.resume=panel.querySelector('[data-film=pause]');
+    this.cameraButton=panel.querySelector('[data-film=camera]');
+    this.cameraButton.onclick=()=>this.toggleFlight();
     this.timer=panel.querySelector('time');
     this.resume.onclick=()=>this.toggle();
     panel.querySelector('[data-film=close]').onclick=()=>this.stop();
@@ -41,6 +44,10 @@ export class RallyFilm{
     this.mode=mode;this.time=0;this.paused=false;this.done=onEnd;this.anchor=null;
     this.arrival=mode==='arrival';this.panel.hidden=false;
     this.panel.querySelector('b').textContent=this.arrival?'META':'REPETICIÓN';
+    this.aerial=false;
+    this.flight?.reset();
+    this.cameraButton.hidden=this.arrival||!!this.reduced;
+    this.cameraButton.setAttribute('aria-pressed','false');
     this.timer.textContent=this.arrival?'':label(0);
     this.meter.hidden=this.arrival;this.resume.textContent='Pausa';
     document.body.dataset.rallyFilm=mode;
@@ -54,6 +61,11 @@ export class RallyFilm{
       this.world.driftEffects?.reset();
     }else this.world.resetDrivingEffects();
     this.panel.querySelector('[data-film=close]').focus({preventScroll:true});
+  }
+  toggleFlight(){
+    if(this.mode!=='replay'||this.reduced)return;
+    this.aerial=!this.aerial;
+    this.cameraButton.setAttribute('aria-pressed',String(this.aerial));
   }
   toggle(){
     if(!this.mode)return;
@@ -174,7 +186,16 @@ export class RallyFilm{
       }
     }else{
       const t=this.time,index=Math.floor(t/3.8),u=t/3.8-index;
-      const shot=index%5;
+      // Two beats give the aircraft room to arc through the bend. The
+      // operator can lock this view at any point without seeking the tape.
+      const slot=index%6;
+      if(this.mode==='replay'&&(this.aerial||slot===2||slot===3)){
+        this.flight??=new HelicopterCamera();
+        if(this.time<this.lastFlight||this.time-this.lastFlight>.25)this.flight.reset();
+        this.lastFlight=this.time;
+        return this.flight.update(this.paused?0:this.delta,p,aspect,this.world.rally?.at);
+      }
+      const shot=this.mode==='replay'?(slot>=4?slot-2:slot):index%5;
       if(p.rollover||p.sink){
         move(pos,8*portrait,6,-10*portrait);fov=48;
       }else if(shot===1||shot===3){

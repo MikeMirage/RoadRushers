@@ -20,7 +20,6 @@ const rewardIcon=p=>p.gift?'garage':p.cards?'card':'coin';
 const rewardLabel=p=>p.gift?'Coche':p.cards?'×'+p.cards:p.credits;
 const badge=label=>`<span class="pilot-kicker">${esc(label)}</span>`;
 const launch=(label,attrs)=>`<button type="button" class="pilot-launch" ${attrs}>${esc(label)}${clubIcon('arrow-right')}</button>`;
-const invitationArt=invitation=>invitation.trackId==='aserradero'?'meta/home-suzuka.jpg':'club/coastal-paddock.webp';
 
 export function routeSummary(league,m){
   const s=league.state;
@@ -126,7 +125,7 @@ export function dailyContents(league){
     ${canClaim?launch('Recoger '+awardName(reward),'data-get-gift="'+day+'"'):''}
     ${canClaim&&reward.cards?`<p>Cartas para ${esc(modelName(league.state.focus))}</p>`:''}
   </div><section class="pilot-event">
-    <img src="${art(invitationArt(invitation))}" alt="">${emblem(invitation.completed?'check':'invite',36)}${badge(invitation.completed?'Evento completado':'Invitación · Solo hoy')}
+    <img src="${art(invitation.art)}" alt="">${emblem(invitation.completed?'check':'invite',36)}${badge(invitation.completed?'Evento completado':'Invitación · Solo hoy')}
     <h3>${invitation.title}</h3>
     <p>${invitation.track} · 1 vuelta · 3 rivales IA</p>
     <b>${invitation.completed?'Ya has ganado el extra de hoy.':'Termina y gana '+invitation.bonus+' CR extra.'}</b>

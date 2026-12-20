@@ -12,9 +12,9 @@ export function readCalendar(value){
 }
 
 const events=[
-  ['puerto','Sprint del Puerto','Curvas del Puerto','club/coastal-paddock.webp'],
-  ['aserradero','Desafío del bosque','Lazos del Aserradero','club/studio-backdrop.webp'],
-  ['faro','Copa del Faro','Horquillas del Faro','club/coastal-paddock.webp']
+  ['world-sahara','Sprint del oasis','Vuelta al oasis','courses/world-sahara.webp'],
+  ['world-norway','Desafío del fiordo','Fiordo de invierno','courses/world-norway.webp'],
+  ['norway-eight','Copa boreal','Ocho boreal','courses/norway-eight.webp']
 ];
 
 export function prizeCar(s,level=null){
@@ -49,4 +49,3 @@ export function deliverCar(s,id){
   s.owned.push(id);
   s.levels[id]=1;
 }
-

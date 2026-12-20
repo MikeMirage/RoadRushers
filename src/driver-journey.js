@@ -10,7 +10,7 @@ export const currentLevel=s=>LEAGUES.filter(l=>s.opened.includes(l.id)).at(-1)||
 export const awardName=p=>p.gift?modelName(p.gift):p.credits?p.credits+' CR':'+'+p.cards+' cartas';
 
 // The learner uses the normal free-race contract. No alternate rewards or saves.
-export function freeGrid(vehicleId,trackId='puerto'){
+export function freeGrid(vehicleId,trackId='world-sahara'){
   return {vehicleId,trackId,mode:'race',count:4,laps:1,difficulty:'novice',
     carCategory:'same-model',weather:'clear',surface:'track',pace:'normal',
     width:'original',interaction:'contact',fieldLevels:'uniform'};

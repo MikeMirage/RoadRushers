@@ -1,4 +1,5 @@
-import {playgroundTracks,resolvePlayground} from './playground.js';
+import {currentCourses,forestStudies,studyLayout} from './course-roster.js';
+import {resolvePlayground} from './playground.js';
 import {atlasSections} from './sahara-stages.js';
 import {winterSections,springSections} from './winter-pass.js';
 import {circuitPreview} from './circuit-preview.js';
@@ -22,7 +23,7 @@ const routes=[
 let menu;
 export function developerCourses(){
   if(!menu){
-    const presets=playgroundTracks();
+    const presets=currentCourses();
     menu=routes.map(([id,description])=>{
       const track=presets.find(t=>t.id===id);
       const {length,svg}=circuitPreview(track);
@@ -34,20 +35,21 @@ export function developerCourses(){
 
 // Only built-in courses enter this mode. Never consume a league entry, use a
 // custom track with a colliding id, or replace the player's usual grid.
-export function developerPractice(trackId,sector,vehicleId){
-  const route=developerCourses().find(r=>r.id===trackId);
+export function developerPractice(trackId,sector,vehicleId,options={}){
+  const study=forestStudies().find(s=>s.track.id===trackId);
+  const route=study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
   if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(route.track.spring?springSections:route.track.nord?winterSections:atlasSections,sector)))return null;
   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
     camera:'chase-high',weather:'track',surface:'track',width:'original',pace:'normal',laps:1},[route.track]);
   if(prepared.error||prepared.settings.vehicle.id!==vehicleId)return null;
-  return {settings:prepared.settings,title:route.title,sector};
+  return {settings:prepared.settings,title:route.title??route.track.name,sector,look:route.look};
 }
 
 // Keep this local field out of league entries, prizes and saved presets.
 // Four distinct rally bodies let the renderer batch by model on mobile.
-export function developerRace(trackId,vehicleId,rivals=15,qualifying=false){
+export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,options={}){
   if(!trialFields.includes(rivals))return null;
-  const trial=developerPractice(trackId,null,vehicleId);
+  const trial=developerPractice(trackId,null,vehicleId,options);
   if(!trial)return null;
   trial.settings.mode='race';
   Object.assign(trial.settings.raceRules,{count:rivals+1,qualifying,laps:qualifying||trial.settings.track.pointToPoint?1:3,interaction:qualifying?'ghost':'contact',
@@ -57,10 +59,10 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false){
 
 export function developerLink(){
   return `<button type="button" class="dev-link" data-journey-nav="developer">
-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara y Noruega · ${routes.length} pistas WIP</span>${clubIcon('caret-right')}</button>`;
+    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara · Noruega · Bosque · Selva</span>${clubIcon('caret-right')}</button>`;
 }
 
-export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false){
+export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={}){
   const cars=garageSections(VEHICLES,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':'3 vueltas'} ${clubIcon('arrow-right')}</button>
@@ -78,6 +80,31 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
       <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>
     </button>
+    <details class="dev-studies">
+      <summary>Bosque y selva <small>3 trazados WIP</small></summary>
+      ${forestStudies().map(({track,label,description,looks})=>{
+        const {id}=track,state=studies[id]??{};
+        const {length}=circuitPreview(track);
+        return `<section class="dev-atlas dev-study">
+          <button type="button" data-dev-track="${id}">
+            <img class="dev-art" src="${base}assets/prl/courses/${id}.webp" alt="">
+            <span>${label} · ${length} km</span>
+            <strong>${track.name}</strong>
+            <small>${description}</small>
+            <b>Práctica libre ${clubIcon('arrow-right')}</b>
+          </button>
+          <div class="dev-look">
+            ${looks?`<label>Escenario<select data-study-art aria-label="Escenario de ${label}">${looks.map((name,i)=>
+              `<option value="${'abc'[i]}" ${state.art==='abc'[i]?'selected':''}>${'ABC'[i]} · ${name}</option>`).join('')}</select></label>`:''}
+            <label>Ancho<select data-study-width aria-label="Ancho de ${label}">
+              <option value="12">12 m fijos</option>
+              <option value="original" ${state.width==='original'?'selected':''}>${looks?'10 m':'10–13,2 m'} original</option>
+            </select></label>
+          </div>
+          ${raceButton({id,track})}
+        </section>`;
+      }).join('')}
+    </details>
     <section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${loop.id}">
         <img class="dev-art" src="${base}assets/prl/courses/norway-eight.webp" alt="">

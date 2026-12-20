@@ -19,6 +19,16 @@ body[data-rally-grid] #countdown:not(.hidden){
 body[data-rally-film="arrival"] .rally-screen>div{visibility:hidden}
 .rally-screen>div{display:flex;align-items:center;gap:12px;text-shadow:0 1px 5px #142539}
 .rally-screen time{font-variant-numeric:tabular-nums}
+.rally-screen [data-film=camera]{
+  margin-left:auto;min-height:44px;padding:0 12px;background:#091626bd;border:1px solid #fff6;
+  color:white;border-radius:9px;text-transform:uppercase;cursor:pointer;touch-action:manipulation;
+  font:italic 800 17px/1 'Barlow Condensed',sans-serif
+}
+.rally-screen [data-film=camera][aria-pressed=true]{background:#d6ff3a;color:#14202f;border-color:#d6ff3a}
+@media(max-width:365px){
+  .rally-screen>div{gap:7px}
+  .rally-screen [data-film=camera]{padding:0 7px;font-size:15px}
+}
 .rally-screen footer{display:flex;align-items:center;gap:10px;width:min(540px,100%);align-self:center;justify-content:space-between;flex-wrap:wrap}
 .rally-screen progress{flex-basis:100%;height:5px;accent-color:#36caff;width:100%}
 .rally-screen footer button{

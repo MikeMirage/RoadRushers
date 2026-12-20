@@ -313,7 +313,7 @@ export class World {
       this.underpassMarker.rotation.set(-Math.PI/2-road.pitch,road.heading,road.bank||0,'YZX');
       this.underpassMarker.rotateZ(drive.heading-road.heading);
     }
-    const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit);
+    const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit,this.rally?.at);
     const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
     // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
     // same screen-space response at portrait zoom and in the chase cameras.
@@ -321,6 +321,7 @@ export class World {
     const offset=this.cameraRig.drivingOffset(drive,running&&!this.rallyFilm?.mode,rig.contactOffset);
     this.camera.position.copy(rig.position).addScaledVector(offset,shake);
     this.camera.lookAt(rig.look.x+offset.x*shake,rig.look.y+offset.y*shake,rig.look.z+offset.z*shake);
+    if(rig.bank)this.camera.rotateZ(rig.bank);
     if(this.camera.fov!==rig.fov){this.camera.fov=rig.fov;this.camera.updateProjectionMatrix();}
     this.cameraReady=true;
     this.camera.updateMatrixWorld();

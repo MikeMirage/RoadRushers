@@ -53,7 +53,8 @@ export function setRallyLight(world,weather) {
   // The far field falls out of focus but the car and the next apex stay sharp.
   world.renderPipeline?.setLens(pines?1.86:jungle?1.16:dunes?1.12:kind==='fjord'?1.06:0);
   world.penumbra=pines?.245:jungle?.29:dunes?.104:kind==='fjord'?.118:0;
-  sun.shadow.radius=1;
+  // A comparison with a night or volcanic study may have changed the bias.
+  sun.shadow.radius=1;sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;
   Object.assign(sun.shadow.camera,{left:-48,right:48,top:48,bottom:-48,far:230});
   sun.shadow.camera.updateProjectionMatrix();
   // Sun, upper and lower hemisphere, haze, key strength, fill, X/Y/Z, exposure.

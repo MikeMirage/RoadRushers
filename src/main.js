@@ -60,6 +60,7 @@ import { mountEnvironmentPanel } from './environment-panel.js';
 import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import { winterPracticeSection } from './winter-pass.js';
 import {prepareRivalDetail} from './rival-detail.js';
+import {forestStudies,playerCourses} from './course-roster.js';
 import {developerMenu,developerPractice,developerRace} from './developer.js';
 import './developer.css';
 import {RallyFilm} from './rally-film.js';
@@ -541,13 +542,15 @@ if(!league.owns(playgroundOptions.vehicleId))playgroundOptions.vehicleId=league.
 playgroundOptions.ownedVehicleIds=league.state.owned;
 const linkedTrack=launchParams.get('track');
 const linkedCourse=linkedTrack&&playgroundTracks(undefined,storage).find(t=>t.id===linkedTrack);
+const linkedStudy={art:launchParams.get('art')??'a',width:launchParams.get('width')??'12'};
+const devStudies=linkedTrack&&forestStudies().some(s=>s.track.id===linkedTrack)?{[linkedTrack]:linkedStudy}:{};
 if(linkedCourse)Object.assign(playgroundOptions,{trackId:linkedCourse.id,width:'original'});
 // An explicit practice link uses the normal start grid and lap timer. It never
 // enrolls the player or writes a new default session to their saved settings.
 const linkedPractice=linkedCourse&&launchParams.get('play')==='practice'&&!testingWithAI;
 const linkedQualifying=launchParams.get('play')==='qualifying';
 const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
-  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying):null;
+  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
 if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
   camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
 let preferences=loadPreferences(storage),preferencesOpen=false,preferencesTab='game',preferencesFocus,preferencesContext='settings';
@@ -569,10 +572,10 @@ const splitHUD=document.createElement('div');splitHUD.id='time-attack-split';spl
 const raceHUD=mountTimeAttackHUD(splitHUD);
 const timeAttackRestart=document.createElement('button');timeAttackRestart.type='button';timeAttackRestart.id='time-attack-restart';timeAttackRestart.innerHTML=clubIcon('arrow-clockwise')+'<span>Reiniciar</span>';timeAttackRestart.title='Reiniciar (R)';timeAttackRestart.setAttribute('aria-label','Reiniciar intento de contrarreloj');timeAttackRestart.hidden=true;timeAttackRestart.addEventListener('click',()=>reset());document.body.append(timeAttackRestart);
 let ghostRecorder,ghostLap=null;
-const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId);
+const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId,linkedStudy);
 const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playgroundTracks(undefined,storage));
 const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
-if((directPractice||linkedRace)&&launchParams.get('camera')==='chase-rally')settings.camera='chase-rally';
+if((directPractice||linkedRace)&&['chase-rally','helicopter'].includes(launchParams.get('camera')))settings.camera=launchParams.get('camera');
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
 let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
 let workbench,kitFocus,touchControls,mouseControls,rallyRescue,garageContext='session',garageSurface=null;
@@ -996,7 +999,7 @@ function refreshPlayground(){
     const passOffset=hub.querySelector('.pass-road')?.scrollTop;
     const dev=journeyView==='developer',pad=dev||['home','pass','store'].includes(journeyView);
     hub.innerHTML=dev?`<section id="playground-form" class="journey-home" data-journey-content data-journey-view="developer">
-      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry)}</section>`
+      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry,devStudies)}</section>`
       :pad?paddock(league,journeyView,workshopCar()):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
       : renderJourneyHub({club,flat:world?.flat,events:TIME_ATTACK_EVENTS,selectedId:selectedTimeAttackId,records,journey,view:journeyView,touchMode:preferences.touchMode,paintId,paintSaved,ready,saveAvailable:timeAttackProgress.saveAvailable});
@@ -1035,7 +1038,8 @@ function refreshPlayground(){
   }
   if(hub.querySelector('[data-league-thumbnail]'))paintLeagueCollection();
   else leagueThumbnailObserver?.disconnect();
-  for(const detail of hub.querySelectorAll('details'))detail.open=opened.includes(detail.className);
+  for(const detail of hub.querySelectorAll('details'))detail.open=opened.includes(detail.className)||
+    (detail.classList.contains('dev-studies')&&(launchParams.get('grupo')==='bosque'||Object.keys(devStudies).length>0));
   const area=hub.querySelector('.setup-body:not(.hidden)');if(area)area.scrollTop=scroll;
   if(setupOpen){showSetup(setupStep,false);if(testSetup)hub.querySelector('.test-setup-screen').scrollTop=testScroll;}
   const vehicle=VEHICLES.find(v=>v.id===playgroundOptions.vehicleId);
@@ -1050,6 +1054,11 @@ function syncHomeCarSelection(){
 }
 function showSetup(step='circuit',focus=true){
   if(raceLaunching)return;
+  const pool=playgroundTracks(settings.track,storage);
+  const choices=eventPreparation||quickBriefing?pool:playerCourses(pool);
+  if(!choices.some(t=>t.id===playgroundOptions.trackId)){
+    Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
+  }
   const previousStep=setupStep,wasOpen=setupOpen,testScroll=testSetup?document.querySelector('.test-setup-screen')?.scrollTop||0:0;
   if(!setupOpen)setupFocus=document.activeElement;
   setupStep=testSetup?'car':SETUP_STEPS.includes(step)?step:'circuit';setupOpen=true;
@@ -1061,7 +1070,7 @@ function showSetup(step='circuit',focus=true){
   }
   playgroundOptions.ownedVehicleIds=raceSetupVehicles().map(v=>v.id);
   const sheet=$('club-setup');if(!sheet)return;
-  sheet.outerHTML=renderRaceSetup(playgroundOptions,playgroundTracks(settings.track,storage),{step:setupStep,ready:state!=='loading',all:testSetup});
+  sheet.outerHTML=renderRaceSetup(playgroundOptions,choices,{step:setupStep,ready:state!=='loading',all:testSetup});
   const setup=$('club-setup');
   if(testSetup)setup.querySelector('#club-setup-title').textContent='Carrera personalizada';
   for(const option of setup.querySelectorAll('[data-playground=theme] option'))option.textContent=option.value==='grass'?'Hierba':'Clásico';
@@ -1104,7 +1113,7 @@ function showSetup(step='circuit',focus=true){
     const event=eventPreparation&&league.event(eventPreparation.id);
     const progress=event?entryProgress(league,event):'';
     const seed=(event&&entryFor(league,event.id)?.seed)||league.state.stats.races+1;
-    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',playgroundTracks(settings.track,storage),seed,!!eventPreparation&&league.event(eventPreparation.id)?.kind==='duel');
+    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,!!eventPreparation&&league.event(eventPreparation.id)?.kind==='duel');
   }
   if(!testSetup){
     const previous=!eventPreparation&&!quickBriefing&&setupStep!=='circuit';
@@ -1248,6 +1257,10 @@ function continueTimeAttackJourney(){
 
 // Only a Developer run can mount the sampler. A missing optional chunk
 // must not interfere with starting the game or normal progression.
+let studyDirector;
+async function prepareStudy(trial){
+  if(trial?.look&&!studyDirector)studyDirector=(await import('../studio/tramos/direccion.js')).applyDirection;
+}
 async function prepareTelemetry(){
   if(!telemetry||world.flat||perfPanel)return;
   try{
@@ -1275,7 +1288,7 @@ async function launchPlayground(startNow=true,trial=null){
   const request=++vehicleLoadRequest,launchTicket=foregroundLaunch.capture();
   try{
     const vehicles=prepared.settings.mode==='race'?raceGridVehicles(prepared.settings.vehicle,prepared.settings.raceRules):[prepared.settings.vehicle];
-    if(!world.flat)await Promise.all([trial&&prepareTelemetry(),vehicles.length>1&&prepareRivalDetail(),...[...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle))]);
+    if(!world.flat)await Promise.all([trial&&prepareTelemetry(),prepareStudy(trial),vehicles.length>1&&prepareRivalDetail(),...[...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle))]);
     if(request!==vehicleLoadRequest)return;
     if(trial){
       if(state!=='hub'||journeyView!=='developer'||!(trial.settings.mode==='practice'||trial.settings.mode==='race'))return;
@@ -1534,7 +1547,11 @@ function makeSession(rebuild,sector=null) {
   world.cameraRig.timeAttack=Boolean(timeAttackEventId)||!world.flat;
   if(rebuild||!circuit){
     circuit=new Circuit(settings.track);world.build(circuit,settings.surface,settings.weather);
-    updateDrivingLine=!world.flat?buildTimeAttackVenue(world,circuit):null;
+    updateDrivingLine=null;
+    if(!world.flat){
+      if(developerRun?.look)studyDirector(world,developerRun.look);
+      else updateDrivingLine=buildTimeAttackVenue(world,circuit);
+    }
     const xs=circuit.samples.map(p=>p.x),zs=circuit.samples.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
     const scale=Math.min(290/(maxX-minX),180/(maxZ-minZ));mapProjection={minX,minZ,scale,dx:(360-(maxX-minX)*scale)/2,dz:(250-(maxZ-minZ)*scale)/2};
     cacheMap();
@@ -1865,7 +1882,8 @@ function setupInput(){
     if(perfPanel&&document.getElementById('perf-report')?.open)return;
     if(film?.foreground){
       if(e.code==='Escape'){e.preventDefault();film.stop();}
-      else if(e.code==='Space'&&!e.repeat){e.preventDefault();film.toggle();}
+      else if(e.code==='KeyC'&&!e.repeat){e.preventDefault();film.toggleFlight();}
+      else if(e.code==='Space'&&!e.repeat&&e.target!==film.cameraButton){e.preventDefault();film.toggle();}
       else if(e.code==='Tab'){
         e.preventDefault();
         const controls=[...film.panel.querySelectorAll('button:not([hidden])')];
@@ -2015,8 +2033,13 @@ function setupInput(){
     const route=e.target.closest('[data-dev-track],[data-dev-race]');
     if(route&&state==='hub'&&journeyView==='developer'&&!raceLaunching){
       developerCar=$('dev-car').value;developerField=Number($('dev-field').value);
-      const trial=route.dataset.devRace?developerRace(route.dataset.devRace,developerCar,developerField,route.hasAttribute('data-qualify')):
-        developerPractice(route.dataset.devTrack,route.dataset.sector,developerCar);
+      const card=route.closest('.dev-study');
+      const id=route.dataset.devRace||route.dataset.devTrack;
+      const options=card?devStudies[id]={
+        art:card.querySelector('[data-study-art]')?.value,width:card.querySelector('[data-study-width]').value
+      }:{};
+      const trial=route.dataset.devRace?developerRace(id,developerCar,developerField,route.hasAttribute('data-qualify'),options):
+        developerPractice(id,route.dataset.sector,developerCar,options);
       if(!trial){toast('No se ha podido preparar el tramo.');return;}
       const menu=route.closest('.dev-menu');
       menu.setAttribute('aria-busy','true');
@@ -2352,7 +2375,7 @@ async function init(){
     }
     applyGraphics();
     if(!world.flat){
-      if(directPractice||linkedRace)await prepareTelemetry();
+      if(directPractice||linkedRace)await Promise.all([prepareTelemetry(),prepareStudy(developerRun)]);
       if(linkedRace)await Promise.all([prepareRivalDetail(),...[...new Set(raceGridVehicles(settings.vehicle,settings.raceRules))].map(v=>preloadVehicles(v))]);
       await world.loadCar(settings.vehicle);
       sceneLook=new EnvironmentLook(world,storage);

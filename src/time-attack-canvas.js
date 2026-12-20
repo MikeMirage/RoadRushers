@@ -5,6 +5,7 @@ import { loadCustomization } from './vehicle-customization.js';
 import { catalogSlot } from './catalog-slot.js';
 import { workshopImage } from './workshop-thumbs.js';
 import { sampleGhost } from './ghost.js';
+import { HelicopterCamera } from './helicopter-camera.js';
 import { cameraView } from './camera-views.js';
 import { TIME_ATTACK_GATES } from './time-attack-splits.js';
 import { venueTerrain } from './time-attack-venue.js';
@@ -494,15 +495,25 @@ export class CanvasTimeTrial {
     const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     const follow=mode.startsWith('chase')&&!this.reduced.matches;
+    const aerial=mode==='helicopter'&&!this.reduced.matches;
+    if(aerial){
+      this.flight??=new HelicopterCamera();
+      if(!this.cameraReady)this.flight.reset();
+      this.flight.update(running?dt:0,drive,w/h);
+    }else this.flight?.reset();
     const turn=this.circuit.at(drive.progress+3/this.circuit.length).heading;
     const delta=turn-(this.heading??turn);
     this.heading=this.cameraReady?this.heading+Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-6*dt)):turn;
     this.cameraReady=true;
-    const scale=Math.min(w/24,h/30)*(follow?(mode==='chase-rally'?1.42:mode==='chase'?1.18:1):cameraView(mode).zoom*.83);
+    const scale=aerial?Math.min(w,h)/(this.flight.halfSpan*2):Math.min(w/24,h/30)*(follow?(mode==='chase-rally'?1.42:mode==='chase'?1.18:1):cameraView(mode).zoom*.83);
     ctx.fillStyle=background;ctx.fillRect(0,0,w,h);ctx.save();
     ctx.translate(w/2,h*(follow?.6:.5));ctx.scale(scale,scale);
     if(follow)ctx.rotate(Math.PI+this.heading);
-    ctx.translate(-drive.x,-drive.z);
+    if(aerial){
+      const {position,look,bank}=this.flight;
+      ctx.rotate(Math.PI+Math.atan2(look.x-position.x,look.z-position.z)+bank);
+      ctx.translate(-look.x,-look.z);
+    }else ctx.translate(-drive.x,-drive.z);
     ctx.drawImage(image,center.x-span/2,center.z-span/2,span,span);
     if(!this.reduced.matches){
       const ground=running?looseGround(this.circuit.surfaceAt(drive.progress,this.surface),this.course):null;

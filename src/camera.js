@@ -1,4 +1,5 @@
 import { Vector3, Matrix4, MathUtils } from 'three';
+import { HelicopterCamera } from './helicopter-camera.js';
 import { cameraView } from './camera-views.js';
 import {winterSites} from './winter-pass.js';
 
@@ -26,8 +27,15 @@ export class CameraRig {
     this.right=new Vector3();this.up=new Vector3();this.backward=new Vector3();
   }
 
-  update(dt, drive, mode = 'topdown', reset = false, aspect = 16 / 9, circuit) {
+  update(dt, drive, mode = 'topdown', reset = false, aspect = 16 / 9, circuit, groundAt) {
     this.updateContact(dt,drive,reset);
+    if(mode==='helicopter'){
+      this.flight??=new HelicopterCamera();
+      if(reset||this.mode!==mode)this.flight.reset();
+      this.mode=mode;
+      this.initialized=false;
+      return this.flight.update(dt,drive,aspect,groundAt,!!this.reducedMotionQuery?.matches);
+    }
     if(mode==='chase-rally')return this.updateRally(dt,drive,reset,aspect,circuit);
     if(this.timeAttack && mode==='chase-high' && circuit && !this.reducedMotionQuery?.matches) {
       return this.updateTimeAttack(dt,drive,reset,aspect,circuit);

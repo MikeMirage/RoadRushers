@@ -51,10 +51,10 @@ test('folding is independent of garage ownership and the temporary test profile'
   assert.equal(JSON.stringify(league.state),before);
 });
 
-test('Developer includes three Norwegian and four desert courses with separate sector starts without an entry fee',()=>{
+test('Developer includes four Norwegian and four desert courses plus three forest studies with separate sector starts without an entry fee',()=>{
   const league=new League(memory()),before=JSON.stringify(league.state);
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.equal((view.match(/data-dev-track=/g)||[]).length,31);
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,34);
   assert.match(view,/data-dev-track="norway-eight"/);
   assert.equal(developerPractice('norway-eight','cascada','coda'),null);
   assert.ok(developerPractice('norway-cascade','cascada','coda'));
