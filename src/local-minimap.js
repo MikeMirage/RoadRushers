@@ -1,12 +1,12 @@
 import {cameraView} from './camera-views.js';
 import {forestSites,forkOffset} from './sweden-stage.js';
 
-// Three times the vertical span of the 45° overhead camera at the focus plane.
+// 4.5 times the vertical span of the 45° overhead camera at the focus plane.
 // A mild perspective leaves more room for the next turn on chase cameras.
 export function mapView(world,mode,drive){
   const camera=world.camera, aspect=camera?.aspect||world.renderer?.domElement?.width/world.renderer?.domElement?.height||1;
   const zoom=cameraView(mode).zoom;
-  const span=3*2*Math.hypot(24,48,24)*Math.tan(Math.PI/8)*Math.max(1,1/Math.sqrt(Math.max(.3,aspect)))/zoom;
+  const span=4.5*2*Math.hypot(24,48,24)*Math.tan(Math.PI/8)*Math.max(1,1/Math.sqrt(Math.max(.3,aspect)))/zoom;
   const chase=mode.startsWith('chase')&&!(world.flat&&world.reduced?.matches);
   let heading=drive.heading;
   if(world.flat){
@@ -23,7 +23,7 @@ export function mapView(world,mode,drive){
   const sin=Math.sin(heading),cos=Math.cos(heading);
   const y0=chase?235:165;
   // At the top edge the projected road recedes. Compensate so the
-  // forward distance still covers roughly 70% of the three-view span.
+  // forward distance still covers roughly 70% of the visible span.
   const scale=(chase?454:330)/span;
   function project(p){
     const x=p.x-drive.x,z=p.z-drive.z;

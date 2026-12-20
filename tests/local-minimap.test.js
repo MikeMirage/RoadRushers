@@ -6,7 +6,8 @@ const drive={x:103,z:-12,heading:Math.PI};
 const world={cameraReady:true,camera:{aspect:1,matrixWorld:{elements:[-1,0,0]}}};
 test('nearby map follows camera right, not the sliding car, with space ahead',()=>{
   const {project,span,y0}=mapView(world,'chase-high',drive);
-  assert.ok(span>145&&span<148);
+  assert.ok(span>219&&span<220);
+  assert.ok(project({x:103,z:145})[1]>0);
   assert.deepEqual(project(drive),[180,y0]);
   assert.ok(y0>165);
   assert.ok(project({x:103,z:0})[1]<y0);
