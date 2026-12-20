@@ -58,7 +58,15 @@ export function packSound(audio){
       return;
     }
     if(closed||audio.hidden||!audio.enabled)return;
-    if(cue==='buy'){
+    if(cue==='ignite'){
+      // Relay, ballast and the rising air of the first camera push.
+      voice(t,.17,.002,.24,1250,94,'bandpass');
+      voice(t+.15,.6,.008,.43,143,42);
+      voice(t+.15,.54,.028,.19,6900,740,'bandpass');
+      voice(t+.16,1.11,.07,.065,1170,1320);
+      voice(t+.27,1.24,.9,.28,185,4850,'bandpass');
+      voice(t+.29,1.13,.82,.12,55,165,'triangle');
+    }else if(cue==='buy'){
       voice(t,.32,.004,.37,244,83);
       voice(t,.14,.002,.32,4700,900,'bandpass');
       chime(t+.05,554.37,.14);

@@ -12,55 +12,50 @@ const smooth=x=>clamp(x)**2*(3-2*clamp(x));
 const V=(...args)=>new T.Vector3(...args);
 const tau=Math.PI*2;
 
-// Fit the sheet to the highest coachwork vertices along each longitudinal slice.
-// A travelling lift front peels the cloth from the nose towards the rear axle.
-function satin(group,w,h,l){
-  const cols=66,rows=76;
-  const top=new Float32Array(rows+1).fill(h*.36),v=V();
-  group.traverseVisible(o=>{
-    if(!o.isMesh||o.material.isShaderMaterial)return;
-    const a=o.geometry.attributes.position;
-    for(let k=0;k<a.count;k++){
-      v.fromBufferAttribute(a,k).applyMatrix4(o.matrixWorld);
-      const i=Math.round(clamp(.5+v.z/l)*rows);
-      top[i]=Math.max(top[i],v.y);
+
+// Find the foremost pair of actual headlight lenses in the fitted model.
+// The flares are in world space so the reflection follows the camera move.
+function optics(model,lens){
+  const lamps=[new T.Box3(),new T.Box3()],v=V();
+  model.traverseVisible(o=>{
+    if(!o.isMesh||o.material!==lens)return;
+    const pos=o.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);
+      if(v.z>1)lamps[Number(v.x>0)].expandByPoint(v);
     }
   });
-  const envelope=top.map((_,i)=>Math.max(...top.map((y,j)=>y-.018*Math.abs(i-j))));
-  const profile=envelope.map((y,i)=>Math.max(y-.016,
-    [0,1,2,3,4,5,6].reduce((sum,j)=>sum+envelope[Math.max(0,Math.min(rows,i+j-3))],0)/7));
-  const geo=new T.PlaneGeometry(1,1,cols,rows);
-  const mat=new T.MeshPhysicalMaterial({color:0x0d1020,roughness:.39,metalness:.27,
-    sheen:1,sheenRoughness:.47,sheenColor:0x737e9a,side:T.DoubleSide});
-  mat.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-      float satinEdge=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.5);
-      outgoingLight+=vec3(.24,.55,1.)*satinEdge*1.45;
-      #include <opaque_fragment>`);
+  const image=document.createElement('canvas');
+  image.width=image.height=256;
+  const ctx=image.getContext('2d');
+  const glint=(y,stops)=>{
+    ctx.save();ctx.translate(128,128);ctx.scale(1,y);
+    const gradient=ctx.createRadialGradient(0,0,0,0,0,128);
+    for(const [t,c] of stops)gradient.addColorStop(t,c);
+    ctx.fillStyle=gradient;ctx.fillRect(-128,-128,256,256);ctx.restore();
   };
-  const sheet=new T.Mesh(geo,mat);
-  sheet.frustumCulled=false;
-  function pull(t){
-    const p=geo.attributes.position;
-    for(let j=0;j<=rows;j++){
-      const s=2*j/rows-1,roof=profile[Math.round(clamp(.5+s*.63)*rows)]+.07;
-      for(let i=0;i<=cols;i++){
-        const u=2*i/cols-1;
-        const hem=smooth((Math.max(Math.abs(u),Math.abs(s))-.74)/.26);
-        const fold=Math.sin(29*u+3*s)+.55*Math.sin(24*s+9*u)+.25*Math.cos(57*s-5*u);
-        const lift=smooth((t*1.8+s*.48-.42+u*.07)*2.4);
-        const y=.004+(roof-.004)*(1-hem)+(.003+.042*hem)*fold-.058*u*u*(1-hem);
-        p.setXYZ(j*(cols+1)+i,u*w*.66+.032*fold*hem+t*lift*.8,
-          Math.max(.001,y)+lift*(h+.38+.17*Math.sin(7*u+14*t+s*9))+t*t*2,
-          s*l*.655-4.7*t*t*t+.042*fold*hem);
-      }
-    }
-    p.needsUpdate=true;geo.computeVertexNormals();
+  glint(1,[[0,'white'],[.06,'#ffffffea'],[.26,'#8ddfff69'],[1,'#1667ff00']]);
+  glint(.036,[[0,'white'],[.27,'#a7ebffbd'],[1,'#009dff00']]);
+  const map=new T.CanvasTexture(image);
+  const material=new T.SpriteMaterial({map,transparent:true,depthWrite:false,depthTest:false,
+    blending:T.AdditiveBlending,toneMapped:false});
+  const lights=new T.Group();
+  for(const box of lamps){
+    if(box.isEmpty())continue;
+    const spot=new T.Sprite(material);
+    box.getCenter(spot.position);spot.position.z=box.max.z;
+    spot.renderOrder=5;
+    lights.add(spot);
   }
-  pull(0);
-  return {sheet,pull,dispose(){geo.dispose();mat.dispose();}};
+  return {lights,set(intensity){
+    lights.visible=intensity>.001;
+    material.opacity=Math.min(intensity,1);
+    for(const spot of lights.children)spot.scale.setScalar(.65+intensity*1.55);
+  },dispose(){material.dispose();map.dispose();}};
 }
 
+const ignition=1.38;
+const heroShot=ignition+2.9;
 function fireworks(canvas){
   const c=canvas.getContext('2d');
   if(!c)return ()=>{};
@@ -110,8 +105,7 @@ function studio(view,vehicle,host,unlock){
   model.position.set(-center.x,-box.min.y,-center.z).multiplyScalar(fit);
   model.updateMatrixWorld(true);
   const {x:w,y:h,z:l}=size.multiplyScalar(fit);
-  const cover=unlock?satin(model,w,h,l):null;
-  if(cover)scene.add(cover.sheet);
+
   const floor=new Reflector(new T.PlaneGeometry(44,44),{textureWidth:512,textureHeight:768,multisample:0,color:0x929ab5,clipBias:.002});
   // Only the reflected model is opaque in the target. Fade out the mirror
   // plane itself to avoid a hard horizon across the workshop backdrop.
@@ -124,6 +118,9 @@ function studio(view,vehicle,host,unlock){
   scene.add(rim,key,fill,scan);
   rim.position.set(-2,2,-3);key.position.set(3,4,2);
   const lens=car.materials.headlights;
+  const flares=unlock?optics(model,lens):null;
+  if(flares)scene.add(flares.lights);
+  const blackout={value:0},ignited={value:0};
   // The travelling light uses world coordinates so adjacent panels catch
   // the same highlight, without changing the paint or the workshop mesh.
   const beam={value:-6},materials=new Set();
@@ -137,13 +134,23 @@ function studio(view,vehicle,host,unlock){
       m.onBeforeCompile=function(shader,r){
         before.call(this,shader,r);
         shader.uniforms.prlBeam=beam;
+        shader.uniforms.prlBlackout=blackout;
+        shader.uniforms.prlLit=ignited;
         shader.vertexShader='varying vec3 prlPos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
           prlPos=(modelMatrix*vec4(transformed,1.)).xyz;
           #include <project_vertex>`);
-        shader.fragmentShader='uniform float prlBeam; varying vec3 prlPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        shader.fragmentShader='uniform float prlBlackout, prlLit, prlBeam; varying vec3 prlPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
           float d=abs(${unlock?'prlPos.x+prlPos.y*.55+prlPos.z*.19':'prlPos.z+prlPos.y*.48'}-prlBeam);
           float glow=exp(-d*16.)+.66*exp(-d*96.);
           outgoingLight+=${unlock?'vec3(.51,.76,1.)':'vec3(1.,.53,.042)'}*glow*${unlock?'1.3':'4.2'};
+          ${unlock?`
+          // Steep, grazing reflections trace only the outer contours before ignition.
+          float edge=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);
+          float sky=smoothstep(-.25,.55,normal.y);
+          vec3 shadow=vec3(.001,.002,.006)+vec3(.24,.65,1.)*
+            (edge*(.06+sky*.85)+.012*pow(sky,8.)+.7*glow);
+          ${m===lens?'shadow+=vec3(.83,.96,1.)*prlLit;':''}
+          outgoingLight=mix(outgoingLight,shadow,prlBlackout);`:''}
           #include <opaque_fragment>`);
       };
     }
@@ -164,25 +171,25 @@ function studio(view,vehicle,host,unlock){
       renderer.setPixelRatio(Math.min(1.65,devicePixelRatio));renderer.setSize(width,height);
       camera.aspect=width/height;camera.updateProjectionMatrix();
     }
-    const t=Math.max(0,time),wide=unlock?3.95:1.38;
+    const t=Math.max(0,time),wide=unlock?heroShot:1.38;
     const done=t>=wide,light=smooth((t-wide)/.46);
-    const under=unlock&&time<1.05;
-    const phase=unlock?t-1.05:t;
-    const pull=smooth(t/1.05);
-    beam.value=under?-6:done?(unlock?5:2.8-smooth((t-wide)/1.24)*5.6):
+    const opening=unlock&&time<ignition;
+    const phase=unlock?t-ignition:t;
+    const push=smooth(t/ignition);
+    const on=smooth((t-.14)/.16);
+    const flare=on*(1-smooth((t-.32)/.74));
+    blackout.value=opening?1:0;
+    ignited.value=on;
+    beam.value=opening?-2.4+5.4*smooth((t-.23)/1.24):done?(unlock?5:2.8-smooth((t-wide)/1.24)*5.6):
       unlock?((phase*1.03)%1)*4.6-1.9:2.9-phase*3;
-    if(cover){
-      cover.sheet.visible=under;
-      if(under&&time>=0)cover.pull(pull);
-    }
-    model.visible=!under||pull>.06;
-    floor.visible=under||done;
-    scene.environmentIntensity=under?.19:.11+light*.57;
-    fill.intensity=under?.35:.14+light*1.45;
-    key.intensity=under?1.3:.21+light*3.9;
-    rim.intensity=under?5.5:3.6+light*1.5;
-    if(lens)lens.emissiveIntensity=power*light*4.2;
-    strip.intensity=done||under?0:.42;
+    flares?.set(opening?flare*1.35+on*.34:done?light*.32+Math.exp(-((t-wide-.18)**2)/.038):0);
+    floor.visible=opening||done;
+    scene.environmentIntensity=.11+light*.57;
+    fill.intensity=.14+light*1.45;
+    key.intensity=.21+light*3.9;
+    rim.intensity=3.6+light*1.5;
+    if(lens)lens.emissiveIntensity=power*(unlock&&done?3+light*1.2:light*4.2);
+    strip.intensity=done||opening?0:.42;
     strip.position.set(2*Math.sin(t*4),.74,1.2);
     const fov=Math.tan(camera.fov*Math.PI/360);
     const distance=Math.max(4.9,(w*.78+l*.66)*.54/(camera.aspect*fov)+1.2);
@@ -190,11 +197,14 @@ function studio(view,vehicle,host,unlock){
       camera.position.set(Math.sin(angle)*Math.cos(elev),Math.sin(elev),Math.cos(angle)*Math.cos(elev)).multiplyScalar(dist).add(target);
       camera.lookAt(target);
     };
-    if(under||done){
+    if(opening){
+      shot(V(0,h*.48,0),.33+.34*push,.095+.06*push,distance*(.88-.27*push));
+      scan.intensity=0;
+    }else if(done){
       const end=clamp((t-wide)/2.6);
-      shot(V(0,h*.49,0),.67+(under?0:.12*(1-smooth(end))),.22+.1*end,distance*(under?1.23:1.09-.055*(1-end)));
-      scan.position.set(3*(1-2*pull),h+1,-1.6);
-      scan.intensity=under?4:2;
+      shot(V(0,h*.49,0),.67+.12*(1-smooth(end)),.22+.1*end,distance*(unlock?.92+.04*smooth(end):1.09-.055*(1-end)));
+      scan.position.set(-3,h+1,-1.6);
+      scan.intensity=2;
     }else if(phase<.97||!unlock){
       const a=phase/(unlock?.97:1.38);
       shot(axle,1.62-a*.49,.12,Math.max(1.28,wheelRadius*1.56/(camera.aspect*fov)));
@@ -205,14 +215,16 @@ function studio(view,vehicle,host,unlock){
       scan.position.set(w*(.63-a),h+.46,l*.19);scan.intensity=5;
     }else{
       const a=phase-1.88;
-      shot(V(0,h*.43,l*.38),-.32+.47*a,.11,Math.max(1.8,w*.34/(camera.aspect*fov)));
+      shot(V(0,h*.43,l*.38),-.32+.47*a,.11,Math.max(1.8,w*.51/(camera.aspect*fov)));
+      const charge=smooth((a-.61)/.34);
+      if(lens)lens.emissiveIntensity=power*charge*3;
+      flares?.set(charge*.62);
       scan.position.set(w*(a*1.8-.82),h*.6,l*.66);scan.intensity=3.8;
     }
-    if(time<0&&cover)renderer.compile(scene,camera);
     renderer.render(scene,camera);
   }
   return {draw,dispose(){
-    cover?.dispose();floor.dispose();floor.geometry.dispose();car.dispose();
+    flares?.dispose();floor.dispose();floor.geometry.dispose();car.dispose();
     canvas.remove();renderer.setPixelRatio(oldRatio);renderer.setSize(oldSize.x,oldSize.y,false);canvas.style.cssText=oldStyle;
     if(oldParent?.isConnected)oldParent.append(canvas);
   }};
@@ -245,13 +257,13 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
   try{
     stage.showModal();
     if(view?.renderer){
-      try{world=studio(view,vehicle,host,unlock&&!reduced);world.draw(reduced?9:-1);}
+      try{world=studio(view,vehicle,host,unlock);world.draw(reduced?9:-1);}
       catch(error){console.warn('Presentación 3D',error);world?.dispose();world=null;}
     }
     if(!world){
       host.innerHTML=`<img src="${workshopThumb(vehicle.id,'meta')}" alt="">`;
     }
-    const wide=unlock?3.95:1.38;
+    const wide=unlock?heroShot:1.38;
     const fireworksFrame=fireworks(find('.garage-sky'));
     await new Promise(resolve=>{
       function ready(){
@@ -267,6 +279,7 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
         if(immediate){
           cancelAnimationFrame(frame);
           stage.classList.add('settled');
+          fireworksFrame(4);
           world?.draw(10);
           ready();
         }
@@ -280,7 +293,7 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
             finish(false);
             fireworksFrame(t-wide);
             if(t>=wide+.85&&accept.hidden)ready();
-          }else if(unlock&&t>=[1.05,2.02,2.93][cut]){
+          }else if(unlock&&t>=[ignition,ignition+.97,ignition+1.88][cut]){
             sound('launch');cut++;
           }
           if(t<wide+3)frame=requestAnimationFrame(tick);
@@ -296,8 +309,8 @@ export async function presentCar({vehicle,receipt,view,audio,reduced,priorScore}
         start=performance.now();
         reveal.hidden=true;
         stage.classList.add('rolling');
-        if(reduced){finish(true);sound('final');return;}
-        sound(unlock?'buy':'burst');
+        if(reduced||!world){finish(true);sound('final');return;}
+        sound(unlock?'ignite':'burst');
         skip.hidden=false;
         skip.focus({preventScroll:true});
         frame=requestAnimationFrame(tick);

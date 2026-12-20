@@ -127,7 +127,7 @@
     "src/music-library.js": "219ffc1b0c34f055ddcab3c7a6b15471645800fcbe2967735f2fd65af3078219",
     "src/native-haptics.js": "1878d9ced11ef538e723236da1dce6458e4140c8e462ce53e9aee0ebad204fad",
     "src/paddock-ui.js": "204c182c1bc2a0ad4aee81de9312c9d8633e6b9728783d1661ee2009514abdb6",
-    "src/paddock.css": "3f1792c9046b4315d2f62bffb4789ed0de22842b220e18032a06a21e88f53c17",
+    "src/paddock.css": "79a1c542fa169c3efc71312b8b863cc8bf1a3ddd9972579cf1c40cd9462c0e61",
     "src/pause-menu.css": "b9d61bd8b7eb174f492551a3f75b49936df0f73b37ffe764f9f261cd1ea7fc32",
     "src/performance.js": "135cfff4f0d85b309e3d4ccf063034980b194ad5262d5f4cf3a32f2d68b4ee4b",
     "src/physics.js": "0f64093937bdcd0ab01f4be29d909256e899a7af03e16e464d4fae29176c9c36",
@@ -279,7 +279,7 @@
     "src/pack-model.js": "e62513d6f91e0fefcfefa9e98ba886a199be8cda9007b479c6c607cc9ad74534",
     "src/pack-opening.js": "334a6905fce379577903625a8f426a4f22d8141926b573930d882a1b15fcdc65",
     "src/pack-effects.js": "6aa7af6c425ac97b9155f8b89110d3b86ffb4626f33956b19babca3240d63fca",
-    "src/pack-sound.js": "cfbc89bb49ec79127b39334c570e5b3201cebfb6e456a339e0025dad1abc5366",
-    "src/car-reveal.js": "8c58da61da35bfc830c3dabcfe2df4af3ad244cd768ad3f1f59c091b9f224980"
+    "src/pack-sound.js": "bf7da5374dcadcb19877f57c02350a9db24cd6d15d515ba2de2cd566e28f820b",
+    "src/car-reveal.js": "6afb73ac006c7fc7365454d8eb79a86c076ad2477c7aa1291027479eb73aaec7"
   }
 }
