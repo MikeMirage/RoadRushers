@@ -320,7 +320,17 @@ function profile(league,selected,journey) {
     ${roadCard(league,l,mission)}
   </section>
   <section class="pit-stack pit-driver-profile" tabindex="-1" aria-label="Perfil y licencia">
-    <div class="prl-name"><h1>${esc(s.name)}</h1>${tag('Licencia '+LICENSES[tier])}</div>
+    <div class="prl-name">
+      <h1><button type="button" data-edit-driver aria-expanded="false" aria-controls="driver-name-form">
+        <span>${esc(s.name)}</span><span>Editar nombre</span>
+      </button></h1>
+      ${tag('Licencia '+LICENSES[tier])}
+    </div>
+    <form data-league-name id="driver-name-form" hidden>
+      <label>Nombre de piloto<input name="driver" maxlength="20" value="${esc(s.name)}" autocomplete="nickname" enterkeyhint="done" required pattern=".*\\S.*" title="Escribe un nombre de piloto"></label>
+      <button type="button" data-cancel-driver class="pit-btn">Cancelar</button>
+      <button type="submit" class="pit-btn pit-go">Guardar</button>
+    </form>
     ${rankCard(s)}
     ${teamPicker()}
     <div class="pit-stakes">${pair('Carreras',s.stats.races)}${pair('Victorias',s.stats.wins)}${pair('Experiencia',s.xp+' XP')}</div>
@@ -331,7 +341,6 @@ function profile(league,selected,journey) {
       ${s.cups[cup.id]?.podium?btn('Ganar XP gratis','data-league-quick'):btn('Ver copa',`data-league-event="${cup.id}"`)}
     </section>` : '<p>Licencia máxima conseguida</p>'}
     <details class="pit-settings-sheet"><summary>Perfil y recompensas</summary>
-      <form data-league-name><label>Nombre de piloto<input name="driver" maxlength="20" value="${esc(s.name)}" required></label><button type="submit" class="pit-btn">Guardar nombre</button></form>
       <label>Animación de premios<select data-economy-animations><option value="true" ${s.animations?'selected':''}>Activada</option><option value="false" ${s.animations?'':'selected'}>Reducida</option></select></label>
       ${btn('Exportar progreso de ligas IA','data-economy-export')}
       <h3>Últimos movimientos</h3>

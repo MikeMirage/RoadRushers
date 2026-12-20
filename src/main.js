@@ -833,6 +833,18 @@ function navigateJourney(destination){
   leagueSelection=null;leagueMessage='';showHub();
   $('playground-hub').querySelector(`[data-journey-nav="${destination}"]`)?.focus({preventScroll:true});
 }
+function editDriverName(open){
+  const form=$('driver-name-form'),button=$('playground-hub').querySelector('[data-edit-driver]');
+  if(!form||!button)return;
+  form.hidden=!open;
+  button.setAttribute('aria-expanded',String(open));
+  if(open){
+    const input=form.elements.driver;
+    input.focus();input.select();
+  }else{
+    form.reset();button.focus({preventScroll:true});
+  }
+}
 function openDriverProfile(editTeam=false){
   if(state!=='hub'||economyBusy)return;
   driverFirst=true;
@@ -1739,6 +1751,9 @@ function setupInput(){
       return;
     }
     const metric=e.target.closest('[data-ranking-metric]')?.dataset.rankingMetric;if(metric){rankingMetric=metric;refreshPlayground();$('playground-hub').querySelector('[data-ranking-metric][aria-pressed=true]')?.focus({preventScroll:true});return;}
+    const edit=e.target.closest('[data-edit-driver]');
+    if(edit){editDriverName(edit.getAttribute('aria-expanded')!=='true');return;}
+    if(e.target.closest('[data-cancel-driver]')){editDriverName(false);return;}
     if(e.target.closest('[data-open-driver]')){openDriverProfile(!!e.target.closest('[data-current-team]'));return;}
     const page=e.target.closest('[data-league-page]')?.dataset.leaguePage;
     if(page){
@@ -1819,6 +1834,11 @@ function setupInput(){
     if(key==='camera')cameraChosen=true;
     if(key==='trackId'&&resolvePlayground(playgroundOptions,playgroundTracks(settings.track,storage)).error)playgroundOptions.width='original';
     savePlayground(storage,playgroundOptions);refreshPlayground();$('playground-hub').querySelector(`[data-playground="${key}"]`)?.focus();
+  });
+  $('playground-hub').addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&e.target.closest('[data-league-name]')){
+      e.preventDefault();e.stopPropagation();editDriverName(false);
+    }
   });
   $('playground-hub').addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-league-name]')){const name=new FormData(e.target).get('driver');economyAction(()=>{league.rename(name);leagueMessage='Nombre guardado.';});}else showSetup('circuit');});
   $('result-overlay').addEventListener('click',e=>{

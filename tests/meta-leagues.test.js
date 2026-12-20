@@ -132,3 +132,15 @@ test('race preview shows the selected vehicle and seeded grid, practice has no f
   assert.deepEqual(previewRacers(options,tracks,9),[player,...race.rivals.map(r=>({id:r.drive.vehicle.id,name:r.name,isPlayer:false}))]);
   assert.deepEqual(previewRacers({...options,mode:'practice'},tracks,9),[player]);
 });
+
+test('pilot name is editable above the rank and team without opening reward settings',()=>{
+  const league=fresh();
+  league.rename('M < "R"');
+  const html=renderLeague({page:'profile',league});
+  assert.equal(html.match(/data-league-name/g)?.length,1);
+  assert.match(html,/data-edit-driver aria-expanded="false" aria-controls="driver-name-form"/);
+  assert.match(html,/name="driver" maxlength="20" value="M &lt; &quot;R&quot;"/);
+  assert.ok(html.indexOf('data-league-name')<html.indexOf('prl-rank-card'));
+  assert.ok(html.indexOf('data-league-name')<html.indexOf('<prl-teams'));
+  assert.match(html,/data-cancel-driver/);
+});

@@ -168,3 +168,22 @@ body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-s
 .winner-silk .prl-fx-object prl-victory-cup canvas{height:112%;max-height:none;inset:-9% 0 auto}
 .winner-silk .prl-fx-object prl-victory-cup[data-tier="2"] canvas{height:118%;top:-12%}
 @media(max-height:730px){body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-silk){height:23dvh}}
+
+/* Keep the edit action visible even with a long driver name. */
+.pit-driver-profile .prl-name h1{flex:1}
+.pit-driver-profile .prl-name button[data-edit-driver]{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;
+  width:100%;padding:0;border:0;background:none;font:inherit;text-transform:inherit
+}
+.prl-name [data-edit-driver] span:first-child{white-space:normal;overflow-wrap:anywhere}
+.prl-name [data-edit-driver] span:last-child{
+  flex:none;color:#85e9ff;font:italic 800 15px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;
+  padding:6px 9px;background:#102338;border:1px solid #27496a;border-radius:6px
+}
+.pit-driver-profile #driver-name-form:not([hidden]){
+  display:grid;grid-template-columns:1fr 1.3fr;gap:10px;padding:12px;
+  background:#131e31;border:1px solid #394967;border-radius:10px
+}
+#driver-name-form label{grid-column:1/-1}
+#driver-name-form input{font-size:16px;box-sizing:border-box}
+#driver-name-form button{justify-content:center;text-align:center}
