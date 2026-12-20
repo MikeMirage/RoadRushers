@@ -2694,6 +2694,9 @@ async function init(){
     if(storage?.testMode&&testSession.getItem('prl.cheats.v1/open')){
       testSession.removeItem('prl.cheats.v1/open');
       openCheats();
+    }else if(!entry&&linkedCourse?.pro&&launchParams.get('play')==='quick'&&!testingWithAI&&state==='hub'){
+      // Open the normal confirmation and car picker. Only the player can start the race.
+      prepareQuick(undefined,false,null,false,linkedCourse.id);
     }else if(entry==='cheats'&&state==='hub')openCheats();
     else if(entry==='pruebas'&&state==='hub'){
       testSetup=true;Object.assign(playgroundOptions,{carCategory:'any',mode:'race'});showSetup('car');

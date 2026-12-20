@@ -144,6 +144,16 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
       <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>
     </button>
+    <section class="dev-atlas dev-north">
+      <button type="button" data-dev-track="${LOMBARDIA_ID}">
+        <img class="dev-art" src="${base}assets/prl/courses/${LOMBARDIA_ID}.webp" alt="">
+        <span>Circuito Pro · Italia · 5,79 km</span>
+        <strong>Lombardia Veloce</strong>
+        <small>11 curvas · Daños y reparaciones en boxes</small>
+        <b>Práctica libre ${clubIcon('arrow-right')}</b>
+      </button>
+      ${raceButton({id:LOMBARDIA_ID,track:lombardiaCourse()})}
+    </section>
     ${[costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${run.id}">
         <img class="dev-art" src="${base}assets/prl/courses/${run.id}.webp" alt="">
@@ -235,10 +245,6 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <h2>Empezar en un sector</h2><div class="dev-sectors">${['subida','ladera','cima','barranco','bajada','meta'].map(key=>
         `<button type="button" data-dev-track="${atlas.id}" data-sector="${key}">${atlasSections[key].label}</button>`).join('')}</div>
     </section>
-    <h2>Circuito Pro · Italia</h2>
-    <div class="dev-courses"><div class="dev-short"><button type="button" data-dev-track="${LOMBARDIA_ID}">
-      ${circuitPreview(lombardiaCourse()).svg}<span><strong>Lombardia Veloce</strong><small>11 curvas · Daños y boxes</small><em>Práctica libre</em></span><b>5,79 km</b>${clubIcon('caret-right')}
-    </button>${raceButton({id:LOMBARDIA_ID,track:lombardiaCourse()})}</div></div>
     <h2>Circuitos de rally</h2>
     <div class="dev-courses">${circuits.map(r=>`<div class="dev-short"><button type="button" data-dev-track="${r.id}">
       ${r.svg}<span><strong>${r.title}</strong><small>${r.description}</small><em>Práctica libre · Tu fantasma</em></span><b>${r.length} km</b>${clubIcon('caret-right')}
