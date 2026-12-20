@@ -8,7 +8,11 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const progressDelta=(a,b)=>{let d=a-b;if(d<-.5)d++;if(d>.5)d--;return d;};
 const NAMES=['NOVA.7','Mika','HACHI','Río','VOLT','Luna','ApexKid','KAI_88','Cobalt','Sora','DRIFTY','Frost','LYNX.19','Ida','Nord_6','Falk'];
 const COLORS=['#327d9c','#c44a32','#61913b','#67579c','#ba8127','#ad446d','#357c68','#4166a6','#557482','#a97038','#b53d31','#1dbdda','#d2427f','#f18622','#5951c6','#008b63'];
-const gridSize=count=>[2,4,8,12,17].includes(count)?count:12;
+// Only the local Developer picker exposes extended grids. Other modes keep
+// their own rules and saved player counts.
+export const trialFields=Object.freeze([7,11,15,16,20,24,32,40,48,64]);
+const validGridSizes=trialFields.map(n=>n+1);
+const gridSize=count=>count===2||count===4||validGridSizes.includes(count)?count:12;
 const seeded=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return(seed>>>0)/4294967296;};
 
 export function makeRaceTrack(base,width='original') {
@@ -57,10 +61,10 @@ function capsule(car) {
 export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
-    if(circuit.config?.pointToPoint&&(racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
     const a=racers[i].drive,b=racers[j].drive;
+    if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4)continue;
+    if(circuit.config?.pointToPoint&&(racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
     if(a.rally?.penaltyLeft||b.rally?.penaltyLeft||a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll||a.rally?.respawn||b.rally?.respawn)continue;
-    if(Math.abs(a.y-b.y)>1.4||Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5)continue;
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
     const denom=aa*ee-bb*bb;let s=denom>1e-8?clamp((bb*ff-cc*ee)/denom,0,1):0,t=(bb*s+ff)/ee;
@@ -106,7 +110,7 @@ export class RaceSession {
     const grid=raceGridVehicles(vehicle,{count:this.count,seed,vehiclePool});
     this.racers=Array.from({length:this.count},(_,index)=>{
       const isPlayer=index===this.count-1,controller=isPlayer?null:new RivalDriver(random,index,levels[index],guide);
-      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index],color:isPlayer?vehicle.color:COLORS[index],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
+      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[index]??NAMES[index%NAMES.length]+'·'+(index+1),color:isPlayer?vehicle.color:COLORS[(index+Math.floor(index/COLORS.length)*5)%COLORS.length],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
     });
     this.player=this.racers.at(-1);this.rivals=this.racers.slice(0,-1);this.reset();
   }
@@ -115,7 +119,7 @@ export class RaceSession {
     for(const racer of this.racers){
       const slot=racer.slot;
       const behind=this.circuit.config.pointToPoint?
-        -(Math.floor((this.count-1-slot)/2)*5.1+(1-slot%2)*.5):
+        -(Math.floor((this.count-1-slot)/2)*5.1+((this.count-1-slot)%2)*.5):
         3+Math.floor(slot/2)*5.1+(slot%2)*.5;
       const u=this.circuit.closed?((1-behind/this.circuit.length)%1+1)%1:-behind/this.circuit.length;
       const lane=(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);

@@ -3,7 +3,6 @@ import { steeringTurnRate } from './physics.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const delta=(a,b)=>wrap((a-b)*Math.PI*2)/(Math.PI*2);
 const approach=(a,b,step)=>a+clamp(b-a,-step,step);
 
 // These values affect decisions, never the car's physical capabilities.
@@ -54,16 +53,24 @@ export class RivalDriver {
     this.reset(0);
   }
   reset(lane){
-    this.timer=0;this.lane=lane;this.targetLane=lane;this.steerTarget=0;this.speedTarget=Infinity;this.braking=false;this.brakeTime=0;
+    this.timer=0;this.gridLane=lane;this.lane=lane;this.targetLane=lane;this.steerTarget=0;this.speedTarget=Infinity;this.braking=false;this.brakeTime=0;
     this.input={steer:0,brake:false};this.maneuver='cruise';this.maneuverTime=0;this.opponent=null;this.defendedAgainst=null;
   }
   traffic(racer,field){
     const car=racer.drive;
-    return field.filter(other=>other!==racer&&Math.abs(other.drive.y-car.y)<1.4).map(other=>({
-      racer:other,gap:delta(other.drive.road.progress,car.road.progress)*this.guide.length,
-      offset:other.drive.road.offset,speed:other.drive.vx*other.drive.road.tx+other.drive.vz*other.drive.road.tz,
-      lateral:other.drive.vx*other.drive.road.nx+other.drive.vz*other.drive.road.nz,width:bodyWidth(other.drive),
-    })).filter(t=>t.gap>-25&&t.gap<40);
+    const nearby=[];
+    for(const other of field){
+      const d=other.drive;
+      if(other===racer||Math.abs(d.y-car.y)>=1.4)continue;
+      let gap=d.road.progress-car.road.progress;
+      if(this.guide.circuit.closed)gap-=Math.round(gap);
+      else if(other.finishTime!=null)continue;
+      gap*=this.guide.length;
+      if(gap<=-25||gap>=40)continue;
+      nearby.push({racer:other,gap,offset:d.road.offset,speed:d.vx*d.road.tx+d.vz*d.road.tz,
+        lateral:d.vx*d.road.nx+d.vz*d.road.nz,width:bodyWidth(d)});
+    }
+    return nearby;
   }
   clearLane(lane,traffic,car,ignore){
     const clearance=bodyWidth(car)/2;
@@ -103,6 +110,13 @@ export class RivalDriver {
       }
     }
     this.targetLane=clamp(this.targetLane,-limit,limit);
+    // Keep the two queues apart while the back of a long grid launches.
+    // Blend each car out by distance driven, including starts behind the line.
+    const queued=field.length>=16&&interaction==='contact'?clamp((68-car.distance)/36,0,1):0;
+    if(queued){
+      const slot=clamp(this.gridLane,-limit,limit);
+      this.targetLane+=(slot-this.targetLane)*queued;
+    }
     // Never keep moving across a car that is already alongside.
     const overlap=traffic.find(t=>Math.abs(t.gap)<4.5&&Math.abs(t.offset-car.road.offset)<(t.width+bodyWidth(car))/2+.65&&
       (this.targetLane-car.road.offset)*(t.offset-car.road.offset)>0);
@@ -135,9 +149,9 @@ export class RivalDriver {
     for(const t of traffic){
       const clearance=(bodyWidth(car)+t.width)/2+.45;
       if(t.gap>0&&Math.abs(t.offset-car.road.offset)<clearance&&(Math.abs(this.lane-t.offset)<clearance||t.gap<6)){
-        const gap=Math.max(0,t.gap-5-v*.22),deceleration=5*WEATHER[weather].grip;
-        speedLimit=Math.min(speedLimit,Math.sqrt(Math.max(0,t.speed)**2+2*deceleration*gap),Math.max(0,t.speed+(t.gap-4.6)*1.2));
-        if(t.gap<4.8&&v>t.speed+.8)hazard=true;
+        const gap=Math.max(0,t.gap-5-v*.22+queued*(1.1+v*.135)),deceleration=5*WEATHER[weather].grip;
+        speedLimit=Math.min(speedLimit,Math.sqrt(Math.max(0,t.speed)**2+2*deceleration*gap),Math.max(0,t.speed+(t.gap-4.6+queued*.71)*1.2));
+        if(t.gap<4.8-queued*.78&&v>t.speed+.8)hazard=true;
       }
     }
     this.speedTarget=speedLimit;

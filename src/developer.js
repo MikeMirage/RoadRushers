@@ -6,6 +6,8 @@ import {clubIcon} from './club-ui.js';
 import {garageSections} from './garage-order.js';
 import {VEHICLES} from './game-catalog.js';
 
+import {trialFields} from './race.js';
+
 const base=import.meta.env?.BASE_URL??'/';
 const routes=[
   ['sahara-cumbre','Ascenso y descenso · 4 min aprox.'],
@@ -42,12 +44,12 @@ export function developerPractice(trackId,sector,vehicleId){
 
 // Keep this local field out of league entries, prizes and saved presets.
 // Four distinct rally bodies let the renderer batch by model on mobile.
-export function developerRace(trackId,vehicleId){
-  if(trackId!=='norway-eight')return null;
+export function developerRace(trackId,vehicleId,rivals=16){
+  if(!trialFields.includes(rivals))return null;
   const trial=developerPractice(trackId,null,vehicleId);
   if(!trial)return null;
   trial.settings.mode='race';
-  Object.assign(trial.settings.raceRules,{count:17,laps:3,interaction:'contact',
+  Object.assign(trial.settings.raceRules,{count:rivals+1,laps:trial.settings.track.pointToPoint?1:3,interaction:'contact',
     vehiclePool:VEHICLES.filter(v=>['apex','delta','stratos','turbine'].includes(v.id))});
   return trial;
 }
@@ -57,9 +59,10 @@ export function developerLink(){
     ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara y Noruega · ${routes.length} pistas WIP</span>${clubIcon('caret-right')}</button>`;
 }
 
-export function developerMenu(league,favorites,vehicleId,cheats,back){
+export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=16){
   const cars=garageSections(VEHICLES,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
+  const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':'3 vueltas'} ${clubIcon('arrow-right')}</button></div>`;
   const [atlas,pass,loop,...circuits]=developerCourses();
   return `<div class="dev-menu">
     <div class="dev-heading">
@@ -68,6 +71,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back){
       ${cheats?`<button type="button" data-dev-cheats>${clubIcon('sliders-horizontal')} Cheats</button>`:''}
     </div>
     <div class="dev-choice"><label for="dev-car">Coche</label><select id="dev-car" aria-label="Coche de prueba">${cars}</select></div>
+    <div class="dev-choice"><label for="dev-field">Parrilla</label><select id="dev-field">${trialFields.map(n=>`<option value="${n}" ${n===rivals?'selected':''}>${n} IA · ${n+1} coches</option>`).join('')}</select></div>
     <section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${loop.id}">
         <img class="dev-art" src="${base}assets/prl/courses/norway-eight.webp" alt="">
@@ -76,7 +80,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back){
         <small>${loop.length} km · ${loop.description}</small>
         <b>Entrenar en solitario ${clubIcon('arrow-right')}</b>
       </button>
-      <div class="dev-grid"><button type="button" data-dev-race="${loop.id}">${clubIcon('flag-checkered')} Carrera · 16 rivales · 3 vueltas ${clubIcon('arrow-right')}</button></div>
+      ${raceButton(loop)}
     </section>
     <section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${pass.id}">
@@ -86,6 +90,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back){
         <small>${pass.length} km · ${pass.description}</small>
         <b>Tramo completo ${clubIcon('arrow-right')}</b>
       </button>
+      ${raceButton(pass)}
       <h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(winterSections).map(([key,label])=>
         `<button type="button" data-dev-track="${pass.id}" data-sector="${key}">${label}</button>`).join('')}</div>
     </section>
@@ -97,13 +102,14 @@ export function developerMenu(league,favorites,vehicleId,cheats,back){
         <small>${atlas.length} km · ${atlas.description}</small>
         <b>Tramo completo ${clubIcon('arrow-right')}</b>
       </button>
+      ${raceButton(atlas)}
       <h2>Empezar en un sector</h2><div class="dev-sectors">${['subida','ladera','cima','barranco','bajada','meta'].map(key=>
         `<button type="button" data-dev-track="${atlas.id}" data-sector="${key}">${atlasSections[key].label}</button>`).join('')}</div>
     </section>
     <h2>Circuitos de rally</h2>
-    <div class="dev-courses">${circuits.map(r=>`<button type="button" data-dev-track="${r.id}">
+    <div class="dev-courses">${circuits.map(r=>`<div class="dev-short"><button type="button" data-dev-track="${r.id}">
       ${r.svg}<span><strong>${r.title}</strong><small>${r.description}</small></span><b>${r.length} km</b>${clubIcon('caret-right')}
-    </button>`).join('')}</div>
+    </button>${raceButton(r)}</div>`).join('')}</div>
     <p role="status">Pruebas locales · Sin premios ni récords</p>
   </div>`;
 }

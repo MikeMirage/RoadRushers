@@ -110,7 +110,7 @@ test('both branches of the closed figure eight share XZ without sharing a road, 
 });
 
 test('Ocho boreal starts 16 named AI plus the player, counts three laps and retains the full replay field',t=>{
-  assert.equal(developerRace('norway-cascade','coda'),null);
+  assert.equal(developerRace('unknown','coda'),null);
   assert.equal(developerRace('norway-eight','missing-car'),null);
   const {settings}=developerRace('norway-eight','coda');
   const {c}=venue(t,settings),race=new RaceSession(c,settings.vehicle,settings.raceRules);
@@ -136,4 +136,23 @@ test('Ocho boreal starts 16 named AI plus the player, counts three laps and reta
   race.reset();
   assert.equal(race.position,17);
   assert.equal(race.player.tracker.completed,0);
+});
+
+test('Paso de la Cascada ranks a single downhill finish against sixteen rivals',t=>{
+  const {settings}=developerRace('norway-cascade','coda');
+  const {c}=venue(t,settings),race=new RaceSession(c,settings.vehicle,settings.raceRules);
+  assert.equal(settings.raceRules.laps,1);
+  assert.equal(race.lapCount,1);
+  assert.equal(race.rivals.length,16);
+  assert.equal(resolveCarContacts(race.racers,c),0);
+  assert.equal(race.position,17);
+  const pilot=new TestPilot(c);
+  for(let i=0;i<350/dt&&!race.finished;i++){
+    const input=pilot.input(dt,race.player.drive,{race,weather:'snow'});
+    race.step(dt,input,'track','snow','normal');
+  }
+  assert.ok(race.finished);
+  assert.equal(race.player.tracker.completed,1);
+  assert.equal(race.standings()[race.position-1],race.player);
+  assert.ok(race.rivals.every(r=>r.tracker.absolute>.48));
 });

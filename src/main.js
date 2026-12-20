@@ -543,7 +543,7 @@ if(linkedCourse)Object.assign(playgroundOptions,{trackId:linkedCourse.id,width:'
 // enrolls the player or writes a new default session to their saved settings.
 const linkedPractice=linkedCourse&&launchParams.get('play')==='practice'&&!testingWithAI;
 const linkedRace=linkedCourse&&launchParams.get('play')==='race'&&!testingWithAI?
-  developerRace(linkedCourse.id,playgroundOptions.vehicleId):null;
+  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Number(launchParams.get('ia')??16)):null;
 if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
   camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
 let preferences=loadPreferences(storage),preferencesOpen=false,preferencesTab='game',preferencesFocus,preferencesContext='settings';
@@ -990,7 +990,7 @@ function refreshPlayground(){
     const passOffset=hub.querySelector('.pass-road')?.scrollTop;
     const dev=journeyView==='developer',pad=dev||['home','pass','store'].includes(journeyView);
     hub.innerHTML=dev?`<section id="playground-form" class="journey-home" data-journey-content data-journey-view="developer">
-      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack)}</section>`
+      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField)}</section>`
       :pad?paddock(league,journeyView,workshopCar()):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
       : renderJourneyHub({club,flat:world?.flat,events:TIME_ATTACK_EVENTS,selectedId:selectedTimeAttackId,records,journey,view:journeyView,touchMode:preferences.touchMode,paintId,paintSaved,ready,saveAvailable:timeAttackProgress.saveAvailable});
@@ -1252,7 +1252,7 @@ async function launchPlayground(startNow=true,trial=null){
     if(!world.flat)await Promise.all([...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle)));
     if(request!==vehicleLoadRequest)return;
     if(trial){
-      if(state!=='hub'||journeyView!=='developer'||!(trial.settings.mode==='practice'||trial.settings.track.nordLoop&&trial.settings.mode==='race'))return;
+      if(state!=='hub'||journeyView!=='developer'||!(trial.settings.mode==='practice'||trial.settings.mode==='race'))return;
       developerRun=trial;competitionRun=leagueAttempt=workshopLoaner=invitedRace=null;testSetup=false;
       Object.assign(settings,trial.settings);
       makeSession(true,trial.sector);
@@ -1473,7 +1473,7 @@ function setState(next) {
   if(next==='hub'||next==='finished')refreshCompetitionPanels();
 }
 let practiceSection=null,sceneLook,environmentPanel,film=null;
-let developerRun=linkedRace,developerCar=null,developerBack='home';
+let developerRun=linkedRace,developerCar=null,developerField=linkedRace?linkedRace.settings.raceRules.count-1:16,developerBack='home';
 function openCheats(){
   openPreferences();preferencesTab='cheats';paintPreferences();
 }
@@ -1962,8 +1962,8 @@ function setupInput(){
     if(e.target.closest('[data-dev-cheats]')){openCheats();return;}
     const route=e.target.closest('[data-dev-track],[data-dev-race]');
     if(route&&state==='hub'&&journeyView==='developer'&&!raceLaunching){
-      developerCar=$('dev-car').value;
-      const trial=route.dataset.devRace?developerRace(route.dataset.devRace,developerCar):
+      developerCar=$('dev-car').value;developerField=Number($('dev-field').value);
+      const trial=route.dataset.devRace?developerRace(route.dataset.devRace,developerCar,developerField):
         developerPractice(route.dataset.devTrack,route.dataset.sector,developerCar);
       if(!trial){toast('No se ha podido preparar el tramo.');return;}
       const menu=route.closest('.dev-menu');
