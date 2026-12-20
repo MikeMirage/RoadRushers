@@ -136,9 +136,9 @@ export function icelandWind(c,m,t,out={}){
   return out;
 }
 
-export function crosswindStep(car,dt){
+export function crosswindStep(car,dt,sampleWind=icelandWind){
   const c=car.circuit.route,state=car.rally;
-  const v=icelandWind(c,car.road.progress*c.length,state.forestTime,state.wind);
+  const v=sampleWind(c,car.road.progress*c.length,state.forestTime,state.wind);
   state.wind=v;
   const nx=Math.cos(car.heading),nz=-Math.sin(car.heading);
   const side=v.x*nx+v.z*nz;

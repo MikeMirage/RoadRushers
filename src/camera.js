@@ -2,6 +2,7 @@ import { Vector3, Matrix4, MathUtils } from 'three';
 import { HelicopterCamera } from './helicopter-camera.js';
 import { cameraView } from './camera-views.js';
 import {forestSites} from './sweden-stage.js';
+import {mallorcaSites} from './mallorca-stage.js';
 import {icelandSites} from './iceland-stage.js';
 import {brasilSites} from './brasil-stage.js';
 import {winterSites} from './winter-pass.js';
@@ -175,14 +176,48 @@ export class CameraRig {
       if(orla){sea=reveal(orla-55,orla+65,circuit.length-62,circuit.length);falls=cascade(catarata);}
       if(velo)falls=cascade(rapidos)-cascade(velo);
     }
-    const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji+.132*sea+.195*falls;
+    // Tilt down only on approaches with a long sightline. Stay above the
+    // car in hairpins, and follow it inside both covered passages.
+    let pan=0,wide=0;
+    if(circuit.config.mallorca){
+      const s=mallorcaSites(circuit);
+      if(s.seu){
+        const cathedral=reveal(s.seu-66,s.seu+20,s.seu+56,s.seu+151);
+        const stream=reveal(s.riera+12,s.riera+83,s.riera+202,s.baluard-31);
+        const port=reveal(0,43,96,181);
+        sea=1.11*cathedral+.84*port+.43*stream+.57*reveal(s.born-35,s.born+50,s.born+107,s.born+205);
+        pan=-.17*stream-.265*port;
+        wide=14*cathedral+6*port+3*stream;
+      }else if(s.soller){
+        const tram=reveal(s.soller-53,s.soller+31,s.soller+78,s.soller+136);
+        const cove=reveal(s.foradada-85,s.foradada,s.foradada+84,s.foradada+157);
+        const olives=reveal(s.marges-221,s.marges-132,s.marges+46,s.marges+157);
+        const chapel=reveal(circuit.length-157,circuit.length-93,circuit.length,circuit.length+33);
+        sea=.47*olives+.91*reveal(0,40,70,130)+1.043*tram+.62*cove+.68*reveal(s.port-32,s.port+36,s.port+93,s.port+176)+.94*chapel;
+        bore=reveal(s.soller+67,s.soller+96,s.soller+148,s.soller+207);
+        downhill=.63*reveal(s.cim-55,s.cim+38,s.cim+92,s.cim+157);
+        wide=9*olives+10*tram+7*chapel+10*cove+6*reveal(s.coll-69,s.coll+43,s.port-183,s.port-60);
+        pan=.092*cove-.093*tram;
+      }else{
+        const tower=reveal(s.albercutx-91,s.albercutx-22,s.albercutx+61,s.albercutx+118);
+        const inlet=reveal(s.baixada+61,s.baixada+121,s.baixada+170,s.baixada+235);
+        const cape=reveal(s.meta-73,s.meta+10,circuit.length,circuit.length+53);
+        const sunset=reveal(s.platja-92,s.platja+42,s.platja+95,s.platja+196);
+        const cliffs=reveal(s.colomer-80,s.colomer+5,s.colomer+65,s.colomer+141);
+        sea=.804*inlet+.72*reveal(7,46,123,203)+.69*cliffs+1.018*tower+.83*sunset+1.065*cape;
+        bore=reveal(s.fumat-4,s.fumat+51,s.fumat+168,s.fumat+234);
+        wide=14*inlet+9*tower+12*cape+8*sunset+8*cliffs;
+        pan=-.264*inlet-.12*cape-.08*tower+.075*cliffs-.13*reveal(7,46,123,203)-.10*sunset;
+      }
+    }
+    const yaw=this.travelHeading+pan-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji+.132*sea+.195*falls;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone+.173*mill+.04*boat);
     const lead=distance*(.133+.026*pace+.069*fuji+.03*rail+.054*sea+.049*downhill);
     this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
     this.focus.x+=3.87*lake;
     if(mill||boat||sea||falls){
-      const shift=2.73*mill-1.46*boat+1.37*sea+2.86*falls;
+      const shift=8.9*pan+2.73*mill-1.46*boat+1.37*sea+2.86*falls;
       this.focus.x+=cos*shift;this.focus.z-=sin*shift;
     }
     this.look.copy(this.focus);
@@ -198,7 +233,7 @@ export class CameraRig {
       this.position.z+=bore*(drive.z-cos*8.7-this.position.z);
       this.look.y+=.28*bore;
     }
-    const aperture=46+4*pace+11*bore;
+    const aperture=46+4*pace+11*bore+wide;
     this.fov=initialize?aperture:MathUtils.damp(this.fov,aperture,4,dt);
     this.mode='chase-high';this.initialized=true;
     return this;

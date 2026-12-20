@@ -7,8 +7,8 @@ import {RallyTape} from '../src/rally-tape.js';
 import {TestPilot} from '../src/test-pilot.js';
 import {FIXED_STEP as dt} from '../src/timing.js';
 
-test('all twenty rally layouts expose practice, timed runs and a maximum field of 16 including the player',()=>{
-  assert.equal(developerCourses().length,20);
+test('all twenty-three rally layouts expose practice, timed runs and a maximum field of 16 including the player',()=>{
+  assert.equal(developerCourses().length,23);
   assert.deepEqual(trialFields,[3,7,11,15]);
   for(const {id,track} of developerCourses()){
     const practice=developerPractice(id,null,'coda').settings;

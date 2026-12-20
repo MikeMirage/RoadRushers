@@ -1,5 +1,6 @@
 import {brasilSections} from './brasil-stage.js';
 import {fujiSections} from './fuji-stage.js';
+import {mallorcaSections} from './mallorca-stage.js';
 import {icelandSections} from './iceland-stage.js';
 import {currentCourses,forestStudies,studyLayout} from './course-roster.js';
 import {resolvePlayground} from './playground.js';
@@ -36,6 +37,9 @@ const routes=[
   ['iceland-valle','Pozas turquesa · Géiseres y vapor'],
   ['iceland-lava','Horquillas · Volcán en erupción · Salto'],
   ['iceland-aurora','Glaciares · Descenso nocturno y auroras'],
+  ['mallorca-palma','De la marina a La Seu · Chubasco en el casco antiguo'],
+  ['mallorca-tramuntana','Olivos, viento y horquillas · Tranvía de Sóller'],
+  ['mallorca-formentor','Albercutx · Ocaso y tormenta en el faro'],
   ['world-norway','Noruega · Nieve y placas de hielo'],
   ['world-sahara','Curvas rápidas y dunas'],
   ['sahara-palmeral','Puente de madera y salto'],
@@ -48,7 +52,7 @@ export function developerCourses(){
     menu=routes.map(([id,description])=>{
       const track=presets.find(t=>t.id===id);
       const {length,svg}=circuitPreview(track);
-      return {id,description,track,length,svg,title:track.name.replace(/^(Sáhara|Noruega|Suecia|Japón|Brasil|Islandia) · /,'')};
+      return {id,description,track,length,svg,title:track.name.replace(/^(Sáhara|Noruega|Suecia|Japón|Brasil|Islandia|Mallorca) · /,'')};
     });
   }
   return menu;
@@ -59,7 +63,7 @@ export function developerCourses(){
 export function developerPractice(trackId,sector,vehicleId,options={}){
   const study=forestStudies().find(s=>s.track.id===trackId);
   const route=study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
-  if(!route||sector&&(!route.track.pointToPoint&&!route.track.iceland||!Object.hasOwn(icelandSections[route.track.iceland]??brasilSections[route.track.brasil]??fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
+  if(!route||sector&&(!route.track.pointToPoint&&!route.track.mallorca&&!route.track.iceland||!Object.hasOwn(mallorcaSections[route.track.mallorca]??icelandSections[route.track.iceland]??brasilSections[route.track.brasil]??fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
     camera:'chase-high',weather:'track',surface:'track',width:'original',pace:'normal',laps:1},[route.track]);
   if(prepared.error||prepared.settings.vehicle.id!==vehicleId)return null;
@@ -80,7 +84,7 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,optio
 
 export function developerLink(){
   return `<button type="button" class="dev-link" data-journey-nav="developer">
-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Islandia · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
+    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Mallorca · Islandia · Brasil · Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
 }
 
 // Copy on write, held only for this page. No cheat flag or real wallet writes.
@@ -135,7 +139,7 @@ export function developerCollection(league,favorites,selected){
 export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={}){
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':r.track.singleLap?'1 vuelta':'3 vueltas'} ${clubIcon('arrow-right')}</button>
     <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button></div>`;
-  const [atlas,pass,loop,sol,skog,mill,lake,passJP,train,costa,quedas,lama,arenas,valle,lava,aurora,...circuits]=developerCourses();
+  const [atlas,pass,loop,sol,skog,mill,lake,passJP,train,costa,quedas,lama,arenas,valle,lava,aurora,palma,tramuntana,formentor,...circuits]=developerCourses();
   return `<div class="dev-menu">
     <div class="dev-heading">
       <button type="button" data-journey-nav="${back}" aria-label="Volver">${clubIcon('arrow-right')}</button>
@@ -148,16 +152,16 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
       <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>
     </button>
-    ${[arenas,valle,lava,aurora,costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
+    ${[palma,tramuntana,formentor,arenas,valle,lava,aurora,costa,quedas,lama,lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${run.id}">
         <img class="dev-art" src="${base}assets/prl/courses/${run.id}.webp" alt="">
-        <span>${run.track.iceland?'Islandia':run.track.brasil?'Brasil':'Japón'} · ${run.length} km · ${run.track.pointToPoint?'Salida a meta':'Circuito'}</span>
+        <span>${run.track.mallorca?'Mallorca':run.track.iceland?'Islandia':run.track.brasil?'Brasil':'Japón'} · ${run.length} km · ${run.track.pointToPoint?'Salida a meta':'Circuito'}</span>
         <strong>${run.title}</strong>
         <small>${run.description}</small>
         <b>Práctica libre · Tu fantasma ${clubIcon('arrow-right')}</b>
       </button>
       ${raceButton(run)}
-      ${run.track.pointToPoint||run.track.iceland?`<h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(icelandSections[run.track.iceland]??brasilSections[run.track.brasil]??fujiSections[run.track.japan]).map(([key,label])=>
+      ${run.track.pointToPoint||run.track.mallorca||run.track.iceland?`<h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(mallorcaSections[run.track.mallorca]??icelandSections[run.track.iceland]??brasilSections[run.track.brasil]??fujiSections[run.track.japan]).map(([key,label])=>
         `<button type="button" data-dev-track="${run.id}" data-sector="${key}">${label}</button>`).join('')}</div>`:''}
     </section>`).join('')}
     <section class="dev-atlas dev-north">

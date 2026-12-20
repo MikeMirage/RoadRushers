@@ -464,7 +464,7 @@ export class DriftEffects {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
     const stage=drive.packed<.5?null:stageType(config);
-    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan,config.brasil,drive.progress,config.iceland).water:null;
+    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan,config.brasil,drive.progress,config.iceland,config.mallorca).water:null;
     this.forestProbe=stage==='forest'?terrainAt:null;
     this.blackSand=config?.iceland==='arenas';
     this.redClay=!!config?.brasil;

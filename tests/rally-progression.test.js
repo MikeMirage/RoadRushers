@@ -23,9 +23,10 @@ const calendar=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre'
  'world-norway','norway-cascade','norway-eight','norway-sunrise','sweden-skog','sweden-mill',
  'fuji-lake','fuji-pass','fuji-train','brasil-costa','brasil-quedas','brasil-lama'];
 
-const approved=[...calendar,'iceland-arenas','iceland-valle','iceland-lava','iceland-aurora'];
+const approved=[...calendar,'iceland-arenas','iceland-valle','iceland-lava','iceland-aurora',
+ 'mallorca-palma','mallorca-tramuntana','mallorca-formentor'];
 
-test('free play adds four Iceland rallies while the sixteen existing calendar routes stay intact',()=>{
+test('free play adds four Iceland and three Mallorca rallies while the sixteen existing calendar routes stay intact',()=>{
  const l=driver();
  assert.deepEqual(rallyIds,approved);
  assert.deepEqual(FREE_TRACKS,approved);
