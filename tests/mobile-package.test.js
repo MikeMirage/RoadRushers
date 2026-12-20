@@ -188,7 +188,8 @@ async function withOptimizedModels(f) {
       if (!sources.has(dependency)) await f.source(dependency, 'export {};');
     }
   }
-  await f.source('src/main.js', "import './vehicles.js'; import './vehicle-collection-ui.js';");
+  // This fixture covers retained review consumers. The player card no longer links the viewer.
+  await f.source('src/main.js', "import './vehicles.js'; import './vehicle-collection-ui.js'; export const viewer='vehicle-review.html';");
   await f.source('index.html', '<script type="module" src="/src/main.js"></script>');
   await f.source('vehicle-review.html', '<script type="module" src="/src/review.js"></script>');
   await f.source('src/review.js', "import './vehicles.js'; export const inputId = 'editor-import-file';");
@@ -323,7 +324,10 @@ test('an added or missing environment path keeps all available environment resou
 test('incoming environment manifest, glTF and compiled references restore the entire 209-asset group', async t => {
   for (const kind of ['catalogue', 'gltf', 'compiled']) {
     const f = await fixture(t); await withAuditedEnvironment(f);
-    if (kind === 'catalogue') await f.build('assets/review.js', 'export const catalogue = "/assets/environment/manifest.json";');
+    if (kind === 'catalogue') {
+      await f.build('index.html', '<script type="module" src="/assets/game.js"></script><a href="./vehicle-review.html">Review</a>');
+      await f.build('assets/review.js', 'export const catalogue = "/assets/environment/manifest.json";');
+    }
     if (kind === 'gltf') await f.build('models/keep.gltf', JSON.stringify({ asset: { version: '2.0' }, images: [{ uri: '../assets/environment/previews/fern_02.webp' }] }));
     if (kind === 'compiled') await f.build('assets/game.js', 'export const model = "/assets/environment/models/fern_02/lod0.gltf";');
     const report = await packageMobile({ from: f.from, to: f.to, sourceRoot: f.root });

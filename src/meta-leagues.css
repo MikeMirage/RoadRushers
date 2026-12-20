@@ -697,3 +697,9 @@ body #club-setup .preview-grid>.chosen-racer{border-color:#52d9ff}
 body #club-setup :is(.meta-back,[data-picker-back]) .icon-back{
  display:block;width:24px;height:24px;margin:auto;transform:rotate(180deg)
 }
+
+/* The facts sheet fits between the persistent bars, including on short phones. */
+body #club-setup.meta-frame>.race-setup-screen{position:relative}
+body #club-setup.meta-frame .race-car-facts{
+ position:absolute;inset:8px 12px;max-height:min(580px,100% - 16px);
+}

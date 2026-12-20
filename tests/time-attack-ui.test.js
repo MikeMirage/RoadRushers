@@ -45,7 +45,7 @@ test('first valid finish without a medal advances Carrera and puts next course b
   assert.match(html,/Primera vuelta válida/);assert.match(html,/0 \/ 18 puntos de medalla/);
   assert.match(html,/data-time-attack-result="next"/);
   assert(html.indexOf('data-time-attack-result="next"')<html.indexOf('data-time-attack-result="retry"'));
-  assert.doesNotMatch(html,/Medalla de| CR| XP|desbloqueado/i);
+  assert.doesNotMatch(html,/Medalla de| CR\b| XP\b|desbloqueado/i);
 });
 
 test('new recognition is the actual completed school milestone with no synthetic rewards',()=>{
@@ -55,7 +55,7 @@ test('new recognition is the actual completed school milestone with no synthetic
   const journey=journeyFor(records),transition=journeyTransition(before,journey);
   const html=renderTimeAttackResult({event:third,time,receipt:{bestTime:time,medal:0},journey,transition,nextEvent:TIME_ATTACK_EVENTS[3]});
   assert.match(html,/Crono · Escuela/);assert.match(html,/3 \/ 6 pistas completadas/);
-  assert.match(html,/data-time-attack-result="next"/);assert.doesNotMatch(html,/ CR| XP|coche desbloqueado/i);
+  assert.match(html,/data-time-attack-result="next"/);assert.doesNotMatch(html,/ CR\b| XP\b|coche desbloqueado/i);
 });
 
 test('invalid result ignores even supplied fake progress, milestones and next target',()=>{
