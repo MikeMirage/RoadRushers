@@ -32,7 +32,7 @@ test('the four shelves contain all models once, favorites float to their own she
   assert.equal(groups()[0].name,'Standard');
 });
 
-test('folding is independent of filters, garage ownership, and the temporary test profile',()=>{
+test('folding is independent of garage ownership and the temporary test profile',()=>{
   const db=memory(),league=new League(db);
   const before=JSON.stringify(league.state);
   garageFolds(db).set('Sports',true);
@@ -41,7 +41,7 @@ test('folding is independent of filters, garage ownership, and the temporary tes
   garageFolds(temp).set('Sports',false);
   assert.deepEqual([...garageFolds(db).closed],['Sports']);
   assert.equal(garageFavorites(db).saved.size,0);
-  const html=renderLeague({league,page:'collection',garageFilter:'all',folds:garageFolds(db).closed});
+  const html=renderLeague({league,page:'collection',folds:garageFolds(db).closed});
   assert.match(html,/data-pit-fold="Sports" aria-expanded="false"/);
   assert.match(html,/id="garage-Sports" hidden/);
   assert.match(html,/data-pit-fold="Standard" aria-expanded="true"/);

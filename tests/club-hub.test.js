@@ -31,13 +31,14 @@ test('duel rotation is one race, and a paid return never quotes another entry',(
   assert.doesNotMatch(renderLeague({league,selection:'sport'}),/data-league-launch=/);
   assert.equal(JSON.stringify(league.state),before);
 });
-test('garage starts with owned cars, distinguishes obtainable models, and retains full browsing',()=>{
+test('garage shows all models once in collapsible sections without filter tabs',()=>{
   const league=fresh(), page='collection';
-  for(const [garageFilter,n] of [['owned',2],['goals',2],['all',VEHICLES.length]]){
-    const html=renderLeague({league,page,garageFilter});
-    assert.equal((html.match(/class="pit-car"/g)||[]).length,n);
-    assert.match(html,/Primera carrera gratis · \+6 cartas/);
-  }
+  const collection=renderLeague({league,page});
+  const ids=Array.from(collection.matchAll(/data-league-car="([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(ids.sort(),VEHICLES.map(v=>v.id).sort());
+  assert.doesNotMatch(collection,/data-pit-filter|Filtrar coches|Mis coches|Por ganar/);
+  assert.match(collection,/data-pit-fold="Standard"/);
+  assert.match(collection,/Primera carrera gratis · \+6 cartas/);
   const html=renderLeague({league,page,selection:'car:coda'});
   assert.match(html,/data-league-inspect="coda"/);
   assert.match(html,/data-pit-drive="coda"/);
@@ -105,7 +106,7 @@ test('the grid previews the total including the welcome bonus or the fifth finis
 
 test('garage dims only unavailable art and clears the lock upon acquisition',()=>{
   const league=fresh();
-  const view=selection=>renderLeague({league,page:'collection',garageFilter:'all',selection});
+  const view=selection=>renderLeague({league,page:'collection',selection});
   const thumb=id=>view().split('data-league-car="'+id+'"')[1].split('</button>')[0];
   assert.doesNotMatch(thumb('coda'),/data-locked/);
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);

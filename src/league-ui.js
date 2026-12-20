@@ -230,7 +230,7 @@ const shelfLivery=`<svg class="pit-livery" aria-hidden="true" viewBox="0 0 400 6
 </svg>`;
 
 function garageGroup({name,cars},league,favorites,folds){
-  // A favorite still counts toward its own category, including under filters.
+  // Favorites still count toward their original category totals.
   const members=name==='Favoritos'?VEHICLES.filter(v=>favorites.has(v.id)):VEHICLES.filter(v=>garageClass(v)===name);
   const count=members.filter(v=>league.owns(v.id)).length;
   const due=members.filter(v=>!league.owns(v.id)&&carGoal(league,v.id).actionable).length;
@@ -250,19 +250,13 @@ function garageGroup({name,cars},league,favorites,folds){
     </div>`).join('')}</div>
   </section>`;
 }
-function garage(league,filter,favorites,folds) {
+function garage(league,favorites,folds) {
   const s=league.state;
   const pool=VEHICLES.filter(v=>league.available(v.id)), box=pool[s.boxIndex%pool.length];
-  const goals=VEHICLES.filter(v=>!league.owns(v.id)&&(league.available(v.id)||carGoal(league,v.id).actionable));
-  const all=VEHICLES;
-  const options=[['owned','Mis coches',s.owned.map(byId)],['goals','Por ganar',goals],['all','Todos',all]];
-  const models=options.find(([id])=>id===filter)?.[2] || options[0][2];
   return `<div class="pit-heading"><h1>Garaje</h1>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
     <div class="pit-garage">
     <section>
-      <div class="pit-tabs" role="group" aria-label="Filtrar coches">${options.map(([id,label,list])=>`<button type="button" data-pit-filter="${id}" aria-pressed="${id===filter}">${label} ${list.length}</button>`).join('')}</div>
-      <div class="pit-groups">${garageSections(models,league,favorites).map(s=>garageGroup(s,league,favorites,folds)).join('')}</div>
-      ${!models.length?`<p>Ya tienes todos los coches disponibles.</p>${btn('Ver la próxima liga','data-league-page="profile"')}`:''}
+      <div class="pit-groups">${garageSections(VEHICLES,league,favorites).map(s=>garageGroup(s,league,favorites,folds)).join('')}</div>
       <details class="pit-info pit-paddock"><summary>Caja de paddock · ${s.validFinishes%5} / 5</summary>
       <small>${!s.claims.firstContract?'Primera carrera gratis · +6 cartas':'Carrera gratis · +2 cartas'}</small>
       <div class="pit-box"><span class="pit-box-icon">${clubIcon('garage')}</span>
@@ -400,11 +394,11 @@ function rankings(league,tracks,metric,trackFilter) {
     <section class="pit-block">${body}</section></div>`;
 }
 
-export function renderLeague({league,page='home',tracks=[],ready=true,selection=null,message='',rankingMetric='xp',rankingTrack='all',garageFilter='owned',favorites=new Set(),folds=new Set(),roadId=null,journey={},flat=false}) {
+export function renderLeague({league,page='home',tracks=[],ready=true,selection=null,message='',rankingMetric='xp',rankingTrack='all',favorites=new Set(),folds=new Set(),roadId=null,journey={},flat=false}) {
   const s=league.state, car=selection?.startsWith('car:') && byId(selection.slice(4));
   const e=selection&&!car ? league.event(selection):null;
   const content=car?carDetail(car,league):e?eventDetail(e,league,tracks,ready)
-    :page==='collection'?garage(league,garageFilter,favorites,folds)
+    :page==='collection'?garage(league,favorites,folds)
     :page==='events'?eventsPage(league)
     :page==='rankings'?rankings(league,tracks,rankingMetric,rankingTrack)
     :page==='profile'?profile(league,roadId,journey):duel(league,ready,tracks);
