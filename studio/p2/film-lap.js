@@ -89,14 +89,15 @@ export class FlyingLap {
     body.position.y+=wave*body.scale.y
     body.rotation.x+=-.009*a+.003*sin(d*.62)
     body.rotation.z+=lateral*(o.id==='raptor'?.082:.061)+.004*sin(d*.36)
-    for(const [i,{spin,pivot,s,front}] of wheels.entries()){
+    for(const [i,{spin,pivot,s,front,radius}] of wheels.entries()){
       const base=this.rest[i]
       base.spin=spin.rotation.x;base.yaw=pivot.rotation.y
-      const x=o.tricycle?(front?0:s*o.rearAxle):s*o.axle
+      const x=front?(o.tricycle?0:s*o.axle):s*(o.rearAxle??o.axle)
       const inner=1-x*k
       pivot.rotation.y=front?Math.atan((o.front-o.rear)*k/inner):0
-      // Include the shorter distance covered by inside tyres.
-      spin.rotation.x=(d-x*(yaw<-.1?yaw+tau:yaw))/(o.tricycle&&!front?o.rearRadius:o.radius)
+      // Use each fitted tyre for the arc it travels. Staggered wheels can
+      // have different rolling radii as well as different lateral offsets.
+      spin.rotation.x=(d-x*(yaw<-.1?yaw+tau:yaw))/radius
     }
     root.updateWorldMatrix(true,true)
     this.state={...state,origin:this.origin,scale:this.scale.x}

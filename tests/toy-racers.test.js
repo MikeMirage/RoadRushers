@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCar} from '../studio/p2/cars.js';
 import {customCar,validateKit} from '../studio/p2/fitment.js';
+import {FlyingLap} from '../studio/p2/film-lap.js';
 import {voicing} from '../studio/p2/film-audio.js';
 import {VEHICLES} from '../src/game-catalog.js';
 
@@ -37,6 +38,22 @@ test('Landau has an independent raised basket, paired hinges and narrow spoked w
     for(const {mesh,mount,pivot} of suspension.links){
       if(mesh.name.startsWith('Palier')||mesh.name.startsWith('Brazo inferior'))assert.equal(mount.y,pivot.position.y);
     }
+  }
+});
+
+test('Landau cinema rolls each wheel along its own arc without slipping or changing the parked pose',()=>{
+  const car=customCar('landau',validateKit('landau',{tires:2,brakes:2,rims:3}));
+  const pose=()=>car.wheels.map(w=>[w.pivot.rotation.y,w.spin.rotation.x]);
+  const initial=pose();
+  const lap=new FlyingLap();
+  for(const time of [.4,2.31,5.98,9.51,12.94]){
+    const {distance,yaw}=lap.pose(car,time,13,1/60).state;
+    for(const wheel of car.wheels){
+      const arc=distance-wheel.pivot.position.x*(yaw<-.1?yaw+2*Math.PI:yaw);
+      assert.ok(Math.abs(wheel.spin.rotation.x*wheel.radius-arc)<1e-9);
+    }
+    lap.restore();
+    assert.deepEqual(pose(),initial);
   }
 });
 
