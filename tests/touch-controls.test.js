@@ -88,17 +88,15 @@ test('absolute trackpad releases outside the lower half and cleans up on pause, 
  zone.send('pointerdown',2,800);assert.equal(readDrivingInput(new Set(),pointers).steer,1);controls.dispose();assert.equal(pointers.size,0);
 });
 
-test('thumb apertures follow independent viewport coordinates and release immediately restores steering',()=>{
+test('fixed arrows track presses without following finger coordinates and restore steering on release',()=>{
   const zone=surface(),pointers=new Map();
   const left=zone.querySelector('#steer-left'),right=zone.querySelector('#steer-right');
-  for(const b of [left,right])b.style={setProperty(k,v){this[k]=v;}};
+  for(const b of [left,right])b.style={setProperty(){assert.fail('Steering must not reposition the arrows');}};
   const controls=bindTouchSteering(zone,pointers,()=>true);
   zone.send('pointerdown',1,165,642);zone.send('pointerdown',2,845,600);
   zone.send('pointermove',1,204,411);
-  assert.equal(left.style['--finger-x'],'204px');
-  assert.equal(left.style['--finger-y'],'411px');
-  assert.equal(right.style['--finger-x'],'845px');
-  assert.equal(right.style['--finger-y'],'600px');
+  assert.equal(left.classList.contains('pressed'),true);
+  assert.equal(right.classList.contains('pressed'),true);
   assert.ok(readDrivingInput(new Set(),pointers).brake);
   zone.send('pointercancel',1);
   assert.equal(left.classList.contains('pressed'),false);

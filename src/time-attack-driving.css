@@ -120,68 +120,29 @@ body:is([data-time-attack=true],[data-club-drive=true]) #ta-guidance[data-turn=n
 #ta-guidance[data-side=left]::before{transform:rotate(-135deg)}
 body:is([data-time-attack=true],[data-club-drive=true]) #countdown{color:var(--ta-lime);text-shadow:0 4px 0 #0a1937,0 10px 30px #061424bf}
 body:is([data-time-attack=true],[data-club-drive=true]) #resume-btn{background:#cefa54;color:#071428}
-/* Screen-space halftone. The small aperture moves, the tile origin stays at (0,0). */
-@property --prl-x{syntax:'<length>';inherits:true;initial-value:0px}
-@property --prl-y{syntax:'<length>';inherits:true;initial-value:0px}
+/* Fixed chevrons leave the entire steering surface transparent. */
 body[data-touch-mode=buttons] #touch-steering{
   top:min(20dvh,160px);
-  /* Two dots per tile. 10px / sqrt(1.30) keeps the original dot radius. */
-  --pitch:8.77px;
-  --half-pitch:calc(var(--pitch) / 2);
-  --radius:clamp(112px,37vw,178px);
-  --thumb:clamp(50px,16vw,128px);
-  --blue:#36c6ff;
+  --arrow-inset:clamp(50px,16vw,128px);
 }
-body[data-touch-mode=buttons] #touch-steering button{
-  --rest-x:var(--thumb);
-  --prl-x:var(--rest-x);
-  --prl-y:calc(100dvh - var(--ta-bottom,14px) - clamp(40px,6dvh,68px));
-  --ink:var(--blue);
-  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cpath d='M29 7L12 24l17 17' stroke='black' stroke-width='10' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
-  transition:--prl-x .62s cubic-bezier(.2,.65,.18,1),--prl-y .62s cubic-bezier(.2,.65,.18,1);
-}
-body[data-touch-mode=buttons] #touch-steering #steer-right{
-  --rest-x:calc(100vw - var(--thumb));
-  --cut:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 48'%3E%3Cpath d='M15 7l17 17-17 17' stroke='black' stroke-width='10' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
-}
-body[data-touch-mode=buttons] #touch-steering button.pressed{
-  --prl-x:var(--finger-x,var(--rest-x));
-  --prl-y:var(--finger-y,85dvh);
-  transition-duration:80ms;
-}
-body[data-touch-mode=buttons] #touch-steering:has(#steer-left.pressed + #steer-right.pressed) button{--ink:#ff354e}
-body[data-touch-mode=buttons] #touch-steering button::before,
-body[data-touch-mode=buttons] #touch-steering button::after{
+body[data-touch-mode=buttons] #touch-steering button::before{
   content:'';position:fixed;pointer-events:none;
-  --dx:calc(var(--radius) - var(--prl-x));
-  --dy:calc(var(--radius) - var(--prl-y));
-  left:calc(-1 * var(--dx));top:calc(-1 * var(--dy));
-  width:calc(2 * var(--radius));height:calc(2 * var(--radius));
-  --dots:radial-gradient(circle,var(--ink) var(--grain),transparent calc(var(--grain) + .55px));
-  background:var(--dots) var(--dx) var(--dy)/var(--pitch) var(--pitch),
-    var(--dots) calc(var(--dx) + var(--half-pitch)) calc(var(--dy) + var(--half-pitch))/var(--pitch) var(--pitch);
-  mask-image:radial-gradient(ellipse closest-side,#000 10%,#000b 42%,transparent 98%),var(--cut);
-  mask-position:center;mask-size:100% 100%,44px 48px;mask-repeat:no-repeat;mask-composite:subtract;
-  transition:opacity .38s;
+  bottom:calc(var(--ta-bottom,14px) + clamp(40px,6dvh,68px));
+  width:clamp(16px,4.6vw,22px);aspect-ratio:1;
+  border:solid white;border-width:4px 0 0 4px;border-radius:2px;
+  opacity:.72;filter:drop-shadow(0 1px 2px #071321aa);
 }
-body[data-touch-mode=buttons] #touch-steering button::before{--grain:1.33px;opacity:.55}
-body[data-touch-mode=buttons] #touch-steering button::after{
-  --grain:2.32px;opacity:.13;
-  mask-size:68% 74%,44px 48px;
+body[data-touch-mode=buttons] #steer-left::before{
+  left:var(--arrow-inset);transform:translate(-33%,50%) rotate(-45deg);
 }
-@media(prefers-reduced-motion:no-preference){
-  body[data-touch-mode=buttons] #touch-steering button:not(.pressed)::after{animation:thumb-flow 4s ease-in-out infinite alternate}
-  body[data-touch-mode=buttons] #touch-steering #steer-right:not(.pressed)::after{animation-delay:-2s}
+body[data-touch-mode=buttons] #steer-right::before{
+  right:var(--arrow-inset);transform:translate(33%,50%) rotate(135deg);
 }
-@keyframes thumb-flow{
-  from{opacity:.08;mask-size:57% 68%,44px 48px}
-  to{opacity:.24;mask-size:84% 76%,44px 48px}
+body[data-touch-mode=buttons] #touch-steering button.pressed::before{
+  opacity:1;border-color:#60dfff;
 }
-body[data-touch-mode=buttons] #touch-steering button.pressed::before{opacity:.74}
-body[data-touch-mode=buttons] #touch-steering button.pressed::after{opacity:.86;transition-duration:.1s}
-@media(prefers-reduced-motion:reduce){
-  body[data-touch-mode=buttons] #touch-steering button,body[data-touch-mode=buttons] #touch-steering button::after,
-  body[data-touch-mode=buttons] #touch-steering button::before{transition:none}
+body[data-touch-mode=buttons] #touch-steering:has(#steer-left.pressed + #steer-right.pressed) button::before{
+  border-color:#ff5267;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(86px + var(--ta-bottom));text-transform:none;letter-spacing:0}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide span{display:none}
@@ -223,24 +184,6 @@ body:has(#rally-notice:not([hidden])) :is(#touch-guide,#ta-guidance,#toast,#driv
 
 .setup-rally-rule{margin:10px 0 3px;font:500 13px/1.35 'DM Sans',sans-serif;color:#f1f5ff}
 .setup-rally-rule b{color:#ffdf65;margin-right:.3em}
-
-/* Sample the same screen lattice only in the narrow rim around the cutout. */
-body[data-touch-mode=buttons] #touch-steering button i{
-  position:fixed;pointer-events:none;
-  left:calc(var(--prl-x) - 26px);top:calc(var(--prl-y) - 28px);width:52px;height:56px;
-  --bead:radial-gradient(circle,color-mix(in srgb,var(--ink) 14%,white) 2.15px,var(--ink) 2.4px,transparent 3.1px);
-  --u:calc(26px - var(--prl-x));--v:calc(28px - var(--prl-y));
-  background:var(--bead) var(--u) var(--v)/var(--pitch) var(--pitch),
-    var(--bead) calc(var(--u) + var(--half-pitch)) calc(var(--v) + var(--half-pitch))/var(--pitch) var(--pitch);
-  mask-image:var(--rim),var(--cut);mask-repeat:no-repeat;mask-size:52px 56px,44px 48px;
-  mask-position:center;mask-composite:subtract;
-}
-#steer-left i{--rim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 52 56'%3E%3Cpath d='M29 7L12 24l17 17' stroke='black' stroke-width='24' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")}
-#steer-right i{--rim:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 52 56'%3E%3Cpath d='M15 7l17 17-17 17' stroke='black' stroke-width='24' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E")}
-@media(prefers-reduced-motion:no-preference){
-  body[data-touch-mode=buttons] #touch-steering button:not(.pressed) i{animation:thumb-reminder 2.2s ease-in-out infinite}
-}
-@keyframes thumb-reminder{0%,100%{opacity:.55}45%,55%{opacity:1}}
 
 /* Last crossing holds until the next one. Keep the total and goal distinct. */
 .timing #lap-mark,.timing #lap-goal{
