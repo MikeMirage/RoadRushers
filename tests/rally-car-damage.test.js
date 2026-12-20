@@ -64,6 +64,40 @@ test('yaw transforms impacts to the struck side and cold collisions do not alloc
   }
 });
 
+test('repeated taps leave shallow dents, a severe hit can still fold the nose and detach fittings',()=>{
+  const {model,panels,hit,damage,debris,restored,drive}=setup('apex');
+  function dent(){
+    let peak=0;
+    for(const {mesh,g} of panels){
+      if(mesh.geometry===g)continue;
+      const dst=mesh.geometry.attributes.position.array,src=g.attributes.position.array;
+      for(let i=0;i<src.length;i+=3){
+        peak=Math.max(peak,Math.hypot(dst[i]-src[i],dst[i+1]-src[i+1],dst[i+2]-src[i+2]));
+      }
+    }
+    return peak;
+  }
+  hit(0,3,.52);
+  const first=dent();
+  hit(0,3,.52);hit(0,3,.52);
+  const third=dent();
+  assert.ok(first>0&&third>first&&third<3*first&&third<.26);
+  assert.equal(debris().length,0);
+  damage.reset();
+  hit(0,3,.74);
+  assert.equal(debris().length,0);
+  damage.reset();
+  damage.hit({x:drive.x,z:drive.z+3,drive,strength:1,normalSpeed:5});
+  assert.ok(dent()<first);
+  assert.equal(debris().length,0);
+  damage.reset();
+  hit(0,3,1);
+  assert.ok(dent()>third&&debris().length>0);
+  for(let i=0;i<4;i++)hit(0,3,1);
+  assert.ok(dent()<.411);
+  damage.reset();restored();model.dispose();
+});
+
 test('the race and both atlas paths eject actual mounted parts, preserve skins and leave wheel pivots untouched',()=>{
   for(const variant of ['race','atlas','stock-atlas'])for(const id of ['apex','stratos','velo','coda','c7-sport','s15','c992']){
     const {model,damage,drive,panels,debris,hit,restored}=setup(id,variant,.72);

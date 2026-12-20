@@ -83,6 +83,39 @@ test('car contact attributes opposite ends to the two cars',()=>{
   assert.ok(a.wear.engine&&b.wear.exhaust);
 });
 
+test('smoke waits for substantial local wear and builds up gradually on both ends',()=>{
+  const pose={x:0,y:0,z:0,vx:0,vz:24,heading:0,speed:24,grounded:true,throttle:1};
+  for(const z of [1,-1]){
+    const d=car(),state=damageEmitter(),fx=new DriftEffects(new Scene(),new Texture());
+    const plume=()=>{
+      fx.reset();
+      emitDamage(fx,state,{...pose,wear:d.wear},1);
+      return {count:fx.smokeIndex,opacity:fx.particles[0].opacity};
+    };
+    for(let i=0;i<3;i++)hit(d,0,z,.52);
+    assert.equal(plume().count,0);
+    hit(d,0,z,.5);
+    const wisps=plume();
+    hit(d,0,z,1);
+    const dense=plume();
+    assert.ok(wisps.count>0&&wisps.count<dense.count);
+    assert.ok(wisps.opacity>0&&wisps.opacity<dense.opacity);
+    assert.ok(dense.opacity<=.66&&dense.count<=53);
+    fx.reset();
+  }
+});
+
+test('a passing contact can kick the car without producing full engine and exhaust smoke',()=>{
+  const a=car(),b=car();
+  a.heading=b.heading=0;
+  a.x=b.x=a.z=0;b.z=2.8;a.vz=30;b.vz=17;
+  assert.ok(resolveCarContacts([{drive:a},{drive:b}],route)>0);
+  assert.equal(a.wear.total,1);
+  assert.equal(b.wear.total,1);
+  assert.ok(a.wear.engine>0&&a.wear.engine<.56);
+  assert.ok(b.wear.exhaust>0&&b.wear.exhaust<.56);
+});
+
 test('damage vibration follows distance and speed, never integrating into the collision kick',()=>{
   const d=car(),rig=new CameraRig({reducedMotionQuery:{matches:false}}),contact=new Vector3(.07,.01,0);
   hit(d,0,1);

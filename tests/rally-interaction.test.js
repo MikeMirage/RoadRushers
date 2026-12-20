@@ -67,6 +67,12 @@ test('a solid rock deflects only off track, the vehicle can escape with automati
  assert.ok(car.z<0&&car.vz<0&&car.vx>0&&car.rally.strike.strength>.7)
  assert.ok(car.speed<=15&&car.heading>0)
  assert.equal(car.edgeHitId,1)
+ assert.equal(car.rally.strike.normalSpeed,15)
+ // Same rock, much higher speed, almost tangential contact.
+ Object.assign(car,{x:0,z:0,vx:33,vz:5,speed:Math.hypot(33,5),edgeCooldown:0,heading:0})
+ resolveBoulders(car,1/120)
+ assert.ok(car.rally.strike.strength>.75)
+ assert.equal(car.rally.strike.normalSpeed,5)
  release()
  car.vz=15;car.z=0
  resolveBoulders(car,1/120)

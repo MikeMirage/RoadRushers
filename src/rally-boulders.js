@@ -183,7 +183,7 @@ export function resolveBoulders(car,dt,inFlight=false){
     if(closing>3.25&&car.edgeCooldown<=0){
       const strength=Math.min(1,(closing*.7+car.speed*.3)/17);
       liftImpulse=trip(car,closing,nx*fz-nz*fx,radius,t,rock.height);
-      rally.strike={x:car.x+fx*t+nx*radius,z:car.z+fz*t+nz*radius,nx,nz,strength};
+      rally.strike={x:car.x+fx*t+nx*radius,z:car.z+fz*t+nz*radius,nx,nz,strength,normalSpeed:closing};
       car.impact=Math.max(car.impact,strength);
       car.edgeHitId++;car.edgeImpact=Math.min(1,closing/17);car.edgeCooldown=.28;
       car.edgeNormalX=nx;car.edgeNormalZ=nz;car.edgeClosingSpeed=closing;

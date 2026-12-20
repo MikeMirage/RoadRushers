@@ -5,9 +5,17 @@ const rearEngines=new Set(['c992','midori','stratos','turbine','kafer','buggy','
   'jag','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro']);
 export const wheelZones=['wheelFL','wheelFR','wheelRL','wheelRR'];
 
+// The kick can saturate early or include speed along the wall. Only the
+// velocity into the obstacle crushes panels or starts a leak. Landings
+// already carry a body-local impulse from the tumble solver.
+export function bodyImpact(hit){
+  return Number.isFinite(hit.normalSpeed)?Math.min(hit.strength,hit.normalSpeed/20):hit.strength;
+}
+const damageAt=strength=>clamp((strength-.29)/.71)**1.55;
+
 export function accumulateDamage(car,hit){
-  const force=clamp((hit.strength-.29)/.71);
-  if(!(force>0))return car.wear;
+  const amount=damageAt(hit.strength);
+  if(!(amount>0))return car.wear;
   const v=car.vehicle,dx=hit.x-car.x,dz=hit.z-car.z;
   const sn=Math.sin(car.heading),cs=Math.cos(car.heading);
   const half=v.bodyLength/2||v.design?.halfLength||1.72;
@@ -15,19 +23,19 @@ export function accumulateDamage(car,hit){
   const x=hit.panel?.x??(cs*dx-sn*dz)/width;
   const z=hit.panel?.z??(sn*dx+cs*dz)/half;
   const prior=car.wear;
-  const amount=force**1.55;
   const total=clamp((prior?.total||0)+amount);
   const rear=rearEngines.has(v.model);
   const wear={...prior,total,rear,severity:clamp((total-.53)/.47)};
-  const add=(zone,weight=1)=>{wear[zone]=clamp((wear[zone]||0)+amount*weight);};
+  const add=(zone,value)=>{if(value>0)wear[zone]=clamp((wear[zone]||0)+value);};
   // Roof strikes strain the chassis, but cannot damage an arbitrary tyre.
   if(!(hit.panel?.y>.79)){
     const lateral=Math.abs(x),end=Math.abs(z);
     if(lateral>.55&&lateral>end*.93){
-      add(wheelZones[(z<0?2:0)+(x>0?1:0)]);
+      add(wheelZones[(z<0?2:0)+(x>0?1:0)],amount);
     }else if(end>.24){
-      if(rear===(z<0))add('engine');
-      if(z<0&&v.powertrain?.engine!=='EV')add('exhaust',rear?.78:1);
+      const leak=damageAt(bodyImpact(hit));
+      if(rear===(z<0))add('engine',leak);
+      if(z<0&&v.powertrain?.engine!=='EV')add('exhaust',leak*(rear?.78:1));
     }
   }
   return Object.freeze(wear);

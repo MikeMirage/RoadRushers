@@ -25,11 +25,12 @@ export function emitDamage(fx,state,d,dt,budget=1){
   for(let i=0;i<6;i++){
     const spark=i>=2,soot=i===1;
     const level=wear[spark?wheelZones[i-2]:soot?'exhaust':'engine']||0;
-    if(level<=.34)continue;
+    const onset=spark ? .34 : .56,full=spark ? .90 : 1;
+    if(level<=onset)continue;
     if(spark&&(d.grounded===false||d.roadSupported===false||d.speed<3.5))continue;
-    const strength=Math.min(1,(level-.34)/.56);
+    const strength=Math.min(1,(level-onset)/(full-onset));
     const rate=(spark?21+32*speed:soot?22+27*speed+12*(d.throttle??1):17+30*speed)
-      *(.4+.6*strength)*budget;
+      *(spark ? .4+.6*strength : .22+.64*strength)*budget;
     state.step[i]+=dt*rate;
     while(state.step[i]>=1){
       state.step[i]--;
@@ -62,10 +63,10 @@ export function emitDamage(fx,state,d,dt,budget=1){
         p.vx=.21*vx-sin*speedOut+(rand()-.5)*.86;
         p.vz=.21*vz-cos*speedOut+(rand()-.5)*.86;
         p.vy=(soot?1.44:2.24)+rand()*.85;
-        p.life=p.duration=(soot?.92:1.22)+rand()*.35;
+        p.life=p.duration=(soot?.82:1.08)+rand()*.35;
         p.size=(soot?1.35:1.56)*(.85+.31*rand());
         p.fume=true;
-        p.opacity=(soot?.88:.7)*(.48+.52*strength);
+        p.opacity=(soot?.65:.52)*(.2+.8*strength);
         const tint=soot?.019:1.96;
         fx.colors[k]=tint;fx.colors[k+1]=tint;fx.colors[k+2]=tint*1.12;
       }

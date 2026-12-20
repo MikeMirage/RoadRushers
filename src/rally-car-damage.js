@@ -1,8 +1,10 @@
 import * as T from 'three';
 import {debrisSound,partMaterial} from './crash-audio.js';
+import {bodyImpact} from './race-damage.js';
 
 const V=T.Vector3, finite=(n,d=0)=>Number.isFinite(n)?n:d;
 const {clamp}=T.MathUtils;
+const maxDent=.41;
 
 // Keep the studio's fitted components addressable after the draw-call
 // reduction pass. Only the vertex spans survive packing, never a second mesh.
@@ -53,7 +55,7 @@ function shellDamage(body){
   const toBody=new T.Matrix4(),fromBody=new T.Matrix4(),toNormal=new T.Matrix3(),fromNormal=new T.Matrix3();
   function dent(center,inward,strength){
     const inv=body.matrixWorld.clone().invert();
-    const radius=.58+strength*.92,depth=strength*.44,invR2=1/(radius*radius);
+    const radius=.58+strength*.92,depth=strength*.35,invR2=1/(radius*radius);
     area.set(center,radius);
     body.traverse(mesh=>{
       if(!mesh.isMesh||mesh.material.isShaderMaterial)return;
@@ -77,20 +79,24 @@ function shellDamage(body){
         // and panel seams together, including at separate UV islands.
         const a=18*p.z+11*p.x+7*p.y,b=16*p.y-5*p.x;
         const crease=Math.sin(a)*Math.cos(b),wave=Math.sin(10*p.y+13*p.z-7*p.x);
-        const push=depth*weight*(.87+.20*crease);
         q.fromBufferAttribute(dst,i).applyMatrix4(toBody);
-        delta.subVectors(q,p).addScaledVector(inward,push);
+        delta.subVectors(q,p);
+        // A folded panel has less travel left. Attenuate its lighting too,
+        // so repeated taps can't keep crumpling the normals in place.
+        const travel=depth*Math.max(0,1-delta.length()/maxDent);
+        const push=travel*weight*(.87+.20*crease);
+        delta.addScaledVector(inward,push);
         delta.y+=push*(.18*wave+.10+.12*crease);
         delta.x+=push*(.086*wave+.038*crease);
-        delta.clampLength(0,.53);
+        delta.clampLength(0,maxDent);
         q.copy(p).add(delta).applyMatrix4(fromBody);
         dst.setXYZ(i,q.x,q.y,q.z);
 
         // Bend existing normals with the displacement gradient. Rebuilding
         // normals on the non-indexed atlas geometry would facet every panel.
-        gradient.subVectors(p,center).multiplyScalar(-6*depth*(1-t)*invR2*(.87+.20*crease));
-        const dA=depth*weight*.20*Math.cos(a)*Math.cos(b);
-        const dB=-depth*weight*.20*Math.sin(a)*Math.sin(b);
+        gradient.subVectors(p,center).multiplyScalar(-6*travel*(1-t)*invR2*(.87+.20*crease));
+        const dA=travel*weight*.20*Math.cos(a)*Math.cos(b);
+        const dB=-travel*weight*.20*Math.sin(a)*Math.sin(b);
         gradient.x+=11*dA-5*dB;gradient.y+=7*dA+16*dB;gradient.z+=18*dA;
         n.fromBufferAttribute(normals,i).applyNormalMatrix(toNormal);
         n.addScaledVector(gradient,-n.dot(inward)).normalize().applyNormalMatrix(fromNormal);
@@ -172,7 +178,7 @@ function throwAssembly(scene,part,shell,body,pose,strength,side,ground,onSound){
   const floor=finite(pose.groundY,finite(pose.y))+.044;
   const box=new T.Box3().setFromObject(obj);
   const half=box.getSize(new V()).multiplyScalar(.5),mat=new T.Matrix4();
-  let elapsed=0,bounces=0;
+  let elapsed=0,bounces=0,extent=half.y;
   onSound?.({kind:'detach',part:part.sound,strength,pan:side*.42});
   function step(dt,listener){
     elapsed+=dt;
@@ -181,12 +187,15 @@ function throwAssembly(scene,part,shell,body,pose,strength,side,ground,onSound){
     obj.rotation.x+=angular.x*dt;obj.rotation.y+=angular.y*dt;obj.rotation.z+=angular.z*dt;
     mat.makeRotationFromEuler(obj.rotation);
     const r=mat.elements;
-    const landing=(ground?.(obj.position,floor)??floor)+Math.abs(r[1])*half.x+Math.abs(r[5])*half.y+Math.abs(r[9])*half.z;
+    const prior=extent;
+    extent=Math.abs(r[1])*half.x+Math.abs(r[5])*half.y+Math.abs(r[9])*half.z;
+    const landing=(ground?.(obj.position,floor)??floor)+extent;
     if(obj.position.y<landing&&velocity.y<0){
       obj.position.y=landing;
-      // Capture the normal speed before restitution. Ignore the resting
-      // contact the integrator keeps resolving on each subsequent tick.
-      if(bounces<3&&velocity.y<-.48)onSound?.(debrisSound(part.sound,obj.position,-velocity.y,bounces,listener??pose));
+      // The striking edge of a bent, spinning plate can still be moving
+      // quickly even when the centre is near the top of a small rebound.
+      const impact=(extent-prior)/Math.max(dt,1e-6)-velocity.y;
+      if(bounces<3&&impact>.48)onSound?.(debrisSound(part.sound,obj.position,impact,bounces,listener??pose));
       velocity.y=-velocity.y*(bounces++<2?.32:0);
       velocity.x*=.72;velocity.z*=.72;angular.multiplyScalar(.48);
     }
@@ -276,8 +285,9 @@ export function createRallyDamage(scene,model,ground){
   const parts=model?.damageParts??[];
   const flying=[],lost=new Set();
   let shell=null,spray=null,bursting=false,disposed=false;
-  function hit({x,z,strength,panel,crush=0,drive={}}={}){
-    const force=clamp(finite(strength),0,1);
+  function hit(impact={}){
+    const {x,z,panel,crush=0,drive={}}=impact;
+    const force=clamp(finite(bodyImpact(impact)),0,1);
     if(disposed||!body||!car||!force||!Number.isFinite(x)||!Number.isFinite(z))return;
     body.updateWorldMatrix(true,true);
     const {opt}=car;
@@ -303,7 +313,8 @@ export function createRallyDamage(scene,model,ground){
     shell??=shellDamage(body);
 
     const inverse=body.matrixWorld.clone().invert(),candidates=[];
-    if(force>=.48){
+    // Loose stones and felled trees top out below this threshold.
+    if(force>=.75){
       for(const piece of parts){
         if(lost.has(piece))continue;
         const bounds=breakPosition(piece,inverse);
@@ -313,15 +324,16 @@ export function createRallyDamage(scene,model,ground){
       }
       candidates.sort((a,b)=>a.d-b.d);
     }
-    shell.dent(point,inward,force);
+    const bend=force*force;
+    shell.dent(point,inward,bend);
     if(crush>.15){
       // A high-energy landing folds the neighbouring panel as well.
       const folded=point.clone();
       folded.x*=.45;folded.z*=.72;
       folded.y=Math.max(folded.y,opt.base+(opt.h-opt.base)*.36);
-      shell.dent(folded,inward,force*crush);
+      shell.dent(folded,inward,bend*crush);
     }
-    const total=crush>.55?3:force>.91?2:1;
+    const total=crush>.55?3:force>.96?2:1;
     for(let i=0;i<Math.min(total,candidates.length);i++){
       const {piece,bounds}=candidates[i];
       if(flying.length>=4)flying.shift().dispose();

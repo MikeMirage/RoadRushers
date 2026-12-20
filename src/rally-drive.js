@@ -156,7 +156,8 @@ class RaceDrive extends DriveModel {
       const along=this.edgeNormalX*Math.sin(this.heading)+this.edgeNormalZ*Math.cos(this.heading);
       const reach=Math.sign(along)*(original.handling?.wheelbase??2.1)*.5*Math.min(1,Math.abs(along)*4);
       this.applyImpact({x:this.x+.8*this.edgeNormalX+reach*Math.sin(this.heading),
-        z:this.z+.8*this.edgeNormalZ+reach*Math.cos(this.heading),strength:this.edgeClosingSpeed/15});
+        z:this.z+.8*this.edgeNormalZ+reach*Math.cos(this.heading),strength:this.edgeClosingSpeed/15,
+        normalSpeed:this.edgeClosingSpeed});
     }
     if(this.reversing){
       const fx=Math.sin(this.heading),fz=Math.cos(this.heading);
