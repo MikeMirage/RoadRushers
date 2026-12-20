@@ -15,7 +15,7 @@ function iceFloe(){
   return g.translate(0,0,-.5).rotateX(-Math.PI/2);
 }
 
-function kit(c,root,name,cut=false){
+export function kit(c,root,name,cut=false){
   const part=new T.Object3D(),groups=new Map();
   const paint=new T.MeshLambertMaterial();
   const lit=new T.MeshBasicMaterial({toneMapped:false});

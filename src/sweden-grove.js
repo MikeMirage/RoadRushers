@@ -8,7 +8,7 @@ const paint=(geo,key,size,data)=>geo.setAttribute(key,new T.Float32BufferAttribu
 
 // A tuft has a rooted heel and a flexible tip. Keep contact and wind in
 // world space so neighbouring instances move in the same passing gust.
-function meadow(u,random){
+export function meadow(u,random){
   const geometry=new T.BufferGeometry(),pos=[],col=[],indices=[],norm=[];
   for(let j=0;j<25;j++){
     const angle=j*2.4,x=random()*1.16-.58,z=random()*.88-.44;

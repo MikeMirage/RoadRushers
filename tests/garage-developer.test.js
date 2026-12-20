@@ -51,10 +51,10 @@ test('folding is independent of garage ownership and the temporary test profile'
   assert.equal(JSON.stringify(league.state),before);
 });
 
-test('Developer includes four Norwegian, four desert and two Swedish courses plus three forest studies with separate sector starts without an entry fee',()=>{
+test('Developer includes four Norwegian, four desert, two Swedish and three Japanese courses plus three forest studies with separate sector starts without an entry fee',()=>{
   const league=new League(memory()),before=JSON.stringify(league.state);
   const view=developerMenu(league,new Set(),'coda',true,'home');
-  assert.equal((view.match(/data-dev-track=/g)||[]).length,36);
+  assert.equal((view.match(/data-dev-track=/g)||[]).length,48);
   assert.match(view,/data-dev-track="norway-eight"/);
   assert.equal(developerPractice('norway-eight','cascada','coda'),null);
   assert.ok(developerPractice('norway-cascade','cascada','coda'));
@@ -65,7 +65,7 @@ test('Developer includes four Norwegian, four desert and two Swedish courses plu
     const {settings}=developerPractice(id,null,'coda');
     assert.equal(settings.mode,'practice');assert.equal(settings.track.id,id);
     const norway=id.includes('norway');
-    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),norway?'snow':id.startsWith('sweden-')?'forest':'sand');
+    assert.equal(settings.vehicle.id,'coda');assert.equal(stageType(settings.track),norway?'snow':/^(sweden|fuji)-/.test(id)?'forest':'sand');
     if(norway)assert.equal(settings.weather,id==='norway-sunrise'?'clear':'snow');
     assert.equal(settings.raceRules.laps,1);
   }

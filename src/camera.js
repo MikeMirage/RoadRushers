@@ -146,10 +146,16 @@ export class CameraRig {
       mill=view(sites.mill,65,26);
       boat=view(sites.lake,39,10);
     }
-    const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat;
+    // Reveal the lake through the gap in the blossom. Return to the high
+    // view before the second apex so the exit stays legible on a phone.
+    const m=u*circuit.length;
+    const reveal=(a,b,c,d)=>MathUtils.smoothstep(m,a,b)*(1-MathUtils.smoothstep(m,c,d));
+    const fuji=circuit.config.japan==='lake'?reveal(30,88,139,214):0;
+    const rail=circuit.config.japan==='train'?reveal(26,65,122,164):0;
+    const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone+.173*mill+.04*boat);
-    const lead=distance*(.133+.026*pace);
+    const lead=distance*(.133+.026*pace+.069*fuji+.03*rail);
     this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
     this.focus.x+=3.87*lake;
     if(mill||boat){
@@ -157,7 +163,8 @@ export class CameraRig {
       this.focus.x+=cos*shift;this.focus.z-=sin*shift;
     }
     this.look.copy(this.focus);
-    this.position.set(-.793*sin,.61,-.793*cos).multiplyScalar(distance).add(this.look);
+    const back=.793-.244*fuji-.12*rail;
+    this.position.set(-back*sin,.61-.477*fuji-.267*rail,-back*cos).multiplyScalar(distance).add(this.look);
     // Drop inside the tunnel before the portal fills the chase view. The
     // exit climbs back out in time to see the broken bridge and landing.
     this.position.y-=(launch*.139+mill*.084+boat*.045)*distance;

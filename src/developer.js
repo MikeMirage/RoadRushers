@@ -1,3 +1,4 @@
+import {fujiSections} from './fuji-stage.js';
 import {currentCourses,forestStudies,studyLayout} from './course-roster.js';
 import {resolvePlayground} from './playground.js';
 import {atlasSections} from './sahara-stages.js';
@@ -17,6 +18,9 @@ const routes=[
   ['norway-sunrise','Amanecer, horquillas y salto · 4 min'],
   ['sweden-skog','Tres bifurcaciones · Lluvia a partir del minuto 1'],
   ['sweden-mill','Aserradero ×2 · Curvas abiertas y bosque cerrado'],
+  ['fuji-lake','Amanecer entre cerezos · Sprint junto al lago'],
+  ['fuji-pass','Puerto bajo la lluvia · Curvas de radio decreciente'],
+  ['fuji-train','Hora azul · El viaducto y la aldea'],
   ['world-norway','Noruega · Nieve y placas de hielo'],
   ['world-sahara','Curvas rápidas y dunas'],
   ['sahara-palmeral','Puente de madera y salto'],
@@ -29,7 +33,7 @@ export function developerCourses(){
     menu=routes.map(([id,description])=>{
       const track=presets.find(t=>t.id===id);
       const {length,svg}=circuitPreview(track);
-      return {id,description,track,length,svg,title:track.name.replace(/^(Sáhara|Noruega|Suecia) · /,'')};
+      return {id,description,track,length,svg,title:track.name.replace(/^(Sáhara|Noruega|Suecia|Japón) · /,'')};
     });
   }
   return menu;
@@ -40,7 +44,7 @@ export function developerCourses(){
 export function developerPractice(trackId,sector,vehicleId,options={}){
   const study=forestStudies().find(s=>s.track.id===trackId);
   const route=study?studyLayout(study,options.width,options.art):developerCourses().find(r=>r.id===trackId);
-  if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(route.track.spring?springSections:route.track.nord?winterSections:atlasSections,sector)))return null;
+  if(!route||sector&&(!route.track.pointToPoint||!Object.hasOwn(fujiSections[route.track.japan]??(route.track.spring?springSections:route.track.nord?winterSections:atlasSections),sector)))return null;
   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
     camera:'chase-high',weather:'track',surface:'track',width:'original',pace:'normal',laps:1},[route.track]);
   if(prepared.error||prepared.settings.vehicle.id!==vehicleId)return null;
@@ -61,7 +65,7 @@ export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,optio
 
 export function developerLink(){
   return `<button type="button" class="dev-link" data-journey-nav="developer">
-    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara · Noruega · Bosque · Selva</span>${clubIcon('caret-right')}</button>`;
+    ${clubIcon('road-horizon')}<strong>Developer</strong><span>Japón · Suecia · Noruega · Sáhara</span>${clubIcon('caret-right')}</button>`;
 }
 
 export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={}){
@@ -69,7 +73,7 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':r.track.singleLap?'1 vuelta':'3 vueltas'} ${clubIcon('arrow-right')}</button>
     <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button></div>`;
-  const [atlas,pass,loop,sol,skog,mill,...circuits]=developerCourses();
+  const [atlas,pass,loop,sol,skog,mill,lake,passJP,train,...circuits]=developerCourses();
   return `<div class="dev-menu">
     <div class="dev-heading">
       <button type="button" data-journey-nav="${back}" aria-label="Volver">${clubIcon('arrow-right')}</button>
@@ -82,6 +86,18 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
       <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
       <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>
     </button>
+    ${[lake,passJP,train].map(run=>`<section class="dev-atlas dev-north">
+      <button type="button" data-dev-track="${run.id}">
+        <img class="dev-art" src="${base}assets/prl/courses/${run.id}.webp" alt="">
+        <span>Japón · ${run.length} km · ${run.track.pointToPoint?'Salida a meta':'Circuito'}</span>
+        <strong>${run.title}</strong>
+        <small>${run.description}</small>
+        <b>Práctica libre · Tu fantasma ${clubIcon('arrow-right')}</b>
+      </button>
+      ${raceButton(run)}
+      ${run.track.pointToPoint?`<h2>Empezar en un sector</h2><div class="dev-sectors">${Object.entries(fujiSections[run.track.japan]).map(([key,label])=>
+        `<button type="button" data-dev-track="${run.id}" data-sector="${key}">${label}</button>`).join('')}</div>`:''}
+    </section>`).join('')}
     <section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${skog.id}">
         <img class="dev-art" src="${base}assets/prl/courses/${skog.id}.webp" alt="">

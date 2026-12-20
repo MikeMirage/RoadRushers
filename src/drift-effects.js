@@ -1,3 +1,4 @@
+import {forestWeather} from './sweden-stage.js';
 import { damageEmitter,emitDamage } from './damage-plume.js';
 import { SEA } from './rally-water.js';
 import { stageType, smoothStep } from './rally-stage.js';
@@ -318,6 +319,8 @@ export class DriftEffects {
     })));
     this.lastTires = [{ x: 0, y:0, z: 0 }, { x: 0, y:0, z: 0 }];
     this.tires = [{ x: 0, y:0, z: 0 }, { x: 0, y:0, z: 0 }];
+    this.waterTracks=Array.from({length:4},()=>({}));
+    this.waterPoint=new THREE.Vector3();
     this.reset();
   }
 
@@ -325,6 +328,7 @@ export class DriftEffects {
     this.damage=damageEmitter(model);
     const left=model.sockets?.['trail-rear-left']?.position;
     this.rearOffset=left?-left.z:.77;this.halfTrack=left?Math.abs(left.x):.57;
+    this.wheelbase=model.group?.userData?.wheelbase??model.root?.userData?.wheelbase??2*this.rearOffset;
     this.reset();
   }
 
@@ -378,6 +382,8 @@ export class DriftEffects {
         const material=ground?.pool?ROOST.water:ground?.surface?ROOST[ground.surface]:loose;
         if(ground?.wood||!material&&r.slip<.21)continue;
         const puff=this.particles[this.smokeIndex%SMOKE_COUNT];
+        if(ground?.pool&&r.speed>4)
+          this.forestProbe.kick?.(p,fx,fz,side,speed*.48,r.speed,0);
         this.emit(p,p,0,fx,fz,side,speed,material,false,false,r.slip,(r.powder||0)*.65);
         puff.opacity*=.39;puff.size*=.79;
       }
@@ -385,6 +391,8 @@ export class DriftEffects {
   }
 
   reset() {
+    this.forestProbe?.clearWater?.();
+    this.waterReady=false;
     this.damage?.step.fill(0);
     for(const entry of this.followers??[]){entry.time=0;entry.damage.step.fill(0);}
     this.lastRockStrike=null;this.lastBodyHit=null;
@@ -411,11 +419,52 @@ export class DriftEffects {
       channel(sun.color.g,sky.color.g,2.64),channel(sun.color.b,sky.color.b,3.0));
   }
 
+  // Sweep all four wheel paths, including the portion between rendered
+  // frames. Rate is per metre, with an immediate burst at the wet edge.
+  splash(dt,drive,fx,fz,touching){
+    if(!touching||drive.rollover||drive.inWater){this.waterReady=false;return;}
+    const at=this.forestProbe,span=this.wheelbase??1.54;
+    const speed=Math.abs(this.spraySpeed),slip=Math.min(1,Math.abs(drive.slip||0)*3.5);
+    for(let i=0;i<4;i++){
+      const t=this.tires[i%2],side=i%2?1:-1,front=i>=2;
+      const x=t.x+(front?fx*span:0),z=t.z+(front?fz*span:0);
+      const prev=this.waterTracks[i];
+      const dist=this.waterReady?Math.hypot(x-prev.x,z-prev.z):0;
+      if(!this.waterReady||dist>Math.min(6,speed*dt*2+1.5)||speed<1.2){
+        prev.wet=false;prev.travel=0;
+      }else if(dist>.001){
+        const count=Math.min(18,Math.ceil(dist/.34));
+        for(let j=1;j<=count;j++){
+          const back=1-j/count,px=x+(prev.x-x)*back,pz=z+(prev.z-z)*back;
+          const g=!front&&j===count?t.ground:at(px,pz);
+          if(!g?.pool||g.wood){prev.wet=false;prev.travel=0;continue;}
+          const entry=!prev.wet;
+          prev.wet=true;prev.travel+=dist/count;
+          if(!entry&&prev.travel<.93)continue;
+          prev.travel=entry?0:prev.travel-.93;
+          const depth=Math.min(1,Math.sqrt(Math.max(0,g.depth??1)));
+          const power=Math.min(1,(speed-1)*.046)*(.58+.42*depth)*(entry?1.26:1)*(front?1:.86)*(1+.23*slip);
+          const point=this.waterPoint.set(px,g.height+.035,pz),elapsed=back*dt;
+          at.kick?.(point,fx,fz,side,power,speed,elapsed);
+          if(power<.09)continue;
+          const drops=Math.ceil((entry?14:8)*power);
+          for(let k=0;k<=drops;k++){
+            const particle=this.particles[this.smokeIndex%SMOKE_COUNT];
+            this.emit(point,point,0,fx,fz,side,power,ROOST.water,k>0,false,slip);
+            particle.birth=elapsed;
+          }
+        }
+      }
+      prev.x=x;prev.z=z;
+    }
+    this.waterReady=true;
+  }
+
   update(dt, drive, running, surface, config, sun, keyColor, terrainAt, alpha=1) {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
     const stage=drive.packed<.5?null:stageType(config);
-    this.forestWet=stage==='forest'?smoothStep(60,118,drive.forestTime||0):null;
+    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan).water:null;
     this.forestProbe=stage==='forest'?terrainAt:null;
     this.spraySpeed=Math.min(drive.speed,42);
     if(stage==='forest')surface=drive.forestSurface||surface;
@@ -452,6 +501,7 @@ export class DriftEffects {
     }
     if(running)for(const t of tires){
       const sample=stage&&terrainAt?.(t.x,t.z,null,false,t.y);
+      t.ground=sample;
       t.wet=!!(drive.inWater||sample&&!sample.wood&&
         (sample.pool||(sample.d>0&&sample.height<=SEA)||terrainAt.puddle?.(t.x,t.z,sample.d)));
       if(t.wet&&sample?.height<SEA)t.y=SEA+.035;
@@ -459,6 +509,8 @@ export class DriftEffects {
     }
     const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
     const touching=running&&!this.onTimber?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
+    if(this.forestProbe&&(!config.japan||config.japan==='pass'))this.splash(dt,drive,fx,fz,touching);
+    else this.waterReady=false;
     const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
     const throwing=touching&&loose&&drive.speed>(onLooseGround?.65:2.8);
     const spray=touching&&stage==='forest'&&drive.speed>3&&(tires[0].wet||tires[1].wet);
@@ -497,6 +549,7 @@ export class DriftEffects {
         for(let i=0;i<2;i++){
           const side=i?1:-1;
           if(tires[i].wet){
+            if(this.forestProbe&&tires[i].ground?.pool&&!drive.inWater)continue;
             // Never interpolate across a dry bank on entry. Break the
             // leading splash into a fan of short-lived ballistic droplets.
             const prev=this.lastTires[i],entry=!prev.wet;
@@ -779,15 +832,16 @@ export class DriftEffects {
     if(forest){
       // Use the same textured density atlas as smoke. Wet dirt settles
       // quickly, while the mist from a puddle fans out well beyond the tyre.
-      const wet=this.forestWet,fan=side*(.38+rand())*strength*(p.water?10.4:3.15);
+      const wet=this.forestWet,fan=side*(.38+rand())*strength*(p.water?8.6:3.15);
       // Water is pushed outwards and retains some forward speed.
       const jet=p.water?-this.spraySpeed*(.16+rand()*.56):strength*(3+rand()*4);
       p.vx+=fz*fan-fx*jet;p.vz-=fx*fan+fz*jet;
       if(stone){
-        p.vy*=p.water?1.17:.88;
+        p.vy*=p.water?.38+strength*1.14:.88;
         p.gravity=15;p.life=p.duration=2*p.vy/p.gravity;
         if(p.water){
-          p.size=.27+.38*rand();
+          p.size=(.14+.56*rand())*(.54+strength*.63);
+          p.opacity=Math.min(.96,.31+.78*strength);
           this.dust[2*i]=32+p.vy/Math.max(.5,Math.hypot(p.vx,p.vz));
           this.dust[2*i+1]=Math.atan2(p.vx,p.vz);
         }else p.size*=.68;
@@ -795,8 +849,8 @@ export class DriftEffects {
         p.jet=true;
         p.vy+=strength*(p.water?2.7:1.3)*rand();
         const scale=(.48+strength*.61)*(.81+.41*rand());
-        p.size=scale*(p.water?2.8:2.56-.57*wet);
-        p.opacity=p.water?.27:.24-.10*wet;
+        p.size=scale*(p.water?3.2:2.56-.57*wet);
+        p.opacity=p.water?.08+.39*strength:.24-.10*wet;
         p.life=p.duration=p.water?.22+.13*rand():.66-.28*wet+rand()*.22;
         if(!p.water)for(let k=index;k<index+3;k++)this.colors[k]*=.72-.36*wet;
       }

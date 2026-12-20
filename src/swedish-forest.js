@@ -50,7 +50,7 @@ function clearings(c,u){
   return shafts;
 }
 
-function rainfall(u,rand){
+export function rainfall(u,rand){
   const lines=new T.BufferGeometry(),xyz=[];
   for(let i=0;i<1650;i++){
     const x=rand()*42,y=rand()*25,z=rand()*42;
@@ -89,8 +89,9 @@ export function swedishForestScene(c,root,random){
     skogWet:{value:0},skogRain:{value:0},skogTime:root.userData.clock};
   const mill=forestSites(c).mill;
   u.skogYard={value:(mill.from+mill.to)*.5};
-  buildForestGround(c,root,u);
+  const reflectTrees=buildForestGround(c,root,u);
   const forest=forestGrove(c,root,u,random),sites=forestSites(c);
+  reflectTrees();
   forestLandmarks(c,root,u,random);
   const rain=rainfall(u,random);root.add(rain);
   u.skogSun={value:new T.Vector3()};
@@ -113,6 +114,7 @@ export function swedishForestScene(c,root,random){
     const {data,key,mist,sky:fill}=settings;
     const reduce=w.cameraRig.reducedMotionQuery?.matches;
     u.skogTime.value=reduce?0:time;
+    root.userData.rallyAt.waterFrame(time,!reduce&&w.effectsEnabled,pose.heading);
     u.skogWet.value=water;u.skogRain.value=rate;
     u.skogCar.value.set(pose.x,pose.z);
     u.skogFocus.value.set(pose.x,pose.y,pose.z);

@@ -1,3 +1,4 @@
+import {fujiSection} from './fuji-stage.js';
 import {presetConfig} from './track-pieces.js';
 import {smoothStep} from './rally-stage.js';
 
@@ -86,20 +87,29 @@ export function forkOffset(fork,m){
   const k=(m-fork.from)/(fork.to-fork.from);
   return fork.swing*Math.sin(Math.PI*k)**2;
 }
-export function forestWeather(seconds){
+export function forestWeather(seconds,japan){
+  if(japan==='pass')return {rain:.64+.36*smoothStep(18,55,seconds),water:.68+.32*smoothStep(8,48,seconds)};
+  if(japan)return {rain:0,water:0};
   return {rain:smoothStep(60,78,seconds),water:smoothStep(60,118,seconds)};
 }
 
-// A deterministic basin every 13 m, alternating in/out of the wheel paths.
-// The same radial field drives the puddle edge in the material and tyre spray.
+// Each catchment has a hollow and a narrower rut running off one end.
+// Signed depth is shared by grip and spray. Keep the two lobes in sync
+// with the surface shader (only its centimetre-scale edge noise is visual).
 export function basin(m,x,mud,water){
   const n=Math.floor(m/13);
-  const dx=x-3.52*Math.sin(n*2.17),dz=m-13*n-6.5;
-  const radius=(mud?1.29:.44)+.41*Math.sin(n*4.1)+water*(mud?1.2:1.04);
-  return radius-Math.hypot(dx+.22*Math.sin(2*dz),.58*dz+.12*Math.cos(dx*4));
+  const tilt=Math.sin(n*1.71),size=Math.sin(n*4.1),side=Math.cos(n*2.77);
+  const z=m-13*n-6.5+.55*tilt;
+  const u=x-3.52*Math.sin(n*2.17)+z*.29*tilt+.17*Math.sin(z*1.36+n);
+  const v=z*(.57+.17*side)+.12*Math.cos(3*u+n);
+  const fill=(mud?.92:.34)+.53*size+water*(mud?1.06:1);
+  const hollow=fill-Math.hypot(u*(1.08+.27*tilt),v);
+  const rut=.61*fill-.18-Math.hypot((u-.91*side)*1.68,.43*(z-1.54*tilt));
+  return Math.max(hollow,rut)-Math.max(0,Math.abs(m-13*n-6.5)-5.1)*1.4;
 }
 
 export function forestSection(c,m){
+  if(c.config.japan)return fujiSection(c,m);
   const u=m/c.length,sites=forestSites(c);
   const fork=sites.forks.find(f=>m>=f.from&&m<=f.to);
   const offset=fork?forkOffset(fork,m):0,half=c.widthAt(u)*.5;
@@ -126,12 +136,17 @@ export function forestGround(section,x){
   const mud=surface==='dirt'||surface==='mud';
   const grass=smoothStep(.2,4,edge),off=smoothStep(2,15,edge);
   const inlet=smoothStep(0,12,main)*(.94*Math.sin(x*.79)+2.32*Math.sin(m*.13+x*.41));
-  const shore=smoothStep(-7,2,lake+inlet)*smoothStep(.05,1.1,main);
+  const shore=section.japan?section.shore*smoothStep(1.2,5.5,x-half+.45*Math.sin(m*.3)):smoothStep(-7,2,lake+inlet)*smoothStep(.05,1.1,main);
   const bumps=mud?.046*Math.sin(m*1.13+x*.48)*Math.cos(m*.28)*(branch?smoothStep(1.5,5,Math.abs(offset)):1):0;
   const grade=x>half?smoothStep(0,16,section.yard)*(1-smoothStep(16,21,x)):0;
   const height=bumps+grass*(.15+.13*Math.sin(m*.39+x*.6))+
     off*(1.67+.91*Math.cos(m*.069+x*.12)+.7*Math.sin(m*.17-x*.31));
-  return {edge,branch,local,surface,wood,mud,sheltered,height:height*(1-shore)*(1-.94*grade)-shore*2.55};
+  const {japan,village}=section;
+  const dry=!!japan&&japan!=='pass';
+  // The leaf bank reaches the shoulder, never across the centre line.
+  const leaves=japan==='pass'?smoothStep(-1.52,-.14,edge)*(.5+.5*Math.sin(.22*m+x)):0;
+  const bed=height*(1-shore)*(1-.94*grade)*(village?1-village*.97:1);
+  return {edge,branch,local,surface,wood,mud,sheltered,japan,dry,leaves,height:bed-shore*2.55};
 }
 export function forestRoad(c,road){
   const section=forestSection(c,c.length*road.progress);

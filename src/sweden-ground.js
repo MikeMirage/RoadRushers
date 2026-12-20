@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {attachWater,poolShape,poolLight,poolUniforms} from './forest-water.js';
 import {forestGround,forestSection,basin} from './sweden-stage.js';
 import {smoothStep} from './rally-stage.js';
 import {DECK_TOP} from './sahara-bridge.js';
@@ -22,10 +23,10 @@ varying vec4 vLanes;
 varying vec4 vBed;
 varying vec3 vSkog;
 `;
-function forestMaterial(u){
-  const map=grain(),mat=new T.MeshLambertMaterial();
+function forestMaterial(u,roadPaint,map,wet){
+  const mat=new T.MeshLambertMaterial();
   mat.addEventListener('dispose',()=>map.dispose());
-  mat.customProgramCacheKey=()=>'skog-ground-v1';
+  mat.customProgramCacheKey=()=>roadPaint?.id??'skog-ground-v1';
   mat.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u,{skogGrain:{value:map}});
     s.vertexShader=vary+'attribute vec4 lanes,bed;\n'+s.vertexShader.replace('#include <begin_vertex>',`
@@ -34,6 +35,7 @@ function forestMaterial(u){
     `);
     s.fragmentShader=vary+`
       uniform sampler2D skogGrain;
+      ${wet?poolUniforms:''}
       uniform float skogWet,skogRain,skogTime,skogYard;
       vec4 grit(vec2 p){return texture2D(skogGrain,p/256.)-.5;}
     `+s.fragmentShader.replace('#include <color_fragment>',`
@@ -86,37 +88,16 @@ function forestMaterial(u){
       vec3 bedColor=mix(road,moss,grass);
       bedColor*=1.-.26*mist-.24*grass*smoothstep(2.,9.,e);
       // Surface depressions match basin() in the tyre solver.
-      float n=floor(m/13.);
-      vec2 h=vec2(dx-3.52*sin(n*2.17),m-13.*n-6.5);
-      h=vec2(h.x+.22*sin(2.*h.y),.58*h.y+.12*cos(h.x*4.));
-      float basinEdge=mix(.44,1.29,mud)+.41*sin(n*4.1)+mist*mix(1.04,1.2,mud)-length(h)+.22*mid.y+.07*chip.z;
-      float pool=smoothstep(-.061,.072,basinEdge)*(1.-smoothstep(-.45,.25,e))*openSky;
+      ${wet?poolShape:'float pool=0.;'}
       // Broken traces of meltwater on the outside boards.
       float thaw=wood*smoothstep(-.035,.052,.8*large.r+.41*mid.g+.11*chip.g+smoothstep(-1.7,-.14,a)-.83);
-      pool=mix(pool,thaw*.73,wood*.69);
-      bedColor*=1.-.28*smoothstep(-.24,-.02,basinEdge)*(1.-grass)*openSky;
+      pool=mix(pool,thaw*.73,wood);
       float stones=smoothstep(.28,.41,large.g+.34*mid.z)*smoothstep(.16,.31,chip.g);
       bedColor=mix(bedColor,vec3(.14,.14,.133)*(.85+chip.x),stones*gritRoad*(1.-grass));
+      ${roadPaint?.paint??''}
       diffuseColor.rgb=bedColor;
     `).replace('#include <opaque_fragment>',`
-      // Broken canopy reflected in the wet tyre paths. The fine rain rings
-      // perturb the reflection rather than tinting the whole road white.
-      vec3 skEye=normalize(cameraPosition-vSkog);
-      vec2 reflectUV=vSkog.xz+skEye.xz*8.;
-      vec2 cell=vSkog.xz*1.46;
-      vec3 dropsSeed=textureLod(skogGrain,(floor(cell)+.5)/256.,0.).rgb;
-      float cycle=fract(skogTime*1.45+dropsSeed.z);
-      float ring=abs(length(fract(cell)-.5-.42*(dropsSeed.xy-.5))-cycle*.31);
-      float drops=(1.-smoothstep(.006,.052,ring))*(1.-cycle)*skogRain*openSky;
-      float shade=smoothstep(-.51,.5,grit(reflectUV*.18).g+.3*grit(reflectUV*.81).b+.09*mid.r);
-      float curve=pow(1.-clamp(skEye.y,0.,1.),3.);
-      vec3 reflection=mix(vec3(.028,.057,.097),vec3(.31,.414,.565),shade);
-      reflection+=vec3(.049,.041,.032)*(1.-skogRain)+vec3(.125*drops);
-      reflection*=1.-.34*smoothstep(.52,1.,skogWet);
-      reflection*=.66+.34*smoothstep(.0,.62,length(reflectedLight.directDiffuse)*3.);
-
-      float clearcoat=(.03+.28*curve)*mist*(.74+.34*mid.b);
-      outgoingLight=mix(outgoingLight,reflection,min(.82,clearcoat+(.60+.25*curve)*pool));
+      ${wet?poolLight:'float curve=pow(1.-clamp(normalize(cameraPosition-vSkog).y,0.,1.),3.);'}
       float yard=m-skogYard;
       if(abs(yard)<38.){
         float row=clamp(floor(yard/12.+.5),-1.,2.);
@@ -124,6 +105,7 @@ function forestMaterial(u){
         float spill=exp(-.051*dot(lamp,lamp));
         outgoingLight+=vec3(.48,.185,.046)*spill*(.28+bedColor.r+.51*pool);
       }
+      ${roadPaint?.light??''}
       #include <opaque_fragment>
     `);
   };
@@ -154,6 +136,7 @@ function groundProbe(c,u){
     let m=0,side=0;
     best=Infinity;
     for(let j=near-6;j<=near+6;j++){
+      if(!c.closed&&(j<0||j>=N))continue;
       const i=(j+N)%N,a=s[i],b=s[i+1],dx=b.x-a.x,dz=b.z-a.z;
       const f=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));
       const d=(x-a.x-f*dx)**2+(z-a.z-f*dz)**2;
@@ -162,8 +145,9 @@ function groundProbe(c,u){
     const section=forestSection(c,m),g=forestGround(section,side);
     const height=c.at(m/c.length,side).y+g.height;
     if(only)return height;
+    const depth=!g.dry&&!g.sheltered&&!g.wood&&g.edge<0?Math.max(0,basin(m,g.local,g.mud,u.skogWet.value)):0;
     return {d:g.edge,height:g.wood?height-DECK_TOP:height,wood:g.wood,surface:g.edge>0?'gravel':g.surface,
-      pool:!g.sheltered&&g.edge<0&&basin(m,g.local,g.mud,u.skogWet.value)>0};
+      pool:depth>0,depth};
   }
   sample.contactHeight=(x,z)=>sample(x,z,null,true);
   sample.overChannel=(x,z)=>sample(x,z).height< -1.18;
@@ -171,19 +155,27 @@ function groundProbe(c,u){
 }
 
 const roadType=id=>id==='gravel'?.43:id==='asphalt'?0:1;
-export function buildForestGround(c,root,u){
-  const material=forestMaterial(u),at=groundProbe(c,u);
+export function buildForestGround(c,root,u,roadPaint){
+  const wet=!c.config.japan||c.config.japan==='pass';
+  const map=grain(),material=forestMaterial(u,roadPaint,map,wet),at=groundProbe(c,u);
   root.userData.rallyAt=at;
   const steps=Math.ceil(c.length/1.38);
   // The outer apron runs down into the valley, inside radii compress
   // progressively. There are no side faces or raised strip of asphalt.
   const outer=[0,3,5,5.34,6,7,8,9,10,12,14,17,20,23,26,29,33,39,48,57,67,78,90,105,135];
   const cols=outer.slice(1).reverse().map(n=>-n).concat(outer);
-  for(let start=0;start<steps;start+=80){
+  // A point-to-point start and the run-out after the finish need support
+  // beyond the timed gates, including under the grid and the finish camera.
+  const extra=c.closed?0:42;
+  for(let start=0;start<steps+extra;start+=80){
     const pos=[],lanes=[],bed=[],idx=[];
-    const end=Math.min(steps,start+80);
-    for(let i=start;i<=end;i++){
+    const end=Math.min(steps+extra,start+80);
+    for(let i=start===0?-extra:start;i<=end;i++){
       const progress=i/steps,m=progress*c.length,p=c.at(progress),section=forestSection(c,m);
+      if(i<0||i>steps){
+        const d=(i<0?i:i-steps)*c.length/steps;
+        p.x+=p.tangent.x*d;p.z+=p.tangent.z*d;
+      }
       const angle=c.at(progress+2/c.length).heading-c.at(progress-2/c.length).heading;
       const k=Math.atan2(Math.sin(angle),Math.cos(angle))/4;
       const {half,fork,offset,lake,surface}=section;
@@ -209,7 +201,7 @@ export function buildForestGround(c,root,u){
         }
         pos.push(p.x+p.normal.x*x,y,p.z+p.normal.z*x);
         lanes.push(x,m,half,offset);
-        bed.push(fork?.half??-2,primary,secondary,g.sheltered?-1:lake>=0?1:0);
+        bed.push(fork?.half??-2,primary,section.village??secondary,g.sheltered?-1:lake>=0?1:0);
         if(i<end&&j+1<cols.length){
           const a=pos.length/3-1,b=a+cols.length;
           idx.push(a,b,a+1,b,b+1,a+1);
@@ -224,5 +216,5 @@ export function buildForestGround(c,root,u){
     const tile=new T.Mesh(g,material);
     tile.receiveShadow=true;tile.name=start===0?'rally-terrain':'skog-bed';root.add(tile);
   }
-  return at;
+  return ()=>{if(wet)attachWater(c,root,u,material,map);};
 }

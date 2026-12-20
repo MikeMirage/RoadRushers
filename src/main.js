@@ -1,3 +1,4 @@
+import {fujiPracticeSection} from './fuji-stage.js';
 import {forestSites,forkOffset} from './sweden-stage.js';
 import {needsDebut,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
@@ -835,7 +836,7 @@ function updateAudio(running=state==='running',pose=drive){
   if(!pose||!circuit){audio.update({speed:0,running:false,scene:audioScene()});updatePauseMusic();return;}
   const progress=pose.road?.progress??pose.progress??0;
   const road=roadFrame(pose,drive.rally?.type,circuit.surfaceAt(progress,settings.surface),
-    world?.vehicleModel?.group?.userData,settings.surface!=='track');
+    world?.vehicleModel?.group?.userData,settings.surface!=='track',circuit.config.japan);
   audio.update({...road,heading:pose.heading,contactPulse:pose.contactPulse,rockStrike:pose.rockStrike??pose.rally?.strike,
     rollover:pose.rollover??pose.rally?.roll,impactSurface:road.surface,
     speed:pose.speed,transmission:pose.transmission,reversing:pose.reversing,slip:pose.slip,impact:pose.impact,edgeHitId:pose.edgeHitId,edgeImpact:pose.edgeImpact,edgeScrape:pose.edgeScrape,edgePan:pose.edgePan,edgeTouching:pose.edgeTouching,landing:pose.landing,
@@ -1461,12 +1462,12 @@ function updateOptions() {
   updateCameraUI();
   $('session-kind').innerHTML=competing?`<i></i> CARRERA IA · ${race.count} COCHES`:'<i></i> PRUEBAS DE CONDUCCIÓN';
   const linear=circuit.config.pointToPoint;
-  $('intro-kicker').textContent=linear?(circuit.config.nord?'TRAMO LINEAL · 3–4 MIN':'TRAMO LINEAL · ≈ 4 MIN'):competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
+  $('intro-kicker').textContent=linear?(circuit.config.japan?'TRAMO LINEAL · '+(circuit.length/1000).toFixed(2)+' KM':circuit.config.nord?'TRAMO LINEAL · 3–4 MIN':'TRAMO LINEAL · ≈ 4 MIN'):competing?`PARRILLA IA · ${race.lapCount} VUELTAS`:'ENTRENAMIENTO LIBRE';
   $('intro-title').textContent=settings.track.name;$('intro-description').textContent=settings.track.subtitle;
-  $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${linear?(circuit.length/1000).toFixed(2).replace('.',','):race.lapCount}</strong>${linear?'KM':'VUELTAS'}</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${linear?'Sube hasta el puerto y desciende hasta la meta. El punto naranja marca la llegada.':ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
+  $('intro-targets').innerHTML=competing?`<div class="race-briefing"><span><strong>${race.count}</strong>COCHES</span><span><strong>${linear?(circuit.length/1000).toFixed(2).replace('.',','):race.lapCount}</strong>${linear?'KM':'VUELTAS'}</span><span><strong>${race.interaction==='ghost'?'◇':'↔'}</strong>${race.interaction==='ghost'?'GHOSTS':'CONTACTO'}</span></div>`:`<span class="practice-note">${linear?(circuit.config.japan?'Sigue el trazado hasta el punto naranja.':'Sube hasta el puerto y desciende hasta la meta. El punto naranja marca la llegada.'):ghostLap?`Compite contra el fantasma de tu mejor vuelta · ${formatTime(ghostLap.duration)}.`:'Completa una vuelta para crear tu fantasma. Tu mejor trazada se guarda automáticamente.'}</span>`;
   if(practiceSection){
     $('intro-kicker').textContent='PRÁCTICA DE SECTOR · SIN RÉCORDS';
-    $('intro-title').textContent=(circuit.config.nord?'Noruega · ':'Atlas · ')+practiceSection.label;
+    $('intro-title').textContent=(circuit.config.japan?'Japón · ':circuit.config.nord?'Noruega · ':'Atlas · ')+practiceSection.label;
     $('intro-targets').innerHTML='<span class="practice-note">Tomas el control en marcha. Reinicia para repetir esta salida.</span>';
   }
   $('intro-car').innerHTML=`${carIllustration(displayedCar())}<span><strong>${displayedCar().name}</strong>${displayedCar().description}</span>`;
@@ -1575,7 +1576,7 @@ function makeSession(rebuild,sector=null) {
   race=settings.mode==='race'?new RaceSession(circuit,settings.vehicle,settings.raceRules):null;
   drive=race?race.player.drive:createDrive(circuit,settings.vehicle);laps=new LapTracker(0,circuit.config.pointToPoint);finishedTime=null;world.setRivals(race);
   practiceSection=!race&&!timeAttackEventId&&!leagueAttempt&&settings.mode==='practice'?
-    winterPracticeSection(circuit,sector)||atlasPracticeSection(circuit,sector):null;
+    fujiPracticeSection(circuit,sector)||winterPracticeSection(circuit,sector)||atlasPracticeSection(circuit,sector):null;
   if(practiceSection)startAtlasSection(circuit,drive,laps,practiceSection);
   if(drive.rally&&!world.flat&&!timeAttackEventId&&!testingWithAI)film=world.rallyFilm=new RallyFilm(world,circuit,race,i=>audio.flare(i));
   haptics.reset({edgeHitId:drive.edgeHitId});
