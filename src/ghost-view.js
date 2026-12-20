@@ -1,4 +1,4 @@
-import { animateVehicle } from './vehicle-pose.js';
+import { animateVehicle,bindRideOn } from './vehicle-pose.js';
 import * as THREE from 'three';
 import { sampleGhost } from './ghost.js';
 import { selectVehicleLOD, vehicleProjectedDiameter } from './vehicle-lod.js';
@@ -14,7 +14,7 @@ export class GhostView {
     const sources = [], copies = []; model.group.traverse(node => sources.push(node)); this.body.traverse(node => copies.push(node));
     this.wheels = (model.wheels || []).map(node => copies[sources.indexOf(node)]);
     this.frontWheels = (model.frontWheels || []).map(node => copies[sources.indexOf(node)]);
-    this.animation={group:this.body,orb:model.orb?copies[sources.indexOf(model.orb)]:null,bodyRig:model.bodyRig?copies[sources.indexOf(model.bodyRig)]:null,wheels:this.wheels,frontWheels:this.frontWheels,wheelRadius:model.wheelRadius,visualScale:model.visualScale,restBodyY:model.restBodyY,customization:{rideHeight:model.customization?.rideHeight||0}};
+    this.animation={group:this.body,rider:model.rider&&bindRideOn(this.body),orb:model.orb?copies[sources.indexOf(model.orb)]:null,bodyRig:model.bodyRig?copies[sources.indexOf(model.bodyRig)]:null,wheels:this.wheels,frontWheels:this.frontWheels,wheelRadius:model.wheelRadius,visualScale:model.visualScale,restBodyY:model.restBodyY,customization:{rideHeight:model.customization?.rideHeight||0}};
     if(model.representations){
       const copy=node=>copies[sources.indexOf(node)];
       this.lodRepresentations=Object.fromEntries(Object.entries(model.representations).map(([quality,level])=>[quality,{

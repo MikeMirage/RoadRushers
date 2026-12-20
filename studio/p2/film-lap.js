@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {poseRideOn} from '../../src/vehicle-pose.js'
 import {AutoBox} from './gearbox.js'
 import {studioPowertrains as powertrains} from '../../src/powertrain.js'
 
@@ -99,6 +100,11 @@ export class FlyingLap {
       // have different rolling radii as well as different lateral offsets.
       spin.rotation.x=(d-x*(yaw<-.1?yaw+tau:yaw))/radius
     }
+    if(car.rider){
+      const {distance,speed,yaw,lift}=car.rider
+      this.stride={distance,speed,yaw,lift}
+      poseRideOn(car.rider,d,v,Math.atan((o.front-o.rear)*k),body.position.y/body.scale.y)
+    }
     if(car.orb){
       this.orbAngle=car.orb.rotation.x
       car.orb.rotation.x=d/o.orb
@@ -113,6 +119,10 @@ export class FlyingLap {
     body.position.y=this.height;body.rotation.z=this.roll;body.rotation.x=this.pitch
     for(const [i,{spin,pivot}] of wheels.entries()){
       spin.rotation.x=this.rest[i].spin;pivot.rotation.y=this.rest[i].yaw
+    }
+    if(this.car.rider){
+      const {distance,speed,yaw,lift}=this.stride
+      poseRideOn(this.car.rider,distance,speed,yaw,lift)
     }
     if(this.car.orb)this.car.orb.rotation.x=this.orbAngle
     this.car.root.updateWorldMatrix(true,true)

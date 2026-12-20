@@ -22,6 +22,14 @@ export function toyCars(model){
    cockpit:[-1.019,1.019,1.048],wellFloor:.155,doors:0,spokes:5,bank:[0,1],electric:true,
    arc:.036,plateY:.337,outletY:.228,outletX:.416,tip:[.088,.094],
    rearAxle:1.121,rearRadius:.262,rearArch:.297,rearWidth:.178})
+ model('pipo','Pipo 07','Correpasillos','f03829 fff1c8 f3bc46 037e87','PIP007',
+  [-1.278,1.265,1.946,.274,.19,.711,.153],[-.884,.884],
+  [[-1.278,.415,.603,.599],[-1.225,.452,.669,.635],[-1.07,.49,.727,.692],[-.883,.486,.744,.719],[-.638,.438,.703,.667],[-.426,.337,.53,.51],[-.175,.28,.504,.487],[.134,.292,.527,.495],[.339,.34,.607,.563],[.559,.432,.753,.702],[.804,.485,.796,.763],[1.041,.491,.77,.724],[1.201,.462,.71,.69],[1.265,.411,.649,.644]],
+  [-.592,.63,.382,-.38,.31,.329,.049,.068],
+  {street:'service',toy:true,rideOn:true,poster:true,round:true,open:true,exposed:true,
+   description:'Correpasillos con casco de competición, chupete y propulsión eléctrica asistida por los pies.',
+   cockpit:[-.536,.296,.75],wellFloor:.448,floorWidth:.565,doors:0,spokes:5,bank:[0,1],electric:true,
+   arc:.038,plateWidth:.372,plateY:.364,outletY:.202,outletX:.333,tip:[.082,.088]})
 }
 
 function plush(c){
@@ -132,6 +140,7 @@ function bellows(c,gold,leather){
 
 export function toyTrim(c,a){
  if(c.opt.orb)return gyro(c,a)
+ if(c.opt.rideOn)return rideOn(c,a)
  const {body,opt:o,white,metal,paint,visor,glass,guide,tail,ruby,amber,ink,sides,stops,bar,pipe,finish,detachable,sidePt}=c
  const {front,rear,fore,aft,insert,dir,projector,ring,oval,highStop,outlet,patch,hood}=a
  const gold=finish('Latón','#e7ad58',.335,.36)
@@ -310,4 +319,146 @@ function gyro(c,a){
    for(let j=0;j<3;j++)insert('Barra de carga',white,side,[s,0,0],-.179+j*.129,-.09+j*.129,.354,.391,.016,3,1,-.004)
  }
  highStop(.488)
+}
+
+// A vinyl pilot in a one-piece suit. Each shoe has its own level sole and
+// bends at the ankle. The hip pivots are also the attachment points in P2.
+function rookie(c,D){
+ const {finish,service,body,group,box,bar,sides,surface,seat,ink,red,white,frame,metal,accent}=c
+ const skin=finish('Vinilo melocotón','#ffbf8f',.655)
+ const blush=finish('Colorete','#f98070',.744)
+ const gold=finish('Miel','#ffb62f',.461)
+ const ball=plush(c)
+ const hoop=(name,m,r,d,parent,x,y,z,tilt=0)=>{
+   const mesh=new T.Mesh(new T.TorusGeometry(r,d,service?9:6,service?36:22),m)
+   mesh.name=name;mesh.position.set(x,y,z);mesh.rotation.x=tilt
+   mesh.castShadow=mesh.receiveShadow=true
+   parent.add(mesh)
+ }
+ box('Base de asiento',ink,0,.478,-.132,.565,.087,.661,.041)
+ ball('Sillín',seat,0,.522,-.143,.334,.093,.409)
+ box('Respaldo',seat,0,.742,-.485,.612,.48,.122,.059,body,-.127)
+ ball('Peto',D,0,.845,-.164,.333,.363,.301)
+ ball('Babero',white,0,.942,.05,.221,.177,.103)
+ ball('Botón a presión',gold,0,.943,.151,.041,.041,.023)
+ ball('Cuello',red,0,1.108,-.155,.274,.063,.225)
+ const head=group(body,'Casco y cabeza',0,1.126,-.173)
+ const part=(label,m,x,y,z,w,h,d)=>ball(label,m,x,y,z,w,h,d,head)
+ part('Cabeza de vinilo',skin,0,.319,.014,.411,.375,.388)
+ part('Nariz',skin,0,.275,.399,.041,.029,.022)
+ part('Escudo del chupete',red,0,.17,.383,.134,.089,.048)
+ part('Disco del chupete',white,0,.172,.417,.095,.072,.041)
+ part('Botón del chupete',gold,0,.167,.455,.052,.047,.026)
+ hoop('Anilla del chupete',gold,.057,.012,head,0,.11,.475,.221)
+ for(const s of sides){
+   part('Oreja',skin,s*.401,.272,.007,.065,.099,.084)
+   part('Oreja interior',blush,s*.443,.269,.045,.027,.051,.031)
+   part('Ojo',ink,s*.163,.344,.367,.046,.066,.029).rotation.y=s*.41
+   part('Luz de pupila',white,s*.162+.011,.367,.391,.012,.015,.009)
+   part('Mejilla',blush,s*.257,.245,.309,.073,.038,.019).rotation.y=s*.738
+   part('Cejita',frame,s*.168,.443,.342,.061,.013,.019).rotation.set(-.334,s*.399,-s*.132)
+   part('Taladro de chupete',ink,s*.108,.179,.406,.009,.013,.008)
+ }
+ // The brow sweeps up above the eyes. The two racing stripes follow the
+ // meridians from the brow to the nape instead of using a flat decal.
+ const dome=(a,t,d=0)=>{
+   const shade=.5-.5*cos(a)
+   const angle=.012+t*(1.084+1.047*(shade*shade*(3-2*shade)))
+   return [(.457+d)*sin(a)*sin(angle),.368+(.452+d)*cos(angle),-.018+(.46+d)*cos(a)*sin(angle)]
+ }
+ const n=service?54:36
+ surface('Casco integral',D,n,service?18:12,(u,v)=>dome(u*PI*2,v),null,head)
+ surface('Borde acolchado',ink,n,4,(u,v)=>dome(u*PI*2,.967+.068*v,.011*sin(v*PI)-.004),null,head)
+ surface('Retorno de casco',ink,n,2,(u,v)=>dome(u*PI*2,1.035,-.004-.115*v),null,head)
+ part('Botón de casco',white,0,.815,-.018,.065,.018,.065)
+ for(const s of sides){
+   for(const a of [0,PI]){
+     surface('Banda del casco',white,3,service?18:12,(u,v)=>dome(a+s*(.028+.142*u),.037+.957*v,.003),null,head)
+     surface('Filete del casco',gold,1,service?18:12,(u,v)=>dome(a+s*(.196+.029*u),.067+.923*v,.003),null,head)
+   }
+   bar('Protección lateral',ink,[s*.384,.451,-.031],[s*.467,.451,-.031],.121,head,20,.115)
+   bar('Remache del casco',white,[s*.464,.451,-.031],[s*.479,.451,-.031],.094,head,20,.087)
+   bar('Botón del casco',gold,[s*.477,.451,-.031],[s*.489,.451,-.031],.056,head,16,.049)
+   bar('Manga',D,[s*.245,.971,-.106],[s*.331,.853,.104],.118,body,12,.088)
+   ball('Codo',D,s*.33,.852,.103,.092,.092,.088)
+   bar('Antebrazo',D,[s*.335,.855,.113],[s*.245,.932,.292],.084,body,12,.073)
+   bar('Puño',white,[s*.275,.91,.246],[s*.246,.934,.296],.085)
+   ball('Manopla',red,s*.241,.956,.304,.081,.087,.084)
+   ball('Pulgar',red,s*.18,.975,.318,.047,.048,.05)
+   // Keep the trouser cuffs, laces and outsole attached to the same
+   // joint so they survive batching, even on the low-detail rival.
+   ball('Pantalón',D,s*.331,.738,-.174,.172,.132,.156)
+   const thigh=group(body,'Muslo '+s,s*.463,.726,-.181)
+   const knee=group(thigh,'Rodilla '+s,0,-.396,0)
+   const boot=group(knee,'Bota '+s,0,-.375,0)
+   bar('Pernera',D,[0,0,0],[0,-.395,0],.12,thigh,12,.092)
+   ball('Pliegue',D,0,-.021,0,.121,.105,.106,thigh)
+   ball('Rodillera',white,0,0,.019,.103,.103,.105,knee)
+   bar('Pantalón bajo',D,[0,0,0],[0,-.349,0],.098,knee,12,.078)
+   bar('Calcetín',white,[0,-.259,0],[0,-.357,0],.086,knee,12)
+   bar('Ribete de calcetín',red,[0,-.267,0],[0,-.286,0],.089,knee,12)
+   ball('Zapatilla',red,0,-.014,.045,.115,.092,.166,boot)
+   box('Suela',white,0,-.093,.048,.221,.051,.304,.024,boot)
+   ball('Puntera',white,0,-.031,.16,.108,.053,.065,boot)
+   bar('Parche de tobillo',white,[s*.086,-.016,.011],[s*.118,-.016,.011],.046,boot,12,.039)
+   bar('Estampado de bota',D,[s*.114,-.016,.011],[s*.121,-.016,.011],.021,boot,10)
+   for(let i=0;i<2;i++)bar('Cordón',white,[-.067,.054-i*.016,.084+i*.04],[.067,.054-i*.016,.084+i*.04],.01,boot,7)
+   bar('Radio del volante',metal,[0,.965,.304],[s*.221,.965,.304],.021)
+ }
+ bar('Columna de dirección',frame,[0,.477,.472],[0,.974,.304],.04)
+ hoop('Volante',ink,.237,.034,body,0,.965,.304,.841)
+ bar('Botón de claxon',gold,[0,.931,.34],[0,1,.271],.081,body,18)
+}
+
+// Foot-to-floor runabout. The waist is narrow enough for both full strides.
+// Tall push hoop behind the saddle doubles as the carrying handle.
+function rideOn(c,a){
+ const {body,box,bar,pipe,sides,ink,metal,frame,paint,white,accent,glass,visor,tail,ruby,guide,amber,stops,sidePt,detachable}=c
+ const {front,rear,fore,aft,patch,dir,oval,ring,projector,insert,hood,highStop,D}=a
+ rookie(c,D)
+ const ball=plush(c)
+ const screen=(t,v,d=0)=>[t*(.401-.026*v),.69+v*(.212-.057*t*t)-.032*t*t,.718-.093*t*t-.087*v+d]
+ patch('Parabrisas',glass,screen,fore,-1,1,0,1,0,18,6)
+ if(c.solar)patch('Banda solar',visor,screen,fore,-.964,.964,.564,.952,.008,20,4)
+ pipe('Burlete',accent,Array.from({length:11},(_,i)=>screen(i/5-1,1)),.015)
+ bar('Asa de paseo',D,[-.281,1.259,-.947],[.281,1.259,-.947],.051,body,18)
+ bar('Empuñadura',ink,[-.203,1.259,-.947],[.203,1.259,-.947],.058,body,18)
+ for(const s of sides){
+   const p=dir(front,s),q=dir(rear,s),axis=[s,0,0],side=(z,y,d)=>sidePt(z,y,s,d)
+   const start=hood(s*.333,-.779,-.036)
+   pipe('Arco de paseo',D,[start,[s*.334,.887,-.852],[s*.329,1.17,-.941],[s*.292,1.244,-.947],[s*.242,1.259,-.947]],.044)
+   bar('Pie de arco',white,start,[s*.332,.792,-.818],.068)
+   bar('Manguito',white,[s*.197,1.259,-.947],[s*.24,1.259,-.947],.054)
+   bar('Pilar de luna',D,screen(s,0),screen(s,1),.019)
+   const g=detachable('Retrovisor',...hood(s*.367,.603,-.023))
+   bar('Pie de espejo',ink,[0,0,0],[s*.162,.142,-.062],.019,g)
+   ball('Cazoleta de espejo',paint,s*.162,.156,-.069,.103,.081,.052,g)
+   ball('Espejo',metal,s*.162,.156,-.105,.082,.062,.029,g)
+   oval('Bisel de faro',accent,p,fore,.251,.481,.123,.123,.037,8,.018,body,-.009)
+   oval('Pozo del faro',ink,p,fore,.251,.481,.107,.107,.05,7,.009,body,.02)
+   projector(p,s,.251,.481,.069,1,.062)
+   ring('Aro de luz',white,p,fore,.251,.481,.099,.099,.056,.112,20)
+   oval('Intermitente',amber,p,fore,.333,.332,.043,.023,.037,6,.013,body,-.007)
+   oval('Soporte trasero',ink,q,aft,.296,.449,.091,.107,.024,8,.018,body,-.01)
+   oval('Lente posterior',ruby,q,aft,.296,.449,.08,.094,.04,7,.016,body,.011)
+   ring('Posición',guide,q,aft,.296,.449,.075,.085,.06,.177,18)
+   oval('Freno',tail,q,aft,.296,.449,.048,.055,.063,6,.012,body,.034)
+   oval('Intermitente',amber,q,aft,.315,.315,.044,.021,.037,5,.013,body,-.008)
+   stops.push(q(.296,.449,.079))
+   insert('Listón lateral',accent,side,axis,-1.224,1.202,.27,.32,.012,48,2,-.011)
+   insert('Vivo inferior',D,side,axis,-1.219,1.193,.237,.256,.009,47,1,-.012)
+   insert('Paso de mano',frame,side,axis,-.934,-.698,.547,.589,.016,6,2,-.009)
+   for(let i=0;i<3;i++){
+     const z=.613+i*.085
+     insert('Respiradero',D,side,axis,z,z+.044,.523,.618,.019,2,3,-.008)
+   }
+   // Rounded contrasting rails follow the crown of the nose.
+   pipe('Nervio de capó',accent,Array.from({length:9},(_,i)=>hood(s*(.117+.021*i),.748+.053*i,-.004)),.018)
+ }
+ oval('Emblema delantero',accent,front,fore,0,.538,.065,.061,.027,6,.012,body,-.015)
+ oval('Botón de arranque',D,front,fore,0,.538,.042,.039,.045,6,.008,body,.016)
+ const smile=(t,v,d)=>front(.174*t,.334+.06*t*t+(.101-.043*t*t)*v,d)
+ patch('Toma inferior',ink,smile,fore,-1,1,0,1,.009,16,3)
+ patch('Filete de parrilla',white,smile,fore,-.922,.922,.121,.286,.013,14,1)
+ highStop(.552)
 }

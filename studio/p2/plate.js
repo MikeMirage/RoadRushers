@@ -22,7 +22,7 @@ export function fitPlate(car){
   const {body,materials:m,opt}=car
   const old=body.getObjectByName('Matrícula')
   if(old){old.removeFromParent();old.geometry.dispose()}
-  const [w,y,z]=mounts[opt.id]??[.508,opt.plateY,opt.back-.032],h=w*.302
+  const [w,y,z]=mounts[opt.id]??[opt.plateWidth??.508,opt.plateY,opt.back-.032],h=w*.302
   const box=new RoundedBoxGeometry(w+.028,h+.026,.074,2,.012)
   const frame=new T.Mesh(mergeVertices(box),m.Grafito)
   box.dispose()

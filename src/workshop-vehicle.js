@@ -129,6 +129,11 @@ function roadBatches(car,damage) {
   const solid=new Set([m.Caucho,m.Grafito,m.Interior,m.Cerco,m.Asientos,m.Discos,m.Aluminio,m.Marfil,m.Contraste,m.Visera,m.Bermellon]);
   const trim=m.RoadTrim=new T.MeshStandardMaterial({name:'rubber',vertexColors:true,side:T.DoubleSide,roughness:.72});
   if(car.opt.shell)solid.add(m['Decoración']);
+  if(car.rider){
+    for(const joint of car.rider.frames)rigid.add(joint);
+    for(const name of ['Vinilo melocotón','Colorete','Miel'])solid.add(m[name]);
+    for(const joint of car.rider.frames)packFrame(joint,rigid,solid,trim);
+  }
   packFrame(body,rigid,solid,trim,damage);
   if(car.orb)packFrame(car.orb,rigid,solid,trim);
   if(car.opt.shell&&car.opt.popup){
@@ -323,6 +328,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       dust.value=total-car.powder.value;
     },
     ...(car.orb?{orb:car.orb}:{}),
+    ...(car.rider?{rider:car.rider}:{}),
     visualScale:1,restBodyY:0,wheelRadius,wheels:wheels.map(w=>w.spin),
     frontWheels:wheels.filter(w=>w.front).map(w=>w.pivot),
     wheelSlots:wheelData(wheels,opt,materials,size),

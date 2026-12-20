@@ -62,7 +62,7 @@ export function installChassis(car,back,nose,batch,roof){
   const pod=o.id==='neyo'?.135:o.street==='paddock'&&!o.formula?.128:0
   const rearBeam=a=>bubble&&a===z
   const wellX=a=>o.formula?.129:rearBeam(a)?.081:bubble?.314:.398+pod
-  const strutX=a=>o.orb?.616:o.formula?.167:rearBeam(a)?.129:compact?.436:.541+pod
+  const strutX=a=>o.rideOn?.375:o.orb?.616:o.formula?.167:rearBeam(a)?.129:compact?.436:.541+pod
   const length=nose-back
   // Clear the lowest point over the entire part, including the curved
   // bonnet, the rear deck and the floors of the open cockpit and bed.
@@ -103,6 +103,23 @@ export function installChassis(car,back,nose,batch,roof){
         }
         add(new T.TubeGeometry(new T.CatmullRomCurve3(path),17,.029,8,false),chrome,'Cuna giroscópica')
       }
+    }
+  }else if(o.rideOn){
+    // The saddle and battery fit between the moving feet. No full-width
+    // undertray, exhaust or side rails extending into their stroke.
+    floorPanel('Tapa de batería',carbon,b+.011,-.038,.478,.069,1.175,.02)
+    for(const s of sides){
+      rod('Larguero de sillín',steel,[s*.185,b+.019,z],[s*.185,b+.019,f],.028)
+      for(const a of [z,f]){
+        rod('Soporte de brazo',steel,[s*.31,y+.053,a-.215],[s*.31,y+.053,a+.215],.032)
+        box('Torretas',steel,s*.365,(mounting(a)+y)*.5,a-.051,.093,mounting(a)-y,.119,.02)
+        box('Pasarruedas',liner,s*.413,y+.105,a,.034,.196,.197,.013)
+      }
+    }
+    rod('Cremallera',steel,[-.331,r-.036,f-.18],[.331,r-.036,f-.18],.026)
+    for(const a of [z,f]){
+      box(a===f?'Cuna delantera':'Motor eléctrico',steel,0,y+.063,a,.376,.154,.276,.026)
+      rod('Puente de eje',steel,[-.393,diffY+.024,a+.051],[.393,diffY+.024,a+.051],.042)
     }
   }else if(o.pram){
     // Rigid crossed rails carry the basket. The four short outboard

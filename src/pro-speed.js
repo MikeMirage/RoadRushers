@@ -29,7 +29,7 @@ const referenceKmh={
   'jade-y':253,'zeta-7x':210,'neyo-el':200,'avatar-11':200,
   flecha88:331,corsa04:358,kurz17:340,marano49:343,
   prisma74:254,'onix-h':325,
-  recreo:128,sorbet:132,'metro-v8':219,sabai:118,landau:117,axol:125
+  recreo:128,sorbet:132,'metro-v8':219,sabai:118,landau:117,axol:125,pipo:114
 };
 
 // The flat-road reference sets gearbox ratios and the drag coefficient.

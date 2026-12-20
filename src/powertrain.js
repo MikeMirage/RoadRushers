@@ -119,7 +119,8 @@ export const powertrains=Object.freeze({
   'metro-v8':  tune('V8',4,6200,'RWD',1738,6.8,126,1.041,.621,1.268,.552),
   'sabai':     tune('I1',4,6650,'RWD',451,11.8,110,1.017,.591,1.332,.382),
   'landau':    tune('F2',4,6100,'RWD',396,12.3,109,.977,.556,1.191,.421),
-  'axol':      tune('EV',1,14600,'AWD',577,7.3,117,1.044,.492,1.23,.507)
+  'axol':      tune('EV',1,14600,'AWD',577,7.3,117,1.044,.492,1.23,.507),
+  'pipo':      tune('EV',1,11800,'RWD',344,11.4,108,1.015,.524,1.178,.437)
 });
 export const studioPowertrains=powertrains;
 const templates=Object.fromEntries(ORIGINAL_VEHICLES.map(v=>[v.id,v.handling]));

@@ -77,7 +77,9 @@ export function footprint(model){
       for(let i=0;i<index.length;i+=3)paint(mask,p,2*index[i],2*index[i+1],2*index[i+2]);
     }else for(let i=0;i<p.length;i+=6)paint(mask,p,i,i+2,i+4);
   }
-  const near=soften(mask,1),far=soften(mask,6);
+  // The narrow ride-on has two open footwells next to a low battery tray.
+  // A shorter penumbra keeps that tray shaded between the moving soles.
+  const near=soften(mask,1),far=soften(mask,model.rider?5:6);
   for(let i=0;i<mask.length;i++)mask[i]=Math.round(.61*near[i]+.39*far[i]);
   const shape={x,z,width,length,mask};
   cache.set(root,shape);

@@ -1,5 +1,5 @@
 import { placeWreck } from './rally-roll.js';
-import { animateVehicle } from './vehicle-pose.js';
+import { animateVehicle,bindRideOn } from './vehicle-pose.js';
 import * as THREE from 'three';
 import { buildVehicle } from './vehicles.js';
 import { RivalDetail } from './rival-detail.js';
@@ -54,7 +54,7 @@ export class RivalFleet {
     this.actors=session.rivals.map(()=>{
       const model=source.group.clone(true),pose=new THREE.Group(),wheels=[],steering=[],nodes=[];pose.add(model);
       model.traverse(n=>{if(n.isMesh)nodes.push(n);if(n.userData.raceRoll!=null)wheels[n.userData.raceRoll]=n;if(n.userData.raceSteer!=null)steering[n.userData.raceSteer]=n;});
-      return {pose,model,wheels,steering,nodes,animation:{group:model,orb:source.orb&&model.getObjectByName(source.orb.name),bodyRig:model.getObjectByName('sprung-body'),wheels,frontWheels:steering,wheelRadius:source.wheelRadius}};
+      return {pose,model,wheels,steering,nodes,animation:{group:model,rider:source.rider&&bindRideOn(model),orb:source.orb&&model.getObjectByName(source.orb.name),bodyRig:model.getObjectByName('sprung-body'),wheels,frontWheels:steering,wheelRadius:source.wheelRadius}};
     });
     const glowMaterial=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ff1305',transparent:true,opacity:ghost ? .28 : .65,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,toneMapped:false});
     this.glows=new THREE.InstancedMesh(new THREE.PlaneGeometry(3.6,4.8),glowMaterial,count);this.glows.frustumCulled=false;this.glows.renderOrder=2;this.group.add(this.glows);this.materials.add(glowMaterial);

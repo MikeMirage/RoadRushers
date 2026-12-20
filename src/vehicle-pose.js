@@ -1,3 +1,43 @@
+// Pipo's soles drive the first few metres. A fixed ground stroke is followed
+// by a smooth recovery, then both feet tuck in as the electric drive takes over.
+// Bind per clone so a rival or a time-trial ghost never borrows the player's pose.
+export function bindRideOn(body){
+  const head=body.getObjectByName('Casco y cabeza');
+  const legs=[-1,1].map(side=>{
+    const hip=body.getObjectByName('Muslo '+side),knee=hip.getObjectByName('Rodilla '+side);
+    return {hip,knee,shoe:knee.getObjectByName('Bota '+side)};
+  });
+  return {head,legs,frames:[head,...legs.flatMap(({hip,knee,shoe})=>[hip,knee,shoe])],distance:0,speed:0,yaw:0,lift:0};
+}
+
+const easeStep=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+const bendAngle=x=>Math.acos(Math.min(1,Math.max(-1,x)));
+export function poseRideOn(rig,distance,speed,yaw,lift=0){
+  rig.distance=distance;rig.speed=speed;rig.yaw=yaw;rig.lift=lift;
+  const phase=distance/1.04,rate=Math.abs(speed);
+  const start=easeStep(rate/.44),coast=easeStep((rate-2.75)/1.65),push=start*(1-coast);
+  const body=rig.head.parent;
+  rig.head.rotation.y=Math.max(-.34,Math.min(.34,yaw*.9));
+  rig.head.rotation.z=-body.rotation.z*.55+push*.028*Math.sin(phase*2*Math.PI);
+  rig.head.rotation.x=coast*.052+push*.037*Math.sin(phase*4*Math.PI);
+  for(let i=0;i<2;i++){
+    const {hip,knee,shoe}=rig.legs[i],u=phase+i*.5-Math.floor(phase+i*.5);
+    const t=Math.max(0,(u-.42)/.58),recovery=Math.sin(Math.PI*t)**2;
+    const z=.04+.084*coast+push*(.145-1.04*(u-easeStep(t)));
+    const y=.12+.164*coast+push*.157*recovery;
+    const dz=z-hip.position.z,dh=hip.position.y-y+lift+body.rotation.z*hip.position.x-body.rotation.x*z;
+    // Exact two-link IK keeps a planted sole level instead of rotating it
+    // about the hip. Clamp the reach for jumps and raised suspensions.
+    const a=-knee.position.y,b=-shoe.position.y,r=Math.max(.001,Math.hypot(dh,dz));
+    const axis=Math.atan2(dz,dh),thigh=axis+bendAngle((a*a+r*r-b*b)/(2*a*r));
+    const calf=axis-bendAngle((b*b+r*r-a*a)/(2*b*r));
+    hip.rotation.x=-thigh;
+    knee.rotation.x=thigh-calf;
+    shoe.rotation.x=calf-body.rotation.x+push*.22*recovery-coast*.14;
+    shoe.rotation.z=-body.rotation.z;
+  }
+}
+
 /** Terrain attitude belongs to the root, suspension attitude to the sprung shell.
  * All render paths use this contract, including instanced rivals and replays.
  */
@@ -33,6 +73,11 @@ export function animateVehicle(model,pose,dt=0,running=true,distance=null){
     else if(running)model.orb.rotation.x+=(pose.reversing?-1:1)*pose.speed*dt/radius;
   }
   const steering=pose.steeringAngle??-pose.steer*.35,base=root.userData.wheelbase,track=root.userData.track;
+  if(model.rider&&(running||distance!=null)){
+    const rig=model.rider,size=body.scale.y*(model.visualScale||1);
+    const v=(pose.reversing?-1:1)*(pose.speed||0)/size;
+    poseRideOn(rig,distance==null?rig.distance+v*dt:distance/size,v,steering,body.position.y/body.scale.y);
+  }
   for(const pivot of model.frontWheels||[]){
     // The inside tire turns farther than the outside tire (Ackermann steering).
     if(pivot.userData.side!==0&&base&&track&&Math.abs(steering)>.001){

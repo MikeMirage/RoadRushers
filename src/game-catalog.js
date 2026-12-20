@@ -27,7 +27,7 @@ for (const vehicle of VEHICLES) {
     vehicle.handling.track=(spec.tricycle?2*rearAxle:axle+rearAxle)*scale;
     if(spec.tricycle)vehicle.handling.tricycle=true;
     vehicle.bodyLength=(nose-back)*scale;
-    const halfWidth=spec.formula||spec.exposed?Math.max(axle+spec.width/2,rearAxle+spec.rearWidth/2):Math.max(...spec.hull.map(p=>p[1]));
+    const halfWidth=spec.formula||spec.exposed?Math.max(axle+spec.width/2,rearAxle+(spec.rearWidth??spec.width)/2):Math.max(...spec.hull.map(p=>p[1]));
     vehicle.bodyWidth=2*scale*halfWidth;
   }
   if(vehicle.id==='coda')vehicle.description='Pick-up de rally raid. Dirección progresiva y derrape fácil de recoger.';

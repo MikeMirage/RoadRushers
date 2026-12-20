@@ -2,8 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {buildWorkshopVehicle} from '../src/workshop-vehicle.js';
-import {animateVehicle} from '../src/vehicle-pose.js';
+import {Circuit} from '../src/circuit.js';
+import {developerPractice} from '../src/developer.js';
+import {createDrive} from '../src/rally-drive.js';
+import {TestPilot} from '../src/test-pilot.js';
+import {animateVehicle,poseRideOn} from '../src/vehicle-pose.js';
 import {GhostView} from '../src/ghost-view.js';
+import {footprint} from '../src/vehicle-footprint.js';
 import {VehicleContacts} from '../src/tyre-contact.js';
 import {RivalFleet} from '../src/rival-fleet.js';
 import {mechanics} from '../studio/p2/dynamics.js';
@@ -197,4 +202,125 @@ test('Axol seats its centre independently over terrain and the ghost seeks witho
   animateVehicle(ghost.animation,driving,0,true,4.37);
   near(ghost.animation.orb.rotation.x,4.37/r);
   near(car.orb.rotation.x,0);
+});
+
+const pipo=VEHICLES.find(v=>v.model==='pipo');
+const boneAngles=rig=>rig.frames.flatMap(node=>node.rotation.toArray().slice(0,3));
+
+test('Pipo keeps its actual twin-track width with identical tyres and supports the electric rally kit',()=>{
+  assert.equal(voicing('pipo').powertrain,pipo.powertrain);
+  assert.equal(pipo.powertrain.engine,'EV');
+  const kit=validateKit('pipo',{engine:2,turbo:2,wing:3,bodykit:2,visorMode:2});
+  assert.deepEqual([kit.engine,kit.turbo],[0,0]);
+  for(const service of [true,false]){
+    const car=customCar('pipo',kit,{service});
+    const {opt,rider}=car;
+    near(pipo.bodyWidth,(opt.axle*2+opt.width)*opt.scale);
+    assert.equal(rider.frames.length,7);
+    assert.ok(rider.frames.every(j=>j.children.length));
+    assert.equal(car.lights.filter(q=>q.amplitude===.28).length,4);
+    assert.ok(car.visorAspect>6&&car.visorAspect<17);
+    const plate=new T.Box3().setFromObject(car.body.getObjectByName('Matrícula trasera'));
+    assert.ok(plate.max.x<.20);
+  }
+});
+
+test('Pipo plants alternate feet without sliding on the floor or touching an axle, then tucks both away',()=>{
+  const car=buildCar('pipo',{batch:false});
+  const {rider,body,opt}=car,foot=new T.Vector3();
+  const zMax=opt.front-opt.radius,zMin=opt.rear+opt.radius;
+  let high=0;
+  const prev=[null,null];
+  for(let j=0;j<=120;j++){
+    const distance=1.04*j/120;
+    poseRideOn(rider,distance,1.04,0);
+    body.updateMatrixWorld(true);
+    for(const [i,{shoe}] of rider.legs.entries()){
+      shoe.getWorldPosition(foot);
+      const box=new T.Box3().setFromObject(shoe,true);
+      assert.ok(box.min.y>0&&box.min.z>zMin&&box.max.z<zMax,'free shoe stroke '+j);
+      high=Math.max(high,box.min.y);
+      const phase=(j/120+i*.5)%1;
+      if(phase<.42){
+        near(foot.y,.12);
+        if(prev[i]!=null)near(distance+foot.z,prev[i]);
+        prev[i]=distance+foot.z;
+      }else prev[i]=null;
+    }
+  }
+  assert.ok(high>.12);
+  poseRideOn(rider,1.2,12,-.22);
+  body.updateMatrixWorld(true);
+  assert.ok(rider.legs.every(l=>new T.Box3().setFromObject(l.shoe,true).min.y>.119));
+  assert.ok(rider.head.rotation.y<0);
+  const fast=boneAngles(rider);
+  poseRideOn(rider,4.38,12,-.22);
+  assert.deepEqual(boneAngles(rider),fast);
+});
+
+test('Pipo uses signed P2 distance at 30 and 120 Hz and restores all joints after a Cine cut',()=>{
+  let reference;
+  for(const hz of [30,120]){
+    const car=customCar('pipo',validateKit('pipo'));
+    const state=defaultState(car),sim=mechanics(car),dt=1/hz;
+    const drive={steer:0,accel:0,lateral:0,road:[0,0,0,0],travel:[0,0,0,0],advance:1.16*dt};
+    sim.apply(state,true);
+    for(let j=0;j<hz;j++)sim.step(state,dt,j*dt,drive);
+    near(car.rider.distance,1.16);
+    const initial=boneAngles(car.rider);
+    if(reference)reference.forEach((a,i)=>near(a,initial[i]));
+    reference=initial;
+    const lap=new FlyingLap();
+    for(const time of [1.72,4.98,.2]){
+      const frame=lap.pose(car,time,17,dt);
+      near(car.rider.distance,frame.state.distance);
+      assert.notDeepEqual(boneAngles(car.rider),initial);
+      lap.restore();
+      assert.deepEqual(boneAngles(car.rider),initial);
+    }
+    drive.advance*=-1;
+    for(let j=0;j<hz;j++)sim.step(state,dt,j*dt,drive);
+    near(car.rider.distance,0);
+  }
+});
+
+test('Pipo keeps its centre shadow and independent poses in the race, a scaled replay and instanced opponents',t=>{
+  const scene=new T.Scene(),tex=new T.Texture(),slow={...driving,speed:1.23};
+  const model=buildWorkshopVehicle(pipo,{scale:.81}),ghost=new GhostView(scene,model);
+  const circuit={length:450,at:()=>({y:0,pitch:0,bank:0})};
+  const rivals=[1,2].map((speed,i)=>({drive:{vehicle:pipo},livePose:{...slow,z:-8-4*i,speed},color:'#f07949'}));
+  const fleet=new RivalFleet(scene,{circuit,interaction:'contact',vehicle:pipo,rivals},tex);
+  t.after(()=>{fleet.dispose();tex.dispose();ghost.dispose();model.dispose();});
+  animateVehicle(model,slow,.2);
+  const shadow=footprint(model);
+  assert.equal(shadow.mask.some(x=>x===255),true);
+  assert.equal(shadow.mask[0],0);
+  const initial=boneAngles(model.rider);
+  near(model.rider.distance,slow.speed*.2/.81);
+  animateVehicle(model,slow,.2,false);
+  assert.deepEqual(boneAngles(model.rider),initial);
+  ghost.animation.visualScale=1.32;
+  animateVehicle(ghost.animation,slow,0,true,4.37);
+  near(ghost.animation.rider.distance,4.37/(.81*1.32));
+  fleet.update(.1,1,true);
+  const [first,second]=fleet.actors.map(a=>a.animation.rider);
+  assert.equal(fleet.drawn,2);
+  assert.notEqual(first.head,second.head);
+  assert.notDeepEqual(boneAngles(first),boneAngles(second));
+  assert.notEqual(model.rider.head,ghost.animation.rider.head);
+  assert.deepEqual(boneAngles(model.rider),initial);
+  animateVehicle(model,{...slow,reversing:true},.2);
+  near(model.rider.distance,0);
+});
+
+test('a single-width exposed axle keeps automated steering finite on Atlas',()=>{
+  const circuit=new Circuit(developerPractice('sahara-cumbre',null,pipo.id).settings.track);
+  const pilot=new TestPilot(circuit),drive=createDrive(circuit,pipo);
+  const dt=1/120;
+  for(let i=0;i<320;i++){
+    const u=pilot.input(dt,drive);
+    assert.ok(Number.isFinite(u.steer)&&Math.abs(u.steer)<=1);
+    drive.step(dt,u.steer,'track','clear','normal',u.brake);
+  }
+  assert.ok(drive.speed>5);
 });

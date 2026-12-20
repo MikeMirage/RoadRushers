@@ -1,3 +1,4 @@
+import {bindRideOn,poseRideOn} from '../../src/vehicle-pose.js'
 import {frontPanel} from './frentes-p10.js'
 import {vintageWheel} from './clasicos.js'
 import {streetHeight,streetSpoke,streetGlass} from './calle.js'
@@ -1463,6 +1464,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
 
   // Before batching, accessories can replace individual factory parts.
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
+  if(opt.rideOn){
+    car.rider=bindRideOn(body)
+    poseRideOn(car.rider,0,0,0)
+  }
   if(opt.orb)car.orb=root.getObjectByName('Esfera rodante')
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
   const anchors=prepare?.(car)||[]
@@ -1489,6 +1494,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   // glass panels intact: the viewer drives light blooms and individual cracks.
   const moving=new Set([body,...loose,...anchors,...flaps,...wheels.map(w=>w.spin)])
   if(car.orb)moving.add(car.orb)
+  if(car.rider)for(const joint of car.rider.frames)moving.add(joint)
   const individual=new Set([lamp,glass])
   root.updateMatrixWorld(true)
   if(batch)for(const anchor of moving){
