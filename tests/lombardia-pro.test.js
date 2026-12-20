@@ -11,10 +11,11 @@ const {RaceSession,resolveCarContacts}=await import('../src/race.js');
 const {TestPilot}=await import('../src/test-pilot.js');
 const {League}=await import('../src/league.js');
 const {resolvePlayground,playgroundTracks}=await import('../src/playground.js');
-const {playerCourses}=await import('../src/course-roster.js');
+const {playerCourses,currentCourses}=await import('../src/course-roster.js');
+const {upgradedVehicle}=await import('../src/economy-config.js');
+const {WEATHER}=await import('../src/config.js');
 
 const {developerMenu}=await import('../src/developer.js');
-const {currentCourses}=await import('../src/course-roster.js');
 const circuit=raceCircuit(lombardiaCourse());
 const {length:L}=circuit, {pit}=circuit.config.pro;
 const vehicle=VEHICLES.find(v=>v.id==='apex');
@@ -84,6 +85,20 @@ test('two wheels on gravel preserve some tarmac grip and an inside tyre feels th
   assert.ok(full.grip<partial.grip&&partial.grip<1);
   assert.ok(full.drag>partial.drag);
   assert.ok(proContact(at(car,610,-4.9)).kerb);
+});
+
+test('tyre compounds follow the wheels from dry or wet asphalt onto the gravel',()=>{
+  function grip(tires,offset,weather='clear'){
+    const spec=upgradedVehicle(vehicle,1,5,[],{tires});
+    const car=at(createDrive(circuit,spec),610,offset);
+    return car.contactSurface({grip:1},dt,'asphalt',WEATHER[weather]).grip;
+  }
+  const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-6);
+  close(grip(2,0),1.08);
+  close(grip(1,0,'rain'),1.10);
+  close(grip(3,6.5),.42*1.12);
+  close(grip(2,4.9),(1.08+.42*.86)/2);
+  close(grip(1,4.9,'rain'),(1.10+.42*.97)/2);
 });
 
 test('PRO distinguishes a kerb, gravel, grass, solid pit wall and a real tyre impact',()=>{

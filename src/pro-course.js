@@ -53,8 +53,12 @@ export function proContact(car){
   const near=proSurface(circuit,{...road,offset:road.offset-side*reach});
   const far=proSurface(circuit,{...road,offset:road.offset+side*reach});
   const kerb=near==='kerb'||far==='kerb';
-  return {kerb,grip:(friction[near]+friction[far])/2,drag:(resistance[near]+resistance[far])/2};
+  // Weight the workshop compound by the traction available on each side.
+  const total=friction[near]+friction[far];
+  const looseShare=(looseGrip(near)+looseGrip(far))/total;
+  return {kerb,looseShare,grip:total/2,drag:(resistance[near]+resistance[far])/2};
 }
+const looseGrip=surface=>surface==='grass'||surface==='gravel'?friction[surface]:0;
 const friction={asphalt:1,grass:.58,kerb:.89,gravel:.42};
 const resistance={asphalt:0,grass:.33,kerb:.035,gravel:1.1};
 
