@@ -70,7 +70,7 @@ export function proVehicle(v,damage){
 export function createPit(circuit){
   if(!circuit.config.pro)return null;
   return {phase:'track',requested:false,time:0,remaining:0,duration:0,stops:0,impact:null,strike:null,
-    bay:circuit.config.pro.pit.box,auto:false};
+    bay:circuit.config.pro.pit.box,auto:false,trafficLimit:Infinity,hold:false};
 }
 export function requestPit(car){
   if(!car?.pit||car.pit.phase!=='track')return false;
@@ -84,15 +84,23 @@ export function pitDistance(car){
 
 const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 export function proAfterStep(car,previous,dt){
-  const {pit,road,circuit}=car,damage=car.wear?.total||0;
+  const {pit}=car;
   pit.time+=dt;
-  if(pit.auto&&damage>=.45)pit.requested=true;
   const contact=proContact(car);
   if(contact){
     const drag=Math.exp(-dt*contact.drag);
     car.vx*=drag;car.vz*=drag;car.speed*=drag;
     if(contact.kerb)car.heaveVelocity+=dt*.9*Math.sin(car.distance*4);
   }
+  checkPitEntry(car,previous);
+}
+
+// A contact correction can push a car across the stripe after its driving
+// tick. Both paths use this test without charging time or grip twice.
+export function checkPitEntry(car,previous){
+  const {pit,road,circuit}=car,damage=car.wear?.total||0;
+  if(pit.phase!=='track')return;
+  if(pit.auto&&damage>=.45)pit.requested=true;
   // Only a forward crossing triggers a stop. A reverse trip across the
   // stripe or spawning on the grid cannot silently pay the service time.
   const p=circuit.config.pro.pit,L=circuit.length;
@@ -100,8 +108,63 @@ export function proAfterStep(car,previous,dt){
   if(!(before<0&&after>=0&&after-before<4))return;
   if(pit.requested){
     pit.phase='entry';pit.s=p.entry+after;pit.startX=road.offset;
+    const speed=Math.hypot(car.vx,car.vz),limit=p.limit/3.6;
+    if(speed>limit){
+      car.vx*=limit/speed;car.vz*=limit/speed;car.speed=limit;
+    }
+    pit.trafficLimit=Infinity;pit.hold=false;
   }else if(damage>=PRO_CRITICAL){
     pit.phase='out';car.vx=car.vz=car.speed=0;
+  }
+}
+
+// Plan from one snapshot, before any car moves. In a side-by-side arrival
+// the inside car wins a tie. Adjacent bays share their turning space, while
+// traffic heading past a distant occupied bay may use the transit lane.
+const boxTurn=19;
+const separation=5.5; // Longest current body is 4.3 m.
+// Open a gap while the arrivals are still on their own parallel paths.
+const mergeStart=8,mergeLength=30,turnIn=mergeStart+mergeLength+3;
+export function planPitTraffic(field){
+  const queue=[];
+  for(const racer of field){
+    const p=racer.drive.pit;
+    if(p.phase==='out')continue;
+    p.trafficLimit=Infinity;p.hold=false;
+    if(p.phase==='track'){
+      // Brake approaching traffic before the first car hits the limiter.
+      if(!p.requested)continue;
+      const toGate=pitDistance(racer.drive);
+      if(toGate>60)continue;
+      p.s=racer.drive.circuit.config.pro.pit.entry-toGate;
+      p.startX=racer.drive.road.offset;
+    }
+    queue.push(racer);
+  }
+  if(queue.length<2)return;
+  queue.sort((a,b)=>b.drive.pit.s-a.drive.pit.s||
+    a.drive.pit.startX-b.drive.pit.startX||a.slot-b.slot);
+  for(let i=0;i<queue.length;i++){
+    const car=queue[i].drive,p=car.pit;
+    if(p.phase==='service')continue;
+    const merge=smooth((p.s-car.circuit.config.pro.pit.entry-mergeStart)/mergeLength);
+    for(let j=0;j<queue.length;j++){
+      const other=queue[j].drive,lead=other.pit,gap=lead.s-p.s;
+      if(lead.phase==='service'&&Math.abs(p.bay-lead.bay)>boxTurn+separation){
+        // Hold a completed stop until the through lane is clear.
+        if(gap>=-separation&&gap<10)lead.hold=true;
+        continue;
+      }
+      if(j>=i)continue;
+      const twoLanes=merge<1&&Math.abs(p.startX-lead.startX)>2;
+      if(twoLanes&&!merge)continue;
+      const space=gap-(twoLanes?separation*merge:5+.5*merge);
+      const speed=Math.min(other.speed,lead.trafficLimit);
+      // Bleed off a staggered start before the two routes converge. Keep
+      // enough braking distance behind another car on its final approach.
+      const cap=space<0 ? speed+space*1.25 : Math.sqrt(speed*speed+12*space);
+      p.trafficLimit=Math.min(p.trafficLimit,Math.max(0,cap));
+    }
   }
 }
 
@@ -119,7 +182,7 @@ export function serviceTick(car,dt){
   car.contactPulse=null;car.pulseCooldown=0;car.edgeTouching=false;
   const enter=pit.phase==='entry',work=pit.phase==='service';
   const left=pit.bay-pit.s;
-  const limit=p.limit/3.6;
+  const limit=Math.min(p.limit/3.6,pit.trafficLimit);
   const target=work?0:enter?Math.min(limit,Math.sqrt(2*6*Math.max(0,left))):limit;
   const oldSpeed=car.speed;
   car.speed=Math.min(target,oldSpeed+dt*6);
@@ -132,7 +195,7 @@ export function serviceTick(car,dt){
     pit.duration=pit.remaining=2.5+5.5*pit.damage;
   }else if(work){
     pit.remaining=Math.max(0,pit.remaining-dt);
-    if(!pit.remaining){
+    if(!pit.remaining&&!pit.hold){
       pit.stops++;pit.phase='exit';pit.requested=false;
       car.wear=car.impaired=pit.strike=null;
     }
@@ -140,8 +203,8 @@ export function serviceTick(car,dt){
   // Distinct transit and work lanes let a car pass a stationary crew.
   // Rejoin close to the right edge, leaving the racing line free.
   const fast=p.fast??p.lane;
-  const approach=enter?smooth((pit.s-p.entry)/(p.wall-p.entry)):1;
-  const box=1-smooth(Math.abs(pit.s-pit.bay)/19);
+  const approach=enter?smooth((pit.s-p.entry-turnIn)/(p.wall-p.entry-turnIn)):1;
+  const box=1-smooth(Math.abs(pit.s-pit.bay)/boxTurn);
   const release=smooth((pit.s-p.end)/(p.exit-p.end));
   const x=(1-approach)*(pit.startX??0)+approach*fast+(p.lane-fast)*box+
     (-halfWidth(circuit,p.exit/circuit.length)+1.8-fast)*release;

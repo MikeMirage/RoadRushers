@@ -206,7 +206,7 @@ class RaceDrive extends DriveModel {
       if(this.pit.phase!=='track'){serviceTick(this,dt);return this;}
       if(this.pit.requested){
         const speed=this.circuit.config.pro.pit.limit/3.6;
-        if(this.speed>Math.sqrt(speed**2+12*pitDistance(this)))brake=true;
+        if(this.speed>Math.min(this.pit.trafficLimit,Math.sqrt(speed**2+12*pitDistance(this))))brake=true;
       }
     }
     // Only a continued brake command at a complete stop selects reverse.

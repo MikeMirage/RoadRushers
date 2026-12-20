@@ -6,8 +6,8 @@ Esta rama integra la prueba en el juego web. Para probarla, ejecuta `npm run dev
 
 ## Cómo correr
 
-* **Parada**. Pulsa B o toca Boxes antes del cartel de entrada. Una segunda pulsación cancela la solicitud. La entrada se activa al cruzar hacia delante, 285 m antes de meta. El control asistido frena, toma el carril derecho y limita la velocidad a 60 km/h. El tiempo en boxes cuenta para la vuelta.
-* **Reparación**. Cuatro mecánicos atienden el coche entre 2,5 y 8 segundos según el daño. Hay un carril de paso separado de los cajones. El cajón está 12 m antes de la línea de cronometraje. El coche recupera potencia, velocidad máxima y agarre al salir del cajón. El juego devuelve el control 265 m después de meta si la carrera sigue en curso.
+* **Parada**. Pulsa B o toca Boxes antes del cartel de entrada. Una segunda pulsación cancela la solicitud. La entrada se activa al cruzar hacia delante, 285 m antes de meta. El control asistido frena, toma el carril derecho y limita la velocidad a 60 km/h. El tiempo en boxes cuenta para la vuelta. Un empujón que te haga cruzar la entrada también cuenta.
+* **Reparación**. Cuatro mecánicos atienden el coche entre 2,5 y 8 segundos según el daño. Con contactos activos, los coches se ordenan en la entrada y cada piloto tiene su propio cajón. Si el carril de paso está ocupado cuando termina la reparación, el equipo espera un hueco y el indicador muestra «Cediendo paso». El cajón está 12 m antes de la línea de cronometraje. El coche recupera potencia, velocidad máxima y agarre al salir del cajón. El juego devuelve el control 265 m después de meta si la carrera sigue en curso.
 * **Daños**. Los impactos se valoran por la velocidad perpendicular al contacto. Las pilas de neumáticos amortiguan el golpe. Las ruedas que salen despedidas son efectos visuales. La hierba y la grava reducen el agarre y frenan el coche. Con un daño del 70 % o más al pasar la entrada sin parada solicitada, el piloto queda eliminado. La IA pide servicio a partir del 45 %.
 * **Progresión**. Carrera gratuita puntuable con las reglas habituales de una vuelta y cuatro coches. En Grand Prix Masters y Masters Invitational, la segunda manga de carreras de las nuevas inscripciones usa el trazado largo, con P3 a tres vueltas. Los torneos conservan las clasificatorias. El acceso Pro sigue requiriendo 850 XP y un podio en Sport Touring Series. La eliminación consume el intento y conserva la fase y la entrada pagada. El resultado fallido no genera premios. Se conserva la versión compacta para competiciones guardadas con el calendario anterior.
 
@@ -32,7 +32,7 @@ npm run build -- --config vite.pages.config.js --base /RoadRushers/
 npm test
 ```
 
-La prueba de parrillas ejecuta seis sesiones, desde carrera libre de una vuelta hasta 16 coches, con una carrera bajo lluvia y una clasificatoria. La prueba geométrica recorre ambos bordes cada 25 cm para detectar pliegues y comprueba el agarre parcial al pisar grava.
+La prueba de parrillas ejecuta seis sesiones, desde carrera libre de una vuelta hasta 16 coches, con una carrera bajo lluvia y una clasificatoria. La prueba de tráfico envía 16 coches a boxes en dos filas, comprueba sus separaciones a 120 Hz y exige una parada por coche. La prueba geométrica recorre ambos bordes cada 25 cm para detectar pliegues y comprueba el agarre parcial al pisar grava.
 
 Con Vite ejecutándose en localhost, Chrome y Playwright Core disponibles, se puede repetir la revisión del navegador con `node studio/circuitos-reales/prueba-chrome.mjs`. Se puede indicar el puerto con `PRL_PORT`, el archivo de entrada local de Playwright Core con `PRL_PLAYWRIGHT` y una carpeta de capturas con `PRL_CAPTURES`. El ensayo usa perfiles temporales y prepara un impacto antes de boxes. Verifica teclado, pantalla táctil simulada, reintento y el paso de la segunda a la tercera manga de Grand Prix Masters con puntos y XP.
 

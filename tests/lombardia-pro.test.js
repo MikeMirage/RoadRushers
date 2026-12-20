@@ -159,6 +159,75 @@ test('pit lane limits speed, isolates passing traffic, bills stationary time and
   assert.equal(car.impaired,null);
 });
 
+test('a rear impact across pit entry cannot bypass a requested stop or critical elimination',()=>{
+  for(const requested of [false,true]){
+    const race=new RaceSession(circuit,vehicle,{count:2,interaction:'contact'});
+    const car=at(race.player.drive,pit.entry-.08,0,4);
+    at(race.rivals[0].drive,pit.entry-3.18,0,14);
+    hit(car);
+    if(requested)requestPit(car);
+    assert.equal(race.step(dt,{steer:0}),!requested);
+    assert.ok(race.contacts>0);
+    assert.ok(car.road.progress*L-L>=pit.entry);
+    assert.equal(car.pit.phase,requested?'entry':'out');
+    assert.equal(car.pit.time,dt);
+    assert.equal(race.player.finishTime,null);
+    if(!requested)assert.equal(car.speed,0);
+  }
+});
+
+test('16 cars arriving two abreast at the limiter merge, stop once each and leave without clipping',()=>{
+  const race=new RaceSession(circuit,vehicle,{count:16,interaction:'contact'});
+  const cars=race.racers.map(({drive,controller},i)=>{
+    // Preserve the bay assigned by RaceSession when staging the two rows.
+    const bay=drive.pit.bay;
+    at(drive,pit.entry-.04-Math.floor(i/2)*5.1-(i%2)*.5,i%2?2.3:-2.3,14);
+    drive.pit.bay=bay;
+    requestPit(drive);
+    if(i%2)hit(drive);
+    if(controller){
+      const decide=controller.decide.bind(controller);
+      controller.decide=(...args)=>drive.pit.stops?decide(...args):{steer:0};
+    }
+    return drive;
+  });
+  const complete=car=>car.pit.stops===1&&car.pit.phase==='track';
+  for(let tick=0;tick<90/dt&&!cars.every(complete);tick++){
+    race.step(dt,{steer:0});
+    for(let i=0;i<cars.length;i++){
+      const a=cars[i];
+      if(a.pit.phase!=='track')assert.ok(a.speed<=pit.limit/3.6+1e-6);
+      if(a.pit.phase==='exit')assert.ok(!a.wear&&!a.impaired);
+      for(let j=0;j<i;j++){
+        const b=cars[j];
+        if(a.pit.phase==='track'&&b.pit.phase==='track')continue;
+        const ds=Math.abs(a.road.progress-b.road.progress);
+        const along=Math.min(ds,1-ds)*L;
+        if(along<4.3)assert.ok(Math.abs(a.road.offset-b.road.offset)>=1.96,
+          'cars '+i+' and '+j+' overlapped at '+race.elapsed+' s');
+      }
+    }
+  }
+  assert.ok(cars.every(complete));
+});
+
+test('a crew waits for the transit lane to clear, except during ghost runs',()=>{
+  for(const interaction of ['contact','ghost']){
+    const race=new RaceSession(circuit,vehicle,{count:6,interaction});
+    const car=race.rivals[4].drive,passing=race.player.drive;
+    Object.assign(car.pit,{phase:'service',s:car.pit.bay,remaining:0,requested:true});
+    Object.assign(passing.pit,{phase:'entry',s:car.pit.bay-4,startX:0,requested:true});
+    passing.speed=14;
+    race.step(dt,{steer:0});
+    assert.equal(car.pit.phase,interaction==='contact'?'service':'exit');
+    assert.equal(car.pit.hold,interaction==='contact');
+    for(let i=0;i<1/dt;i++)race.step(dt,{steer:0});
+    assert.equal(car.pit.phase,'exit');
+    assert.equal(car.pit.stops,1);
+    assert.equal(car.pit.hold,false);
+  }
+});
+
 test('three P3 laps run with contacts, a timed player stop and AI repairs without skipping gates',()=>{
   const {settings}=resolvePlayground({trackId:LOMBARDIA_ID,vehicleId:'woking',carCategory:'p3',
     count:4,laps:3,mode:'race',difficulty:'expert',interaction:'contact',fieldLevels:'uniform'});

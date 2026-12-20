@@ -25,9 +25,12 @@ export function bindPitButton(getDrive){
     button.disabled=phase!=='track';
     button.classList.toggle('critical',critical&&!requested);
     button.setAttribute('aria-pressed',String(requested));
-    show(label,phase==='service'?'Reparando':phase==='exit'?'Reincorporación':phase==='entry'?'En boxes':
+    const yielding=phase==='service'&&!pit.remaining&&pit.hold;
+    const queued=(phase==='entry'||phase==='exit')&&pit.trafficLimit<.5;
+    show(label,yielding?'Cediendo paso':queued?'En cola':phase==='service'?'Reparando':phase==='exit'?'Reincorporación':phase==='entry'?'En boxes':
       requested?'Parada solicitada':critical?'¡Daño crítico!':'Daño '+Math.floor(100*damage)+' %');
-    show(health,phase==='service'?pit.remaining.toFixed(1)+' s':phase!=='track'?kmh+' km/h':
+    show(health,yielding?'Carril ocupado':phase==='service'?pit.remaining.toFixed(1)+' s':
+      phase!=='track'?Math.round(drive.speed*3.6)+' / '+kmh+' km/h':
       requested||critical?Math.ceil(pitDistance(drive))+' m':'Potencia '+Math.round(100*proPower(damage))+' %');
     show(action,phase!=='track'?'AUTO':requested?'Cancelar · B':'Boxes · B');
   };

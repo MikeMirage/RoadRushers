@@ -1,4 +1,4 @@
-import {proLimit} from './pro-course.js';
+import {proLimit,checkPitEntry,planPitTraffic} from './pro-course.js';
 import {FIXED_STEP} from './timing.js';
 import {setupInterval,stepInterval,intervalOrder} from './rally-qualifying.js';
 import {edgeRadius} from './edge-contact.js';
@@ -126,12 +126,14 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     }
     contacts++;
     for(const car of [a,b]){
-      car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:car.road.progress,y:car.y});
+      const previous=car.road.progress;
+      car.road=(car.rally?car.circuit:circuit).nearest(car.x,car.z,{progress:previous,y:car.y});
       if(car.road.supported===false||car.activeGap&&car.y>car.road.y+1){car.speed=Math.hypot(car.vx,car.vz);continue;}
       if(car.rally){if(car.grounded)car.y=car.road.y;car.speed=Math.hypot(car.vx,car.vz);continue;}
       const limit=Math.max(.15,(car.pit?proLimit(circuit,car.road):circuit.widthAt(car.road.progress)/2)-edgeRadius(car)),offset=clamp(car.road.offset,-limit,limit);
       if(offset!==car.road.offset){car.x=car.road.x+car.road.nx*offset;car.z=car.road.z+car.road.nz*offset;car.road.offset=offset;}
       if(Math.abs(offset)>=limit-.002){const outward=(car.vx*car.road.nx+car.vz*car.road.nz)*Math.sign(offset);if(outward>0){car.vx-=car.road.nx*Math.sign(offset)*outward;car.vz-=car.road.nz*Math.sign(offset)*outward;}}
+      if(car.pit)checkPitEntry(car,previous);
       if(car.grounded)car.y=car.road.y;
       car.speed=Math.hypot(car.vx,car.vz);
     }
@@ -191,6 +193,7 @@ export class RaceSession {
     return false;
   }
   advanceGrid(field,dt,elapsed,input,surface,weather,pace){
+    if(this.circuit.config.pro&&this.interaction==='contact')planPitTraffic(field);
     const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
     field.forEach((r,i)=>{
       if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
