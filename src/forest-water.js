@@ -14,7 +14,7 @@ function canopy(c,root,u){
   const w=Math.ceil((x1-x0)*s),h=Math.ceil((z1-z0)*s);
   const pixels=new Uint8Array(w*h*2);
   for(const mesh of root.children){
-    if(!mesh.isInstancedMesh||!['skog-spruce','skog-birch','fuji-cedar','fuji-crown'].includes(mesh.name))continue;
+    if(!mesh.isInstancedMesh||!['skog-spruce','skog-birch','fuji-cedar','fuji-crown','mata-palm','mata-canopy'].includes(mesh.name))continue;
     const a=mesh.instanceMatrix.array;
     for(let j=0;j<mesh.count*16;j+=16){
       const x=(a[j+12]-x0)*s,z=(a[j+14]-z0)*s;

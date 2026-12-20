@@ -146,7 +146,8 @@ function groundProbe(c,u){
     const height=c.at(m/c.length,side).y+g.height;
     if(only)return height;
     const depth=!g.dry&&!g.sheltered&&!g.wood&&g.edge<0?Math.max(0,basin(m,g.local,g.mud,u.skogWet.value)):0;
-    return {d:g.edge,height:g.wood?height-DECK_TOP:height,wood:g.wood,surface:g.edge>0?'gravel':g.surface,
+    if(g.beach>.5&&color)color.setRGB(.93,.58,.24);
+    return {d:g.edge,height:g.wood?height-DECK_TOP:height,wood:g.wood,surface:g.beach>.5?'sand':g.edge>0?'gravel':g.surface,
       pool:depth>0,depth};
   }
   sample.contactHeight=(x,z)=>sample(x,z,null,true);
@@ -201,7 +202,8 @@ export function buildForestGround(c,root,u,roadPaint){
         }
         pos.push(p.x+p.normal.x*x,y,p.z+p.normal.z*x);
         lanes.push(x,m,half,offset);
-        bed.push(fork?.half??-2,primary,section.village??secondary,g.sheltered?-1:lake>=0?1:0);
+        const district=section.brasil?section.beach-section.village:section.village??secondary;
+        bed.push(fork?.half??-2,primary,district,g.sheltered||section.dry?-1:lake>=0?1:0);
         if(i<end&&j+1<cols.length){
           const a=pos.length/3-1,b=a+cols.length;
           idx.push(a,b,a+1,b,b+1,a+1);

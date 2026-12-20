@@ -1,3 +1,4 @@
+import {brasilCourses} from './brasil-stage.js';
 import {fujiCourses} from './fuji-stage.js';
 import {swedishForest,millLoop} from './sweden-stage.js';
 import {KIT_PRESETS,presetConfig} from './track-pieces.js';
@@ -8,7 +9,7 @@ import {TRACKS} from './config.js';
 const preset=id=>presetConfig(KIT_PRESETS.find(p=>p.id===id));
 const base=id=>({...preset(id),width:12});
 export function currentCourses(){
-  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses()];
+  return [base('world-sahara'),...saharaStages(),base('world-norway'),winterPass(),winterLoop(),firstLight(),swedishForest(),millLoop(),...fujiCourses(),...brasilCourses()];
 }
 
 // Only the developer lab can request a historic study. Never rewrite a source

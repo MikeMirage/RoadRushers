@@ -1,3 +1,4 @@
+import {brasilScene} from './brasil-scene.js';
 import {fujiScene} from './fuji-scene.js';
 import {swedishForestScene} from './swedish-forest.js';
 import * as THREE from 'three';
@@ -364,7 +365,8 @@ export function buildVenueBackdrop(circuit,place=rallyLocation(circuit.config)) 
   const random=randomSequence(Math.round(circuit.length*100));
   const root=new THREE.Group();root.name='time-attack-venue';
   root.userData.clock={value:0};
-  if(circuit.config.japan)fujiScene(circuit,root,random);
+  if(circuit.config.brasil)brasilScene(circuit,root,random);
+  else if(circuit.config.japan)fujiScene(circuit,root,random);
   else if(circuit.config.sweden)swedishForestScene(circuit,root,random);
   else furnish(circuit,root,place,random);
   if(stageType(circuit.config))exposeRallyProps(root);
@@ -377,7 +379,7 @@ export function buildTimeAttackVenue(world,circuit) {
   if(!grid||!place)return null;
   const root=buildVenueBackdrop(circuit,place);
   world.waveTime=root.getObjectByName('rally-water')?.material.userData.waveTime||
-    (place.kind==='jungle'?root.userData.clock:undefined);
+    (place.kind==='jungle'&&!circuit.config.brasil?root.userData.clock:undefined);
   const update=stageType(circuit.config)?null:racingLine(circuit,root);
   if(world.directionArrows)world.directionArrows.visible=false;
   grid.visible=false;
@@ -386,6 +388,6 @@ export function buildTimeAttackVenue(world,circuit) {
   world.environment.add(root);
   root.updateMatrixWorld(true);
   root.traverse(node=>{node.matrixAutoUpdate=false;});
-  if(circuit.config.nordLoop||circuit.config.spring||circuit.config.sweden||circuit.config.japan)world.occlusion?.bind(root,circuit);
+  if(circuit.config.nordLoop||circuit.config.spring||circuit.config.sweden||circuit.config.japan||circuit.config.brasil)world.occlusion?.bind(root,circuit);
   return update;
 }

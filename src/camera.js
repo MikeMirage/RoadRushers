@@ -2,6 +2,7 @@ import { Vector3, Matrix4, MathUtils } from 'three';
 import { HelicopterCamera } from './helicopter-camera.js';
 import { cameraView } from './camera-views.js';
 import {forestSites} from './sweden-stage.js';
+import {brasilSites} from './brasil-stage.js';
 import {winterSites} from './winter-pass.js';
 
 const OVERHEAD_OFFSET=new Vector3(24,48,24),UP=new Vector3(0,1,0),ORIGIN=new Vector3();
@@ -152,19 +153,26 @@ export class CameraRig {
     const reveal=(a,b,c,d)=>MathUtils.smoothstep(m,a,b)*(1-MathUtils.smoothstep(m,c,d));
     const fuji=circuit.config.japan==='lake'?reveal(30,88,139,214):0;
     const rail=circuit.config.japan==='train'?reveal(26,65,122,164):0;
-    const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji;
+    let sea=0,falls=0;
+    if(circuit.config.brasil){
+      const {orla,catarata,velo,rapidos}=brasilSites(circuit);
+      const cascade=at=>reveal(at-51,at+16,at+71,at+137);
+      if(orla){sea=reveal(orla-55,orla+65,circuit.length-62,circuit.length);falls=cascade(catarata);}
+      if(velo)falls=cascade(rapidos)-cascade(velo);
+    }
+    const yaw=this.travelHeading-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji+.132*sea+.195*falls;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const distance=MathUtils.clamp(33*Math.sqrt(.95/Math.max(.3,aspect)),31,52)*(1+.32*lake+.18*overlook+.1*stone+.173*mill+.04*boat);
-    const lead=distance*(.133+.026*pace+.069*fuji+.03*rail);
+    const lead=distance*(.133+.026*pace+.069*fuji+.03*rail+.054*sea);
     this.focus.set(drive.x+sin*lead,(drive.y||0)+.45,drive.z+cos*lead);
     this.focus.x+=3.87*lake;
-    if(mill||boat){
-      const shift=2.73*mill-1.46*boat;
+    if(mill||boat||sea||falls){
+      const shift=2.73*mill-1.46*boat+1.37*sea+2.86*falls;
       this.focus.x+=cos*shift;this.focus.z-=sin*shift;
     }
     this.look.copy(this.focus);
-    const back=.793-.244*fuji-.12*rail;
-    this.position.set(-back*sin,.61-.477*fuji-.267*rail,-back*cos).multiplyScalar(distance).add(this.look);
+    const back=.793-.244*fuji-.12*rail-.206*sea-.051*Math.abs(falls);
+    this.position.set(-back*sin,.61-.477*fuji-.267*rail-.493*sea-.17*Math.abs(falls),-back*cos).multiplyScalar(distance).add(this.look);
     // Drop inside the tunnel before the portal fills the chase view. The
     // exit climbs back out in time to see the broken bridge and landing.
     this.position.y-=(launch*.139+mill*.084+boat*.045)*distance;

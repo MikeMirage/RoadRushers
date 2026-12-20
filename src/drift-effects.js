@@ -464,8 +464,9 @@ export class DriftEffects {
     if (!(dt>0)) return;
     dt=Math.min(dt,.1);
     const stage=drive.packed<.5?null:stageType(config);
-    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan).water:null;
+    this.forestWet=stage==='forest'?forestWeather(drive.forestTime||0,config.japan,config.brasil,drive.progress).water:null;
     this.forestProbe=stage==='forest'?terrainAt:null;
+    this.redClay=!!config?.brasil;
     this.spraySpeed=Math.min(drive.speed,42);
     if(stage==='forest')surface=drive.forestSurface||surface;
     else if(stage)surface=stage==='snow'?'ice':stage;
@@ -795,7 +796,7 @@ export class DriftEffects {
     const i=this.smokeIndex++%SMOKE_COUNT, index=i*3, p=this.particles[i];
     const sand=loose===ROOST.sand;
     const snow=loose===ROOST.ice;
-    const forest=this.forestWet!=null&&!!loose;
+    const forest=this.forestWet!=null&&!!loose&&!sand;
     const rand=sand||snow||!loose||forest?this.nextDust:Math.random;
     p.fume=false;
     p.sand=sand&&!stone;
@@ -844,6 +845,9 @@ export class DriftEffects {
           p.opacity=Math.min(.96,.31+.78*strength);
           this.dust[2*i]=32+p.vy/Math.max(.5,Math.hypot(p.vx,p.vz));
           this.dust[2*i+1]=Math.atan2(p.vx,p.vz);
+        }else if(this.redClay&&loose===ROOST.mud){
+          p.size*=1.17;
+          p.vy*=1.38;p.gravity=18;p.life=p.duration=2*p.vy/p.gravity;
         }else p.size*=.68;
       }else{
         p.jet=true;

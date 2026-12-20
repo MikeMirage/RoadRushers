@@ -1,3 +1,5 @@
+import {brasilWeather} from './brasil-stage.js';
+
 // Cosmetic only. Dust is indexed by the owned vehicle slot, not the body,
 // paint or livery. It stays in the same profile transaction as the wallet.
 export const WASH_PRICE=5;
@@ -40,7 +42,9 @@ export class RaceDust{
     const surface=settings.surface==='track'&&!(car.road?.packed<.5)&&
       (car.road?.forest?(car.road.edgeDistance>0?'dirt':car.road.forest.surface):car.rally?.type)||
       car.circuit.surfaceAt(car.road.progress,settings.surface);
-    const dose=dustDose(car,dt,surface,!settings.track?.japan&&car.rally?.forestTime>60?'rain':settings.weather);
+    const {sweden,brasil}=settings.track??{},time=car.rally?.forestTime??0;
+    const rain=sweden&&time>60||brasil&&brasilWeather(brasil,time,car.road?.progress).rain>.2;
+    const dose=dustDose(car,dt,car.road?.forest?.beach>.5?'sand':surface,rain?'rain':settings.weather);
     if(!dose)return;
     const winter=!car.road?.wood&&(surface==='snow'||surface==='ice');
     this.level=Math.min(1,this.level+dose*(1-.84*this.level));

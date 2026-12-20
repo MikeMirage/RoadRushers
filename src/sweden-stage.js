@@ -1,3 +1,4 @@
+import {brasilSection,brasilWeather} from './brasil-stage.js';
 import {fujiSection} from './fuji-stage.js';
 import {presetConfig} from './track-pieces.js';
 import {smoothStep} from './rally-stage.js';
@@ -87,7 +88,8 @@ export function forkOffset(fork,m){
   const k=(m-fork.from)/(fork.to-fork.from);
   return fork.swing*Math.sin(Math.PI*k)**2;
 }
-export function forestWeather(seconds,japan){
+export function forestWeather(seconds,japan,brasil,progress){
+  if(brasil)return brasilWeather(brasil,seconds,progress);
   if(japan==='pass')return {rain:.64+.36*smoothStep(18,55,seconds),water:.68+.32*smoothStep(8,48,seconds)};
   if(japan)return {rain:0,water:0};
   return {rain:smoothStep(60,78,seconds),water:smoothStep(60,118,seconds)};
@@ -109,6 +111,7 @@ export function basin(m,x,mud,water){
 }
 
 export function forestSection(c,m){
+  if(c.config.brasil)return brasilSection(c,m);
   if(c.config.japan)return fujiSection(c,m);
   const u=m/c.length,sites=forestSites(c);
   const fork=sites.forks.find(f=>m>=f.from&&m<=f.to);
@@ -136,17 +139,24 @@ export function forestGround(section,x){
   const mud=surface==='dirt'||surface==='mud';
   const grass=smoothStep(.2,4,edge),off=smoothStep(2,15,edge);
   const inlet=smoothStep(0,12,main)*(.94*Math.sin(x*.79)+2.32*Math.sin(m*.13+x*.41));
-  const shore=section.japan?section.shore*smoothStep(1.2,5.5,x-half+.45*Math.sin(m*.3)):smoothStep(-7,2,lake+inlet)*smoothStep(.05,1.1,main);
+  let shore=section.japan?section.shore*smoothStep(1.2,5.5,x-half+.45*Math.sin(m*.3)):smoothStep(-7,2,lake+inlet)*smoothStep(.05,1.1,main);
+  if(section.brasil){
+    const {bay,plunge,river}=section;
+    const tide=smoothStep(2.4,10,x-half+.93*Math.sin(m*.098)+.4*Math.sin(m*.38));
+    shore=Math.max(bay*tide,river*smoothStep(.12,1.8,main),Math.abs(plunge)*smoothStep(.05,3.8,x*Math.sign(plunge)-half-.58*Math.sin(.38*m)+.69*Math.sin(m*.164)));
+  }
   const bumps=mud?.046*Math.sin(m*1.13+x*.48)*Math.cos(m*.28)*(branch?smoothStep(1.5,5,Math.abs(offset)):1):0;
   const grade=x>half?smoothStep(0,16,section.yard)*(1-smoothStep(16,21,x)):0;
   const height=bumps+grass*(.15+.13*Math.sin(m*.39+x*.6))+
     off*(1.67+.91*Math.cos(m*.069+x*.12)+.7*Math.sin(m*.17-x*.31));
   const {japan,village}=section;
-  const dry=!!japan&&japan!=='pass';
+  const dry=section.dry||!!japan&&japan!=='pass';
   // The leaf bank reaches the shoulder, never across the centre line.
   const leaves=japan==='pass'?smoothStep(-1.52,-.14,edge)*(.5+.5*Math.sin(.22*m+x)):0;
-  const bed=height*(1-shore)*(1-.94*grade)*(village?1-village*.97:1);
-  return {edge,branch,local,surface,wood,mud,sheltered,japan,dry,leaves,height:bed-shore*2.55};
+  const beach=section.beach||0;
+  const hillside=section.brasil&&village?Math.min(14,Math.max(0,Math.abs(x)-half-8)*.49)*village:0;
+  const bed=hillside+(1-.96*beach)*height*(1-shore)*(1-.94*grade)*(village?1-village*.97:1);
+  return {edge,branch,local,surface,wood,mud,sheltered,japan,brasil:section.brasil,beach,dry,leaves,height:bed-shore*2.55};
 }
 export function forestRoad(c,road){
   const section=forestSection(c,c.length*road.progress);

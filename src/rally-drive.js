@@ -115,10 +115,10 @@ class RaceDrive extends DriveModel {
   contactSurface(surface,dt){
     if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
-      const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan).water;
+      const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress).water;
       const pool=!g.dry&&!g.wood&&!sheltered&&d<0&&basin(this.circuit.length*progress,g.local,g.mud,water)>0;
       const bed=g.wood?SURFACES.asphalt:g.branch?SURFACES[g.surface]:surface;
-      const grip=bed.grip*(1-water*(g.wood?.31:g.mud?.18:.13))*(pool?.77:1)*(1-.24*g.leaves);
+      const grip=bed.grip*(1-water*(g.wood?.31:g.mud?.18:.13))*(pool?.77:1)*(1-.24*g.leaves)*(1-.16*g.beach);
       const loose=smoothStep(-.19,.58,d);
       surface={...bed,grip:grip+(Math.min(3.65,grip*.67)-grip)*loose};
     }
@@ -538,7 +538,7 @@ class RallyDrive extends RaceDrive {
     pose.rockStrike=this.rally.strike;
     if(this.road.forest){
       pose.forestTime=this.rally.forestTime;
-      pose.forestSurface=this.road.edgeDistance>0?'gravel':this.road.forest.surface;
+      pose.forestSurface=this.road.forest.beach>.5?'sand':this.road.edgeDistance>0?'gravel':this.road.forest.surface;
     }
     pose.offRoad=this.rally.offTime>0;
     pose.edgeDistance=this.road.edgeDistance;

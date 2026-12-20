@@ -23,7 +23,7 @@ export function crashRecovery(car,dt){
 
 export function stageType(config){
   const id=venueId(config);
-  if(id==='sweden-skog'||id==='fuji')return 'forest';
+  if(id==='sweden-skog'||id==='fuji'||id==='brasil')return 'forest';
   if(id==='world-sahara')return 'sand';
   if(id==='world-norway')return 'snow';
   if(id==='world-reunion')return 'mud';
@@ -31,6 +31,7 @@ export function stageType(config){
 }
 
 export function venueId(config){
+  if(config?.brasil||config?.raceBaseConfig?.brasil)return 'brasil';
   if(config?.japan||config?.raceBaseConfig?.japan)return 'fuji';
   if(config?.sweden||config?.raceBaseConfig?.sweden)return 'sweden-skog';
   if(config?.nord||config?.raceBaseConfig?.nord||config?.nordLoop||config?.raceBaseConfig?.nordLoop)return 'world-norway';
