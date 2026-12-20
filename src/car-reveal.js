@@ -6,6 +6,7 @@ import {modelName} from './driver-journey.js';
 import {vehiclePowerClass,vehicleOrigin,ORIGINS} from './vehicle-regulations.js';
 import {parts,gain} from './car-progression.js';
 import {workshopThumb} from './workshop-thumbs.js';
+import {prepareCelebration} from './reveal-audio.js';
 import {revealEngine} from './reveal-engine.js';
 import {packSound} from './pack-sound.js';
 
@@ -249,6 +250,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
   const accept=find('.delivery-accept'),skip=find('.delivery-skip');
   if(!stage.isConnected)document.body.append(stage);
   const sound=packSound(audio);
+  const celebration=reduced?null:prepareCelebration(audio,unlock);
   let world,frame,stopEngine,final=false,accepted=false;
   try{
     if(!stage.open)stage.showModal();
@@ -270,10 +272,13 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
         if(!final){
           final=true;
           stage.classList.remove('covering');stage.classList.add('unveiled');
-          if(!immediate)sound('reveal');
+          if(!immediate){
+            const played=celebration?.play();
+            if(!unlock||!played)sound('reveal');
+          }
         }
         if(immediate){
-          cancelAnimationFrame(frame);stopEngine?.();
+          cancelAnimationFrame(frame);stopEngine?.();celebration?.cancel();
           if(!reduced&&world)sound('skip');
           stage.classList.add('settled');
           fireworksFrame(4);
@@ -318,6 +323,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
     });
   }finally{
     cancelAnimationFrame(frame);stopEngine?.();sound(accepted?'close':'skip');
+    if(!accepted)celebration?.cancel();
     world?.dispose();stage.close();stage.remove();
   }
 }
