@@ -42,7 +42,7 @@ test('standstill, pauses, cuts, resizes and rescues invalidate the previous came
   const {sample,motion,camera}=rig();
   assert.equal(sample(),0);
   assert.ok(sample()>0);
-  for(const stop of [{speed:0},{speed:11},{dt:0},{dt:.15},{mode:'helicopter'},{width:660}]){
+  for(const stop of [{speed:0},{speed:7},{dt:0},{dt:.15},{mode:'helicopter'},{width:660}]){
     assert.equal(sample(stop),0);
     assert.equal(sample(),0);
     assert.ok(sample()>0);
@@ -54,10 +54,23 @@ test('standstill, pauses, cuts, resizes and rescues invalidate the previous came
   camera.fov+=7;
   camera.updateProjectionMatrix();
   assert.equal(sample(),0);
-  const low=sample({speed:16}),med=sample({speed:26}),fast=sample({speed:46});
-  assert.ok(0<low&&low<med&&med<fast&&fast<=15);
   motion.reset();
   assert.equal(sample(),0);
+});
+
+test('scenery builds from city speeds to a visible, bounded streak at racing speed',()=>{
+  for(const width of [440,660,880,1260]){
+    const {sample}=rig();
+    const at=kmh=>sample({speed:kmh/3.6,width})/width;
+    assert.equal(at(25),0);
+    assert.equal(at(40),0); // first exposure after a stop
+    const low=at(40),mid=at(70),fast=at(110);
+    assert.ok(low>.002&&low<.005);
+    assert.ok(mid>.021&&mid<.026);
+    assert.ok(fast>.044&&fast<.047);
+    assert.ok(at(160)>=fast&&at(160)<.047);
+    assert.ok(sample({width,strength:1.8})<=72);
+  }
 });
 
 test('lens slider scales both shutter time and distance, clamps maximum blur and clears motion at zero',()=>{
@@ -66,8 +79,8 @@ test('lens slider scales both shutter time and distance, clamps maximum blur and
   const normal=sample(),exposure=uniforms.shutter.value.x;
   assert.equal(sample({strength:.5}),normal/2);
   assert.equal(uniforms.shutter.value.x,exposure/2);
-  assert.equal(sample({strength:1.8}),22);
-  assert.equal(sample({strength:3}),22);
+  assert.equal(sample({strength:1.8}),72);
+  assert.equal(sample({strength:3}),72);
   assert.equal(uniforms.shutter.value.x,exposure*1.8);
   assert.equal(sample({strength:0}),0);
   assert.equal(uniforms.shutter.value.x,0);

@@ -25,7 +25,7 @@ const stages=['duel','grid','cup1','cup2','open1','open2','open3',...Object.keys
 export const welcomeCars=Object.freeze(['fairwind','borough']);
 const otherCar=id=>id==='borough'?'fairwind':'borough';
 const carName=id=>VEHICLES.find(v=>v.id===id).name;
-const qualifyingTargets=id=>id==='fairwind'?[26,33]:id==='borough'?[29,33]:[29,35];
+export const qualifyingTargets=id=>id==='fairwind'?[26,33]:id==='borough'?[29,33]:[29,35];
 export const inWelcome=s=>Boolean(s.welcome&&!s.welcome.parked&&s.welcome.step!=='complete');
 export function beginNewDriver(s){
   s.owned=[];s.credits=0;s.levels={};
@@ -74,7 +74,7 @@ export function welcomeView(league,ready,message=''){
     credits:s.credits,cards:s.cards[car]||0,level:league.level(car),place:w.place,
     grid:welcomeGrid(w,key),points:w.scores.player||0,qualified:w.qualified,challengeDone:w.challengeDone,
     entry:open.fee,time:w.time,paid:w.paid,ready,canLeave:step==='invite',
-    showProfile:step!=='duel'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
+    showProfile:step!=='duel'&&step!=='upgrade'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
 
@@ -98,18 +98,16 @@ export async function presentWelcomeGift(league,present,replay=false){
   return true;
 }
 
-// Non-racing actions are committed once, including the optional motor purchase.
+// Only the workshop can install the starter motor through fitComponent.
 export function welcomeAction(league,action){
   const s=league.state,w=s.welcome;
   if(!w||w.parked&&action!=='resume')throw Error('Invitación no disponible');
-  if(w.step==='upgrade'&&action==='upgrade')return league.upgrade(w.starter);
   return league.transaction(draft=>{
     const next=draft.welcome;
     if(w.step==='duel'&&welcomeCars.includes(action)){
       next.starter=action;
       draft.focus=otherCar(action);
     }else if(w.step==='gift'&&action==='play')next.step='cup1';
-    else if(w.step==='upgrade'&&action==='later')next.step='invite';
     else if(w.step==='invite'&&action==='home')next.parked=true;
     else if(w.step==='invite'&&w.parked&&action==='resume'&&!s.run)next.parked=false;
     else if(w.step==='done'&&action==='play')next.step='complete';

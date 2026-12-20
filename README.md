@@ -1,6 +1,8 @@
 # Pocket Racing League · RoadRushers
 
-Esta es la versión de desarrollo **C16**. Conduce en vertical con aceleración automática. Toca un lado para girar, suelta para enderezar y pulsa ambos lados para frenar.
+[Trabajar en equipo](CONTRIBUTING.md) · [Versiones](CHANGELOG.md) · [Panel y vídeos diarios](reporting/README.md)
+
+Esta línea de desarrollo parte del hito **C16**. Conduce en vertical con aceleración automática. Toca un lado para girar, suelta para enderezar y pulsa ambos lados para frenar.
 
 **[Jugar en el navegador](https://mikemirage.github.io/RoadRushers/)** · [Cómo funciona la progresión](docs/production-week/CANDIDATE_16.md) · [Proyectos iOS y Android](mobile/README.md)
 

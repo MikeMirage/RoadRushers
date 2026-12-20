@@ -1,5 +1,5 @@
 import {SEA} from './rally-water.js';
-import {wheelZones} from './race-damage.js';
+import {smokeOnset,wheelZones} from './race-damage.js';
 
 // Local anchors are in road metres. The exhaust kit exports the same
 // ports it uses for flames, including the roadster's lateral pipes.
@@ -25,12 +25,20 @@ export function emitDamage(fx,state,d,dt,budget=1){
   for(let i=0;i<6;i++){
     const spark=i>=2,soot=i===1;
     const level=wear[spark?wheelZones[i-2]:soot?'exhaust':'engine']||0;
-    const onset=spark ? .34 : .56,full=spark ? .90 : 1;
+    const onset=spark ? .34 : smokeOnset,full=spark ? .90 : 1;
     if(level<=onset)continue;
     if(spark&&(d.grounded===false||d.roadSupported===false||d.speed<3.5))continue;
+    let fade=1;
+    if(!spark){
+      const hitTime=soot?wear.exhaustAt:wear.engineAt;
+      const age=(d.damageTime??0)-(hitTime??0);
+      const t=Math.max(0,(age-.18)/(soot?1.45:2.05));
+      if(t>=1){state.step[i]=0;continue;}
+      fade=1-t*t*(3-2*t);
+    }
     const strength=Math.min(1,(level-onset)/(full-onset));
     const rate=(spark?21+32*speed:soot?22+27*speed+12*(d.throttle??1):17+30*speed)
-      *(spark ? .4+.6*strength : .22+.64*strength)*budget;
+      *(spark ? .4+.6*strength : (.18+.49*strength)*(.55+.45*fade))*budget;
     state.step[i]+=dt*rate;
     while(state.step[i]>=1){
       state.step[i]--;
@@ -63,10 +71,10 @@ export function emitDamage(fx,state,d,dt,budget=1){
         p.vx=.21*vx-sin*speedOut+(rand()-.5)*.86;
         p.vz=.21*vz-cos*speedOut+(rand()-.5)*.86;
         p.vy=(soot?1.44:2.24)+rand()*.85;
-        p.life=p.duration=(soot?.82:1.08)+rand()*.35;
+        p.life=p.duration=(soot?.38:.55)+rand()*.19;
         p.size=(soot?1.35:1.56)*(.85+.31*rand());
         p.fume=true;
-        p.opacity=(soot?.65:.52)*(.2+.8*strength);
+        p.opacity=(soot?.49:.40)*(.2+.8*strength)*fade;
         const tint=soot?.019:1.96;
         fx.colors[k]=tint;fx.colors[k+1]=tint;fx.colors[k+2]=tint*1.12;
       }

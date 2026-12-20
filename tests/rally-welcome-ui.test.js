@@ -18,7 +18,7 @@ test('Welcome owns a single labelled surface and only declares the permitted act
     assert.match(html,/^<section id="playground-form" class="rally-welcome .*aria-labelledby="rw-title">/);
     assert.match(html,/<h1 id="rw-title">/);
     assert.doesNotMatch(html,/<nav|<select|href=|onclick=|data-(?!welcome=)/);
-    assert.deepEqual(actions(html),step==='duel'?['fairwind','borough','play']:step==='gift'?['reveal','play']:play.includes(step)?['play']:step==='upgrade'?['upgrade','later']:['enter','qualify','challenge']);
+    assert.deepEqual(actions(html),step==='duel'?['fairwind','borough','play']:step==='gift'?['reveal','play']:play.includes(step)?['play']:step==='upgrade'?['upgrade']:['enter','qualify','challenge']);
     assert.equal(buttons(html).length,html.match(/<button /g).length);
     assert.ok(buttons(render(step,{ready:false,canLeave:true})).every(([tag])=>tag.includes('disabled')));
     for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)){
@@ -66,11 +66,14 @@ test('Cup prize, engine price and deferral are distinct; both resources are requ
     assert.ok(html.includes(step.at(-1)+'/2'));
   }
   const offer=render('upgrade');
-  assert.match(offer,/Mejorar · 200 CR/);
+  assert.match(offer,/Ir al taller<i class="coach-tap"/);
+  assert.match(offer,/Motor Sport/);
+  assert.match(offer,/primer motor es gratis/);
   assert.ok(enabled(offer,'upgrade'));
   for(const low of [{cards:11},{credits:199}]){
-    assert.ok(!enabled(render('upgrade',low),'upgrade'));
-    assert.ok(enabled(render('upgrade',low),'later'));
+    const guided=render('upgrade',{...low,showProfile:true,canLeave:true});
+    assert.ok(enabled(guided,'upgrade'));
+    assert.equal(guided.match(/<button /g).length,1);
   }
 });
 
