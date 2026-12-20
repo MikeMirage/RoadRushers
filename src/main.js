@@ -516,7 +516,7 @@ function showClubPrize(r){
     const upgrade=openPilot(`<div class="pilot-opening"><span class="pilot-kicker">Mejora instalada</span>
       <h2 id="pilot-title">${modelName(r.vehicleId)} · ${scoreLabel(r.score)}</h2><p>Motor · +1,5 % de aceleración · ${r.credits} CR</p>
       ${offer?'<button class="pilot-launch" data-club-pass>Ver Liga Club</button>':''}
-      <button class="${offer?'pilot-alt':'pilot-launch'}" data-free-drive="coda">Probar gratis en el Puerto</button>
+      <button class="${offer?'pilot-alt':'pilot-launch'}" data-free-drive="coda">Probar gratis en el Sáhara</button>
       <button data-close-to-home>Volver al inicio</button></div>`,{kind:'gift'});
     displayUpgrade(upgrade,r);
     return;
@@ -643,8 +643,11 @@ const raceHUD=mountTimeAttackHUD(splitHUD);
 const timeAttackRestart=document.createElement('button');timeAttackRestart.type='button';timeAttackRestart.id='time-attack-restart';timeAttackRestart.innerHTML=clubIcon('arrow-clockwise')+'<span>Reiniciar</span>';timeAttackRestart.title='Reiniciar (R)';timeAttackRestart.setAttribute('aria-label','Reiniciar intento de contrarreloj');timeAttackRestart.hidden=true;timeAttackRestart.addEventListener('click',()=>reset());document.body.append(timeAttackRestart);
 let ghostRecorder,ghostLap=null;
 const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId,linkedStudy);
-const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playgroundTracks(undefined,storage));
-const settings=(initialPlayground.error?resolvePlayground({}):initialPlayground).settings;
+if(!directPractice&&!linkedRace&&!playerCourses().some(t=>t.id===playgroundOptions.trackId)){
+  Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
+}
+const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playerCourses());
+const settings=(initialPlayground.error?resolvePlayground({},playerCourses()):initialPlayground).settings;
 if((directPractice||linkedRace)&&['chase-rally','helicopter'].includes(launchParams.get('camera')))settings.camera=launchParams.get('camera');
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
 let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
@@ -741,7 +744,7 @@ function backFromMenu(){
   if(state==='hub'&&leaguePage==='time-attack'&&['tracks','trials','modes'].includes(journeyView)){
     navigateJourney(journeyView==='modes'?'home':'modes');return;
   }
-  if(state==='hub'&&!isJourneyRoot()){if(leagueSelection)leaveLeagueDetail();else if(['events','rankings','profile'].includes(leaguePage))navigateJourney('leagues');else navigateJourney('career');return;}
+  if(state==='hub'&&!isJourneyRoot()){if(leagueSelection)leaveLeagueDetail();else if(leaguePage==='chrono')navigateJourney('modes');else if(['events','rankings','profile'].includes(leaguePage))navigateJourney('leagues');else navigateJourney('career');return;}
   if(environmentPanel?.open){environmentPanel.close();return;}
   if(state==='paused'){setState('running');return;}
   if(state==='running'||state==='countdown')pause();
@@ -882,7 +885,7 @@ function readBest() {
     .map(([key,time])=>({label:({gold:'Oro',silver:'Plata',bronze:'Bronce'})[key],time,medal:true}))
     :a?.welcome==='qualify'?qualifyingTargets(a.vehicleId).map((time,i)=>({label:'P'+(i+1),time}))
     :a?.qualifying&&event?.targets?[{label:'Corte',time:event.targets[a.stage]}]
-    :event?.kind==='challenge'?event.targets.map(time=>({label:'Meta',time})):[];
+    :event?.kind==='challenge'?event.targets.map((time,i)=>({label:['Bronce','Plata','Oro'][i],time,medal:true})):[];
 
   previousLaps={track:null,car:null};
   if(practiceSection||developerRun){best=previousPersonalLap=null;$('best-time').textContent=formatTime(null);return;}
@@ -1107,7 +1110,7 @@ function navigateJourney(destination){
   if(destination==='leagues')roadId=null;
   if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
   competitionView='local';competition?.cancel();
-  leaguePage=destination==='garage'?'collection':destination==='leagues'?'home':'time-attack';
+  leaguePage=destination==='garage'?'collection':destination==='leagues'?'home':['trials','tracks'].includes(destination)?'chrono':'time-attack';
   if(leaguePage==='time-attack')journeyView=destination;
   leagueSelection=null;leagueMessage='';showHub();
   $('playground-hub').querySelector(`[data-journey-nav="${destination}"]`)?.focus({preventScroll:true});
@@ -1229,7 +1232,7 @@ function refreshPlayground(){
     }
     if(competition&&['trials','tracks'].includes(journeyView)){const panel=document.createElement('div');panel.id='ta-competition-hub';hub.querySelector('[data-journey-navigation]').before(panel);competitionHubBinding=bindTimeAttackCompetition(panel,competitionAction);refreshCompetitionPanels();}
   }else{
-    hub.innerHTML=renderLeague({league,favorites:favorites.saved,folds:garageView.closed,roadId,journey:leaguePage==='profile'?readJourney().journey:undefined,flat:world?.flat,page:leaguePage,selection:leagueSelection,message:leagueMessage,rankingMetric,rankingTrack,options:playgroundOptions,tracks:playgroundTracks(settings.track,storage),ready:state!=='loading',step:setupStep});
+    hub.innerHTML=renderLeague({league,favorites:favorites.saved,folds:garageView.closed,roadId,journey:leaguePage==='profile'?readJourney().journey:undefined,flat:world?.flat,page:leaguePage,selection:leagueSelection,message:leagueMessage,rankingMetric,rankingTrack,options:playgroundOptions,tracks:playerCourses(),ready:state!=='loading',step:setupStep});
   }
   // Move the route, keeping the team editor connected through profile updates.
   if(leaguePage==='profile'&&driverFirst){
@@ -1263,10 +1266,12 @@ function syncHomeCarSelection(){
   const vehicle=VEHICLES.find(v=>v.id===playgroundOptions.vehicleId),caption=document.querySelector('.club-home-car-link');
   if(vehicle&&caption)caption.outerHTML=renderHomeCarLink(vehicle);
 }
+function setupCourses(){
+  return testSetup?playgroundTracks(settings.track,storage):playerCourses();
+}
 function showSetup(step='circuit',focus=true){
   if(raceLaunching)return;
-  const pool=playgroundTracks(settings.track,storage);
-  const choices=eventPreparation||quickBriefing?pool:playerCourses(pool);
+  const choices=setupCourses();
   if(!choices.some(t=>t.id===playgroundOptions.trackId)){
     Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
   }
@@ -1420,7 +1425,7 @@ function showHub(){
   }
 }
 async function launchTimeAttack(eventId,{competitionTicket=null}={}){
-  if(!world||state==='loading'||raceLaunching||!timeAttackEvent(eventId))return;
+  if(!world||state==='loading'||raceLaunching||!playerCourses().some(t=>t.id===timeAttackEvent(eventId)?.trackId))return;
   raceLaunching=true;const request=++vehicleLoadRequest,launchTicket=foregroundLaunch.capture();
   try{
     const official=createTimeAttackSettings(eventId,{camera:settings.camera});
@@ -1507,7 +1512,7 @@ async function launchPlayground(startNow=true,trial=null){
   const welcome=leagueAttempt?.welcome;
   // Do not persist a borrowed car, a tutorial grid or a temporary course as free-play defaults.
   const prepared=trial??(welcome?prepareWelcome(leagueAttempt,playgroundOptions.camera):
-    resolvePlayground(playgroundOptions,playgroundTracks(settings.track,storage),testSetup||leagueAttempt?.loan?null:gridState()));
+    resolvePlayground(playgroundOptions,setupCourses(),testSetup||leagueAttempt?.loan?null:gridState()));
   if(prepared.error){toast(prepared.error);return;}
   if(!trial&&!welcome&&prepared.settings.vehicle.id!==playgroundOptions.vehicleId){
     toast('El coche ya no cumple el reglamento. Vuelve a elegir.');return;
@@ -1667,7 +1672,7 @@ async function openKit() {
   if(state==='running')setState('paused');else if(state==='countdown')setState('ready');
   workbench ||= new TrackWorkbench(config=>{
     const bundled=findBundledEditorTrack(workbench.document.value);
-    closeKit();Object.assign(playgroundOptions,{trackId:bundled?.id||config.id,width:'original',theme:config.circuitDressing?'grass':'basic',weather:'clear',surface:'track'});settings.track=bundled||config;launchPlayground();
+    closeKit();Object.assign(playgroundOptions,{trackId:bundled?.id||config.id,width:'original',theme:config.circuitDressing?'grass':'basic',weather:'clear',surface:'track'});settings.track=bundled||config;testSetup=true;launchPlayground();
   },closeKit,{basicOnly:true});
   const selectedTrack=playgroundTracks(settings.track,storage).find(track=>track.id===playgroundOptions.trackId);
   const savedDocument=readSavedEditorDocument(storage,playgroundOptions.trackId)||selectedTrack?.editorDocument;
@@ -2548,9 +2553,9 @@ function setupInput(){
     if(e.target.hasAttribute('data-economy-animations')){economyAction(()=>league.setAnimations(e.target.value==='true'));return;}
     const key=e.target.dataset.playground;if(!key)return;
     const value=['width','count','laps'].includes(key)&&e.target.value!=='original'?Number(e.target.value):e.target.value;
-    Object.assign(playgroundOptions,normalizePlayground({...playgroundOptions,[key]:value},playgroundTracks(settings.track,storage)));
+    Object.assign(playgroundOptions,normalizePlayground({...playgroundOptions,[key]:value},setupCourses()));
     if(key==='camera')cameraChosen=true;
-    if(key==='trackId'&&resolvePlayground(playgroundOptions,playgroundTracks(settings.track,storage)).error)playgroundOptions.width='original';
+    if(key==='trackId'&&resolvePlayground(playgroundOptions,setupCourses()).error)playgroundOptions.width='original';
     savePlayground(storage,playgroundOptions);refreshPlayground();$('playground-hub').querySelector(`[data-playground="${key}"]`)?.focus();
   });
   $('playground-hub').addEventListener('keydown',e=>{

@@ -70,7 +70,7 @@ test('route and cup distinguish the two license goals from the one-time card awa
 test('first race merges welcome and target cards, then routes to the unlocked car with no debit',()=>{
   const league=fresh();
   const race=()=>{
-    const a=league.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode:'race'});
+    const a=league.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'});
     const r=league.settle(a.id,{complete:true,lapTimes:[28],position:1,racers:[]});
     return finishPrize(league,r);
   };
@@ -100,7 +100,7 @@ test('the grid previews the total including the welcome bonus or the fifth finis
   for(const total of [6,2,2,2,6,2]){
     assert.equal(freeRaceCards(league.state),total);
     assert.equal(clubOverview(league).cards,total);
-    const a=league.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode:'race'});
+    const a=league.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'});
     const r=league.settle(a.id,{complete:true,lapTimes:[28],position:2,racers:[]});
     assert.equal(r.cards.reduce((n,c)=>n+c.count,0),total);
   }
@@ -136,7 +136,7 @@ test('collection exposes a separate upgrade action only for affordable eligible 
   assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
   league.transaction(s=>{s.credits=200;});
   const html=view();
-  assert.match(html,/data-economy-upgrade="coda"[^]*?Mejorar <em>200 CR/);
+  assert.match(html,/aria-label="Motor Sport · 8 cartas \+ 200 CR" data-economy-upgrade="coda"/);
   assert.equal(league.state.credits,200);
   league.upgrade('coda');
   assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);

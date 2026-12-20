@@ -1,17 +1,21 @@
-import {gain,kitPerformance} from './car-progression.js';
+import {rallyIds} from './course-roster.js';
+import {gain,kitPerformance,remainingParts,upgradeCardsFor} from './car-progression.js';
+import {allowsPart} from '../studio/p2/power.js';
+import {catalogSlot} from './catalog-slot.js';
+export {UPGRADE_CARDS,upgradeCardsFor} from './car-progression.js';
 import {groups,band} from './economy-catalog.js';
 export {groups};
 export const BALANCE_VERSION='local-2.0';
 export const LEAGUES=[
- ['club','Club',2,0,100,2,0,'p1',['puerto','faro']],
- ['forest','Bosque',4,40,200,2,0,'p1',['world-woodland']],
- ['mediterranean','Mediterráneo',6,60,400,3,1,'p2',['world-amalfi']],
+ ['club','Club',2,0,100,2,0,'p1',['world-sahara','world-norway','sahara-palmeral']],
+ ['forest','Bosque',4,40,200,2,0,'p1',['sweden-mill','fuji-train','brasil-lama']],
+ ['mediterranean','Lagos',6,60,400,3,1,'p2',['fuji-lake','norway-eight']],
  ['desert','Desierto',8,80,700,3,1,'p2',['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre']],
- ['winter','Invierno',10,100,1000,3,1,'p2',['world-norway']],
- ['pyrenees','Pirineos',12,120,1500,4,1,'p2',['world-pyrenees']],
- ['reunion','Reunión',15,140,2200,4,2,'p3',['world-reunion']],
- ['tokyo','Tokio',18,160,3200,5,2,'p3',['world-tokyo']],
- ['bund','Bund',22,180,4500,5,2,'p3',['world-bund']],
+ ['winter','Invierno',10,100,1000,3,1,'p2',['world-norway','norway-eight','norway-cascade']],
+ ['pyrenees','Montaña',12,120,1500,4,1,'p2',['fuji-pass','sahara-cumbre','norway-sunrise']],
+ ['reunion','Brasil',15,140,2200,4,2,'p3',['brasil-lama','brasil-quedas','brasil-costa']],
+ ['tokyo','Japón',18,160,3200,5,2,'p3',['fuji-train','fuji-lake','fuji-pass']],
+ ['bund','Mundial',22,180,4500,5,2,'p3',['sweden-skog','sahara-cumbre','brasil-costa','fuji-pass','norway-sunrise']],
 ].map(([id,name,owned,previousMastery,fee,cap,tier,category,tracks],index)=>({id,name,owned,previousMastery,fee,cap,tier,category,tracks,index,masteryCap:[40,60,80,100,120,140,160,180,200][index]}));
 export const leagueById=id=>LEAGUES.find(l=>l.id===id);
 export const acquisition=id=>({band:band(id),cards:{series:10,special:20,icon:40}[band(id)],league:Object.keys(groups).find(l=>groups[l].includes(id))});
@@ -40,21 +44,21 @@ export function collectionTarget(state,id){
  const missing=Math.max(0,need-count);
  return {id,count,need,missing,finishes:Math.ceil(missing/FINISH_CARDS)};
 }
-export const UPGRADE_CARDS=[8,16,30,50];
-// Existing drivers who previously deferred the motor keep the original card price.
-export const upgradeCardsFor=(state,id)=>state.welcome&&id===state.welcome.starter?[12,...UPGRADE_CARDS.slice(1)]:UPGRADE_CARDS;
 export function usefulCardsLeft(s,id){
  const unlock=s.owned.includes(id)?0:acquisition(id).cards;
  const upgrades=upgradeCardsFor(s,id).slice((s.levels[id]||1)-1).reduce((a,b)=>a+b,0);
- return Math.max(0,unlock+upgrades-(s.cards[id]||0));
+ const model=catalogSlot(id).model;
+ const extra=remainingParts(s,id,key=>allowsPart(model,key,id));
+ return Math.max(0,unlock+upgrades+extra-(s.cards[id]||0));
 }
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
-export const FREE_TRACKS=['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','world-norway','norway-eight','norway-cascade','norway-sunrise','puerto','aserradero','faro','kit-club-v1','gp-suzuka-compact-v1','gp-silverstone-compact-v1','gp-interlagos-compact-v1','gp-spa-compact-v1','gp-monza-compact-v1','gp-austin-compact-v1'];
+export const FREE_TRACKS=rallyIds;
 /** Never mutate factory catalogue. Caps apply equally to player and rivals. */
 export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
  const n=Math.max(1,Math.min(5,level,cap));
  // A capped league admits only the grades covered by its regulation.
- const boost=i=>n<i+2?0:gain(i,Math.min(components?.[i]??1,cap-i-1))/1000;
+ // At the highest regulation every purchased grade must have a track effect.
+ const boost=i=>n<i+2?0:gain(i,Math.min(components?.[i]??1,cap>=5?3:cap-i-1))/1000;
  const tune=kitPerformance(kit,cap);
  const force=1+boost(0)+boost(1)+tune.force/100,steer=1+boost(3)+tune.steer/100;
  const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed*(1+tune.speed/100),
@@ -82,4 +86,4 @@ export function playerVehicle(vehicle,attempt,readKit){
 /** A completed recovery race funds at least one fifth of the highest open entry. */
 export function freeRacePrizes(state){const highest=LEAGUES.filter(l=>state.opened.includes(l.id)).at(-1)||LEAGUES[0],base=Math.max(80,Math.ceil(highest.fee/50)*10);return [1.75,1.375,1.125,1].map(m=>Math.round(base*m));}
 
-export const isFreeRaceEligible=o=>o.mode!=='practice'&&FREE_TRACKS.includes(o.trackId||'puerto')&&(o.laps||1)===1&&(o.count||4)===4&&(o.pace||'normal')==='normal'&&(o.width||'original')==='original'&&(o.surface||'track')==='track'&&(o.weather||'clear')==='clear';
+export const isFreeRaceEligible=o=>o.mode!=='practice'&&FREE_TRACKS.includes(o.trackId??FREE_TRACKS[0])&&(o.laps||1)===1&&(o.count||4)===4&&(o.pace||'normal')==='normal'&&(o.width||'original')==='original'&&(o.surface||'track')==='track'&&(o.weather||'clear')==='clear';

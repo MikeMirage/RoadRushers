@@ -1,6 +1,18 @@
 // Distance coordinates are metres along the same curve used by Circuit.
 // Positive offsets point left. The longitudinal origin is the timing line.
 const distance=(s,length)=>s-length*Math.round(s/length);
+// The tangent at the timing seam averages the approach and departure.
+// Aim each stationary grid slot down its own lane once, before the lights.
+export function alignProGrid(car,circuit,progress=0,offset=0){
+  const grid=circuit.config.pro.grid;
+  if(!grid||!circuit.closed)return;
+  const s=distance(progress*circuit.length,circuit.length);
+  if(s>0||s < -grid.back)return;
+  const target=circuit.at(grid.aim/circuit.length,offset);
+  const heading=Math.atan2(target.x-car.x,target.z-car.z);
+  car.previousPose.heading=car.renderPose.heading=car.heading=heading;
+}
+
 export function proSection(circuit,progress){
   const {pit,curves,tyres}=circuit.config.pro;
   const s=progress*circuit.length,u=distance(s,circuit.length);
@@ -73,7 +85,7 @@ export function proVehicle(v,damage){
 
 export function createPit(circuit){
   if(!circuit.config.pro)return null;
-  return {phase:'track',requested:false,time:0,remaining:0,duration:0,stops:0,impact:null,strike:null,
+  return {phase:'track',requested:false,time:0,peak:0,remaining:0,duration:0,stops:0,impact:null,strike:null,
     bay:circuit.config.pro.pit.box,auto:false,trafficLimit:Infinity,hold:false};
 }
 export function requestPit(car){
@@ -96,6 +108,7 @@ export function proAfterStep(car,previous,dt){
     car.vx*=drag;car.vz*=drag;car.speed*=drag;
     if(contact.kerb)car.heaveVelocity+=dt*.9*Math.sin(car.distance*4);
   }
+  pit.peak=Math.max(pit.peak,car.speed);
   checkPitEntry(car,previous);
 }
 

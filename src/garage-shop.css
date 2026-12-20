@@ -83,7 +83,7 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 }
 
 #garage-content.direct-shop>.journey-navigation button:not([aria-current]){background:none;border:0;box-shadow:none}
-#garage-content .bay-tray .bay-earn{min-height:42px;color:#92e6ff;font-weight:800;background:transparent;border:0}
+#garage-content .bay-tray .bay-earn{width:100%;min-height:42px;color:#92e6ff;font-weight:800;background:transparent;border:0}
 #garage-content .bay-actions button:disabled{opacity:1}
 @media(min-width:740px){.bay-tools span{display:inline}.bay-info{max-width:60%}}
 @media(max-width:360px){
@@ -154,9 +154,31 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 #garage-content .bay-grid span+span{align-self:center;text-align:center;white-space:normal;padding:0 2px 2px;line-height:1;overflow-wrap:anywhere;hyphens:auto}
 #garage-content .bay-grid small{display:flex;align-items:center;justify-content:center;gap:3px;font:800 12px/1 'DM Sans',sans-serif;color:#ffda79}
 #garage-content .bay-grid button[aria-pressed=true]{border-color:#ceff35;box-shadow:inset 0 0 0 1px #ceff35;background:#1f3429}
-#garage-content .bay-grid button[aria-pressed=true]:after{content:'✓';position:absolute;right:0;top:0;color:#081a22;background:#ceff35;padding:2px 5px;border-radius:0 0 0 7px;font:bold 13px/1.2 sans-serif}
 #garage-content .bay-grid button:focus-visible{outline-offset:-3px}
 #garage-content .bay-grid button[aria-pressed=true] small{color:#e2ff90}
+#garage-content .bay-grid small .bay-price{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;font:800 clamp(10px,2.8vw,13px)/1 'Barlow Condensed',sans-serif}
+#garage-content .bay-grid .prl-amount{gap:1px}
+#garage-content .bay-grid .prl-amount .garage-icon{width:clamp(11px,3.5vw,14px)}
+#garage-content .bay-grid .bay-price .prl-amount+.prl-amount{margin-left:1px}
+#garage-content .bay-actions .bay-go{display:flex;justify-content:center;align-items:center;gap:10px}
+#garage-content .bay-actions .bay-price{gap:7px;font:800 clamp(16px,4.6vw,22px)/1 'Barlow Condensed',sans-serif}
+#garage-content .bay-grid .part-state{color:#c5eeff}
+#garage-content .bay-heading .bay-count{margin-left:auto;color:#a4ebff;border:1px solid #344e70;background:#0f1728;border-radius:5px;padding:4px 9px;font:800 18px/1 'Barlow Condensed',sans-serif}
+#garage-content .bay-heading .bay-count .prl-amount{gap:6px}
+#garage-content :is(.bay-compare,.bay-effects>span,.bay-short,.bay-after,.bay-earn){display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#garage-content .bay-effects{gap:22px}
+#garage-content .bay-effects>span{font-size:16px}
+#garage-content .bay-compare,#garage-content .bay-after{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+#garage-content .bay-short{color:#ffbf9e}
+#garage-content .bay-short .bay-price{gap:5px}
+#garage-content .bay-confirm .bay-note strong:first-child{border:0;padding:0}
+#garage-content .bay-actions .bay-go .garage-icon,#playground-hub .pit-collect .garage-icon{filter:drop-shadow(0 1px 1px #07112888)}
+@media(max-width:370px){
+  #garage-content .bay-compare,#garage-content .bay-after{gap:3px;font-size:12px}
+  #garage-content .bay-short{gap:3px;font-size:11px}
+  #garage-content .bay-heading .bay-count{font-size:16px;padding:3px 6px}
+  #garage-content .bay-actions .bay-go{gap:7px}
+}
 #garage-content .bay-tray[data-catalog] .bay-note{font-size:12px;min-height:15px}
 .bay-confirm .bay-actions{margin-top:4px}
 .bay-text{align-self:center;justify-self:center}
@@ -272,20 +294,21 @@ prl-car-foil,prl-car-foil canvas{
 #playground-hub .pit-entry .pit-car[data-foil]>strong{
   color:inherit;text-shadow:0 1px 0 #ffffffa6;letter-spacing:.005em
 }
-#playground-hub .pit-entry .pit-car[data-foil]>small{
+#playground-hub .pit-hub .pit-entry .pit-car[data-foil]>small{
   justify-content:center;color:inherit
 }
 #playground-hub .pit-entry .pit-car[data-foil] .car-meter{
   height:27px;margin:6px -4px -3px;border:1px solid #0a152cc4;border-radius:5px;
   background:linear-gradient(#132136,#293d58);box-shadow:inset 0 2px 4px #020a21aa,0 1px #fff9
 }
-#playground-hub .pit-entry .pit-car[data-foil]>small.card-progress{
+#playground-hub .pit-hub .pit-entry .pit-car[data-foil]>small.card-progress{
   position:relative;z-index:1;pointer-events:none;
   height:27px;margin:6px -4px -33px;gap:5px;color:white;
   font:italic 800 18px/1 'Barlow Condensed',sans-serif;
   font-variant-numeric:tabular-nums;-webkit-text-stroke:1.6px #071329c9;paint-order:stroke fill;
   text-shadow:0 1px 2px #071329,0 0 4px #071329
 }
+#playground-hub .pit-hub .pit-entry .pit-car[data-foil]>.pit-card-reason{margin-top:8px}
 .card-progress svg{width:18px;height:18px;filter:drop-shadow(0 1px 1px #071329) drop-shadow(0 0 2px #07132999)}
 .race-car-card small b.car-rating{font-size:16px}
 .bay-gauge.rating em{font-style:normal;text-shadow:0 1px 3px #000}
@@ -300,7 +323,6 @@ prl-car-foil,prl-car-foil canvas{
 #garage-content .bay-grid button[data-grade] small{font-size:clamp(10px,2.9vw,13px)}
 #garage-content .bay-tray:has([data-component]){grid-template-rows:auto minmax(0,1fr)}
 #garage-content .bay-tray[data-catalog=parts]:has(.bay-grid>button[data-component]:first-child) .bay-grid{grid-auto-rows:max(92px,calc((100% - 14px)/3))}
-#garage-content .bay-heading .bay-count{margin-left:auto;font-weight:700;font-size:13px;color:#a4ebff}
 #garage-content .bay-grid button[data-component] span+span{font-size:clamp(12px,3.65vw,17px)}
 .bay-unlock .car-meter{flex:1}
 .pit-car .car-meter,.pit-award .car-meter,.bay-unlock .car-meter{

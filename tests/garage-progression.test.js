@@ -88,7 +88,7 @@ test('calendar, trophies and full cup contracts pay cards without granting extra
 test('new surplus cards stay in their rarity, preserving existing cards and total award',()=>{
   const {l}=fixture();
   l.transaction(s=>{
-    s.cards.borough=103;
+    s.cards.borough=235;
     const awards=[];
     l.addCards(s,'borough',8,awards);
     assert.deepEqual(awards,[{id:'borough',count:1},{id:'coda',count:7}]);
