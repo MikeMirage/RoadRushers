@@ -270,7 +270,7 @@ export class World {
     this.renderer.shadowMap.needsUpdate=true;this.shadowElapsed=0;this.shadowReady=true;
   }
 
-  update(dt, drive, cameraMode, running, animateWeather = true, alpha = 1) {
+  update(dt, drive, cameraMode, running, animateWeather = true, alpha = 1, probe = null) {
     if(this.rallyStage&&!this.rally){
       // Art direction attaches the finished scenery after World.build.
       const root=this.environment.getObjectByName('time-attack-venue');
@@ -340,20 +340,25 @@ export class World {
     this.vehicleModel?.updateLOD?.(this.camera,height);
     this.pitLane?.update(dt,drive,running,this.vehicleModel,this.cameraRig.reducedMotionQuery?.matches);
     this.ghost?.updateLOD?.(this.camera,height);
+    probe?.mark('Coche y escenario');
     if(this.effectsEnabled&&this.rallyStage==='snow')this.driftEffects?.lightSnow?.(this.sun,this.hemisphere);
     if(this.effectsEnabled)this.driftEffects?.update(animateWeather?dt:0,drive,running,this.circuit.surfaceAt(drive.progress||0,this.surfaceId),this.circuit.config,this.sunOffset,this.sun.color,this.rally?.at,alpha);
     const braking=this.brakeEffects.update(drive,this.circuit,running,false);
     const darkness=this.weatherId==='night'?1:this.alpineDusk||0;
     this.drivingLights.update(drive,animateWeather&&!this.cameraRig.reducedMotionQuery?.matches?dt:0,
       darkness,this.weatherId,this.effectsEnabled,braking,sink?.depth);
+    probe?.mark('VFX y luces');
     if(this.fleet){
       if(this.fleet.fleets)for(const f of this.fleet.fleets)f.group.visible=!drive.hero;
       else this.fleet.group.visible=!drive.hero;
-      if(!drive.hero)this.fleet.update(dt,alpha,running,this.camera,height,contact);
+      const stadium=this.circuit.config.spring&&this.circuit.length*(1-drive.progress)<145;
+      if(!drive.hero)this.fleet.update(dt,alpha,running,this.camera,height,contact,stadium?48:8);
     }
     contact.end();
     this.rivalNames.update(this.camera,width,height,alpha);
     this.occlusion?.update(dt,drive,this.camera,this.renderer);
+    probe?.mark('Rivales y oclusión');
+    probe?.beginGPU();
     if(this.renderer.shadowMap.enabled&&this.sunOffset&&this.vehicleModel){
       if(this.venueGround===null){
         this.venueGround=this.environment.getObjectByName('rally-terrain')||false;
@@ -372,8 +377,11 @@ export class World {
     this.updateShadows(dt,drive,running);
     const focus=this.renderPipeline.aperture&&this.effectsEnabled&&cameraMode==='chase-high'
       ? this.camera.position.distanceTo(this.car.position) : 0;
+    probe?.mark('Sombra local');
     this.rallyFilm?.festival?.broadcast?.();
+    probe?.mark('Pantalla de meta');
     this.renderPipeline.render(dt,focus);
+    probe?.mark('Render y postprocesado');
   }
 
   resetDrivingEffects(recovery=false) {

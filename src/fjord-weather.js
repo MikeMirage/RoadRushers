@@ -92,15 +92,21 @@ export function snowfall(uniforms,center){
         p.xz+=prlWind*(prlDrift*(.32+.11*seed)+prlWeather.w*prlWeather.z*.13*sin(phase*.68));
         p.xz+=vec2(.37*sin(phase),.28*cos(phase*.7));
         vec3 delta=mod(p-anchor+.5*span,span)-.5*span;
+        vec4 mv=viewMatrix*vec4(anchor+delta,1.);
+        float fade=1.-smoothstep(19.,27.,length(delta.xz));
+        fade*=(1.-smoothstep(7.,11.,abs(delta.y)))*smoothstep(1.5,6.,-mv.z);
+        // Fully faded flakes can skip beam lighting and rasterization.
+        if(fade==0.){
+          gl_Position=vec4(2.,2.,2.,1.);
+          gl_PointSize=1.;
+          return;
+        }
         vec2 v=anchor.xz+delta.xz-prlBeam.xy;
         float along=dot(prlBeam.zw,v);
         float lit=smoothstep(1.,3.,along)*(1.-smoothstep(9.,21.,along))
           *(1.-smoothstep(1.,1.9,abs(dot(prlBeam.wz*vec2(1.,-1.),v))/max(.1,1.+along*.29)))
           *(1.-smoothstep(-4.,0.,delta.y));
         moon=prlNight*(1.-.77*lit);
-        vec4 mv=viewMatrix*vec4(anchor+delta,1.);
-        float fade=1.-smoothstep(19.,27.,length(delta.xz));
-        fade*=(1.-smoothstep(7.,11.,abs(delta.y)))*smoothstep(1.5,6.,-mv.z);
         float size=.086+.143*seed*seed;
         float pixels=size*.5*height*projectionMatrix[1][1]/max(1.,-mv.z);
         opacity=fade*min(1.,pixels*.53)*(.59+.38*seed);

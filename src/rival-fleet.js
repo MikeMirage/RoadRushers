@@ -2,6 +2,7 @@ import { placeWreck } from './rally-roll.js';
 import { animateVehicle } from './vehicle-pose.js';
 import * as THREE from 'three';
 import { buildVehicle } from './vehicles.js';
+import { RivalDetail } from './rival-detail.js';
 import { ProductionRivalFleet } from './production-rival-fleet.js';
 
 /** All opponents share geometry: one instanced draw per car part, rather than per rival. */
@@ -58,29 +59,57 @@ export class RivalFleet {
     const glowMaterial=new THREE.MeshBasicMaterial({map:glowTexture,color:'#ff1305',transparent:true,opacity:ghost ? .28 : .65,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,toneMapped:false});
     this.glows=new THREE.InstancedMesh(new THREE.PlaneGeometry(3.6,4.8),glowMaterial,count);this.glows.frustumCulled=false;this.glows.renderOrder=2;this.group.add(this.glows);this.materials.add(glowMaterial);
     this.temp=new THREE.Object3D();this.color=new THREE.Color();
+    this.detail=new RivalDetail(this.parts);
+    this.painted=this.parts.filter(p=>p.instanceColor);
+    this.colors=this.painted[0]?.instanceColor.array.slice();
+    this.slots=this.actors.map((_,i)=>i);
   }
-  update(dt,alpha,running,camera,height,contact){
-    if(this.fleets){for(const fleet of this.fleets)fleet.update(...arguments);return;}
+  update(dt,alpha,running,camera,height,contact,margin){
+    this.drawn=this.distant=0;
+    if(this.fleets){
+      for(const fleet of this.fleets){
+        fleet.update(dt,alpha,running,camera,height,contact,margin);
+        this.drawn+=fleet.drawn??0;
+        this.distant+=fleet.distant??0;
+      }
+      return;
+    }
     const c=this.session.circuit,temp=this.temp;
+    this.detail.begin(camera,height,margin);
+    let count=0,glows=0;
     for(let i=0;i<this.actors.length;i++){
       const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.replayPose??rival.livePose??rival.drive.interpolated(alpha);
-      if(drive.offStage){
-        const hidden=temp.matrix.makeScale(0,0,0);
-        for(const part of this.parts)part.setMatrixAt(i,hidden);
-        this.glows.setMatrixAt(i,hidden);
-        continue;
+      if(drive.offStage||!this.detail.includes(drive))continue;
+      // Compact the visible poses, never the race grid. Brakes, lights and
+      // per-instance paint must follow the driver when the slot changes.
+      const slot=count++;
+      if(this.colors&&this.slots[slot]!==i){
+        this.slots[slot]=i;this.color.fromArray(this.colors,i*3);
+        for(const p of this.painted){p.setColorAt(slot,this.color);p.instanceColor.needsUpdate=true;}
       }
       actor.pose.position.set(drive.x,drive.y+(contact?.loose?0:.075),drive.z);actor.pose.rotation.set(0,drive.heading,0,'YXZ');
       const pose=drive.rollover?placeWreck(actor.pose,drive,this.source):drive;
       animateVehicle(actor.animation,pose,dt,running);
       contact?.fit(actor.animation,pose,this.session.interaction==='ghost'?0:.82,this.source);
-      actor.pose.updateMatrixWorld(true);actor.nodes.forEach((node,j)=>this.parts[j].setMatrixAt(i,node.matrixWorld));
-      this.brakes.setX(i,(running&&drive.braking) ? .5+.5*drive.brake : 0);
+      actor.pose.updateMatrixWorld(true);actor.nodes.forEach((node,j)=>this.parts[j].setMatrixAt(slot,node.matrixWorld));
+      const amount=(running&&drive.braking) ? .5+.5*drive.brake : 0;
+      this.brakes.setX(slot,amount);
+      if(!amount)continue;
       const fx=Math.sin(drive.heading),fz=Math.cos(drive.heading),rear=(this.source.brakeRearZ??-1.6)-1.9,p=c.at(drive.progress+rear/c.length);
       temp.position.set(drive.x+fx*rear,p.y+.09,drive.z+fz*rear);temp.rotation.set(-p.pitch,drive.heading,p.bank,'YXZ');temp.rotateX(Math.PI/2);
-      const amount=this.brakes.getX(i);temp.scale.setScalar(amount>0?1:0);temp.updateMatrix();this.glows.setMatrixAt(i,temp.matrix);this.glows.setColorAt(i,this.color.setScalar(amount/(1+Math.max(0,drive.y-drive.groundY)*2)));
+      temp.updateMatrix();this.glows.setMatrixAt(glows,temp.matrix);
+      this.glows.setColorAt(glows++,this.color.setScalar(amount/(1+Math.max(0,drive.y-drive.groundY)*2)));
     }
-    this.parts.forEach(p=>p.instanceMatrix.needsUpdate=true);this.brakes.needsUpdate=true;this.glows.instanceMatrix.needsUpdate=true;if(this.glows.instanceColor)this.glows.instanceColor.needsUpdate=true;
+    this.detail.finish(count);
+    this.drawn=count;
+    this.distant=this.detail.level==='far'?count:0;
+    for(const part of this.parts){
+      part.count=count;part.visible=count>0;
+      if(count)part.instanceMatrix.needsUpdate=true;
+    }
+    if(count)this.brakes.needsUpdate=true;
+    this.glows.count=glows;this.glows.visible=glows>0;
+    if(glows){this.glows.instanceMatrix.needsUpdate=true;this.glows.instanceColor.needsUpdate=true;}
   }
   dispose(){
     if(this.fleets){for(const fleet of this.fleets)fleet.dispose();return;}

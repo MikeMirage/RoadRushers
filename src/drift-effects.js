@@ -193,12 +193,19 @@ function particleMaterial(texture,volume,sun,shading,snowTint){
       attribute float aOpacity;
       attribute float aSize;
     `+shader.vertexShader.replace('gl_PointSize = size;',`
+      // Expired puffs keep their final size in the age-ordered ring.
+      // Clip their centres before rasterizing those transparent squares.
+      if(aOpacity==0.){
+        gl_Position=vec4(2.,2.,2.,1.);
+        gl_PointSize=1.;
+        return;
+      }
       gl_PointSize=size*aSize;
       vOpacity=aOpacity;
       vCover=aCover;
       vSunlight=1.;
       #if defined(PRL_DUST_SUN) && defined(USE_SHADOWMAP) && defined(SHADOWMAP_TYPE_PCF)
-        if(aOpacity>0. && aDust.x>=-1. && aDust.x!=0. && aDust.x<16.)
+        if(aDust.x>=-1. && aDust.x!=0. && aDust.x<16.)
           vSunlight=visibility(position,clamp(aSize*.175,.064,.84));
       #endif
       vCloud=vec4(0.);

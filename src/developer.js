@@ -60,7 +60,7 @@ export function developerLink(){
     ${clubIcon('road-horizon')}<strong>Developer</strong><span>Sáhara y Noruega · ${routes.length} pistas WIP</span>${clubIcon('caret-right')}</button>`;
 }
 
-export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15){
+export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false){
   const cars=garageSections(VEHICLES,league,favorites).map(({name,cars})=>`<optgroup label="${name}">${cars.map(v=>
     `<option value="${v.id}" ${v.id===vehicleId?'selected':''}>${v.name}</option>`).join('')}</optgroup>`).join('');
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':'3 vueltas'} ${clubIcon('arrow-right')}</button>
@@ -74,6 +74,10 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15){
     </div>
     <div class="dev-choice"><label for="dev-car">Coche</label><select id="dev-car" aria-label="Coche de prueba">${cars}</select></div>
     <div class="dev-choice"><label for="dev-field">Parrilla</label><select id="dev-field">${trialFields.map(n=>`<option value="${n}" ${n===rivals?'selected':''}>${n} IA · ${n+1} coches</option>`).join('')}</select></div>
+    <button type="button" class="dev-profiler" role="switch" aria-checked="${telemetry}" id="dev-profiler">
+      <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
+      <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>
+    </button>
     <section class="dev-atlas dev-north">
       <button type="button" data-dev-track="${loop.id}">
         <img class="dev-art" src="${base}assets/prl/courses/norway-eight.webp" alt="">

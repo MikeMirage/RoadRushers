@@ -59,6 +59,7 @@ import { EnvironmentLook } from './environment-look.js';
 import { mountEnvironmentPanel } from './environment-panel.js';
 import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import { winterPracticeSection } from './winter-pass.js';
+import {prepareRivalDetail} from './rival-detail.js';
 import {developerMenu,developerPractice,developerRace} from './developer.js';
 import './developer.css';
 import {RallyFilm} from './rally-film.js';
@@ -165,6 +166,7 @@ let leaguePage='time-attack',leagueSelection=null,leagueMessage='',leagueAttempt
 let journeyView='career',timeAttackNextEventId=null;
 const launchParams=new URLSearchParams(location.search);
 const portalEntry=launchParams.get('abrir');
+let telemetry=launchParams.get('perfil')==='1',perfPanel=null;
 const testAccess=()=>storage?.testMode||['developer','cheats','pruebas'].includes(portalEntry);
 let testSetup=false, quickBriefing=false, roadId=null;
 let leagueOrigin='home',workshopLoaner=null,economyBusy=false,resultsSettling=false,eventPreparation=null,preferencesSetupReturn=null,leagueReturn=null;
@@ -994,7 +996,7 @@ function refreshPlayground(){
     const passOffset=hub.querySelector('.pass-road')?.scrollTop;
     const dev=journeyView==='developer',pad=dev||['home','pass','store'].includes(journeyView);
     hub.innerHTML=dev?`<section id="playground-form" class="journey-home" data-journey-content data-journey-view="developer">
-      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField)}</section>`
+      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry)}</section>`
       :pad?paddock(league,journeyView,workshopCar()):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
       : renderJourneyHub({club,flat:world?.flat,events:TIME_ATTACK_EVENTS,selectedId:selectedTimeAttackId,records,journey,view:journeyView,touchMode:preferences.touchMode,paintId,paintSaved,ready,saveAvailable:timeAttackProgress.saveAvailable});
@@ -1244,6 +1246,26 @@ function continueTimeAttackJourney(){
   void launchTimeAttack(nextId);
 }
 
+// Only a Developer run can mount the sampler. A missing optional chunk
+// must not interfere with starting the game or normal progression.
+async function prepareTelemetry(){
+  if(!telemetry||world.flat||perfPanel)return;
+  try{
+    const {createPerfPanel}=await import('./perf-panel.js');
+    if(!telemetry||perfPanel)return;
+    perfPanel=createPerfPanel(world.renderer,{
+      pause:()=>{if(state==='running')pause();},
+      resume:()=>{if(state==='paused'&&!document.hidden)pause();},
+      context:()=>({
+        track:settings.track.name,trackId:settings.track.id,vehicle:settings.vehicle.name,
+        camera:settings.camera,quality:preferences.quality,samples:world.renderPipeline.samples,
+        cars:(race?.rivals.length||0)+1,sector:developerRun?.sector||null,
+        visibleRivals:world.fleet?.drawn??0,distantRivals:world.fleet?.distant??0
+      })
+    });
+  }catch(error){console.warn('Telemetría',error);toast('No se pudo cargar la telemetría.');}
+}
+
 async function launchPlayground(startNow=true,trial=null){
   if(!world||state==='loading'||raceLaunching)return;
   if(!trial&&!leagueAttempt&&!workshopLoaner&&!testSetup&&!league.owns(playgroundOptions.vehicleId)){toast('Selecciona un coche de tu garaje.');return;}
@@ -1253,7 +1275,7 @@ async function launchPlayground(startNow=true,trial=null){
   const request=++vehicleLoadRequest,launchTicket=foregroundLaunch.capture();
   try{
     const vehicles=prepared.settings.mode==='race'?raceGridVehicles(prepared.settings.vehicle,prepared.settings.raceRules):[prepared.settings.vehicle];
-    if(!world.flat)await Promise.all([...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle)));
+    if(!world.flat)await Promise.all([trial&&prepareTelemetry(),vehicles.length>1&&prepareRivalDetail(),...[...new Set(vehicles)].map(vehicle=>preloadVehicles(vehicle))]);
     if(request!==vehicleLoadRequest)return;
     if(trial){
       if(state!=='hub'||journeyView!=='developer'||!(trial.settings.mode==='practice'||trial.settings.mode==='race'))return;
@@ -1451,6 +1473,10 @@ function setState(next) {
   if(next==='finished'&&previous!=='finished')audio.ui('notify');
   if(next!=='hub'&&garageSurface==='home'){garage?.hide();garageSurface=null;}
   state=next;document.body.dataset.state=next;
+  if(perfPanel){
+    if(next==='hub'){perfPanel.dispose();perfPanel=null;}
+    else perfPanel.state(next);
+  }
   updateStageNotice($('rally-notice'),drive,state==='running');
   if(next!=='running')updateHaptics();
   splitHUD.hidden=!timeAttackEventId||!['countdown','running'].includes(next);
@@ -1836,6 +1862,7 @@ function drawMap(){
 
 function setupInput(){
   window.addEventListener('keydown',e=>{
+    if(perfPanel&&document.getElementById('perf-report')?.open)return;
     if(film?.foreground){
       if(e.code==='Escape'){e.preventDefault();film.stop();}
       else if(e.code==='Space'&&!e.repeat){e.preventDefault();film.toggle();}
@@ -1977,6 +2004,13 @@ function setupInput(){
     changePreferences(next);
   });
   $('playground-hub').addEventListener('click',async e=>{
+    const toggle=e.target.closest('#dev-profiler');
+    if(toggle){
+      if(world.flat){toast('La telemetría requiere WebGL 2.');return;}
+      telemetry=!telemetry;
+      toggle.setAttribute('aria-checked',String(telemetry));
+      return;
+    }
     if(e.target.closest('[data-dev-cheats]')){openCheats();return;}
     const route=e.target.closest('[data-dev-track],[data-dev-race]');
     if(route&&state==='hub'&&journeyView==='developer'&&!raceLaunching){
@@ -2227,13 +2261,15 @@ function resetAfterStageExit(){
 }
 
 function frame(now){
-  if(document.hidden){lastFrame=now;requestAnimationFrame(frame);return;}
+  if(document.hidden){perfPanel?.probe.pause();lastFrame=now;requestAnimationFrame(frame);return;}
   // Sample the browser before the menu's own 30 Hz throttle. Racing,
   // previews and loading work must never teach the scaler a slower target.
   if(state==='hub'&&!garage?.visible&&!workbench?.visible&&!raceLaunching&&!garageLoading&&!kitLoading)
     resolution.observeIdleFrame(now,performance.now()-now);
   if(!film?.mode&&!['running','countdown'].includes(state)&&!workbench?.visible&&now-lastFrame<1000/(garage?.visible?60:30)){requestAnimationFrame(frame);return;}
   const cpuStart=performance.now(),rawDt=(now-lastFrame)/1000,dt=Math.min(rawDt,.25);lastFrame=now;
+  const probe=state==='running'&&developerRun?perfPanel?.probe:null;
+  probe?.beginFrame(now,resolution.effectiveFPS);
   pollGamepad(now,dt);
   if(lesson)checkLesson();
   else if(state==='countdown'){const previous=Math.ceil(countdown);countdown-=dt;const step=Math.max(0,Math.ceil(countdown));if(step!==previous)audio.countdown(step);$('countdown').textContent=step>0?String(step):'';if(countdown<=0){setState('running');if(!timeAttackEventId&&!race&&!drive.rally)toast(matchMedia('(pointer:coarse),(max-width:760px),(max-width:1000px) and (max-height:500px)').matches?'¡A rodar!':'¡A rodar! ← → para girar',false);}}
@@ -2272,9 +2308,12 @@ function frame(now){
       }
     }
   }
+  probe?.mark('Física e IA');
   if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').classList.add('hidden');}
   uiTimer+=dt;if(uiTimer>1/20){if(['running','countdown'].includes(state)){updateHUD();drawMap();}updatePreferencesReadout();uiTimer=0;}
+  probe?.mark('HUD y mapa');
   if(!film?.foreground)updateAudio(state==='running');
+  probe?.mark('Audio');
   if(workbench?.visible)workbench.update(dt);
   else if(garage?.visible)garage.update(dt);
   // The opaque hub hides #game. Keep menu input/audio alive without drawing
@@ -2293,7 +2332,12 @@ function frame(now){
     if(Math.abs(world.renderer.getPixelRatio()-ratio)>.01)world.renderer.setPixelRatio(ratio);
     if(rolling||environmentPanel?.open||circuit.config.nord)
       sceneLook?.tick(rolling||environmentPanel?.open?film?.delta??dt:0,renderDrive);
-    world.update(film?.delta??dt,renderDrive,settings.camera,rolling,state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1);
+    probe?.mark('Entorno y cámara');
+    world.update(film?.delta??dt,renderDrive,settings.camera,rolling,state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1,probe);
+  }
+  if(probe){
+    probe.endFrame(Math.round((drive.road?.progress??0)*circuit.length));
+    perfPanel?.paint(now);
   }
   if(state==='running')performanceStats.sample(rawDt,performance.now()-cpuStart,workbench?.visible?workbench.renderer:garage?.visible?garage.renderer:world.renderer);
   requestAnimationFrame(frame);
@@ -2308,7 +2352,8 @@ async function init(){
     }
     applyGraphics();
     if(!world.flat){
-      if(linkedRace)await Promise.all([...new Set(raceGridVehicles(settings.vehicle,settings.raceRules))].map(v=>preloadVehicles(v)));
+      if(directPractice||linkedRace)await prepareTelemetry();
+      if(linkedRace)await Promise.all([prepareRivalDetail(),...[...new Set(raceGridVehicles(settings.vehicle,settings.raceRules))].map(v=>preloadVehicles(v))]);
       await world.loadCar(settings.vehicle);
       sceneLook=new EnvironmentLook(world,storage);
       environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast);
