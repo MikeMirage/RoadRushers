@@ -1,6 +1,6 @@
 # Lombardia Veloce · Circuito Pro
 
-Esta rama integra la prueba en el juego web. Para probarla, ejecuta `npm run dev` en la raíz y abre [la parrilla local](http://127.0.0.1:5173/?vista=libre&track=prl-lombardia-v1&play=race&ia=3) en el puerto que indique Vite. El enlace abre Developer y deja la progresión intacta. También puedes entrar desde la sección «Circuito Pro · Italia» de Developer. El selector de carrera personalizada incluye «Circuitos Pro · Boxes».
+Esta rama integra la prueba en el juego web. Para probarla, ejecuta `npm run dev` en la raíz y abre [la parrilla local](http://127.0.0.1:5174/?vista=libre&track=prl-lombardia-v1&play=race&ia=3) en el puerto que indique Vite. El enlace abre Developer y deja la progresión intacta. También puedes entrar desde la sección «Circuito Pro · Italia» de Developer. El selector de carrera personalizada incluye «Circuitos Pro · Boxes».
 
 ![Parrilla generada dentro del juego](../../public/assets/prl/courses/prl-lombardia-v1.webp)
 
@@ -37,3 +37,9 @@ La prueba de parrillas ejecuta seis sesiones, desde carrera libre de una vuelta 
 Con Vite ejecutándose en localhost, Chrome y Playwright Core disponibles, se puede repetir la revisión del navegador con `node studio/circuitos-reales/prueba-chrome.mjs`. Se puede indicar el puerto con `PRL_PORT`, el archivo de entrada local de Playwright Core con `PRL_PLAYWRIGHT` y una carpeta de capturas con `PRL_CAPTURES`. El ensayo usa perfiles temporales y prepara un impacto antes de boxes. Verifica teclado, pantalla táctil simulada, reintento y el paso de la segunda a la tercera manga de Grand Prix Masters con puntos y XP.
 
 [La ficha](../../src/lombardia.js) define las distancias en metros y los lados con desplazamiento positivo a la izquierda. [El muestreador](../../src/pro-circuit.js) alimenta la calzada, la IA, la física y la vista previa. [El kit visual](../../src/pro-venue.js) comparte la geometría con [la lógica de superficies y boxes](../../src/pro-course.js). El límite de daño debe explicarse en la ficha, en el HUD y en el resultado. Mantener aislada la contrarreloj verificada. Antes de replicar el kit conviene medir tiempos de fotograma en un móvil físico y revisar las zonas con ancho o relieve desconocidos.
+
+## Resultado de la revisión web de 4a9aee3
+
+Los seis escenarios de `prueba-pro.mjs` produjeron 48 llegadas de 48 salidas, incluyendo clasificatoria. Se comprobó el control de boxes en la compilación web con base `/RoadRushers/` y en la salida de `node scripts/build-mobile-web.mjs` servida en localhost. En ambos casos se abrió la carrera y la práctica en Chrome. El ensayo del campeonato utilizó un perfil desechable de desarrollo con una primera manga ya completada. La carrera de Lombardia otorgó 60 XP y dejó 19 puntos acumulados.
+
+El empaquetado web para móvil y `node scripts/build-mobile-web.mjs --verify-only` verificaron 3.984 archivos. La auditoría estática resolvió 3.791 referencias sin fallos. Las dos verificaciones del reglamento de contrarreloj dieron coincidencia. El empaquetador conservó los recursos de entorno por la diferencia con el inventario de fuentes revisado. La batería global pasó 1.373 de 1.383 pruebas. Las diez pendientes pertenecen a las pruebas de ese inventario y del perfil móvil reducido. Las huellas y reglas de la rama de referencia se mantienen intactas. La validación en Android o iOS físicos sigue pendiente.

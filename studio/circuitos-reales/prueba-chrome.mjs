@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {LOMBARDIA_ID} from '../../src/lombardia.js';
 
 const {chromium}=await import(process.env.PRL_PLAYWRIGHT||'playwright-core');
-const port=Number(process.env.PRL_PORT||5173);
+const port=Number(process.env.PRL_PORT||5174);
 const url='http://127.0.0.1:'+port+'/?vista=libre';
 const output=process.env.PRL_CAPTURES;
 if(output)await mkdir(output,{recursive:true});
