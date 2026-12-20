@@ -1,0 +1,93 @@
+/* Garage, its two trays and the persistent PRL frame. */
+body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
+#garage-overlay #garage-content.direct-shop:not(.in-film){
+  grid-template: auto minmax(0,1fr) auto auto / minmax(0,1fr);
+  width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0c0e17;
+  padding-top:var(--meta-top);
+  --bay-font:italic 800 21px/1 'Barlow Condensed',sans-serif;
+  --card-height:clamp(90px,14dvh,138px);
+}
+#garage-content.direct-shop>.driver-strip{grid-row:1}
+#garage-content.direct-shop>.journey-navigation{position:relative;inset:auto;width:100%;grid-row:4}
+#garage-content.direct-shop:not(.in-film) .studio-showroom{
+  grid-area:2/1;position:relative;overflow:hidden;margin:0;height:auto;max-height:none;isolation:isolate;
+}
+#garage-overlay #garage-content.direct-shop #garage-stage{position:absolute;inset:0;width:100%;height:100%}
+#garage-content.direct-shop .studio-showroom:after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(#040817d9,transparent 26%,transparent 69%,#080d1bef);
+}
+#garage-content.in-film .studio-showroom:after{display:none}
+.bay-flat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:radial-gradient(#445f79,#10192a)}
+.bay-info,.bay-stats,.bay-tools{position:absolute;z-index:2;color:#fff;display:flex}
+.bay-info,.bay-stats{pointer-events:none;text-shadow:0 2px 8px #0008}
+.bay-info{top:14px;left:4%;flex-direction:column;gap:6px;max-width:calc(96% - 125px);font:800 12px/1 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.bay-info b{display:inline-block;padding:4px 9px;margin-right:5px;background:#f41235;transform:skewX(-9deg)}
+#garage-content .bay-info h2{margin:0;font:var(--bay-font);font-size:clamp(25px,7.5vw,48px);color:white;letter-spacing:-.01em}
+#garage-content .bay-tools{right:3%;top:12px;gap:6px}
+#garage-content .bay-tools button{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;width:auto;padding:8px;margin:0;gap:5px;background:#0b1224bb;border:1px solid #c1dcff66;border-radius:9px;color:white}
+.bay-tools svg{width:21px;height:21px}
+.bay-stats{left:4%;right:4%;bottom:14px;gap:5%;max-width:650px;margin:auto}
+.bay-stats div{flex:1;font-weight:700;font-size:clamp(11px,3vw,16px);line-height:22px}
+.bay-stats b{float:right;font:var(--bay-font)}
+.bay-stats i{display:block;margin-top:6px;height:5px;border-radius:4px;background:linear-gradient(90deg,#008cff,#73faff var(--fill),#ffffff45 var(--fill))}
+#garage-content .bay-tray{grid-area:3/1;min-width:0;display:grid;gap:9px;padding:10px 0 13px;background:linear-gradient(135deg,#1b1e2b,#0c0e17);border-top:1px solid #516178}
+.bay-strip,.bay-tabs,.bay-actions,.bay-note,.bay-text{display:flex;align-items:center;gap:8px;padding-inline:12px;min-width:0}
+.bay-strip,.bay-tabs{overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;scrollbar-width:thin;scroll-padding-inline:12px}
+#garage-content .bay-tray button{border:1px solid #424957;box-shadow:none;background:#232837;color:white;margin:0;padding:0;flex:none;min-width:0;cursor:pointer;border-radius:8px;scroll-snap-align:start}
+#garage-content .bay-strip button{width:clamp(114px,32vw,175px);height:var(--card-height);display:grid;grid-template-rows:minmax(0,1fr) auto auto;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 55% 25%,#614f67,#302736)}
+#garage-content .bay-strip button[aria-pressed=true]{border:2px solid #ff3048;box-shadow:0 0 10px #e9203933}
+.bay-strip img,.bay-strip i{height:100%;width:100%;object-fit:contain;min-height:0}
+.bay-strip .club-icon{width:29px;height:29px}
+#garage-content .bay-strip :is(span,small):not(.club-icon){display:block;width:100%;background:#191b28;color:white;padding:3px 1px 0;text-align:center;font:700 clamp(13px,3.9vw,18px)/1.1 'Barlow Condensed',sans-serif}
+#garage-content .bay-strip small:not(.club-icon){font:700 11px/1.3 'DM Sans',sans-serif;color:#8fdbff;padding-bottom:4px}
+#garage-content .bay-strip [aria-pressed=true] :is(span,small):not(.club-icon){background:#d71033;color:white}
+#garage-content .bay-tabs button{min-height:40px;padding:5px 13px;font-weight:700}
+#garage-content .bay-tabs [aria-pressed=true]{background:#db1233;border-color:#ff415a}
+.bay-note{justify-content:center;font-weight:600;color:#d4e5fa;font-size:13px;min-height:20px}
+.bay-note strong{color:#96eaff}
+.bay-text{min-height:var(--card-height);justify-content:center}
+.bay-text input{width:44%;text-transform:uppercase;padding:10px}
+.bay-actions{max-width:780px;width:100%;margin:auto}
+.bay-confirm .bay-actions{margin-top:7px}
+#garage-content .bay-actions button{flex:1 1 0;min-height:52px;font:var(--bay-font);text-transform:uppercase;border:1px solid #64758b;border-bottom-width:3px;background:linear-gradient(#354259,#1a2133);font-size:clamp(16px,4.8vw,24px)}
+#garage-content .bay-actions .bay-back{flex:0 0 52px;font:600 30px/1 sans-serif}
+#garage-content .bay-actions .bay-go{position:relative;flex-grow:1.25;padding-right:34px;overflow:hidden;color:#0b1425;background:linear-gradient(154deg,#f2ff69,#b8ff00 55%,#5ae900);border-color:#d9ff69 #8aea0a #5c9404;box-shadow:0 2px 12px #adff0022}
+#garage-content .bay-go:after{content:'»';display:grid;place-items:center;position:absolute;inset:0 0 0 auto;width:34px;font:900 29px/1 sans-serif;color:white;background:linear-gradient(150deg,#16d1ff,#0668c8 70%,#093b80);clip-path:polygon(22% 0,100% 0,100% 100%,0 100%);padding-left:5px}
+#garage-content .bay-actions .bay-go:disabled{background:#293044;color:#b6c8e0;border-color:#414963;box-shadow:none;cursor:default}
+#garage-content .bay-go:disabled:after{display:none}
+#garage-content .bay-actions .bay-go:disabled{padding-right:0}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) #garage-content .bay-go:after{animation:bay-speed 1.5s ease-in-out infinite}
+  .bay-tray button:active{transform:scale(.97)}
+}
+@keyframes bay-speed{50%{text-indent:6px;filter:brightness(1.22)}}
+@media(max-width:600px){.bay-tools span{display:none}.bay-strip,.bay-tabs{scrollbar-width:none}}
+@media(max-height:680px){
+  #garage-overlay #garage-content.direct-shop:not(.in-film){--card-height:80px}
+  #garage-content .bay-tray{gap:5px;padding-block:5px}
+  .bay-info,.bay-tools{top:6px}
+  .bay-stats{bottom:6px}
+  #garage-content .bay-actions button{min-height:44px}
+}
+@media(max-height:485px){
+  #garage-overlay #garage-content.direct-shop:not(.in-film){display:block;overflow:auto}
+  #garage-content.direct-shop:not(.in-film) .studio-showroom{height:62dvh}
+  #garage-content.direct-shop>.driver-strip{position:sticky;top:0;z-index:3}
+  #garage-content.direct-shop>.journey-navigation{position:sticky;bottom:0;z-index:3}
+}
+
+#garage-content.direct-shop>.journey-navigation button:not([aria-current]){background:none;border:0;box-shadow:none}
+#garage-content .bay-tray .bay-earn{min-height:42px;color:#92e6ff;font-weight:800;background:transparent;border:0}
+#garage-content .bay-actions button:disabled{opacity:1}
+@media(min-width:740px){.bay-tools span{display:inline}.bay-info{max-width:60%}}
+@media(max-width:360px){
+  .bay-note{font-size:11px;flex-wrap:wrap;gap:4px}
+  #garage-content .bay-strip small:not(.club-icon){font-size:10px}
+}
+
+.bay-info em{font-style:normal;color:#d4ff3f}
+#garage-content .bay-strip button:focus-visible{outline-offset:-3px}
+@media(min-width:800px){
+  .bay-strip,.bay-tabs{justify-content:safe center}
+}

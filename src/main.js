@@ -94,7 +94,9 @@ import { buildTimeAttackVenue } from './time-attack-venue.js';
 import { mountTimeAttackHUD, raceReference, TapSteering } from './time-attack-driving.js';
 import { loadPaint, savePaint, selectedPaint, newPaints, applyRacingPaint } from './time-attack-paint.js';
 
-import { renderGarage,updateStudioDetail,renderStudioPanel,bindStudioPalette } from './vehicle-collection-ui.js';
+import { createShop,shopShell } from './garage-shop.js';
+import './garage-shop.css';
+import { renderStudioPanel } from './vehicle-collection-ui.js';
 import { renderPlayground,renderHomeCarLink } from './playground-ui.js';
 import { PLAYGROUND_KEY,loadPlayground,savePlayground,normalizePlayground,resolvePlayground,playgroundTracks } from './playground.js';
 import { carIllustration, preloadVehicles,vehicleAvailable } from './vehicles.js';
@@ -128,7 +130,7 @@ const tapSteering=new TapSteering();
 const league=new League(storage,{legacyVehicle:playgroundOptions.vehicleId});
 let leaguePage='time-attack',leagueSelection=null,leagueMessage='',leagueAttempt=null,rankingMetric='xp',rankingTrack='all';
 let journeyView='career',timeAttackNextEventId=null;
-let testSetup=false, quickBriefing=false, garageFilter='owned', roadId=null;
+let testSetup=false, quickBriefing=false, garageFilter='all', roadId=null;
 let leagueOrigin='home',workshopLoaner=null,economyBusy=false,resultsSettling=false,eventPreparation=null,preferencesSetupReturn=null,leagueReturn=null;
 let historyGuard=false,historyRemoving=false;
 function isJourneyRoot(){return leaguePage==='time-attack'&&journeyView==='career'&&competitionView==='local'&&!leagueSelection;}
@@ -192,7 +194,7 @@ function prepareLeague(id,reviewed=false){
 }
 const celebration=new EconomyCelebration({
   thumbnail:async id=>(await cardView()).thumbnail(id,'meta'),
-  onNavigate:page=>{if(page==='collection')garageFilter='owned';leaguePage=page;leagueSelection=null;showHub();},
+  onNavigate:page=>{if(page==='collection')garageFilter='all';leaguePage=page;leagueSelection=null;showHub();},
   sound:()=>audio.ui('confirm'),
   onStateChange:syncNavigation
 });
@@ -227,6 +229,7 @@ function mountMetaBars(sheet,wallet,active){
     if(economyBusy||raceLaunching)return;
     if(sheet===pilotDialog)dismissPilot();
     else if(sheet===celebration.dialog)celebration.close();
+    else if(sheet===$('garage-content')){if(shop?.busy)return;closeGarage();}
     else if(sheet===$('preferences-overlay')){
       preferencesSetupReturn=null;
       closePreferences();
@@ -280,7 +283,7 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     }
     if(b.hasAttribute('data-pilot-close')){dismissPilot();return;}
     if(b.hasAttribute('data-close-to-home')){dismissPilot();navigateJourney('career');return;}
-    if(b.hasAttribute('data-prize-garage')){dismissPilot();garageFilter='owned';navigateJourney('garage');return;}
+    if(b.hasAttribute('data-prize-garage')){dismissPilot();garageFilter='all';navigateJourney('garage');return;}
     if(b.hasAttribute('data-get-gift')){
       economyBusy=true;b.disabled=true;
       try{
@@ -375,8 +378,8 @@ async function motorAction(b){
       }else $('playground-hub').querySelector('[data-free-drive]')?.focus();
     }
   }else if(b.hasAttribute('data-motor-detail')){
-    leagueOrigin=leaguePage='collection';garageFilter='owned';leagueReturn=null;
-    leagueSelection='car:coda';showHub();
+    leagueOrigin=leaguePage='collection';garageFilter='all';leagueReturn=null;
+    leagueSelection=null;showHub();await openGarage('coda','hub',true);
   }else await prepareQuick(b.dataset.freeDrive,false,null,true);
 }
 async function runRecommended(){
@@ -390,7 +393,7 @@ async function runRecommended(){
   if(m.kind==='trophy'){await economyAction(()=>league.claimTrophy(m.ref));return;}
   if(m.kind==='unlock'||m.kind==='target'){
     garageFilter='goals';leagueOrigin=leaguePage='collection';leagueReturn=null;
-    leagueSelection='car:'+m.ref;showHub();return;
+    leagueSelection=null;showHub();await openGarage(m.ref,'hub',true);return;
   }
   if(m.kind==='event'||m.kind==='duel'){prepareLeague(m.ref);return;}
   prepareQuick();
@@ -447,7 +450,7 @@ if(linkedTrack&&playgroundTracks(undefined,storage).some(track=>track.id===linke
 let preferences=loadPreferences(storage),preferencesOpen=false,preferencesTab='game',preferencesFocus,preferencesContext='settings';
 const thirdPartyNotices={status:'idle',text:'',open:false};
 let setupOpen=false,setupFocus,setupStep='circuit',thumbnailRequest=0,raceLaunching=false;
-let lastGarageVehicle=null,garagePanel=null;
+let lastGarageVehicle=null,shop=null;
 const resultRecords=new ResultRecords(storage);
 const ghostRecords=new GhostRecords(storage);
 const timeAttackProgress=new TimeAttackProgress(storage),timeAttackCaptures=new TimeAttackCaptureStore(storage),timeAttackContexts=new Map();
@@ -530,7 +533,7 @@ function backFromMenu(){
   if(styledSelectOpen()){closeStyledSelect(true);return;}
   if(!$('prl-splash').hidden){if(state!=='loading')brandUI.dismiss();return;}
   if(preferencesOpen){closePreferences();return;}
-  if(fullGarage()){if(garagePanel)closeStudioPanel();else closeGarage();return;}
+  if(fullGarage()){if(shop?.editing)shop.back();else closeGarage();return;}
   if(workbench?.visible){closeKit();return;}
   if(setupOpen){backSetup();return;}
   if(state==='finished'||state==='ready'){navigateJourney('career');return;}
@@ -543,7 +546,7 @@ function backFromMenu(){
 const menuNavigation=createMenuNavigation({root:menuRoot,onBack:backFromMenu,onDevice:setInputDevice,
   onConfirm:()=>false,
   onTab:direction=>{
-    if(fullGarage()){if(!garagePanel)inspectVehicle(garage.neighbor(direction));return;}
+    if(fullGarage()){if(!shop?.editing)inspectVehicle(shop?.neighbor(direction));return;}
     const root=menuRoot(),selector=preferencesOpen?'[data-preferences-tab]':state==='finished'?'[data-results-tab]':state==='hub'?'[data-journey-navigation] [data-journey-nav]':'[data-play-mode]';
     const tabs=[...root.querySelectorAll(selector)],index=tabs.findIndex(button=>button.getAttribute('aria-pressed')==='true'||button.hasAttribute('aria-current'));
     tabs[(index+direction+tabs.length)%tabs.length]?.click();
@@ -1096,7 +1099,7 @@ async function selectVehicle(vehicleId){
   closeGarage();makeSession(false);
   if(destination==='hub'){refreshPlayground();setState('hub');$('playground-hub').querySelector('.primary-button')?.focus({preventScroll:true});}
 }
-function cancelGarage(){closeGarage();}
+
 async function getGarage(){
   if(world?.flat)return garage ||= new CanvasGarage(id=>inspectVehicle(id));
   const {GarageView}=await import('./garage.js');
@@ -1109,32 +1112,70 @@ async function mountHomeGarage(){
     host.innerHTML='';garageSurface='home';await view.mount(host,playgroundOptions.vehicleId,{presentation:'home'});applyGraphics();
   }catch{/* The selected car illustration remains usable if the 3D preview fails. */}
 }
-async function openGarage(inspectId,context) {
+async function openGarage(inspectId,context,upgrade=false) {
   if (!world || state === 'loading') return;
   if (fullGarage()||garageLoading) return;
   garageLoading=true;
   try{await getGarage();}catch{toast('No se ha podido abrir el garaje.');return;}finally{garageLoading=false;}
-  garageContext=context||(state==='hub'?'hub':'session');garagePanel=null;
+  garageContext=context||(state==='hub'?'hub':'session');shop=null;
   $('garage-content').toggleAttribute('data-flat',Boolean(world.flat));
   modalFocus=document.activeElement;
   if(state==='running')setState('paused');else if(state==='countdown')setState('ready');
   const selected=typeof inspectId==='string'&&VEHICLES.some(v=>v.id===inspectId)?inspectId:league.owns(lastGarageVehicle)?lastGarageVehicle:league.owns(playgroundOptions.vehicleId)?playgroundOptions.vehicleId:league.state.owned[0];
-  const allowed=league.owns(selected)?league.state.owned:[selected];
-  $('garage-content').innerHTML=renderGarage(null,selected,{testing:!league.owns(selected),ownedVehicleIds:allowed});$('garage-content').querySelector('.studio-actions').insertAdjacentHTML('beforeend',league.owns(selected)?'<button type="button" class="league-use-car" data-league-use>Carrera gratis con este coche</button>':'<button type="button" class="league-use-car" data-league-test>Probar en pista · sin premios</button>');$('garage-overlay').classList.remove('hidden');garageSurface='garage';
+  const host=$('garage-content');
+  host.classList.add('direct-shop');
+  host.innerHTML=shopShell();
+  mountMetaBars(host,undefined,'garage');
+  $('garage-overlay').classList.remove('hidden');garageSurface='garage';
   for(const node of document.querySelectorAll('header.topbar, main, #result-overlay'))node.inert=true;
-  try{await garage.mount($('garage-stage'),selected,{presentation:'garage',allowedIds:allowed});}catch(error){console.error(error);toast('No se ha podido cargar el coche del garaje.');closeGarage();return;}
-  if(!fullGarage())return;updateGarage();applyGraphics();
-  $('garage-content').querySelector('[data-action="close-garage"]')?.focus({preventScroll:true});updateInputPrompts();syncNavigation();
+  const stage=$('garage-stage');
+  try{
+    await garage.mount(stage,selected,{presentation:'garage',allowedIds:VEHICLES.map(v=>v.id)});
+    if(!stage.isConnected||!fullGarage())return;
+    applyGraphics();garage.setView('customize');
+    shop=createShop(host,garage,league,{
+      notify:toast,
+      done(){
+        if(garageContext==='session'&&league.owns(garage.selectedId))selectVehicle(garage.selectedId);
+        else closeGarage();
+      },
+      progress(id,owned){
+        closeGarage();
+        economyAction(()=>owned?league.upgrade(id):league.unlock(id));
+      },
+      earn(id,owned){
+        closeGarage();prepareQuick(owned?id:undefined);
+        $('club-setup').dataset.earnCards=id;
+      },
+      saved(id){
+        cardGarage?.thumbnails?.delete(id);
+        if(world.vehicleId===id)world.vehicleDirty=true;
+        host.dataset.changed='true';
+      }
+    });
+    if(upgrade)shop.upgrades();
+    updateInputPrompts();syncNavigation();
+  }catch(error){
+    if(stage.isConnected){console.error(error);toast('No se ha podido cargar el coche del garaje.');closeGarage();}
+  }
 }
 
 function closeGarage() {
+  if(shop?.busy)return;
   closeStyledSelect();
-  const wasOpen = !$('garage-overlay').classList.contains('hidden');
+  const host=$('garage-content'),wasOpen=fullGarage();
+  if(shop)lastGarageVehicle=garage.selectedId;
+  shop?.dispose();shop=null;
   $('garage-overlay').classList.add('hidden');
   if(garageSurface==='garage'){garage?.hide();garageSurface=null;}
-  for (const node of document.querySelectorAll('header.topbar, main, #result-overlay')) node.inert=false;
-  if (wasOpen && modalFocus?.isConnected) modalFocus.focus();
-  garagePanel=null;if(wasOpen&&state==='hub')mountHomeGarage();syncNavigation();
+  host.replaceChildren();host.classList.remove('direct-shop','meta-frame','in-film');
+  for(const node of document.querySelectorAll('header.topbar, main, #result-overlay'))node.inert=false;
+  if(wasOpen&&state==='hub'){
+    if(host.dataset.changed)refreshPlayground();else mountHomeGarage();
+  }
+  delete host.dataset.changed;
+  if(wasOpen&&modalFocus?.isConnected)modalFocus.focus({preventScroll:true});
+  syncNavigation();
 }
 async function openKit() {
   if(!world||state==='loading'||workbench?.visible||kitLoading)return;
@@ -1165,59 +1206,7 @@ function closeKit() {
     }
     for(const node of document.querySelectorAll('header.topbar,main,#result-overlay'))node.inert=false;refreshPlayground();if(kitFocus?.isConnected)kitFocus.focus();}
 }
-async function inspectVehicle(id){
-  if(!id||garagePanel)return;
-  $('studio-loading')?.classList.remove('hidden');
-  try{await garage.select(id);if(fullGarage())updateGarage();}catch(error){console.error(error);toast('No se ha podido cargar este coche.');}
-  finally{$('studio-loading')?.classList.add('hidden');}
-}
-function updateGarage(){
-  if(!fullGarage())return;
-  const changed=lastGarageVehicle!==garage.selectedId;
-  if(changed)$('garage-content').querySelector('.studio-body').scrollTop=0;
-  lastGarageVehicle=garage.selectedId;
-  updateStudioDetail($('garage-detail'),garage.selectedId,{animate:changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches});
-  if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    for(const node of $('garage-detail').querySelectorAll('h2,.studio-car-era')){node.getAnimations().forEach(a=>a.cancel());node.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'cubic-bezier(.2,.75,.2,1)'});}
-  }
-  const category=$('garage-content').querySelector('[data-collection-category]');category.innerHTML='<option value="owned">Tu colección</option>';category.value='owned';
-  const index=garage.pageVehicles.findIndex(v=>v.id===garage.selectedId),count=garage.pageVehicles.length;
-  $('studio-category-count').innerHTML=`${clubIcon('car-profile')}${count}`;
-  $('studio-category-count').setAttribute('aria-label',`${count} coches disponibles`);
-  $('studio-position-count').textContent=`${String(index+1).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
-  const previous=$('garage-content').querySelector('[data-studio-direction="-1"]');
-  const next=$('garage-content').querySelector('[data-studio-direction="1"]');
-  const focused=document.activeElement;
-  previous.disabled=index===0;next.disabled=index===count-1;
-  if((focused===previous||focused===next)&&focused.disabled){
-    const neighbor=focused===next?previous:next;
-    (neighbor.disabled?category.parentElement.querySelector('.prl-select-trigger'):neighbor)?.focus({preventScroll:true});
-  }
-  updateInputPrompts();
-}
-function openStudioPanel(mode){
-  garagePanel=mode;
-  $('garage-content').querySelector('.studio-body').scrollTop=0;
-  const panel=$('garage-panel');panel.innerHTML=renderStudioPanel(garage.selectedId,mode,garage.modelData.get(garage.selectedId)?.customization);
-  bindStudioPalette(panel,garage,id=>{
-    cardGarage?.thumbnails?.delete(id);
-    if(world.vehicleId===id)world.vehicleDirty=true;
-  });
-  if(world.flat&&panel.querySelector('#workshop-status'))panel.querySelector('#workshop-status').textContent='Ajustes por coche · Vista 2D';
-  panel.classList.remove('hidden');panel.querySelector('details.vehicle-workshop')?.setAttribute('open','');
-  for(const node of $('garage-content').children)if(node!==panel&&!node.classList.contains('studio-body'))node.inert=true;
-  for(const button of $('garage-content').querySelectorAll('[data-studio-direction]'))button.inert=true;
-  garage.setView('customize');$('studio-gesture-hint').textContent=world.flat?'Vista 2D · Ajusta el acabado':'Arrastra para girar · Pellizca para acercar';
-  panel.querySelector('button')?.focus();
-}
-function closeStudioPanel(){
-  closeStyledSelect();
-  const mode=garagePanel;garagePanel=null;$('garage-panel')?.classList.add('hidden');
-  for(const node of $('garage-content').children)node.inert=false;
-  for(const button of $('garage-content').querySelectorAll('[data-studio-direction]'))button.inert=false;
-  garage.setView('detail');$('studio-gesture-hint').textContent='Desliza para cambiar';
-  $('garage-content').querySelector(`[data-studio-panel="${mode}"]`)?.focus();
-}
+function inspectVehicle(id){shop?.select(id);}
 
 function updateOptions() {
   $('track-name').textContent=settings.track.name;
@@ -1554,13 +1543,13 @@ function setupInput(){
       return;
     }
     if(fullGarage()){
-      if(e.code==='Escape'){e.preventDefault();if(garagePanel)closeStudioPanel();else cancelGarage();return;}
+      if(e.code==='Escape'){e.preventDefault();if(shop?.editing)shop.back();else closeGarage();return;}
       if(e.code==='Tab'){
-        const root=garagePanel?$('garage-panel'):$('garage-content');
+        const root=$('garage-content');
         const items=[...root.querySelectorAll('button:not(:disabled),input,select,summary')].filter(el=>el.getClientRects().length&&!el.closest('[inert]')),first=items[0],last=items.at(-1);
         if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
       }
-      if(!garagePanel&&!['INPUT','SELECT'].includes(document.activeElement?.tagName)&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();inspectVehicle(garage.neighbor(e.code==='ArrowRight'?1:-1));}
+      if(!shop?.editing&&!['INPUT','SELECT'].includes(document.activeElement?.tagName)&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();inspectVehicle(shop?.neighbor(e.code==='ArrowRight'?1:-1));}
       return;
     }
     if(setupOpen){
@@ -1672,7 +1661,7 @@ function setupInput(){
     const page=e.target.closest('[data-league-page]')?.dataset.leaguePage;
     if(page){
       if(page==='time-attack'){navigateJourney('career');return;}
-      if(page==='collection'){garageFilter=e.target.closest('[data-pit-collect]')?.dataset.pitCollect||'owned';navigateJourney('garage');return;}
+      if(page==='collection'){garageFilter=e.target.closest('[data-pit-collect]')?.dataset.pitCollect||'all';navigateJourney('garage');return;}
       if(page==='profile')roadId=e.target.closest('[data-pit-league]')?.dataset.pitLeague||null;
       if(!['home','events','profile','rankings'].includes(page)||state==='loading')return;
       if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
@@ -1685,7 +1674,7 @@ function setupInput(){
       return;
     }
     if(e.target.closest('[data-league-back]')){leaveLeagueDetail();return;}
-    const carDetail=e.target.closest('[data-league-car]')?.dataset.leagueCar;if(carDetail){rememberLeagueOrigin(`[data-league-car="${carDetail}"]`);leagueSelection='car:'+carDetail;refreshPlayground();$('playground-hub').scrollTop=0;return;}
+    const carDetail=e.target.closest('[data-league-car]')?.dataset.leagueCar;if(carDetail){openGarage(carDetail,'hub');return;}
     const unlock=e.target.closest('[data-economy-unlock]')?.dataset.economyUnlock;if(unlock){economyAction(()=>league.unlock(unlock));return;}
     const upgrade=e.target.closest('[data-economy-upgrade]')?.dataset.economyUpgrade;if(upgrade){economyAction(()=>league.upgrade(upgrade));return;}
     if(e.target.closest('[data-economy-export]')){const url=URL.createObjectURL(new Blob([league.export()],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='prl-progreso-ligas-ia.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
@@ -1754,32 +1743,6 @@ function setupInput(){
     savePlayground(storage,playgroundOptions);refreshPlayground();$('playground-hub').querySelector(`[data-playground="${key}"]`)?.focus();
   });
   $('playground-hub').addEventListener('submit',e=>{e.preventDefault();if(e.target.matches('[data-league-name]')){const name=new FormData(e.target).get('driver');economyAction(()=>{league.rename(name);leagueMessage='Nombre guardado.';});}else showSetup('circuit');});
-  $('garage-overlay').addEventListener('click',async e=>{
-    if(e.target.closest('[data-league-test]')){workshopLoaner=garage.selectedId;leagueAttempt=null;Object.assign(playgroundOptions,{vehicleId:workshopLoaner,trackId:'puerto',mode:'practice',laps:1,pace:'normal',weather:'clear',surface:'track',width:'original'});closeGarage();await launchPlayground();return;}
-    if(e.target.closest('[data-league-use]')){
-      if(garageContext==='hub'){const id=garage.selectedId;closeGarage();prepareQuick(id);}
-      else await selectVehicle(garage.selectedId);
-      return;
-    }
-    if(e.target.closest('[data-action="close-garage"]')||e.target===$('garage-overlay')){cancelGarage();return;}
-    const direction=e.target.closest('[data-studio-direction]');if(direction&&!direction.disabled)inspectVehicle(garage.neighbor(Number(direction.dataset.studioDirection)));
-    const panel=e.target.closest('[data-studio-panel]');if(panel)openStudioPanel(panel.dataset.studioPanel);
-    if(e.target.closest('[data-studio-close-panel]'))closeStudioPanel();
-  });
-  $('garage-overlay').addEventListener('input',e=>{
-    const key=e.target.dataset.custom;if(!key)return;
-    const value=['glassOpacity','rideHeight'].includes(key)?Number(e.target.value):e.target.value;
-    const saved=garage.customize({[key]:value});
-    cardGarage?.thumbnails?.delete(garage.selectedId);
-    if(world.vehicleId===garage.selectedId)world.vehicleDirty=true;
-    $('workshop-status').textContent=saved?'Ajustes guardados en este navegador.':'Ajustes aplicados durante esta sesión.';
-  });
-  $('garage-overlay').addEventListener('change',async e=>{
-    if(['secondary','color'].includes(e.target.dataset.custom))garage.startService?.('paint');
-    if(e.target.hasAttribute('data-collection-category')){try{await garage.showPage(e.target.value);updateGarage();}catch{toast('No se ha podido cargar esta colección.');}return;}
-    if(e.target.id!=='vehicle-wrap-file')return;
-    try{await garage.uploadWrap(e.target.files[0]);if($('workshop-status'))$('workshop-status').textContent='Textura UV aplicada durante esta sesión.';}catch(error){if($('workshop-status'))$('workshop-status').textContent=error.message;}
-  });
   $('result-overlay').addEventListener('click',e=>{
     const swatch=e.target.closest('[data-equip-finish]');
     if(swatch&&timeAttackEventId&&state==='finished'&&!raceLaunching){

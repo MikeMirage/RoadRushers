@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {League,LEAGUE_KEY} from '../src/league.js';
+import {resolveWorkshopKit} from '../src/workshop-vehicle.js';
+import {CUSTOMIZATION_KEY} from '../src/vehicle-customization.js';
+import {keyFor} from '../studio/p2/fitment.js';
+import {quotePart,installPart} from '../src/workshop-store.js';
+
+function profile(t){
+  const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const map=new Map(),storage={
+    getItem:k=>map.get(k)??null,removeItem:k=>map.delete(k),
+    setItem(k,v){if(k===storage.fail)throw Error('Quota');map.set(k,v);}
+  };
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage});
+  t.after(()=>{if(original)Object.defineProperty(globalThis,'localStorage',original);else delete globalThis.localStorage;});
+  const league=new League(storage);
+  const quote=(key,value,id='coda')=>quotePart(league,id,resolveWorkshopKit(id),{color:'#123456'},key,value);
+  return {storage,map,league,quote};
+}
+
+test('trying designs is free, installation is charged once per slot and survives reload',async t=>{
+  const {storage,map,league,quote}=profile(t);
+  const initial=new Map(map),order=quote('skin','raptor-mesa');
+  assert.equal(order.price,120);
+  assert.deepEqual(map,initial);
+  await installPart(league,order);
+  await assert.rejects(installPart(league,order));
+  assert.equal(league.state.credits,480);
+  assert.equal(league.state.ledger.at(-1).credits,-120);
+  const reloaded=new League(storage);
+  assert.equal(reloaded.state.credits,480);
+  assert.equal(resolveWorkshopKit('coda').skin,'raptor-mesa');
+  await installPart(reloaded,quote('skin',''));
+  assert.equal(quotePart(reloaded,'coda',resolveWorkshopKit('coda'),{},'skin','raptor-mesa').price,0);
+  assert.equal(reloaded.state.credits,480);
+});
+
+test('loaners, stale orders and insufficient credits never spend CR',async t=>{
+  const {league,quote,map}=profile(t);
+  await assert.rejects(installPart(league,quote('rims',2,'borough')),/Desbloquea/);
+  const order=quote('wing',2);
+  league.transaction(s=>{s.credits=1;});
+  const before=new Map(map);
+  await assert.rejects(installPart(league,order),/cambiado/);
+  await assert.rejects(installPart(league,quote('wing',2)),/insuficientes/);
+  assert.deepEqual(map,before);
+});
+
+test('failed kit, colour or wallet writes do not leave a free installation or debit',async t=>{
+  const {storage,map,league,quote}=profile(t);
+  const before=new Map(map);
+  for(const target of [keyFor('coda'),CUSTOMIZATION_KEY,LEAGUE_KEY]){
+    storage.fail=target;
+    await assert.rejects(installPart(league,quote('skin','raptor-mesa')));
+    assert.deepEqual(map,before);
+    assert.equal(league.state.credits,600);
+  }
+});
+
+test('legacy equipment and previously paid colours can be reinstalled without charge',async t=>{
+  const {storage,league,quote}=profile(t);
+  storage.setItem(keyFor('coda'),JSON.stringify({rims:3}));
+  await installPart(league,quote('rims',1));
+  assert.equal(quote('rims',3).price,0);
+  await installPart(league,quote('color','#ffcd20'));
+  const reloaded=new League(storage);
+  const next=quotePart(reloaded,'coda',resolveWorkshopKit('coda'),{color:'#ffcd20'},'color','#123456');
+  assert.equal(next.price,0);
+  await installPart(reloaded,next);
+  assert.equal(reloaded.state.credits,470);
+});

@@ -206,22 +206,20 @@ function vehicleCard(v,league) {
   </button>`;
 }
 function garage(league,filter) {
-  const s=league.state, available=clubOverview(league).available;
+  const s=league.state;
   const pool=VEHICLES.filter(v=>league.available(v.id)), box=pool[s.boxIndex%pool.length];
   const goals=VEHICLES.filter(v=>!league.owns(v.id)&&(league.available(v.id)||carGoal(league,v.id).actionable));
   const all=[...VEHICLES].sort((a,b)=>Number(league.owns(b.id))-Number(league.owns(a.id))||Number(league.available(b.id))-Number(league.available(a.id)));
   const options=[['owned','Mis coches',s.owned.map(byId)],['goals','Por ganar',goals],['all','Todos',all]];
   const models=options.find(([id])=>id===filter)?.[2] || options[0][2];
-  const picks=available.filter(v=>v.id!==s.focus);
   return `<div class="pit-heading"><h1>Garaje</h1>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
     <div class="pit-garage">
-    <aside class="pit-stack">${focusCard(league)}
-      ${picks.length?btn(esc(carName(picks[0].id))+(league.owns(picks[0].id)?' · Mejorar':' · Desbloquear'),`data-league-car="${picks[0].id}"`,true):''}
-    </aside><section>
+    <section>
       <div class="pit-tabs" role="group" aria-label="Filtrar coches">${options.map(([id,label,list])=>`<button type="button" data-pit-filter="${id}" aria-pressed="${id===filter}">${label} ${list.length}</button>`).join('')}</div>
       <div class="pit-grid">${models.map(v=>vehicleCard(v,league)).join('')}</div>
       ${!models.length?`<p>Ya tienes todos los coches disponibles.</p>${btn('Ver la próxima liga','data-league-page="profile"')}`:''}
       <details class="pit-info pit-paddock"><summary>Caja de paddock · ${s.validFinishes%5} / 5</summary>
+      <small>${!s.claims.firstContract?'Primera carrera gratis · +6 cartas':'Carrera gratis · +2 cartas'}</small>
       <div class="pit-box"><span class="pit-box-icon">${clubIcon('garage')}</span>
         <div><span class="pit-between"><b>Caja de paddock</b><b>${s.validFinishes%5} / 5</b></span>
         ${bar('Progreso de caja de paddock',s.validFinishes%5,5)}
@@ -332,7 +330,7 @@ function profile(league,selected,journey) {
       <label>Animación de premios<select data-economy-animations><option value="true" ${s.animations?'selected':''}>Activada</option><option value="false" ${s.animations?'':'selected'}>Reducida</option></select></label>
       ${btn('Exportar progreso de ligas IA','data-economy-export')}
       <h3>Últimos movimientos</h3>
-      ${s.ledger.slice(-8).reverse().map(r=>`<p>${esc(r.type==='daily'?'Premio diario':r.type==='trophy'?'Trofeo de liga':r.type==='vehicle_unlocked'?'Nuevo · '+carName(r.gift):r.type==='vehicle_upgraded'?'Mejora · '+carName(r.vehicleId):eventById(r.eventId)?.name||'Carrera libre')} · ${signed(r.credits)} CR${r.cards?.length?' · '+r.cards.reduce((n,c)=>n+c.count,0)+' cartas':''}</p>`).join('')||'<p>Tu primer premio aparecerá aquí.</p>'}
+      ${s.ledger.slice(-8).reverse().map(r=>`<p>${esc(r.type==='daily'?'Premio diario':r.type==='trophy'?'Trofeo de liga':r.type==='vehicle_unlocked'?'Nuevo · '+carName(r.gift):r.type==='workshop'?'Taller · '+carName(r.vehicleId):r.type==='vehicle_upgraded'?'Mejora · '+carName(r.vehicleId):eventById(r.eventId)?.name||'Carrera libre')} · ${signed(r.credits)} CR${r.cards?.length?' · '+r.cards.reduce((n,c)=>n+c.count,0)+' cartas':''}</p>`).join('')||'<p>Tu primer premio aparecerá aquí.</p>'}
     </details>
   </section></div>`;
 }

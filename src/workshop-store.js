@@ -1,0 +1,78 @@
+// One selection per order. The race's power upgrades keep their own prices and cards.
+import {installation,keyFor,palette,validateKit} from '../studio/p2/fitment.js';
+import {catalogSlot} from './catalog-slot.js';
+import {resolveWorkshopKit,purchaseWorkshopKit} from './workshop-vehicle.js';
+import {CUSTOMIZATION_KEY} from './vehicle-customization.js';
+import {LEAGUE_KEY} from './league.js';
+
+export const prices={
+  skin:120,bodykit:140,wing:90,rims:80,tires:60,brakes:70,neon:100,
+  engine:140,turbo:110,exhaust:90,flame:65,lettering:40,plateStyle:35,
+  plate:30,label:30,color:50,secondary:35,rimColor:35,glass:30,glassOpacity:20
+};
+export const paintKeys=['color','secondary','rimColor','glass','glassOpacity'];
+const same=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
+export function quotePart(league,id,base,tint,key,value){
+  if(!Object.hasOwn(prices,key))throw Error('Pieza desconocida');
+  const {model}=catalogSlot(id);
+  const paint=paintKeys.includes(key);
+  const draft={...base};
+  if(!paint)draft[key]=value;
+  if(key==='label'&&value&&!base.lettering)draft.lettering=1;
+  if(key==='flame'&&value&&!base.exhaust)draft.exhaust=1;
+  const kit=validateKit(model,draft);
+  const applied=paint?tint[key]===value:same(base,kit);
+  const colors=palette(model,kit);
+  const patch=paint?{[key]:value}:key==='skin'?{color:colors.paint,secondary:colors.accent,rimColor:colors.rim,wrap:'none'}:null;
+  const unlocked=league.state.finishes?.[id]||[];
+  const token=key+'='+value;
+  // Cosmetic variants include any required supporting piece in the displayed price.
+  const fresh=paint?!unlocked.includes(token):!!installation(id,model,base,kit,key).piece;
+  return {id,base,tint,key,value,kit,paint,patch,token,applied,price:applied||!fresh?0:prices[key],revision:league.state.revision};
+}
+
+// Use the same cross-tab lock as race rewards. Write the fitment first and
+// restore the original records if the wallet cannot be persisted.
+export function installPart(league,order){
+  return league.execute(async ()=>{
+    const {id,base,tint,key,value,revision}=order;
+    const storage=league.storage,prior=league.state;
+    if(!league.owns(id))throw Error('Desbloquea el coche primero.');
+    if(!league.saved||!storage||league.readOnly)throw Error('No se puede guardar en este dispositivo.');
+    if(revision!==prior.revision||JSON.parse(storage.getItem(LEAGUE_KEY))?.revision!==revision||
+      !same(base,resolveWorkshopKit(id)))throw Error('El garaje ha cambiado. Vuelve a abrirlo.');
+    const next=quotePart(league,id,base,tint,key,value);
+    if(next.price!==order.price||next.applied)throw Error('Selecciona la pieza de nuevo.');
+    if(next.price>prior.credits)throw Error('Créditos insuficientes.');
+    const slot=keyFor(id),oldKit=storage.getItem(slot),oldColors=storage.getItem(CUSTOMIZATION_KEY);
+    let receipt,colorsWritten=false;
+    try{
+      if(next.patch){
+        const all=JSON.parse(oldColors||'{}');
+        all[id]={...tint,...next.patch};
+        storage.setItem(CUSTOMIZATION_KEY,JSON.stringify(all));
+        colorsWritten=true;
+      }
+      if(!next.paint){
+        receipt=purchaseWorkshopKit(id,base,next.kit,key);
+        if(!receipt.saved)throw Error('No se pudo guardar la pieza.');
+      }
+      league.transaction(s=>{
+        if(next.paint){
+          s.finishes??={};
+          s.finishes[id]=[...new Set([...(s.finishes[id]||[]),key+'='+tint[key],next.token])];
+        }
+        s.credits-=next.price;
+        if(next.price)league.receipt(s,{type:'workshop',id:'fit-'+(revision+1),vehicleId:id,part:key,credits:-next.price,balanceAfter:s.credits});
+      });
+      if(!league.saved)throw Error('No se pudo guardar el saldo.');
+      return receipt?.piece;
+    }catch(error){
+      league.state=prior;league.saved=true;
+      const restore=(k,v)=>v==null?storage.removeItem(k):storage.setItem(k,v);
+      if(receipt?.saved)restore(slot,oldKit);
+      if(colorsWritten)restore(CUSTOMIZATION_KEY,oldColors);
+      throw error;
+    }
+  });
+}
