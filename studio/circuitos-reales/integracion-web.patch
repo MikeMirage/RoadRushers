@@ -447,7 +447,7 @@ index 76a8f2d..ca423aa 100644
    // Give dune and snow stages room for a pack. Explicit practice
    // widths are resolved later by makeRaceTrack, including custom layouts.
 diff --git a/src/race.js b/src/race.js
-index 9b88a84..8fc1571 100644
+index 2e299dd..20c7967 100644
 --- a/src/race.js
 +++ b/src/race.js
 @@ -1,7 +1,8 @@
@@ -491,7 +491,7 @@ index 9b88a84..8fc1571 100644
 +      if(car.pit)checkPitEntry(car,previous);
        if(car.grounded)car.y=car.road.y;
        car.speed=Math.hypot(car.vx,car.vz);
-@@ -170,4 +174,8 @@ export class RaceSession {
+@@ -171,4 +175,8 @@ export class RaceSession {
        const lane=this.qualifying?0:(racer.slot%2?1:-1)*Math.min(2.4,this.circuit.widthAt(u)*.23);
        racer.drive.reset(this.circuit,u,lane);racer.tracker=new RaceProgress(u,behind,this.circuit.length);racer.finishTime=null;racer.place=null;
 +      if(racer.drive.pit&&!racer.isPlayer){
@@ -500,7 +500,7 @@ index 9b88a84..8fc1571 100644
 +      }
        racer.controller?.reset(lane);
      }
-@@ -176,10 +184,15 @@ export class RaceSession {
+@@ -177,10 +185,15 @@ export class RaceSession {
    step(dt,input,surface='track',weather='clear',pace='normal'){
      if(this.finished)return false;this.elapsed+=dt;
 -    if(this.qualifying)return stepInterval(this,dt,input,surface,weather,pace);
@@ -518,6 +518,20 @@ index 9b88a84..8fc1571 100644
 +    if(this.circuit.config.pro&&this.interaction==='contact')planPitTraffic(field);
      const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
      field.forEach((r,i)=>{
+@@ -205,5 +218,12 @@ export class RaceSession {
+     for(const r of field)r.livePose={...r.drive.interpolated(1)};
+     // Bound the work even if an AI gets stranded. Never project a finish time.
+-    const limit=Math.min(120,Math.max(30,this.elapsed));
++    let limit=Math.min(120,Math.max(30,this.elapsed));
++    if(this.circuit.config.pro?.pocket){
++      // A wet lap can take longer than the standard two-minute window.
++      // Budget 10 m/s plus a pit queue. This only bounds background ticks.
++      const lapsLeft=field.reduce((most,r)=>Math.max(most,this.lapCount-r.tracker.absolute),0);
++      const seconds=45+lapsLeft*this.circuit.length/10;
++      limit=Math.max(limit,Math.min(600,seconds));
++    }
+     let elapsed=this.elapsed;
+     for(let i=0;field.length&&this.finished&&i*FIXED_STEP<limit;i++){
 diff --git a/src/rally-drive.js b/src/rally-drive.js
 index 1adb2d9..3577b33 100644
 --- a/src/rally-drive.js
