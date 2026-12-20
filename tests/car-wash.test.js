@@ -115,7 +115,7 @@ test('insufficient funds, unowned car, stale tabs and storage failures cannot ch
 
 test('a dirt update cannot change race settlement, unlocks or the cost of parts',()=>{
   const {league,run}=start();
-  const a=league.begin('quick','coda',{mode:'race',trackId:'puerto',count:4,laps:1});
+  const a=league.begin('quick','coda',{mode:'race',trackId:'world-sahara',count:4,laps:1});
   const prior=structuredClone(league.state);
   run('coda',12);
   assert.deepEqual(league.state.pending,prior.pending);

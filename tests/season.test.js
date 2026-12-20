@@ -5,7 +5,7 @@ import {season,collect,buyPack,recordFinish,cardPacks,openCardPack,packPool,pack
 import {paddock} from '../src/paddock-ui.js';
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};};
 const result={complete:true,position:1,lapTimes:[26]};
-const race=(l,mode='race')=>l.begin('quick','coda',{trackId:'puerto',count:4,laps:1,mode});
+const race=(l,mode='race')=>l.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode});
 test('Only eligible finishes advance the free track, once per settlement and claim',()=>{
   const db=storage(),today=()=>2801,l=new League(db,{today});
   assert.throws(()=>collect(l,0,100));
@@ -87,7 +87,7 @@ test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=
 test('Random packs pay in credits, draw distinct useful stacks and persist once',()=>{
   for(const offer of cardPacks.filter(p=>!p.theme)){
     const db=storage(),l=new League(db);
-    l.transaction(s=>{s.opened.push('forest');s.credits=offer.cost;s.levels.coda=5;});
+    l.transaction(s=>{s.opened.push('forest');s.credits=offer.cost;s.levels.coda=5;s.cards.coda=132;});
     const {revision,gems}=l.state;
     const r=openCardPack(l,offer.id,revision);
     const restored=new League(db);
@@ -109,7 +109,7 @@ test('Packs never charge when a full roll is impossible or persistence fails',()
   db.setItem=()=>{throw Error('quota');};
   assert.throws(()=>openCardPack(l,p.id,prior.revision),/guardar/);
   assert.equal(l.state,prior);
-  for(const id of packPool(l,p))l.state.cards[id]=200;
+  for(const id of packPool(l,p))l.state.cards[id]=500;
   assert.throws(()=>openCardPack(l,p.id,prior.revision),/coches compatibles/);
   assert.equal(l.state.credits,600);
 });
@@ -168,7 +168,7 @@ test('Store goes straight to a revision-bound purchase and routes only positive 
   assert.deepEqual(deliveries({cards:[],credits:30,gems:-12}).map(d=>d.target),['[data-economy-wallet]']);
 });
 
-test('A full garage meter shines even when the player cannot pay for the upgrade',()=>{
+test('A full garage meter shines only when both card and credit costs can be paid',()=>{
   const league=new League(storage());
   const garage=()=>renderLeague({league,page:'collection',garageFilter:'all'});
   league.state.credits=0;
@@ -177,7 +177,10 @@ test('A full garage meter shines even when the player cannot pay for the upgrade
   league.state.cards.coda=8;
   league.state.packItems={neon:true,flame:false};
   const html=garage();
-  assert.match(html,/data-league-car="coda" data-charge-full/);
+  assert.doesNotMatch(html,/data-league-car="coda" data-charge-full/);
+  assert.match(html,/Faltan 200 CR/);
+  league.state.credits=200;
+  assert.match(garage(),/data-league-car="coda" data-charge-full/);
   assert.match(html,/data-pack-part="neon"/);
   assert.doesNotMatch(html,/data-pack-part="flame"/);
 });

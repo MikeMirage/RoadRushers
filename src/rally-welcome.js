@@ -1,4 +1,4 @@
-import {currentCourses} from './course-roster.js';
+import {playerCourses} from './course-roster.js';
 import {stageType} from './rally-stage.js';
 import {VEHICLES} from './game-catalog.js';
 import {resolvePlayground} from './playground.js';
@@ -50,7 +50,7 @@ export function validateWelcome(s){
   if(w.step==='gift'&&w.deliverySeen)w.step='cup1';
 }
 export function welcomeCourse(id){
-  const course=currentCourses().find(t=>t.id===id);
+  const course=playerCourses().find(t=>t.id===id);
   if(!course||course.pointToPoint||!stageType(course))throw Error('Este circuito de rally no está disponible.');
   return course;
 }

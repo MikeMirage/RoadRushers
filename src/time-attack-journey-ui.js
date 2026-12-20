@@ -172,9 +172,9 @@ function modes(club, flat) {
     <div class="pit-heading"><h1>Modos</h1><span class="pit-tag">Juego local</span></div>
     <div class="pit-mode-split">
       <section class="pit-stack">
-        ${card('Crono','Contrarreloj · Medallas y récords','timer','data-journey-nav="trials"')}
+        ${card('Crono','Rally de serie · Medallas y récords','timer','data-journey-nav="trials"')}
         <button type="button" class="pit-banner" data-league-quick>
-          <img src="${base}assets/prl/meta/home-suzuka.jpg" alt="">
+          <img src="${base}assets/prl/courses/world-sahara.webp" alt="">
           <span class="pit-ribbon">Gratis · 1 vuelta</span>
           <span class="pit-banner-copy"><strong>Carrera rápida</strong>
           <small>3 rivales IA · ${prizes?prizes[3]+'–'+prizes[0]+' CR · ':''}+${cards} cartas</small></span>

@@ -41,8 +41,8 @@ test('Pages has one Pro course and a separate Developer entry for each kind of s
   assert.equal((view.match(/data-dev-race="prl-lombardia-v1"/g)||[]).length,2);
 });
 
-test('Lombardia uses the metric line, continuous grade, physical width and a single player entry',()=>{
-  assert.equal(playerCourses(playgroundTracks()).filter(t=>t.id===LOMBARDIA_ID).length,1);
+test('Lombardia uses the metric line, continuous grade, physical width and a Developer-only entry',()=>{
+  assert.equal(playerCourses(playgroundTracks()).filter(t=>t.id===LOMBARDIA_ID).length,0);
   const {settings,error}=resolvePlayground({trackId:LOMBARDIA_ID,width:16,mode:'race'});
   assert.ok(!error);
   assert.equal(settings.track.width,10);
@@ -287,18 +287,17 @@ function setup(){
   return {league,storage};
 }
 function finish(league,a){
-  const racers=Array.from({length:a.count},(_,i)=>({id:i?'rival-'+(i-1):'player',isPlayer:!i,finishTime:a.laps*90+i}));
-  return league.settle(a.id,{complete:true,lapTimes:Array(a.laps).fill(90),position:1,racers});
+  const racers=Array.from({length:a.count},(_,i)=>({id:i?'rival-'+(i-1):'player',isPlayer:!i,finishTime:a.laps*60+i}));
+  return league.settle(a.id,{complete:true,lapTimes:Array(a.laps).fill(60),position:1,racers});
 }
-test('free race grants normal progression once and practice gives no rewards',()=>{
+test('Pages rejects a Pro race in player modes before charging or writing a result',()=>{
   const {league}=setup();
   const start=mode=>league.begin('quick','coda',{trackId:LOMBARDIA_ID,count:4,laps:1,mode});
-  const a=start('race'),r=finish(league,a);
-  assert.ok(r.credits>0&&r.xp>0);
-  assert.equal(finish(league,a),null);
-  assert.equal(finish(league,start('practice')).credits,0);
+  const before=structuredClone(league.state);
+  for(const mode of ['race','practice'])assert.throws(()=>start(mode),/rally/);
+  assert.deepEqual(league.state,before);
 });
-test('a stock P3 loan survives a reload, a Lombardia DNF and a retry without entering the garage',()=>{
+test('a stock P3 loan survives a reload, a rally DNF and a retry without entering the garage',()=>{
   const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
   const league=new League(storage,{welcome:true});
   league.transaction(s=>{s.xp=1100;s.cups.sport={podium:true};s.credits=10000;});
@@ -307,24 +306,28 @@ test('a stock P3 loan survives a reload, a Lombardia DNF and a retry without ent
   finish(league,league.begin('pro',loaner));
   const reloaded=new League(storage,{welcome:true});
   const attempt=reloaded.begin('pro',loaner);
-  assert.equal(attempt.trackId,LOMBARDIA_ID);
+  assert.equal(attempt.trackId,'brasil-costa');
   assert.equal(attempt.loan,true);
   assert.equal(attempt.level,1);
   assert.equal(reloaded.settle(attempt.id,{eliminated:true}),null);
   const retry=reloaded.begin('pro',loaner);
   assert.equal(retry.debit,0);
-  assert.equal(retry.trackId,LOMBARDIA_ID);
+  assert.equal(retry.trackId,'brasil-costa');
   assert.ok(finish(reloaded,retry).xp>0);
   assert.equal(reloaded.owns(loaner),false);
 });
 for(const id of ['pro','masters-open']){
-  test(id+' preserves an old calendar and only advances a new one after a valid retry',()=>{
+  test(id+' maps both old calendars to rally while preserving payment and completed heats',()=>{
     const {league,storage}=setup();
     for(const _ of league.event(id).qualifiers||[])assert.ok(finish(league,league.begin(id,'woking')).qualified);
     finish(league,league.begin(id,'woking'));
+    const next=id==='pro'?'brasil-costa':'fuji-pass';
+    league.transaction(s=>{s.run.proCalendar=true;});
     const current=new League(storage);
     const attempt=current.begin(id,'woking');
-    assert.equal(attempt.trackId,LOMBARDIA_ID);
+    assert.equal(attempt.trackId,next);
+    assert.equal(attempt.debit,0);
+    assert.equal(current.state.run.results.length,1);
     const {credits,xp,validFinishes,run}=current.state;
     assert.equal(current.settle(attempt.id,{eliminated:true}),null);
     assert.equal(finish(current,attempt),null);
@@ -336,10 +339,10 @@ for(const id of ['pro','masters-open']){
     assert.equal(current.state.records[LOMBARDIA_ID],undefined);
     const retry=current.begin(id,'woking');
     assert.equal(retry.debit,0);
-    assert.equal(retry.trackId,LOMBARDIA_ID);
+    assert.equal(retry.trackId,next);
     assert.ok(finish(current,retry).xp>0);
     assert.equal(current.state.run.stage,2);
-    assert.equal(current.state.run.results[1].trackId,LOMBARDIA_ID);
+    assert.equal(current.state.run.results[1].trackId,next);
     let result;
     for(const _ of current.event(id).tracks.slice(2))result=finish(current,current.begin(id,'woking'));
     assert.equal(result.rank,1);
@@ -348,6 +351,6 @@ for(const id of ['pro','masters-open']){
     for(const _ of old.league.event(id).qualifiers||[])finish(old.league,old.league.begin(id,'woking'));
     finish(old.league,old.league.begin(id,'woking'));
     old.league.transaction(s=>{delete s.run.proCalendar;});
-    assert.equal(new League(old.storage).begin(id,'woking').trackId,'gp-monza-compact-v1');
+    assert.equal(new League(old.storage).begin(id,'woking').trackId,next);
   });
 }

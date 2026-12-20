@@ -83,7 +83,7 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 }
 
 #garage-content.direct-shop>.journey-navigation button:not([aria-current]){background:none;border:0;box-shadow:none}
-#garage-content .bay-tray .bay-earn{min-height:42px;color:#92e6ff;font-weight:800;background:transparent;border:0}
+#garage-content .bay-tray .bay-earn{width:100%;min-height:42px;color:#92e6ff;font-weight:800;background:transparent;border:0}
 #garage-content .bay-actions button:disabled{opacity:1}
 @media(min-width:740px){.bay-tools span{display:inline}.bay-info{max-width:60%}}
 @media(max-width:360px){
@@ -157,6 +157,8 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 #garage-content .bay-grid button[aria-pressed=true]:after{content:'✓';position:absolute;right:0;top:0;color:#081a22;background:#ceff35;padding:2px 5px;border-radius:0 0 0 7px;font:bold 13px/1.2 sans-serif}
 #garage-content .bay-grid button:focus-visible{outline-offset:-3px}
 #garage-content .bay-grid button[aria-pressed=true] small{color:#e2ff90}
+#garage-content .bay-grid small .bay-price{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;font:800 clamp(10px,2.8vw,13px)/1 'Barlow Condensed',sans-serif}
+#garage-content .bay-price svg+svg{margin-left:2px}
 #garage-content .bay-tray[data-catalog] .bay-note{font-size:12px;min-height:15px}
 .bay-confirm .bay-actions{margin-top:4px}
 .bay-text{align-self:center;justify-self:center}

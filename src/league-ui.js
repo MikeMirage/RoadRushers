@@ -1,4 +1,4 @@
-import {starterMotor} from './car-progression.js';
+import {starterMotor,parts} from './car-progression.js';
 import {packExtras} from './season.js';
 import {carLevel,carTone,aura} from './car-progression.js';
 import {competitionCrest,duelShot,leagueArt,leagueCrest as crest,leagueLabel} from './league-art.js';
@@ -10,7 +10,7 @@ import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
 import { workshopThumb, workshopLiveryThumb } from './workshop-thumbs.js';
 import { EVENTS, eventById, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
-import { upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes, garageProgress, garageHint } from './economy-config.js';
+import { usefulCardsLeft, upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes, garageProgress, garageHint } from './economy-config.js';
 import { vehiclePowerClass } from './vehicle-regulations.js';
 import { clubIcon } from './club-ui.js';
 import { renderJourneyNavigation } from './time-attack-journey-ui.js';
@@ -31,6 +31,7 @@ export const carMeter=(label,current,total,start=0)=>`<span class="car-meter" st
 
 const heading = (name,aside='') => `<div class="pit-heading"><h2>${name}</h2>${aside}</div>`;
 const cost = n => n ? `${cr(n)} CR` : 'Gratis';
+const shortCredits = n => n===1?'Falta 1 CR':`Faltan ${cr(n)} CR`;
 const labelClass = n => ({any:'Libre','same-model':'Monomarca'}[n]||n.toUpperCase());
 const stageName = (event,run) => {
   if(event.kind==='duel')return 'Duelo · 1 contra 1';
@@ -47,7 +48,9 @@ export function carGoal(league,id) {
   const blocked=owned && activeEntries(league).some(run=>run.vehicleId===id);
   const gate=owned?null:garageProgress(s);
   const actionable=need>0 && !missing && s.credits>=price && !blocked && !gate?.remaining;
-  return {owned,n,need,price,cards,missing,blocked,actionable,gate,source:LEAGUES.find(l=>l.id===a.league)};
+  const part=owned&&parts[n-1],name=part?part.name+' '+part.names[1]:'';
+  const quote=complimentary?'Gratis':need+' cartas + '+cr(price)+' CR';
+  return {owned,n,name,quote,need,price,cards,missing,blocked,actionable,gate,source:LEAGUES.find(l=>l.id===a.league)};
 }
 
 // The garage meter is per model. The grid preview is the total across all models.
@@ -65,11 +68,11 @@ export function clubOverview(league) {
 
 function focusCard(league) {
   const s=league.state, id=s.focus, g=carGoal(league,id);
-  const hint = !g.need ? 'Nivel máximo'
-    : g.actionable ? (g.owned ? 'Mejora disponible' : 'Desbloquear gratis')
+  const hint = !g.need ? g.cards+' cartas para el taller'
+    : g.actionable ? (g.owned ? g.name+' · '+g.quote : 'Desbloquear gratis')
     : g.blocked && !g.missing ? 'Termina la competición'
     : g.gate?.remaining&&!g.missing ? garageHint(g.gate)
-    : !g.missing ? `Faltan ${cr(g.price-s.credits)} CR`
+    : !g.missing ? shortCredits(g.price-s.credits)
     : id==='borough'&&!s.claims.firstContract ? 'Primera carrera gratis · +6 cartas' : '+2 cartas por carrera gratis terminada';
   return `<button type="button" class="pit-target" data-league-car="${id}">
     <span class="pit-mini">${image(id)}</span><span class="pit-target-text">
@@ -98,7 +101,7 @@ function eventCar(state,event){
 function duel(league,ready,tracks) {
   const s=league.state,{level:l,event:e,run,fee}=clubOverview(league);
   const circuit=run&&e.kind!=='duel' ? (run.qualifying?e.qualifiers:e.tracks)[run.stage] : e.tracks[s.stats.races%e.tracks.length];
-  const name=tracks.find(t=>t.id===circuit)?.name || circuit;
+  const route=tracks.find(t=>t.id===circuit),name=route?.name||circuit;
   const duelLeague=LEAGUES.find(v=>v.id===e.league), badge=duelLeague || l;
   const title=duelLeague ? 'Liga '+duelLeague.name : e.name;
   const bonus=duelLeague ? `Ganas <b>+${cr(e.fee)} CR</b> · Pierdes <b>−${cr(e.fee)} CR</b>` :
@@ -113,10 +116,10 @@ function duel(league,ready,tracks) {
       <div>${duelLeague?crest(badge):competitionCrest(e)}<div>${tag(run?'En curso · '+stageName(e,run):'Tu liga · Duelo 1 contra 1 · IA')}<h1>${esc(title)}</h1></div></div>
     </div>
     <div class="pit-copy">
-      <div class="pit-location">${clubIcon('map-pin')}<span>${esc(name)}</span><b>${labelClass(e.category)} · ${run?.qualifying?1:e.laps} ${run?.qualifying||e.laps===1?'vuelta':'vueltas'}</b></div>
+      <div class="pit-location">${clubIcon('map-pin')}<span>${esc(name)}</span><b>${labelClass(e.category)} · ${route?.pointToPoint?'Tramo':'1 vuelta'}</b></div>
       ${!run&&duelLeague&&!under?'':`<div class="pit-stakes">${pair('Entrada',run?.paid?'Pagada':cost(fee))}${pair(duelLeague?'Victoria':'Primer premio',e.prizes?cr(e.prizes[0])+' CR':'Medallas')}</div>
       <p class="pit-net">${bonus}</p>`}
-      ${due?btn(collect,`data-claim-trophy="${due.id}"`,true,'garage'):under?`<p class="pit-alert">Faltan ${cr(fee-s.credits)} CR para inscribirte.</p>${btn('Ganar créditos gratis','data-league-quick',true)}`:
+      ${due?btn(collect,`data-claim-trophy="${due.id}"`,true,'garage'):under?`<p class="pit-alert">${shortCredits(fee-s.credits)} para inscribirte.</p>${btn('Ganar créditos gratis','data-league-quick',true)}`:
       btn(run?'Continuar competición':'Preparar duelo · '+cost(fee),`data-league-launch="${e.id}" ${ready?'':'disabled'}`,true)}
       <button class="pit-link" type="button" data-league-event="${e.id}">Premios y reglas${run?' · Retirada':''}${clubIcon('caret-right')}</button>
     </div></section>
@@ -144,13 +147,18 @@ export function entryProgress(league,e){
     <small>${label} · ${done}/${total}</small>${bar(label,done,total)}</div>`;
 }
 
-function eventsPage(league) {
+const medalName=['Sin medalla','Bronce','Plata','Oro'];
+function eventsPage(league,chrono=false) {
   const s=league.state, order=['cup','tournament','challenge'];
-  const entries=activeEntries(league);
-  const rows=EVENTS.filter(e=>e.kind!=='duel'&&!entries.some(run=>run.eventId===e.id)).map(e=>league.event(e.id));
+  const entries=activeEntries(league).filter(run=>Boolean(league.event(run.eventId)?.chrono)===chrono);
+  const rows=EVENTS.filter(e=>Boolean(e.chrono)===chrono&&e.kind!=='duel'&&!entries.some(run=>run.eventId===e.id)).map(e=>league.event(e.id));
+  const best={};
+  if(chrono)for(const r of Object.values(s.recordDetails)){
+    if(r?.chrono&&Number.isFinite(r.time))best[r.chrono]=Math.min(best[r.chrono]??Infinity,r.time);
+  }
   const tile=e=>{
     const run=entryFor(league,e.id), locked=licenseTier(s)<e.tier;
-    const detail=run ? stageName(e,run) : locked ? 'Licencia '+LICENSES[e.tier] : e.qualifiers ? 'Clasificación gratis' : e.kind==='challenge'?'1 vuelta · Medallas':`${e.tracks.length} mangas · ${cost(e.fee)}`;
+    const detail=run ? stageName(e,run) : locked ? 'Licencia '+LICENSES[e.tier] : e.qualifiers ? 'Clasificación gratis' : e.kind==='challenge'?medalName[s.medals[e.id]||0]+(best[e.id]?' · Marca '+best[e.id].toFixed(2)+' s':' · Oro en '+e.targets[2]+' s'):`${e.tracks.length} mangas · ${cost(e.fee)}`;
     return `<button type="button" data-league-event="${e.id}" data-livery="${e.id}" class="pit-event${locked?' is-locked':''}${run?' is-active':''}">
       ${e.league?crest(LEAGUES.find(level=>level.id===e.league)):competitionCrest(e)}
       ${run?`<span>${tag(run.vehicleId?'Continuar':'Elegir coche')}${entryProgress(league,e)}</span>`:`<span>${tag(labelClass(e.category)+(e.prizes?' · 1.º '+cr(e.prizes[0])+' CR':''))}<strong>${esc(e.name)}</strong><small>${detail}</small></span>`}${clubIcon('caret-right')}</button>`;
@@ -159,7 +167,7 @@ function eventsPage(league) {
     ${entries.length?`<section class="active-entries">${heading('En curso',String(entries.length))}${entries.map(run=>tile(league.event(run.eventId))).join('')}</section>`:''}
     ${order.map((kind,i)=>{
       const group=rows.filter(e=>e.kind===kind);
-      return group.length?`<section>${heading(['Copas','Torneos','Retos de tiempo'][i])}${group.map(tile).join('')}</section>`:'';
+      return group.length?`<section>${heading(chrono?'Crono de rally':['Copas','Torneos','Retos de tiempo'][i])}${group.map(tile).join('')}</section>`:'';
     }).join('')}</div>`;
 }
 
@@ -182,12 +190,12 @@ function eventDetail(e,league,tracks,ready) {
   if(!separateEntry(league)&&s.run&&!run)choice=`<p>Ya tienes una competición en curso.</p>${btn('Volver a '+esc(league.event(s.run.eventId).name),'data-league-page="home"',true)}`;
   else if(locked)choice=`<p>${e.league?'Completa los requisitos de esta liga.':'Necesitas la licencia '+LICENSES[e.tier]+'.'}</p>${btn('Ver tu ruta','data-league-page="profile"',true)}`;
   else if(!allowed)choice=`<p>Necesitas un coche ${labelClass(e.category)}.</p>${btn('Buscar en el garaje','data-league-page="collection"',true)}`;
-  else if(short)choice=`<p>Faltan ${cr(price-s.credits)} CR para inscribirte.</p>${btn('Ganar créditos gratis','data-league-quick',true)}`;
+  else if(short)choice=`<p>${shortCredits(price-s.credits)} para inscribirte.</p>${btn('Ganar créditos gratis','data-league-quick',true)}`;
   return `<div class="pit-split"><section class="pit-block" data-livery="${e.id}">
     ${tag(run?stageName(e,run):labelClass(e.category)+' · '+(e.loaner?'Coche prestado':'Rivales IA'))}
     ${competitionCrest(e)}
     ${run?entryProgress(league,e):`<h1>${esc(e.name)}</h1>`}
-    <p>${e.kind==='duel'?'Gana el doble de la entrada. En caso de empate recuperas la entrada.':e.qualifiers?'Supera los cortes gratis. Paga una sola entrada para las finales.':e.kind==='cup'?e.tracks.length+' mangas · '+e.laps+(e.laps===1?' vuelta':' vueltas')+' por circuito.':esc(e.description)}</p>
+    <p>${e.kind==='duel'?'Gana el doble de la entrada. En caso de empate recuperas la entrada.':e.qualifiers?'Supera los cortes gratis. Paga una sola entrada para las finales.':e.kind==='cup'?e.tracks.length+' mangas de rally. Una pasada por tramo.':esc(e.description)}</p>
     ${price||run?.paid&&e.fee?`<div class="pit-stakes">${pair(run?.paid?'Ya pagada':'Entrada ahora',run?.paid?cost(e.fee):cost(price))}${pair('Saldo después',short?'Insuficiente':cr(s.credits-price)+' CR')}</div>`:''}
     ${e.qualifiers && qualifies?`<p>Finales · Entrada ${cost(e.fee)}</p>`:''}
     ${price||run?.entryPaid?'<p class="pit-risk">La retirada consume la entrada.</p>':''}
@@ -195,11 +203,12 @@ function eventDetail(e,league,tracks,ready) {
     ${run?btn('Retirarme de la competición',`data-league-retire="${e.id}"`):''}
   </section><aside class="pit-stack">
     <section class="pit-block">${heading(e.prizes?'Premios':'Objetivos')}
-    ${e.prizes?`<table><thead><tr><th>Puesto</th><th>Premio</th><th>Neto</th></tr></thead><tbody>${e.prizes.map((p,i)=>`<tr><td>${i+1}.º</td><td>${cr(p)} CR</td><td>${signed(p-e.fee)} CR</td></tr>`).join('')}</tbody></table>`:'<p>150 CR por medalla nueva y 50 CR por vuelta con medalla.</p>'}
+    ${e.kind==='challenge'?e.targets.map((seconds,i)=>`<div class="pit-between"><span>${medalName[i+1]}</span><b>${seconds} s</b></div>`).join(''):''}
+    ${e.prizes?`<table><thead><tr><th>Puesto</th><th>Premio</th><th>Neto</th></tr></thead><tbody>${e.prizes.map((p,i)=>`<tr><td>${i+1}.º</td><td>${cr(p)} CR</td><td>${signed(p-e.fee)} CR</td></tr>`).join('')}</tbody></table>`:'<p>150 CR por medalla nueva y 50 CR por intento con medalla.</p>'}
     ${e.gift&&!s.owned.includes(e.gift)&&!s.claims['contract-'+e.gift]?`<p>Primer podio · Cartas para ${esc(carName(e.gift))}</p>`:''}
     ${run?.legacyRules?'<p>Conservas los premios originales de tu inscripción.</p>':''}
     </section><section class="pit-block">${heading(qualifies?'Clasificación':'Circuitos')}
-    ${names.map((name,i)=>`<div class="pit-between"><span>${name}</span><b>${qualifies?e.targets[i]+' s':e.laps+(e.laps===1?' vuelta':' vueltas')}</b></div>`).join('')}
+    ${names.map((name,i)=>`<div class="pit-between"><span>${name}</span><b>${qualifies?e.targets[i]+' s':tracks.find(t=>t.id===list[i])?.pointToPoint?'Tramo':e.laps+(e.laps===1?' vuelta':' vueltas')}</b></div>`).join('')}
     ${e.loaner||e.stock?`<p>${esc(carName(e.loaner||e.stock))} · Préstamo de serie</p>`:''}
     </section></aside></div>`;
 }
@@ -208,16 +217,20 @@ function vehicleCard(v,league,index) {
   const g=carGoal(league,v.id);
   const level=carLevel(league.state,v),style=aura(league.state,v.id);
   const tagName=g.actionable?'article':'button';
-  const state=g.actionable ? g.owned?'Mejorar':'Desbloquear'
+  const state=g.actionable ? g.owned?g.name+' · '+g.quote:'Desbloquear'
     : !league.available(v.id)?'Liga '+g.source.name
-    : g.gate?.remaining&&!g.missing?garageHint(g.gate):g.need ? `${g.cards} / ${g.need} cartas` : 'Nivel máximo';
-  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned||g.actionable?carTone(level):'#000'}" data-league-car="${v.id}" ${g.need&&g.cards>=g.need?'data-charge-full':''} aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
+    : g.gate?.remaining&&!g.missing?garageHint(g.gate)
+    : !g.need?g.cards+' cartas · Taller'
+    : !g.missing&&g.blocked?'En competición'
+    : !g.missing&&g.price>league.state.credits?shortCredits(g.price-league.state.credits)
+    : `${g.cards} / ${g.need} cartas`;
+  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned||g.actionable?carTone(level):'#000'}" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} aria-label="${esc(carName(v.id))} · ${g.owned?'Nivel '+level:'Colección'} · ${state}">
     <span class="pit-car-art"${g.owned||g.actionable?'':' data-locked'}><span>${vehiclePowerClass(v).toUpperCase()}</span><b>${g.owned?'NV. '+level:league.available(v.id)?'Cartas':'Bloqueado'}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',!g.owned&&!g.actionable)}</span>
     <strong>${esc(carName(v.id))}</strong><small><span data-card-count>${state}</span>${clubIcon('caret-right')}</small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
     ${g.actionable?`<button type="button" class="pit-inspect" aria-label="Ver ${esc(carName(v.id))} en el taller"></button>
       <button type="button" class="pit-collect" data-economy-${g.owned?'upgrade':'unlock'}="${v.id}">
-      ${g.owned?`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 13 12 1l11 12h-7v6H8v-6zM8 21h8v2H8z"/></svg>Mejorar <em>${g.price} CR</em>`:'Desbloquear'}</button>`:''}
+      ${g.owned?`<span>${g.name}</span><em>${g.quote}</em>`:'Desbloquear'}</button>`:''}
   </${tagName}>`;
 }
 import {garageClass,garageSections} from './garage-order.js';
@@ -275,7 +288,7 @@ function garage(league,favorites,folds) {
       <div class="pit-box"><span class="pit-box-icon">${clubIcon('garage')}</span>
         <div><span class="pit-between"><b>Caja de paddock</b><b>${s.validFinishes%5} / 5</b></span>
         ${bar('Progreso de caja de paddock',s.validFinishes%5,5)}
-        <small>${league.level(box.id)===5?'+4 cartas al completar la caja':'+4 cartas de '+esc(carName(box.id))} · Cada 5 finales</small></div></div>
+        <small>${!usefulCardsLeft(s,box.id)?'+4 cartas al completar la caja':'+4 cartas de '+esc(carName(box.id))} · Cada 5 finales</small></div></div>
       </details>
     </section></div>`;
 }
@@ -285,9 +298,9 @@ function carDetail(v,league) {
   const has=league.available(id), focused=id===s.focus;
   let prompt='',action='';
   const workshop=btn('Taller',`data-league-inspect="${id}" aria-label="${owned?'Personalizar en garaje':'Ver en taller'}"`,false,'wrench');
-  if(actionable)action=owned?btn(`Mejorar a nivel ${n+1} · ${cost(price)}`,`data-economy-upgrade="${id}"`,true):btn('Desbloquear coche · Gratis',`data-economy-unlock="${id}"`,true);
+  if(actionable)action=owned?btn(`Ver ${g.name} · ${g.quote}`,`data-economy-upgrade="${id}"`,true):btn('Desbloquear coche · Gratis',`data-economy-unlock="${id}"`,true);
   else if(owned&&n===5){
-    prompt='Has completado todas las mejoras.';
+    prompt='Has abierto las cuatro familias. Tienes '+cards+' cartas de este modelo para el taller.';
     action=btn('Carrera gratis con este coche',`data-league-quick data-pit-drive="${id}"`,true);
   }else if(!has){
     prompt=`Abre la liga ${esc(source.name)} para ganar sus cartas.`;
@@ -304,7 +317,7 @@ function carDetail(v,league) {
     prompt='Termina la competición antes de mejorar este coche.';
     action=btn('Continuar competición','data-league-page="home"',true);
   }else{
-    prompt=`Faltan ${cr(price-s.credits)} CR para mejorar.`;
+    prompt=`${shortCredits(price-s.credits)} para mejorar.`;
     action=btn('Carrera gratis · ganar CR',`data-league-quick data-pit-drive="${id}"`,true);
   }
   return `<div class="pit-split">
@@ -314,12 +327,12 @@ function carDetail(v,league) {
       <h1>${esc(carName(v.id))}</h1>
     </section>
     <section class="pit-block">
-      ${heading(owned?(need?`Nivel ${n} → ${n+1}`:'Nivel máximo'):'Desbloqueo gratis','')}
+      ${heading(owned?(need?g.name:'Piezas de rendimiento'):'Desbloqueo gratis','')}
       ${owned&&need?`<p>${['Motor · Aceleración +1,5 %','Transmisión · Fuerza de motor +0,5 %','Diferencial · Agarre +1,5 %','Suspensión · Respuesta +1,5 %'][n-1]}</p>`:''}
       ${need?`<div class="pit-between"><span>Cartas</span><b>${Math.min(cards,need)} / ${need}</b></div>${bar('Cartas para '+esc(carName(v.id)),cards,need)}`:''}
       ${need&&cards>need?`<p>Conservas ${cards-need} cartas para mejoras.</p>`:''}
       ${g.gate?.remaining?`<div class="pit-between"><span>Carreras con premio</span><b>${g.gate.count} / ${g.gate.goal}</b></div>${bar('Carreras',g.gate.count,g.gate.goal)}`:''}
-      ${price?`<div class="pit-stakes">${pair('Mejora',cost(price))}${pair('Saldo después',s.credits>=price?cr(s.credits-price)+' CR':'Saldo insuficiente')}</div>`:''}
+      ${price?`<div class="pit-stakes">${pair(g.name,g.quote)}${pair('Saldo después',s.credits>=price?cr(s.credits-price)+' CR':'Saldo insuficiente')}</div>`:''}
       ${prompt?`<p role="status">${prompt}</p>`:''}
       ${action}
       ${owned&&need&&!action.includes('data-league-quick')?btn('Carrera gratis con este coche',`data-league-quick data-pit-drive="${id}"`,false,'flag-checkered'):''}
@@ -427,7 +440,7 @@ function rankings(league,tracks,metric,trackFilter) {
   const tabs=[['xp','XP'],['times','Tiempos'],['cups','Copas'],['collection','Coches']];
   let body='';
   if(metric==='times'){
-    const rows=Object.values(s.recordDetails).filter(r=>trackFilter==='all'||r.trackId===trackFilter)
+    const rows=Object.values(s.recordDetails).filter(r=>r&&tracks.some(t=>t.id===r.trackId)&&(trackFilter==='all'||r.trackId===trackFilter))
       .sort((a,b)=>a.trackId.localeCompare(b.trackId)||a.time-b.time);
     body=`<label>Circuito<select data-ranking-track><option value="all">Todos los circuitos</option>${tracks.map(t=>`<option value="${esc(t.id)}" ${trackFilter===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
       ${rows.map(r=>`<div class="pit-between"><span>${esc(tracks.find(t=>t.id===r.trackId)?.name||r.trackId)}<small>${esc(carName(r.vehicleId))} · N${r.level}</small></span><b>${r.time.toFixed(3)} s</b></div>`).join('')||'<p>Aún no tienes tiempos aquí.</p>'}${btn('Elegir circuito','data-league-practice')}`;
@@ -447,6 +460,7 @@ export function renderLeague({league,page='home',tracks=[],ready=true,selection=
   const e=selection&&!car ? league.event(selection):null;
   const content=car?carDetail(car,league):e?eventDetail(e,league,tracks,ready)
     :page==='collection'?garage(league,favorites,folds)
+    :page==='chrono'?eventsPage(league,true)
     :page==='events'?eventsPage(league)
     :page==='rankings'?rankings(league,tracks,rankingMetric,rankingTrack)
     :page==='profile'?profile(league,roadId,journey):duel(league,ready,tracks);
@@ -488,10 +502,10 @@ export function finishPrize(league,r) {
   const title=r.license?'Licencia '+r.license:tie?'Empate':e?.kind==='challenge'?(r.medal?'Reto superado':'Inténtalo de nuevo')
     :r.rank===1?'¡Victoria!':r.rank?'Puesto '+r.rank+'.º':r.position===1?'¡Victoria!':'Puesto '+r.position+'.º';
   const progress=targets.map(g=>{
-    const how=g.actionable?(g.owned?'Mejora disponible':'Desbloqueo gratis')
+    const how=g.actionable?(g.owned?g.name+' · '+g.quote:'Desbloqueo gratis')
       :g.missing?('Faltan '+g.missing+(g.missing===1?' carta':' cartas'))
       :g.gate?.remaining?garageHint(g.gate)
-      :g.blocked?'En competición':!g.need?'Nivel máximo':'Faltan '+cr(g.price-s.credits)+' CR';
+      :g.blocked?'En competición':!g.need?'Cartas para el taller':shortCredits(g.price-s.credits);
     return `<section class="pit-award">
       <img class="prize-model" src="${esc(factoryImage(g.id))}" alt="">
       <div><b>${esc(carName(g.id))}</b><strong class="celebration-card-count">+${g.count} cartas</strong></div>
@@ -514,7 +528,7 @@ export function finishPrize(league,r) {
     ${cards.filter(c=>!c.id).map(c=>'<p>+'+c.count+' cartas en reserva · '+esc(c.reserve)+'</p>').join('')}`;
   const next=pick?.actionable?pick.id:null;
   const fee=e?league.quote(e.id).fee:0;
-  const action=next?(pick.owned?'Ver mejora':'Ver desbloqueo')
+  const action=next?(pick.owned?'Ver '+pick.name:'Ver desbloqueo')
     :!e?'Otra carrera gratis':s.run?.eventId===e.id?'Siguiente manga'
     :fee?(fee>s.credits?'Ver ligas':'Ver salida · '+cost(fee)):'Volver a competir';
   return {title,body,next,action};

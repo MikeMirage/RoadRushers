@@ -1,5 +1,9 @@
-// The four existing card milestones open a family each. Higher grades cost
-// credits only. Stock and previously purchased grades remain selectable.
+// One deck per model. A first install opens a family, later grades refine it.
+// Previously purchased grades and returning to stock never consume cards.
+export const UPGRADE_CARDS=[8,16,30,50];
+export const upgradeCardsFor=(s,id)=>s.welcome&&id===s.welcome.starter?[12,...UPGRADE_CARDS.slice(1)]:UPGRADE_CARDS;
+const refinement=[0,0,4,8];
+const equipment=[0,2,4,6];
 export const parts=[
  {key:'engine',name:'Motor',stat:'Aceleración',names:['Serie','Sport','Pro','Élite'],tone:'#216aff'},
  {key:'gears',name:'Transmisión',stat:'Salida',names:['Serie','Corta','Rally','Secuencial'],tone:'#a852ee'},
@@ -29,7 +33,8 @@ export function partOffer(state,id,i,grade,prices){
  const cost=grade<=slot.owned||i===0&&grade===1&&starterMotor(state,id)?0:Math.round(prices[i]*[0,1,1.5,2][grade]);
  const required=grade>slot.owned+1?parts[i].names[grade-1]
   :milestone&&i>(state.levels[id]||1)-1?parts[i-1].name:'';
- return {cost,required,milestone,installed:grade===slot.grade};
+ const cards=!cost?0:milestone?upgradeCardsFor(state,id)[i]:refinement[grade];
+ return {cost,cards,required,milestone,installed:grade===slot.grade};
 }
 // Percentages in tenths. Shorter ratios add launch force without increasing top speed.
 export const gain=(i,grade)=> (i===1?[0,5,8,10]:[0,15,20,25])[grade]||0;
@@ -46,6 +51,17 @@ export const performanceParts={
  brakes:[{}, {braking:3}, {braking:5}, {braking:7}]
 };
 // These are fitment IDs, never grades. Even Club allows the full choice.
+export const equipmentCards=(key,value)=>performanceParts[key]?.[value]?equipment[value]:0;
+export function remainingParts(s,id,allowed){
+ const grades=loadout(s,id).reduce((sum,slot)=>sum+refinement.slice(slot.owned+1).reduce((a,b)=>a+b,0),0);
+ const bought=new Set(s.equipment?.[id]||[]);
+ let total=grades;
+ for(const key of Object.keys(performanceParts)){
+  if(!allowed(key))continue;
+  for(let i=1;i<performanceParts[key].length;i++)if(!bought.has(key+'='+i))total+=equipmentCards(key,i);
+ }
+ return total;
+}
 export const tyreCompounds=[
  {name:'Serie',dry:0,wet:0,loose:0},
  {name:'Lluvia',dry:-2,wet:10,loose:-3},

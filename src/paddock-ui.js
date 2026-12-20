@@ -1,3 +1,4 @@
+import {usefulCardsLeft} from './economy-config.js';
 import {emblem} from './club-motion.js';
 import {clubIcon} from './club-ui.js';
 import {driverHeader} from './driver-home.js';
@@ -73,7 +74,7 @@ export function packSelection(league){
 }
 function store(league,vehicleId){
   const s=league.state,day=league.today(),sold=s.packDay>=day;
-  const full=league.level('coda')>=5;
+  const full=usefulCardsLeft(league.state,'coda')<pack.cards;
   return `<div class="pad-title"><h1>Tienda</h1></div>
     <div data-pack-panel>${packSelection(league)}</div>
     <h2>Oferta diaria</h2>

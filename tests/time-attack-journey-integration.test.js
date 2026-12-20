@@ -26,7 +26,8 @@ function harness(){
     foregroundLaunch:{capture:()=>1,interrupt:()=>calls.push('interrupt'),mayStart:()=>true},
     $:()=>({querySelector:()=>focus,classList:{remove:()=>{}},scrollTop:0}),
     readJourney:()=>({journey:{objective:{eventId:'second',kind:'finish'}}}),
-    timeAttackEvent:id=>['first','second'].includes(id)?{id}:null,
+    playerCourses:()=>[{id:'world-sahara'}],
+    timeAttackEvent:id=>['first','second'].includes(id)?{id,trackId:'world-sahara'}:null,
     createTimeAttackSettings:id=>({timeAttackEventId:id,vehicle:{id:'loaner'}}),
     refreshPlayground:()=>calls.push('refresh'),mountMetaBars:()=>calls.push('mount-meta-bars'),
     closeSetup:()=>{},clearPointers:()=>{},syncNavigation:()=>{},paintPreferences:()=>{},
@@ -38,12 +39,12 @@ function harness(){
   vm.runInContext(['isJourneyRoot','navigateJourney','continueTimeAttackJourney','openPreferences'].map(controller).join('\n'),context);
   return {context,calls};
 }
-test('Carrera is the sole root; four routes keep manual tracks and IA garage explicit',()=>{
+test('Carrera is the sole root and both old trial links now open the rally calendar',()=>{
   const {context:c}=harness();assert.equal(c.isJourneyRoot(),true);
-  for(const destination of ['tracks','garage','modes']){
+  for(const destination of ['tracks','trials','garage','modes']){
     c.navigateJourney(destination);assert.equal(c.isJourneyRoot(),false);
-    assert.equal(c.leaguePage,destination==='garage'?'collection':'time-attack');
-    if(destination!=='garage')assert.equal(c.journeyView,destination);
+    assert.equal(c.leaguePage,destination==='garage'?'collection':destination==='modes'?'time-attack':'chrono');
+    if(destination==='modes')assert.equal(c.journeyView,destination);
   }
   c.navigateJourney('career');assert.equal(c.isJourneyRoot(),true);
   c.leaguePage='home';assert.equal(c.isJourneyRoot(),false);
@@ -55,11 +56,11 @@ test('navigation invalidates pending preload and cannot accept unknown routes',(
   const count=calls.length;c.navigateJourney('unknown');assert.equal(calls.length,count);
   c.state='loading';c.navigateJourney('garage');assert.equal(calls.length,count);
 });
-test('Next stays in trials, launches the verified objective once and clears the result capability',()=>{
+test('Next stays in Crono, launches the verified objective once and clears the result capability',()=>{
   const {context:c,calls}=harness();c.state='finished';
   c.continueTimeAttackJourney();c.continueTimeAttackJourney();
   assert.equal(calls.filter(value=>value==='launch:second').length,1);
-  assert.equal(c.timeAttackNextEventId,null);assert.equal(c.journeyView,'trials');assert.equal(c.isJourneyRoot(),false);
+  assert.equal(c.timeAttackNextEventId,null);assert.equal(c.leaguePage,'chrono');assert.equal(c.isJourneyRoot(),false);
 });
 test('Next rejects stale, optional, invalid, cancelled and already-loading results',()=>{
   for(const configure of [
@@ -72,6 +73,14 @@ test('Next rejects stale, optional, invalid, cancelled and already-loading resul
     const {context:c,calls}=harness();c.state='finished';configure(c);c.continueTimeAttackJourney();
     assert.equal(calls.some(value=>value.startsWith('launch:')),false);
   }
+});
+test('a stale time trial cannot preload an archived track',async()=>{
+  const {context:c}=harness();
+  c.timeAttackEvent=()=>({id:'first',trackId:'puerto'});
+  c.preloadVehicles=()=>assert.fail('Archived race started');
+  vm.runInContext(controller('launchTimeAttack'),c);
+  await c.launchTimeAttack('first');
+  assert.equal(c.raceLaunching,false);
 });
 test('opening settings during real pending launch prevents the old preload from starting a session',async()=>{
   const {context:c,calls}=harness();let resolve;
