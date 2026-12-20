@@ -3,6 +3,7 @@
 const clamp=x=>Math.max(0,Math.min(1,x));
 const rearEngines=new Set(['c992','midori','stratos','turbine','kafer','buggy','dune',
   'jag','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro']);
+export const smokeOnset=.56;
 export const wheelZones=['wheelFL','wheelFR','wheelRL','wheelRR'];
 
 // The kick can saturate early or include speed along the wall. Only the
@@ -34,8 +35,15 @@ export function accumulateDamage(car,hit){
       add(wheelZones[(z<0?2:0)+(x>0?1:0)],amount);
     }else if(end>.24){
       const leak=damageAt(bodyImpact(hit));
-      if(rear===(z<0))add('engine',leak);
-      if(z<0&&v.powertrain?.engine!=='EV')add('exhaust',leak*(rear?.78:1));
+      // A substantial new hit can vent a saturated panel again. A scrape
+      // or an impact on another panel must not restart the plume.
+      const vent=(zone,value)=>{
+        add(zone,value);
+        if(wear[zone]>smokeOnset&&(!(prior?.[zone]>smokeOnset)||value>=.15))
+          wear[zone+'At']=car.damageTime;
+      };
+      if(rear===(z<0))vent('engine',leak);
+      if(z<0&&v.powertrain?.engine!=='EV')vent('exhaust',leak*(rear?.78:1));
     }
   }
   return Object.freeze(wear);

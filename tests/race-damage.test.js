@@ -105,6 +105,67 @@ test('smoke waits for substantial local wear and builds up gradually on both end
   }
 });
 
+test('a local leak fades out in simulation time, even after a replay cut or a rescue',()=>{
+  for(const z of [1,-1]){
+    const d=car(),tape=new RallyTape();
+    const now=()=>d.interpolated(1);
+    const sample=pose=>{
+      const fx=new DriftEffects(new Scene(),new Texture());
+      emitDamage(fx,damageEmitter(),pose,.2);
+      return fx.particles.slice(0,fx.smokeIndex);
+    };
+    const ticks=n=>{for(let i=0;i<n;i++)d.step(1/120,0,'track','clear',undefined,false,0);};
+    ticks(360); // The clock starts before the first leak.
+    hit(d,0,z);
+    const wear=d.wear;
+    tape.record(0,d);
+    const burst=sample(now());
+    assert.ok(burst.length>0&&burst.every(p=>p.fume&&p.duration<(z>0?.75:.58)));
+    ticks(120);
+    const fading=sample(now());
+    assert.ok(fading.length&&fading[0].opacity<burst[0].opacity);
+    tape.record(1,d);
+    ticks(90);
+    assert.equal(sample(now()).length>0,z>0,'exhaust clears before the engine');
+    ticks(90);
+    assert.equal(sample(now()).length,0);
+    assert.equal(d.wear,wear);
+    tape.record(2.5,d);
+    assert.ok(sample(tape.sample(.5)).length);
+    assert.equal(sample(tape.sample(2.4)).length,0);
+    d.rally.rescueHold={elapsed:2};
+    d.excursion(1/120);
+    assert.equal(sample(now()).length,0);
+    hit(d,.9,.2);
+    hit(d,0,z,.38);
+    assert.equal(sample(now()).length,0,'wheel hits and scrapes leave an old leak alone');
+    hit(d,0,z);
+    assert.ok(sample(now()).length,'a new hard hit can briefly vent a fully damaged part');
+  }
+});
+
+test('engine and exhaust bursts have independent clocks and leave no particles behind',()=>{
+  const d=car(),fx=new DriftEffects(new Scene(),new Texture());
+  const tick=n=>{
+    for(let i=0;i<n;i++){
+      for(let j=0;j<4;j++)d.step(1/120,0,'track','clear',undefined,false,0);
+      fx.update(1/30,d.interpolated(1),true,'asphalt',{});
+    }
+    return fx.particles.filter(p=>p.life>0&&p.fume);
+  };
+  hit(d,0,1);
+  assert.ok(tick(15).length);
+  tick(48);
+  hit(d,0,-1);
+  assert.ok(d.wear.exhaustAt>d.wear.engineAt);
+  assert.ok(tick(6).length);
+  const late=tick(26);
+  assert.ok(late.length&&late.every(p=>fx.colors[fx.particles.indexOf(p)*3]<.1));
+  assert.equal(tick(44).length,0);
+  assert.equal(d.wear.engine,1);
+  assert.equal(d.wear.exhaust,1);
+});
+
 test('a passing contact can kick the car without producing full engine and exhaust smoke',()=>{
   const a=car(),b=car();
   a.heading=b.heading=0;
