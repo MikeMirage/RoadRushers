@@ -16,7 +16,7 @@ export const schedules=[
 ];
 const checkpoints=[1,7,30,90,180,365];
 
-// Evaluate the approved reference independently of the game implementation.
+// Evaluate the historical race-count curve for comparison only.
 export function collectionPlan(schedule){
   const activeDaily=8,second=9,tenth=activeDaily*90,year=activeDaily*365;
   const yearCars=22;

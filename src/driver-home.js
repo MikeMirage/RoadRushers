@@ -58,13 +58,11 @@ export function motorCard(league,{primary=false,showMeter=true}={}){
 function milestone(league,m){
   const {trophy,level,next}=m;
   if(m.garage&&['duel','quick','event','week'].includes(m.kind)){
-    const {number,count,goal,remaining}=m.garage;
-    const hint=m.target?modelName(m.target.id)+' · '+(m.target.missing?m.target.count+' / '+m.target.need+' cartas':'Cartas completas'):
-      'Ver modelos y cartas';
+    const {target}=m;
     return `<button type="button" data-league-page="collection" class="pilot-next pilot-target">${emblem('garage',46)}<div>
-      ${badge('Coche '+number+' · Garaje')}
-      ${meter('Carreras con premio',Math.min(count,goal),goal)}
-      <small>${esc(remaining?hint:'Carreras completadas · '+hint)}</small>
+      ${badge('Coche '+(league.state.owned.length+1)+' · Garaje')}
+      ${target?meter(modelName(target.id)+' · Cartas',target.count,target.need):''}
+      <small>${target&&!target.missing?'Cartas completas':'Ver modelos y cartas'}</small>
     </div></button>`;
   }
   if(m.target&&['duel','quick','week'].includes(m.kind)){

@@ -8,7 +8,7 @@ import {starterMotor,loadout,parts,partOffer,aura,performanceParts} from './car-
 import {localDay,readCalendar,calendarFor,trophyPrize,prizeCar,deliverCar} from './club-calendar.js';
 import {VEHICLES} from './game-catalog.js';
 import {vehiclePowerClass,eligibleScore,garageScore,rangeLabel} from './vehicle-regulations.js';
-import {collectionMilestone,collectionFinishes,garageProgress,garageHint,usefulCardsLeft} from './economy-config.js';
+import {usefulCardsLeft} from './economy-config.js';
 import {League as LegacyLeague,EVENTS as OLD_EVENTS,licenseTier,nextLicense,LICENSES} from './league-legacy.js';
 import {LEAGUES,leagueById,acquisition,upgradeCardsFor,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible,FINISH_CARDS,DUEL_MASTERY} from './economy-config.js';
 export {licenseTier,nextLicense,LICENSES,LEAGUES,acquisition};
@@ -87,19 +87,17 @@ function clean(raw){
  s.ledger=Array.isArray(s.ledger)?s.ledger.slice(-200):[];s.telemetry=Array.isArray(s.telemetry)?s.telemetry.slice(-500):[];
  s.validFinishes=number(s.validFinishes);s.boxIndex=number(s.boxIndex);
  if(s.welcome){
-  // Credit old garages once, including models that already had full cards.
-  // Do not make a returning player replay the early milestones.
-  if(s.collectionCredit===undefined){
+  // Preserve unclaimed car prizes from saves predating the trophy change.
+  if(s.collectionCredit===undefined&&s.earnedTrophyCars===undefined){
    s.earnedTrophyCars={};
    for(const level of LEAGUES){
     if(!s.opened.includes(level.id)||s.claims['trophy-'+level.id]||s.mastery[level.id]<level.masteryCap)continue;
     const gift=prizeCar(s,level);
     if(gift)s.earnedTrophyCars[level.id]=gift;
    }
-   const earned=VEHICLES.filter(v=>!s.owned.includes(v.id)&&s.cards[v.id]>=acquisition(v.id).cards).length;
-   const covered=s.owned.length+earned+Object.keys(s.earnedTrophyCars).length;
-   s.collectionCredit=Math.max(0,collectionMilestone(covered)-collectionFinishes(s));
-  }else s.collectionCredit=number(s.collectionCredit);
+  }
+  s.earnedTrophyCars??={};
+  delete s.collectionCredit;
   refreshUnlocks(s);
   s.firstWeek=readFirstWeek(s);
  }
@@ -276,8 +274,6 @@ export class League {
  unlock(id){
   if(!validId(id)||this.owns(id))throw Error('Coche desconocido o ya desbloqueado');
   if((this.state.cards[id]||0)<acquisition(id).cards)throw Error('Faltan cartas para desbloquear');
-  const gate=garageProgress(this.state);
-  if(gate?.remaining)throw Error(garageHint(gate)+' para el siguiente coche.');
   return this.transaction(s=>{s.cards[id]-=acquisition(id).cards;const opened=[...s.opened];deliverCar(s,id);refreshUnlocks(s);return this.receipt(s,{id:uid(),type:'vehicle_unlocked',gift:id,credits:0,leagues:s.opened.filter(key=>!opened.includes(key)),balanceAfter:s.credits});});
  }
  fitComponent(id,i,grade){
