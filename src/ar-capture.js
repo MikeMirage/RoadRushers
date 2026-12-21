@@ -88,11 +88,13 @@ export function captureTools(garage,panel,surface,audio,notify){
   ui.className='ar-camera';
   ui.innerHTML=`<div class="ar-top">
       <button data-ar="back" aria-label="Volver al garaje">‹ Garaje</button>
+      <button data-ar="pin">Seguir</button>
       <button data-ar="table" aria-pressed="false">Solo mesa</button>
       <button data-ar="hide">Ocultar</button>
     </div>
     <div class="ar-bottom">
-      <div class="ar-hint" role="status">Toca para colocar · Pellizca para acercar</div>
+      <div class="ar-quality" role="status"></div>
+      <div class="ar-hint">Pellizca para acercar</div>
       <div class="ar-crew"><span>Ensayo</span>
         <button data-ar="wash">Lavado</button><button data-ar="engine">Motor</button>
       </div>
@@ -123,7 +125,7 @@ export function captureTools(garage,panel,surface,audio,notify){
     if(!on)pending=photo=false;
     if(!on&&preview&&garage.service===preview)garage.finishService();
     garage.resize();
-    if(on)hint.textContent='Toca para colocar · Pellizca para acercar';
+    if(on)hint.textContent='Pellizca para acercar';
   }
   function arm(value){
     armed=value;

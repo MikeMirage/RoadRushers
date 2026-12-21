@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
 import {miniature,tableScale} from '../src/pollenca-table.js';
-import {planeMotion,tableHit,trackTable} from '../src/table-tracking.js';
+import {planeMotion,tableHit,trackTable,tableFollower,tableQuality} from '../src/table-tracking.js';
 
 test('tabletop has independent scenery layers around the red SUV',()=>{
   const {root,car,parts}=miniature();
@@ -50,4 +50,39 @@ test('a textured surface moves the workshop, a featureless surface loses trackin
   b.data.set(a.data.subarray(0,-5),5);
   const m=trackTable(a,b);
   assert.ok(Math.abs(m.x-5/a.f)<.002&&Math.abs(m.y)<.002);
+});
+
+test('table quality separates dim light and missing surface texture',()=>{
+  const frame={w:176,h:220,data:new Uint8Array(176*220)};
+  assert.equal(tableQuality(frame),'Poca luz');
+  frame.data.fill(165);
+  assert.equal(tableQuality(frame),'Poca textura');
+});
+
+test('tracking holds tilt across darkness, missing detail and frame gaps, then ramps up',()=>{
+  const tilt={pitch:1.1,roll:0};
+  const frame={w:176,h:220,f:175,...tilt,data:new Uint8Array(176*220)};
+  let seed=221;
+  for(let i=0;i<frame.data.length;i++)frame.data[i]=(seed=seed*16807%2147483647)%256;
+  const follower=tableFollower();
+  let time=0;
+  const step=input=>follower.step(input,tilt,time+=60);
+  const acquire=()=>{
+    for(let i=0;i<4;i++)assert.equal(step(frame).motion,undefined);
+    const first=step(frame);
+    assert.equal(first.gain,.2);
+    assert.deepEqual(first.tilt,tilt);
+    assert.equal(first.motion.x,0);
+    for(let i=0;i<4;i++)step(frame);
+    assert.equal(step(frame).gain,1);
+  };
+  acquire();
+  for(const value of [12,135]){
+    const lost=step({...frame,roll:1,pitch:.32,data:new Uint8Array(frame.data.length).fill(value)});
+    assert.equal(lost.motion,undefined);
+    assert.equal(lost.tilt,undefined);
+    acquire();
+  }
+  time+=500;
+  acquire();
 });

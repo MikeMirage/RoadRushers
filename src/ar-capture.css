@@ -54,3 +54,17 @@ body:has(#garage-content.ar-auto) dialog.fit-show::backdrop{background:none}
   .ar-take :is(video,img){width:58%;float:left;max-height:67dvh}
   .ar-take .ar-share{width:38%}
 }
+#garage-content .ar-quality{font:700 12px/1.15 system-ui;background:#031326d9;border-radius:14px;padding:6px 10px;color:white}
+#garage-content.live-bay [data-signal]::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#88cbff;margin-right:6px}
+#garage-content.live-bay [data-signal=weak]::before{background:#ffc564}
+#garage-content.live-bay [data-signal=good]::before{background:#cefa54}
+#garage-content.live-bay .bay-tracking button:first-child{font-size:21px;padding:0}
+@media(max-width:460px){
+  #garage-content .ar-top{gap:3px}
+  #garage-content .ar-top button,#garage-content.live-bay .bay-tracking button{padding:6px 8px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+  .ar-quality{grid-column:1;grid-row:1}
+  .ar-shutters{grid-row:1/4}
+  #garage-content .ar-camera .ar-hint{display:none}
+}
