@@ -5,7 +5,7 @@ import { parts,partOffer } from './car-progression.js';
 import { routeStage,weekRace,lapLabel,shortTracks } from './first-week.js';
 import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass,eligibleScore } from './vehicle-regulations.js';
-import {garageProgress,leagueById} from './economy-config.js';
+import {leagueById} from './economy-config.js';
 import {rivalPilots} from './rival-identity.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
@@ -61,7 +61,7 @@ export function nextDrive(league,journey={}) {
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
   const destination=next?'Liga '+next.name:'Trofeo Mundial';
   const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
-  const garage=s.owned.length<VEHICLES.length?garageProgress(s):null;
+  const garage=!!s.welcome&&!s.testAccess&&s.owned.length>=2&&s.owned.length<VEHICLES.length;
   const board={level,next,points,trophy,destination,target,garage};
   const prices=freeRacePrizes(s);
   const quick=(why,label='Gana créditos')=>({...board,kind:'quick',title:label,why,
@@ -83,7 +83,7 @@ export function nextDrive(league,journey={}) {
     return {...board,kind:'trophy',title:'Trofeo de '+due.name,ref:due.id,car:p.gift,
       badge:'Dominio completo',why:'Has dominado la liga. Tu premio está listo.',reward:awardName(p),action:p.gift?'Recoger coche':'Recoger premio'};
   }
-  const ready=!garage?.remaining&&unlockCandidates(league)[0];
+  const ready=unlockCandidates(league)[0];
   if(ready){
     const second=!!target&&s.owned.length===1&&ready.id===target.id;
     return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,second,
@@ -126,13 +126,14 @@ export function nextDrive(league,journey={}) {
         then:firstCar?'Tu primer duelo en Club':'Rumbo a '+destination};
     }
   }
-  if(garage&&!garage.remaining&&!target){
+  // Keep Club races and recovery visible while the starter is being upgraded.
+  if(garage&&!target&&level.id!=='club'){
     const options=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
       .map(v=>collectionTarget(s,v.id)).sort((a,b)=>a.missing-b.missing);
     if(options.length){
       const {id,need,count,missing}=options[0];
       return {...board,kind:'target',car:id,ref:id,title:modelName(id),count,need,
-        badge:'Siguiente coche',why:'Ya has completado las carreras. Faltan '+missing+' cartas de este modelo.',
+        badge:'Siguiente coche',why:missing===1?'Falta 1 carta de este modelo.':'Faltan '+missing+' cartas de este modelo.',
         reward:'+'+FINISH_CARDS+' cartas al terminar',action:'Elegir como objetivo'};
     }
   }

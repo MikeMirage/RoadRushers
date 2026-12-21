@@ -22,22 +22,7 @@ export const acquisition=id=>({band:band(id),cards:{series:10,special:20,icon:40
 // Base rewards only. Boxes, invitations and livery bonuses are separate.
 export const FINISH_CARDS=2;
 export const DUEL_MASTERY=Object.freeze({win:12,finish:6});
-// Collection and sporting results advance independently. Only prize-bearing
-// finishes count after the four introductory races. No clock or daily limit.
-const anchor=9,tenth=720,year=2920;
-const exponent=Math.log((year-anchor)/(tenth-anchor))/Math.log((22-2)/(10-2));
-export function collectionMilestone(n){
- if(n<3)return 0;
- return anchor+Math.round((tenth-anchor)*((n-2)/8)**exponent);
-}
 export const collectionFinishes=s=>(s.validFinishes||0)+(s.cups?.welcome?.completions?4:0);
-export function garageProgress(s){
- if(!s.welcome||s.testAccess||s.owned.length<2)return null;
- const number=s.owned.length+1,goal=Math.max(0,collectionMilestone(number)-(s.collectionCredit||0));
- const count=collectionFinishes(s);
- return {number,goal,count,remaining:Math.max(0,goal-count)};
-}
-export const garageHint=g=>g.remaining===1?'Falta 1 carrera':'Faltan '+g.remaining+' carreras';
 export function collectionTarget(state,id){
  const count=state.cards[id]||0,need=acquisition(id).cards;
  if(state.owned.includes(id))return null;

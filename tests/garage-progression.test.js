@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY,LEAGUES} from '../src/league.js';
-import {garageProgress} from '../src/economy-config.js';
-import {nextDrive,freeGrid} from '../src/driver-journey.js';
+import {nextDrive} from '../src/driver-journey.js';
 import {carGoal,renderLeague,finishPrize} from '../src/league-ui.js';
 import {renderDriverHome} from '../src/driver-home.js';
 import {availableEligibleVehicles} from '../src/vehicle-regulations.js';
@@ -36,35 +35,28 @@ function sport(l){
     s.xp=900;s.cups.club={podium:true};});
 }
 
-test('a full deck is retained until the next garage milestone and one arrival consumes one slot',()=>{
+test('saved cards unlock multiple cars immediately, keeping surplus and credits',()=>{
   const {l,load}=fixture();
-  l.transaction(s=>{s.cards.coda=10;s.cards.kafer=10;});
-  assert.equal(garageProgress(l.state).count,9);
-  assert.equal(garageProgress(l.state).remaining,29);
+  l.transaction(s=>{s.cards.coda=9;});
   assert.equal(carGoal(l,'coda').actionable,false);
-  assert.throws(()=>l.unlock('coda'),/29 carreras/);
-  assert.equal(l.state.cards.coda,10);
-  assert.match(renderLeague({league:l,selection:'car:coda'}),/29 carreras/);
-  assert.match(renderDriverHome(l,{}),/Carreras con premio/);
-  assert.doesNotMatch(renderLeague({league:l,selection:'car:coda'}),/data-economy-unlock/);
-  for(const mode of ['practice','race']){
-    const a=l.begin('quick','fairwind',{...freeGrid('fairwind'),mode,laps:2});
-    settle(l,a);
-  }
-  assert.equal(garageProgress(l.state).count,9);
-  for(let i=0;i<28;i++)settle(l,l.begin('quick','fairwind',freeGrid('fairwind')));
-  assert.throws(()=>l.unlock('coda'),/1 carrera/);
-  const a=l.begin('quick','fairwind',freeGrid('fairwind'));
-  settle(l,a);
-  assert.equal(l.settle(a.id,{complete:true,lapTimes:[28]}),null);
+  assert.throws(()=>l.unlock('coda'),/Faltan cartas/);
+  l.transaction(s=>{s.cards.coda=13;s.cards.kafer=10;s.collectionCredit=0;});
   const again=load();
+  const {credits,validFinishes}=again.state;
   assert.equal(carGoal(again,'coda').actionable,true);
   assert.equal(nextDrive(again).kind,'unlock');
-  const before=again.state.credits;
+  const page=renderLeague({league:again,selection:'car:coda'});
+  assert.match(page,/data-economy-unlock="coda"/);
+  assert.doesNotMatch(page+renderDriverHome(again,{}),/Carreras con premio|29 carreras/);
   again.unlock('coda');
-  assert.equal(again.state.credits,before);
-  assert.equal(garageProgress(again.state).remaining,55);
-  assert.throws(()=>again.unlock('kafer'),/55 carreras/);
+  assert.throws(()=>again.unlock('coda'),/ya desbloqueado/);
+  again.unlock('kafer');
+  const saved=load();
+  assert.ok(saved.owns('coda')&&saved.owns('kafer'));
+  assert.equal(saved.state.cards.coda,3);
+  assert.equal(saved.state.cards.kafer,0);
+  assert.equal(saved.state.credits,credits);
+  assert.equal(saved.state.validFinishes,validFinishes);
 });
 test('calendar, trophies and full cup contracts pay cards without granting extra cars',()=>{
   const {l,advance}=fixture();
@@ -80,9 +72,9 @@ test('calendar, trophies and full cup contracts pay cards without granting extra
   assert.throws(()=>l.claimTrophy('club'));
   for(let i=0;i<3;i++)settle(l,l.begin('club','fairwind'));
   assert.ok(l.state.cards.apex>=20);
-  assert.throws(()=>l.unlock('apex'),/carreras/);
   assert.equal(l.state.owned.length,2);
-  assert.equal(garageProgress(l.state).count,14);
+  l.unlock('apex');
+  assert.ok(l.owns('apex'));
   assert.doesNotMatch(finishPrize(l,{cards:[{id:'coda',count:2}],credits:0,position:1}).body,/Faltan -/);
 });
 test('new surplus cards stay in their rarity, preserving existing cards and total award',()=>{
@@ -105,6 +97,7 @@ test('legacy rally saves keep completed decks and migration does not repeat on r
   const {l,db,load}=fixture();
   const old=structuredClone(l.state);
   delete old.collectionCredit;
+  delete old.earnedTrophyCars;
   old.cards.coda=10;
   old.cards.bambino=10;
   db.setItem(LEAGUE_KEY,JSON.stringify(old));
@@ -114,13 +107,13 @@ test('legacy rally saves keep completed decks and migration does not repeat on r
   load().unlock('bambino');
   const again=load();
   assert.equal(again.state.owned.length,4);
-  assert.equal(garageProgress(again.state).count,9);
-  assert.equal(garageProgress(again.state).remaining,73);
+  assert.ok(again.owns('coda')&&again.owns('bambino'));
 });
 test('an outstanding trophy from a pre-curve save keeps its original car once',()=>{
   const {l,db,load}=fixture();
   const old=structuredClone(l.state);
   delete old.collectionCredit;
+  delete old.earnedTrophyCars;
   old.mastery.club=40;
   db.setItem(LEAGUE_KEY,JSON.stringify(old));
   const migrated=load();

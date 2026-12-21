@@ -32,7 +32,7 @@ export const inWelcome=s=>Boolean(s.welcome&&!s.welcome.parked&&s.welcome.step!=
 export const openInProgress=w=>!!w?.paid&&['open1','open2','open3'].includes(w.step);
 const canPark=w=>w.step==='invite'||openInProgress(w);
 export function beginNewDriver(s){
-  s.owned=[];s.credits=0;s.levels={};s.collectionCredit=0;
+  s.owned=[];s.credits=0;s.levels={};s.earnedTrophyCars={};
   s.welcome={version:2,starter:welcomeCars[0],step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
   // The welcome championship replaces the older instant Borough bonus.
   s.claims.firstContract=true;
