@@ -3,7 +3,7 @@ import {openInProgress} from './rally-welcome.js';
 import {garageIcon} from './garage-icons.js';
 import {modelCards,partPrice} from './garage-price-ui.js';
 import {packExtras} from './season.js';
-import {scoreLabel,carTone,carBand,aura,parts,starterMotor} from './car-progression.js';
+import {scoreLabel,performanceBands,carBand,aura,parts,starterMotor} from './car-progression.js';
 import {competitionCrest,duelShot,leagueArt,leagueCrest as crest,leagueLabel} from './league-art.js';
 import {rankCard,promotion} from './driver-rank.js';
 import {teamPicker,teamMark} from './team-liveries.js';
@@ -249,6 +249,22 @@ function eventDetail(e,league,tracks,ready) {
     </section></aside></div>`;
 }
 
+// Each class keeps its performance hue even as the highlight moves.
+const foilInks={
+  C:['#419aff','#62c4ff','#a7e4ff','#599eff'],
+  B:['#26cba9','#42e2db','#92f9e6','#3be1a0'],
+  A:['#ad77ff','#cf92ff','#ebc9ff','#ac86ff'],
+  S:['#ff575e','#ff7c62','#ffbc99','#ff576d'],
+  'S+':['#ffa328','#ffce46','#fff29a','#ffb231']
+};
+const foilDefs=performanceBands.map(({name,min})=>{
+  const [base,mid,glint,end]=foilInks[name];
+  return `<linearGradient id="garage-ink-${min}" x1="0" y1="0" x2="1" y2=".65" spreadMethod="reflect">
+    <stop stop-color="${base}"/><stop offset=".36" stop-color="${mid}"/>
+    <stop offset=".55" stop-color="${glint}"/><stop offset="1" stop-color="${end}"/>
+  </linearGradient>`;
+}).join('');
+
 function foilMark(kind,value){
   const right=kind==='rating';
   return `<svg class="car-${kind}" aria-hidden="true"><text x="${right?'100%':'0'}" y=".84em" text-anchor="${right?'end':'start'}">${value}</text></svg>`;
@@ -274,7 +290,7 @@ function vehicleCard(v,league,index,level) {
   const locked=!g.owned&&!g.actionable;
   const surface=!locked
     ?`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`:'';
-  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${!locked?carTone(level):'#000'}" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
+  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${band.color};--car-ink:url(#garage-ink-${band.min})" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
     <span class="pit-car-art"${!locked?'':' data-locked'}>${surface}${foilMark('class',band.name)}${foilMark('rating',level)}${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',locked)}</span>
     <strong>${esc(carName(v.id))}</strong>
     <small class="${g.missing?'card-progress':'pit-inventory'}">${locked?garageIcon('lock',16):''}${garageIcon('card',18)}<span data-card-count>${g.missing?g.cards+'/'+g.need:counter}</span></small>
@@ -332,12 +348,7 @@ function garage(league,favorites,folds) {
   const extras=Object.keys(packExtras).filter(k=>s.packItems?.[k]===true);
   return `<div class="pit-heading"><h1>Garaje</h1>
     <prl-foil-light>
-      <svg width="0" height="0" aria-hidden="true"><defs>
-        <linearGradient id="garage-ink" x1="0" y1="0" x2="1" y2=".65" spreadMethod="reflect">
-          <stop stop-color="#39bbef"/><stop offset=".36" stop-color="#42e2db"/>
-          <stop offset=".55" stop-color="#92f9e6"/><stop offset="1" stop-color="#3be1a0"/>
-        </linearGradient>
-      </defs></svg>
+      <svg width="0" height="0" aria-hidden="true"><defs>${foilDefs}</defs></svg>
     </prl-foil-light>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
     ${extras.length?`<div class="garage-drops"><small>Disponibles en Customizar</small>
       ${extras.map(k=>`<span data-pack-part="${k}">${packExtras[k]}</span>`).join('')}</div>`:''}

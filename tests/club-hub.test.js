@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES} from '../src/league.js';
 import {clubOverview,renderLeague,finishPrize,freeRaceCards} from '../src/league-ui.js';
+import {performanceBands,carBand} from '../src/car-progression.js';
 import {VEHICLES} from '../src/game-catalog.js';
 
 const fresh=()=>new League({getItem(){return null;},setItem(){}});
@@ -103,6 +104,23 @@ test('the grid previews the total including the welcome bonus or the fifth finis
     const a=league.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'});
     const r=league.settle(a.id,{complete:true,lapTimes:[28],position:2,racers:[]});
     assert.equal(r.cards.reduce((n,c)=>n+c.count,0),total);
+  }
+});
+
+test('the garage shares a distinct ink palette per performance band, including locked cars',()=>{
+  const html=renderLeague({league:fresh(),page:'collection'});
+  const palettes=new Set();
+  for(const {min} of performanceBands){
+    const defs=html.split(`id="garage-ink-${min}"`)[1].split('</linearGradient>')[0];
+    palettes.add(defs.match(/stop-color="#[a-f0-9]{6}"/g).join());
+  }
+  assert.equal(palettes.size,performanceBands.length);
+  const cards=html.split('class="pit-entry"').slice(1);
+  assert.equal(cards.length,VEHICLES.length);
+  for(const card of cards){
+    const level=Number(card.match(/class="car-rating"[^>]*><text[^>]*>([0-9]+)/)[1]);
+    const band=carBand(level);
+    assert.ok(card.includes(`--car-tone:${band.color};--car-ink:url(#garage-ink-${band.min})`));
   }
 });
 

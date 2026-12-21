@@ -287,7 +287,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const cards=roster.map(v=>{
       const g=carGoal(league,v.id);
       const level=garageScore(league.state,v);
-      return `<button type="button" style="--car-tone:${g.owned?carTone(level):'#000'}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
+      return `<button type="button" style="--car-tone:${carTone(level)}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
         <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
         <span>${g.owned?'':garageIcon('lock',12)+'<i class="sr-only">Bloqueado · </i>'}${esc(modelName(v.id))}</span>
         <small>${scoreLabel(level)+(developer?'':' · '+garageIcon('card',14)+g.cards+(g.need&&g.missing?' / '+g.need:'')+'<i class="sr-only"> cartas</i>')}</small>

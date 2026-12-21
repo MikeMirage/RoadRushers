@@ -232,13 +232,19 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
   }
 }
 
-/* The colour belongs to the installed build. Locked cars use a neutral backdrop. */
+/* The colour belongs to the installed build. Locked cars retain a darker shade of their class. */
 #playground-hub .pit-hub .pit-car-art,#garage-content .bay-strip button[data-bay-car]{
   position:relative;background:linear-gradient(119deg,#ffffff10 12%,transparent 12% 85%,#ffffff0c 85%),
     radial-gradient(ellipse at 55% 79%,color-mix(in srgb,var(--car-tone),white 26%),var(--car-tone) 52%,#10142b 122%);
 }
-#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{background:radial-gradient(ellipse at 50% 70%,#43464c,#1b1c20)}
-#garage-content .bay-strip [data-locked] :is(span,small):not(.club-icon){background:#292b30;color:#e1e3e7}
+#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--car-tone) 52%,#313640),
+    color-mix(in srgb,var(--car-tone) 23%,#10121a) 80%)
+}
+#garage-content .bay-strip [data-bay-car] small:not(.club-icon){
+  color:color-mix(in srgb,var(--car-tone),white 42%)
+}
+#garage-content .bay-strip [data-locked] :is(span,small):not(.club-icon){background:#292b30}
 .bay-strip .garage-icon-lock{vertical-align:-.05em;margin-right:3px}
 .dev-card [data-dev-pick] b.car-rating,.race-car-card small b.car-rating,.bay-info b.car-rating{
   font:italic 900 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.015em;
@@ -265,7 +271,7 @@ prl-foil-light:not(:has(button)){position:absolute}
   position:absolute;z-index:1;width:2.4em;height:1em;overflow:visible;
   font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:.005em;
   font-variant-numeric:tabular-nums;pointer-events:none;
-  fill:url(#garage-ink) #54e6cf;fill-opacity:.9;
+  fill:var(--car-ink) var(--car-tone);fill-opacity:.9;
   filter:drop-shadow(0 1px 1px #031426e6) drop-shadow(0 0 3px #06163280)
 }
 #playground-hub .pit-hub .pit-car-art svg.car-class{
@@ -277,6 +283,7 @@ prl-foil-light:not(:has(button)){position:absolute}
 }
 #playground-hub .pit-hub .pit-car-art em{right:auto;left:5px}
 /* Keep the class colour on the artwork and edge, with a quiet label below. */
+#garage-content .bay-info b.car-rating{color:color-mix(in srgb,var(--band),white 35%)}
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]{
   background:linear-gradient(to top,#121926,#233047 70px);
   color:#edf3ff;box-shadow:inset 0 -2px #070c1633

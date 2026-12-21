@@ -113,12 +113,12 @@ customElements.define('prl-car-foil',class extends HTMLElement{
 reduced.addEventListener('change',wake);
 document.addEventListener('visibilitychange',wake);
 
-// One moving ink gradient for all class and score fills, including locked cars.
+// One shared light for all class and score fills, including locked cars.
 // Only physical tilt invalidates the cached backgrounds between automatic sweeps.
 let permission;
 customElements.define('prl-foil-light',class extends HTMLElement{
   connectedCallback(){
-    const ink=this.querySelector('linearGradient');
+    const inks=this.querySelectorAll('linearGradient');
     const sensor=window.DeviceOrientationEvent;
     let button,interval,baseline,target=0,angle;
     const tilt=e=>{
@@ -141,13 +141,13 @@ customElements.define('prl-foil-light',class extends HTMLElement{
       const prev=uniforms.tilt.value;
       if(Math.abs(target-prev)>.018)update(prev+.28*(target-prev));
       const shift=.36*Math.sin(performance.now()*.00085)+.62*uniforms.tilt.value;
-      ink.setAttribute('gradientTransform',`translate(${shift.toFixed(3)} 0)`);
+      for(const ink of inks)ink.setAttribute('gradientTransform',`translate(${shift.toFixed(3)} 0)`);
     };
     const pause=()=>{
       clearInterval(interval);
       window.removeEventListener('deviceorientation',tilt);
       angle=undefined;target=0;update(0);
-      ink.removeAttribute('gradientTransform');
+      for(const ink of inks)ink.removeAttribute('gradientTransform');
       button?.remove();
     };
     const sync=()=>{
