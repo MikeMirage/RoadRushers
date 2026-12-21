@@ -5,11 +5,19 @@ import { parts,partOffer } from './car-progression.js';
 import { routeStage,weekRace,lapLabel,shortTracks } from './first-week.js';
 import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass,eligibleScore } from './vehicle-regulations.js';
-import {garageProgress} from './economy-config.js';
+import {garageProgress,leagueById} from './economy-config.js';
+import {rivalPilots} from './rival-identity.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
 export function modelName(id){return model(id)?.name||'Coche sorpresa';}
 export const currentLevel=s=>LEAGUES.filter(l=>s.opened.includes(l.id)).at(-1)||LEAGUES[0];
+// A driver's league follows them to the finish. AI difficulty is race-specific.
+export function pilotLeague(state,{isPlayer,name}){
+  if(isPlayer)return state?.opened?.length?currentLevel(state):null;
+  const pilot=rivalPilots.find(p=>p.name===name);
+  return pilot?leagueById(pilot.leagueId):null;
+}
+
 export const awardName=p=>p.gift?modelName(p.gift):p.credits?p.credits+' CR':'+'+p.cards+' cartas';
 
 // The learner uses the normal free-race contract. No alternate rewards or saves.

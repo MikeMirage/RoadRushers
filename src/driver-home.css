@@ -338,7 +338,7 @@ body[data-lesson=brake][data-touch-mode=buttons] #touch-steering button:not(.pre
 .bay.latest{border-color:#c6f34f;background:linear-gradient(#162d3e,#54704c)}
 .bay.latest b{position:absolute;right:2px;top:-7px;color:#0a192c;background:#cfff65;padding:1px 5px;text-transform:uppercase;border-radius:4px;font-size:10px}
 .pilot-dialog .added{font-size:14px}
-.pilot-dialog button[data-prize-garage],.pilot-dialog button[data-prize-result]{background:transparent;border:none;color:#c6e0f6}
+.pilot-dialog button[data-prize-garage]{background:transparent;border:none;color:#c6e0f6}
 body.settling-run #pause-overlay,body:has(dialog.pilot-dialog[open]) #result-overlay{visibility:hidden!important}
 body dialog.pilot-dialog.finish-beat{background:transparent;box-shadow:none;border-color:transparent}
 body dialog.pilot-dialog.finish-beat::backdrop{background:linear-gradient(#03112033,#020b1685);backdrop-filter:none}

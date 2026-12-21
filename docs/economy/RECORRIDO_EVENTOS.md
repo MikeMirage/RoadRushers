@@ -20,11 +20,14 @@ Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posicio
 | Recorrido | Comprobación |
 |---|---|
 | Primer duelo | Interrumpir la guía, la cuenta atrás y después la carrera. Se conserva la selección. Sin llegada no hay coche ni cobro |
+| Invitación inicial | NOVA.7 y Liga Club quedan a la izquierda. Al elegir Silver S15 el rival lleva Borough K C 248. Al elegir Borough K lleva Silver S15 B 286. La tarjeta abre la parrilla y volver conserva el préstamo |
 | Parrilla de bienvenida | Cambiar de préstamo, abrir Parrilla, volver y correr. El rival, el modelo y la puntuación deben coincidir. Ganar da P3 y perder da P6 en la parrilla de ocho |
 | Identidad de los pilotos | En duelo, parrilla de ocho, reto semanal y copa, comprobar a 320 y 390 px que cada liga queda junto al piloto y el modelo junto a su coche. Verificar con XP alto y solo Club abierto que sigue indicando Liga Club |
 | Parrilla de liga | Consultar el coche y el emblema de la IA antes de aceptar. Salir cuesta 0 CR. Al confirmar y al reanudar se mantienen piloto y modelo y solo se cobra una entrada |
 | Parrilla de la semana | Consultar y cerrar sin alterar la partida. En la salida 3D, el nombre sigue al coche al cambiar de plano. En la vista 2D respeta el giro de la cámara y el espacio de la cuenta atrás |
 | Meta del duelo | El resumen en 2D identifica al rival sin abrir la pestaña Parrilla. Una retirada y un empate no anuncian una victoria. En 3D la repetición muestra el tiempo del rival cuando cruza la línea |
+| Recuperación tras dos derrotas | Con 60 CR, salir de una carrera gratuita y volver a entrar sin cobro. Un tercer puesto da 90 CR en Club. Desde el tiempo de llegada, Ver resultados abre el informe aunque la lista de premios ocupe más de una pantalla. En Parrilla, Mika mantiene Liga Bosque al correr con dificultad Club. Volver conserva 150 CR |
+| Segundo coche | Con 199 CR y ocho cartas, o 200 CR y siete cartas, no se ofrece Motor Sport. Con 200 CR y ocho cartas se puede cancelar sin gasto o instalar y probar gratis. En la parrilla sale C 251 para el Borough K o B 289 para el Silver S15 |
 | Primer duelo de Liga Club tras la bienvenida | Preparar duelo abre la selección de coche. La escudería se edita en Perfil. Salir desde el selector o la parrilla mantiene el saldo. Confirmar la salida descuenta 100 CR una sola vez |
 | Regreso después del oro | D7 ofrece el reto del oasis y D8 vuelve al objetivo deportivo. Con dos coches y sin duelos previos se puede preparar Club desde Competir o Modos sin abrir el editor ni otra invitación |
 | Motor Sport | Salir sin instalar, volver, instalar y aceptar. El perfil de prueba conserva sus 700 CR y las 12 cartas del primer coche |

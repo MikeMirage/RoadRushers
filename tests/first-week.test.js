@@ -10,7 +10,7 @@ import {League,LEAGUE_KEY} from '../src/league.js';
 import {welcomeAction,welcomeView} from '../src/rally-welcome.js';
 import {renderRallyWelcome} from '../src/rally-welcome-ui.js';
 import {driverPlan,freeGrid} from '../src/driver-journey.js';
-import {renderDriverHome,prizeActions} from '../src/driver-home.js';
+import {renderDriverHome,prizeHeading,prizeActions} from '../src/driver-home.js';
 import {finishPrize} from '../src/league-ui.js';
 import {routeStage,weekRace,prepareWeekRace} from '../src/first-week.js';
 import {collectionFinishes} from '../src/economy-config.js';
@@ -36,6 +36,16 @@ function profile(starter='fairwind',open=true){
   }
   return {league,load,store,advance:(d=1)=>day+=d};
 }
+
+test('the finish time leads directly to results even before a long reward list',()=>{
+  const timed=prizeHeading({eventBonus:100},'Puesto 3.º',{complete:true,totalTime:97.84});
+  assert.match(timed,/Evento completado[^]*?Puesto 3.º[^]*?<button type="button" data-prize-result>[^]*?1:37\.84[^]*?Ver resultados/);
+  assert.equal(timed.match(/data-prize-result/g)?.length,1);
+  const dnf=prizeHeading({rank:2,finished:true},'Copa <test>',{complete:false,totalTime:27});
+  assert.match(dnf,/Clasificación final[^]*?Copa &lt;test&gt;[^]*?Ver resultados/);
+  assert.doesNotMatch(dnf,/0:27|Tiempo /);
+  assert.doesNotMatch(prizeHeading({},'Copa',null),/data-prize-result/);
+});
 
 function result(a,position=a.count,time=31){
   const racers=Array.from({length:a.count-1},(_,i)=>({id:'rival-'+i,isPlayer:false}));
