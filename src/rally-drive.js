@@ -13,7 +13,7 @@ import { AutoBox } from '../studio/p2/gearbox.js';
 import { rockFloor } from './rally-stone.js';
 import { resolveBoulders } from './rally-boulders.js';
 import { DriveModel, LapTracker as CircuitTimer } from './physics.js';
-import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, WATER_SECONDS, HOLD_SECONDS, bankHeight, smoothStep, stageType } from './rally-stage.js';
+import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, WATER_SECONDS, HOLD_SECONDS, bankHeight, smoothStep, stageType, rallyDrivingSurface } from './rally-stage.js';
 
 // Project the previous momentum onto the new tangent. Drive and braking
 // impulses share the finite grip available on the slope. Gravity still
@@ -122,9 +122,20 @@ class RaceDrive extends DriveModel {
       this.impaired=impairedVehicle(this.vehicle,wear.severity);
     this.wear=wear;
   }
+  drivingSurface(id){
+    const g=this.road.forest,terrain=g?.branch?g.surface:id;
+    if(this.homologated||g?.wood)return terrain;
+    return rallyDrivingSurface(this.rally?.type,terrain);
+  }
   contactSurface(surface,dt,activeSurface,weather){
     let wet=weather===WEATHER.rain;
-    if(this.road.forest){
+    const terrain=this.road.forest?.branch?this.road.forest.surface:activeSurface;
+    if(this.drivingSurface(activeSurface)!==terrain){
+      // Use the entire Sahara contact, including on the wet sections of
+      // Brazil. Regional water still renders. Global weather is applied once.
+      surface=SURFACES.asphalt;
+      activeSurface='sand';
+    }else if(this.road.forest){
       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
       const water=sheltered?0:forestWeather(this.rally.forestTime,g.japan,g.brasil,progress,g.iceland,g.mallorca).water;
       const m=this.circuit.length*progress;
@@ -151,14 +162,14 @@ class RaceDrive extends DriveModel {
   stepHandling(dt,input,surface,weather,activeSurface,pace,throttle){
     surface=this.contactSurface(snowSurface(this,surface),dt,activeSurface,weather);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
-    return super.stepHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);
+    return super.stepHandling(dt,input,surface,weather,this.drivingSurface(activeSurface),pace,throttle);
   }
   stepLegacyHandling(dt,input,surface,weather,activeSurface,pace,throttle){
     surface=this.contactSurface(snowSurface(this,surface),dt,activeSurface,weather);
     if(this.reversing)return this.stepReverse(dt,input,surface,weather,throttle);
     const pedal=this.brake;
     this.brake*=this.vehicle.brakePower??1;
-    try{return super.stepLegacyHandling(dt,input,surface,weather,this.road.forest?.branch?this.road.forest.surface:activeSurface,pace,throttle);}
+    try{return super.stepLegacyHandling(dt,input,surface,weather,this.drivingSurface(activeSurface),pace,throttle);}
     finally{this.brake=pedal;}
   }
   stepReverse(dt,input,surface,weather,pedal){
