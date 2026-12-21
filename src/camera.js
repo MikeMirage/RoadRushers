@@ -185,9 +185,9 @@ export class CameraRig {
         const cathedral=reveal(s.seu-66,s.seu+20,s.seu+56,s.seu+151);
         const stream=reveal(s.riera+12,s.riera+83,s.riera+202,s.baluard-31);
         const port=reveal(0,43,96,181);
-        sea=1.11*cathedral+.84*port+.43*stream+.57*reveal(s.born-35,s.born+50,s.born+107,s.born+205);
-        pan=-.17*stream-.265*port;
-        wide=14*cathedral+6*port+3*stream;
+        sea=1.11*cathedral+0.967*port+.43*stream+.57*reveal(s.born-35,s.born+50,s.born+107,s.born+205);
+        pan=-.17*stream-0.112*port;
+        wide=14*cathedral+13*port+3*stream;
       }else if(s.soller){
         const tram=reveal(s.soller-53,s.soller+31,s.soller+78,s.soller+136);
         const cove=reveal(s.foradada-85,s.foradada,s.foradada+84,s.foradada+157);
@@ -199,6 +199,8 @@ export class CameraRig {
         wide=9*olives+10*tram+7*chapel+10*cove+6*reveal(s.coll-69,s.coll+43,s.port-183,s.port-60);
         pan=.092*cove-.093*tram;
       }else{
+        // In the port, leave room for the façades first, then the beach.
+        const moll=reveal(4,38,64,119),shore=reveal(68,119,147,204);
         const tower=reveal(s.albercutx-91,s.albercutx-22,s.albercutx+61,s.albercutx+118);
         const inlet=reveal(s.baixada+61,s.baixada+121,s.baixada+170,s.baixada+235);
         const cape=reveal(s.meta-73,s.meta+10,circuit.length,circuit.length+53);
@@ -206,8 +208,8 @@ export class CameraRig {
         const cliffs=reveal(s.colomer-80,s.colomer+5,s.colomer+65,s.colomer+141);
         sea=.804*inlet+.72*reveal(7,46,123,203)+.69*cliffs+1.018*tower+.83*sunset+1.065*cape;
         bore=reveal(s.fumat-4,s.fumat+51,s.fumat+168,s.fumat+234);
-        wide=14*inlet+9*tower+12*cape+8*sunset+8*cliffs;
-        pan=-.264*inlet-.12*cape-.08*tower+.075*cliffs-.13*reveal(7,46,123,203)-.10*sunset;
+        wide=13*moll+12*shore+14*inlet+9*tower+12*cape+8*sunset+8*cliffs;
+        pan=.182*moll-.143*shore-.264*inlet-.12*cape-.08*tower+.075*cliffs-.13*reveal(7,46,123,203)-.10*sunset;
       }
     }
     const yaw=this.travelHeading+pan-.29*stone+.324*launch+.16*mill-.11*boat+.056*fuji+.132*sea+.195*falls;

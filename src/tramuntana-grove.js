@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {frondMaterial,islandFoliage,woodlandFloor,woodlandTree,broadleafGeometry} from './biome-foliage.js';
+import {frondMaterial,islandFoliage,woodlandTree,broadleafGeometry} from './biome-foliage.js';
 import {rallyAnchor} from './rally-anchors.js';
 
 const tau=Math.PI*2;
@@ -55,7 +55,7 @@ function treeModel(olive,bare){
   }
   // Bent, intersecting leaf sprays with skylight-biased normals.
   function crown(center,a,r,h){
-    for(let j=0;j<(olive?4:6);j++){
+    for(let j=0;j<(olive?3:6);j++){
       const t=a+j*2.4,s=Math.sin(t),c=Math.cos(t),lz=j===0?-.51:-.21;
       for(let i=0;i<3;i++){
         const k=pos.length/3,y=h*(i===1?.49:i===0?-.33:-.51),d=r*(lz+i*.58);
@@ -71,21 +71,21 @@ function treeModel(olive,bare){
   }
   const base=new T.Vector3(0,-.75,0),knee=new T.Vector3(olive?.29:-.09,olive?.82:1.84,.14);
   const fork=new T.Vector3(-.1,olive?1.83:3.41,-.05);
-  branch(base,knee,olive?.63:.34,olive?.44:.31,7);
-  branch(knee,fork,olive?.45:.33,olive?.34:.24,6);
+  branch(base,knee,olive?.63:.34,olive?.44:.31,olive?5:7);
+  branch(knee,fork,olive?.45:.33,olive?.34:.24,olive?5:6);
   if(olive)for(let i=0;i<4;i++){
-    branch(new T.Vector3(.87*Math.sin(1.6*i),-.3,.84*Math.cos(i*1.6)),knee,.24,.13);
+    branch(new T.Vector3(.87*Math.sin(1.6*i),-.3,.84*Math.cos(i*1.6)),knee,.24,.13,3);
   }
   function end(v,a,r,h){
     return v.clone().add(new T.Vector3(Math.sin(a)*r,h,Math.cos(a)*r));
   }
   for(let i=0;i<6;i++){
     const a=i*2.4,mid=end(fork,a,.92+.33*Math.cos(i),olive?.54+.22*i:1.11+.36*i);
-    branch(fork,mid,olive?.255:.155,olive?.148:.091);
+    branch(fork,mid,olive?.255:.155,olive?.148:.091,olive?3:4);
     const tip=end(mid,a+.52,.66+.27*Math.sin(i),olive?.41:.83);
-    branch(mid,tip,olive?.157:.094,.068);
-    if(!bare)crown(tip,a,olive?1.69:2.14,olive?1.29:1.77);
-    for(const sign of [-1,1]){
+    branch(mid,tip,olive?.157:.094,.068,olive?3:4);
+    if(!bare)crown(tip,a,olive?1.84:2.14,olive?1.42:1.77);
+    for(const sign of olive?[i%2?1:-1]:[-1,1]){
       const twig=end(tip,a+sign*.92,.73,olive?.36:.96);
       branch(tip,twig,.068,.026,3);
       if(!olive){
@@ -100,6 +100,83 @@ function treeModel(olive,bare){
   geometry.setIndex(idx);geometry.normalizeNormals();return geometry;
 }
 
+// A windswept crown for the ridges. The bole and forks use three sides
+// and the leaf fans share the near trees' atlas. These silhouettes cost
+// under half as many triangles as the rounded broadleaf at the roadside.
+function ridgePine(){
+  const pos=[],uv=[],norm=[],idx=[],light=[];
+  function vertex(p,u,v,n,k){
+    pos.push(p.x,p.y,p.z);uv.push(u,v);norm.push(...n);light.push(k,k,k);
+  }
+  const v=(x,y,z)=>new T.Vector3(x,y,z);
+  function branch(a,b,w,h){
+    const axis=b.clone().sub(a).normalize();
+    const u=v(0,0,1).cross(axis).normalize(),z=axis.clone().cross(u);
+    for(let i=0;i<=3;i++){
+      const l=pos.length/3,t=tau*i/3;
+      const n=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(z,Math.sin(t));
+      vertex(a.clone().addScaledVector(n,w),.02+.07*i,.76,n.toArray(),.76);
+      vertex(b.clone().addScaledVector(n,h),.02+.07*i,.99,n.toArray(),1.17);
+      if(i)idx.push(l-2,l,l+1,l-2,l+1,l-1);
+    }
+  }
+  const fork=v(-.23,2.91,.05);
+  branch(v(.36,-3.94,-.31),fork,.39,.21);
+  for(let i=0;i<3;i++){
+    const a=tau*i/3,r=1.17+.21*i;
+    const tip=v(r*Math.sin(a),4.13+.42*i,r*Math.cos(a));
+    branch(fork,tip,.18,.081);
+    for(let j=0;j<5;j++){
+      const l=pos.length/3,t=a+j*2.4+.31;
+      const s=Math.sin(t),c=Math.cos(t),w=1.46+.22*Math.cos(j+i);
+      const d=1.51+.31*Math.sin(i+t);
+      const low=tip.clone().add(v(d*s,-.68+.23*Math.cos(t+i),d*c));
+      const top=tip.clone().add(v(-.48*s,1.29+.47*Math.sin(i+t),-.48*c));
+      for(const q of [-1,1]){
+        const n=[.51*s+.27*c*q,.86,.51*c-.27*s*q];
+        const d=v(w*c*q,0,-w*s*q),u=.625+.116*q;
+        vertex(low.clone().add(d),u,.24,n,.42+.061*i);
+        vertex(top.clone().add(d),u,.01,n,.96+.167*i);
+      }
+      idx.push(l,l+1,l+2,l+1,l+3,l+2);
+    }
+  }
+  const g=new T.BufferGeometry();
+  for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['normal',norm,3],['color',light,3]])
+    g.setAttribute(key,new T.Float32BufferAttribute(data,size));
+  g.setIndex(idx);g.normalizeNormals();
+  return g;
+}
+
+// Wide, trailing sprays of lentisk. The lowest row enters the soil,
+// including the downhill side of a cut. Keep the leaf fans on the
+// same atlas as the ridge pines and olive trees.
+function lentisk(){
+  const pos=[],uv=[],norm=[],idx=[],light=[];
+  for(let j=0;j<7;j++){
+    const a=j*2.4,s=Math.sin(a),c=Math.cos(a),r=.69+.28*Math.cos(1.8*j);
+    const w=.52+.21*Math.sin(j*.92),h=.79+.31*Math.sin(j*2.71);
+    for(let i=0;i<3;i++){
+      const k=pos.length/3,t=i*.5;
+      const y=i===2?-.43:h*(1-.51*t);
+      const d=r*(i===2?.84:t*1.35-.17);
+      const shade=(i===2?.15:i===0?1.43:.83)*(1+.21*Math.sin(j*.93));
+      for(const side of [-1,1]){
+        pos.push(d*s+side*w*c,y+.072*side,d*c-side*w*s);
+        norm.push(.39*s+.23*side*c,.94,.39*c-.23*side*s);
+        uv.push(.625+.116*side,.011+.115*i);
+        light.push(shade,shade,shade);
+      }
+      if(i)idx.push(k-2,k,k-1,k-1,k,k+1);
+    }
+  }
+  const g=new T.BufferGeometry();
+  for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['normal',norm,3],['color',light,3]])
+    g.setAttribute(key,new T.Float32BufferAttribute(data,size));
+  g.setIndex(idx);g.normalizeNormals();
+  return g;
+}
+
 export function grove(kit,s,rand,u){
   const wind=new T.Vector2();
   const {c,terrain,types}=kit,L=c.length,mat=plantMaterial({isWind:{value:wind},skogTime:u.skogTime});
@@ -109,11 +186,12 @@ export function grove(kit,s,rand,u){
   types.palmera=[islandFoliage('palm'),mat];
   types.alzina=[woodlandTree(false),mat];
   types.bosc=[broadleafGeometry(),mat];
+  types.pi=[ridgePine(),mat];
   // Extend the distant trunks into the ground on the steep cut side.
   const trunks=types.bosc[0].attributes;
   for(let i=0;i<trunks.position.count;i++)if(trunks.uv.getY(i)>.75&&trunks.position.getY(i)<.1)
     trunks.position.setY(i,-2.24);
-  types.brolla=[woodlandFloor(false),mat];
+  types.brolla=[lentisk(),mat];
   for(let start=20;start<L-24;start+=124){
     const b=kit.batch('arbres',{reach:176}),brush=kit.batch('matoll',{reach:78});
     const end=Math.min(start+124,L-24);
@@ -164,7 +242,8 @@ export function grove(kit,s,rand,u){
           if(olive)plant(m,x,'olivera',r*1.04,r*.92+.14*rand(),pick(silver,rand));
           else{
             const warm=rand()<(orchard?.12:shore?.09:.4);
-            plant(m,x,d<16?'alzina':'bosc',r*1.39,r*(1.11+.68*rand()),warm?pick(umber,rand):pick(sage,rand));
+            const kind=d<16?'alzina':shore||orchard?'pi':'bosc';
+            plant(m,x,kind,r*1.39,r*(1.11+.68*rand()),warm?pick(umber,rand):pick(sage,rand));
           }
         }
       }
@@ -172,7 +251,7 @@ export function grove(kit,s,rand,u){
         if(m<311||m>s.soller-53&&m<s.soller+255||m>s.port-41)continue;
         if(side>0&&m>s.miramar&&m<s.marges-165)continue;
         const d=(m>s.marges-186&&m<s.soller-52?3.85:2.34)+rand()**2*2.21;
-        plant(m,side*(c.widthAt(m/L)*.5+d),'brolla',.58+rand()*.79,.53+rand()*.74,0x9fba72);
+        plant(m,side*(c.widthAt(m/L)*.5+d),'brolla',.72+rand()*.99,.51+rand()*.69,sage[Math.floor(m)%5]);
       }
     }
     b.done();brush.done();

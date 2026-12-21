@@ -1,4 +1,5 @@
 import {MUSIC_TRACKS} from '../../src/music-library.js'
+import {stopAt,leaveAt} from './film-journey.js'
 import {drivingAt,transmissionAt,length,lineOffset,gantries,isLampPost,isBoard} from './film-lap.js'
 import {filmSamples,screenFilm} from '../../src/audio.js'
 import {studioPowertrains as powertrains} from '../../src/powertrain.js'
@@ -55,12 +56,13 @@ export function trackSound(distance,speed){
 // The near wheel, the pipes and the aerial each have their own perspective.
 export function cues(period,shotAt,spec){
   const n=Math.round(period*120),frames=[]
+  const rear=[0,0,0,.53,1,.2,.04,.1,.5,.1,.9,.25,1,.4,.1,.45,.9]
   let charge=0,release=0,near=0,tail=0,far=0
   for(let i=0;i<=n;i++){
-    const t=i*period/n,{shot}=shotAt(t)
-    const box=transmissionAt(t,period,spec)
+    const t=i*period/n,{shot,chill}=shotAt(t)
+    const box=transmissionAt(t,period,spec,chill)
     const {rpm,limit,load,clutch,popAge,popLevel,shiftAge,gear,up,electric}=box
-    const {v,brake,lateral,distance}=drivingAt(t,period)
+    const {v,brake,lateral,distance}=drivingAt(t,period,chill)
     const speed=v/29,rev=clamp(rpm/limit)
     const {engine,engineRate,engineHz}=drivingMix({speed:v,transmission:box})
     const target=electric?0:rev*load
@@ -68,13 +70,13 @@ export function cues(period,shotAt,spec){
     release=Math.max(release*.954,(charge-target)*charge)
     charge+=(target-charge)*(charge<target?.032:.078)
     near+=((shot===2?1:0)-near)*.096
-    tail+=(([0,0,0,.53,1,.2,.04][shot])-tail)*.096
-    far+=((shot===5?1:0)-far)*.085
+    tail+=((rear[shot]??0)-tail)*.096
+    far+=((shot===5||shot===7?1:0)-far)*.085
     const blip=up?0:clutch
     const torque=(.34+.66*load+.30*blip)*(1-(up?.72:.29)*clutch)
     frames.push({rev,rpm,load,speed,brake,charge,release,near,tail,far,gear,
       engine,engineHz,engineRate,blip,up:up?1:0,
-      ...trackSound(distance,speed),reverse:shot===0||shot===1||shot===6?-1:1,
+      ...(chill?{left:0,right:0,crowd:0,approach:0,texture:.9}:trackSound(distance,speed)),reverse:shot===0||shot===1||shot===6?-1:1,
       torque:torque*(1-.39*far),
       scrub:sat(Math.abs(lateral),.44,1.12)*(.39+.65*near),
       bang:electric?0:popLevel*(Math.exp(-popAge*22)+.39*Math.exp(-Math.abs(popAge-.098)*58)),
@@ -115,7 +117,14 @@ export async function soundtrack(period,shotAt,kit,engineVolume=.8,effectsVolume
     bus.connect(wall);wall.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(compressor)
   }
   const motor=ctx.createGain()
-  motor.gain.value=clamp(engineVolume)/.8
+  const engineLevel=clamp(engineVolume)/.8
+  if(shotAt(0).chill)curve(motor.gain,(f,i)=>{
+    const t=period*i/(timeline.length-1)
+    const park=sat(t,22,23)*(1-sat(t,37,38))
+    const waiting=sat(t,stopAt-2,stopAt)*(1-sat(t,leaveAt,leaveAt+2))
+    return engineLevel*(.39-.32*park-.28*waiting)*(1-.7*f.far)*(1-.84*sat(t,period-4,period))
+  })
+  else motor.gain.value=engineLevel
   const sub=ctx.createBiquadFilter()
   sub.type='highpass';sub.frequency.value=44;sub.Q.value=.54
   motor.connect(sub);sub.connect(bus)
@@ -225,9 +234,10 @@ export const theme=MUSIC_TRACKS['suno-golden-apex-a']
 export function musicGain(t,shotAt,period,spec){
   const cuts=[0,4.2,6.8,9.65,13.15,15.95,19,period]
   const gain=[1.04,.69,.8,1.18,.66,1.03,1.13,0]
-  const i=shotAt(t).shot
+  const {shot:i,chill}=shotAt(t)
+  if(chill)return .83*sat(t,0,.75)*sat(period-t,0,1.6)
   const ramp=sat(cuts[i+1]-t,0,.41)
-  const box=transmissionAt(t,period,spec)
+  const box=transmissionAt(t,period,spec,chill)
   return (gain[i]*ramp+gain[i+1]*(1-ramp))*sat(t,0,.32)*sat(period-t,0,.97)
     *(1-.42*box.flash-.14*box.clutch)
 }
@@ -239,14 +249,23 @@ async function editSong(ctx,engine,period,shotAt,spec){
   const raw=await ctx.decodeAudioData(await res.arrayBuffer())
   const mix=ctx.createBuffer(2,engine.length,engine.sampleRate)
   const cue=3.32,rate=engine.sampleRate
+  // The mobile score is a short master. Overlap the tail and head of
+  // each reprise instead of reading past the decoded sound.
+  const repeat=period>raw.duration-cue
+  const span=Math.min(20,raw.duration-cue-1.5)
   for(let ch=0;ch<2;ch++){
     const a=engine.getChannelData(ch),b=raw.getChannelData(ch%raw.numberOfChannels),out=mix.getChannelData(ch)
     let g0=0
     for(let i=0;i<out.length;i+=128){
       const g1=musicGain(Math.min(period-.00001,(i+128)/rate),shotAt,period,spec)
       for(let j=i;j<Math.min(i+128,out.length);j++){
-        const k=(cue+j/rate)*raw.sampleRate,n=Math.floor(k)
-        const sample=b[n]+(k-n)*(b[n+1]-b[n])
+        const time=j/rate,t=repeat?time%span:time
+        const k=(cue+t)*raw.sampleRate,n=Math.floor(k)
+        let sample=b[n]+(k-n)*(b[n+1]-b[n])
+        if(repeat&&time>=span&&t<1.4){
+          const fade=t/1.4
+          sample=sample*fade+b[Math.floor(k+span*raw.sampleRate)]*(1-fade)
+        }
         const sum=a[j]+sample*(g0+(g1-g0)*(j-i)/128)
         out[j]=Math.abs(sum)<.77?sum:Math.sign(sum)*(.77+.19*Math.tanh((Math.abs(sum)-.77)/.19))
       }

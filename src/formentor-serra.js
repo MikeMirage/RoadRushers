@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {rallyAnchor} from './rally-anchors.js';
 import {formentorSection} from './mallorca-formentor.js';
+import {capeCliffs} from './formentor-cliffs.js';
+import {arrival} from './formentor-arrival.js';
 
-// Broken, tilted bedding and a dark wet foot. The high western faces read
-// from the sea, the much smaller fragments repeat along the road cuts.
+// Smaller fragments of the same tilted strata line the road cuts.
 function headland(){
   const g=new T.CylinderGeometry(1,1,1,10,6),v=g.attributes.position;
   const tint=new T.Color(),colour=[];
@@ -56,18 +57,18 @@ function calcaire(){
 
 // Island silhouettes are fixed in world space, including the free-standing
 // Colomer stack in the notch between the belvedere and the pine descent.
-function horizon(kit,rand){
-  const {c}=kit;
+function horizon(c,rand){
   const groups=[
-    [82,324,68,63],[234,475,171,144],[195,879,16,73],[335,954,87,119],
-    [-143,496,88,113],[-354,664,84,101],[-590,982,119,111],[379,1148,91,187],
-    [-264,1304,49,29],[211,1289,49,61],[116,1610,86,65],[-278,1818,111,112],
+    [82,324,68,63],[234,475,171,144],[195,879,16,73],[499,851,82,88],
+    [-143,496,88,113],[-354,664,84,101],[-590,982,119,68],[511,1032,72,54],
+    [-264,1304,49,29],[224,1172,63,31],[116,1610,86,65],[-278,1818,111,112],
     [-338,2017,101,182],[69,1954,30,61],[-202,2198,25,79],[183,2235,91,97],
     [-234,2311,107,128],[54,2528,66,86],[-333,2579,41,72],[-107,2670,47,98]
   ];
   const samples=c.samples.filter((_,i)=>i%12===0);
+  const ranges={};
   for(const [x,z,r,height] of groups){
-    const stack=x===195,b=kit.batch(stack?'es-colomer':'penya-segats',{reach:x===379?725:515});
+    const stack=x===195,chain=[];
     for(let j=0;j<(stack?5:13);j++){
       const angle=j*2.4,k=Math.sqrt(j/13);
       const px=x+Math.cos(angle)*r*k,pz=z+Math.sin(angle)*r*k;
@@ -78,35 +79,15 @@ function horizon(kit,rand){
         if(d<(size*1.63+25)**2)size=(Math.sqrt(d)-25)/1.63;
       }
       if(size<4)continue;
-      b.place('cape',{x:px,y:-2,z:pz},size,Math.min(h,size*(stack?5.75:2.25)),size*(stack?1.48:1.14),j%2?0xf5e9d6:0xcabec4,0,0,stack?.36:angle);
+      // A long nose and a few broken-off pillars at the foot of each
+      // ridge. Keep the stage's random sequence independent of mesh LOD.
+      if(j>7&&!stack)continue;
+      chain.push([px,pz,size*(stack?.88:.83),size*(stack?1.32:.93),
+        Math.min(h,size*(stack?5.75:2.25)),stack?.36:angle,j>3||stack&&j>0]);
     }
-    b.done();
+    ranges[stack?'colomer':'punta-'+x]=chain;
   }
-}
-
-// The descent looks across the lower road and out to the cape. Three
-// overlapping spurs step down to the water, leaving a gap to the west.
-function headlands(kit){
-  const spurs=[
-    [[-84,966,22,94,.4],[-105,979,32,126,.05],[-126,992,27,119,.32],
-     [-139,1004,21,93,-.34],[-146,1016,11,63,.65],[-148,1020,8,41,.12],
-     [-120,1011,16,85,-.8],[-111,1022,19,105,-.48],[-101,1023,16,117,.2],
-     [-109,1023,13,110,.72],[-102,1033,9,98,-1.21]],
-    [[-737,734,108,154,-.3],[-651,712,82,162,.66],[-611,719,62,127,.36],
-     [-555,737,44,113,.66],[-512,742,27,82,.37],[-487,753,13,57,-1.31]]
-  ];
-  for(const group of spurs){
-    const b=kit.batch('punta',{reach:440});
-    for(const [x,z,r,h,angle] of group){
-      b.place('cape',{x,y:-1.5,z},r,h,r*.92,0xe4d2c3,0,0,angle);
-      for(let i=0;i<4;i++){
-        const t=angle+i*2.39,k=i%2?.43:.62;
-        const q={x:x+.71*r*Math.sin(t),y:-2,z:z+.79*r*Math.cos(t)};
-        b.place('cape',q,k*r,h*(.52+.21*Math.cos(t*.83)),k*r,i%2?0xffebd8:0xcca99b,0,0,t);
-      }
-    }
-    b.done();
-  }
+  return ranges;
 }
 
 // Low, wind-shaped pines above the parapets and a fringe of scrub
@@ -114,11 +95,23 @@ function headlands(kit){
 // as the cliff edge drops several metres across a single tree's canopy.
 function ridge(kit,s,plant){
   const {c,terrain}=kit;
+  const lip=kit.batch('mirador',{reach:195});
+  for(const [d,e,w,h,yaw] of [
+    [-12.6,2.87,.74,.93,-.21],[-9.73,3.17,.58,.69,.31],
+    [23.8,7.34,.78,1.08,1.92],[27.5,10.72,1.17,1.34,2.78],[31.8,12.91,.84,.99,1.58]
+  ]){
+    const u=(s.colomer+d)/c.length;
+    const p=c.at(u,c.widthAt(u)*.5+e);
+    p.y=terrain.contactHeight(p.x,p.z);
+    plant(lip,'pine',p,h,0xffde88,yaw,false,.75,[w,h,yaw]);
+  }
+  lip.done();
   for(const [from,to,side] of [
     [s.albercutx-46,s.baixada+33,-1],[s.albercutx-24,s.baixada+29,1],
     [s.baixada+37,s.baixada+217,-1],[s.baixada+218,s.baixada+355,-1]
   ]){
     const b=kit.batch('carena',{reach:205});
+    const bay=from===s.baixada+37;
     for(let m=from;m<to;m+=2.19){
       const u=m/c.length,half=c.widthAt(u)*.5;
       const at=gap=>{
@@ -134,7 +127,10 @@ function ridge(kit,s,plant){
       if(Math.sin(4.17*m)>.03&&!opening&&!(side>0&&m>s.albercutx+42&&m<s.albercutx+73)){
         const gap=descent?2.95+.39*w:(turn?3.24:4.55)+4.26*w;
         const k=descent?.72+.58*w:.61+.48*w;
-        plant(b,'pine',at(gap),k,Math.cos(m)>0?0xe9e4ad:0xf6bf73,.79*m,true,descent?.52:1);
+        const along=m-s.baixada;
+        const silhouette=bay?along>179&&along<184?[1.66,1.72,.72]:
+          along>=184&&along<189?[1.27,1.85,1.13]:[.57*k,.83*k,1.21+.45*w]:null;
+        plant(b,'pine',at(gap),k,Math.cos(m)>0?0xe9e4ad:0xf6bf73,.79*m,true,descent?.52:1,silhouette);
       }
       if(opening)continue;
       const p=at(descent?1.93+.64*w:2.74+1.54*w);
@@ -142,12 +138,19 @@ function ridge(kit,s,plant){
       b.place('rock',p,1.58*r,1.46*r,2.15*r,Math.sin(m)>.4?0xece0c4:0xc8b395,.28,.14,m*.76);
       if(w>.37)plant(b,'scrub',at(1.99+.41*w),.88+.47*w,0xfce6ad,m);
     }
-    if(from===s.baixada+37){
+    if(bay){
+      for(const [d,e,w,h,yaw] of [[140.3,3.36,1.08,1.17,.86],[142.9,3.59,.81,1.03,-.71]]){
+        const u=(s.baixada+d)/c.length;
+        const p=c.at(u,-c.widthAt(u)*.5-e);
+        p.y=terrain.contactHeight(p.x,p.z);
+        plant(b,'pine',p,h,0xffde88,yaw,false,.75,[w,h,yaw]);
+      }
       for(const [d,k] of [[157,.97],[160,1.17],[163,.93]]){
         const u=(s.baixada+d)/c.length;
         const p=c.at(u,-c.widthAt(u)*.5-2.91);
         p.y=terrain.contactHeight(p.x,p.z);
-        plant(b,'pine',p,k,0xffeba7,d,true,.49);
+        const shape=d===160?[1.47,1.4,1.03]:[.52,.63,.68];
+        plant(b,'pine',p,k,0xffeba7,d,true,.49,shape);
       }
     }
     b.done();
@@ -173,27 +176,118 @@ function boards(c,b,from,to){
   }
 }
 
+// Pedra en sec. The stones have individual chipped joints and a shallow
+// course under the capping flags. Measure in metres so inner and outer
+// walls use the same size of stone, even around the tightest bends.
+function dryStone(u){
+  const material=new T.MeshLambertMaterial();
+  material.customProgramCacheKey=()=>u?'formentor-pedra-blava':'formentor-pedra-seca';
+  material.onBeforeCompile=s=>{
+    const vary='varying vec4 vParapet;\n';
+    s.vertexShader=vary+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+      vec3 p=size*position;
+      float stone=step(.51,size.x)*step(size.x,.54);
+      float seed=dot(instanceMatrix[3].xz,vec2(.761,.196));
+      vParapet=vec4(mix(p.x,p.z,abs(normal.x))+seed,p.y,stone,position.y);
+      transformed.z*=1.+stone*.049;
+    `);
+    s.fragmentShader=vary+s.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      if(vParapet.z>.5){
+        vec2 p=vParapet.xy*vec2(2.36,4.72);
+        p.y+=.063*sin(p.x*4.5)+.032*cos(p.x*2.47+p.y*2.);
+        vec2 cell=floor(p),uv=fract(p);
+        vec2 near=vec2(5.);
+        float tint=0.;
+        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+          vec2 q=vec2(float(i),float(j));
+          vec2 f=fract((cell+q)*vec2(.1482,.2718));
+          f+=dot(f,f.yx+31.32);
+          vec2 rand=fract((f.xy+f.xx)*f.yx);
+          vec2 r=q+.5+.71*(rand-.5)-uv;
+          float d=dot(r,r);
+          if(d<near.x){near=vec2(d,near.x);tint=rand.x;}
+          else near.y=min(near.y,d);
+        }
+        float px=min(1.,length(fwidth(p))*.37);
+        float joint=near.y-near.x;
+        float seam=1.-smoothstep(.017-px,.13+px,joint);
+        float relief=.37*(tint-.54)-.66*seam+.17*smoothstep(.93,.996,fract(p.y+.23*tint));
+        diffuseColor.rgb*=.94+relief*(1.-smoothstep(.15,.79,px));
+        diffuseColor.rgb*=1.-.47*smoothstep(.34,.487,vParapet.w)
+          -.46*(1.-smoothstep(-.24,.18,vParapet.w));
+      }
+    `);
+    if(u){
+      s.uniforms.farFlash=u.bolt;
+      s.fragmentShader='uniform float farFlash;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+        float rim=1.-abs(dot(normalize(vViewPosition),normal));
+        float bounce=smoothstep(-.33,.43,vParapet.w);
+        float catchLight=.78+.22*sin(vParapet.x*1.19+vParapet.y*.33);
+        vec3 edge=vec3(.033,.73,1.28)*((.42+.71*rim)*(.44+.69*bounce)*catchLight+.67*farFlash);
+        outgoingLight=.34*outgoingLight+diffuseColor.rgb*(vec3(.065,.077,.164)+edge);
+        #include <opaque_fragment>
+      `);
+    }
+  };
+  return material;
+}
+
+// A chamfered flag per stone, in a single instanced batch. Lifting one
+// corner a few millimetres breaks the line of sunlight across the top.
+function coping(){
+  const points=[[-.43,-.49],[.35,-.5],[.5,-.32],[.48,.49],[-.4,.5],[-.5,.31]];
+  const xyz=[];
+  for(let i=0;i<points.length;i++){
+    const [x,z]=points[i],[u,v]=points[(i+1)%points.length];
+    const a=[x,.51+x*.08,z],b=[u,.51+u*.08,v],c=[x,-.5,z],d=[u,-.5,v];
+    xyz.push(...a,0,.51,0,...b, ...c,...a,...b, ...c,...b,...d);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  g.computeVertexNormals();
+  return g;
+}
+
 function stoneWall(kit,b,m,side,half){
-  const {c}=kit;
+  const {c,terrain}=kit;
   const x=side*(half+1.03);
   const a=c.at((m-1.05)/c.length,x),z=c.at((m+1.05)/c.length,x);
   const d=Math.hypot(z.x-a.x,z.z-a.z);
   const pitch=-Math.atan2(z.y-a.y,d);
   const width=Math.hypot(d,z.y-a.y);
-  const {box,glow}=b.frame(m,x);
-  const tint=Math.sin(m*19)>.16?0xbba486:0xcaba9d;
+  const {box,glow,point,angle}=b.frame(m,x);
+  const tint=Math.sin(m*19)>.16?0xab9788:0xb39e87;
   box(0,.216,0,.53,1.03,width,tint,0,pitch,0,true);
-  box(0,.734,0,.569,.118,width+.07,0xe0cfb4,0,pitch);
-  if(Math.sin(m*2.15)>.26)
-    glow(-side*.28,.525,0,.035,.113,.235,side>0?0xffcf68:0xff6046,0,pitch);
+  const length=width*1.045/5;
+  for(let i=0;i<5;i++){
+    const d=(i-2)*length,f=Math.cos(m*9.31+i*4.21);
+    const p=point(.008*f,.753-d*Math.sin(pitch),d*Math.cos(pitch));
+    b.place('coping',p,.594+.032*f,.137+.015*f,length*1.039,
+      f>.3?0xe9c895:0xcaa782,.058*f,pitch,angle+.045*f);
+  }
+  if(Math.sin(m*2.15)>.46){
+    box(-side*.281,.475,0,.05,.317,.184,0x343134,0,pitch);
+    glow(-side*.307,.481,0,.013,.214,.1,side>0?0xffdc8d:0xfff4e2,0,pitch);
+  }
+  const tuft=Math.cos(1.97*m);
+  if(tuft>.14){
+    const p=point(-side*.408,0,-.75*tuft);
+    p.y=terrain.contactHeight(p.x,p.z)-.028;
+    b.place('thyme',p,.19+.09*tuft,.34+.35*tuft,.26,0xc2cc75,0,0,m);
+  }
 }
 
-export function serra(kit,s,plant,rand){
+export function serra(kit,s,plant,rand,u){
   const {c,types,terrain}=kit;
   types.cape=[headland(),calcaire()];
-  horizon(kit,rand);
-  headlands(kit);
+  types.coping=[coping(),new T.MeshLambertMaterial()];
+  capeCliffs(kit,u,horizon(c,rand),s);
   ridge(kit,s,plant);
+  const old=types.box;
+  types.box=[old[0],dryStone()];
   const size=154;
   for(let from=0;from<c.length;from+=size){
     const to=Math.min(from+size,c.length),b=kit.batch('serra',{reach:164});
@@ -258,5 +352,14 @@ export function serra(kit,s,plant,rand){
       }
     }
     b.done();
+  }
+  types.quay=[old[0],dryStone(u)];
+  types.box=old;
+  arrival(kit,u);
+  // The parapets already cast the joint silhouette. Their cap stones,
+  // grass tufts, cables and reflectors don't need another shadow pass.
+  for(const mesh of kit.root.children){
+    if(mesh.geometry===types.coping[0]||mesh.geometry===types.thyme[0]||
+      mesh.material===types.glow[1]||mesh.material===types.reef[1])mesh.castShadow=false;
   }
 }

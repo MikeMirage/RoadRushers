@@ -31,13 +31,16 @@ function shoreline(c,u){
     const waterSide=Math.sign(g.coast||-g.stream||g.park);
     const dist=g.half+(city||g.urban?6:g.beach?12:16);
     const p=c.at(m/c.length,waterSide*dist);
-    stamp(p,city?32:g.beach?59:42,0,g.stream?90:245);
+    const canal=city&&g.stream>.36;
+    stamp(p,city?32:g.beach?59:42,0,city?168:245);
+    if(canal)stamp(c.at(m/c.length,-g.half-10),29,0,255);
   }
   if(city){
     const first=mallorcaSites(c).riera+78;
     for(let i=0;i<17;i++){
       const f=(first+18*i)/c.length;
-      for(const edge of [5.48,14.95])stamp(c.at(f,-c.widthAt(f)*.5-edge),7.2,1,251);
+      const edge=c.widthAt(f)*.5;
+      for(const x of [edge+1.62,-edge-1.62,-edge-18.62])stamp(c.at(f,x),2.35,1,255);
     }
   }
   const tex=new T.DataTexture(data,w,h,T.RGFormat);
@@ -60,24 +63,41 @@ const lighting=`
   // Project compressed wavelets towards the horizon. De-correlate adjacent
   // rows so a sunset stays broken across the water even on a long descent.
   float seaFacets(float az,float h){
-    float y=h*(57.-h*131.);
-    vec2 uv=vec2(az*7.+.23*sin(y*4.1),y+.09*skogTime);
+    float y=log(1.+22.*h)*4.7;
+    vec2 uv=vec2(sin(az)*5.13+.18*sin(y*4.1),y+.13*skogTime+cos(az)*.83);
     float swell=noiseAt(uv*.173-vec2(.013,.022)*skogTime);
     float detail=noiseAt(uv*vec2(2.34,1.73)+vec2(.07*skogTime,swell));
     return .53*noiseAt(uv+.92*swell+.19*detail)+.47*detail;
   }
   vec3 skyTint(float h){
-    vec3 blue=mix(vec3(.035,.269,.61),vec3(.102,.091,.265),sunset);
+    vec3 blue=mix(vec3(.015,.143,.405),vec3(.102,.091,.265),sunset);
     blue=mix(blue,vec3(.082,.115,.19),cloud);
     blue=mix(blue,vec3(.003,.007,.027),nightMix);
-    return mix(horizon,blue,smoothstep(0.,.47,h));
+    return mix(horizon,blue,smoothstep(0.,.356,h));
   }
   vec3 deepWater(vec3 dir){
     float h=abs(dir.y);
-    vec3 sea=mix(vec3(.006,.115,.254),vec3(.069,.109,.205),sunset);
+    vec3 sea=mix(vec3(.007,.196,.31),vec3(.012,.123,.263),sunset);
     sea=mix(sea,vec3(.035,.083,.114),cloud);
     sea=mix(sea,vec3(.004,.014,.044),nightMix);
-    return mix(sea,horizon*.81,.88*exp(-11.*h));
+    return mix(sea,horizon*.82,.93*exp(-18.*h));
+  }
+  // This function is shared by the finite sunlit bay and the infinite
+  // sea on the sky dome. Match phase, heading and colour at the join.
+  vec3 offshore(vec3 ray,vec2 dir){
+    float h=-min(0.,ray.y);
+    float alignment=dot(dir,normalize(sunDir.xz));
+    float energy=(1.-nightMix)*(1.-cloud);
+    float stripe=seaFacets(atan(dir.x,dir.y),h);
+    float path=exp(-max(0.,1.-alignment)*mix(2200.,510.,smoothstep(.0,.38,h)));
+    float nearSun=pow(max(0.,alignment),18.)*exp(-h*20.);
+    float reflectivity=smoothstep(.451,.716,stripe);
+    vec3 water=deepWater(ray)*(.958+.13*stripe);
+    water+=vec3(1.18,.47,.134)*nearSun*sunset*energy*.27;
+    water+=mix(vec3(1.,.88,.65),vec3(1.93,.826,.213),sunset)*energy*path*(.087+1.45*reflectivity);
+    float echo=dot(dir,vec2(cos(bearing),-sin(bearing)));
+    water+=vec3(.38,.54,1.)*bolt*exp(-1700.*echo*echo-9.*h)*(.08+reflectivity);
+    return water;
   }
   vec3 afterglow(vec3 ray){
     float az=dot(normalize(ray.xz),normalize(sunDir.xz));
@@ -92,18 +112,27 @@ const electric=`
     float kink=noiseAt(vec2(y*3.45,index))-.5;
     float line=y*24.+index*4.;
     float spine=mix(sin(floor(line)*67.),sin((floor(line)+1.)*67.),fract(line));
-    float path=.081*kink+.026*(noiseAt(vec2(index,y*14.9))-.5)+.011*spine+.0023*sin(y*343.+spine*31.);
+    float path=.049*kink+.021*(noiseAt(vec2(index,y*14.9))-.5)+.011*spine+.0023*sin(y*343.+spine*31.);
     float dx=p.x+.18*y-path;
-    float branch=min(abs(dx+.46*(y-.115)+.53*path),abs(dx-.31*(y-.171)+.46*path));
-    float side=smoothstep(.036,.073,y)*(1.-smoothstep(.159,.201,y));
-    float d=min(abs(dx),branch+.061*(1.-side));
+    float branch=min(abs(dx+.48*(y-.083)+.71*path),abs(dx-.55*(y-.104)+.49*path));
+    float side=smoothstep(.021,.052,y)*(1.-smoothstep(.097,.156,y));
+    float d=abs(dx);
     float px=max(.00065,fwidth(p.x));
-    return (.27*exp(-99.*d)+1.6*(1.-smoothstep(.0007,.0007+px,d)))*
-      (1.-smoothstep(.161,.295,y))*smoothstep(.0,.032,y);
+    float twig=side*(1.-smoothstep(.00028,.00028+px,branch));
+    return (.113*exp(-141.*d)+.56*twig+2.3*(1.-smoothstep(.00051,.00051+px,d)))*
+      (1.-smoothstep(.097,.164,y))*smoothstep(.0,.003,y);
   }
 `;
 
 function atmosphere(root,u,cape){
+  // A missing bank leaves the analytic sky, rain and sunsets functional.
+  const bank=typeof document==='undefined'?null:new T.TextureLoader().load(
+    (import.meta.env?.BASE_URL??'/')+'assets/prl/mallorca/cumulus.png');
+  if(bank){
+    bank.wrapS=T.RepeatWrapping;bank.minFilter=T.LinearFilter;
+    bank.generateMipmaps=false;
+  }
+  u.cumulus={value:bank};
   const shader=new T.ShaderMaterial({
     uniforms:u,depthWrite:false,
     vertexShader:`
@@ -114,62 +143,100 @@ function atmosphere(root,u,cape){
       }`,
     fragmentShader:`
       varying vec3 sight;
+      uniform sampler2D cumulus;
       ${lighting}
       ${cape?electric:''}
       void main(){
         vec3 ray=normalize(sight);
         float h=ray.y,az=atan(ray.x,ray.z);
         vec2 heading=ray.xz/max(.001,length(ray.xz));
-        vec2 p=vec2(az*.77,h*1.88)+vec2(windTravel,.0);
-        float n=noiseAt(p),med=noiseAt(p*2.31+.7*n);
-        float cirrus=noiseAt(p*vec2(2.65,6.6)+med*.22);
-        float textureCloud=.57*n+.28*med+.15*cirrus;
-        float mass=clamp(.28+.6*cloud+.48*skyCover+.24*sunset,0.,1.);
-        float weather=smoothstep(.62-.26*mass,.78-.23*mass,textureCloud);
-        float cover=weather*smoothstep(.025,.137,h+.23*(textureCloud-.55)+.08*cloud);
-        cover=max(cover,sunset*smoothstep(.045,.128,h+.157*(textureCloud-.53))*smoothstep(.375,.703,textureCloud));
+        // Advect the cirrus layer separately from the low self-shadowed
+        // cumuli. Cylindrical coordinates remain continuous across north.
+        vec2 p=vec2(az*.63661977,h*1.7)+vec2(windTravel*.39,.0);
+        float n=noiseAt(p),med=noiseAt(p*2.+.59*n);
+        float cirrus=noiseAt(p*vec2(2.,6.6)+med*.19);
+        float textureCloud=.53*n+.28*med+.19*cirrus;
         float toward=max(0.,dot(ray,sunDir));
         float glint=pow(toward,31.);
-        vec3 sky=skyTint(h)+afterglow(ray);
-        sky=mix(sky,vec3(.063,.034,.159)+vec3(.37,.061,.061)*textureCloud,
-          sunset*.91*(1.-cloud)*smoothstep(.056,.284,h+.071*textureCloud));
-        vec3 mist=mix(vec3(1.34,1.315,1.22),vec3(.32,.174,.315),sunset);
-        mist=mix(mist,vec3(.115,.158,.234),cloud);
-        mist=mix(mist,vec3(.037,.055,.124),nightMix);
-        mist*=1.04+.84*(med-n)+.51*cirrus;
-        float rim=exp(-21.*max(0.,h-.032))*(1.-nightMix);
-        mist+=vec3(1.,.345,.079)*sunset*rim*(.37+.93*glint);
-        sky=mix(sky,mist,cover);
         float heat=(1.-cloud)*(1.-nightMix);
-        float sun=1.-smoothstep(.023,.026,length(ray-sunDir));
-        sky+=heat*vec3(1.18,.658,.295)*(.26*glint+.44*pow(toward,470.)+sun*9.)*(1.-.86*cover);
-        // Two peninsulas with overlapping crests, separated by sea haze.
-        float notch=smoothstep(.71,1.,dot(heading,normalize(sunDir.xz)));
-        float ridge=.11+.054*sin(az*5.)+.032*sin(az*13.)+.012*sin(az*38.)+.04*(med-.5);
-        float strip=abs(heading.x*.48+heading.y*.88);
-        float farH=ridge*(1.-notch)*smoothstep(.13,.64,strip);
-        float nearH=(.038+.031*cos(az*11.)+.012*sin(az*37.)+.018*(cirrus-.5))*
-          (1.-notch)*smoothstep(.29,.74,abs(heading.x));
-        vec3 high=mix(horizon,vec3(.059,.094,.181),.42);
-        vec3 low=mix(horizon,vec3(.024,.057,.097),.7);
-        sky=mix(sky,high*(.96+.14*med),smoothstep(h,h+.003,farH)*smoothstep(.0,.012,farH));
-        sky=mix(sky,low*(.93+.23*cirrus),smoothstep(h,h+.002,nearH)*smoothstep(.0,.006,nearH));
+        vec3 sky=skyTint(h)+afterglow(ray);
+        float altitude=smoothstep(.022,.25,h+.04*(med-.45));
+        vec3 lavender=mix(vec3(.51,.215,.27),vec3(.081,.046,.193),altitude);
+        sky=mix(sky,lavender,sunset*.86*(1.-cloud)*smoothstep(.012,.116,h));
+        float wisps=smoothstep(.52,.80,textureCloud+.193*cirrus);
+        sky=mix(sky,mix(vec3(1.43,1.38,1.26),vec3(1.2,.405,.225),sunset),
+          wisps*(.135+.29*sunset)*smoothstep(.0,.26,h)*heat);
+        float v=h*mix(1.417,1.18,sunset)+.034*(med-.5)+.023*(cirrus-.48);
+        float u=az*.159154943+windTravel*.025-.058*sunset+.0026*(med-.5);
+        vec3 cell=texture2D(cumulus,vec2(u,v)).rgb;
+        // When fronts meet, a denser veil moves in from behind. Coverage is
+        // independent of the wind speed and of camera steering.
+        float squall=max(cloud,skyCover);
+        vec3 front=texture2D(cumulus,vec2(-u+.456+windTravel*.102,v*.68-.041)).rgb;
+        cell+=front*squall*(1.-cell.r);
+        float light=dot(vec2(heading.y,-heading.x),sunDir.xz);
+        float bright=mix(cell.g,cell.b,smoothstep(-.55,.55,light));
+        float scatter=clamp(.86*bright+.24*max(cell.g,cell.b),0.,1.);
+        float under=smoothstep(.03,.24,h);
+        vec3 shade=mix(vec3(.46,.424,.455),vec3(.204,.215,.294),under);
+        vec3 cream=mix(vec3(1.56,1.166,.76),vec3(1.8,1.34,.89),glint);
+        shade=mix(shade,vec3(.062,.047,.167),sunset);
+        cream=mix(cream,vec3(.973,.395,.308),sunset);
+        float edge=(1.-smoothstep(.03,.13,h))*sunset;
+        vec3 mist=shade+vec3(.074,.074,.093)*(med-.45)
+          +(cream-shade)*scatter+vec3(.95,.256,.057)*edge*(.24+.49*glint);
+        float cover=cell.r*(.94+.06*under);
+        float frontCover=smoothstep(.25,.61,textureCloud+.37*squall)*squall;
+        vec3 rain=mix(vec3(.057,.085,.163),vec3(.008,.017,.056),nightMix)
+          *(.69+.8*textureCloud+.44*(med-n)+.96*scatter);
+        sky=mix(sky,mist,cover);
+        sky=mix(sky,mix(rain,rain+vec3(.037,.075,.135)*exp(-16.*max(0.,h)),nightMix),frontCover*smoothstep(-.05,.145,h+.12*(textureCloud-.43)));
+        float sun=1.-smoothstep(.019,.022,length(ray-sunDir));
+        sky+=heat*vec3(1.18,.668,.337)*(.13*glint+.4*pow(toward,470.)+sun*8.)*(1.-.92*cover);
+        // Distant limestone headlands stay registered to the world. Only
+        // atmospheric scattering, never the terrain profile, follows weather.
+        float notch=smoothstep(.7,.992,dot(heading,vec2(.586,.810)));
+        float land=smoothstep(.22,.73,abs(heading.x*.55+heading.y*.84))*(1.-nightMix*smoothstep(.75,.95,heading.y));
+        float shale=noiseAt(heading*.98);
+        float ledge=noiseAt(heading*3.16);
+        // The exposed limestone has short, fractured edges separated by
+        // saddles. Use integer angular periods to close the full panorama.
+        float spine=abs(sin(az*19.+.32))+abs(sin(az*33.-.42))*.48;
+        float grain=abs(sin(az*78.+2.7*shale))*.005+abs(sin(az*147.-3.17*ledge))*.0029;
+        float karst=abs(shale-.46)*.107+abs(ledge-.5)*.045+grain;
+        float headland=max(0.,1.-notch);
+        float farH=(.055+.094*shale+.039*abs(sin(az*6.))+.037*ledge-.024*spine-karst)*headland*land;
+        float nearH=(.033+.041*ledge+.045*abs(cos(az*9.))-.82*karst-.015*spine)*
+          headland*smoothstep(.18,.78,abs(heading.x-.24*heading.y))*(1.-nightMix);
+        float highFog=smoothstep(.0,.15,h);
+        vec3 tint=mix(vec3(.042,.137,.223),vec3(.104,.077,.165),sunset);
+        tint=mix(tint,vec3(.006,.012,.031),nightMix);
+        vec3 high=mix(horizon,tint,.306+.24*highFog);
+        vec3 low=mix(horizon,tint,.554+.25*highFog);
+        // Keep these strata static in wind. Offset the folds on each layer.
+        float face=smoothstep(.39,.59,noiseAt(heading*4.67+h*1.31));
+        float toe=smoothstep(.011,.057,h);
+        high*=1.+toe*(.11*face+.19*ledge-.17);
+        low*=1.+toe*(.22*face+.29*shale-.31);
+        sky=mix(sky,high,smoothstep(h,h+.0025,farH)*smoothstep(.0,.008,farH));
+        sky=mix(sky,low,smoothstep(h,h+.0023,nearH)*smoothstep(.0,.006,nearH));
         ${cape?`
         if(bolt>.001){
           float delta=az-bearing;
           float flash=lightning(vec2(delta,h),bearing);
-          sky+=vec3(.415,.597,1.)*bolt*(.3*textureCloud+.57*exp(-2.9*abs(delta))+flash*2.75);
+          vec2 halo=vec2(delta,h-.064-.07*(textureCloud-.51));
+          float backlight=exp(-11.5*length(halo));
+          float ceiling=smoothstep(.057,.118,h+.071*(textureCloud-.45));
+          float silver=(1.-ceiling)*smoothstep(.014,.071,h+.067*(med-.39));
+          sky+=vec3(.367,.48,1.)*bolt*backlight*(.69-.63*ceiling+.41*silver);
+          sky+=vec3(.65,.793,1.)*bolt*flash*1.95;
         }`:''}
-        vec3 ocean=deepWater(ray)+afterglow(ray)*.36;
-        float flare=pow(max(0.,dot(heading,normalize(sunDir.xz))),510.);
-        float facets=seaFacets(az,h);
-        float trail=smoothstep(.45,.69,facets);
-        ocean+=vec3(1.43,.519,.122)*heat*flare*(.11+1.57*trail);
-        ocean*=.976+.092*facets;
+        vec3 ocean=offshore(ray,heading);
         gl_FragColor=vec4(mix(ocean,sky,smoothstep(-.001,.001,h)),1.);
         ${tone}
       }`
   });
+  if(bank)shader.addEventListener('dispose',()=>bank.dispose());
   const sky=new T.Mesh(new T.PlaneGeometry(2,2),shader);
   sky.frustumCulled=false;sky.renderOrder=901;sky.name='mallorca-horizon';root.add(sky);
 }
@@ -191,6 +258,7 @@ export function mediterranean(c,root,u){
       varying vec3 world;
       uniform vec4 shoreUV;
       uniform sampler2D shore;
+      ${city?'uniform vec4 skBounds; uniform sampler2D skTrees;':''}
       ${lighting}
       void main(){
         vec3 ray=normalize(world-cameraPosition);
@@ -199,7 +267,7 @@ export function mediterranean(c,root,u){
         float surfaceWind=min(1.,length(isWind)*.06);
         vec2 uv=(world.xz-shoreUV.xy)*shoreUV.zw;
         vec2 bay=texture2D(shore,uv).rg;
-        float coastal=bay.r,nearby=1.-smoothstep(55.,245.,dist);
+        float coastal=${city?'min(1.,bay.r*1.46)':'bay.r'},nearby=1.-smoothstep(55.,245.,dist);
         vec2 q=world.xz*vec2(.062,.117);
         q+=.48*noiseAt(world.xz*.009+vec2(.004,.002)*t)+.11*noiseAt(world.xz*.019);
         float a=noiseAt(q+vec2(t*.023,t*.047));
@@ -207,9 +275,9 @@ export function mediterranean(c,root,u){
         float c=noiseAt(q*vec2(1.66,2.8)+vec2(.06*t,-.032*t)+.25*b);
         float caustic=1.-smoothstep(.025,.095,abs(a+.55*b-.74));
         float glimmer=(.53*a+.31*b+.16*c);
-        vec3 sea=deepWater(ray)+afterglow(ray)*.26;
-        vec3 shallow=mix(vec3(.007,.355,.442),vec3(.044,.645,.566),coastal);
-        shallow*=mix(vec3(1.),vec3(.58,.53,.63),sunset);
+        vec3 sea=deepWater(ray)+afterglow(ray)*.095;
+        vec3 shallow=mix(vec3(.006,.376,.466),vec3(.042,.692,.588),coastal);
+        shallow*=mix(vec3(1.),vec3(.65,.78,.85),sunset);
         shallow*=1.-.55*cloud;
         sea=mix(sea,shallow,coastal*.81*(1.-nightMix));
         sea+=vec3(.12,.42,.37)*nearby*(1.-nightMix)*coastal*(.16*caustic+.59*(glimmer-.46));
@@ -217,25 +285,40 @@ export function mediterranean(c,root,u){
         // trail of facets. Its azimuth never follows the car.
         vec2 dir=normalize(ray.xz);
         float bearingError=1.-dot(dir,normalize(sunDir.xz));
-        float path=exp(-max(0.,bearingError)*mix(401.,47.,abs(ray.y)));
+        float path=exp(-max(0.,bearingError)*mix(922.,118.,abs(ray.y)));
         float fragment=smoothstep(.49,.727,c+.34*(b-.5));
-        float glint=path*(.11+.79*fragment+.37*glimmer);
+        float glint=path*(.034+1.12*fragment+.16*glimmer);
         float amber=(1.-cloud)*(1.-nightMix);
-        sea+=mix(vec3(1.,.874,.662),vec3(1.85,.535,.092),sunset)*amber*glint*
+        sea+=mix(vec3(1.,.874,.662),vec3(1.85,.723,.174),sunset)*amber*glint*
           (.22+1.13*sunset+.94*nearby);
         sea+=vec3(.7,.91,1.)*smoothstep(.749,.91,c+.21*(a-.4))*(1.-nightMix)*(.34+.32*surfaceWind)*(.2+.8*nearby);
         float caps=smoothstep(.72,.98,coastal+.28*(b-.44))*smoothstep(.51,.72,a+.47*(c-.41));
         sea=mix(sea,vec3(.63,.85,.891),caps*nearby*(1.-nightMix)*${city?'.17':'.84'});
         ${city?`
           sea=mix(sea,sea*vec3(.36,.40,.46)+horizon*.058,cloud*.91);
-          float lamp=texture2D(shore,uv+vec2(.004,.011)*(c-.49)).g;
-          sea+=vec3(.212,.084,.018)*smoothstep(.18,.78,cloud)*lamp*(.12+.87*fragment);
+          // Sheltered channel. Trees and buildings occlude the reflected sky.
+          // Bay red is reserved above .74 here; no open-sea whitecaps or sun trail.
+          float canal=smoothstep(.74,.87,bay.r);
+          if(canal>0.){
+            vec2 slope=ray.xz/max(.22,-ray.y);
+            vec2 jitter=vec2(c-.45,b-.53)*1.37+.43*(a-.46);
+            vec2 reflection=(world.xz-skBounds.xy+jitter)*skBounds.zw;
+            float plane=texture2D(skTrees,reflection+slope*7.6*skBounds.zw).r;
+            float front=texture2D(skTrees,reflection+slope*13.2*skBounds.zw).g;
+            vec3 ink=vec3(.004,.027,.051)+.074*horizon*(.18+.92*glimmer);
+            vec3 image=mix(ink,vec3(.078,.066,.072),front);
+            image*=1.-.78*plane;
+            image+=vec3(.014,.041,.058)*fragment*(.21+.56*cloud);
+            image*=.84+.42*glimmer;
+            sea=mix(sea,image,canal);
+          }
+          float lampFog=smoothstep(.24,.84,cloud);
+          vec2 lampRay=ray.xz/max(.2,-ray.y)*5.52;
+          float lamp=texture2D(shore,uv+shoreUV.zw*(lampRay+vec2(a,b)*1.28-.6)).g;
+          sea+=vec3(.86,.356,.092)*lampFog*lamp*(.27+.85*fragment);
         `:''}
-        sea+=vec3(.114,.22,.465)*bolt*(.46+glimmer);
-        float farGrain=seaFacets(atan(ray.x,ray.z),ray.y);
-        vec3 farColor=deepWater(ray)+afterglow(ray)*.36+vec3(1.43,.519,.122)*amber*
-          pow(max(0.,dot(dir,normalize(sunDir.xz))),510.)*(.11+1.57*smoothstep(.45,.69,farGrain));
-        sea=mix(sea,farColor*(.976+.092*farGrain),smoothstep(357.,651.,dist));
+        sea+=vec3(.022,.045,.115)*bolt*(.23+glimmer);
+        sea=mix(sea,offshore(ray,dir),smoothstep(275.,610.,dist));
         gl_FragColor=vec4(sea,1.);
         ${tone}
       }`
