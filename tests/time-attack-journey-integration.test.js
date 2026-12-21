@@ -16,9 +16,10 @@ function controller(name){
   return rest.slice(0,end);
 }
 function harness(){
-  const calls=[],focus={focus:()=>calls.push('focus')};
+  const calls=[],focus={focus:()=>calls.push('focus'),hasAttribute:()=>false};
   const context=vm.createContext({
     state:'hub',raceLaunching:false,vehicleLoadRequest:10,leaguePage:'time-attack',journeyView:'career',competitionView:'local',leagueSelection:null,leagueMessage:'',
+    sectionTrail:[],showingWelcome:()=>false,leagueOrigin:'home',leagueReturn:null,roadId:null,driverFirst:false,
     timeAttackEventId:'first',timeAttackNextEventId:'second',world:{},settings:{camera:'chase'},preferencesOpen:false,
     setupOpen:false,preferencesTab:'graphics',preferencesSetupReturn:null,
     document:{activeElement:focus,querySelectorAll:()=>[]},
@@ -36,9 +37,38 @@ function harness(){
   context.showHub=()=>{calls.push('hub');context.state='hub';context.timeAttackEventId=null;context.timeAttackNextEventId=null;};
   context.launchTimeAttack=id=>{calls.push(`launch:${id}`);context.raceLaunching=true;};
   context.setState=state=>{context.state=state;};
-  vm.runInContext(['isJourneyRoot','navigateJourney','continueTimeAttackJourney','openPreferences'].map(controller).join('\n'),context);
+  vm.runInContext(['isJourneyRoot','rememberSection','leaveSection','navigateJourney','continueTimeAttackJourney','openPreferences'].map(controller).join('\n'),context);
   return {context,calls};
 }
+test('return from a trial restores the modes page and the correct launch tab',()=>{
+  for(const first of ['home','career']){
+    const {context:c}=harness();
+    c.navigateJourney(first);c.navigateJourney('modes');c.navigateJourney('trials');
+    assert.equal(c.leaguePage,'chrono');
+    c.leaveSection();assert.equal(c.journeyView,'modes');assert.equal(c.leaguePage,'time-attack');
+    c.leaveSection();assert.equal(c.journeyView,first);
+    c.navigateJourney('trials');c.navigateJourney('garage');assert.equal(c.sectionTrail.length,0);
+  }
+});
+test('closing Profile preserves the exact event detail without keeping the old wallet',()=>{
+  const {context:c}=harness();
+  c.leaguePage='events';c.leagueSelection='club-open';c.leagueOrigin='events';
+  c.rememberSection('profile');c.leaguePage='profile';c.leagueSelection=null;
+  c.leaveSection();
+  assert.equal(c.leagueSelection,'club-open');assert.equal(c.leaguePage,'events');
+  assert.equal(c.leagueOrigin,'events');
+});
+test('pausing on the grid restores the lesson or starts the lights before releasing controls',()=>{
+  for(const from of ['lesson','countdown',null]){
+    const {context:c,calls}=harness();
+    Object.assign(c,{state:'paused',resultsSettling:false,pausedGrid:from,countdown:0,openLesson:()=>calls.push('lesson'),audio:{countdown:n=>calls.push(n)}});
+    vm.runInContext(controller('resumeDrive'),c);
+    c.document.hidden=true;c.resumeDrive();assert.equal(c.state,'paused');
+    c.document.hidden=false;c.resumeDrive();
+    assert.equal(c.state,from?'countdown':'running');
+    assert.deepEqual(calls,from==='lesson'?['lesson']:from?[3]:[]);
+  }
+});
 test('Carrera is the sole root and both old trial links now open the rally calendar',()=>{
   const {context:c}=harness();assert.equal(c.isJourneyRoot(),true);
   for(const destination of ['tracks','trials','garage','modes']){

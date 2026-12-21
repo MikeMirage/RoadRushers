@@ -58,6 +58,88 @@ function free(l,n=1){
 }
 
 for(const starter of ['fairwind','borough']){
+  test(starter+' · pause every Open heat, run a short loop and resume without a second entry',()=>{
+    const {league,load,advance}=profile(starter,false);
+    let l=league;
+    finish(l,l.beginWelcome('qualify'),1,26);
+    for(let i=1;i<=3;i++){
+      const a=l.beginWelcome(i===1?'enter':'play');
+      const entry=l.state.credits;
+      if(i===1)assert.equal(entry,400);
+      const scores={...l.state.welcome.scores};
+      assert.equal(a.welcome,'open'+i);
+      // An interrupted start, followed by returning to the tournament menu.
+      if(i===2)l=load();
+      assert.match(renderRallyWelcome(welcomeView(l,true)),/Pausar el torneo/);
+      welcomeAction(l,'home');
+      assert.equal(l.state.pending,null);
+      assert.equal(l.settle(a.id,result(a)),null);
+      advance();
+      l=load();
+      assert.equal(l.readOnly,false);
+      assert.equal(l.state.welcome.parked,true);
+      assert.equal(l.state.credits,entry);
+      assert.deepEqual(l.state.welcome.scores,scores);
+      assert.match(renderDriverHome(l,{}),/Retomar Club Open/);
+      const events=renderLeague({league:l,page:'events'});
+      assert.match(events,/data-welcome="resume"/);
+      assert.doesNotMatch(events,/data-league-event="club-open"/);
+      assert.throws(()=>l.begin('club-open',starter),/ya está pagado/);
+      assert.throws(()=>l.beginWelcome('enter'));
+      const m=driverPlan(l);
+      assert.ok(m.ref==='short'||m.ref==='today');
+      const race=beginWeek(l,m.ref);
+      assert.ok(['world-norway','world-sahara'].includes(race.trackId));
+      assert.equal(race.debit,0);
+      assert.equal(race.eligible,true);
+      assert.equal(prepareWeekRace(race).settings.track.id,race.trackId);
+      const receipt=finish(l,race);
+      assert.equal(receipt.credits,80+receipt.eventBonus);
+      assert.equal(l.settle(race.id,result(race)),null);
+      assert.deepEqual(l.state.welcome.scores,scores);
+      const before=l.state.credits;
+      l=load();
+      welcomeAction(l,'resume');
+      const next=l.beginWelcome('play');
+      assert.equal(l.state.credits,before);
+      for(const key of ['trackId','vehicleId','startPosition','seed','welcome'])
+        assert.equal(a[key],next[key]);
+      finish(l,next,1);
+    }
+    assert.equal(l.state.cups['club-open'].completions,1);
+    assert.equal(l.state.welcome.scores.player,36);
+    assert.equal(l.state.welcome.prize,1000);
+    assert.throws(()=>welcomeAction(l,'home'));
+  });
+
+  test(starter+' · a one-lap alternative stays optional and a paid competition still takes priority',()=>{
+    const {league:l}=profile(starter,false);
+    welcomeAction(l,'home');
+    const m=driverPlan(l);
+    assert.equal(m.ref,'sprint');
+    // The offer coincides with the short loop. Use the event once so
+    // taking the quick option never loses the daily bonus.
+    assert.deepEqual(m.week.options.map(o=>o.id),['today','league']);
+    assert.equal(m.week.short,undefined);
+    assert.equal(m.week.options[0].short,true);
+    assert.match(m.week.options[0].hint,/Corto · \+100 CR/);
+    const a=beginWeek(l,m.week.options[0].id);
+    assert.equal(finish(l,a).eventBonus,100);
+    const b=beginWeek(l,'short');
+    assert.notEqual(a.trackId,b.trackId);
+    assert.equal(finish(l,b).eventBonus,0);
+    welcomeAction(l,'resume');
+    finish(l,l.beginWelcome('enter'));
+    welcomeAction(l,'home');
+    const duel=l.begin('duel-club',starter);
+    assert.equal(weekRace(l.state,'short'),null);
+    assert.throws(()=>welcomeAction(l,'resume'));
+    assert.equal(l.state.pending.id,duel.id);
+    finish(l,duel);
+    welcomeAction(l,'resume');
+    assert.equal(l.state.welcome.step,'open2');
+  });
+
   test(starter+' · try the free engine, compare with debut, keep the Open optional',()=>{
     const {league:l,load}=profile(starter,false);
     const vm=()=>renderRallyWelcome(welcomeView(l,true));
@@ -128,6 +210,55 @@ for(const starter of ['fairwind','borough']){
   });
 }
 
+test('after gold, D7 offers the daily rally and D8 prepares the first Club duel at its stated cost',()=>{
+  const {league:l,advance,load}=profile();
+  free(l,2);l.unlock('borough');free(l,15);
+  assert.equal(routeStage(l.state).step,7);
+  finish(l,beginWeek(l,'final'),1,24.54);
+  const {credits,revision}=l.state;
+  advance(7);
+  const returnDay=load();
+  assert.equal(driverPlan(returnDay).ref,'today');
+  assert.match(renderDriverHome(returnDay,{}),/El regreso al oasis/);
+  advance();
+  const club=load(),html=renderDriverHome(club,{});
+  assert.equal(driverPlan(club).ref,'duel-club');
+  assert.match(html,/Tu liga · 1 contra 1 · IA/);
+  assert.match(html,/Preparar duelo · 100 CR/);
+  assert.doesNotMatch(html,/Invitación · 1 carrera/);
+  assert.equal(club.state.credits,credits);
+  assert.equal(club.state.revision,revision);
+  assert.equal(club.state.firstWeek.best,24.54);
+  assert.equal(club.state.firstWeek.gold,true);
+});
+
+test('a shorter race can be launched beside the main rally without hiding league or daily choices',()=>{
+  const {league:l,advance,load}=profile();
+  free(l,2);l.unlock('borough');
+  const plan=driverPlan(l);
+  assert.equal(plan.ref,'sprint');
+  assert.equal(plan.week.short.id,'short');
+  assert.deepEqual(plan.week.options.map(o=>o.id),['today','league']);
+  const track=weekRace(l.state,'short');
+  assert.equal(plan.week.short.track,track.name);
+  assert.equal(track.trackId,'world-norway');
+  const html=renderDriverHome(l,{});
+  for(const id of ['short','today','league'])
+    assert.equal(html.split('data-week-action="'+id+'"').length,2,id);
+  assert.match(renderDriverHome(l,{},{ready:false}),/<button[^>]*data-week-action="short"[^>]*disabled/);
+  const before=l.state.credits;
+  const a=beginWeek(l,plan.week.short.id);
+  assert.equal(a.vehicleId,plan.car);
+  assert.equal(a.debit,0);
+  assert.equal(l.state.credits,before);
+  finish(l,a);
+  advance();
+  const again=load(),m=driverPlan(again);
+  assert.equal(m.ref,'today');
+  assert.ok(m.week.options.some(o=>o.id==='league'));
+  assert.match(renderDriverHome(again,{}),/data-week-action="league"/);
+});
+
 test('a paid race survives reload before a new recommendation or a free detour',()=>{
   const {league:l,load,advance}=profile();
   assert.equal(driverPlan(l).ref,'duel-club');
@@ -136,6 +267,7 @@ test('a paid race survives reload before a new recommendation or a free detour',
   const again=load();
   assert.equal(driverPlan(again).kind,'event');
   assert.deepEqual(driverPlan(again).week.options,[]);
+  assert.equal(driverPlan(again).week.short,undefined);
   assert.throws(()=>again.begin('quick','fairwind',{weekRace:'sprint'}));
   const a=again.begin('duel-club','fairwind');
   assert.equal(a.debit,0);
@@ -168,6 +300,8 @@ test('only an affordable upgrade is suggested and testing it costs nothing',()=>
   l.fitComponent('borough',0,1);
   assert.equal(l.state.credits,0);
   assert.equal(driverPlan(l).title,'Prueba tu mejora');
+  assert.ok(driverPlan(l).week.options.some(o=>o.id==='today'));
+  assert.equal(driverPlan(l).week.short.id,'short');
   assert.equal(offer(),undefined);
   const a=beginWeek(l,'sprint');
   assert.equal(a.level,2);
@@ -281,6 +415,7 @@ test('a player returning on D7 after a long first session still has a featured d
   advance(7);
   const plan=driverPlan(l);
   assert.ok(plan.week.done);
+  assert.equal(plan.week.short,undefined);
   assert.ok(plan.ref==='today'||plan.week.options.some(o=>o.id==='today'));
   assert.equal(finish(l,beginWeek(l,'today')).eventBonus,100);
   advance();

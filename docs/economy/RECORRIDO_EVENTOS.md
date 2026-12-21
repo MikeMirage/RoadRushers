@@ -1,0 +1,35 @@
+# Recorrido de los eventos de rally
+
+Desde **Competir → Modos** o **Inicio → Modos**, el piloto elige qué quiere hacer. La ruta de la semana sigue disponible en Competir. Un evento del día, una manga corta y un coche de préstamo son variantes de estas pruebas.
+
+| Opción | Decisión antes de salir | Resultado |
+|---|---|---|
+| Carrera rápida | Una vuelta gratis contra tres rivales | Créditos y cartas al terminar con las reglas de carrera rápida |
+| Duelo de liga | Una entrada contra un rival | Dominio. La victoria devuelve el doble de la entrada y el empate la devuelve íntegra |
+| Copas y torneos | Copas gratuitas por puntos. En los torneos ordinarios hay cortes gratuitos antes de confirmar el pago de las finales | Cuenta la clasificación general. Se conserva el coche y el avance de las mangas al salir |
+| Crono | Una vuelta gratuita contra tiempos objetivo | Medallas y créditos. Permite hacer un intento entre mangas sin retirar la inscripción previa |
+
+La invitación inicial al Club Open mantiene su clasificación opcional para elegir la posición de salida. La competición ordinaria conserva sus propios cortes.
+
+## Comprobaciones repetibles
+
+Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posiciones. Las de interfaz usan Chrome con dimensiones móviles y controles táctiles emulados.
+
+| Recorrido | Comprobación |
+|---|---|
+| Primer duelo | Interrumpir la guía, la cuenta atrás y después la carrera. Se conserva la selección. Sin llegada no hay coche ni cobro |
+| Primer duelo de Liga Club tras la bienvenida | Preparar duelo abre la selección de coche. La escudería se edita en Perfil. Salir desde el selector o la parrilla mantiene el saldo. Confirmar la salida descuenta 100 CR una sola vez |
+| Regreso después del oro | D7 ofrece el reto del oasis y D8 vuelve al objetivo deportivo. Con dos coches y sin duelos previos se puede preparar Club desde Competir o Modos sin abrir el editor ni otra invitación |
+| Motor Sport | Salir sin instalar, volver, instalar y aceptar. El perfil de prueba conserva sus 700 CR y las 12 cartas del primer coche |
+| Competir → Modos → Copas → Copa de iniciación | Elegir coche, pulsar Cambiar y volver. Se mantiene la parrilla. Cerrar la preparación devuelve a la ficha |
+| Inicio → Modos → Crono o Copas | Abrir el perfil desde una ficha. Volver recupera la ficha, la lista, Modos y la pestaña de origen en ese orden |
+| Club Open ordinario | Superar los dos cortes. Con 560 CR, volver desde la confirmación conserva 560. Confirmar una vez deja 260. Retomar la segunda manga con 12 puntos cuesta 0 CR |
+| Crono entre mangas | Salir, recargar o completar un intento. Se conservan el coche, los puntos y el pago del torneo. Un resultado repetido no paga de nuevo |
+| Retirada | Cancelar el aviso conserva la entrada. Confirmar cancela solo esa inscripción, sin nuevo cargo ni devolución. Una confirmación de otra revisión se rechaza |
+| Copa de iniciación | Tres cuartos puestos dan 220 XP la primera vez y 120 al repetir. Se conservan CR, cartas y XP por posición. El extra de 100 XP es único por copa gratuita |
+
+Las rutas se cubren en `tests/league.test.js`, `tests/race-modes-ui.test.js`, `tests/rally-progression.test.js` y `tests/time-attack-journey-integration.test.js`. La verificación de interfaz complementa las pruebas de lógica a 320 × 568 y 390 × 844. Los escenarios programados no miden la retención real.
+
+## Alcance
+
+Los rangos y las licencias conservan sus umbrales. El ajuste de experiencia se aplica a las nuevas llegadas y respeta la experiencia acumulada. Se mantiene una competición principal a la vez. Carrera rápida y Crono son salidas compatibles con esa inscripción. Las invitaciones del Club Open que ya se han pausado se muestran en las pruebas en curso.

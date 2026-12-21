@@ -29,6 +29,8 @@ const otherCar=id=>id==='borough'?'fairwind':'borough';
 const carName=id=>VEHICLES.find(v=>v.id===id).name;
 export const qualifyingTargets=id=>id==='fairwind'?[26,33]:id==='borough'?[29,33]:[29,35];
 export const inWelcome=s=>Boolean(s.welcome&&!s.welcome.parked&&s.welcome.step!=='complete');
+export const openInProgress=w=>!!w?.paid&&['open1','open2','open3'].includes(w.step);
+const canPark=w=>w.step==='invite'||openInProgress(w);
 export function beginNewDriver(s){
   s.owned=[];s.credits=0;s.levels={};s.collectionCredit=0;
   s.welcome={version:2,starter:welcomeCars[0],step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
@@ -43,7 +45,7 @@ export function validateWelcome(s){
     w.starter=loan?welcomeCars[0]:'kafer';
     w.version=2;
   }
-  if(w.version!==2||!stages.includes(w.step)||w.parked&&w.step!=='invite'||
+  if(w.version!==2||!stages.includes(w.step)||w.parked&&!canPark(w)||
     (!welcomeCars.includes(w.starter)&&(loan||w.starter!=='kafer'))||
     !loan&&!s.owned.includes(w.starter)||
     w.step.startsWith('open')&&!w.paid)throw Error('Progreso de bienvenida incompatible');
@@ -77,7 +79,7 @@ export function welcomeView(league,ready,message=''){
     entry:w.paid?w.entry??open.fee:open.fee,prizes:open.prizes,rank:w.rank,prize:w.prize,
     finalGoal:step==='open3'?openFinalGoal(w.scores,open.prizes):null,
     target:collectionTarget(s,rival),rivalName:carName(rival),targetFocused:s.focus===rival,
-    time:w.time,paid:w.paid,ready,canLeave:step==='invite',
+    time:w.time,paid:w.paid,ready,canLeave:canPark(w),rivalOwned:s.owned.includes(rival),
     showProfile:step!=='duel'&&step!=='upgrade'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
     message:[message,!league.saved?'Solo se guardará el progreso de esta sesión.':'',hint[step]].filter(Boolean).join(' ')};
 }
@@ -112,8 +114,8 @@ export function welcomeAction(league,action){
       next.starter=action;
       draft.focus=otherCar(action);
     }else if(w.step==='gift'&&action==='play')next.step='cup1';
-    else if(w.step==='invite'&&action==='home')next.parked=true;
-    else if(w.step==='invite'&&w.parked&&action==='resume'&&!s.run)next.parked=false;
+    else if(canPark(w)&&action==='home'&&!s.run)next.parked=true;
+    else if(canPark(w)&&w.parked&&action==='resume'&&!s.run)next.parked=false;
     else if(w.step==='done'&&action==='play')next.step='complete';
     else throw Error(s.run?'Termina tu competición antes de volver a la invitación.':'Este paso ya no está disponible.');
     draft.pending=null;

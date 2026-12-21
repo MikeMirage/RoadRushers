@@ -144,3 +144,40 @@
 }
 .journey-home .journey-hero-art>.journey-outline polyline{stroke-width:6}
 .journey-home .journey-hero-art::after{background:linear-gradient(0deg,#081325 0%,#0310239c 23%,transparent 65%,#07163161)}
+
+/* Keep entry terms alongside the mode name, including on compact phones. */
+.pit-modes .pit-mode-title{
+  position:relative;isolation:isolate;display:grid;align-content:center;min-height:clamp(62px,10dvh,102px);
+  margin-bottom:12px;padding:6px 13px;background:var(--prl-panel);overflow:hidden;border-radius:var(--prl-radius)}
+.pit-mode-title>img{position:absolute;z-index:-1;right:0;width:80%;height:100%;object-fit:cover;object-position:60% 30%;
+  mask-image:linear-gradient(90deg,transparent,#000 64%)}
+.pit-modes .pit-mode-title small{font-weight:700;color:#d9e8f7}
+.pit-modes .pit-mode-title{grid-template-columns:44px 1fr;column-gap:8px;padding-left:5px}
+.pit-modes .pit-mode-title [data-section-back]{grid-row:1/3;display:grid;place-items:center;align-self:center;height:44px;padding:0;background:#11192dda;border:1px solid var(--prl-line);border-radius:6px}
+.pit-modes .pit-mode-title .icon-back{width:20px;height:20px;filter:brightness(0) invert(1)}
+.pit-mode-list{display:grid;gap:9px;min-width:0}
+.pit-modes .pit-mode-row{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:10px;width:100%;min-width:0;
+  min-height:clamp(72px,10dvh,88px);padding:10px;border-radius:var(--prl-radius);border:1px solid var(--prl-line);
+  background:linear-gradient(112deg,#233749,var(--prl-panel) 48%)}
+.pit-modes .pit-mode-row:active{border-color:var(--prl-sky)}
+.pit-mode-icon{display:grid;place-items:center;min-height:42px;border-radius:6px;background:#091426a6}
+.pit-mode-icon i{font:italic 800 26px/1 'Barlow Condensed',sans-serif;text-shadow:2px 1px #ca1539,-2px -1px #0076cf}
+.pit-mode-icon .club-icon{width:29px;height:29px;filter:brightness(0) invert(1)}
+.pit-mode-row>.club-icon{width:16px;height:16px;opacity:.78;filter:brightness(0) invert(1)}
+.pit-mode-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 5px;overflow-wrap:anywhere}
+.pit-mode-copy strong{font:italic 800 clamp(21px,5.7vw,26px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.pit-mode-copy b{font-size:13px;color:#bffc69;font-variant-numeric:tabular-nums}
+.pit-mode-row[data-league-page=home] b{color:#ffda87}
+.pit-modes .pit-mode-copy small{grid-column:1/-1;color:#d5e3f0;font-size:clamp(12px,3.3vw,14px)}
+.pit-modes .pilot-options:first-child{margin-top:0}
+.pit-modes .pilot-options .pit-tool:last-child{margin-bottom:0}
+@media(max-width:370px),(max-height:670px) and (orientation:portrait){
+  .pit-modes .pit-mode-title{min-height:56px;margin-bottom:7px;padding-block:3px}
+  .pit-modes .pit-mode-split,.pit-mode-list{gap:6px}
+  .pit-modes .pit-mode-row{min-height:59px;grid-template-columns:34px minmax(0,1fr) 14px;gap:6px;padding:7px}
+  .pit-mode-icon{min-height:36px}
+  .pit-mode-copy strong{font-size:20px}
+  .pit-mode-copy b{font-size:12px}
+  .pit-mode-copy{row-gap:3px}
+}

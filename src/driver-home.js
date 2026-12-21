@@ -3,6 +3,7 @@ import {teamMark} from './team-liveries.js';
 import {duelShot,leagueCrest} from './league-art.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {clubIcon} from './club-ui.js';
+import {garageIcon} from './garage-icons.js';
 import {emblem} from './club-motion.js';
 import {renderWeekRoute} from './week-route-ui.js';
 import {awardName,modelName,driverPlan,starterMotor} from './driver-journey.js';
@@ -108,9 +109,16 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
   const why=m.kind==='school'&&touchMode==='trackpad'?'El coche acelera solo. Desliza para girar y vuelve al centro para ir recto.':m.why;
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const note=m.kind==='school'?'':m.reward;
-  const invite=club&&!m.points;
+  const invite=club&&!m.points&&!s.welcome;
   const rallyDuel=s.welcome&&m.kind==='duel';
   const action=rallyDuel?'Preparar duelo · '+m.fee+' CR':club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
+  const primary=launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'));
+  const short=m.week?.short;
+  const raceAction=short?`<div class="pilot-race-choice">${primary}
+    <button type="button" class="pilot-short" data-week-action="short" aria-label="Rally corto gratis · 1 vuelta en ${esc(short.track)}"${ready?'':' disabled'}>
+      <span>${garageIcon('speed',17)}Rally corto</span><small>Gratis · 1 vuelta</small>
+    </button>
+  </div>`:primary;
   const goal=m.kind==='collect'||m.second?meter('Cartas · '+modelName(m.car),m.second?m.target.count:m.count,m.second?m.target.need:m.need):
     m.kind==='duel'?meter('Dominio · '+m.level.name,m.points,m.level.masteryCap):'';
   const stakes=rallyDuel?`<div class="pilot-risk" aria-label="Balance del duelo sin extras">
@@ -124,18 +132,19 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     <section class="pilot-mission" data-mission="${m.kind}">
       <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):heroCar?car(heroCar):''}
         <div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.kind==='duel'?'cup':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>
+        <button type="button" class="pilot-modes" data-journey-nav="modes" aria-label="Ver todos los modos de carrera">Modos ${clubIcon('caret-right')}</button>
         <h1>${esc(m.title)}</h1>
       </div>
       <div class="pilot-brief">
         ${club&&!rallyDuel?'':'<p>'+esc(why)+'</p>'}${goal}
         ${m.loaner?'<small>'+esc(modelName(m.loaner))+' · Préstamo de serie</small>':''}
         ${stakes||(note?`<div class="pilot-value">${emblem(m.fee?'coin':m.kind==='school'?'star':m.car?'card':'flag',20)}${esc(note)}</div>`:'')}
-        ${launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'))}
+        ${raceAction}
       </div>
     </section>
     <aside class="pilot-follow">
       ${renderWeekRoute(m.week)}
-      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">Volver al Club Open de rally</button></nav>':''}
+      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">'+(s.welcome.paid?'Retomar Club Open · '+esc(s.welcome.step.at(-1))+'/3 · Pagado':'Volver al Club Open de rally')+'</button></nav>':''}
       ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
       <nav class="pad-links" aria-label="Competiciones"><button data-league-page="home">Duelos</button><button data-league-page="events">Copas</button><button data-league-page="profile">Progreso</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}

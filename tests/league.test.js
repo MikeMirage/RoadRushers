@@ -74,7 +74,7 @@ test('UI keeps five destinations with direct league access, closing controls and
  const html=renderLeague(args),navigation=html.match(/<nav class="journey-navigation"[\s\S]*?<\/nav>/)?.[0];
  for(const name of ['Inicio','Competir','Garaje','Pass','Tienda'])assert(navigation.includes(name));
  assert.equal((navigation.match(/data-journey-nav=/g)||[]).length,5);
- for(const name of ['Ligas IA','Copas y retos','Perfil IA','Marcas IA'])assert(html.includes(name));
+ for(const name of ['Ligas IA','Copas y torneos','Retos de tiempo','Perfil IA','Marcas IA'])assert(html.includes(name));
  assert(html.includes('Créditos, cartas, licencias y mejoras pertenecen a las carreras IA.'));
  assert(!html.includes('club-navigation league-nav'));
  const detail=renderLeague({...args,selection:'duel-club'});assert(detail.includes('Cerrar competición'));assert(detail.includes('100 CR'));assert(detail.includes('200 CR'));assert.equal(league.state.credits,600);
@@ -99,6 +99,80 @@ test('upgrade changes real race handling and record signatures, including starte
 });
 test('free recovery remains available during a paid event without losing or repaying entry',()=>{
  const l=new League(store());finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));l.begin('club-open','coda');const wallet=l.state.credits;quick(l);assert.equal(l.state.run.eventId,'club-open');assert.equal(l.state.credits,wallet+140);l.begin('club-open','coda');assert.equal(l.state.credits,wallet+140);
+});
+test('a timed lap can be interrupted, finished or retried without replacing a paid tournament',()=>{
+ const db=store(),l=new League(db);
+ for(let i=0;i<3;i++)finish(l,l.begin('club-open','coda'));
+ const saved=structuredClone(l.state.run),wallet=l.state.credits;
+ assert.equal(saved.entryPaid,300);
+ assert.equal(saved.stage,1);
+ const abandoned=l.begin('crono-oasis','coda');
+ assert.equal(abandoned.debit,0);
+ const resumed=new League(db);
+ assert.deepEqual(resumed.state.run,saved);
+ assert.equal(resumed.state.credits,wallet);
+ assert.equal(finish(resumed,abandoned),null);
+ const clock=resumed.begin('roadster','velo');
+ assert.equal(clock.qualifying,false);
+ assert.equal(clock.entryPaid,0);
+ const reward=finish(resumed,clock);
+ assert.equal(reward.medal,3);
+ assert.equal(reward.credits,500);
+ assert.equal(finish(resumed,clock),null);
+ assert.deepEqual(resumed.state.run,saved);
+ assert.equal(resumed.begin('club-open','coda').debit,0);
+ assert.equal(resumed.state.credits,wallet+500);
+});
+test('abandoning a standalone time trial does not register a competition or lock a car',()=>{
+ const db=store(),l=new League(db);
+ l.begin('suzuka-record','coda');
+ assert.equal(l.state.run,null);
+ const reloaded=new League(db);
+ assert.equal(reloaded.state.run,null);
+ assert.equal(reloaded.begin('duel-club','coda').debit,100);
+});
+test('retirement is scoped to the exact saved entry and cannot clear a different attempt',()=>{
+ const l=new League(store());
+ l.begin('duel-club','coda');
+ const revision=l.state.revision;
+ assert.throws(()=>l.retire('club',revision),/cambiado/);
+ const practice=l.begin('crono-oasis','coda');
+ assert.throws(()=>l.retire('duel-club',revision),/cambiado/);
+ assert.equal(l.state.run.eventId,'duel-club');
+ l.retire('duel-club',l.state.revision);
+ assert.equal(l.state.run,null);
+ assert.equal(l.state.credits,500);
+ assert.equal(l.state.pending.id,practice.id);
+ assert.ok(finish(l,practice));
+});
+test('free cup completion XP is awarded once per cup, with full CR, cards and position XP on repeats',()=>{
+ const db=store(),l=new League(db);
+ const sheet=league=>renderLeague({league,page:'events',selection:'club'});
+ assert.match(sheet(l),/\+100 XP/);
+ const first=cup(l,'club','coda',4);
+ assert.equal(first.xp,140);assert.equal(l.state.xp,220);
+ const again=new League(db);
+ assert.doesNotMatch(sheet(again),/\+100 XP/);
+ const second=cup(again,'club','coda',4);
+ assert.equal(second.xp,40);assert.equal(again.state.xp,340);
+ assert.equal(first.credits,second.credits);
+ assert.equal(again.state.validFinishes,6);
+ assert.ok(second.cards.some(c=>c.count===2));
+ assert.equal(cup(again,'club','coda',1).xp,60);
+ assert.equal(licenseTier(again.state),1);
+});
+test('competition lists present a single category for each event, with finals priced before qualification',()=>{
+ const league=new League(store());
+ const events=renderLeague({league,page:'events'}),timed=renderLeague({league,page:'chrono'});
+ for(const e of EVENTS.filter(e=>e.kind!=='duel')){
+  const key='data-league-event="'+e.id+'"';
+  assert.equal(events.includes(key),e.kind!=='challenge',e.id);
+  assert.equal(timed.includes(key),e.kind==='challenge',e.id);
+ }
+ assert.match(events,/2 cortes · Final 300 CR/);
+ assert.match(events,/data-section-back/);
+ assert.match(renderLeague({league,selection:'club-open'}),/Clasificar gratis/);
+ assert.equal(league.state.credits,600);
 });
 test('car decision offers the next attainable action without granting resources',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit',selection:'car:borough'};
