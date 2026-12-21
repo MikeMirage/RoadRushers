@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091b32">
+<link rel="icon" href="/favicon.svg">
+<title>Stelva QV · Pollença AR · Pocket Racing League</title>
+<style>body{background:#091b32;color:white;font:16px system-ui}</style>
+</head>
+<body>
+<script type="module">
+import {openTable} from '../../src/garage-ar.js';
+openTable().addEventListener('close',()=>location.replace(import.meta.env.BASE_URL+'?abrir=garaje'));
+</script>
+</body>
+</html>
