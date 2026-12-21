@@ -32,7 +32,7 @@
   display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:auto;
 }
 .film-dock{max-width:calc(100% - 16px)}
-.film-controls,.film-places,.film-take,.film-tip{
+:is(#garage-content,#stage) .film-ui :is(.film-controls,.film-places,.film-take,.film-tip){
   display:flex;align-items:center;justify-content:center;gap:3px;padding:4px;
   border-radius:19px;background:#07132be8;border:1px solid #d2e4ff45;box-shadow:0 6px 26px #030b223d;
   backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)
@@ -52,18 +52,18 @@
 :is(#garage-content,#stage) .film-ui:is(.is-clean,.is-recording) .film-dock,
 :is(#garage-content,#stage) .film-ui:is(.is-clean,.is-recording)>.film-exit{display:none}
 .film-ui.is-recording .film-name{pointer-events:none!important}
-.film-tip{bottom:148px;width:max-content;padding:9px 12px;font-size:12px}
-.film-tip:empty{display:none}
-.film-take{flex-direction:row;gap:10px;padding-left:16px;font-variant-numeric:tabular-nums}
+:is(#garage-content,#stage) .film-ui .film-tip{bottom:148px;width:max-content;padding:9px 12px;font-size:12px}
+:is(#garage-content,#stage) .film-ui .film-tip:empty{display:none}
+:is(#garage-content,#stage) .film-ui .film-take{flex-direction:row;gap:10px;padding-left:16px;font-variant-numeric:tabular-nums}
 .film-take::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff464e}
 .film-take span{white-space:nowrap}
 :is(#garage-content,#stage) .film-ui .film-cancel{width:auto;padding:0 12px;background:#ffffff1c;font-size:13px}
-.film-screen{
+:is(#garage-content,#stage) .film-ui .film-screen{
   position:absolute;inset:0;display:grid;place-items:center;
   background:#03091d7d;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
   padding:var(--safe-y) 12px max(16px,env(safe-area-inset-bottom));pointer-events:auto
 }
-.film-sheet{
+:is(#garage-content,#stage) .film-ui .film-sheet{
   position:relative;display:flex;flex-direction:column;gap:13px;
   background:linear-gradient(135deg,#142b55,#09132b 64%);border:1px solid #638dce70;
   padding:21px;width:min(100%,352px);max-height:100%;overflow-y:auto;
@@ -111,17 +111,17 @@
 @media(max-width:364px){
   :is(#garage-content,#stage) .film-ui .film-places button{padding-inline:7px;font-size:12px;gap:4px}
   :is(#garage-content,#stage) .film-ui .film-save{padding-inline:10px;font-size:13px}
-  .film-controls,.film-places{gap:1px}
+  :is(#garage-content,#stage) .film-ui :is(.film-controls,.film-places){gap:1px}
 }
-@media(min-aspect-ratio:6/5) and (min-width:670px){
+@media(min-aspect-ratio:6/5) and (min-width:600px){
   .film-dock{flex-direction:row}
-  .film-tip{bottom:88px}
+  :is(#garage-content,#stage) .film-ui .film-tip{bottom:88px}
 }
 @media(max-height:540px){
   :is(#garage-content,#stage) .film-ui .film-name{width:min(44%,54dvh)}
   .film-dock{bottom:max(6px,env(safe-area-inset-bottom));gap:4px}
-  .film-screen{grid-template-rows:minmax(0,1fr)}
-  .film-sheet{gap:7px;padding:14px}
+  :is(#garage-content,#stage) .film-ui .film-screen{grid-template-rows:minmax(0,1fr)}
+  :is(#garage-content,#stage) .film-ui .film-sheet{gap:7px;padding:14px}
   :is(#garage-content,#stage) .film-ui .film-sheet h2{font-size:23px;margin-bottom:7px}
   :is(#garage-content,#stage) .film-ui .film-input{grid-template-columns:90px 1fr;align-items:center}
 }
@@ -139,3 +139,13 @@
 }
 :is(#garage-content,#stage) .film-ui .film-music[aria-pressed=true]{background:#2457dd;color:#fff}
 :is(#garage-content,#stage) .film-ui:is(.is-clean,.is-recording) .film-music{display:none}
+
+@media(max-width:880px){
+  :is(#garage-content,#stage) .film-ui .film-places button{padding-inline:8px;font-size:12px;min-width:42px}
+  :is(#garage-content,#stage) .film-ui .film-places button:not([aria-pressed=true]):not(.film-pollenca) span{display:none}
+}
+@media(max-width:360px),(min-aspect-ratio:6/5) and (max-width:680px){
+  :is(#garage-content,#stage) .film-ui .film-places button:not(.film-pollenca) span{display:none}
+}
+:is(#garage-content,#stage) .film-ui .film-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+:is(#garage-content,#stage) .film-ui .film-loop{width:100%;background:#2457dd}

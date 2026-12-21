@@ -9,6 +9,8 @@ import {FIXED_STEP} from '../src/timing.js';
 import {sites} from '../src/mallorca-route.js';
 import {tramuntanaCourse,tramuntanaSection,tramuntanaGround} from '../src/mallorca-tramuntana.js';
 import {tramuntanaArt} from '../src/tramuntana-art.js';
+import {tramuntanaKit} from '../src/tramuntana-kit.js';
+import {foradada} from '../src/tramuntana-foradada.js';
 import {buildForestGround} from '../src/sweden-ground.js';
 import {exposeRallyProps} from '../src/rally-anchors.js';
 import {SEA} from '../src/rally-water.js';
@@ -63,7 +65,45 @@ test('cliffs drop towards the sea, the quay stays level and the track clears the
   for(const d of [92,144])assert.equal(sec(s.soller+d).tunnel,0);
 });
 
-test('tram crossing and fishing boats follow replay time and solid props clear the road',()=>{
+test('Sa Foradada has a continuous neck, a real opening and replay-safe surf',()=>{
+  const root=new Group(),kit=tramuntanaKit(c,root),u={skogTime:{value:42.25}};
+  const update=foradada(kit,s,u);
+  const headland=root.getObjectByName('tramuntana-foradada-bancals');
+  const cliff=root.getObjectByName('tramuntana-foradada-forat');
+  const surf=root.getObjectByName('tramuntana-foradada-rompents');
+  const solid=[headland,cliff];
+  const pose=m=>({...c.at(m/c.length),progress:m/c.length});
+  const view=pose(1047);
+  kit.cull(view);
+  update(view,true);
+  assert.ok(solid.every(o=>o.visible)&&surf.visible);
+  assert.equal(surf.material.uniforms.clock.value,42.25);
+  update(view,false);
+  assert.equal(surf.material.uniforms.clock.value,0);
+  // Probe both halves of the neck from inland to seaward, excluding the
+  // foam. A detached arch or a gap in the staircase should fail the test.
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,500);
+  for(const [x,z,q,w] of [[35,944,284,1018],[284,1018,381,1088]]){
+    for(let i=0;i<=40;i++){
+      ray.ray.origin.set(x+(q-x)*i/40,124,z+(w-z)*i/40);
+      assert.ok(ray.intersectObjects(solid,false)[0]?.point.y>SEA);
+    }
+  }
+  // Looking out from the high chase camera, daylight goes through the
+  // eye of the cape. The four neighbouring rays must all strike rock.
+  ray.ray.origin.set(-22.64,65.64,926.99);
+  const through=(x,y,z)=>{
+    ray.ray.direction.set(x,y,z).sub(ray.ray.origin).normalize();
+    return ray.intersectObjects(solid,false).length===0;
+  };
+  assert.ok(through(353,27.2,1099));
+  for(const v of [[339,42,1094],[344,21,1096],[342,30,1083],[337,29,1103]])
+    assert.ok(!through(...v));
+  kit.cull(pose(s.soller));
+  assert.ok(!headland.visible&&!cliff.visible&&!surf.visible);
+});
+
+function scenery(){
   const root=new Group();
   const u={skogTime:{value:0},skogWet:{value:0},isWind:{value:new Vector2()}};
   buildForestGround(c,root,u);
@@ -71,11 +111,51 @@ test('tram crossing and fishing boats follow replay time and solid props clear t
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
   const frame=tramuntanaArt(c,root,u,random);
   exposeRallyProps(root);
+  return {root,frame};
+}
+
+test('the coastal spur supports the marble terrace and leaves the road and the cape clear',()=>{
+  const {root}=scenery(),{rallyAt}=root.userData;
+  const ledges=root.children.filter(o=>o.name==='tramuntana-litoral');
+  const land=[...ledges,root.getObjectByName('tramuntana-cala-deia'),root.getObjectByName('tramuntana-deia')];
+  const p=new Vector3();
+  for(const mesh of land){
+    const attr=mesh.geometry.attributes.position;
+    for(let i=0;i<attr.count;i++){
+      p.fromBufferAttribute(attr,i);
+      assert.ok(rallyAt(p.x,p.z).d>.5,mesh.name);
+    }
+  }
+  // The visible stone terrace is embedded in a broad shoulder. A single
+  // pedestal reaching up to the centre would leave air at the edges.
+  const center=s.miramar+297,datum=c.at(center/c.length).y;
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
+  for(const m of [-5,-3,0,3,5])for(const d of [8.5,11,14,17,20]){
+    const q=c.at((center+m)/c.length,d);
+    ray.ray.origin.set(q.x,datum+12,q.z);
+    const y=ray.intersectObjects(ledges,false)[0]?.point.y;
+    assert.ok(y>datum-1.6&&y<datum+.5);
+  }
+  ray.ray.origin.set(-22.64,65.64,926.99);
+  ray.ray.direction.set(353,27.2,1099).sub(ray.ray.origin).normalize();
+  assert.equal(ray.intersectObjects(land,false).length,0);
+});
+
+test('tram crossing and fishing boats follow replay time and solid props clear the road',()=>{
+  const {root,frame}=scenery();
   const {rallyAt,rallyProps}=root.userData;
   // The two flanks meet under the road even in the high chase camera.
   // Probe both shoulders and the central valley from above the ridgeline.
   const slopes=root.children.filter(o=>o.name==='tramuntana-serra');
   const down=new Raycaster(new Vector3(),new Vector3(0,-1,0));
+  for(const m of [1750,1790,1810,1930,2050]){
+    for(const d of [-6,0,6]){
+      const p=c.at(m/c.length,d);
+      down.ray.origin.set(p.x,150,p.z);
+      const y=down.intersectObjects(slopes,false)[0]?.point.y;
+      assert.ok(y>SEA&&y<p.y-1);
+    }
+  }
   for(const m of [2557,2757,3120,3268,3597,3953]){
     for(const d of [-70,-40,-6,0,6,40,70]){
       const p=c.at(m/c.length,d);
@@ -86,6 +166,20 @@ test('tram crossing and fishing boats follow replay time and solid props clear t
     }
   }
   const tram=root.getObjectByName('tramuntana-tramvia'),boat=root.getObjectByName('tramuntana-barques');
+  // The soffit follows the track for 28 m. Both edges of the driveable
+  // lane retain six metres of headroom, with more above the centre.
+  const vault=root.getObjectByName('tramuntana-pont-dovelles');
+  assert.equal(vault.userData.playerOccluder,true);
+  const up=new Raycaster(new Vector3(),new Vector3(0,1,0));
+  for(const z of [1,6,12,18,26]){
+    const t=(s.soller+104+z)/c.length,half=c.widthAt(t)*.5;
+    for(const x of [-half,0,half]){
+      const p=c.at(t,x);
+      up.ray.origin.set(p.x,p.y,p.z);
+      const h=up.intersectObject(vault,false)[0]?.distance;
+      assert.ok(h>(x===0?7.3:6)&&h<7.5);
+    }
+  }
   const pose=m=>({...c.at(m/c.length),progress:m/c.length});
   const approach=pose(s.soller+71);
   frame(approach,83,true);

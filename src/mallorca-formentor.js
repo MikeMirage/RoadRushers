@@ -1,6 +1,31 @@
 import {route,line,bend,zone} from './mallorca-route.js';
 import {smoothStep as smooth} from './rally-stage.js';
 
+// The replay tripod and waterfront frontage share this survey point.
+export const portHouseMetres=75.78;
+// Centre and coping of the beach wall. Both sea kayaks bear on its seaward edge.
+export const pollencaWall={x:-10.98,width:.55,top:.606};
+
+// Looking out from the three arches (-X), +Z is left. The fishing
+// basin separates two runs of sand. Each cut is hidden inside stone.
+export const pollencaQuays={channel:43.5,access:56.5,cafe:100.18,fishing:113.65};
+export const pollencaShores=[
+  [pollencaQuays.channel+1.36,pollencaQuays.cafe-2],
+  [pollencaQuays.fishing+11.8,203.18]
+];
+
+// Absolute heights reach sea level at t = 1, then descend below the bay.
+export function pollencaWidth(z){
+  const north=17.8+3.1*Math.sin((z-101)*.078)+1.23*Math.sin((z-118)*.161)+.53*Math.sin(z*.349);
+  if(z>102)return north;
+  const cove=23.75+.91*Math.sin((z-49)*.171)+.37*Math.sin(z*.38);
+  return cove+(north-cove)*smooth(95,102,z);
+}
+export function pollencaSand(x,z){
+  const t=Math.max(0,-11.3-x)/pollencaWidth(z);
+  const depth=Math.max(0,t-1);
+  return .04-1.06*t*(.76+.24*t)-(z<98?2.3*depth*depth:0);
+}
 export const formentorSections={
   creueta:'Coll de la Creueta',colomer:'Mirador des Colomer',albercutx:'Talaia d’Albercutx',
   baixada:'Baixada de la Talaia',platja:'Platja de Formentor',fumat:'Túnel del Fumat',
@@ -56,6 +81,11 @@ export function formentorGround(section,x){
   const {m,half,coast,elevation,urban,beach,mountain,summit,lookout,finish}=section;
   const e=Math.abs(x)-half;
   if(e<=0)return 0;
+  if(x<=-11.3){
+    for(const [start,end] of pollencaShores){
+      if(m>=start&&m<=end)return Math.max(-4,pollencaSand(x,m))-elevation;
+    }
+  }
   const side=Math.sign(x),out=Math.max(0,coast*side);
   const terrace=side>0?Math.max(lookout,finish*1.85,summit):finish*.61;
   const apron=1.25+terrace*16+urban*3.5+beach*2.2;

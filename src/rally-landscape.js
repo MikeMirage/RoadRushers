@@ -68,9 +68,9 @@ export function setRallyLight(world,weather) {
   // Sun, upper and lower hemisphere, haze, key strength, fill, X/Y/Z, exposure.
   const [key,sky,bounce,mist,power,fill,x,y,z,exposure]=
     !place ? [0xffe3b2,0xe2f5ff,0x768254,0x8faaa1,3.1,2.6,-65,100,45,1.15] :
-    island==='palma' ? [0xffe7bd,0xcfeaff,0xaf9683,0x9acae2,3.03,1.91,-47,73,49,1.01] :
-    island==='tramuntana' ? [0xffdfaa,0xc9e2ff,0x99846b,0xa0c6dc,3.24,1.82,-58,51,42,1.04] :
-    island==='formentor' ? [0xffdb9b,0xc0daff,0xb27784,0xf4c5ac,3.5,1.86,59,34,66,1.04] :
+    island==='palma' ? [0xffdb98,0xbad9fe,0xa7876d,0x92c1de,3.85,1.66,-53,53,55,1.04] :
+    island==='tramuntana' ? [0xffe0a4,0xbadaff,0x94826d,0x9bcbdc,3.65,1.89,-58,46,42,1.04] :
+    island==='formentor' ? [0xffd499,0xb9d7ff,0xb27784,0xf5bd94,3.76,1.76,52,34,72,1.04] :
     iceland==='aurora' ? [0xc3d0fa,0x94abe1,0x827996,0x263452,1.44,1.2,-70,49,42,1.02] :
     iceland==='arenas' ? [0xffddb3,0xd2e5ff,0x9892a2,0xcbd0d7,2.8,2.12,-61,54,43,1.06] :
     iceland==='valle' ? [0xffebcf,0xc4dcf9,0x8d8a90,0x8da3b5,2.41,1.96,-60,78,43,1.02] :

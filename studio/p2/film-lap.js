@@ -1,3 +1,4 @@
+import {journeyPose} from './film-journey.js'
 import * as T from 'three'
 import {AutoBox} from './gearbox.js'
 import {studioPowertrains as powertrains} from '../../src/powertrain.js'
@@ -36,7 +37,8 @@ function line(d){
   return coursePoint(d,lineOffset(d))
 }
 const direction=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
-export function drivingAt(time,period){
+export function drivingAt(time,period,chill=false){
+  if(chill)return journeyPose(time)
   const t=(time/period)%1,phase=2*tau*t-.96
   const distance=length*(t+.28*sin(phase)/(2*tau))
   const v=length/period*(1+.28*cos(phase))
@@ -53,15 +55,15 @@ export function drivingAt(time,period){
 // Pre-roll an entire lap so shifts are identical after a cut, on a slow
 // phone, in the recording and in the exhaust animation. One cache per loop.
 const ticks=120
-let gearbox,cycle,drive
-export function transmissionAt(time,period,spec){
+let gearbox,cycle,drive,cruising
+export function transmissionAt(time,period,spec,chill=false){
   // Two films can have the same length but a different gearbox and redline.
-  if(cycle!==period||drive!==spec){
+  if(cycle!==period||drive!==spec||cruising!==chill){
     const box=new AutoBox(spec),n=Math.round(period*ticks)
-    drive=spec;cycle=period;gearbox=[]
+    cruising=chill;drive=spec;cycle=period;gearbox=[]
     for(let i=-n;i<n;i++){
-      const state=drivingAt((i+n)%n*period/n,period)
-      const pedal=T.MathUtils.clamp(.46+.23*state.acceleration,0,1)
+      const state=drivingAt((i+n)%n*period/n,period,chill)
+      const pedal=chill?(state.v&&!state.brake?.16:0):T.MathUtils.clamp(.46+.23*state.acceleration,0,1)
       box.step(period/n,state.v,pedal,state.brake>.05)
       if(i>=0)gearbox.push({...box})
     }
@@ -74,36 +76,42 @@ export function transmissionAt(time,period,spec){
 export class FlyingLap {
   origin=new T.Vector3()
   scale=new T.Vector3()
-  pose(car,time,period,dt){
-    const state=drivingAt(time,period)
+  pose(car,time,period,dt,chill=false){
+    const state=drivingAt(time,period,chill)
     const {body,root,opt:o,wheels}=car
     const {distance:d,yaw,curvature:k,v,acceleration:a,lateral,brake}=state
-    const throttle=T.MathUtils.clamp(.46+.23*a,0,1)
+    const throttle=chill?(v&&!brake?.16:0):T.MathUtils.clamp(.46+.23*a,0,1)
     if(this.car!==car){
       this.car=car
       this.rest=wheels.map(()=>({}))
     }
     root.getWorldPosition(this.origin);body.getWorldScale(this.scale)
+    this.lamp=state.shot>=10?car.materials?.Faros:null
+    if(this.lamp)this.power=this.lamp.emissiveIntensity
     this.height=body.position.y;this.roll=body.rotation.z;this.pitch=body.rotation.x
-    const wave=.007*sin(d*.88)+.004*sin(d*1.63)+.008*sin(d*.31)
-    body.position.y+=wave*body.scale.y
-    body.rotation.x+=-.009*a+.003*sin(d*.62)
-    body.rotation.z+=lateral*(o.id==='raptor'?.082:.061)+.004*sin(d*.36)
+    if(!chill){
+      const wave=.007*sin(d*.88)+.004*sin(d*1.63)+.008*sin(d*.31)
+      body.position.y+=wave*body.scale.y
+      body.rotation.x+=-.009*a+.003*sin(d*.62)
+      body.rotation.z+=lateral*(o.id==='raptor'?.082:.061)+.004*sin(d*.36)
+    }
     for(const [i,{spin,pivot,s,front}] of wheels.entries()){
       const base=this.rest[i]
       base.spin=spin.rotation.x;base.yaw=pivot.rotation.y
       const inner=1-s*o.axle*k
       pivot.rotation.y=front?Math.atan((o.front-o.rear)*k/inner):0
       // Include the shorter distance covered by inside tyres.
-      spin.rotation.x=(d-s*o.axle*(yaw<-.1?yaw+tau:yaw))/o.radius
+      const turn=chill?state.turn:yaw<-.1?yaw+tau:yaw
+      spin.rotation.x=(d-s*o.axle*turn)/o.radius
     }
     root.updateWorldMatrix(true,true)
     this.state={...state,origin:this.origin,scale:this.scale.x}
-    this.input={time,dt,speed:v*3.6,brake,throttle,transmission:transmissionAt(time,period,powertrains[o.id])}
+    this.input={time,dt,speed:v*3.6,brake,throttle,transmission:transmissionAt(time,period,powertrains[o.id],chill)}
     return this
   }
   restore(){
     const {body,wheels}=this.car
+    if(this.lamp)this.lamp.emissiveIntensity=this.power
     body.position.y=this.height;body.rotation.z=this.roll;body.rotation.x=this.pitch
     for(const [i,{spin,pivot}] of wheels.entries()){
       spin.rotation.x=this.rest[i].spin;pivot.rotation.y=this.rest[i].yaw

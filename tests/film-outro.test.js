@@ -74,4 +74,24 @@ test('video title holds until the midpoint including credits, disappears before 
   captureFilm({...options,video:false}).frame()
   assert.deepEqual(layers,[canvas,card])
   assert.equal(events.at(-1),'image/jpeg')
+
+  // Warmup frames never reach the recorder. A loop-only export stops
+  // on the cycle boundary without requesting the PRL clip.
+  layers.length=events.length=0
+  now=0;track.readyState='live'
+  const loop=captureFilm({...options,seconds:60,video:true,audio,warmup:[20,54]})
+  assert.equal(loop.time(),20)
+  loop.frame()
+  assert.equal(loop.time(),54)
+  loop.frame()
+  assert.deepEqual(events,[])
+  assert.deepEqual(layers,[])
+  assert.equal(loop.time(),0)
+  loop.frame()
+  now=59.9;loop.frame()
+  assert.ok(progress<1)
+  now=60;loop.frame()
+  assert.equal(progress,1)
+  assert.deepEqual(events,['start','stop','video/mp4'])
+  assert.deepEqual(layers,[canvas,canvas])
 })

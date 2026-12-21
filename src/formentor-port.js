@@ -1,8 +1,67 @@
 import * as T from 'three';
+import {marina} from './pollenca-marina.js';
+import {pollencaBeach} from './pollenca-beach.js';
+import {waterFront} from './pollenca-moll.js';
+import {portHouse} from './formentor-llotja.js';
 import {SEA} from './rally-water.js';
 
 const cream=0xfff1cd,slate=0x364453,oak=0x987657,sage=0x376d5a;
 const tau=2*Math.PI;
+// Keep these lamps out of the shop entrances and the view of the arches.
+const streetLamps={2:68.3,10:181.24},beachLamps={3:82.25};
+
+// The waterfront trees share this one geometry. Each pinnate frond has a
+// solid spine so the crown still reads at phone resolution. Only the last
+// third of each leaflet separates into a thin silhouette at street level.
+export function datePalm(){
+  const xyz=[],tint=[],weight=[],colour=new T.Color();
+  function face(c,a,b,d,e){
+    colour.set(c);
+    for(const v of e?[a,b,d,a,d,e]:[a,b,d]){
+      xyz.push(...v);tint.push(colour.r,colour.g,colour.b);
+      weight.push(T.MathUtils.smoothstep(v[1],4.8,6.7));
+    }
+  }
+  const point=(i,y,r)=>[.0076*y*y+Math.sin(i*Math.PI/4)*r,y,Math.cos(i*Math.PI/4)*r];
+  for(let j=0;j<19;j++){
+    const y=-.4+j*.38,r=.26-.006*j+(j>15?.095:0);
+    for(let i=0;i<8;i++){
+      const a=point(i,y,r),b=point(i+1,y,r);
+      const l=point(i,y+.3,r*.91),h=point(i+1,y+.3,r*.91);
+      face((i+j)%3?0xa6744e:0xbc8964,a,b,h,l);
+      face(0x644436,l,h,point(i+1,y+.38,r),point(i,y+.38,r));
+    }
+  }
+  for(let i=0;i<22;i++){
+    const phi=i*2.4,t=i/22,dx=Math.sin(phi),dz=Math.cos(phi);
+    const frond=u=>{
+      const r=u*(3.88-2.79*t**3);
+      const y=6.61+u*(1.9+2.22*t)-u*u*(4.42-3.26*t);
+      return [.32+dx*r,y,dz*r];
+    };
+    function blade(u,s){
+      const w=.45*s*Math.sin(.16+2.98*u),[x,y,z]=frond(u+.09*Math.abs(w));
+      return [x-dz*w,y-.52*Math.abs(w),z+dx*w];
+    }
+    const green=i<4?0x827638:i%3?0x366329:0x547c37;
+    for(let j=0;j<9;j++)for(const sign of [-1,1]){
+      const a=j/9,b=(j+1)/9;
+      const left=frond(a),right=frond(b);
+      face(green,left,blade(a,.57*sign),blade(b,.59*sign),right);
+      for(let k=0;k<2;k++){
+        const v=a+k/18;
+        const c=(i+k+j)%3?0x638838:0x92a844;
+        face(i<3?0xb9a04f:c,blade(v,.23*sign),blade(v+.055,.21*sign),blade(v+.105,sign));
+      }
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(tint,3));
+  g.setAttribute('flex',new T.Float32BufferAttribute(weight,1));
+  g.computeVertexNormals();
+  return g;
+}
 
 function villa(b,m,i){
   const {box,rod,leaf,glow}=b.frame(m,15);
@@ -100,32 +159,50 @@ function parasol(){
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));return g;
 }
 
-export function port(kit,s,plant){
-  const {c,types,terrain}=kit;
+export function portFront(kit,plant,u){
+  const {c,types}=kit;
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide});
   types.vela=[sail(),mat];
   types['llaüt']=[new T.CylinderGeometry(.5,.24,1,14),mat];
   types.parasol=[parasol(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})];
-  const b=kit.batch('port',{reach:276});
-  for(let i=0;i<8;i++)villa(b,37+i*19.39,i);
+  types.palm[0]=datePalm();
+  const b=kit.batch('port',{reach:234});
+  for(let i=0;i<8;i++)if(i!==2)villa(b,37+i*19.39,i);
+  portHouse(kit,b);
+  const moorings=waterFront(kit,b);
+  pollencaBeach(kit,u);
   for(const side of [-1,1]){
-    const {box}=b.frame(114,side*7);
-    box(side*2.05,-.068,0,5.73,.34,176,0xceba9f);
-    box(-side*.63,.076,0,.41,.23,176,cream);
-    if(side<0)box(-4,-.97,0,.66,2.11,176,0x978678);
     for(let i=0;i<12;i++){
-      const m=32.8+i*14.23+(side>0?4.6:0),p=c.at(m/c.length,side*8.19);
+      // Leave a clear sightline from the two kayaks to the three arches.
+      const m=i===3?(side>0?85.1:71.22):32.8+i*14.23+(side>0?4.6:0);
+      const x=side>0?8.19:-9.39;
+      const p=c.at(m/c.length,x);
       const pine=i%4===0&&side<0;
       plant(b,pine?'pine':'palm',p,pine?1.48:.78+.17*Math.sin(i),0xfff0d1,m);
-      const lamp=b.frame(m+6.76,side*7.59);
-      lamp.rod(0,2.31,0,.094,4.55,.094,slate);
-      lamp.rod(0,4.56,0,.83,.21,.83,slate);
-      lamp.glow(0,4.39,0,.45,.22,.45,0xffcd7f);
+      const lampZ=(side>0?streetLamps:beachLamps)[i]??m+6.76;
+      const lamp=b.frame(lampZ,side>0?7.59:-9.1);
+      if(!pine){
+        const tree=b.frame(m,x);
+        tree.rod(0,.13,0,1.55,.064,1.55,0x9a8b7a);
+        tree.rod(0,.171,0,1.38,.042,1.38,0x745041);
+        for(let j=0;j<9;j++){
+          const a=j*2.41,r=.47+.09*Math.cos(j);
+          tree.leaf(r*Math.sin(a),.22,r*Math.cos(a),.45,.25,.36,0x67852a);
+          if(j%2)tree.leaf(r*Math.sin(a),.33,r*Math.cos(a),.19,.15,.17,j%3?0xf94765:0xffbc45);
+        }
+      }
+      lamp.box(0,2.37,0,.125,4.61,.142,slate);
+      lamp.box(-side*.44,4.49,0,.88,.082,.21,slate);
+      lamp.glow(-side*.55,4.44,0,.48,.032,.18,0xffecc0);
     }
   }
-  jetty(b,79,-11);
-  for(let i=0;i<9;i++)boats(kit,b,43.7+i*17.1,-17.95-8*Math.cos(i)**2,.77+.18*Math.sin(i),.32+.36*Math.cos(i),i);
+  marina(kit,u,moorings);
   b.done();
+}
+
+export function port(kit,s,plant,u){
+  portFront(kit,plant,u);
+  const {c,terrain}=kit;
   const beach=kit.batch('platja',{reach:259});
   for(let i=0;i<12;i++){
     const m=s.platja+9+i*11.15,x=-12.7-1.56*Math.sin(i*.81);
