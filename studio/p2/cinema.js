@@ -1,3 +1,4 @@
+import {crossingX,journeyFade,journeyAt,journeyCuts,journeySeconds} from './film-journey.js'
 import {flagUrl} from '../../src/flag-countries.js'
 import * as T from 'three'
 import {FilmAudio,theme} from './film-audio.js'
@@ -10,9 +11,30 @@ import {outroSeconds,prepareOutro} from './film-outro.js'
 // parameterised in body metres, then transformed by the actual display rig.
 const durations=[4.2,2.6,2.85,3.5,2.8,3.05,3.8]
 export const loopSeconds=durations.reduce((a,b)=>a+b,0)
-const filmSeconds=loopSeconds+outroSeconds
+
 const radians=T.MathUtils.degToRad
 const mix=T.MathUtils.lerp
+
+// Start/end yaw, pitch, camera distance and frame width, then aim height.
+const coastShots=[
+  [-74,-50,2,-2,6.1,7,10.1,8.1,1.62],
+  [49,67,33,3,15.6,5.7,16,5.4,.91],
+  [61,94,11,4,2.8,2.3,1.85,1.36,.42],
+  [119,141,17,10,9.5,7,9.4,6.9,1.13],
+  [-146,-171,10,5,9,7,9,7,.87],       // Ascent
+  [-151,-132,24,14,29,25,34,28,2.75],    // Ridge
+  [-43,-74,3,5,11,17,12,20,1.25],        // Parked at the lookout
+  [-76,284,16,27,33,36,40,46,5.15],     // Albercutx orbit
+  [130,104,17,9,11,9,12,9,1.35],       // Platja de Formentor
+  [86,105,3,2,9,11,10,13,1.72],        // Sunset
+  [-157,-149,22,18,8,7,10,9,.94],       // Descent
+  [51,111,5,1,6.5,6.2,9.8,8.9,1.53],   // Arches on the return
+  [151,172,8,9,8,13,8,15,1.1],         // Yield at the zebra crossing
+  [162,168,20,16,12,10,13,11,1.05],     // Over the roof
+  [-4,4,-4.6,-4,6.4,6,8.6,8.6,1.02],   // Two hands on the kayak, two waving
+  [134,110,15,10,12,12,13,12,1.02],     // Follow them into the lane
+  [156,172,8,6,9,26,9,19,1.1]          // Departure
+]
 
 export function shotAt(seconds) {
   let t=((seconds%loopSeconds)+loopSeconds)%loopSeconds
@@ -30,35 +52,78 @@ export class CarFilm {
   blur=true
   paused=false
   location='garaje'
+  get chill(){return this.location==='pollenca'}
   get onTrack(){return this.active&&this.location!=='garaje'}
-  dark(garageNight){return this.onTrack?this.location==='noche':garageNight}
-  get shot(){return shotAt(this.time).shot}
+  dark(garageNight){return this.onTrack?(this.chill?this.shot>=10:this.location==='noche'):garageNight}
+  get period(){return this.chill?journeySeconds:loopSeconds}
+  get cut(){return this.chill?journeyAt(this.time):shotAt(this.time)}
+  get shot(){return this.cut.shot}
   next(){
+    if(this.chill){
+      this.time=journeyCuts[(this.shot+1)%(journeyCuts.length-1)]
+      return
+    }
     const end=(this.shot+1)%durations.length
     this.time=durations.slice(0,end).reduce((a,b)=>a+b,0)+.00001
   }
   advance(car,dt){
     if(!this.active)return
     if(this.recording?.video)this.time=this.recording.time()
-    else if(!this.paused&&this.audio?.source&&this.audio.ready)this.time=this.audio.time()%loopSeconds
-    else if(!this.paused)this.time=(this.time+Math.min(.08,Math.max(0,dt)))%loopSeconds
+    else if(!this.paused&&this.audio?.source&&this.audio.ready)this.time=this.audio.time()%this.period
+    else if(!this.paused)this.time=(this.time+Math.min(.08,Math.max(0,dt)))%this.period
     if(!this.onTrack){this.lap=null;return}
     this.lap??=new FlyingLap()
-    const lap=this.lap.pose(car,this.time,loopSeconds,this.paused?0:dt)
+    const lap=this.lap.pose(car,this.time,this.period,this.paused?0:dt,this.chill)
     Object.assign(lap.state,{time:this.time,shot:this.shot,blur:this.blur})
     return lap
   }
   update(car,aspect){
     const {opt:o,body,plateMount}=car
     const {camera,target,offset}=this
-    const {shot,progress:p}=shotAt(this.time)
+    const {shot,progress:p}=this.cut
     // Leave a little momentum on both sides of an edit.
     const t=.35*p+.65*p*p*(3-2*p)
     const tall=1-T.MathUtils.smoothstep(aspect,.47,1.38)
     const length=-plateMount.z, scale=length/2, h=o.h
     let yaw,pitch,distance,width,vertical,bank=0
     body.updateWorldMatrix(true,false)
-    if(shot===0){
+    if(this.chill){
+      // The drone aims at the tower in car coordinates. The road
+      // rig and all other cameras stay centred on the actual chassis.
+      const [a,b,c,d,e,f,g,i,y]=coastShots[shot]
+      yaw=mix(a,b,t);pitch=mix(c,d,t);distance=mix(e,f,t)
+      width=mix(g,i,t)
+      if(shot===0){
+        // Descend from offshore through the gap between the lamp and
+        // the palm. Keep the path independent of wheelbase.
+        const crane=Math.pow(1-p,5.5)
+        distance+=11*crane
+        yaw+=37*crane
+        pitch+=8*crane
+        width+=9*crane
+      }
+      if(shot===7)yaw=mix(a,b,p)
+      if(shot===16)distance=mix(e,f,p)
+      vertical=width*.56
+      if(shot===2)target.set(o.axle+o.width*.44,o.radius+.035,o.front+mix(.115,-.16,t))
+      else{
+        target.set(0,y*T.MathUtils.clamp(h/1.25,.88,1.17),0)
+        if(shot===1)target.y+=1.4*(1-t)
+        if(shot===5)target.set(0,y,4)
+        if(shot===6)target.set(mix(.26,1.4,t),mix(1.04,2.05,t),0)
+        if(shot===7)target.set(7.4,y,0)
+        if(shot===12)target.set(2.4*t,1.13,2.6*t)
+        if(shot===13)target.set(mix(2.6,2,t),1.02,4.4)
+        if(shot===14)target.set(2-crossingX(this.time),.94,5.87)
+        if(shot===15)target.set(mix(-3,-8.9,t),1.06,4.9+2.2*t)
+        if(shot===16)target.z=1.5*p
+        // Keep the tyres above the single row of landscape phone controls.
+        if(aspect>1.2&&globalThis.innerHeight<=540){
+          vertical*=shot===7?1.28:1.12
+          target.y-=shot===7?.8:shot===0?.27:.09
+        }
+      }
+    }else if(shot===0){
       yaw=mix(49,17,t);pitch=mix(13,5,t)+tall*mix(18,3,t)
       distance=mix(8.7,6.15,t); width=mix(5.15,3.8,t);vertical=2.58
       target.set(-.1,h*.46,.08+.42*t)
@@ -96,7 +161,7 @@ export class CarFilm {
       distance=mix(6.45,8.6,t);width=mix(5.75,4.5,t);vertical=2.52
       target.set(.1,h*.48,.19)
     }
-    if(this.onTrack){
+    if(this.onTrack&&!this.chill){
       const load=this.lap?.state.lateral||0
       // Tracking crane, wheel camera, chase car and the overhead pass.
       if(shot===0){
@@ -115,19 +180,24 @@ export class CarFilm {
       }else if(shot===6){pitch=mix(4,11,t)+tall*4}
       bank-=load*(shot===5?3.6:1.65)
     }
-    const zoom=shot===1||shot===2||shot===4
-    if(!zoom)vertical*=1+.29*T.MathUtils.smoothstep(aspect,1.14,1.93)
-    const size=zoom?o.radius/.394:scale
+    const zoom=shot===2||!this.chill&&(shot===1||shot===4)
+    if(!zoom&&!this.chill)vertical*=1+.29*T.MathUtils.smoothstep(aspect,1.14,1.93)
+    const size=this.chill&&shot!==2?1:zoom?o.radius/.394:scale
     distance*=size
     offset.setFromSphericalCoords(distance,radians(90-pitch),radians(yaw))
     camera.position.copy(target).add(offset).applyMatrix4(body.matrixWorld)
     target.applyMatrix4(body.matrixWorld)
+    if(this.chill&&this.lap?.state.slope){
+      // Level the horizon while the road climbs under the wheels.
+      camera.position.sub(target).applyAxisAngle(offset.set(1,0,0),this.lap.state.slope).add(target)
+    }
     if(this.onTrack){
       // A sprung camera stays closer to the horizon than the body.
       camera.position.y+=body.rotation.x*offset.z*.68-body.rotation.z*offset.x*.78
     }
     camera.lookAt(target)
     camera.rotateZ(radians(bank))
+    camera.far=this.chill?500:100
     camera.aspect=aspect
     // Fixed sensor coverage at the subject plane, with room for the
     // roof in landscape and the mirrors on a tall phone.
@@ -146,6 +216,7 @@ const glyphs={
  sound:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
  muted:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
  blur:'M2 8h8M4 12h5M2 16h8M22 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
+ pollenca:'M12 3v13H4l8-13ZM15 7l5 9h-5zM2 19q3 3 5 0 3 3 5 0 3 3 5 0 3 3 5 0',
  garaje:'M3 20V7l9-5 9 5v13M7 20V10h10v10M7 14h10M7 17h10',
  dia:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
  noche:'M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9ZM18 3v5m-2.5-2.5h5',
@@ -185,11 +256,15 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
   function start(){
     if(film.active||button.disabled||open()===false)return
     const vehicle=model(),car=vehicle.opt
-    const audio=film.audio=new FilmAudio(vehicle,loopSeconds,shotAt)
+    function makeAudio(){
+      const chill=film.chill
+      return film.audio=new FilmAudio(vehicle,film.period,chill?journeyAt:shotAt)
+    }
     const canvas=host.querySelector('canvas')
     prefs=filmPrefs(request)
     request=null
     film.active=true;film.time=0;film.paused=false;film.location=prefs.location;film.blur=prefs.blur
+    let audio=makeAudio()
     controller=new AbortController()
     const {signal}=controller
     button.setAttribute('aria-pressed','true')
@@ -211,6 +286,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       b.onclick=fn
       return b
     }
+    const shade=part(ui,'div','film-fade')
     const name=action(ui,'name','Editar rótulo',edit)
     const card=part(name,'canvas','film-card')
     const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -218,10 +294,11 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     const signature=filmSignature(ui,canvas,film,prefs,signal,draw)
     updateFlag=()=>{
       signature.update()
+      shade.style.opacity=film.recording?.warming?1:film.chill&&!film.paused?journeyFade(film.time):0
       if(!prefs.visible)return
       const animated=motion&&!reduced.matches
       if(animated&&!name.hidden)animateFilmFlag(card,film.time)
-      const layer=filmCardFrame(card,film.time,filmSeconds,animated)
+      const layer=filmCardFrame(card,film.time,(film.period+outroSeconds),animated)
       if(name.hidden!==!layer)name.hidden=!layer
       if(layer&&name.firstChild!==layer)name.replaceChildren(layer)
     }
@@ -243,9 +320,13 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     const dock=part(ui,'div','film-dock')
     const places=part(dock,'div','film-places')
     places.setAttribute('role','group');places.setAttribute('aria-label','Ubicación')
-    const titles=['Garaje','Pista de día','Pista de noche']
+    const titles=['Garaje','Pista de día','Pista de noche','Pollença Chill']
     const options=locations.map((id,i)=>action(places,id,titles[i],()=>{
+      const changeRoute=film.chill!==(id==='pollenca')
       prefs.location=film.location=id
+      if(changeRoute){
+        audio.dispose();audio=makeAudio();film.time=0
+      }
       if(!film.onTrack)film.lap=null
       if(new URLSearchParams(location.search).has('ubicacion')){
         const link=new URL(location.href)
@@ -253,7 +334,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
         try{history.replaceState(history.state,'',link)}catch{}
       }
       listen();persist();update();draw()
-    },['Garaje','Pista día','Pista noche'][i]))
+    },['Garaje','Pista día','Pista noche','Pollença Chill'][i]))
     const bar=part(dock,'div','film-controls')
     const toggle=action(bar,'pause','Pausar cámara',()=>{
       film.paused=!film.paused;listen();update();draw()
@@ -419,7 +500,8 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
     function save(){
       show('Guardar toma')
       const filmOK=movieFormat(true)
-      const label=(film.onTrack?'Grabar vuelta':'Grabar vídeo')+' · '+filmSeconds.toFixed(1).replace('.',',')+' s'
+      const label=(film.chill?'Con cierre PRL':film.onTrack?'Grabar vuelta':'Grabar vídeo')+' · '+(film.period+outroSeconds).toFixed(1).replace('.',',')+' s'
+      if(filmOK&&film.chill)action(sheet,'loop','Guardar bucle sin cierre',()=>record(true,false),'Bucle sin cierre · '+film.period+' s')
       if(filmOK)action(sheet,'primary',label,()=>record(true),label)
       action(sheet,'photo','Guardar este plano',()=>record(false),'Foto del plano actual')
       part(sheet,'p','',filmOK?(film.onTrack?(prefs.music?'Sonido del coche y música de '+theme.title+'.':'Coche y ambiente. Activa la nota musical para incluir '+theme.title+'.'):'Garaje en silencio. El cierre de PRL lleva sonido.'):'Este navegador solo permite guardar fotos.')
@@ -430,7 +512,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       part(sheet,'p','',message)
       action(sheet,'primary','Volver a Cine',cancel,'Volver a Cine')
     }
-    function ready(blob){
+    function ready(blob,loop=false){
       cleanup()
       const video=blob.type.startsWith('video/')
       show(video?'Vídeo listo':'Foto lista')
@@ -438,7 +520,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       if(video){preview.muted=!audio.audible;preview.playsInline=true;preview.controls=true;preview.loop=true}
       objectURL=URL.createObjectURL(blob)
       preview.src=objectURL
-      const filename=fileName(car,film.location,blob.type)
+      const filename=fileName(car,loop?film.location+'-loop':film.location,blob.type)
       function download(){
         const link=document.createElement('a')
         link.href=objectURL;link.download=filename;link.target='_blank';link.rel='noopener'
@@ -452,7 +534,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
       },'Guardar o compartir')
       action(sheet,native?'photo':'primary','Descargar',download,'Descargar')
     }
-    async function record(video){
+    async function record(video,credits=true){
       sheet.replaceChildren()
       screen.hidden=true;take.hidden=false
       count.textContent=video?'Grabando…':'Preparando foto…'
@@ -466,7 +548,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
         if(signal.aborted||attempt!==now)return
         if(!ok)return fail(prefs.music?'No se pudo preparar la música. Reintenta o desactiva la nota musical.':'No se pudo activar el audio. Pulsa el altavoz y vuelve a grabar.')
       }
-      if(video){
+      if(video&&credits){
         count.textContent='Preparando cierre…'
         preparing=new AbortController()
         try{outro=await prepareOutro(withSound?audio.ctx:null,preparing.signal)}
@@ -477,10 +559,13 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
         if(signal.aborted||attempt!==now){outro.dispose();return}
         preparing=null
       }
-      const job=captureFilm({canvas,audio:withSound?audio:null,card:prefs.visible?card:null,video,outro,signature,seconds:loopSeconds,
+      const warmup=film.chill&&video?[6,20,32,44,50,54,58,65,72]:[]
+      if(warmup.length)count.textContent='Preparando planos…'
+      const job=captureFilm({warmup,fade:film.chill?journeyFade:null,canvas,audio:withSound?audio:null,
+        card:prefs.visible?card:null,video,outro,signature,seconds:film.period,
         motion:motion&&!reduced.matches,
-        complete:ready,error:fail,progress:(value,ending)=>{
-          count.textContent=(ending?'Cierre PRL':'Grabando')+' · '+Math.max(0,Math.ceil((1-value)*filmSeconds))+' s'
+        complete:blob=>ready(blob,!credits),error:fail,progress:(value,ending)=>{
+          count.textContent=(ending?'Cierre PRL':'Grabando')+' · '+Math.max(0,Math.ceil((1-value)*(film.period+(credits?outroSeconds:0))))+' s'
         }})
       film.recording=job;frame=job.frame
       if(video){film.time=0;film.paused=false;film.lap=null}

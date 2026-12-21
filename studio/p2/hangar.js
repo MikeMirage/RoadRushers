@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {floorDirt} from './floor-dirt.js'
+import {createPollenca} from './film-pollenca.js'
 import {createFilmStage} from './film-stage.js'
 import {buildValley} from './foothills.js'
 import {bayFocus,headlightAir} from './bay-optics.js'
@@ -501,6 +502,14 @@ export function createHangar(scene,renderer,{contact=false}={}){
     const material=new T.MeshBasicMaterial({map:radial,transparent:true,depthWrite:false,
       blending:T.AdditiveBlending,toneMapped:false})
     const front=material,back=material.clone()
+    // Backlight the crossing from each car's own headlamp positions.
+    const halo=new T.SpriteMaterial({map:radial,transparent:true,depthWrite:false,
+      blending:T.AdditiveBlending,toneMapped:false})
+    const beams=[0,1,2,3].map(()=>{
+      const sprite=new T.Sprite(halo)
+      scene.add(sprite)
+      return sprite
+    })
     const forward=new T.Vector3()
     back.color.set('#ff1746')
     const pools=[front,front,back,back].map(mat=>{
@@ -509,8 +518,8 @@ export function createHangar(scene,renderer,{contact=false}={}){
       return mesh
     })
     return {
-      hide(){for(const p of pools)p.visible=false},
-      project(car,glow=58){
+      hide(){for(const p of pools)p.visible=false;for(const p of beams)p.visible=false},
+      project(car,glow=58,reverse=false){
         this.hide()
         if(!car)return
         const {body,materials,opt}=car
@@ -527,6 +536,16 @@ export function createHangar(scene,renderer,{contact=false}={}){
           o.updateWorldMatrix(false,false)
           if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere()
           mesh.position.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld)
+          if(reverse){
+            halo.color.copy(front.color).multiplyScalar(.11)
+            const j=s<0?0:2
+            for(let i=0;i<2;i++){
+              const beam=beams[j+i]
+              beam.position.copy(mesh.position).addScaledVector(forward,.32)
+              beam.scale.set(i?1.55:5.6,i?.64:3.6,1).multiplyScalar(scale)
+              beam.visible=true
+            }
+          }
           mesh.position.addScaledVector(forward,.58);mesh.rotation.y=yaw
           mesh.position.y=-.006
           mesh.scale.set(1.02*scale,1,2.1*scale)
@@ -542,7 +561,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
           mesh.visible=back.opacity>0
         }
       },
-      dispose(){for(const p of pools)p.removeFromParent();geometry.dispose();front.dispose();back.dispose()}
+      dispose(){for(const p of [...pools,...beams])p.removeFromParent();halo.dispose();geometry.dispose();front.dispose();back.dispose()}
     }
   }
   let dark=false,afterHours
@@ -590,7 +609,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
   const soles=new T.Mesh(mergeGeometries(serviceShadows),shade)
   stage.add(soles);serviceShadows.forEach(g=>g.dispose())
   const dir=new T.Vector3()
-  let previous=-10,circuit
+  let previous=-10,circuit,port
   return {
     suit,
     update(camera,enabled,assist,t,night=false,car=null,settings,motion){
@@ -605,18 +624,30 @@ export function createHangar(scene,renderer,{contact=false}={}){
       // Share the focus pass (including its depth attachment) with the grid.
       // A location cut must invalidate it even when the lens is paused.
       if(stage.visible===onTrack){
-        if(onTrack)circuit??=createFilmStage(stage.parent)
         stage.visible=!onTrack
-        circuit.root.visible=onTrack
+        if(circuit)circuit.root.visible=false
+        if(port)port.root.visible=false
         revision++
       }
-      if(onTrack){circuit.setNight(night);circuit.drive(motion)}
+      let set
+      if(onTrack){
+        if(motion.chill)port??=createPollenca(stage.parent)
+        else circuit??=createFilmStage(stage.parent)
+        if(port)port.root.visible=!!motion.chill
+        if(circuit)circuit.root.visible=!motion.chill
+        set=motion.chill?port:circuit
+        set.setNight?.(night);set.drive(motion)
+      }
       setNight(night)
-      if(night)afterHours.glints.project(car,settings?.glow)
-      const glow=onTrack?(settings?.glow??58)*.68:settings?.glow
+      if(night&&motion?.chill&&car?.materials.Faros){
+        const lamp=car.materials.Faros
+        lamp.emissiveIntensity=Math.max(lamp.emissiveIntensity,1.25)
+      }
+      if(night)afterHours.glints.project(car,settings?.glow,motion?.chill&&motion.shot===14)
+      const glow=motion?.chill&&motion.shot===14?10:onTrack?(settings?.glow??58)*.68:settings?.glow
       air.update(camera,car,t,night,glow,onTrack?0:settings?.motes,renderer.getPixelRatio())
       if(onTrack){
-        view.update(camera,night,car,motion.distance,false,settings?.tilt??43,{...motion,root:circuit.root})
+        view.update(camera,night,car,motion.chill?motion.time:motion.distance,false,motion.chill?10:settings?.tilt??43,{...motion,shot:motion.shot+(motion.chill?7:0),root:set.root})
         return
       }
       camera.getWorldDirection(dir)
@@ -635,7 +666,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
       view.update(camera,night,car,revision,assist,settings?.tilt)
     },
     dispose(){
-      dirt.dispose();release();circuit?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()
+      dirt.dispose();release();circuit?.dispose();port?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()
       stage.traverse(o=>{if(o.isMesh)o.geometry.dispose()})
       if(afterHours){
         afterHours.glints.dispose();afterHours.surface.dispose()

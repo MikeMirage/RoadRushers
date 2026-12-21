@@ -3,7 +3,7 @@ import {paintTeam} from '../../src/team-art.js'
 // The badge is painted once per edit, then used by both the live overlay and
 // the local encoder. The profile belongs to League. Cinema never writes to it.
 const preference='prl.cinema.v1'
-export const locations=['garaje','dia','noche']
+export const locations=['garaje','dia','noche','pollenca']
 export const badges=['Rayo','Alas','Cumbre','Bandera']
 const clean=(s,n)=>typeof s==='string'?Array.from(s.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,n).join(''):''
 function read(key){
@@ -220,7 +220,7 @@ export function filmLayout(w,h,position,location){
   const edgeCard=location==='dia'&&position==='bottom'
   const top=edgeCard ? .06+.04*portrait : .07+.05*portrait
   const y=position?Math.round(h*top):inset
-  const bottom=Math.round(h*(.10+.11*portrait))
+  const bottom=Math.round(h*((location==='pollenca'?.025:.10)+.11*portrait))
   const beside=position==='left'||position==='right'
   const width=Math.round(Math.min(w*(beside ? .627 : .733),h*.35))
   const height=Math.round(width*cardHeight/cardWidth)

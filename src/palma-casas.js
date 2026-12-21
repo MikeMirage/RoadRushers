@@ -1,8 +1,10 @@
+import {InstancedBufferAttribute} from 'three';
 import {kit} from './sweden-landmarks.js';
 import {rallyAnchor} from './rally-anchors.js';
 import {mares} from './palma-seu.js';
 
 const plaster=[0xecca93,0xd98b60,0xf1debd,0xe3b777,0xd69574,0xf7e2c2,0xbc7059,0xffce94,0xe8b994];
+const stucco=[0xeed9af,0xd39f7d,0xf9e9cd,0xeac89d,0xdab092,0xf7e5c7,0xc58d76,0xf5d3ab,0xe5bf91];
 const fabrics=[0x337567,0xc0553b,0x315877,0xeb8629,0xa53041];
 const ink=0x2e3940,cream=0xffe2b4,wood=0x7c4a38,terra=0xb45737;
 const pick=(colours,r)=>colours[Math.floor(r()*colours.length)];
@@ -16,7 +18,7 @@ function shutters(mat,u){
     s.uniforms.nightMix=u.nightMix;
     s.uniforms.cloud=u.cloud;
     const vary='varying vec4 vCasa; varying float vPortal;\n';
-    s.vertexShader=vary+s.vertexShader.replace('#include <begin_vertex>',`
+    s.vertexShader=vary+'attribute float tiled;\n'+s.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       vec3 size=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
       float width=mix(size.x,size.z,abs(normal.x));
@@ -24,16 +26,27 @@ function shutters(mat,u){
       vPortal=fract(dot(floor(instanceMatrix[3].xz),vec2(.23473,.65781)));
       float wall=step(7.,size.y)*step(5.,min(size.x,size.z))*(1.-abs(normal.y));
       vCasa=vec4((side+.5)*floor(width/3.25+.5),(position.y+.5)*size.y-2.8,wall,width);
+      if(tiled>.5&&normal.y>.5)vCasa=vec4((position.xz+.5)*size.xz,-1.,size.x);
     `);
     s.fragmentShader=vary+'uniform float nightMix,cloud;\n'+s.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       float lamplit=0.;
-      if(vCasa.z>.5){
+      if(vCasa.z<-.5){
+        // Curved terracotta tiles. Fade both grooves and joints when
+        // their projected width falls below a pixel on the phone.
+        vec2 p=vCasa.xy*vec2(2.51,4.2);
+        vec2 aa=min(vec2(.51),fwidth(p));
+        float overlap=smoothstep(.84-aa.x,1.+aa.x,fract(p.x));
+        float roll=cos(6.28318*p.y);
+        float tone=fract(dot(floor(p),vec2(.61,.38))+vPortal)-.5;
+        float detail=(.118*roll+.175*tone-.39*overlap)*(1.-smoothstep(.12,.43,max(aa.x,aa.y)));
+        diffuseColor.rgb*=.94+detail;
+      }else if(vCasa.z>.5){
         float y=vCasa.y;
         float fl=max(0.,floor((y-.58)/3.19));
         float u=abs(fract(vCasa.x)-.5), v=y-3.19*fl;
         float edge=max(.003,fwidth(vCasa.x));
-        float blur=max(.012,fwidth(v));
+        float blur=max(.012,fwidth(y));
         float seed=fract(floor(vCasa.x)*.687+fl*.732+vPortal);
         float open=step(.34,seed);
         float top=1.-smoothstep(2.29,2.86,v);
@@ -41,38 +54,61 @@ function shutters(mat,u){
         float between=smoothstep(.61-blur,.61+blur,v)*(1.-smoothstep(2.6-blur,2.6+blur,v));
         float frame=smoothstep(.48-blur,.48+blur,v)*(1.-smoothstep(2.75-blur,2.75+blur,v))*
           (1.-smoothstep(.217-edge,.217+edge,u));
-        vec3 wall=diffuseColor.rgb;
-        wall*=.84+.15*smoothstep(.08,.83,v)+.08*seed;
-        wall=mix(wall,wall*vec3(1.23,1.32,1.5),frame);
+        float bays=floor(vCasa.w/3.25+.5);
+        float corner=min(vCasa.x,bays-vCasa.x)*vCasa.w/bays;
+        float revealWidth=smoothstep(.103-edge,.175+edge,u);
+        float sill=(1.-smoothstep(.25-edge,.25+edge,u))*
+          (1.-smoothstep(.046,.076+blur,abs(v-.52)));
+        vec3 wall=diffuseColor.rgb*(.86+.14*smoothstep(.08,.83,v)+.055*seed);
+        wall=mix(wall,wall*vec3(1.19,1.27,1.39),frame);
+        wall*=1.-.31*sill*smoothstep(.49,.55,v);
+        wall+=vec3(.16,.13,.096)*sill;
         vec3 shutter=mix(vec3(.022,.109,.075),vec3(.036,.127,.168),step(.61,vPortal));
         shutter=mix(shutter,vec3(.16,.057,.025),step(.82,vPortal));
         float slats=sin(61.7*v)*(1.-smoothstep(.012,.082,blur));
-        shutter*=.78+.29*slats+.28*step(.5,seed);
-        vec3 glass=mix(vec3(.016,.022,.035),vec3(.062,.128,.18),top*.5+seed*.36);
+        float stileEdge=smoothstep(.133,.168,abs(u-.159));
+        shutter*=(.86+.31*slats+.21*step(.5,seed))*(1.-.48*stileEdge);
+        vec3 glass=mix(vec3(.013,.019,.033),vec3(.084,.134,.167),(1.-top)*.56+seed*.31);
         float stile=1.-smoothstep(.004,.014+edge,u);
         float crossbar=1.-smoothstep(.02,.065+blur,abs(v-1.78));
         float sash=max(stile,crossbar);
         float lit=step(.65,seed)*max(nightMix,.71*smoothstep(.29,.9,cloud));
-        glass=mix(glass,vec3(1.,.56,.16),lit);
+        glass=mix(glass,vec3(1.,.58,.199),lit);
         glass=mix(glass,vec3(.12,.071,.043),sash*.86);
         float leaves=1.-smoothstep(.303-edge,.303+edge,u);
         wall=mix(wall,shutter,between*leaves*mix(pane,1.,open));
-        wall=mix(wall,glass,pane*between*open);
-        lamplit=lit*pane*between*open*(1.-sash);
+        float inset=(1.-.49*revealWidth)*(.54+.46*smoothstep(.02,.32,2.63-v));
+        wall=mix(wall,glass*inset,pane*between*open);
+        lamplit=lit*pane*between*open*(1.-sash)*inset;
         if(fl==0.){
-          float arch=length(vec2(3.2*u,max(v-1.66,0.)));
+          // Voussoirs follow the curve of the arch. Continue their
+          // mortar joints horizontally down the two straight jambs.
+          vec2 q=vec2(3.2*u,max(v-1.66,0.));
+          float arch=length(q);
+          float crown=step(1.66,v);
+          float key=crown*(1.-smoothstep(.134,.179,q.x));
+          float outside=1.082+.079*key;
           float reveal=1.-smoothstep(.908-blur,.908+blur,arch);
-          float surround=1.-smoothstep(1.072-blur,1.072+blur,arch);
+          float surround=1.-smoothstep(outside-blur,outside+blur,arch);
+          float joint=mix((v-1.66)*2.3,atan(q.x,q.y+.003)*4.137+.5,crown);
+          float seam=smoothstep(.444-blur,.49+blur,abs(fract(joint)-.5));
+          float block=fract(.613*floor(joint)+vPortal);
+          float rim=smoothstep(.909,.966,arch);
+          vec3 stone=vec3(.8,.604,.367)*(.87+.19*block-.25*seam+.09*key)*(.51+.49*rim);
           float rail=max(stile,1.-smoothstep(.026,.064+blur,abs(v-1.68)));
           vec3 door=mix(vec3(.12,.043,.019),glass,step(.52,seed));
-          door*=.82+.24*step(.86,fract(u*20.))*(1.-smoothstep(.02,.052,edge));
-          wall=mix(diffuseColor.rgb,vec3(.79,.582,.319),surround);
-          wall=mix(wall,door*(1.-.38*rail),reveal);
-          wall*=.54+.46*smoothstep(-.59,1.66,y);
-          lamplit=lit*reveal*(1.-rail);
+          door*=.86+.22*step(.86,fract(u*20.))*(1.-smoothstep(.02,.052,edge));
+          float bevel=.28+.72*(1.-smoothstep(.751,.918,arch));
+          float base=1.-smoothstep(.58,.64+blur,v);
+          vec3 plinth=diffuseColor.rgb*vec3(.74,.76,.81);
+          plinth*=.89+.22*smoothstep(.46,.54,v);
+          wall=mix(mix(diffuseColor.rgb,plinth,base),stone,surround);
+          wall=mix(wall,door*(1.-.46*rail)*bevel,reveal);
+          wall*=.46+.54*smoothstep(-.29,1.03,y);
+          lamplit=lit*reveal*(1.-rail)*bevel*(.61+.39*smoothstep(.07,.7,v));
         }
-        float shade=.65+.35*smoothstep(.11,.71,3.19-v);
-        diffuseColor.rgb=wall*shade;
+        float shade=.57+.43*smoothstep(.071,.69,3.19-v);
+        diffuseColor.rgb=wall*shade*(.68+.32*smoothstep(.09,.59,corner));
       }
     `).replace('#include <opaque_fragment>',`
       outgoingLight+=vec3(1.,.51,.18)*lamplit*.87;
@@ -106,26 +142,26 @@ function house(c,b,ground,m,side,edge,depth,rand,district){
   // Check all four corners, including those outside a tightly curved block.
   if(anchor.hull.some(p=>ground(p.x,p.z).d<(far?8:1.67))){b.frame();return;}
   const {box}=b;
-  const wall=pick(plaster,rand);
+  const wall=pick(district==='riera'?stucco:plaster,rand);
   const trim=rand()<.6?cream:0xe8b78d;
   box(m,x,roof*.5-1.4,width,roof+2.8,depth,wall,0,0,0,far?null:anchor);
   box(m,x,roof-.24,width+.52,.28,depth+.56,wood);
   box(m,x,roof,width+.72,.29,depth+.69,trim);
-  box(m,x,roof+.23,width+.81,.21,depth+.68,terra);
+  b.tile(m,x,roof+.23,width+.81,.21,depth+.68,terra);
   if(far){b.frame();return;}
   if(old||rand()<.63){
     const pitch=old?.23:.14;
     for(const sign of [-1,1])
-      box(m,x+sign*width*.25,roof+.24+width*.25*pitch,width*.57,.21,depth+.66,terra,-pitch*sign);
+      b.tile(m,x+sign*width*.25,roof+.24+width*.25*pitch,width*.57,.21,depth+.66,terra,-pitch*sign);
     box(m,x,roof+.32+width*.5*pitch,.27,.23,depth+.65,0xeb8552);
     box(m+.28*depth,x+1.2,roof+1.18,.83,2.62,1.28,wall);
     box(m+.28*depth,x+1.2,roof+2.46,1.06,.24,1.47,0xc3593a);
   }
   const count=Math.round(depth/3.25),spacing=depth/count;
-  const style=rand();
+  const style=rand(),quoins=old?3.19:roof;
   for(const sign of [-1,1]){
     // Projecting sandstone quoins and vertical rain pipes.
-    box(m+sign*(depth*.5-.16),front-side*.08,roof*.5,.24,roof,.31,trim);
+    box(m+sign*(depth*.5-.16),front-side*.08,quoins*.5,.24,quoins,.31,trim);
     if(style>.46)box(m+sign*(depth*.5-.4),front-side*.16,roof*.5,.14,roof,.12,0x776053);
   }
   box(m,front,3.04,.52,.24,depth+.27,trim);
@@ -136,6 +172,12 @@ function house(c,b,ground,m,side,edge,depth,rand,district){
     const w=old&&j>1?spacing*1.44:depth-.86;
     const projection=old?.74:1.03;
     box(m,front-side*projection*.46,y,projection+.23,.2,w,trim);
+    if(j===1&&district==='riera'){
+      for(let k=1;k<count;k++){
+        const t=m+spacing*(k-count*.5);
+        box(t,front-side*.34,y-.265,.84,.22,.26,trim,-side*.42);
+      }
+    }
     box(m,front-side*projection,y+.98,.093,.09,w,ink);
     box(m,front-side*projection,y+.29,.063,.084,w,ink);
     const rails=Math.ceil(w/1.13);
@@ -144,9 +186,8 @@ function house(c,b,ground,m,side,edge,depth,rand,district){
     if(j===1||rand()<.36){
       const v=m+w*(rand()-.5)*.66,f=front-side*(projection+.09);
       box(v,f,y+.93,.39,.33,1.71,0xaa452a);
-      box(v,f,y+1.17,.44,.34,1.98,0x4a772c);
-      const blossom=rand()<.51?0xdb3267:0xf26248;
-      for(let k=-1;k<=1;k++)box(v+.57*k,f-side*.16,y+1.28-.14*Math.abs(k),.38,.29,.56,blossom,0,.19*k);
+      box(v,f,y+1.08,.46,.095,1.78,0xcc6943);
+      b.geraniums(v,f,y+1.11,side,rand()<.51?0xffbde9:0xffe79a);
     }
   }
   if(style>.43||quay){
@@ -202,34 +243,51 @@ function cort(c,root,u,site){
 
 // Send the shells and roofs first. Distant blocks keep their silhouette
 // and fenestration without drawing hundreds of rails behind closer houses.
-function cityBlock(c,root,u){
-  const b=kit(c,root,'palma-casas'),lots=[];
+function cityBlock(c,root,u,balconies){
+  const b=kit(c,root,'palma-casas'),lots=[],tiles=[];
   shutters(b.paint,u);
   let lot,solid=0;
   function frame(...args){
     b.frame(...args);
     if(args.length){lot={frame:args,detail:[]};lots.push(lot);}
   }
-  function box(...a){
-    if(a[3]>5&&a[5]>5){b.box(...a);solid++;}
-    else lot.detail.push(a);
+  function add(a,tile){
+    if(a[3]>5&&a[5]>5){b.box(...a);tiles.push(tile);solid++;}
+    else lot.detail.push({a,tile,projects:a[3]>.56&&a[5]>.23});
+  }
+  function geraniums(m,x,y,side,color){
+    const p=b.at(m,x);
+    balconies.push({m,x:p.x,y:p.y+y,z:p.z,heading:p.heading+(side>0?Math.PI:0),color});
   }
   function done(){
     if(!solid)return;
-    for(const data of lots){
+    // Keep eaves, projecting balconies, awnings and chimneys in the
+    // shadow pass. Slender gallery railings are below one shadow texel.
+    let casters=solid;
+    for(const cast of [true,false])for(const data of lots){
       b.frame(...data.frame);
-      for(const part of data.detail)b.box(...part);
+      for(const {a,tile,projects} of data.detail){
+        if(projects!==cast)continue;
+        b.box(...a);tiles.push(tile);
+        if(cast)casters++;
+      }
     }
-    b.done();root.children.at(-1).userData.palmaShells=solid;
+    b.done();
+    const batch=root.children.at(-1);
+    batch.geometry.setAttribute('tiled',new InstancedBufferAttribute(new Uint8Array(tiles),1));
+    batch.userData.palmaShells=solid;
+    let visible;
+    batch.onBeforeShadow=()=>{visible=batch.count;batch.count=Math.min(visible,casters);};
+    batch.onAfterShadow=()=>{batch.count=visible;};
   }
-  return {frame,box,done,at:b.at};
+  return {frame,box:(...a)=>add(a,0),tile:(...a)=>add(a,1),geraniums,done,at:b.at};
 }
 
 export function casas(c,root,u,rand,s){
-  const ground=root.userData.rallyAt;
+  const ground=root.userData.rallyAt,balconies=[];
   const first=s.portella+103,last=s.riera+41;
   for(let start=0;start<c.length;start+=96){
-    const b=cityBlock(c,root,u);
+    const b=cityBlock(c,root,u,balconies);
     for(const side of [-1,1]){
       let previous;
       for(let m=start+4+rand()*5;m<Math.min(c.length,start+96);m+=3){
@@ -240,12 +298,16 @@ export function casas(c,root,u,rand,s){
         if(side<0&&(m<s.portella+76||m>s.baluard+24))continue;
         if(side>0&&((m>=s.seu-44&&m<first+57)||square))continue;
         const other=stream&&side<0;
-        const edge=other?27.89:quayside?10.23:old?2.74:m>=s.born+137&&m<s.born+347?8.27:5.62;
+        // Open the two tight turns out of Cort and into the Born. The
+        // upper eaves otherwise cross the high chase camera at the apex.
+        const corner=m>s.cort+115&&m<s.cort+231||m>s.born+24&&m<s.born+110;
+        const edge=other?27.89:quayside?10.23:old?(corner?3.38:2.74):m>=s.born+137&&m<s.born+347?8.27:5.62;
         const p=c.at(m/c.length,side*(.5*c.widthAt(m/c.length)+edge));
         const d=old?9.5+rand()*5.91:13.7+rand()*5.54;
         if(previous&&Math.hypot(p.x-previous.x,p.z-previous.z)<.5*(previous.d+d)-1.8)continue;
         previous={x:p.x,z:p.z,d};
-        house(c,b,ground,m,side,edge+rand()*.75,d,rand,old?'cort':quayside?'marina':other?'ponent':'born');
+        house(c,b,ground,m,side,edge+rand()*.75,d,rand,
+          old?'cort':quayside?'marina':other?'ponent':stream?'riera':'born');
       }
       for(let m=start+7;m<Math.min(c.length,start+96);m+=16.8){
         if(m>s.seu-54&&m<first+48||side<0&&(m<first-3||m>s.baluard-9))continue;
@@ -258,6 +320,7 @@ export function casas(c,root,u,rand,s){
   }
   cort(c,root,u,s.cort);
   bastions(c,root,u,s);
+  return balconies;
 }
 
 // Battered seaward walls, crenellated watch posts and sandstone coping.

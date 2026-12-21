@@ -3,6 +3,7 @@ import {tramuntanaKit} from './tramuntana-kit.js';
 import {sites} from './mallorca-route.js';
 import {plants,herds} from './formentor-fauna.js';
 import {serra} from './formentor-serra.js';
+import {promenade} from './mallorca-promenade.js';
 import {port} from './formentor-port.js';
 import {lighthouse} from './formentor-far.js';
 
@@ -10,7 +11,7 @@ const iron=0x34404a,cream=0xffe5b6,marble=0xc2a987,slate=0x786863;
 
 // The old watchtower is entered via a ladder to the raised arch. Only the
 // stone brackets of the former machicolation survive above the doorway.
-function watchtower(kit,s,rand){
+export function watchtower(kit,s,rand){
   const b=kit.batch('albercutx',{reach:410});
   const m=s.baixada-Math.PI*32+9;
   const f=b.frame(m,14.6,0,-1.03);
@@ -202,16 +203,18 @@ function wayfinding(kit,s){
 export function formentorArt(c,root,u,random){
   const kit=tramuntanaKit(c,root,'formentor'),s=sites(c);
   const plant=plants(kit,u);
-  serra(kit,s,plant,random);
-  herds(kit,s);
-  port(kit,s,plant);
+  serra(kit,s,plant,random,u);
+  herds(kit,s,u);
+  port(kit,s,plant,u);
+  const walk=promenade(kit);
   wayfinding(kit,s);
   watchtower(kit,s,random);
   colomer(kit,s,plant);
   tunnel(kit,s);
-  const light=lighthouse(kit);
+  const light=lighthouse(kit,u);
   return (pose,time,fx)=>{
     kit.cull(pose);
+    walk(pose,time,fx);
     light(pose,time,fx);
   };
 }

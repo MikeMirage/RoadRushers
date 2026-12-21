@@ -16,11 +16,11 @@ export function exportSize(w,h,video){
   return [w,h].map(n=>Math.max(2,2*Math.floor(n*scale/2)))
 }
 
-export function captureFilm({canvas,card,video,audio,outro,signature,seconds,motion=true,complete,progress,error}){
+export function captureFilm({warmup=[],fade,canvas,card,video,audio,outro,signature,seconds,motion=true,complete,progress,error}){
   const ratio=canvas.width/canvas.height
   const out=document.createElement('canvas')
   ;[out.width,out.height]=exportSize(canvas.width,canvas.height,video)
-  const duration=seconds+(video?outroSeconds:0)
+  const duration=seconds+(video&&outro?outroSeconds:0)
   const parts=[]
   let recorder,stream,start,closed=false,finishing=false
   function dispose(){
@@ -61,11 +61,14 @@ export function captureFilm({canvas,card,video,audio,outro,signature,seconds,mot
     recorder.start()
     audio?.begin()
     start=performance.now()
-    outro.cue(audio,seconds)
+    outro?.cue(audio,seconds)
   }
   // Tie cuts to the encoder clock even on phones rendering below 20 fps.
   const elapsed=()=>audio?audio.time():(performance.now()-start)/1000
-  const time=()=>start==null?0:Math.min(seconds-.0001,elapsed())
+  // Compile the different light rigs before the recorder clock runs.
+  // The first recorded image always comes from the actual opening cut.
+  let sample=0
+  const time=()=>start==null?(warmup[sample]??0):Math.min(seconds-.0001,elapsed())
   function frame(){
     if(closed||finishing)return
     if(Math.abs(canvas.width/canvas.height-ratio)>.022)return fail('El encuadre ha cambiado. Vuelve a guardar la toma.')
@@ -76,23 +79,31 @@ export function captureFilm({canvas,card,video,audio,outro,signature,seconds,mot
         out.toBlob(finish,'image/jpeg',.96)
         return
       }
+      if(sample<warmup.length){sample++;return}
       // Append the existing film to the same recording. Never composite the
       // driver's card over the credits or advance the camera into another lap.
       const t=start==null?0:elapsed()
-      if(t<seconds)composeFrame(out,canvas,filmCardFrame(card,t,duration,motion),signature)
-      else outro.paint(out,fail)
+      if(t<seconds){
+        composeFrame(out,canvas,filmCardFrame(card,t,duration,motion),signature)
+        const opacity=fade?.(t)
+        if(opacity){
+          const c=out.getContext('2d')
+          c.fillStyle='rgba(0,0,0,'+opacity+')'
+          c.fillRect(0,0,out.width,out.height)
+        }
+      }else outro?.paint(out,fail)
       if(start==null)begin()
-      if(!outro.ready||stream.getAudioTracks()[0]?.readyState!=='live'||
+      if((outro&&!outro.ready)||stream.getAudioTracks()[0]?.readyState!=='live'||
          (audio&&(!audio.ready||(performance.now()-start)/1000-t>1.5)))
         return fail('Se ha interrumpido la grabación. Vuelve a guardar la toma.')
-      progress(Math.min(1,t/duration),t>=seconds)
+      progress(Math.min(1,t/duration),!!outro&&t>=seconds)
       if(t>=duration){
         finishing=true
         recorder.stop()
       }
     }catch{fail(video?'El navegador no permite grabar aquí. Prueba con una foto.':'No se ha podido guardar la foto.')}
   }
-  return {frame,time,dispose,video}
+  return {frame,time,dispose,video,get warming(){return sample<warmup.length}}
 }
 
 export function fileName(model,location,mime){

@@ -2,6 +2,7 @@ import {Vector3} from 'three';
 import {AutoBox} from '../studio/p2/gearbox.js';
 import {FINISH_CROSS,FINISH_CUT,FINISH_DURATION,slideToBoard,finishCamera} from './rally-finish.js';
 import {HelicopterCamera} from './helicopter-camera.js';
+import {portHouseMetres} from './mallorca-formentor.js';
 import {RallyTape} from './rally-tape.js';
 import {flareBeats} from './rally-jets.js';
 import {rallyFestival} from './rally-festival.js';
@@ -214,6 +215,22 @@ export class RallyFilm{
       // Two beats give the aircraft room to arc through the bend. The
       // operator can lock this view at any point without seeking the tape.
       const slot=index%6;
+      // Stay between the palms as the car passes the three arches.
+      if(this.mode==='replay'&&!this.aerial&&this.circuit?.config?.mallorca==='formentor'&&
+          !p.rollover&&!p.sink&&!p.recovering&&Math.abs(p.x)<7.5){
+        const dz=p.z-portHouseMetres;
+        if(dz>-32&&dz<24&&p.progress*this.circuit.length<105){
+          const narrow=smoothStep(1.48,.5,aspect);
+          // The two boats frame the middle arch. Ease back onto the sand,
+          // then pick up the car again as it exits past the first cafés.
+          const span=10.5+10.5*smoothStep(-7,-1,p.x);
+          const reveal=1-smoothStep(1,span,Math.abs(dz));
+          pos.set(-8.5-11.4*reveal,1.39+.27*narrow+.66*reveal,portHouseMetres-.72*dz*reveal);
+          look.set(p.x,p.y+1.06+.58*reveal,p.z+.23*(1-reveal));
+          fov=32+19*reveal+(19-12*reveal)*narrow;
+          return {position:pos,look,fov,contactOffset:normal.contactOffset};
+        }
+      }
       if(this.mode==='replay'&&(this.aerial||slot===2||slot===3)){
         this.flight??=new HelicopterCamera();
         if(this.time<this.lastFlight||this.time-this.lastFlight>.25)this.flight.reset();

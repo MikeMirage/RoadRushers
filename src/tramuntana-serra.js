@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {rallyAnchor} from './rally-anchors.js';
 import {dryStone} from './tramuntana-pedra.js';
+import {mirador} from './tramuntana-miramar.js';
+import {litoral} from './tramuntana-litoral.js';
 
 const signs=[-1,1],stone=[0xb89b80,0xae927d,0xbbaa96,0xccb5a1,0xd1bb9b];
 const pick=(list,rand)=>list[Math.floor(rand()*list.length)];
@@ -73,15 +75,18 @@ function terraces(kit,s,rand){
 
 // The viewing side of a hairpin gets a rhythm of blue direction boards.
 // Only the legs go into the verge. Keep line of sight to the inside apex.
-function chevrons(kit){
+function chevrons(kit,s){
   const {c}=kit;
   for(const {spec,from,to} of c.layout.sections){
     if(!(spec.angle>=101))continue;
     const b=kit.batch('revolt',{reach:123});
     const side=spec.direction==='left'?-1:1;
-    const n=spec.angle>130?4:2;
+    // Place the boards at the apex on the exposed peninsula. The driver
+    // still sees the reflector studs along the entire braking point.
+    const point=from>s.foradada&&from<s.foradada+100;
+    const n=point?3:spec.angle>130?4:2;
     for(let i=0;i<n;i++){
-      const m=from+(to-from)*(.2+.54*i/n),x=side*(c.widthAt(m/c.length)*.5+1.96);
+      const m=from+(to-from)*(point?.49+.131*i:.2+.54*i/n),x=side*(c.widthAt(m/c.length)*.5+1.96);
       const {box}=b.frame(m,x,.06,side*.56);
       for(const q of signs)box(q*.61,1.21,0,.091,2.71,.096,0x737675);
       box(0,2.22,0,2.27,1.1,.095,0xfffdef);
@@ -91,67 +96,6 @@ function chevrons(kit){
     }
     b.done();
   }
-}
-
-function mirador(kit,s){
-  const b=kit.batch('son-marroig');
-  const m=s.miramar+297;
-  const {box,rod,cone,rock}=b.frame(m,14.11);
-  const cream=0xfff0d0;
-  rock(0,-29,0,14,66,15,0xb69979);
-  rod(0,-4.1,0,10.68,10.22,10.68,0xb99672);
-  for(let i=0;i<3;i++)rod(0,1+i*.23,0,9.69-.72*i,.31,9.69-.72*i,cream);
-  for(let i=0;i<8;i++){
-    const a=i*Math.PI/4,n=3.19,x=n*Math.sin(a),z=n*Math.cos(a);
-    rod(x,3.91,z,.42,4.92,.42,0xfff2dc);
-    for(const y of [1.73,5.94,6.24])box(x,y,z,.71,.29,.71,cream,0,0,a);
-  }
-  rod(0,6.56,0,8.46,.57,8.46,cream);
-  rod(0,6.93,0,9.19,.18,9.19,0xe3d6b8);
-  cone(0,7.96,0,9.12,2.01,9.12,0xf9ede3);
-  rod(0,9.25,0,.32,.97,.32,cream);
-  b.done();
-}
-
-// A real opening through the rock, seen against the sky and water on
-// approach to the first left. The long submerged roots hide the sea seam.
-function foradada(kit,s){
-  const base=kit.c.at(s.foradada/kit.c.length,104);
-  const shape=new T.Shape();
-  const outline=[[-46,-7],[-43,9],[-35,19],[-33,28],[-23,34],[-20,47],[-11,51],[-3,56],[11,52],
-    [19,48],[28,35],[31,23],[39,13],[42,2],[45,-7]];
-  outline.forEach(([x,y],i)=>shape[i?'lineTo':'moveTo'](x,y));shape.closePath();
-  const hole=new T.Path();
-  for(let i=0;i<17;i++){
-    const t=i*Math.PI*2/17,r=1+.09*Math.cos(5*t);
-    hole[i?'lineTo':'moveTo'](14.5*r*Math.cos(t)+3,30+11.7*r*Math.sin(t)+1.5*Math.cos(t));
-  }
-  hole.closePath();shape.holes.push(hole);
-  const g=new T.ExtrudeGeometry(shape,{depth:18,bevelEnabled:true,bevelSize:2.1,bevelThickness:3.2,bevelSegments:2});
-  const p=g.attributes.position;
-  for(let i=0;i<p.count;i++){
-    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-    p.setXYZ(i,x-.24*y,y+.055*z,z+2.71*Math.sin(x*.17+y*.11)+.18*y);
-  }
-  g.computeVertexNormals();
-  const b=kit.batch('foradada',{reach:355});
-  kit.types.arc=[g,kit.types.rock[1]];
-  const site={x:base.x+73,y:-1.5,z:base.z+82};
-  b.place('arc',site,.89,1.31,.93,0xd5ac88,0,0,.78);
-  // A crumbling spur runs down to the low reef, leaving the eye open.
-  for(let i=-6;i<=4;i++){
-    const x=site.x+10.3*i,z=site.z-8.1*i,h=(17+4*Math.sin(i*2))*(1-.016*i*i);
-    b.place('rock',{x,z,y:0},29,h*2,35+9*Math.cos(i),stone[(i+6)%5],.14,.17,.52*i);
-  }
-  for(const [a,h,w] of [[-48,19,26],[-36,31,23],[-29,45,18],[30,25,13],[37,22,21]]){
-    const x=site.x+.71*a,z=site.z-.71*a;
-    b.place('rock',{x,z,y:h*.47},w,h*1.17,31,0xc9a788,.18*Math.sign(a),-.21,.65);
-    for(let i=0;i<3;i++){
-      const q={x:x-i*1.2,y:h*.89-i*.19,z:z+i*1.43};
-      b.place('brolla',q,4.8,4.47,4.68,0x899463,0,0,i*1.14);
-    }
-  }
-  b.done();
 }
 
 function cuts(kit,s,rand){
@@ -176,10 +120,16 @@ function cuts(kit,s,rand){
         const rise=5.83+3.34*Math.cos(m*1.73);
         ledge.y=Math.min(ledge.y+2.63+1.95*Math.sin(m*1.32),terrain.contactHeight(ledge.x,ledge.z)+.18*rise);
         b.place('rock',ledge,5.86,rise,9.72,stone[Math.floor(m)%5],.15,tilt,ledge.heading-bearing);
-        if(tilt<.13)b.place('brolla',{...ledge,y:ledge.y+.24*rise},2.51,2.83,2.75,0x9eac7b,0,0,m);
-        const q=c.at(m/c.length,half+9.33+rand()*4.29);
-        q.y=p.y*.35-6;
-        b.place('rock',q,10.68,p.y*.77+11,14.36,pick(stone,rand),-.08,.08,q.heading);
+        if(tilt<.13){
+          const width=2.6+.59*Math.sin(m),u=ledge.heading;
+          const bush={x:ledge.x+1.88*Math.cos(u),z:ledge.z-1.88*Math.sin(u),y:ledge.y+.28*rise-.25};
+          b.place('brolla',bush,width*.74,1.56,width,0x86915b,0,0,u);
+        }
+        const q=c.at(m/c.length,half+20.41+rand()*6.29);
+        q.y=-.89;
+        const color=pick(stone,rand);
+        if(m>s.miramar+42&&(m<s.foradada+21||m>s.foradada+121))
+          b.place('rock',q,6.31,3.2+1.96*Math.sin(m),7.46,color,-.08,.08,q.heading);
       }
     }
     b.done();
@@ -189,13 +139,32 @@ function cuts(kit,s,rand){
 // Z increases from the town to the harbour, but all the stacked turns at
 // a given latitude need to stay in front of the same mountain. Use their
 // combined envelope, with a second, more distant line of limestone peaks.
-function mountains(kit,s){
+function mountains(kit,s,map){
   const {c}=kit;
   const key=m=>c.at(m/c.length).z;
   const seaStart=key(s.miramar),seaEnd=key(s.marges+131),finish=key(s.port),top=key(s.cim);
-  const begin=key(s.coll)-165,end=finish-42;
+  const begin=key(s.marges+136),end=finish-42;
   const {smoothstep}=T.MathUtils;
   const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
+  material.customProgramCacheKey=()=>'tramuntana-penyals';
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.grain={value:map};
+    const v='varying vec3 vRidge;\n';
+    shader.vertexShader=v+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvRidge=position;');
+    shader.fragmentShader=v+'uniform sampler2D grain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 p=vRidge;
+      vec2 uv=vec2(p.z+.38*p.x,p.y+.64*p.x);
+      vec4 field=texture2D(grain,uv*.023);
+      vec4 scrub=texture2D(grain,uv*.083);
+      float streaks=field.g+.16*field.r+.18*(scrub.g-.5);
+      float herbs=1.-smoothstep(.48,.71,streaks);
+      vec3 rock=mix(vec3(.84,.93,1.),vec3(1.21,1.13,.98),field.b);
+      diffuseColor.rgb*=mix(rock,vec3(.55,.72,.49),herbs);
+      diffuseColor.rgb*=.96+.84*(field.g-.5)+.41*(scrub.a-.5)+.38*(scrub.r-.5);
+    `);
+  };
   const chalk=new T.Color(0xbea690),scrub=new T.Color(0x52623a),tint=new T.Color();
   const span=5,rows=Math.ceil((c.at(1).z+240)/span);
   const profile=Array.from({length:rows+1},(_,i)=>{
@@ -240,7 +209,7 @@ function mountains(kit,s){
         // Only the lower glades show through the upper roads. Keep
         // their tree line below the verges and well clear of the driver.
         if(i>from&&patch<-.58&&y>1&&row.nearby.every(p=>(p.x-x)**2+(p.z-z)**2>44**2))
-          b.place('bosc',{x,y:y-1,z},1.28,1.16,1.24,0x647748,0,0,x);
+          b.place('pi',{x,y:y-1,z},1.28,1.16,1.24,0x647748,0,0,x);
       }
     }
   }
@@ -281,7 +250,7 @@ function mountains(kit,s){
           }
           if(j>1&&j<8&&i>from&&yy>1&&rough<-.28){
             const r=1.18+.45*Math.sin(t*1.28+j);
-            b.place('bosc',{x,y:yy-1.12,z:zz},1.41*r,1.07*r,1.44*r,rough<-.5?0x617655:0x849168,0,0,t);
+            b.place('pi',{x,y:yy-1.12,z:zz},1.41*r,1.07*r,1.44*r,rough<-.5?0x617655:0x849168,0,0,t);
           }
         }
       }
@@ -299,11 +268,12 @@ function mountains(kit,s){
   }
 }
 
-export function serra(kit,s,rand){
-  mountains(kit,s);
+export function serra(kit,s,rand,map){
+  mountains(kit,s,map);
+  const foothills=litoral(kit,s,map);
   cuts(kit,s,rand);
-  mirador(kit,s);
-  foradada(kit,s);
   terraces(kit,s,rand);
-  chevrons(kit);
+  mirador(kit,s);
+  chevrons(kit,s);
+  return foothills;
 }
