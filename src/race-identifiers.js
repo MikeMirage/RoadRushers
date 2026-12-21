@@ -96,7 +96,8 @@ export class RivalNameTags{
     let shown=0;
     for(const label of candidates){
       if(shown>=8)break;
-      const half=grid?Math.min(59,label.racer.name.length*4.6+21):Math.min(42,label.racer.name.length*3.1+6);
+      const compact=label.side&&width<=360;
+      const half=grid?Math.min(59,compact?label.racer.name.length*3.8+16:label.racer.name.length*4.6+21):Math.min(42,label.racer.name.length*3.1+6);
       const pos=tagPosition(label,half,width,grid,occupied);
       if(!pos)continue;
       occupied.push(pos.rect);label.shown=true;shown++;
