@@ -193,13 +193,42 @@ function fascia(c,w,h,number){
   }
   c.fillStyle='#fff9e4';c.font='italic 1000 216px sans-serif';c.fillText('0'+number,729,207)
 }
+// Keep each mechanic and the two shadow patches anchored at the same floor point.
+export function createHangarCrew(stage,shade){
+  const stations=[[-4.32,-1.72,-2.59],[-4.75,-3.11,-1.61],[-4.65,-4.83,.64]]
+  const crew=[]
+  const soles=new T.Mesh(new T.BufferGeometry(),shade)
+  stage.add(soles)
+  function release(){for(const a of crew)a.dispose();crew.length=0}
+  function dress(car,s,scale){
+    release()
+    const profile={paint:s.paint,accent:s.accent,foil:car.skin?.foil||s.rim||car.opt.rim,mechanic:true,simple:true}
+    const patches=[]
+    for(const [x,z,yaw] of stations){
+      const a=createCharacter(profile)
+      // The standalone studio has no turntable fit. Keep its original proportions.
+      a.root.scale.multiplyScalar(scale??1.03)
+      a.root.position.set(x,0,z);a.root.rotation.y=yaw
+      stage.add(a.root);crew.push(a)
+      for(const step of [0,1]){
+        const patch=new T.PlaneGeometry(.82,step?1.16:.64).rotateX(-pi/2).rotateY(.402)
+        patches.push(patch.translate(.126*step,0,.27*step).scale(scale??1,1,scale??1).translate(x,-.014,z))
+      }
+    }
+    soles.geometry.dispose()
+    soles.geometry=mergeGeometries(patches)
+    patches.forEach(g=>g.dispose())
+  }
+  return {crew,soles,release,dress}
+}
+
 export function createHangar(scene,renderer,{contact=false}={}){
   const stage=new T.Group();stage.name='Valle · Asistencia'
   const view=bayFocus(scene,renderer,stage,contact),air=headlightAir(scene),outside=buildValley(stage)
   const dusk={value:0}
   let revision=0
   const group=(parent,angle=0)=>{const g=new T.Group();g.rotation.y=angle;parent.add(g);return g}
-  const crew=[],islands=[]
+  const islands=[]
   const lamp=new T.MeshBasicMaterial({color:'#ffecd0'}),lit=new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
   // Tinted, depth-tested glazing. The valley seen through it has its own
   // depth, so the mullions remain nearer the lens than the mountains.
@@ -588,26 +617,12 @@ export function createHangar(scene,renderer,{contact=false}={}){
     shade.color.set(on?'#050824':'#281b3d')
   }
   function v3(...p){return new T.Vector3(...p)}
-  function release(){for(const a of crew)a.dispose();crew.length=0}
-  function suit(car,s){
-    release();revision++
-    const profile={paint:s.paint,accent:s.accent,foil:car.skin?.foil||s.rim||car.opt.rim,mechanic:true,simple:true}
-    for(const [x,z,yaw] of [[-4.32,-1.72,-2.59],[-4.75,-3.11,-1.61],[-4.65,-4.83,.64]]){
-      const a=createCharacter(profile)
-      a.root.scale.multiplyScalar(1.03)
-      a.root.position.set(x,0,z);a.root.rotation.y=yaw
-      stage.add(a.root);crew.push(a)
-    }
+  const {crew,soles,release,dress}=createHangarCrew(stage,shade)
+  function suit(car,s,scale){
+    dress(car,s,scale)
+    previous=-10
+    revision++
   }
-  const serviceShadows=[]
-  for(const [x,z] of [[-4.32,-1.72],[-4.75,-3.11],[-4.65,-4.83]]){
-    for(const step of [0,1]){
-      const patch=new T.PlaneGeometry(.82,step?1.16:.64).rotateX(-pi/2).rotateY(.402)
-      serviceShadows.push(patch.translate(x+.126*step,-.014,z+.27*step))
-    }
-  }
-  const soles=new T.Mesh(mergeGeometries(serviceShadows),shade)
-  stage.add(soles);serviceShadows.forEach(g=>g.dispose())
   const dir=new T.Vector3()
   let previous=-10,circuit,port
   return {
