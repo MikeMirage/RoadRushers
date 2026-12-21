@@ -106,3 +106,34 @@ test('thumb apertures follow independent viewport coordinates and release immedi
   assert.deepEqual(readDrivingInput(new Set(),pointers),{steer:1,brake:false});
   controls.dispose();
 });
+
+test('holding the HUD during a run cancels text selection and callouts, leaving editors and menus alone',()=>{
+  const zone=surface(),listeners=new Map();
+  zone.ownerDocument={
+    addEventListener(name,fn,capture){assert.equal(capture,true);listeners.set(name,fn);},
+    removeEventListener(name,fn,capture){assert.equal(capture,true);assert.equal(listeners.get(name),fn);listeners.delete(name);}
+  };
+  let driving=true;
+  const controls=bindTouchSteering(zone,new Map(),()=>driving);
+  const prevented=(type,target)=>{
+    let cancelled=false;
+    listeners.get(type)?.({target,preventDefault(){cancelled=true;}});
+    return cancelled;
+  };
+  const digit={nodeType:3,parentElement:{id:'speed'}};
+  for(const type of ['selectstart','contextmenu']){
+    assert.ok(prevented(type,digit));
+    assert.ok(prevented(type,{id:'lap-time'}));
+    assert.ok(!prevented(type,{isContentEditable:true}));
+    for(const tag of ['input','select','textarea']){
+      const field={closest:selector=>selector.split(',').includes(tag)?field:null};
+      assert.ok(!prevented(type,field));
+    }
+    driving=false;
+    assert.ok(!prevented(type,digit));
+    driving=true;
+  }
+  assert.deepEqual([...listeners.keys()].sort(),['contextmenu','selectstart']);
+  controls.dispose();
+  assert.equal(listeners.size,0);
+});
