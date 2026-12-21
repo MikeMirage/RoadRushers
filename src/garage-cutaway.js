@@ -269,6 +269,52 @@ function suspension(b,car,grade){
   }
 }
 
+// Built only for close-ups. The caller owns one merged vertex-colour geometry.
+// Mount in body-local space, never over a hand-built interior.
+export function cockpitGeometry(layout){
+  if(layout.bespoke)return null;
+  const b=builder(),k=layout.scale,trim=0x202637,fabric=0x465269,seam=0xf25737;
+  for(const seat of [layout.driverSeat,layout.passengerSeat]){
+    b.local(...seat,k);
+    b.box(trim,[0,-.077,.06],.414,.108,.438,.044);
+    b.box(fabric,[0,-.021,.067],.284,.055,.365,.023);
+    b.add(new RoundedBoxGeometry(.397,.472,.096,1,.047).rotateX(-.14),trim,[0,.184,-.148]);
+    b.add(new RoundedBoxGeometry(.28,.37,.065,1,.03).rotateX(-.14),fabric,[0,.189,-.106]);
+    for(const s of sides){
+      b.box(trim,[s*.173,.011,.04],.071,.11,.39,.033);
+      b.rod(trim,[s*.17,.018,-.06],[s*.165,.355,-.121],.049,.06,8);
+      b.rod(steel,[s*.065,.39,-.18],[s*.065,.49,-.18],.012);
+      b.box(seam,[s*.089,.309,-.085],.067,.023,.016,.006);
+    }
+    b.box(trim,[0,.507,-.183],.253,.175,.109,.045);
+  }
+  const [,y,z]=layout.driverSeat;
+  b.local(0,y,z,k);
+  b.box(trim,[0,-.214,.157],layout.driverSeat[0]*2/k+.46,.043,.86,.018);
+  for(const s of sides)b.box(iron,[s*layout.driverSeat[0]/k,-.159,.062],.27,.079,.35,.015);
+  b.local(...layout.dashboard,k);
+  b.box(trim,[0,0,0],layout.driverSeat[0]*2/k+.35,.178,.192,.041);
+  b.box(steel,[0,-.034,-.096],.99,.012,.008);
+  b.box(dark,[0,.018,-.101],.184,.101,.016,.007);
+  b.box(blue,[0,.022,-.11],.139,.006,.003);
+  b.local(...layout.steeringWheel,k);
+  b.rod(trim,[0,0,0],[0,-.042,.135],.036);
+  b.ring(trim,[0,0,0],.134,.016);
+  for(const x of [-.055,.055]){
+    b.rod(dark,[x,.04,.063],[x,.04,.047],.048);
+    b.ring(steel,[x,.04,.046],.045,.004);
+    b.rod(seam,[x,.04,.043],[x+.017,.069,.043],.004);
+  }
+  for(const p of [[-.135,0,0],[.135,0,0],[0,-.134,0]])b.rod(iron,[0,0,0],p,.022,.012);
+  b.rod(trim,[0,0,-.026],[0,0,.026],.043);
+  b.box(seam,[0,.134,0],.029,.034,.034,.006);
+  b.local(...layout.shifter,k);
+  b.box(trim,[0,-.19,0],.136,.14,.56,.026);
+  b.rod(steel,[0,-.122,0],[0,0,0],.014);
+  b.box(iron,[0,0,0],.056,.058,.056,.025);
+  return b.finish();
+}
+
 export function sectionGeometry(car,spec,key,grade,kit={},grades={}){
   const o=car.opt,{y,z,sign,dz,boxZ,scale:k,ev,cross}=sectionLayout(o,spec);
   const b=builder(),result=[];
@@ -299,10 +345,13 @@ export function sectionGeometry(car,spec,key,grade,kit={},grades={}){
   if(!ev)part('turbo',g=>{block();induction(b,g,spec);});
   part('suspension',g=>suspension(b,car,g));
   // A stock selection shows the mounting tray or the factory panels.
-  const floor=o.base+.16,span=o.front-o.rear,half=Math.min(.57,o.axle*.62);
-  const seat=o.rear+span*.32,roof=o.h-.094;
+  const floor=o.base+.16,span=o.front-o.rear;
+  const cabin=car.cockpit,roof=o.h-.094;
+  const half=cabin?.windows?cabin.driverSeat[0]+.279*cabin.scale:Math.min(.57,o.axle*.62);
+  const seat=cabin?cabin.driverSeat[2]-.31*cabin.scale:o.rear+span*.32;
+  if(key==='cage'&&cabin&&!cabin.bespoke)result.push({name:'cockpit',geometry:cockpitGeometry(cabin)});
   if(!ev&&(key==='nitro'||kit.nitro))part('nitro',g=>{
-    b.local(0,floor+.045,seat,Math.min(1,span/2.1));
+    b.local(0,floor+.045,Math.max(o.rear+.22,seat-.31),Math.min(1,span/2.1));
     b.box(iron,[0,0,0],.674,.04,.5,.015);
     for(const s of sides)b.box(steel,[s*.29,.027,0],.035,.037,.45);
     for(const x of g===2?[-.147,.147]:g?[0]:[]){
@@ -320,7 +369,7 @@ export function sectionGeometry(car,spec,key,grade,kit={},grades={}){
     }
   });
   if(key==='cage'||kit.cage)part('cage',g=>{
-    const lead=seat+span*.326,c=g===2?0xff4433:brass;
+    const lead=cabin?cabin.dashboard[2]+.08:seat+span*.326,c=g===2?0xff4433:brass;
     for(const s of sides){
       const x=s*half;
       b.box(steel,[x,floor,seat],.15,.036,.16);
@@ -378,7 +427,7 @@ function sectionView(o,spec,key,detail,geometry){
   const [yaw,pitch,zoom,target]=views[key];
   // Frame the actual inlet assembly. A twin setup straddles the block,
   // while a single blower sits off-centre, sometimes on a transverse motor.
-  if(key==='turbo'||key==='engine'&&!ev){
+  if(key==='nitro'||key==='turbo'||key==='engine'&&!ev){
     geometry.computeBoundingBox();
     geometry.boundingBox.getCenter(new V()).toArray(target);
   }
@@ -433,7 +482,7 @@ export function createSection(model,key,grade,grades,detail=false){
     opacity:detail?.32:.41,depthWrite:true});
   const sections=sectionGeometry(car,spec,key,grade,kit,grades);
   for(const {name,geometry} of sections){
-    const mesh=new T.Mesh(geometry,name===key?lit:muted);
+    const mesh=new T.Mesh(geometry,(name===key||name==='cockpit')?lit:muted);
     mesh.name=name;mesh.renderOrder=name===key?0:-1;
     unit.add(mesh);
   }

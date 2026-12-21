@@ -104,3 +104,21 @@ test('nitro, cage and lightweight panels use separate geometry at each level',()
   }
   disposeVehicle(m);
 });
+
+test('cabin geometry stays in the cage preview and tracks the compact Silver shell',()=>{
+  const front=[];
+  for(const art of [0,1,2]){
+    const m=build('s15',{art});
+    const car=m.serviceCar;
+    front.push(car.cockpit.windows.front[2]);
+    assert.equal(car.body.getObjectByName('cockpit'),undefined);
+    const cut=createSection(m,'cage',2,{},true);
+    const g=cut.scene.getObjectByName('cockpit').geometry;
+    assert.ok(g.attributes.position.array.every(Number.isFinite));
+    g.computeBoundingBox();
+    assert.ok(g.boundingBox.max.y<car.opt.h);
+    cut.dispose();
+    disposeVehicle(m);
+  }
+  assert.ok(front[1]<front[0]&&front[2]===front[1]);
+});

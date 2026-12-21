@@ -1,3 +1,4 @@
+import {closedCockpit,openCockpit} from './cockpit.js'
 import {frontPanel} from './frentes-p10.js'
 import {vintageWheel} from './clasicos.js'
 import {streetHeight,streetSpoke,streetGlass} from './calle.js'
@@ -1154,7 +1155,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         pane(glass,[[.412,.175],[.401,.894],[.898,.899],[.927,.848],[.917,.175]],.017)
       }
     }
-    return {crown,screen,side}
+    return {crown,screen,side,windows:{
+      front:screen(1,0,0),rear:screen(0,0,0),
+      left:side(1,.5,.5),right:side(-1,.5,.5)
+    }}
   }
 
   const cabin=road||opt.open?null:rs?carreraCabin({surface,paint,frame,glass,visor}):greenhouse()
@@ -1447,6 +1451,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
   if(sil)car.silverDeck=deckPt
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
+  car.cockpit=cabin?closedCockpit(cabin.windows,opt.h):openCockpit(body)
   const anchors=prepare?.(car)||[]
   if(sil)delete car.silverDeck
   installOptics(car)
