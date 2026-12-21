@@ -1,4 +1,5 @@
 import { setStopPower } from '../studio/p2/cars.js';
+import { FlyingLap } from '../studio/p2/film-lap.js';
 import { CarFilm, bindFilm } from '../studio/p2/cinema.js';
 import { animeEdges } from '../studio/p2/edges.js';
 import { animeDefaults } from '../studio/p2/anime.js';
@@ -40,24 +41,34 @@ function showroomFloor(){
   return mirror;
 }
 
-// Three slow detail shots, separated by a short dip to black. Times are
-// positions in the existing CarFilm lamp, wheel and overhead shots.
-export function showroomCut(time){
-  const shot=Math.min(2,Math.floor(Math.max(0,time)/4.8));
-  const progress=THREE.MathUtils.clamp(time/4.8-shot,0,1);
-  const start=[4.2,6.8,15.95][shot];
-  const duration=[2.6,2.85,3.05][shot];
-  const fade=THREE.MathUtils.smoothstep(progress,0,shot===0?.18:.06)*
-    (1-THREE.MathUtils.smoothstep(progress,shot===2?.8:.94,1));
-  return {fade,lensTime:start+duration*progress,zoom:shot===2?2.55:1.12};
+// The lens ranges come from the lamp, wheel and overhead shots in CarFilm.
+// Each marque edits those shots in its own order, then signs off with its claim.
+const lenses={F:[4.2,2.6,.82],W:[6.8,2.85,.87],B:[15.95,3.05,2.42]};
+export function showroomCut(time,make){
+  const {shots,style}=make;
+  const smooth=THREE.MathUtils.smoothstep;
+  const reel=smooth(time,0,.75)*(1-smooth(time,14.4,15.35));
+  const copy=shots.length?smooth(time,11.35,12.25)*reel:reel;
+  if(!shots.length||time<=0||time>=11.35)return {fade:0,reel,copy};
+  const cursor=time*shots.length/11.35;
+  const i=Math.floor(cursor),p=cursor-i;
+  const [start,length,base]=lenses[shots[i]];
+  const fast=style==='motorsport'||style==='action';
+  const progress=style==='grandtour'||style==='sculpture'?.13+.74*p:p;
+  const fade=smooth(p,0,i===0?.15:fast?.028:.075)*
+    (1-smooth(p,i===shots.length-1?.84:fast?.972:.925,1));
+  const zoom=base*(fast?.94+.15*p:1);
+  const bank=style==='action'?.086*Math.sin(Math.PI*p)*(i%2?1:-1):
+    style==='terrain'?.018*Math.sin(19*time):0;
+  return {fade,reel,copy,lensTime:start+length*progress,zoom,bank};
 }
 
 // Reuse the workshop's tracked lenses for a silent presentation. The screen
 // belongs only to the main camera, never to its own feed or the floor mirror.
 function presentationWall(scene,camera,mirror){
-  const film=new CarFilm();
+  const film=new CarFilm(),lap=new FlyingLap();
   const target=new THREE.WebGLRenderTarget(640,320);
-  const uniforms={feed:{value:target.texture},fade:{value:0}};
+  const uniforms={feed:{value:target.texture},fade:{value:0},cells:{value:new THREE.Vector2()},grade:{value:new THREE.Color()},chroma:{value:0}};
   const screen=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
     uniforms,transparent:true,depthWrite:false,
     vertexShader:`
@@ -69,14 +80,23 @@ function presentationWall(scene,camera,mirror){
     fragmentShader:`
       varying vec2 v;
       uniform sampler2D feed;
-      uniform float fade;
+      uniform vec2 cells;
+      uniform vec3 grade;
+      uniform float fade,chroma;
       void main(){
-        vec4 frame=texture2D(feed,v);
+        // One video sample per emitter, with a dark mask between diodes.
+        vec2 led=v*cells;
+        vec2 center=(floor(led)+.5)/cells;
+        vec4 frame=texture2D(feed,center);
         float luma=dot(frame.rgb,vec3(.213,.715,.072));
-        vec3 film=mix(vec3(luma),frame.rgb,.25);
-        float edge=smoothstep(.0,.39,v.y)*(1.-.52*smoothstep(.67,1.,v.y));
-        float title=smoothstep(.12,.63,v.x+.52*(1.-v.y));
-        gl_FragColor=vec4(film,fade*frame.a*edge*(.16+.46*title));
+        vec3 film=mix(vec3(luma)*grade,frame.rgb,chroma);
+        float edge=smoothstep(.0,.25,v.y)*(1.-.32*smoothstep(.75,1.,v.y));
+        float title=smoothstep(.02,.54,v.x+.42*(1.-v.y));
+        float r=length(fract(led)-.5);
+        float aa=.42*fwidth(r);
+        float diode=1.-smoothstep(.38-aa,.38+aa,r);
+        vec3 emission=film*frame.a+vec3(.031,.041,.058);
+        gl_FragColor=vec4(emission*(.16+1.48*diode),fade*edge*(.21+.53*title));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`
@@ -92,22 +112,32 @@ function presentationWall(scene,camera,mirror){
     elapsed=0;last=-1;screen.visible=false;
   }
   return {reset,release(){reset();target.dispose();},
-    update(renderer,car,dt,host){
+    update(renderer,car,dt,host,make){
       elapsed=(elapsed+dt)%18;
       const time=elapsed-2.4;
-      const {fade,lensTime,zoom}=showroomCut(time);
-      screen.visible=fade>0;
       if(last<=elapsed&&elapsed-last<1/24)return;
-      host.parentElement.style.setProperty('--reel',(THREE.MathUtils.smoothstep(time,0,.8)*(1-THREE.MathUtils.smoothstep(time,13.5,14.4))).toFixed(3));
       last=elapsed;
+      const {fade,lensTime,zoom,bank,reel,copy}=showroomCut(time,make);
+      screen.visible=fade>0;
+      const style=host.parentElement.style;
+      style.setProperty('--reel',reel.toFixed(3));
+      style.setProperty('--copy',copy.toFixed(3));
+      style.setProperty('--phase',(time/14.4).toFixed(4));
       if(!screen.visible)return;
       uniforms.fade.value=fade;
+      uniforms.grade.value.set(make.grade);
+      uniforms.chroma.value=make.style==='precision'?.09:make.style==='grandtour'?.29:.62;
+      const pitch=Math.max(3,host.clientWidth/210);
+      uniforms.cells.value.set(host.clientWidth/pitch,host.clientHeight*.58/pitch);
       film.time=lensTime;
       film.camera.zoom=zoom;
-      const lens=film.update(car,camera.aspect/.58);
+      const moving=['motorsport','metro','terrain','action'].includes(make.style);
       const old=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate;
       try{
         mirror.visible=false;
+        if(moving)lap.pose(car,elapsed,18,dt);
+        const lens=film.update(car,camera.aspect/.58);
+        lens.rotateZ(bank);
         renderer.shadowMap.autoUpdate=false;
         renderer.setRenderTarget(target);
         renderer.render(scene,lens);
@@ -115,6 +145,7 @@ function presentationWall(scene,camera,mirror){
         renderer.setRenderTarget(old);
         renderer.shadowMap.autoUpdate=shadows;
         mirror.visible=true;
+        if(moving)lap.restore();
       }
     }};
 }
@@ -526,7 +557,8 @@ export class GarageView {
     // Rotating the phone or opening a panel must preserve the chosen angle.
     if(this.mode!=='customize'||!this.controls.enabled)this.setView(this.mode);
   }
-  setView(mode,rimColor=null){
+  setView(mode,rimColor=null,make=null){
+    this.marque=make;
     const showroom=Boolean(rimColor);
     this.turnDelay=0;
     this.controls.autoRotate=false;
@@ -546,7 +578,10 @@ export class GarageView {
       this.wall=presentationWall(this.scene,this.camera,this.mirror);
     }
     this.wall?.reset();
-    if(showroom)this.host.parentElement.style.removeProperty('--reel');
+    if(showroom){
+      this.host.parentElement.style.removeProperty('--reel');
+      this.host.parentElement.style.removeProperty('--copy');
+    }
     if(this.mirror)this.mirror.visible=showroom;
     this.controls.maxPolarAngle=showroom?1.52:Math.PI*.992;
     this.cinema?.stop();
@@ -696,11 +731,12 @@ export class GarageView {
     }
     try{
       if(this.showroom){
-        if(car&&!this.reducedMotion&&document.body.dataset.clubMotion!=='off'){
-          this.wall.update(this.renderer,car,dt,this.host);
+        if(car&&this.marque&&!this.reducedMotion&&document.body.dataset.clubMotion!=='off'){
+          this.wall.update(this.renderer,car,dt,this.host,this.marque);
         }else{
           this.wall.reset();
           this.host.parentElement.style.removeProperty('--reel');
+          this.host.parentElement.style.removeProperty('--copy');
         }
         this.renderer.render(this.scene,view);
       }else this.drawCar(animeDefaults,car,view);

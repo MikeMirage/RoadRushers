@@ -1,3 +1,18 @@
+// Creative direction follows the marque, never the saved slot or car class.
+// F = front lighting, W = wheel tracking, B = bodywork sweep.
+const campaigns={
+  Bramley:  ['signature','Oficio','Hecho con tiempo.','#d3e0e9',''],
+  Werkhaus: ['precision','Ingeniería','Cada milímetro cuenta.','#aacfee','WFB'],
+  Veloria:  ['grandtour','Elegancia','La forma del deseo.','#efded3','BF'],
+  Asterra:  ['sculpture','Diseño','Esculpido por el aire.','#e3b6a1','FB'],
+  Tetsu:    ['motorsport','Competición','Cada décima importa.','#9fc9ed','FWBWF'],
+  Isora:    ['metro','Cultura urbana','La ciudad es tuya.','#b1a6ff','WBFW'],
+  Stahl:    ['precision','Control','Dominio en cada curva.','#dde4ea','BWF'],
+  Belrive:  ['signature','Libertad','Sin hora de vuelta.','#e8ddcf',''],
+  Westford: ['terrain','Exploración','Más allá del asfalto.','#eaba83','WBWF'],
+  Redline:  ['action','Potencia','Que se oiga.','#ff8863','WFBFWB'],
+  Neyo:     ['pattern','Innovación','El futuro se mueve.','#78d8c3','']
+};
 // Fictional marques are keyed by body, independent of legacy save slots.
 export const marques=[
   ['Bramley','silver','#bfd2e6','borough woking p1 vantor fiera jag sovereign-e speed56 selene4',
@@ -22,7 +37,10 @@ export const marques=[
     'M8 37L31 5h13L21 37zM28 37L51 5h30L63 26l8 11H57L47 24l10-10h-3L40 37z'],
   ['Neyo','led','#bee1d9','neyo neyo-el siete jade-y yang cyber zeta-7x avatar-11 flecha88 boreal22 onix-h iska volt',
     'M9 34L27 6h10l22 19 8-13h12L61 40 31 15 20 34z']
-].map(([name,finish,tone,ids,path])=>({name,finish,tone,models:ids.split(' '),path}));
+].map(([name,finish,tone,ids,path])=>{
+  const [style,value,claim,grade,shots]=campaigns[name];
+  return {name,finish,tone,models:ids.split(' '),path,style,value,claim,grade,shots};
+});
 
 export const showroomMake=model=>marques.find(m=>m.models.includes(model));
 

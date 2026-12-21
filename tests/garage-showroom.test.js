@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry,Mesh,PerspectiveCamera,Vector3} from 'three';
 import {shotAt} from '../studio/p2/cinema.js';
-import {marques,showroomBadge} from '../src/showroom-marques.js';
+import {marques,showroomBadge,showroomMake} from '../src/showroom-marques.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {showroomFit,showroomCut} from '../src/garage.js';
 
@@ -43,11 +43,29 @@ test('each marque uses its own wall finish and tint',()=>{
   }
 });
 
-test('the presentation wall loops between the marque and three detail lenses',()=>{
-  for(const t of [-2.4,0,4.8,9.6,14.4,15.5])assert.equal(showroomCut(t).fade,0);
-  for(const [i,shot] of [1,2,5].entries()){
-    const cut=showroomCut(2.4+4.8*i);
-    assert.equal(cut.fade,1);
-    assert.equal(shotAt(cut.lensTime).shot,shot);
+test('brand films stay consistent across models and use only detail lenses',()=>{
+  const shots={F:1,W:2,B:5};
+  for(const make of marques){
+    for(const model of make.models)assert.equal(showroomMake(model),make);
+    assert.ok(make.claim&&make.value);
+    assert.match(make.grade,/^#[0-9a-f]{6}$/);
+    for(const t of [-2.4,0,11.35,14.4,15.5])assert.equal(showroomCut(t,make).fade,0);
+    assert.equal(showroomCut(13,make).copy,1);
+    for(const [i,key] of [...make.shots].entries()){
+      const cut=showroomCut((i+.5)*11.35/make.shots.length,make);
+      assert.equal(cut.fade,1);
+      assert.equal(shotAt(cut.lensTime).shot,shots[key]);
+    }
   }
+});
+
+test('graphic idents skip car footage while racing cuts faster than touring',()=>{
+  for(const model of ['borough','neyo','paris-2']){
+    for(let t=1;t<11;t+=.5){
+      const cut=showroomCut(t,showroomMake(model));
+      assert.equal(cut.fade,0);
+      assert.equal(cut.copy,1);
+    }
+  }
+  assert.ok(showroomMake('apex').shots.length>showroomMake('rosso').shots.length);
 });

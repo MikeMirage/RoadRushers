@@ -567,3 +567,44 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
   from{opacity:0;transform:translateY(4px)}
   to{opacity:1;transform:none}
 }
+
+/* Brand idents occupy the same wall as the footage, below the 3D canvas. */
+.showroom-campaign{display:none}
+#garage-content[data-showroom] .showroom-campaign{
+  display:grid;position:absolute;inset:0 0 51%;place-items:center;overflow:hidden;
+  color:var(--grade);opacity:var(--copy,0);pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 14% 83%,transparent)
+}
+.showroom-campaign>div{
+  text-align:center;position:relative;top:5%;width:100%;
+  transform:scale(calc(.91 + var(--phase,0)*.13));
+}
+.showroom-campaign svg{display:block;margin:0 auto 1.4cqh;width:min(20cqw,19cqh)}
+.showroom-campaign span{font:700 min(2.8cqw,3cqh)/1 'DM Sans',sans-serif;letter-spacing:.48em;text-indent:.48em;text-transform:uppercase}
+.showroom-campaign strong{
+  display:block;margin-top:1.4cqh;color:#e5e8ef;
+  font:500 min(4.4cqw,4.4cqh)/1.1 'DM Sans',sans-serif;letter-spacing:.03em;
+  opacity:clamp(0,(var(--phase,0) - .12)*5,1)
+}
+.showroom-campaign:before,.showroom-campaign:after{content:'';position:absolute;inset:0}
+.showroom-campaign:after{
+  background:radial-gradient(circle,transparent 1px,#05081166 1.45px) center/3px 3px
+}
+.showroom-campaign[data-style=signature]:before{
+  background:linear-gradient(115deg,transparent 35%,#dae7f422 48%,transparent 61%) no-repeat;
+  background-size:200% 100%;background-position:calc(160% - var(--phase,0)*220%) 0
+}
+.showroom-campaign[data-style=signature] svg{
+  transform:translateY(calc(max(0,1 - var(--phase,0)*5)*2cqh));
+  clip-path:inset(0 max(0%,50% - var(--phase,0)*330%))
+}
+.showroom-campaign[data-style=pattern]:before{
+  inset:-60%;
+  background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 12px,#7bdfc766 13px,transparent 15px 20px);
+  transform:rotate(calc(var(--phase,0)*100deg)) scale(calc(.8 + var(--phase,0)*.35));
+  mask-image:radial-gradient(ellipse,transparent 10%,#000 38%)
+}
+.showroom-campaign:is([data-style=action],[data-style=motorsport]) strong{
+  font:italic 800 min(6cqw,5.4cqh)/1 'Barlow Condensed',sans-serif;text-transform:uppercase
+}
+#garage-content[data-showroom] .showroom-signature{opacity:calc(var(--reel) - var(--copy,0))}

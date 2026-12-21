@@ -67,6 +67,7 @@ const earnCards=()=>button('earn',garageIcon('race',19)+'Ganar cartas','bay-earn
 
 export function shopShell(){
   return `<div class="studio-body"><section class="studio-showroom">
+    <div class="showroom-campaign" aria-hidden="true"></div>
     <div class="showroom-marque"></div><div class="showroom-signature" aria-hidden="true"></div>
     <div id="garage-stage" class="garage-stage"></div>
     <div class="bay-info"></div>${cardMetals}<div class="bay-tools"></div>
@@ -610,13 +611,19 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const vehicle=garage.pageVehicles.find(v=>v.id===garage.selectedId);
     const showroom=!developer&&!league.owns(vehicle.id);
     const make=showroom&&showroomMake(vehicle.model);
+    const campaign=find('.showroom-campaign');
+    campaign.replaceChildren();
     if(make){
+      campaign.dataset.style=make.style;
+      campaign.style.setProperty('--grade',make.grade);
+      campaign.innerHTML=`<div><svg viewBox="0 0 88 42"><path fill="currentColor" fill-rule="evenodd" d="${make.path}"/></svg>
+        <span>${make.name}</span><strong>${make.claim}</strong></div>`;
       host.dataset.showroom=make.finish;
       host.style.setProperty('--marque-tone',make.tone);
     }else host.removeAttribute('data-showroom');
     find('.showroom-signature').textContent=make?make.name:'';
     find('.showroom-marque').innerHTML=showroom?showroomBadge(vehicle.model):'';
-    garage.setView('customize',showroom?carTone(garageScore(league.state,vehicle)):null);
+    garage.setView('customize',showroom?carTone(garageScore(league.state,vehicle)):null,make);
     fitStage();
   }
   enterBay();
