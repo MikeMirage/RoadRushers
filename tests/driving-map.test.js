@@ -51,3 +51,20 @@ test('hairpins, free camera and the last metres stay inside the soft edges',()=>
     }
   }
 });
+
+test('road borders reflect local track width, perspective and a readable minimum',()=>{
+  const route=previewRoute({config:{},closed:false,length:300,
+    samples:Array.from({length:101},(_,i)=>({x:0,z:i*3})),widthAt:t=>t<.45?8:16});
+  route.range=()=>110;
+  const view=m=>mapView(route,{x:0,z:m,heading:0,progress:m/300},[-1,0]);
+  const width=p=>Math.hypot(p.ax-p.bx,p.ay-p.by);
+  for(const [m,w] of [[75,8],[190,16]]){
+    const {path,scale}=view(m);
+    const road=width(path.find(p=>p.d===0));
+    assert.ok(Math.abs(road-w*scale)<1e-6);
+    assert.ok(width(path.find(p=>p.d===39))<road);
+  }
+  route.range=()=>290;
+  const {path}=view(0);
+  assert.ok(width(path[0])>=3.9&&width(path[0])<width(path[50]));
+});

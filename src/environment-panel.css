@@ -1,20 +1,19 @@
 #game::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--stage-vignette,0);background:radial-gradient(ellipse at 50% 54%,transparent 28%,#10091c38 62%,#0c0915c9 86%,#080619 100%)}
 #pause-overlay.editing-environment{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #pause-overlay.editing-environment .pause-card,.env-panel[hidden],body[data-environment=edit] :is(.timing,.driving-actions,.minimap-wrap,.speedometer,.touch-steering,#race-hud,.rival-name-layer,#driving-status,.game-input-prompts){display:none!important}
-body[data-environment=edit] #game{transform:translateY(-15dvh)}
-.env-panel{--ice:#c3dcff;--color:#58d4ff;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;color:white;text-align:left;font-family:'DM Sans',sans-serif;pointer-events:auto}
-.env-panel header,.env-sheet{background:#0c1426f5;box-shadow:0 8px 26px #0003}
+.env-panel{--glass:#07132999;--ice:#e2f5ff;text-shadow:0 1px 4px #010817,0 0 6px #010817;--color:#58d4ff;position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;color:white;text-align:left;font-family:'DM Sans',sans-serif;pointer-events:auto}
+.env-panel header,.env-sheet{background:var(--glass);box-shadow:0 8px 26px #0002}
 .env-panel header{align-self:center;display:flex;align-items:center;gap:10px;width:min(96%,480px);padding:6px 10px;border-radius:15px;margin-top:max(9px,env(safe-area-inset-top))}
 .env-panel header div{flex:1;min-width:0}
 .env-panel small{font-size:10px;display:block;color:var(--ice);letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .env-panel header strong{display:block;font:italic 900 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
-.env-panel button{margin:0;border:1px solid transparent;border-radius:10px;min-height:44px;padding:0 12px;background:#213048;color:inherit;font:700 13px 'DM Sans',sans-serif;touch-action:manipulation}
+.env-panel button{margin:0;border:1px solid #cfeaff33;border-radius:10px;min-height:44px;padding:0 12px;background:#1b304d88;text-shadow:inherit;color:inherit;font:700 13px 'DM Sans',sans-serif;touch-action:manipulation}
 .env-panel [data-env=back]{min-width:43px;font:32px/1 sans-serif}
 .env-sheet{align-self:center;display:flex;flex-direction:column;border-radius:20px 20px 0 0;width:min(100%,530px);height:clamp(238px,40dvh,415px);padding:9px 14px max(10px,env(safe-area-inset-bottom));border-top:1px solid #7ca1c956;box-shadow:0 -10px 40px #05081444}
 .env-sheet nav,.env-sheet footer{display:flex;gap:5px}
 .env-sheet nav button{flex:1;padding:0 3px;font-size:clamp(11px,3.3vw,14px);background:none;color:#c7d6f2}
-.env-panel button[aria-pressed=true]{color:#7fddff;border-color:#4382aa;background:#17344f}
-.env-values{overflow:auto;flex:1;overscroll-behavior:contain;padding:0 3px;margin-block:7px;scrollbar-width:thin}
+.env-panel button[aria-pressed=true]{color:#7fddff;border-color:#4382aa;background:#0c3555a8}
+.env-scroll{overflow:auto;flex:1;overscroll-behavior:contain;padding:0 3px;margin-block:7px;scrollbar-width:thin}
 .env-values label{display:grid;align-items:center;min-height:48px;grid-template-columns:35% minmax(0,1fr) 16%;gap:6px;font-size:12px;font-weight:700;border-top:1px solid #ffffff15;margin:0}
 .env-values input[type=range]{appearance:auto;accent-color:var(--color);width:100%;min-width:0;padding:0;border:0;background:transparent;min-height:40px;touch-action:pan-y;cursor:pointer;margin:0}
 .env-values output{color:var(--ice);text-align:right;font-variant-numeric:tabular-nums}
@@ -23,15 +22,44 @@ body[data-environment=edit] #game{transform:translateY(-15dvh)}
 .env-values p{font-size:12px;color:var(--ice);line-height:1.4}
 .env-sheet footer{gap:10px}
 .env-sheet footer button{flex:1}
-.env-sheet [data-env=apply]{background:#1abaf1;color:#071829;text-transform:uppercase;font-weight:900}
+.env-sheet [data-env=apply]{background:#41d1fff2;text-shadow:none;color:#071829;text-transform:uppercase;font-weight:900}
 @media(orientation:landscape) and (min-width:760px),(orientation:landscape) and (max-height:540px){
-  body[data-environment=edit] #game{transform:translateX(-20vw)}
-  .env-panel{left:auto;max-width:min(410px,44vw);background:#0c1426;padding-right:env(safe-area-inset-right)}
+  .env-panel{left:auto;max-width:min(410px,44vw);background:linear-gradient(90deg,transparent,#03091d33);padding-right:env(safe-area-inset-right)}
   .env-panel header{margin-top:4px;width:100%}
   .env-sheet{border-radius:0;flex:1;min-height:0;padding:5px 10px 9px}
   .env-sheet nav button{font-size:12px}
 }
 .env-sheet nav{overflow-x:auto;flex-shrink:0}
+.env-panel:not(.editing-camera) .env-views{display:none}
 .env-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:6px}
 .env-views button{padding-inline:4px}
-.env-views button[aria-pressed=true]{background:linear-gradient(120deg,#ff2348,#be0026);border-color:#ff657e;color:white}
+.env-views button[aria-pressed=true]{background:linear-gradient(120deg,#ff2348de,#be0026d9);border-color:#ff657e;color:white}
+.env-slider{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid #ffffff15;font-size:13px;font-weight:700}
+.env-slider label{display:block;min-height:0;border:0;width:26%}
+.env-slider:has([data-auto]) label{width:auto}
+.env-slider input[type=range]{flex:1}
+.env-slider output{min-width:43px}
+.env-slider button[data-auto]{padding:0 6px;font-size:12px;min-height:36px}
+/* Let the player see the actual framing, including the bottom of the screen. */
+.env-panel.editing-camera{--glass:#06132978}
+@media(orientation:portrait){
+  .env-panel.editing-camera{align-items:center;justify-content:flex-start}
+  .editing-camera :is(.env-sheet,.env-scroll){display:contents}
+  .editing-camera :is(nav,.env-views,.env-values,footer){width:min(96%,480px);background:var(--glass);padding:5px 10px}
+  .editing-camera nav{margin-top:5px;border-radius:14px 14px 0 0}
+  .editing-camera .env-views{border-radius:0 0 14px 14px;padding-bottom:10px}
+  .editing-camera .env-values{margin-top:auto;max-height:34dvh;overflow:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0}
+  .editing-camera footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .env-panel :is(header,nav,.env-views,footer,.env-slider,.env-values>label){transition:opacity .15s ease-out}
+}
+.env-panel:has(input.adjusting){--glass:transparent}
+.env-panel:has(input.adjusting) :is(header,nav,.env-views,footer,.env-values>div,.env-values>label,.env-values>p):not(:has(input.adjusting)){opacity:.06}
+.env-panel :is(.env-slider,label):has(input.adjusting){background:#0613296b}
+@media(max-width:365px){
+  .env-panel header strong{font-size:21px}
+  .env-panel button{padding-inline:6px}
+  .env-panel .env-views button{font-size:12px}
+  .env-slider{font-size:12px;gap:5px}
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
-import { CameraRig } from '../src/camera.js';
+import { CameraRig, applyCameraProfile } from '../src/camera.js';
 
 const drive = { x: 0, z: 0, vx: 0, vz: 16, speed: 16, heading: 0 };
 const overheadModes=['topdown','topdown-1.2','topdown-1.4'];
@@ -235,4 +235,24 @@ test('centered chase projects the car onto the optical axis through turns and el
       assert.ok(Math.hypot(point.x,point.y)<1e-6&&point.z<1&&point.z>0);
     }
   }
+});
+
+test('camera profile adjusts the boom relative to the road and tilts without moving the eye',()=>{
+  const camera=new PerspectiveCamera(52,440/956,.05,1000);
+  const target=new Vector3(3,40.5,0),pose={x:3,y:40,z:0};
+  camera.position.set(3,50,20);
+  camera.lookAt(target);
+  applyCameraProfile(camera,pose,52,{height:120,distance:85,tilt:0,fov:60,zoom:110});
+  assert.deepEqual(camera.position.toArray(),[3,52,17]);
+  assert.equal(camera.zoom,1.1);
+  assert.equal(camera.fov,60);
+  camera.updateMatrixWorld();
+  const p=target.clone().project(camera);
+  assert.ok(Math.hypot(p.x,p.y)<1e-8);
+  applyCameraProfile(camera,pose,52,{height:100,distance:100,tilt:5,fov:null,zoom:100});
+  camera.updateMatrixWorld();
+  assert.ok(target.clone().project(camera).y>0);
+  assert.deepEqual(camera.position.toArray(),[3,52,17]);
+  assert.equal(camera.zoom,1);
+  assert.equal(camera.fov,52);
 });
