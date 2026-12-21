@@ -616,8 +616,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(make){
       campaign.dataset.style=make.style;
       campaign.style.setProperty('--grade',make.grade);
-      campaign.innerHTML=`<div><svg viewBox="0 0 88 42"><path fill="currentColor" fill-rule="evenodd" d="${make.path}"/></svg>
-        <span>${make.name}${make.style==='phantom'?':':''}</span> <strong>${make.claim}</strong></div>`;
+      if(make.style!=='phantom')campaign.innerHTML=`<div><svg viewBox="0 0 88 42"><path fill="currentColor" fill-rule="evenodd" d="${make.path}"/></svg>
+        <span>${make.name}</span> <strong>${make.claim}</strong></div>`;
       host.dataset.showroom=make.finish;
       host.style.setProperty('--marque-tone',make.tone);
     }else host.removeAttribute('data-showroom');

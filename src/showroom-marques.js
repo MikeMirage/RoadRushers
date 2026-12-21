@@ -1,7 +1,7 @@
 // Creative direction follows the marque, never the saved slot or car class.
 // F = front lighting, W = wheel tracking, B = bodywork sweep.
 const campaigns={
-  PHANTOM: ['phantom','Alto rendimiento','UNVEIL YOUR TRUE POWER','#b6deff','BFWB'],
+  PHANTOM: ['phantom','Alto rendimiento','BEYOND POWER','#b6b3ff',''],
   Bramley:  ['signature','Oficio','Hecho con tiempo.','#d3e0e9',''],
   Werkhaus: ['precision','Ingeniería','Cada milímetro cuenta.','#aacfee','WFB'],
   Veloria:  ['grandtour','Elegancia','La forma del deseo.','#efded3','BF'],
@@ -50,6 +50,10 @@ export const showroomMake=model=>marques.find(m=>m.models.includes(model));
 export function showroomBadge(model){
   const make=showroomMake(model);
   if(!make)return '';
+  if(make.style==='phantom'){
+    const wordmark=new URL('./phantom.svg',import.meta.url).href;
+    return `<img src="${wordmark}" alt="PHANTOM"><span>${make.claim}</span>`;
+  }
   const metal=make.finish==='silver';
   const gradient=!metal?'':`<defs><linearGradient id="marque-metal" x2=".14" y2="1">
     <stop stop-color="white"/><stop offset=".34" stop-color="${make.tone}"/>

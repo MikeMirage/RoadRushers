@@ -9,7 +9,11 @@ import {showroomFit,showroomCut} from '../src/garage.js';
 test('every body has one showroom marque regardless of its legacy save ID',()=>{
   const models=marques.flatMap(m=>m.models);
   assert.deepEqual(models.sort(),VEHICLES.map(v=>v.model).sort());
-  for(const {model} of VEHICLES)assert.match(showroomBadge(model),/<svg .*<path .*<span>.+<\/span>/s);
+  for(const {model} of VEHICLES){
+    const badge=showroomBadge(model);
+    if(model==='p1')assert.match(badge,/<img .*alt="PHANTOM"><span>BEYOND POWER<\/span>/);
+    else assert.match(badge,/<svg .*<path .*<span>.+<\/span>/s);
+  }
   assert.equal(showroomBadge('unknown'),'');
 });
 
@@ -39,7 +43,7 @@ test('each marque uses its own wall finish and tint',()=>{
   assert.deepEqual(new Set(marques.map(m=>m.finish)),new Set(['silver','satin','led']));
   for(const make of marques){
     assert.match(make.tone,/^#[0-9a-f]{6}$/);
-    assert.equal(showroomBadge(make.models[0]).includes('linearGradient'),make.finish==='silver');
+    assert.equal(showroomBadge(make.models[0]).includes('linearGradient'),make.finish==='silver'&&make.style!=='phantom');
   }
 });
 
@@ -74,6 +78,8 @@ test('the P-One keeps its save slot and carries the PHANTOM signature',()=>{
   const car=VEHICLES.find(v=>v.id==='p1');
   assert.equal(car.name,'PHANTOM P-One');
   const make=showroomMake(car.model);
-  assert.equal(make.name+': '+make.claim,'PHANTOM: UNVEIL YOUR TRUE POWER');
+  assert.equal(make.name+': '+make.claim,'PHANTOM: BEYOND POWER');
+  assert.equal(make.shots,'');
+  assert.equal(make.style,'phantom');
   assert.equal(showroomMake('woking').name,'Bramley');
 });

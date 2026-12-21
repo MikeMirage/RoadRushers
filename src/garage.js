@@ -63,6 +63,64 @@ export function showroomCut(time,make){
   return {fade,reel,copy,lensTime:start+length*progress,zoom,bank};
 }
 
+// Render the tunnel at twice the LED resolution. Camera motion and twists
+// complete whole turns so the end of the presentation meets its first frame.
+function phantomVortex(){
+  const scene=new THREE.Scene(),camera=new THREE.Camera();
+  const uniforms={cycle:{value:0},aspect:{value:1}};
+  const material=new THREE.ShaderMaterial({
+    uniforms,depthTest:false,depthWrite:false,
+    vertexShader:`varying vec2 v;
+      void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader:`
+      varying vec2 v;
+      uniform float cycle,aspect;
+      float hash(vec2 p){
+        vec3 h=fract(p.xyx*vec3(.1031,.1137,.1379));
+        h+=dot(h,h.yzx+19.19);
+        return fract((h.x+h.y)*h.z);
+      }
+      float noise(vec2 p){
+        vec2 i=floor(p),f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+                   mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+      }
+      void main(){
+        float t=cycle*6.2831853;
+        vec2 p=(v-vec2(.53+.11*sin(t),.54+.055*cos(2.*t)))*vec2(aspect,1.);
+        float r=max(.004,length(p));
+        float zoom=1.-.28*cos(t);
+        float depth=log(r*zoom);
+        float a=atan(p.y,p.x)+1.82*depth-t;
+        vec2 q=vec2(cos(a),sin(a));
+        float haze=noise(q*3.+vec2(4.*depth,cos(t)*2.));
+        float wisp=noise(q*9.+vec2(haze*3.,depth*5.));
+        float dust=noise(q*32.+vec2(7.*wisp,depth*12.));
+        float plume=pow(.5+.5*cos(4.*a+4.*haze+.75*wisp),2.);
+        float stream=pow(.5+.5*cos(16.*a+6.*wisp+3.*dust),5.);
+        vec3 blue=vec3(.055,.20,1.),lilac=vec3(.65,.14,1.);
+        vec3 hue=mix(blue,lilac,.5+.5*sin(3.*a+depth+2.*haze));
+        float cloud=(.12+.83*plume+.22*stream)*(.18+haze*wisp*2.+.26*dust);
+        float rim=exp(-abs(r*zoom-.124)*58.);
+        vec3 c=hue*cloud+vec3(.51,.46,1.)*rim*(.18+plume);
+        c+=vec3(.52,.72,1.)*pow(plume*wisp,4.)*1.65;
+        c*=smoothstep(.048,.16,r*zoom)*(1.-smoothstep(.34,1.46,r));
+        vec2 stars=p*92.;
+        float seed=hash(floor(stars));
+        float spark=smoothstep(.968,1.,seed)*(1.-smoothstep(.08,.46,length(fract(stars)-.5)));
+        c+=vec3(.73,.79,1.)*spark*(.45+.4*sin(t*3.+seed*854.));
+        gl_FragColor=vec4(c+vec3(.008,.004,.035),1.);
+      }`
+  });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),material));
+  return (renderer,elapsed,aspect)=>{
+    uniforms.cycle.value=elapsed/18;
+    uniforms.aspect.value=aspect;
+    renderer.render(scene,camera);
+  };
+}
+
 // Reuse the workshop's tracked lenses for a silent presentation. The screen
 // belongs only to the main camera, never to its own feed or the floor mirror.
 function presentationWall(scene,camera,mirror){
@@ -107,7 +165,7 @@ function presentationWall(scene,camera,mirror){
   mirror.getReflectionCamera(camera).layers.disable(8);
   camera.layers.enable(8);
   scene.add(screen);
-  let elapsed=0,last=-1;
+  let elapsed=0,last=-1,vortex;
   function reset(){
     elapsed=0;last=-1;screen.visible=false;
   }
@@ -117,9 +175,29 @@ function presentationWall(scene,camera,mirror){
       const time=elapsed-2.4;
       if(last<=elapsed&&elapsed-last<1/24)return;
       last=elapsed;
+      const style=host.parentElement.style;
+      const pitch=Math.max(3,host.clientWidth/210);
+      uniforms.cells.value.set(host.clientWidth/pitch,host.clientHeight*.58/pitch);
+      const abstract=make.style==='phantom';
+      const cells=uniforms.cells.value;
+      target.setSize(abstract?Math.ceil(cells.x)*2:640,abstract?Math.ceil(cells.y)*2:320);
+      if(abstract){
+        const smooth=THREE.MathUtils.smoothstep;
+        const reveal=1-smooth(elapsed,3,5)+smooth(elapsed,10,13);
+        style.setProperty('--phantom-title',reveal.toFixed(3));
+        screen.visible=true;
+        uniforms.fade.value=1.1-.36*reveal;
+        uniforms.chroma.value=1;
+        vortex??=phantomVortex();
+        const previous=renderer.getRenderTarget();
+        try{
+          renderer.setRenderTarget(target);
+          vortex(renderer,elapsed,camera.aspect/.58);
+        }finally{renderer.setRenderTarget(previous);}
+        return;
+      }
       const {fade,lensTime,zoom,bank,reel,copy}=showroomCut(time,make);
       screen.visible=fade>0;
-      const style=host.parentElement.style;
       style.setProperty('--reel',reel.toFixed(3));
       style.setProperty('--copy',copy.toFixed(3));
       style.setProperty('--phase',(time/14.4).toFixed(4));
@@ -127,8 +205,6 @@ function presentationWall(scene,camera,mirror){
       uniforms.fade.value=fade;
       uniforms.grade.value.set(make.grade);
       uniforms.chroma.value=make.style==='precision'?.09:make.style==='grandtour'?.29:.62;
-      const pitch=Math.max(3,host.clientWidth/210);
-      uniforms.cells.value.set(host.clientWidth/pitch,host.clientHeight*.58/pitch);
       film.time=lensTime;
       film.camera.zoom=zoom;
       const moving=['motorsport','metro','terrain','action'].includes(make.style);
@@ -578,6 +654,7 @@ export class GarageView {
     if(showroom){
       this.host.parentElement.style.removeProperty('--reel');
       this.host.parentElement.style.removeProperty('--copy');
+      this.host.parentElement.style.removeProperty('--phantom-title');
     }
     if(this.mirror)this.mirror.visible=showroom;
     this.controls.maxPolarAngle=showroom?1.52:Math.PI*.992;
@@ -733,6 +810,7 @@ export class GarageView {
           this.wall.reset();
           this.host.parentElement.style.removeProperty('--reel');
           this.host.parentElement.style.removeProperty('--copy');
+          this.host.parentElement.style.removeProperty('--phantom-title');
         }
         this.renderer.render(this.scene,view);
       }else this.drawCar(animeDefaults,car,view);

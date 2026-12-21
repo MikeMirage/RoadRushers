@@ -611,12 +611,26 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
 }
 #garage-content[data-showroom] .showroom-signature{opacity:calc(var(--reel) - var(--copy,0))}
 
-.showroom-campaign[data-style=phantom] strong{
-  font:600 min(3.45cqw,3.5cqh)/1.2 'DM Sans',sans-serif;letter-spacing:.16em
+/* PHANTOM's full wordmark sits in the clear space above the rotating car. */
+#garage-content[data-showroom] .studio-showroom:has([data-style=phantom]){
+  background:radial-gradient(ellipse 63% 13% at 50% 69%,#40457966,transparent),
+    radial-gradient(ellipse at 50% 37%,#201748,#0b0b20 53%,#05060e)
 }
-.showroom-campaign[data-style=phantom]:before{
-  background:radial-gradient(ellipse 44% 35% at 50% 48%,#6bacf130,transparent);
+#garage-content[data-showroom] .studio-showroom:has([data-style=phantom]):before,
+#garage-content .showroom-campaign[data-style=phantom]~.showroom-signature{display:none}
+#garage-content[data-showroom] .showroom-campaign[data-style=phantom]+.showroom-marque{
+  z-index:1;top:28%;left:50%;right:auto;transform:translate(-50%,-50%);
+  gap:1.6cqh;opacity:var(--phantom-title,1);color:#edeaff;
+  font:600 min(3cqw,3cqh)/1 'DM Sans',sans-serif;letter-spacing:.38em;
+  filter:drop-shadow(0 2px 5px #030018);white-space:nowrap
 }
-#garage-content .studio-showroom:has(.showroom-campaign[data-style=phantom]) .bay-info h2{
+.showroom-marque img{width:min(68cqw,63cqh);height:auto}
+#garage-content[data-showroom] .studio-showroom:has(.showroom-campaign[data-style=phantom]) .bay-info h2{
   font-size:min(5.9cqw,42px)
+}
+@container (max-height:385px){
+  #garage-content[data-showroom] .showroom-campaign[data-style=phantom]+.showroom-marque{
+    left:73%;top:21%;font-size:2.35cqh
+  }
+  .showroom-marque img{width:min(41cqw,59cqh)}
 }
