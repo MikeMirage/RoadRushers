@@ -5,7 +5,7 @@ import {Circuit} from '../src/circuit.js';
 import {VEHICLES,SURFACES,WEATHER} from '../src/game-catalog.js';
 import {FIXED_STEP as dt} from '../src/timing.js';
 import {createDrive} from '../src/rally-drive.js';
-import {rallyTimingRevision,stageType} from '../src/rally-stage.js';
+import {rallyDrivingSurface,rallyTimingRevision,stageType} from '../src/rally-stage.js';
 import {tyreCompounds} from '../src/car-progression.js';
 
 const tracks=playerCourses();
@@ -58,6 +58,7 @@ test('snow, ice, asphalt, closed circuits and certified timing retain their own 
   d.homologated=true;
   assert.equal(d.drivingSurface('dirt'),'dirt');
   assert.ok(d.contactSurface(SURFACES.dirt,dt,'dirt',WEATHER.clear).grip<3.4);
+  assert.equal(rallyDrivingSurface('mud','mud'),'mud','legacy Reunion sandbox');
   const regular=createDrive(new Circuit({...oasis.config,saharaRoute:null,id:'closed',editorEnvironment:null}),v);
   assert.equal(regular.rally,undefined);
   assert.equal(regular.drivingSurface('gravel'),'gravel');

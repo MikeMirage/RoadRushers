@@ -31,9 +31,10 @@ export function stageType(config){
 }
 
 // The Sahara's on-road physics use the asphalt table and the loose tyre
-// compound. Keep the authored material for audio, spray, dust and replays.
+// compound. Only the mixed rally stages use this substitution. The separate
+// legacy mud study (Reunion) keeps its original off-road recovery physics.
 export function rallyDrivingSurface(type,id){
-  return (type==='forest'||type==='mud')&&(id==='dirt'||id==='gravel'||id==='mud')?'asphalt':id;
+  return type==='forest'&&(id==='dirt'||id==='gravel'||id==='mud')?'asphalt':id;
 }
 
 // Never pair an older ghost with a faster surface or clear its saved lap.
