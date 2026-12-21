@@ -56,7 +56,7 @@ export function trophyDue(s){
 
 // Recommendations are a read-only projection. They never choose a paid entry,
 // replace a selected car, or open the next league by themselves.
-export function nextDrive(league,journey={},{suggestTarget=true}={}) {
+export function nextDrive(league,journey={}) {
   const s=league.state,level=currentLevel(s),next=LEAGUES[level.index+1];
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
   const destination=next?'Liga '+next.name:'Trofeo Mundial';
@@ -126,7 +126,8 @@ export function nextDrive(league,journey={},{suggestTarget=true}={}) {
         then:firstCar?'Tu primer duelo en Club':'Rumbo a '+destination};
     }
   }
-  if(suggestTarget&&garage&&!target){
+  // Keep Club races and recovery visible while the starter is being upgraded.
+  if(garage&&!target&&level.id!=='club'){
     const options=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
       .map(v=>collectionTarget(s,v.id)).sort((a,b)=>a.missing-b.missing);
     if(options.length){
@@ -175,9 +176,7 @@ function workshopChoice(league){
 }
 
 export function driverPlan(league,journey={}){
-  const s=league.state,w=s.firstWeek;
-  // Keep the weekly race visible while a driver is collecting upgrade cards.
-  const base=nextDrive(league,journey,{suggestTarget:!w||s.opened.length>1});
+  const base=nextDrive(league,journey),s=league.state,w=s.firstWeek;
   const stage=routeStage(s);
   if(!stage||stage.step===1||!s.welcome.parked&&s.welcome.step!=='complete')return base;
   const {day,invitation}=league.calendar();

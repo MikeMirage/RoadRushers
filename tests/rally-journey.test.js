@@ -21,7 +21,7 @@ test('a rally profile can finish every league without visits, ads, purchases or 
   assert.deepEqual(leagues.map(s=>s.league),LEAGUES.map(l=>l.id));
   assert.equal(leagues[1].cars,2);
   assert.equal(leagues[2].cars,5);
-  assert.equal(garage[2].races,12);
+  assert.equal(garage[2].races,16);
   assert.equal(garage[3].races,16);
   assert.equal(end.loans,0);
   assert.ok(end.recovery>0);
@@ -37,7 +37,7 @@ test('racing continues after mastery and the calendar helps complete decks witho
   assert.equal(garage[0].model,'borough');
   assert.equal(garage[1].model,'fairwind');
   const day90=checkpoints.at(-1);
-  assert.deepEqual(checkpoints.map(s=>s.cars),[1,16,45,87]);
+  assert.deepEqual(checkpoints.map(s=>s.cars),[1,15,45,87]);
   assert.equal(day90.races,720);
   assert.equal(day90.dailyCars+day90.trophyCars,0);
   assert.equal(day90.cardCars,day90.cars-1);
