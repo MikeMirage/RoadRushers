@@ -1,3 +1,5 @@
+import {dustDose} from './car-wash.js';
+
 // Distance coordinates are metres along the same curve used by Circuit.
 // Positive offsets point left. The longitudinal origin is the timing line.
 const distance=(s,length)=>s-length*Math.round(s/length);
@@ -86,10 +88,31 @@ export function proVehicle(v,damage){
 export function createPit(circuit){
   if(!circuit.config.pro)return null;
   return {phase:'track',requested:false,time:0,peak:0,remaining:0,duration:0,stops:0,impact:null,strike:null,
+    pocket:!!circuit.config.pro.pocket,dirt:0,snow:0,required:false,locked:false,
     bay:circuit.config.pro.pit.box,auto:false,trafficLimit:Infinity,hold:false};
 }
+export const BAY_PITCH=7.5;
+export function setupPocketPit(racer,race){
+  const pit=racer.drive.pit;
+  pit.bay-=BAY_PITCH*racer.slot;
+  pit.required=!race.qualifying&&race.lapCount>1;
+  pit.deadline=race.lapCount-1;
+  pit.auto=!racer.isPlayer;
+}
+
+// All drivers owe the same stop. A crew can call its driver in earlier,
+// but once the penultimate lap starts, the booking can't be cancelled.
+function planPocketStop({drive,tracker,slot,finishTime}){
+  const pit=drive.pit;
+  if(finishTime!=null||pit.phase!=='track')return;
+  const due=pit.required&&!pit.stops;
+  pit.locked=due&&tracker.completed+1>=pit.deadline;
+  const early=due&&slot%2===1;
+  if(pit.locked||pit.auto&&(early||drive.wear?.total>=.45))pit.requested=true;
+}
+
 export function requestPit(car){
-  if(!car?.pit||car.pit.phase!=='track')return false;
+  if(!car?.pit||car.pit.phase!=='track'||car.pit.locked)return false;
   car.pit.requested=!car.pit.requested;
   return true;
 }
@@ -99,7 +122,7 @@ export function pitDistance(car){
 }
 
 const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
-export function proAfterStep(car,previous,dt){
+export function proAfterStep(car,previous,dt,weather){
   const {pit}=car;
   pit.time+=dt;
   const contact=proContact(car);
@@ -107,6 +130,12 @@ export function proAfterStep(car,previous,dt){
     const drag=Math.exp(-dt*contact.drag);
     car.vx*=drag;car.vz*=drag;car.speed*=drag;
     if(contact.kerb)car.heaveVelocity+=dt*.9*Math.sin(car.distance*4);
+  }
+  if(pit.pocket){
+    const ground=proSurface(car.circuit,car.road);
+    const dose=dustDose(car,dt,ground==='grass'?'dirt':ground,weather);
+    pit.dirt=Math.min(1,pit.dirt+dose*(1-.84*pit.dirt));
+    if(pit.snow)pit.snow*=Math.exp(-dose*4);
   }
   pit.peak=Math.max(pit.peak,car.speed);
   checkPitEntry(car,previous);
@@ -117,7 +146,7 @@ export function proAfterStep(car,previous,dt){
 export function checkPitEntry(car,previous){
   const {pit,road,circuit}=car,damage=car.wear?.total||0;
   if(pit.phase!=='track')return;
-  if(pit.auto&&damage>=.45)pit.requested=true;
+  if(!pit.pocket&&pit.auto&&damage>=.45)pit.requested=true;
   // Only a forward crossing triggers a stop. A reverse trip across the
   // stripe or spawning on the grid cannot silently pay the service time.
   const p=circuit.config.pro.pit,L=circuit.length;
@@ -147,6 +176,7 @@ export function planPitTraffic(field){
   for(const racer of field){
     const p=racer.drive.pit;
     if(p.phase==='out')continue;
+    if(p.pocket)planPocketStop(racer);
     p.trafficLimit=Infinity;p.hold=false;
     if(p.phase==='track'){
       // Brake approaching traffic before the first car hits the limiter.
@@ -208,13 +238,19 @@ export function serviceTick(car,dt){
   pit.s+=advance;car.distance+=advance;
   if(enter&&pit.bay-pit.s<.002){
     pit.s=pit.bay;pit.phase='service';car.speed=0;
-    pit.damage=car.wear?.total||0;
+    pit.damage=car.wear?.total||0;pit.coating=pit.dirt;pit.powder=pit.snow;
     pit.duration=pit.remaining=2.5+5.5*pit.damage;
   }else if(work){
     pit.remaining=Math.max(0,pit.remaining-dt);
-    if(!pit.remaining&&!pit.hold){
-      pit.stops++;pit.phase='exit';pit.requested=false;
-      car.wear=car.impaired=pit.strike=null;
+    if(pit.pocket){
+      const left=smooth(2*pit.remaining/pit.duration-1);
+      pit.dirt=pit.coating*left;pit.snow=pit.powder*left;
+    }
+    if(!pit.remaining){
+      car.wear=car.impaired=pit.strike=pit.impact=null;
+      if(!pit.hold){
+        pit.stops++;pit.phase='exit';pit.requested=pit.locked=false;
+      }
     }
   }
   // Distinct transit and work lanes let a car pass a stationary crew.

@@ -28,3 +28,17 @@
 .dev-pocket .dev-choice{margin:8px 12px}
 .dev-pocket .dev-choice select{max-width:72%;text-overflow:ellipsis}
 .dev-pocket .dev-choice+.dev-grid{grid-template-columns:1fr}
+
+@media(max-width:560px){
+ #pro-pit.pocket:not([hidden]){
+  box-sizing:border-box;max-width:calc(100vw - 24px - clamp(193.5px,51.75vw,279px));
+  grid-template-columns:minmax(0,1fr) auto;column-gap:5px;padding:5px 6px;min-height:45px;
+  font-size:10px
+ }
+ #pro-pit.pocket strong{font-size:15px}
+ #pro-pit.pocket b{padding:7px 6px;white-space:nowrap}
+}
+@media(max-width:365px){
+ #pro-pit.pocket:not([hidden]){grid-template-columns:auto;min-width:98px;gap:2px}
+ #pro-pit.pocket b{grid-area:3/1;padding:4px 6px;text-align:center}
+}

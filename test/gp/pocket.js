@@ -41,6 +41,9 @@ function show(index){
 }
 function save(){
   const practice=form.elements.play.value==='practice';
+  el('pit-rule').textContent=form.elements.play.value==='race'?
+    'Una parada para todos. Pídela en la primera vuelta o entrarás al final de la segunda. Incluye reparación y lavado.':
+    'Parada opcional con reparación y lavado.';
   for(const key of ['ia','nivel']){
     const input=form.elements[key];input.disabled=practice;
     input.closest('label').classList.toggle('inactive',practice);
