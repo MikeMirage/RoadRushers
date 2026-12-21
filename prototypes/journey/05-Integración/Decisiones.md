@@ -1,5 +1,7 @@
 # Revisión de diseño de Pocket Racing League
 
+> **Prioridad actual de conducción** · [Prueba del Sáhara y resultados de la rama jugable](../04-Conducción/Referencia.md). Este documento conserva los ensayos y propuestas anteriores.
+
 [Plan y demostraciones](../index.html) · [Trabajo por responsable](../Plan.md) · [Banco de conducción](../04-Conducción/Rendimiento.html)
 
 Se tomó como referencia el árbol del juego de c21ea04. El ensayo abarca 100 modelos y 23 tramos de rally. Son propuestas locales con resultados simulados. La física candidata, el taller y los nuevos premios se prueban por separado. No se han publicado ni migrado partidas.

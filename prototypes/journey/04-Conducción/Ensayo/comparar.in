@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRL · Referencia Sáhara</title>
+<style>
+@font-face{font-family:Race;src:url(../17-Miniaturas/fuentes/barlow-condensed-latin-800-italic.woff2)}
+@font-face{font-family:DM;src:url(../17-Miniaturas/fuentes/dm-sans-latin-600-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#f5f8ff;background:#070e1c;font:15px DM,system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark;--lime:#c0fe39;--blue:#77d9fb;--mute:#a9bad1}
+main{width:min(920px,94%);margin:0 auto;padding:24px 0 42px}header,.line,.tabs,.rail,.row{display:flex;align-items:center}header,.line,.row{justify-content:space-between}header{color:var(--blue);font-size:12px;letter-spacing:1.6px}
+header:before{content:"";width:20px;height:13px;background:linear-gradient(90deg,#ff1546 60%,#fff 60% 75%,#2595ff 75%);transform:skew(-15deg);margin-right:10px}
+header b{margin-left:auto;font-size:11px;color:var(--mute)}
+h1,h2,.name{font:normal clamp(40px,6vw,65px)/1 Race,Impact,sans-serif;text-transform:uppercase;margin:16px 0 8px}h2{font-size:30px}
+.hero{margin:18px 0 12px;padding:24px 28px;background:linear-gradient(112deg,#0b172b 18%,#203f5b88 58%,#3357770a),repeating-linear-gradient(110deg,#223757 0 32px,#243b5b 32px 34px);position:relative;overflow:hidden;border-bottom:2px solid #456083}
+.hero:after{content:"";width:42%;height:100%;position:absolute;bottom:0;right:3%;background:radial-gradient(ellipse at 50% 70%,#102136bb,transparent 58%);pointer-events:none}
+.hero img{position:absolute;height:97%;max-width:45%;right:4%;bottom:0;object-fit:contain;filter:drop-shadow(0 13px 10px #020913b8);z-index:1}
+.hero div{position:relative;z-index:2;width:59%}.hero label,.tag{font-size:12px;color:var(--blue);letter-spacing:1.8px;text-transform:uppercase}.hero p{margin:12px 0 0}.name{display:block;color:var(--lime);font-size:clamp(34px,6vw,58px);margin:10px 0}.rail{gap:7px;flex-wrap:wrap}
+select,button{background:#121f34;color:inherit;padding:10px 15px;border:1px solid #354969;border-radius:6px;font:inherit;cursor:pointer}
+select{max-width:100%;width:252px;margin-left:auto}button:hover,select:hover{border-color:var(--blue)}button[aria-pressed=true]{color:#091626;background:var(--lime);border-color:var(--lime)}
+.line{margin:20px 0 12px;gap:14px;flex-wrap:wrap}.line h2{margin:0}.tabs{gap:6px;flex-wrap:wrap}
+.tabs button{font-size:13px;padding:8px 12px}.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.legend{display:flex;gap:15px;color:var(--mute);font-size:13px}.legend span:before{content:"";display:inline-block;width:12px;height:6px;vertical-align:middle;background:#6c8bac;margin-right:5px}.legend span+span:before{background:var(--lime)}
+.legend b{margin-left:auto;font-weight:400}.row{display:grid;grid-template-columns:220px 1fr 76px 76px;gap:18px;padding:12px 8px;border-top:1px solid #263953}.row p{margin:0}.row small{display:block;color:var(--mute);font-size:12px}.row .val{font-feature-settings:'tnum';text-align:right;color:var(--mute)}.row .new{color:var(--lime)}.bar{display:grid;gap:4px}.bar i{height:6px;background:#6c8bac;transform:skew(-15deg)}.bar i+i{background:var(--lime)}#rows{margin-top:13px}#rows .row:first-child{background:#18324b85;border-color:#457da4}
+p.note,footer{color:var(--mute);line-height:1.55;font-size:13px}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}footer{margin-top:22px;border-top:1px solid #344965;padding-top:13px}button:disabled{opacity:.42;cursor:default}
+@media(max-width:670px){main{width:93%;padding-top:16px}body{font-size:13px}header{font-size:10px;letter-spacing:1px}header b{font-size:10px}.hero{padding:14px 12px 16px}.hero img{max-width:45%;right:0;bottom:2%}.hero label{font-size:10px}.hero div{width:58%}.hero p{font-size:12px;line-height:1.35}.name{font-size:30px}select{order:-1;width:100%;margin-bottom:3px}button{padding:9px 10px;flex:1}.tabs{width:100%;gap:4px}.tabs button{padding:8px 3px;font-size:12px;white-space:nowrap}.line{gap:10px}.row{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 44px 44px;gap:7px;padding:10px 3px}.row small{font-size:11px}.legend{font-size:11px;gap:10px}h1{font-size:37px}.hero .name{overflow-wrap:anywhere}}
+</style>
+<main>
+<header>POCKET RACING LEAGUE <b>RALLY / 1664CDA</b></header>
+<h1>El Sáhara como referencia</h1>
+<div class="hero"><img id="image" alt=""><div><label for="car">Coche de serie</label><strong id="model" class="name"></strong><p id="result"></p></div></div>
+<div class="rail" id="picks"><button data-id="fairwind">Silver S15</button><button data-id="borough">Borough K</button><button data-id="apex">Evo Rally</button><select id="car"></select></div>
+<div class="line"><h2>Comparar tramos</h2><div class="tabs" id="tabs"><button value="3">A los 3 s</button><button value="5">0–50</button><button value="9">Punta</button><button value="11">Tiempo</button></div></div>
+<div class="legend"><span>Anterior</span><span>Actual</span><b id="unit"></b></div>
+<div id="rows" aria-live="polite"></div><p class="note" id="note"></p>
+<footer>800 salidas a fondo · 24 pasadas del piloto Club · 120 Hz · Cielo despejado, sin tráfico. Las tres salidas de Brasil igualan la del oasis en los 100 modelos con la precisión registrada. Cada tiempo de vuelta se compara únicamente con el anterior del mismo tramo.<p><a href="Reglas.md">Reglas externas</a>　<a href="Comparativa.csv">Datos CSV</a>　<a href="Rendimiento.html">Panel anterior</a></p></footer>
+</main>
+<script>
+const data=__ROWS__;
+const el=id=>document.getElementById(id);
+const tracks={'world-sahara':['Vuelta al oasis','Sáhara · Referencia'],'world-norway':['Fiordo de invierno','Noruega · Control'],'brasil-lama':['Río de barro','Brasil'],'brasil-costa':['De la selva al mar','Brasil'],'brasil-quedas':['Velo de agua','Brasil'],'iceland-valle':['Valle geotérmico','Islandia'],'sweden-skog':['Bosque de Värmland','Suecia'],'iceland-aurora':['Aurora boreal','Islandia']};
+const car=el('car'),n=v=>v===''?null:Number(v.replace(',','.')),fmt=(v,places=2)=>v==null?'—':v.toFixed(places).replace('.',',');
+for(const [id,name] of [...new Map(data.map(r=>[r[1],r[0]]))].sort((a,b)=>a[1].localeCompare(b[1],'es')))car.add(new Option(name,id));
+car.value='fairwind';let metric=3;
+function paint(){
+ const selected=data.filter(r=>r[1]===car.value),rio=selected[2],full=rio[10]!=='';
+ if(!full&&metric>5)metric=3;
+ el('model').textContent=rio[0];el('image').src='../17-Miniaturas/render/'+car.value+'/ataque.webp';
+ el('result').textContent='Río de barro a los 3 s · '+fmt(n(rio[3]))+' → '+fmt(n(rio[4]))+' km/h';
+ for(const b of document.querySelectorAll('#picks button'))b.setAttribute('aria-pressed',String(b.dataset.id===car.value));
+ for(const b of document.querySelectorAll('#tabs button')){b.disabled=Number(b.value)>5&&!full;b.setAttribute('aria-pressed',String(+b.value===metric));}
+ const t=metric===5||metric===11;
+ el('unit').textContent=t?'Segundos · Menos es mejor':'km/h · Más es mejor';
+ el('note').textContent=full?'La punta es la velocidad máxima observada en la pasada. Las diferencias entre trazados reflejan también curvas, desniveles y frenadas.':'Hay datos de salida para los 100 modelos. Para comparar puntas y tiempos de vuelta, selecciona el Silver S15, el Borough K o el Evo Rally.';
+ const max=Math.max(...selected.flatMap(r=>[n(r[metric]),n(r[metric+1])]));
+ el('rows').innerHTML=selected.map(r=>{
+  const [name,loc]=tracks[r[2]],values=[n(r[metric]),n(r[metric+1])],d=metric===5?3:2;
+  return '<div class="row"><p>'+name+'<small>'+loc+'</small></p><div class="bar">'+values.map(x=>'<i style="width:'+100*x/max+'%"></i>').join('')+'</div><span class="val">'+fmt(values[0],d)+'</span><span class="val new">'+fmt(values[1],d)+'</span></div>';
+ }).join('');
+}
+car.onchange=paint;
+el('picks').onclick=e=>{if(e.target.dataset.id){car.value=e.target.dataset.id;paint()}};
+el('tabs').onclick=e=>{if(e.target.value){metric=+e.target.value;paint()}};paint();
+</script></html>

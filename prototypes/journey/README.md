@@ -1,0 +1,42 @@
+# Pocket Racing League · Decisiones y estado de la primera semana
+
+**Prioridad 1 · Igualar la respuesta al acelerar con el Sáhara.** La referencia secundaria es la nieve. Los pilotos tienen que reconocer su coche y notar las mejoras en cada tramo. La calibración de tiempos, rivales, progresión y premios depende de que la conducción sea estable.
+
+[Panel de conducción](04-Conducción/Comparar.html) · [Mediciones](04-Conducción/Referencia.md) · [Inventario de reglas externas](04-Conducción/Reglas.md) · [Plan de las 31 entregas](Plan.md) · [Balance de la primera semana](18-Semana/Cierre-semana.md)
+
+## Qué hay disponible
+
+Esta carpeta contiene prototipos y mediciones. La revisión de la versión pública se hizo sobre `08624f0`. La mayoría de los ensayos usan `c21ea04`, con el mismo código de física de rally. El código jugable nuevo está separado en [la rama del juego](https://github.com/MikeMirage/RoadRushers/tree/feat/miniaturas-de-competicion). El despliegue de Pages depende de la integración de cambios en main.
+
+| Tema | Estado al revisar | Qué falta |
+|---|---|---|
+| Conducción | La rama del juego equipara tierra, grava y barro de rally con el Sáhara. Mantiene el asfalto normal, la nieve, el hielo y el clima general. | Probar en móvil las salidas de curva, las transiciones y la frenada con S15, Borough K y Evo Rally. Revisar tiempos objetivo, fantasmas y dificultad tras la prueba. |
+| Primeras carreras | En main hay duelo, carrera de ocho, elección Silver S15 o Borough K, entrega dibujando el logo, copa inicial, primera mejora, desafío prestado y Open. Hay reinicio desde Perfil y repetición de la entrega. | Repetir el recorrido al conectar el nuevo menú, con salida a mitad y reanudación. Conservar el acceso al rally corto gratuito. |
+| Calendario | El calendario de progresión usa rally. Editor, GP y cronometradas homologadas tienen otros reglamentos. | Mantener esta separación al integrar diarias y campeonatos. Comprobar cada ruta de inscripción, salida y regreso. |
+| Rivales y resultados | En main se muestra piloto, emblema y liga a la izquierda, coche y puntos a la derecha, nombres en salida y tiempos en resultados. La rama del juego añade ocho tomas para 100 modelos, compañeros de parrilla y visor. | Verificar la legibilidad en teléfono y que el equipo real siga coincidiendo después de cambiar de coche. |
+| Mejoras e IA | Ya se anticipan coste y puntuación admitida. En el ensayo de Lagos la preparación recortó 0,242 s de mediana, pero solo ganó 0,011 s de margen cuando el rival también mejoró. | Separar nivel del rival y mejora del jugador en una prueba controlada. Definir qué mide el 40–60 % del potencial y comprobar cada compra sobre tiempos. |
+| Colección | La versión de referencia conserva el mínimo de carreras desde el tercer coche. El [módulo de garaje](02-Garaje/Garaje.md) entrega al completar las cartas y guarda el sobrante. | Integrar todos los orígenes, partidas antiguas, contratos, reveal, repetición de premios y compensaciones. Quitar el bloqueo por carreras y los avisos asociados. |
+| Piezas, monedas y aura | Propuesta probada en módulo. Motor, transmisión y turbo requieren cartas del coche y CR. Las demás prestaciones usan CR. Las gemas compran cosméticos. | Conservar inventario, quitar duplicados de Estilo, resolver los dos motores, el turbo visual de Tuning y el bonus económico del aura. Equipar solo neumáticos en propiedad de forma automática, con elección manual. |
+| Inicio o Carrera | Dos demos. La variante Carrera reúne el feed, las diarias, las copas, los torneos y el pase en un banner. El perfil agrupa XP, insignia, récords, historial y escudería. | Elegir entre Inicio separado y Carrera unificada. Conservar íntegros Garaje y Tienda, sus diez sobres y su oferta diaria. Mantener el rango visible asociado a XP. |
+| Campaña | [Módulo](03-Campaña/Campaña.md) con una copa y un torneo en paralelo, carrusel cuando la plaza está libre, desbloqueo por XP y copas anteriores, y acceso de consulta independiente de correr. | Integrar las dos plazas, las cuotas únicas, el abandono y la recuperación de guardados. La copa da coche al completarla por primera vez y CR por puesto. La victoria ×3 es bruta. Torneo con corte, eliminatorias, más CR y XP. Validar premios por minuto. |
+| Identidad de eventos | En demo hay trofeos con relieve, coche de premio, fondos de destino, insignias de crono, fabricantes, iconos de entorno, clima, luz y recorrido, patrocinador, mánager y panel de etapas. | Sustituir resultados de muestra por pilotos, condiciones, puntos, posiciones y tiempos reales. La ficha y los hitos deben poder abrirse sin gastar. |
+| Diarias y racha | [Demo](13-Rutina/Rutina.md) y pruebas. Un duelo, dos carreras y dos cronos por tanda. Un sobre al completar cada tanda, hasta tres al día. Calendario tachado al cobrar, XP diaria, gemas y sobre desde D7, coche en D15 y sobres premium periódicos. | Conectar reloj, saldo e inventario, incluidos cambios de día y sobres sin candidatos. La proyección de una tanda diaria más racha emite 4.222 cartas anuales antes de filtrar modelos. |
+| Pase y Turbo | [Prototipo](14-Pase/Pase.md) ascendente con premios de estudio, recogida conjunta y mejora a Turbo. Gratis da coche y gemas. Turbo añade gemas, piezas y diseño al mismo coche. | Implementar el cobro real una vez validado el producto y la concesión única, incluso si se activa tarde. Decidir qué pasa al caducar. El seguidor de tres tandas diarias podría terminar el pase en D4. |
+| Entrega de premios | [Resultado](15-Resultados/Integracion.md) y [recogida](16-Recogida/Recogida.md) funcionan en demo. Se ve el evento, puesto, lo obtenido y lo perdido, premios por tipo, XP y desbloqueos al final. La tarjeta de premio se recoge al tocar o tras cinco segundos desde el revelado. | Integrar una única liquidación persistente con las carreras. Probar cierres, salto, doble toque, movimiento reducido y reinicio durante una entrega. |
+| Semana y economía | En el [ensayo](18-Semana/Cierre-semana.md) de 20 perfiles, 18 alcanzaron Aficionado 4 o más en D7 y 19 tenían segundo coche. El horario estaba impuesto. | Repetir D1, D7, D30, D90, D180 y D365 con las nuevas físicas, 100 coches y el conjunto de fuentes y gastos. Revisar progresión, desbloqueo de exóticos y catálogo a largo plazo. Medir el retorno real con jugadores. |
+| Monetización | Las simulaciones antiguas con 38 coches sirven como historial. Los precios, LTV, hipótesis de anuncios, Keys, curva ×1,6 y distancia ×600 no son métricas observadas. | Volver a validar con el catálogo actual, segmentar coleccionistas gratuitos y de pago, revisar las comparaciones de mercado y modelar ingresos de anuncios y compras por separado. Decidir si una licencia habilita fuentes de cartas de exóticos. |
+| Competitivo y escuderías | Reservados. Se mantiene la insignia ligada a XP. El Elo no gobierna la campaña. | Definir rango competitivo, nueve ligas y tres riesgos como hipótesis, rivales asíncronos, IA, resultado inmediato y préstamos aptos para récords. Los clanes y torneos especiales de marca, potencia, drift o gymkhana quedan para después. |
+
+## Abrir las demostraciones
+
+Abrir `index.html` desde esta carpeta. También se puede servir con `python3 -m http.server 5207 --bind 127.0.0.1 --directory prototypes/journey` desde la raíz y visitar [el índice local](http://127.0.0.1:5207/). Los guardados son de demostración. Las capturas, precios y resultados están vinculados a sus ensayos. Los enlaces históricos a otros servidores locales solo funcionan si se levantan esas referencias.
+
+El [panel histórico](04-Conducción/Rendimiento.html) incluye 6.293 casos anteriores a la decisión de copiar arena. La [comparación posterior](04-Conducción/Referencia.md) se guarda por separado para poder repetir ambas mediciones. El panel HTML es autónomo. La plantilla JSX de autor necesita el entorno de creación del panel.
+
+Para verificar el prototipo en un clon completo con las dependencias del juego, ejecutar desde la raíz del repositorio lo siguiente.
+
+```sh
+PRL_CODIGO="$PWD" PRL_CAMPANA="$PWD/prototypes/journey/03-Campaña/campana.mjs" node --test prototypes/journey/*/*.test.mjs prototypes/journey/*/*/*.test.mjs
+```
+
+Los generadores opcionales de imágenes usan una instalación de desarrollo de Playwright. Se puede indicar su package.json mediante `PRL_PLAYWRIGHT`, el navegador mediante `CHROME_PATH` y la raíz del juego mediante `PRL_DIR`. El juego y los visores ya construidos no necesitan ejecutar estos generadores.

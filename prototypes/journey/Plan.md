@@ -1,11 +1,13 @@
 # Pocket Racing League · Plan de trabajo
 
+> **Prioridad actual de conducción** · [Prueba del Sáhara y resultados de la rama jugable](04-Conducción/Referencia.md). Este documento conserva los ensayos y propuestas anteriores.
+
 Las cuatro líneas han avanzado en paralelo sobre una copia equivalente a c21ea04. Perfil es una entrega compartida de Interfaz y Campaña. El plan recoge las últimas decisiones de diseño. Las pruebas candidatas se hacen fuera del juego publicado.
 
 ## Orden de integración
 
-1. Unificar el guardado y los recibos de cobro y premio. Migrar coches con cartas completas, inventario, inscripciones pagadas y resultados sin perder datos.
-2. En paralelo, ajustar tracción y revisar los topes en los 23 trazados de rally. Con esa base, calibrar las piezas y medir su aportación.
+1. Contrastar la nueva referencia del Sáhara en Brasil, Suecia e Islandia. Usar la nieve como control. Validar salidas de curva, frenadas y transiciones en el móvil antes de calibrar tiempos, rivales y mejoras.
+2. Unificar el guardado y los recibos de cobro y premio. Migrar coches con cartas completas, inventario, inscripciones pagadas y resultados sin perder datos.
 3. Usar los mismos recibos en Inicio o Carrera, Perfil, Pase, Tienda y Garaje. Verificar inscripciones, saldo y transiciones con la pantalla real de resultados.
 4. Medir coste y tiempo por premio, ajustar los casos extremos y probar en teléfono. Mantener pendientes la elección de rango competitivo y el servicio de clanes.
 

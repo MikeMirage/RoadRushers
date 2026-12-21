@@ -1,5 +1,7 @@
 # Qué limita la velocidad en Brasil
 
+> **Prioridad actual de conducción** · [Prueba del Sáhara y resultados de la rama jugable](Referencia.md). Este documento conserva los ensayos y propuestas anteriores.
+
 [Abrir panel](Rendimiento.html) · [Mediciones](Mediciones.csv) · [Superficies](Superficies.csv) · [Reglas](Eventos.csv)
 
 **El Silver S15 tarda 7,05 s en alcanzar 50 km/h en Río de barro y 2,26 s en Vuelta al oasis.** Subir solo el límite de velocidad apenas cambia la salida. El primer ajuste a probar es la tracción a baja velocidad en tierra, barro y grava.
