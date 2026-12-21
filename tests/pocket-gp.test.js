@@ -88,7 +88,8 @@ test('GP practice, qualifying and the mixed contact grids keep the selected car 
 
 test('Étoile Express rejoin stays out of the way of cars passing at racing speed',()=>{
   const {settings:s}=developerRace('gp-pocket-etoile','bambino',7);
-  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,s.raceRules);
+  // From P2 we meet a rival skipping the first stop at the merge.
+  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,{...s.raceRules,startPosition:2});
   const car=race.player.drive,driver=new TestPilot(c);
   assert.equal(car.proEngine.powertrain.top,307);
   assert.equal(car.vehicle.model,'julia');
@@ -129,7 +130,7 @@ test('rain at Bosque del Lobo keeps timing the back of the grid after the player
   assert.equal(race.elapsed,elapsed);
   assert.equal(race.player.finishTime,finishTime);
   assert.equal(race.player.place,place);
-  assert.ok(team.every(r=>r.drive.pit.stops>=1));
+  assert.ok(race.racers.every(r=>r.drive.pit.stops>=1));
   for(const r of race.racers){
     const row=report.racers.find(entry=>entry.id===r.id);
     assert.ok(Number.isFinite(row.finishTime),r.name+' has no finish time');
@@ -137,4 +138,93 @@ test('rain at Bosque del Lobo keeps timing the back of the grid after the player
     assert.equal(r.tracker.lapTimes.length,3);
     assert.ok(Math.abs(row.finishTime-r.tracker.lapTimes.reduce((a,b)=>a+b,0))<1e-6);
   }
+});
+
+test('every GP driver serves a full stop before lap three, even without player input',()=>{
+  const {settings:s}=developerRace('gp-pocket-caleta','bambino',15);
+  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,s.raceRules);
+  const pilot=new TestPilot(c),car=race.player.drive;
+  const seen=new Map(),work=new Map();
+  assert.equal(new Set(race.racers.map(r=>r.drive.pit.bay)).size,16);
+  let locked=false;
+  const sample=()=>{
+    for(const r of race.racers){
+      const {drive:d,tracker}=r,p=d.pit;
+      if(p.phase==='track')continue;
+      assert.ok(d.speed*3.6<=60.001);
+      if(p.phase!=='service')continue;
+      assert.equal(d.speed,0);
+      assert.ok(Math.abs(d.z-p.bay)<.03&&Math.abs(d.x-c.config.pro.pit.lane)<.03);
+      if(!seen.has(r)){
+        assert.ok(p.coating>0);
+        seen.set(r,tracker.completed+1);
+      }
+      work.set(r,(work.get(r)||0)+dt);
+    }
+  };
+  while(!race.finished&&race.elapsed<350){
+    race.step(dt,pilot.input(dt,car,{race}));sample();
+    if(car.pit.locked&&!locked){
+      assert.ok(car.pit.requested);
+      assert.equal(requestPit(car),false);
+      locked=true;
+    }
+  }
+  assert.ok(locked&&race.player.finishTime);
+  assert.equal(seen.get(race.player),2);
+  assert.deepEqual([...new Set(seen.values())].sort(),[1,2]);
+  for(const r of race.racers){
+    assert.equal(r.drive.pit.stops,1,r.name);
+    assert.ok(work.get(r)>=r.drive.pit.duration-dt,r.name);
+  }
+  race.reset();
+  for(const r of race.racers){
+    const p=r.drive.pit;
+    assert.ok(p.required&&!p.locked&&!p.requested&&!p.stops&&!p.dirt);
+  }
+  const ghosts=new RaceSession(c,s.vehicle,{...s.raceRules,laps:5,interaction:'ghost'});
+  for(const r of ghosts.racers)r.tracker.completed=3;
+  ghosts.step(dt,{steer:0,brake:false});
+  assert.ok(ghosts.racers.every(r=>r.drive.pit.locked&&r.drive.pit.requested));
+  for(const options of [{laps:1},{qualifying:true,interaction:'ghost'}]){
+    const sprint=new RaceSession(c,s.vehicle,{...s.raceRules,...options});
+    assert.ok(sprint.racers.every(r=>!r.drive.pit.required));
+  }
+});
+
+test('same damage costs the same time and a stop actually cleans both kinds of car',async()=>{
+  const {serviceTick}=await import('../src/pro-course.js');
+  const {RaceDust}=await import('../src/car-wash.js');
+  const {settings:s}=developerRace('gp-pocket-sakura','bambino',3);
+  const race=new RaceSession(raceCircuit(s.track),s.vehicle,s.raceRules);
+  const dust=new RaceDust(null);
+  let rendered;
+  dust.attach('julia',{setDust(level){rendered=level;}},false);
+  const times=[];
+  for(const r of [race.player,race.rivals[0]]){
+    const d=r.drive,p=d.pit;
+    d.applyImpact({x:d.x,z:d.z+2,normalSpeed:13});
+    assert.ok(d.wear.total>0&&d.impaired.acceleration<d.vehicle.acceleration);
+    Object.assign(p,{phase:'entry',s:p.bay,dirt:.8,requested:true});
+    serviceTick(d,dt);
+    assert.ok(p.duration>2.5);
+    dust.step(d,dt,s);
+    assert.equal(rendered,.8);
+    serviceTick(d,p.duration/4);
+    dust.step(d,dt,s);
+    assert.ok(rendered>0&&rendered<.8);
+    p.hold=true;
+    for(let t=0;t<9&&p.remaining;t+=dt)serviceTick(d,dt);
+    assert.equal(p.remaining,0);
+    dust.step(d,dt,s);
+    assert.equal(rendered,0);
+    assert.equal(d.wear,null);assert.equal(d.impaired,null);assert.equal(p.strike,null);
+    assert.equal(p.phase,'service');
+    p.hold=false;
+    for(let t=0;t<20&&p.phase!=='track';t+=dt)serviceTick(d,dt);
+    assert.equal(p.phase,'track');
+    assert.equal(p.dirt,0);assert.equal(p.stops,1);
+    times.push(p.duration);
+  }
+  assert.equal(times[0],times[1]);
 });

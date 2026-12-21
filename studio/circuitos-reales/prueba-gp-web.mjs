@@ -15,6 +15,9 @@ async function visit(path){
   const page=await browser.newPage({viewport:{width:393,height:852},hasTouch:true,isMobile:true});
   page.setDefaultTimeout(50000);
   page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',entry=>{
+    if(entry.type()==='error'&&/shader|webgl/i.test(entry.text()))errors.push(entry.text().slice(0,400));
+  });
   page.on('response',res=>{if(res.status()>=400)errors.push(res.status()+' '+res.url());});
   const res=await page.goto(root+path,{waitUntil:'domcontentloaded'});
   assert.equal(res.status(),200,res.url());
@@ -38,6 +41,10 @@ async function drive(page,track,launch=true){
   if(await guide.isVisible())await guide.tap();
   await pit.waitFor();
   assert.equal(await page.locator('#track-name').textContent(),track.name);
+  const gp=new URL(page.url()).searchParams.get('play')==='race';
+  assert.equal((await pit.textContent()).includes('0/1'),gp);
+  const {x,width}=await pit.boundingBox();
+  assert.ok(x>=0&&x+width<=page.viewportSize().width);
   await pit.tap();
   await page.locator('#pro-pit[aria-pressed="true"]').waitFor();
   await pit.tap();
@@ -76,6 +83,7 @@ try{
   await race.locator('#photo[src]').waitFor();
   assert.equal(await race.locator('#name').textContent(),tracks[1].name);
   assert.ok(await race.locator('input[value="race"]').isChecked());
+  assert.match(await race.locator('#pit-rule').textContent(),/Una parada para todos/);
   await race.locator('#start').tap();
   await drive(race,tracks[1]);
   const dev=await visit('?abrir=developer&vista=libre');

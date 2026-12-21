@@ -28,9 +28,10 @@ for(const t of pocketTracks()){
     }
     for(const _ of race.finishRivals({weather})){/* Run the field to the flag. */}
     const completed=race.racers.filter(r=>Number.isFinite(r.finishTime)&&r.tracker.lapTimes.length===laps).length;
-    const record={slug:g.slug,vehicle,weather,laps,count,completed,sec:+race.elapsed.toFixed(1),
+    const served=race.racers.filter(r=>r.drive.pit.stops>=1).length;
+    const record={served,slug:g.slug,vehicle,weather,laps,count,completed,sec:+race.elapsed.toFixed(1),
       peak:Math.round(3.6*car.pit.peak),start,changes,place:race.player.place,stops:car.pit.stops,
-      hits:car.edgeHitId,damage:Math.round((car.wear?.total||0)*100),ok:completed===count&&(!pit||car.pit.stops>0)};
+      hits:car.edgeHitId,damage:Math.round((car.wear?.total||0)*100),ok:completed===count&&(!pit||served===count)};
     records.push(record);
     console.log(JSON.stringify(record));
   }

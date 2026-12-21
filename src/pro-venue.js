@@ -1,3 +1,6 @@
+import {pocketGrandstand} from './pocket-grandstand.js';
+import {currentTeam} from './team-liveries.js';
+import {pocketPaddock} from './pocket-paddock.js';
 import {buildPocketScenery} from './pocket-scenery.js';
 import {gpHeight} from './pocket-gp.js';
 import * as T from 'three';
@@ -131,7 +134,8 @@ export function buildProVenue(scene,circuit){
    s+=clamp(.84*.42/Math.hypot(next.x-here.x,next.z-here.z),.22,1.14);
   }
  }
- for(const s of spec.stands){
+ const grandstand=backdrop?pocketGrandstand(scene,spec,backdrop.accent,sign,print):null;
+ if(!backdrop)for(const s of spec.stands){
   for(let i=0;i<9;i++){
    put(s,14+i*.95,.42+i*.32,1,.76+i*.64,59,steel);
    for(let j=-28;j<=28;j++){
@@ -165,14 +169,14 @@ export function buildProVenue(scene,circuit){
  for(let s=p.end;s<p.exit-4;s+=6)ribbon(s,s+3.3,-half(s)-.2,-half(s)-.06,.021,line);
  put(p.wall,-7.4,1.21,.63,.24,.7,yellow);
  put(p.end,-7.4,1.21,.63,.24,.7,yellow);
- for(let s=backdrop?-120:-132;s<=(backdrop?42:132);s+=12){
+ for(let s=backdrop?4:-132;s<=(backdrop?42:132);s+=12){
   put(s,-22,4,11,8,11.98,0xe2e0d4);put(s,-16.4,2.1,.32,4.2,10.6,black);
   put(s,-16.25,5,.58,.86,12,red);put(s,-16.36,6.64,.31,2.1,11.2,0x234664);
   put(s,-20,8.4,14,.43,12,white);put(s,-15.9,3.93,.45,.1,9,white);
   sign(s,-15.89,5,6.3,.76,brands[0],-Math.PI/2);
  }
  // Banco de trabajo, almacén de ruedas y pórtico de mangueras.
- for(const side of [-1,1]){
+ if(!backdrop)for(const side of [-1,1]){
   for(let j=0;j<3;j++)for(let i=0;i<4;i++)
    put(p.box+side*(6+j*.94),-15.35,.14+i*.25,1,1,1,i===3?0x343b48:black,0,ring);
   put(p.box+side*3.8,-15.77,1.84,.13,3.68,.13,yellow);
@@ -201,20 +205,24 @@ export function buildProVenue(scene,circuit){
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
   mesh.computeBoundingSphere();cells.push(mesh);
  }
+ const home=backdrop?currentTeam():null;
  const crew=[-1,1,-1,1].map((side,i)=>{
-  const c=createCharacter({mechanic:true,simple:true,paint:'#cc202b',accent:'#ffcf25'});
+  const c=createCharacter({mechanic:true,simple:true,paint:home?.primary??'#cc202b',accent:home?.secondary??'#ffcf25'});
   actors.add(c.root);return {...c,side,z:i<2?-1.24:1.24};
  });
+ const paddock=backdrop?pocketPaddock(scene,p,crew,home):null;
  const debris=Array.from({length:5},()=>{const m=new T.Mesh(ring,new T.MeshStandardMaterial({color:black}));actors.add(m);m.visible=false;return m});
  let last,previous,damage,model,strike;
  return {
  backdrop,
  dispose(){
+  paddock?.dispose();
   damage?.dispose();
   for(const actor of crew)actor.dispose();
   for(const texture of signs)texture.dispose();
  },
- update(drive,dt,vehicle){
+ update(drive,dt,vehicle,session){
+  grandstand?.(drive,dt);
   backdrop?.update(drive,dt);
   const car=drive.pit;
   if(!car)return;
@@ -246,7 +254,8 @@ export function buildProVenue(scene,circuit){
   }
   actors.visible=Math.abs(local(metres-p.box))<220||debris.some(m=>m.visible);
   const work=car.phase==='service';
-  crew.forEach(({root,pose,side,z},i)=>{
+  if(paddock)paddock.update(drive,session);
+  else crew.forEach(({root,pose,side,z},i)=>{
    root.visible=Math.abs(local(metres-p.box))<165;
    if(!root.visible)return;
    const approach=work?clamp(Math.min(car.duration-car.remaining,car.remaining)*2.5,0,1):0;
