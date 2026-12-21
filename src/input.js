@@ -85,8 +85,24 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
     if(primary==null)primary=e.pointerId;container.setPointerCapture(e.pointerId);update();
   };
   const release=e=>{active.delete(e.pointerId);if(primary===e.pointerId)primary=null;update();};
-  const handlers={pointerdown:down,pointermove:move,pointerup:release,pointercancel:release,lostpointercapture:release,contextmenu:e=>e.preventDefault()};
+  // The HUD and the game canvas are siblings of the touch controls. WebKit
+  // can target either when a held finger strays over a digit or label.
+  const doc=container.ownerDocument;
+  const blockSelection=event=>{
+    if(!isRunning())return;
+    const target=event.target.nodeType===3?event.target.parentElement:event.target;
+    if(target?.isContentEditable||target?.closest?.('input,textarea,select'))return;
+    event.preventDefault();
+  };
+  doc?.addEventListener('selectstart',blockSelection,true);
+  doc?.addEventListener('contextmenu',blockSelection,true);
+  const handlers={pointerdown:down,pointermove:move,pointerup:release,pointercancel:release,lostpointercapture:release};
   for(const [event,handler]of Object.entries(handlers))container.addEventListener(event,handler);
   const clear=()=>{const ids=[...active.keys()];active.clear();primary=null;pointers.clear();paint();for(const id of ids)if(container.hasPointerCapture(id))container.releasePointerCapture(id);};
-  return {clear,dispose(){clear();for(const [event,handler]of Object.entries(handlers))container.removeEventListener(event,handler);}};
+  return {clear,dispose(){
+    clear();
+    doc?.removeEventListener('selectstart',blockSelection,true);
+    doc?.removeEventListener('contextmenu',blockSelection,true);
+    for(const [event,handler]of Object.entries(handlers))container.removeEventListener(event,handler);
+  }};
 }
