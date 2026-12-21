@@ -249,6 +249,9 @@ export function showroomFit(group,camera,target){
   return aspect=>Math.min(2.5,.88*aspect/width,.31/above,.58/below);
 }
 
+// Mirror the service rig’s wheel conversion and the turntable fit.
+const workshopScale=model=>model.wheelRadius/model.serviceCar.opt.radius*model.group.scale.x;
+
 // Neon spill and exhaust flames are camera-facing effects. Their bounds
 // would shrink the car on the turntable when a player mounts a new exhaust.
 function coachworkBounds(group){
@@ -447,10 +450,11 @@ export class GarageView {
     if(!model?.serviceCar)return;
     const {paint,secondary,rims}=model.materials;
     const palette={paint:'#'+paint.color.getHexString(),accent:'#'+secondary.color.getHexString(),rim:'#'+rims.color.getHexString()};
-    const id=[palette.paint,palette.accent,model.skin?.foil||palette.rim].join('/');
+    const scale=workshopScale(model);
+    const id=[palette.paint,palette.accent,model.skin?.foil||palette.rim,scale].join('/');
     if(id===this.suitId)return;
     this.hangar??=createHangar(this.scene,this.renderer,{contact:true});
-    this.hangar.suit(model.serviceCar,palette);
+    this.hangar.suit(model.serviceCar,palette,scale);
     this.suitId=id;
   }
   finishService(){
@@ -591,7 +595,7 @@ export class GarageView {
       glassOpacity:[32,25,1.68,[0,c.h*.74,.25]]
     }[part];
     const {camera,controls}=this;
-    const scale=model.wheelRadius/c.radius*model.group.scale.x;
+    const scale=workshopScale(model);
     const offset=camera.position.clone().sub(controls.target);
     const start=new THREE.Spherical().setFromVector3(offset);
     const [yaw,tilt,zoom,point]=view||[37,17.5,.825,[-.133,(c.id==='raptor'?.8:c.id==='velo'?.565:.59)+.26,.115]];
