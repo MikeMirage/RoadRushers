@@ -9,6 +9,7 @@ import {CUSTOMIZATION_KEY} from './vehicle-customization.js';
 import {LEAGUE_KEY} from './league.js';
 
 export const prices={
+  lacquer:65,sticker:35,lensTint:45,stopLed:50,wheelArt:85,
   nitro:140,cage:100,lightening:120,visor:0,art:0,skin:120,bodykit:140,wing:90,rims:80,tires:60,brakes:70,neon:10,
   engine:140,turbo:110,exhaust:90,flame:6,lettering:40,plateStyle:35,
   plate:30,label:30,color:50,secondary:35,rimColor:35,glass:30,glassOpacity:20

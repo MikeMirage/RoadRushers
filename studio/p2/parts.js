@@ -3,6 +3,11 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 
 export const partLabels={
+  lacquer:['Original','Iridiscente','Carbono','Holográfico','Mate'],
+  sticker:['Sin pegatina','Rayo','Doble banda','Damero'],
+  lensTint:['Original','Azul hielo','Ámbar','Fucsia','Lima'],
+  stopLed:['Original','LED de carrera'],
+  wheelArt:['Original','Llantas XL','Aro LED','Spinners'],
   wing:['De serie','Cola de pato','Puente GT','Doble plano'],
   rims:['De serie','Seis palas','Doble radio','Turbina'],
   tires:['De serie','Lluvia','Slick','Offroad'],
@@ -595,12 +600,51 @@ function fitBodykit(car,level){
   }
 }
 
+function wheelAccessory(car,w,style,moving){
+  const {s,spin,pivot,width,radius}=w,m=car.materials
+  const r=w.rimRadius??radius*(car.opt.id==='raptor'||car.opt.raid?.546:car.opt.id==='velo'?.654:.692)
+  const x=s*width*.544
+  if(style===1){
+    // Widen the metal face and lower the tyre profile without changing contact.
+    const face=group(spin,'Cara XL')
+    for(const o of [...spin.children])if(o!==face&&o.material===m.Llantas)face.add(o)
+    face.scale.y=face.scale.z=1.135
+    mesh(spin,'Labio XL',m.Aluminio,new T.TorusGeometry(1.135*r,r*.041,6,28).rotateY(PI/2),x)
+  }else if(style===2){
+    const glow=trim(m,'Aro LED',0x2bebff,.12)
+    glow.emissive.set(0x00dfff);glow.emissiveIntensity=1.5
+    mesh(spin,'Aro LED',glow,new T.TorusGeometry(r*.98,r*.036,6,28).rotateY(PI/2),x)
+  }else{
+    const rotor=w.spinner=group(pivot,'Spinner',x+s*.018)
+    moving.push(rotor)
+    tube(rotor,'Eje',m.Aluminio,[-s*.043,0,0],[s*.017,0,0],.18*r,12)
+    for(let i=0;i<5;i++){
+      const a=i*tau/5
+      plate(rotor,'Aspa',m.Aluminio,0,.013,[[.09,-.1],[.85,.04],[.72,.24],[.14,.11]].map(([u,v])=>
+        [r*(u*cos(a)-v*sin(a)),r*(u*sin(a)+v*cos(a))]))
+    }
+  }
+}
+
 export function installParts(car,kit={}){
   const moving=[]
+  const m=car.materials
+  if(kit.lensTint){
+    const color=[0,0x24cdff,0xff950a,0xff2a99,0x9cff21][kit.lensTint]
+    m.Faros.color.set(color);m.Faros.emissive.set(color)
+  }
+  if(kit.stopLed&&car.stops.length){
+    const [x,y,z]=car.stops[2]??car.stops[0]
+    const cy=car.stops[2]?y:y+.074
+    box(car.body,'Caja LED',m.Grafito,0,cy,z-.019,.39,.081,.067,.012)
+    for(let j=-4;j<=4;j++)box(car.body,'LED de carrera',m.FrenoAlto,j*.04,cy,z-.056,.032,.052,.016)
+    m.FrenoAlto.emissive.set(0xff1802)
+  }
   if(kit.wing)fitWing(car,kit.wing)
   if(kit.bodykit===2)unmount(car.body,['Batería frontal'])
   if(kit.bodykit)fitBodykit(car,kit.bodykit)
   if(kit.rims||kit.tires||kit.brakes)for(const w of car.wheels)fitWheel(car,w,kit,moving)
+  if(kit.wheelArt)for(const w of car.wheels)wheelAccessory(car,w,kit.wheelArt,moving)
   return moving
 }
 

@@ -210,6 +210,8 @@ function wheelFilm(opt,kit,m,axle,shutter,disc,pressed,powder){
 
 export function withWheelMotion(car,power,scale=1){
   const {opt,materials,wheels}=car
+  let inertia=0
+  const spinners=wheels.filter(w=>w.spinner)
   const dynamics=wheelDynamics(opt.radius*scale)
   const shutter={value:0}
   let graphics=null,disposed=false
@@ -255,6 +257,11 @@ export function withWheelMotion(car,power,scale=1){
     update(input={}){
       if(disposed)return false
       const engine=power?.update(input)
+      if(spinners.length){
+        const dt=Math.min(.12,Math.max(0,finite(input.dt)))
+        inertia+=((input.benchStop?0:finite(input.speed)/3.6)-inertia)*(1-Math.exp(-dt*1.7))
+        for(const w of spinners)w.spinner.rotation.x=(w.spinner.rotation.x+dt*inertia*.42/(w.radius*scale))%TAU
+      }
       const {front,rear,exposure}=dynamics.step(input)
       const active=front>.01||exposure>.006
       if(active&&!graphics)graphics=mount()

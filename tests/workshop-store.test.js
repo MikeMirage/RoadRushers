@@ -285,3 +285,16 @@ test('personal windscreen is free and isolated from equipment, wallet and art',a
   assert.equal(league.state.cards[id],8);
   assert.equal(quote('visor',settings,id).applied,true);
 });
+
+test('new workshop upgrades use credits and return to installed choices for free',async t=>{
+  const {league,quote}=profile(t);
+  league.transaction(s=>{s.credits=5000;});
+  for(const key of ['nitro','cage','lightening','lacquer','sticker','wheelArt','lensTint','stopLed']){
+    const q=quote(key,1);
+    assert.ok(q.price>0);
+    assert.equal(q.cards,0);
+    await installPart(league,q);
+    await installPart(league,quote(key,0));
+    assert.equal(quote(key,1).price,0);
+  }
+});

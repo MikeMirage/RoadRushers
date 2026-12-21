@@ -575,6 +575,10 @@ export class GarageView {
     const view=this.section?.key===key?this.section.view:{
       differential:[125,9,1.56,[0,c.radius,c.rear]],
       gearbox:[66,12,1.56,[c.axle,.43,.27]],
+      wheelArt:[76,12,2.1,[c.axle,c.radius,c.front]],
+      sticker:[82,15,1.3,[0,c.h*.45,0]],
+      lensTint:[18,13,1.52,[0,c.h*.42,c.front]],
+      stopLed:[172,14,1.57,[0,c.h*.62,c.rear]],
       visor:[3,17,1.88,[0,c.h-.14,c.id==='titan'?1.49:.36]],
       wash:[35,28,.792,[0,c.h*.47,0]],
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
@@ -816,7 +820,7 @@ export class GarageView {
         this.nightTail=tail;
         if(tail){this.tailPower=tail.emissiveIntensity;setStopPower(tail,.19);}
       }
-      if(tail)setStopPower(tail,lap?.state.brake>.08?2.94:dark?.19:.055);
+      if(tail)setStopPower(tail,lap?.state.brake>.08||this.pieceView?.key==='stopLed'?2.94:dark?.19:.055);
       this.illuminate(dark,enabled,245,lap?.state);
       const selected=this.presentation==='garage'&&enabled&&!this.film.active&&car===serviceCar;
       const bay=selected?{dust:100*(this.wash?.floor??this.readDust(this.selectedId))}:this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined;

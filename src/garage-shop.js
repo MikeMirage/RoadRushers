@@ -22,6 +22,8 @@ import {mechanicalArt,customArt,cardArt,cardMetals,paintBadges} from './garage-c
 
 // One tile per part family. Related finishes stay with their part.
 const families=[
+  ['lacquer','Acabados',1,'#7538d4','sticker'],['lensTint','Luces',1,'#006c82','stopLed'],
+  ['wheelArt','Llantas especiales',2,'#ac3870'],
   ['visor','Parabrisas',0,'#006782'],
   ['rims','Llantas',1,'#2268ce','rimColor'],['skin','Vinilos',0,'#d62241'],
   ['color','Pintura','#ef1535','#fc4128'],['glass','Cristales','#39dcff','#0089aa','glassOpacity'],
@@ -50,7 +52,7 @@ function performanceNote(key,index){
   if(chosen.saving)return '<div class="bay-note">−'+chosen.saving+' % de masa. Acelera y frena antes.</div>';
   return '<div class="bay-effects">'+Object.entries(chosen).map(([k,n])=>effect(k,n)).join('')+'</div>';
 }
-const sections={bodykit:['Kits','PRL-ART'],rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
+const sections={lacquer:['Pintura','Pegatinas'],lensTint:['Faros','Freno'],bodykit:['Kits','PRL-ART'],rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
 const grid=cards=>`<div class="bay-grid">${cards.join('')}</div>`;
 const costText=(price,currency)=>price+(currency==='gems'?' gemas':' CR');
 const installCost=(cards,price,currency='credits')=>(cards?cards+' cartas + ':'')+costText(price,currency);

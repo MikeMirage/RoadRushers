@@ -217,3 +217,28 @@ test('PRL-ART keeps the mechanical Silver and replaces only the visible assembly
   assert.equal(validateKit(id,{art:9}).art,0)
   assert.equal(validateKit('apex',{art:1}).art,undefined)
 })
+
+test('wheel effects retain tyre radius, steering, independent spinner inertia and brake lamp',()=>{
+  const vehicle=VEHICLES.find(v=>v.model===id)
+  for(const wheelArt of [1,2,3]){
+    const model=buildWorkshopVehicle(vehicle,{quality:'race',previewKit:{wheelArt,stopLed:1,lensTint:2,rims:2,brakes:3,bodykit:3,sticker:wheelArt,lacquer:wheelArt}})
+    try{
+      const car=model.serviceCar
+      assert.equal(car.materials.Faros.emissive.getHex(),0xff950a)
+      assert.equal(car.materials.FrenoAlto.emissive.getHex(),0xff1802)
+      const qa=inspectVehicle(model)
+      assert.deepEqual(qa.errors,[])
+      for(const w of car.wheels){
+        assert.equal(w.radius,w.front?.373:.472)
+        assert.equal(!!w.spinner,wheelArt===3)
+        if(w.spinner){
+          assert.equal(w.spinner.parent,w.pivot)
+          model.power.update({dt:.05,speed:80})
+          const angle=w.spinner.rotation.x
+          model.power.update({dt:.05,speed:0})
+          assert.ok(w.spinner.rotation.x>angle)
+        }
+      }
+    }finally{model.dispose()}
+  }
+})
