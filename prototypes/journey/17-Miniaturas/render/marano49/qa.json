@@ -1,0 +1,114 @@
+{
+  "id": "marano49",
+  "carId": "marano49",
+  "name": "Marano 49H",
+  "chassis": "marano49",
+  "skin": null,
+  "paint": "#c41022",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        55,
+        320,
+        154
+      ],
+      "border": 7,
+      "coverage": 0.3615730475486573,
+      "bytes": 13686
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        52,
+        320,
+        157
+      ],
+      "border": 3,
+      "coverage": 0.39235341217048536,
+      "bytes": 14292
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        63,
+        320,
+        143
+      ],
+      "border": 7,
+      "coverage": 0.30724932249322495,
+      "bytes": 10012
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        49,
+        320,
+        160
+      ],
+      "border": 3,
+      "coverage": 0.41816026114806604,
+      "bytes": 14676
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        15,
+        7,
+        312,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.47095959595959597,
+      "bytes": 18486
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.3862250554323725,
+      "bytes": 15276
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.41594296624784427,
+      "bytes": 15960
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.5294869425966987,
+      "bytes": 14176
+    }
+  ]
+}

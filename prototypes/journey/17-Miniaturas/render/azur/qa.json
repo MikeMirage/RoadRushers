@@ -1,0 +1,114 @@
+{
+  "id": "azur",
+  "carId": "azur",
+  "name": "Azur 110",
+  "chassis": "azur",
+  "skin": null,
+  "paint": "#fff2da",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        321,
+        169
+      ],
+      "border": 6,
+      "coverage": 0.48999137718649916,
+      "bytes": 14356
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        35,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5356152993348116,
+      "bytes": 15586
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        51,
+        320,
+        155
+      ],
+      "border": 7,
+      "coverage": 0.3924150036954915,
+      "bytes": 10668
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.5491808327174181,
+      "bytes": 15288
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        13,
+        7,
+        315,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6044438285291944,
+      "bytes": 18128
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.4857569598423257,
+      "bytes": 15168
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.5463630204483862,
+      "bytes": 15854
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.6923811283567382,
+      "bytes": 14614
+    }
+  ]
+}

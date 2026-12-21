@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090c12"><title>PRL · Cámaras de competición</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="camara.css">
+<script defer src="../12-Marcas/marcas.js"></script><script defer src="catalogo.js"></script><script defer src="camara.js"></script>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+<symbol id="studio" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+</defs></svg>
+<header><div class="head">
+ <a class="logo" href="../index.html" aria-label="Pocket Racing League, ver el plan">PRL<span></span></a><strong>Estudio</strong>
+ <div class="modelSelect">
+ <button id="prevCar" class="back" aria-label="Coche anterior"><svg><use href="#chevron"/></svg></button>
+ <label class="picker"><select id="models" aria-label="Seleccionar modelo"></select><svg><use href="#chevron"/></svg></label>
+ <button id="nextCar" aria-label="Coche siguiente"><svg><use href="#chevron"/></svg></button></div>
+</div></header>
+<main>
+<div class="shoot">
+ <section class="set" id="set" aria-live="polite">
+   <div class="wall"></div><div class="ground"></div><div class="rim"></div>
+   <section class="title"><div id="word"></div><h1 id="model"></h1></section>
+   <div class="shot"><img id="hero" alt=""><img id="reflection" alt="" aria-hidden="true"></div>
+   <button id="prev" class="edge back" aria-label="Ángulo anterior"><svg><use href="#chevron"/></svg></button>
+   <button id="next" class="edge" aria-label="Ángulo siguiente"><svg><use href="#chevron"/></svg></button>
+   <div class="caption"><div><strong id="position"></strong><span id="caption"></span></div><span class="counter" id="counter"></span></div>
+ </section>
+ <section class="choices">
+  <div class="heading"><svg><use href="#studio"/></svg><h2>Ángulos de cámara</h2>
+  <div id="lights" aria-label="Luz del estudio" role="group"><button aria-label="Luz azul" data-light="azul" aria-pressed="true"></button><button aria-label="Luz ámbar" data-light="ambar" aria-pressed="false"></button><button aria-label="Luz blanca" data-light="blanco" aria-pressed="false"></button></div></div>
+  <div class="angles" id="angles"></div>
+ </section>
+</div>
+<section class="usage">
+ <h2>En el juego</h2>
+ <div class="sizes"><div class="example score"><div class="nick"><span>01</span><b>Álex</b></div><img data-usage="48" alt=""><div class="tag">48 px</div></div>
+ <div class="example garage"><img data-usage="84" alt=""><span id="short"></span><div class="tag">84 px</div></div>
+ <div class="example wide"><img data-usage="144" alt=""><div class="tag">144 px</div></div></div>
+</section>
+<footer><span id="foot"></span><a href="../11-Carrera/index.html#diarias">Ver parrillas <svg><use href="#chevron"/></svg></a></footer>
+</main>
+</body></html>

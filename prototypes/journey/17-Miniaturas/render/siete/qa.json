@@ -1,0 +1,114 @@
+{
+  "id": "siete",
+  "carId": "siete",
+  "name": "Suya S7 Ultra",
+  "chassis": "siete",
+  "skin": null,
+  "paint": "#ffcc15",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.4676028578467603,
+      "bytes": 15156
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5127648435575265,
+      "bytes": 15954
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.37489221483123925,
+      "bytes": 10738
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5293945553091894,
+      "bytes": 16526
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        23,
+        7,
+        304,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5078067257945307,
+      "bytes": 17906
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.47822739591032276,
+      "bytes": 16436
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.5089153732446415,
+      "bytes": 16494
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        21,
+        320,
+        187
+      ],
+      "border": 7,
+      "coverage": 0.6907489529440749,
+      "bytes": 14832
+    }
+  ]
+}

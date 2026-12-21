@@ -1,0 +1,666 @@
+{
+  "fairwind": {
+    "both": {
+      "actual": {
+        "n": 96,
+        "wins": 13,
+        "gap": 8.763,
+        "median": -8.718,
+        "within3": 17,
+        "large": 41,
+        "contact": 39,
+        "early": 39,
+        "leaderWins50": 92,
+        "pass": 1
+      },
+      "group": {
+        "n": 96,
+        "wins": 18,
+        "gap": 2.624,
+        "median": -2.313,
+        "within3": 51,
+        "large": 30,
+        "contact": 80,
+        "early": 78,
+        "leaderWins50": 87,
+        "pass": 2
+      },
+      "ghost": {
+        "n": 96,
+        "wins": 25,
+        "gap": 2.639,
+        "median": -2.077,
+        "within3": 54,
+        "large": 32,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 67,
+        "pass": 5
+      },
+      "mirrored": {
+        "n": 96,
+        "wins": 12,
+        "gap": 8.5,
+        "median": -8.44,
+        "within3": 17,
+        "large": 41,
+        "contact": 43,
+        "early": 43,
+        "leaderWins50": 93,
+        "pass": 0
+      },
+      "tuned": {
+        "n": 96,
+        "wins": 27,
+        "gap": 2.388,
+        "median": -1.688,
+        "within3": 55,
+        "large": 28,
+        "contact": 80,
+        "early": 77,
+        "leaderWins50": 91,
+        "pass": 1
+      },
+      "currentBenefit": {
+        "fromLoss": 0,
+        "fromWin": 1,
+        "saved": 0.242
+      },
+      "experimentalBenefit": {
+        "fromLoss": 10,
+        "fromWin": 1,
+        "saved": 0.204
+      }
+    },
+    "fuji-lake": {
+      "actual": {
+        "n": 48,
+        "wins": 6,
+        "gap": 8.521,
+        "median": -8.158,
+        "within3": 8,
+        "large": 19,
+        "contact": 24,
+        "early": 24,
+        "leaderWins50": 45,
+        "pass": 0
+      },
+      "group": {
+        "n": 48,
+        "wins": 7,
+        "gap": 2.425,
+        "median": -2.287,
+        "within3": 28,
+        "large": 16,
+        "contact": 39,
+        "early": 39,
+        "leaderWins50": 42,
+        "pass": 0
+      },
+      "ghost": {
+        "n": 48,
+        "wins": 8,
+        "gap": 2.229,
+        "median": -1.896,
+        "within3": 30,
+        "large": 16,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 29,
+        "pass": 0
+      },
+      "mirrored": {
+        "n": 48,
+        "wins": 6,
+        "gap": 8.458,
+        "median": -8.054,
+        "within3": 8,
+        "large": 19,
+        "contact": 24,
+        "early": 24,
+        "leaderWins50": 45,
+        "pass": 0
+      },
+      "tuned": {
+        "n": 48,
+        "wins": 14,
+        "gap": 2.388,
+        "median": -1.688,
+        "within3": 29,
+        "large": 16,
+        "contact": 38,
+        "early": 38,
+        "leaderWins50": 44,
+        "pass": 0
+      },
+      "currentBenefit": {
+        "fromLoss": 0,
+        "fromWin": 0,
+        "saved": 0.179
+      },
+      "experimentalBenefit": {
+        "fromLoss": 7,
+        "fromWin": 0,
+        "saved": 0.183
+      }
+    },
+    "norway-eight": {
+      "actual": {
+        "n": 48,
+        "wins": 7,
+        "gap": 9.434,
+        "median": -9.434,
+        "within3": 9,
+        "large": 22,
+        "contact": 15,
+        "early": 15,
+        "leaderWins50": 47,
+        "pass": 1
+      },
+      "group": {
+        "n": 48,
+        "wins": 11,
+        "gap": 3.161,
+        "median": -2.47,
+        "within3": 23,
+        "large": 14,
+        "contact": 41,
+        "early": 39,
+        "leaderWins50": 45,
+        "pass": 2
+      },
+      "ghost": {
+        "n": 48,
+        "wins": 17,
+        "gap": 2.989,
+        "median": -2.184,
+        "within3": 24,
+        "large": 16,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 38,
+        "pass": 5
+      },
+      "mirrored": {
+        "n": 48,
+        "wins": 6,
+        "gap": 9.469,
+        "median": -9.469,
+        "within3": 9,
+        "large": 22,
+        "contact": 19,
+        "early": 19,
+        "leaderWins50": 48,
+        "pass": 0
+      },
+      "tuned": {
+        "n": 48,
+        "wins": 13,
+        "gap": 2.343,
+        "median": -1.806,
+        "within3": 26,
+        "large": 12,
+        "contact": 42,
+        "early": 39,
+        "leaderWins50": 47,
+        "pass": 1
+      },
+      "currentBenefit": {
+        "fromLoss": 0,
+        "fromWin": 1,
+        "saved": 0.353
+      },
+      "experimentalBenefit": {
+        "fromLoss": 3,
+        "fromWin": 1,
+        "saved": 0.249
+      }
+    },
+    "club": {
+      "actual": {
+        "n": 32,
+        "wins": 5,
+        "gap": 6.941,
+        "median": -6.833,
+        "within3": 7,
+        "large": 5,
+        "contact": 13,
+        "early": 13,
+        "leaderWins50": 32,
+        "pass": 0
+      },
+      "group": {
+        "n": 32,
+        "wins": 5,
+        "gap": 2.287,
+        "median": -1.504,
+        "within3": 23,
+        "large": 0,
+        "contact": 26,
+        "early": 26,
+        "leaderWins50": 29,
+        "pass": 0
+      },
+      "ghost": {
+        "n": 32,
+        "wins": 10,
+        "gap": 2.154,
+        "median": -1.817,
+        "within3": 27,
+        "large": 0,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 21,
+        "pass": 3
+      },
+      "mirrored": {
+        "n": 32,
+        "wins": 5,
+        "gap": 6.856,
+        "median": -6.745,
+        "within3": 7,
+        "large": 5,
+        "contact": 15,
+        "early": 15,
+        "leaderWins50": 32,
+        "pass": 0
+      },
+      "tuned": {
+        "n": 32,
+        "wins": 10,
+        "gap": 2.05,
+        "median": -0.954,
+        "within3": 24,
+        "large": 0,
+        "contact": 26,
+        "early": 26,
+        "leaderWins50": 32,
+        "pass": 0
+      },
+      "currentBenefit": {
+        "fromLoss": 0,
+        "fromWin": 0,
+        "saved": 0.375
+      },
+      "experimentalBenefit": {
+        "fromLoss": 5,
+        "fromWin": 0,
+        "saved": 0.379
+      }
+    },
+    "novice": {
+      "actual": {
+        "n": 32,
+        "wins": 2,
+        "gap": 26.588,
+        "median": -26.588,
+        "within3": 2,
+        "large": 30,
+        "contact": 13,
+        "early": 13,
+        "leaderWins50": 29,
+        "pass": 0
+      },
+      "group": {
+        "n": 32,
+        "wins": 2,
+        "gap": 23.748,
+        "median": -23.748,
+        "within3": 2,
+        "large": 30,
+        "contact": 26,
+        "early": 26,
+        "leaderWins50": 28,
+        "pass": 0
+      },
+      "ghost": {
+        "n": 32,
+        "wins": 0,
+        "gap": 24.499,
+        "median": -24.499,
+        "within3": 0,
+        "large": 32,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 19,
+        "pass": 0
+      },
+      "mirrored": {
+        "n": 32,
+        "wins": 2,
+        "gap": 27.495,
+        "median": -27.495,
+        "within3": 2,
+        "large": 30,
+        "contact": 15,
+        "early": 15,
+        "leaderWins50": 29,
+        "pass": 0
+      },
+      "tuned": {
+        "n": 32,
+        "wins": 4,
+        "gap": 19.022,
+        "median": -19.022,
+        "within3": 4,
+        "large": 28,
+        "contact": 26,
+        "early": 26,
+        "leaderWins50": 28,
+        "pass": 0
+      },
+      "currentBenefit": {
+        "fromLoss": 0,
+        "fromWin": 0,
+        "saved": 0.221
+      },
+      "experimentalBenefit": {
+        "fromLoss": 2,
+        "fromWin": 0,
+        "saved": 0.088
+      }
+    },
+    "expert": {
+      "actual": {
+        "n": 32,
+        "wins": 6,
+        "gap": 5.503,
+        "median": -5.385,
+        "within3": 8,
+        "large": 6,
+        "contact": 13,
+        "early": 13,
+        "leaderWins50": 31,
+        "pass": 1
+      },
+      "group": {
+        "n": 32,
+        "wins": 11,
+        "gap": 1.454,
+        "median": -0.754,
+        "within3": 26,
+        "large": 0,
+        "contact": 28,
+        "early": 26,
+        "leaderWins50": 30,
+        "pass": 2
+      },
+      "ghost": {
+        "n": 32,
+        "wins": 15,
+        "gap": 1.502,
+        "median": -0.225,
+        "within3": 27,
+        "large": 0,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 27,
+        "pass": 2
+      },
+      "mirrored": {
+        "n": 32,
+        "wins": 5,
+        "gap": 5.596,
+        "median": -5.363,
+        "within3": 8,
+        "large": 6,
+        "contact": 13,
+        "early": 13,
+        "leaderWins50": 32,
+        "pass": 0
+      },
+      "tuned": {
+        "n": 32,
+        "wins": 13,
+        "gap": 1.379,
+        "median": -0.342,
+        "within3": 27,
+        "large": 0,
+        "contact": 28,
+        "early": 25,
+        "leaderWins50": 31,
+        "pass": 1
+      },
+      "currentBenefit": {
+        "fromLoss": 0,
+        "fromWin": 1,
+        "saved": 0.218
+      },
+      "experimentalBenefit": {
+        "fromLoss": 3,
+        "fromWin": 1,
+        "saved": 0.212
+      }
+    }
+  },
+  "sovereign": {
+    "both": {
+      "actual": {
+        "n": 96,
+        "wins": 46,
+        "gap": 4.858,
+        "median": -0.515,
+        "within3": 31,
+        "large": 33,
+        "contact": 77,
+        "early": 76,
+        "leaderWins50": 86,
+        "pass": 2
+      },
+      "group": {
+        "n": 96,
+        "wins": 40,
+        "gap": 2.287,
+        "median": -0.489,
+        "within3": 56,
+        "large": 25,
+        "contact": 96,
+        "early": 96,
+        "leaderWins50": 75,
+        "pass": 2
+      },
+      "ghost": {
+        "n": 96,
+        "wins": 50,
+        "gap": 2.019,
+        "median": 0.249,
+        "within3": 58,
+        "large": 32,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 57,
+        "pass": 4
+      }
+    },
+    "fuji-lake": {
+      "actual": {
+        "n": 48,
+        "wins": 19,
+        "gap": 4.858,
+        "median": -1.154,
+        "within3": 15,
+        "large": 18,
+        "contact": 39,
+        "early": 38,
+        "leaderWins50": 39,
+        "pass": 2
+      },
+      "group": {
+        "n": 48,
+        "wins": 16,
+        "gap": 2.763,
+        "median": -0.813,
+        "within3": 25,
+        "large": 16,
+        "contact": 48,
+        "early": 48,
+        "leaderWins50": 35,
+        "pass": 2
+      },
+      "ghost": {
+        "n": 48,
+        "wins": 25,
+        "gap": 2.521,
+        "median": 0.363,
+        "within3": 27,
+        "large": 16,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 26,
+        "pass": 4
+      }
+    },
+    "norway-eight": {
+      "actual": {
+        "n": 48,
+        "wins": 27,
+        "gap": 4.574,
+        "median": 1.059,
+        "within3": 16,
+        "large": 15,
+        "contact": 38,
+        "early": 38,
+        "leaderWins50": 47,
+        "pass": 0
+      },
+      "group": {
+        "n": 48,
+        "wins": 24,
+        "gap": 2.042,
+        "median": 0.049,
+        "within3": 31,
+        "large": 9,
+        "contact": 48,
+        "early": 48,
+        "leaderWins50": 40,
+        "pass": 0
+      },
+      "ghost": {
+        "n": 48,
+        "wins": 25,
+        "gap": 1.837,
+        "median": 0.218,
+        "within3": 31,
+        "large": 16,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 31,
+        "pass": 0
+      }
+    },
+    "club": {
+      "actual": {
+        "n": 32,
+        "wins": 19,
+        "gap": 3.726,
+        "median": 2.029,
+        "within3": 10,
+        "large": 4,
+        "contact": 24,
+        "early": 24,
+        "leaderWins50": 31,
+        "pass": 1
+      },
+      "group": {
+        "n": 32,
+        "wins": 12,
+        "gap": 1.004,
+        "median": -0.503,
+        "within3": 32,
+        "large": 0,
+        "contact": 32,
+        "early": 32,
+        "leaderWins50": 24,
+        "pass": 0
+      },
+      "ghost": {
+        "n": 32,
+        "wins": 18,
+        "gap": 0.829,
+        "median": 0.323,
+        "within3": 32,
+        "large": 0,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 21,
+        "pass": 1
+      }
+    },
+    "novice": {
+      "actual": {
+        "n": 32,
+        "wins": 8,
+        "gap": 19.013,
+        "median": -19.013,
+        "within3": 8,
+        "large": 23,
+        "contact": 29,
+        "early": 28,
+        "leaderWins50": 24,
+        "pass": 0
+      },
+      "group": {
+        "n": 32,
+        "wins": 6,
+        "gap": 18.594,
+        "median": -18.594,
+        "within3": 6,
+        "large": 25,
+        "contact": 32,
+        "early": 32,
+        "leaderWins50": 22,
+        "pass": 0
+      },
+      "ghost": {
+        "n": 32,
+        "wins": 0,
+        "gap": 25.289,
+        "median": -25.289,
+        "within3": 0,
+        "large": 32,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 7,
+        "pass": 0
+      }
+    },
+    "expert": {
+      "actual": {
+        "n": 32,
+        "wins": 19,
+        "gap": 3.704,
+        "median": 3.413,
+        "within3": 13,
+        "large": 6,
+        "contact": 24,
+        "early": 24,
+        "leaderWins50": 31,
+        "pass": 1
+      },
+      "group": {
+        "n": 32,
+        "wins": 22,
+        "gap": 2.787,
+        "median": 2.644,
+        "within3": 18,
+        "large": 0,
+        "contact": 32,
+        "early": 32,
+        "leaderWins50": 29,
+        "pass": 2
+      },
+      "ghost": {
+        "n": 32,
+        "wins": 32,
+        "gap": 2.019,
+        "median": 2.019,
+        "within3": 26,
+        "large": 0,
+        "contact": 0,
+        "early": 0,
+        "leaderWins50": 29,
+        "pass": 3
+      }
+    }
+  }
+}

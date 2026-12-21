@@ -1,0 +1,114 @@
+{
+  "id": "turbine",
+  "carId": "turbine",
+  "name": "Turbine 205",
+  "chassis": "turbine",
+  "skin": null,
+  "paint": "#1649bf",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        26,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.6079083518107908,
+      "bytes": 18662
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        23,
+        320,
+        187
+      ],
+      "border": 4,
+      "coverage": 0.6299581177629958,
+      "bytes": 19270
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.5434220251293422,
+      "bytes": 15322
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        9,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6988636363636364,
+      "bytes": 19042
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        47,
+        7,
+        284,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.44316642030056663,
+      "bytes": 16312
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        18,
+        7,
+        309,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5439917467356492,
+      "bytes": 18966
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 37,
+      "box": [
+        7,
+        11,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.648989898989899,
+      "bytes": 19660
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.7533413402315842,
+      "bytes": 13470
+    }
+  ]
+}

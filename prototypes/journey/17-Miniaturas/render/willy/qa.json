@@ -1,0 +1,114 @@
+{
+  "id": "willy",
+  "carId": "willy",
+  "name": "Marea Baja",
+  "chassis": "buggy",
+  "skin": null,
+  "paint": "#ffbc3d",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        321,
+        190
+      ],
+      "border": 6,
+      "coverage": 0.5726779995072678,
+      "bytes": 20400
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        15,
+        320,
+        192
+      ],
+      "border": 3,
+      "coverage": 0.6195337521557034,
+      "bytes": 19888
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.42909275683665926,
+      "bytes": 15396
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        14,
+        320,
+        193
+      ],
+      "border": 3,
+      "coverage": 0.611619241192412,
+      "bytes": 21858
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        36,
+        7,
+        297,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.48963722591771375,
+      "bytes": 19358
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        9,
+        7,
+        317,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5604366839122936,
+      "bytes": 20972
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 26,
+      "box": [
+        11,
+        7,
+        316,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5893539049026854,
+      "bytes": 22094
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        18,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.6822339246119734,
+      "bytes": 14638
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "cyber",
+  "carId": "cyber",
+  "name": "Cíber S",
+  "chassis": "cyber",
+  "skin": null,
+  "paint": "#a9163b",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.45902623798965264,
+      "bytes": 15976
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5057434097068243,
+      "bytes": 16654
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        52,
+        320,
+        154
+      ],
+      "border": 7,
+      "coverage": 0.35122567134762256,
+      "bytes": 11474
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        37,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5012010347376201,
+      "bytes": 16168
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        14,
+        7,
+        313,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5703067257945307,
+      "bytes": 19730
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.47196045824094607,
+      "bytes": 17374
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.5040650406504065,
+      "bytes": 17786
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.6858678245873367,
+      "bytes": 15494
+    }
+  ]
+}

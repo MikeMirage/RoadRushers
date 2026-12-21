@@ -1,0 +1,26 @@
+.mini-model{object-fit:contain}.daily-paint{aspect-ratio:328/198}.mini-entrant .daily-paint:after{display:none}
+.mini-entrant b{bottom:-7px}.full-field .mini-entrant b{bottom:-7px}
+.full-field{padding-bottom:11px}.brand-fleet .mini-entrant b{right:-2px;bottom:-5px}
+.racing-poster .trophy-car{width:91%;left:1.5%;bottom:1%}
+.racing-poster .trophy-car:before{bottom:9%}
+.racing-poster .trophy-car img{object-position:center 75%}
+.workbench{position:relative;display:grid;min-height:190px;height:clamp(205px,32dvh,320px);color:#fff;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse 85% 32% at 48% 68%,#628dc9,transparent 88%),linear-gradient(163deg,#0f172a,#21365c,#1c3260 70%,#121829 100%)}
+.workbench:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#09101c,transparent 21%,transparent 83%,#0b10222b),linear-gradient(140deg,transparent 48%,#80b0ff22 51%,#effdff2a 52%,transparent 53%)}
+.workbench:after{content:"";position:absolute;inset:66% 0 0;background:linear-gradient(#6b8cd733,#0e1729eb 63%,#09101e);z-index:-1}
+.wb-name,.wb-rating{position:absolute;z-index:2;top:6%;display:grid;gap:3px}.wb-name{left:5%}.wb-name .prl-firma{width:82px;height:21px;color:#c3e2ff}
+.wb-name h1{margin:0;font-size:clamp(23px,6.8vw,32px);text-shadow:0 1px 7px #0009}
+.wb-rating{right:5%;justify-items:end;font:italic 800 23px/1.2 Barlow;color:#fff}
+.wb-rating small{color:#e0f2ff;font:750 13px/1 DM;display:flex;align-items:center;gap:3px}
+.wb-focus{position:absolute;inset:13% 12% 6%;isolation:isolate}
+.wb-focus:before{content:'';position:absolute;inset:69% 6% 2% 5%;filter:blur(3px);background:radial-gradient(ellipse,#010514ed,transparent 68%);z-index:-1}
+.wb-model{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 4px #050a1577);-webkit-box-reflect:below -26% linear-gradient(transparent 59%,#0004)}
+.turn-photo{align-self:center;position:absolute;height:56px;width:43px;top:48%;display:grid;place-items:center;border-radius:6px;background:#101a3650}
+.turn-photo.left{left:1%;transform:rotate(180deg)}.turn-photo.right{right:1%}
+.wb-mark{position:absolute;display:flex;gap:5px;bottom:6%;left:50%;transform:translateX(-50%)}.wb-mark i{width:12px;height:3px;background:#ffffff50;transform:skewX(-25deg)}.wb-mark i.on{background:#fff;box-shadow:0 0 8px #6ad9ffbb}
+.wb-cameras{font:700 13px DM;color:#8bddff;text-decoration:none;min-height:36px;display:flex;align-items:center}
+@media(max-width:355px){.workbench{height:196px}.wb-focus{inset:21% 14% 9%}.turn-photo{width:39px;height:46px}.wb-name .prl-firma{width:60px;height:16px}.wb-rating small{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.wb-model{animation:wb-shot .18s ease-out both}}@keyframes wb-shot{from{opacity:.57}to{opacity:1}}
+
+.wb-focus{display:flex;align-items:center;justify-content:center}
+.wb-model{display:block;width:auto;height:auto;max-width:100%;max-height:100%;-webkit-box-reflect:below var(--ground,-25%) linear-gradient(transparent 53%,#0003)}
+.workbench[data-pose="ataque"]{--ground:-23%}.workbench[data-pose="recta"]{--ground:-38%}.workbench[data-pose="fuga"]{--ground:-17%}.workbench[data-pose="vertice"]{--ground:-4%}.workbench[data-pose="horquilla"]{--ground:-13%}.workbench[data-pose="salida"]{--ground:-14%}.workbench[data-pose="pole"]{--ground:-15%}

@@ -1,0 +1,114 @@
+{
+  "id": "superbird",
+  "carId": "superbird",
+  "name": "Supraero 70",
+  "chassis": "superbird",
+  "skin": null,
+  "paint": "#10bacc",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        173
+      ],
+      "border": 7,
+      "coverage": 0.4457378664695738,
+      "bytes": 14592
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        40,
+        320,
+        170
+      ],
+      "border": 4,
+      "coverage": 0.48632668144863267,
+      "bytes": 15286
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        164
+      ],
+      "border": 7,
+      "coverage": 0.3778640059127864,
+      "bytes": 10740
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        19,
+        320,
+        190
+      ],
+      "border": 3,
+      "coverage": 0.5405426213353043,
+      "bytes": 16260
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        40,
+        7,
+        287,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.3874722838137472,
+      "bytes": 14478
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 34,
+      "box": [
+        7,
+        7,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.4743471298349347,
+      "bytes": 17014
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.5104859571322986,
+      "bytes": 16786
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 36,
+      "box": [
+        7,
+        18,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.6831423996058142,
+      "bytes": 11280
+    }
+  ]
+}

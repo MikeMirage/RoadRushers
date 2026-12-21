@@ -1,0 +1,114 @@
+{
+  "id": "sangue",
+  "carId": "sangue",
+  "name": "Puro V12",
+  "chassis": "sangue",
+  "skin": null,
+  "paint": "#a51132",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        321,
+        172
+      ],
+      "border": 6,
+      "coverage": 0.509669869425967,
+      "bytes": 15774
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.5622536338999754,
+      "bytes": 17036
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        48,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.42408844542990887,
+      "bytes": 11944
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        29,
+        320,
+        181
+      ],
+      "border": 3,
+      "coverage": 0.5871058142399606,
+      "bytes": 16800
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        17,
+        7,
+        310,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5711536092633653,
+      "bytes": 17866
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        187
+      ],
+      "border": 7,
+      "coverage": 0.5157212367578221,
+      "bytes": 16822
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.5468403547671841,
+      "bytes": 17568
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        19,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.7541420300566642,
+      "bytes": 15444
+    }
+  ]
+}

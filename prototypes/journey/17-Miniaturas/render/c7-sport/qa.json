@@ -1,0 +1,114 @@
+{
+  "id": "c7-sport",
+  "carId": "c7-sport",
+  "name": "Stingrai GT",
+  "chassis": "c7-sport",
+  "skin": null,
+  "paint": "#fff01a",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.4571784922394678,
+      "bytes": 13512
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        41,
+        320,
+        168
+      ],
+      "border": 5,
+      "coverage": 0.4840939886671594,
+      "bytes": 15126
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        157
+      ],
+      "border": 7,
+      "coverage": 0.40698139935944816,
+      "bytes": 11650
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        35,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.5178769401330376,
+      "bytes": 16600
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        32,
+        7,
+        295,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.4665711998029071,
+      "bytes": 16390
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 40,
+      "box": [
+        7,
+        14,
+        320,
+        186
+      ],
+      "border": 7,
+      "coverage": 0.512148928307465,
+      "bytes": 16224
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.5238051244148805,
+      "bytes": 16892
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        173
+      ],
+      "border": 7,
+      "coverage": 0.6167313377679231,
+      "bytes": 11858
+    }
+  ]
+}

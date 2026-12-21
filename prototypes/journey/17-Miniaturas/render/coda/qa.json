@@ -1,0 +1,114 @@
+{
+  "id": "coda",
+  "carId": "coda",
+  "name": "Badlands R",
+  "chassis": "raptor",
+  "skin": null,
+  "paint": "#ff7523",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.5289634146341463,
+      "bytes": 17652
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        17,
+        320,
+        190
+      ],
+      "border": 3,
+      "coverage": 0.5898004434589801,
+      "bytes": 18838
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.40775129342202515,
+      "bytes": 13102
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        21,
+        320,
+        188
+      ],
+      "border": 3,
+      "coverage": 0.5728011825572801,
+      "bytes": 19474
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        14,
+        7,
+        313,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6036431387041143,
+      "bytes": 19364
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 31,
+      "box": [
+        7,
+        15,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5391722099039172,
+      "bytes": 19022
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        16,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5529379157427938,
+      "bytes": 19522
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        8,
+        7,
+        319,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7116284799211628,
+      "bytes": 13478
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "avatar-11",
+  "carId": "avatar-11",
+  "name": "Avara 11",
+  "chassis": "avatar-11",
+  "skin": null,
+  "paint": "#655281",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        322,
+        173
+      ],
+      "border": 5,
+      "coverage": 0.5178923380142892,
+      "bytes": 14904
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.5773281596452328,
+      "bytes": 16194
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        46,
+        320,
+        159
+      ],
+      "border": 7,
+      "coverage": 0.4360525991623553,
+      "bytes": 11756
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        28,
+        320,
+        183
+      ],
+      "border": 3,
+      "coverage": 0.5917559743779256,
+      "bytes": 15648
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        18,
+        7,
+        310,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5682126139443212,
+      "bytes": 16632
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        22,
+        320,
+        187
+      ],
+      "border": 7,
+      "coverage": 0.5216186252771619,
+      "bytes": 16488
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.5568181818181818,
+      "bytes": 16392
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        19,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.7593003202759301,
+      "bytes": 12520
+    }
+  ]
+}

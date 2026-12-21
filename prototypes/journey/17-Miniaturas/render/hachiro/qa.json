@@ -1,0 +1,114 @@
+{
+  "id": "hachiro",
+  "carId": "hachiro",
+  "name": "Hachiro 86",
+  "chassis": "hachiro",
+  "skin": null,
+  "paint": "#eee9de",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.48226164079822614,
+      "bytes": 14512
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        174
+      ],
+      "border": 3,
+      "coverage": 0.5331824340970682,
+      "bytes": 16244
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.412940379403794,
+      "bytes": 11578
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.5526761517615176,
+      "bytes": 15392
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        18,
+        7,
+        309,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5565718157181572,
+      "bytes": 16626
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        22,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.4995534614437053,
+      "bytes": 16086
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.5327512934220251,
+      "bytes": 16788
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.696369179600887,
+      "bytes": 11148
+    }
+  ]
+}

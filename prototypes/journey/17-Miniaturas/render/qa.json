@@ -1,0 +1,11858 @@
+[
+ {
+  "id": "fairwind",
+  "carId": "fairwind",
+  "name": "Silver S15",
+  "chassis": "s15",
+  "skin": null,
+  "paint": "#f0f8ff",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.5044191919191919,
+    "bytes": 14022
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5349531904409953,
+    "bytes": 15184
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.422410076373491,
+    "bytes": 11428
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5807156935205716,
+    "bytes": 15238
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.534460458240946,
+    "bytes": 14712
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5250985464400099,
+    "bytes": 15784
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5495811776299582,
+    "bytes": 15982
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.658859940872136,
+    "bytes": 12504
+   }
+  ]
+ },
+ {
+  "id": "neun",
+  "carId": "neun",
+  "name": "Karrera 992",
+  "chassis": "c992",
+  "skin": null,
+  "paint": "#1065df",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     322,
+     169
+    ],
+    "border": 5,
+    "coverage": 0.48050628233555065,
+    "bytes": 14954
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     37,
+     320,
+     172
+    ],
+    "border": 3,
+    "coverage": 0.5186006405518601,
+    "bytes": 15520
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.37501539788125154,
+    "bytes": 10710
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5400036954915004,
+    "bytes": 15750
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     16,
+     7,
+     311,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5782366346390737,
+    "bytes": 18042
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.4818920916481892,
+    "bytes": 16362
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5182926829268293,
+    "bytes": 15934
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.6632483370288248,
+    "bytes": 13206
+   }
+  ]
+ },
+ {
+  "id": "kaze240",
+  "carId": "kaze240",
+  "name": "Kaze 240",
+  "chassis": "kaze240",
+  "skin": null,
+  "paint": "#f07622",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.46182865237743287,
+    "bytes": 15312
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5218187977334319,
+    "bytes": 16908
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.3802352796255235,
+    "bytes": 11538
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5342294900221729,
+    "bytes": 16770
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     8,
+     7,
+     319,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5693982508006898,
+    "bytes": 18688
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.46147450110864746,
+    "bytes": 16404
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5011548410938654,
+    "bytes": 16662
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.6973546440009855,
+    "bytes": 16008
+   }
+  ]
+ },
+ {
+  "id": "borough",
+  "carId": "borough",
+  "name": "Borough K",
+  "chassis": "borough",
+  "skin": null,
+  "paint": "#df3223",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     324,
+     189
+    ],
+    "border": 3,
+    "coverage": 0.6518539049026854,
+    "bytes": 18650
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     8,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7326927814732693,
+    "bytes": 22114
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.5335057896033506,
+    "bytes": 13652
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     9,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7554662478442966,
+    "bytes": 19514
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     39,
+     7,
+     295,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5050505050505051,
+    "bytes": 16184
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 38,
+    "box": [
+     5,
+     8,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6172548657304755,
+    "bytes": 19766
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 37,
+    "box": [
+     7,
+     11,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6929970436067997,
+    "bytes": 19150
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 34,
+    "box": [
+     18,
+     7,
+     309,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7343557526484356,
+    "bytes": 17520
+   }
+  ]
+ },
+ {
+  "id": "fairwind-r0",
+  "carId": "fairwind",
+  "name": "Silver S15",
+  "chassis": "s15",
+  "skin": null,
+  "paint": "#327d9c",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.5044191919191919,
+    "bytes": 15412
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5349531904409953,
+    "bytes": 16006
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.422410076373491,
+    "bytes": 12362
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5807156935205716,
+    "bytes": 16468
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.534460458240946,
+    "bytes": 17444
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5250985464400099,
+    "bytes": 17632
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5495811776299582,
+    "bytes": 17768
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.658859940872136,
+    "bytes": 13356
+   }
+  ]
+ },
+ {
+  "id": "fairwind-r1",
+  "carId": "fairwind",
+  "name": "Silver S15",
+  "chassis": "s15",
+  "skin": null,
+  "paint": "#c44a32",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.5044191919191919,
+    "bytes": 15720
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5349531904409953,
+    "bytes": 16362
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.422410076373491,
+    "bytes": 12462
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5807156935205716,
+    "bytes": 16854
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.534460458240946,
+    "bytes": 17720
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5250985464400099,
+    "bytes": 17942
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5495811776299582,
+    "bytes": 17762
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.658859940872136,
+    "bytes": 13668
+   }
+  ]
+ },
+ {
+  "id": "fairwind-r2",
+  "carId": "fairwind",
+  "name": "Silver S15",
+  "chassis": "s15",
+  "skin": null,
+  "paint": "#61913b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.5044191919191919,
+    "bytes": 15134
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5349531904409953,
+    "bytes": 15832
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.422410076373491,
+    "bytes": 12138
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5807156935205716,
+    "bytes": 16018
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.534460458240946,
+    "bytes": 16946
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5250985464400099,
+    "bytes": 17216
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5495811776299582,
+    "bytes": 17302
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.658859940872136,
+    "bytes": 13004
+   }
+  ]
+ },
+ {
+  "id": "gold992",
+  "carId": "neun",
+  "name": "Karrera 992",
+  "chassis": "c992",
+  "skin": "c992-racing-vektor",
+  "paint": "#d72d44",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     322,
+     169
+    ],
+    "border": 5,
+    "coverage": 0.4726379650160138,
+    "bytes": 17338
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5252987188962799,
+    "bytes": 18944
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.3638211382113821,
+    "bytes": 12986
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5387410692288741,
+    "bytes": 17814
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     15,
+     7,
+     313,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.58009977827051,
+    "bytes": 22238
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.46626324217787635,
+    "bytes": 18916
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5212952697708795,
+    "bytes": 18678
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.6618933234786893,
+    "bytes": 17882
+   }
+  ]
+ },
+ {
+  "id": "coda",
+  "carId": "coda",
+  "name": "Badlands R",
+  "chassis": "raptor",
+  "skin": null,
+  "paint": "#ff7523",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5289634146341463,
+    "bytes": 17652
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     17,
+     320,
+     190
+    ],
+    "border": 3,
+    "coverage": 0.5898004434589801,
+    "bytes": 18838
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.40775129342202515,
+    "bytes": 13102
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     21,
+     320,
+     188
+    ],
+    "border": 3,
+    "coverage": 0.5728011825572801,
+    "bytes": 19474
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     14,
+     7,
+     313,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6036431387041143,
+    "bytes": 19364
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 31,
+    "box": [
+     7,
+     15,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5391722099039172,
+    "bytes": 19022
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     16,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5529379157427938,
+    "bytes": 19522
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     8,
+     7,
+     319,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7116284799211628,
+    "bytes": 13478
+   }
+  ]
+ },
+ {
+  "id": "apex",
+  "carId": "apex",
+  "name": "Evo Rally",
+  "chassis": "apex",
+  "skin": null,
+  "paint": "#235bc4",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     323,
+     182
+    ],
+    "border": 4,
+    "coverage": 0.5603288987435329,
+    "bytes": 17952
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     23,
+     320,
+     187
+    ],
+    "border": 3,
+    "coverage": 0.5805617147080562,
+    "bytes": 18516
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.47502463661000244,
+    "bytes": 14998
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     21,
+     320,
+     188
+    ],
+    "border": 4,
+    "coverage": 0.6497443951712244,
+    "bytes": 21066
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     41,
+     7,
+     291,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.46381497905888147,
+    "bytes": 17484
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     5,
+     7,
+     320,
+     190
+    ],
+    "border": 5,
+    "coverage": 0.5926952451342695,
+    "bytes": 20898
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.6100178615422518,
+    "bytes": 20686
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     9,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.7141229366839122,
+    "bytes": 12706
+   }
+  ]
+ },
+ {
+  "id": "velo",
+  "carId": "velo",
+  "name": "Kobra 427",
+  "chassis": "velo",
+  "skin": null,
+  "paint": "#5141a1",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.4602888642522789,
+    "bytes": 14828
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     38,
+     320,
+     171
+    ],
+    "border": 4,
+    "coverage": 0.5006621088938162,
+    "bytes": 15610
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     51,
+     320,
+     155
+    ],
+    "border": 7,
+    "coverage": 0.3716586597684159,
+    "bytes": 11716
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     35,
+     320,
+     174
+    ],
+    "border": 5,
+    "coverage": 0.5162447647203745,
+    "bytes": 16046
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     8,
+     7,
+     319,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5967756836659276,
+    "bytes": 18878
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.47574833702882485,
+    "bytes": 15612
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.5124722838137472,
+    "bytes": 17232
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.6269555309189455,
+    "bytes": 13852
+   }
+  ]
+ },
+ {
+  "id": "c7-sport",
+  "carId": "c7-sport",
+  "name": "Stingrai GT",
+  "chassis": "c7-sport",
+  "skin": null,
+  "paint": "#fff01a",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.4571784922394678,
+    "bytes": 13512
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     41,
+     320,
+     168
+    ],
+    "border": 5,
+    "coverage": 0.4840939886671594,
+    "bytes": 15126
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     157
+    ],
+    "border": 7,
+    "coverage": 0.40698139935944816,
+    "bytes": 11650
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5178769401330376,
+    "bytes": 16600
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     32,
+     7,
+     295,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.4665711998029071,
+    "bytes": 16390
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 40,
+    "box": [
+     7,
+     14,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.512148928307465,
+    "bytes": 16224
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5238051244148805,
+    "bytes": 16892
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.6167313377679231,
+    "bytes": 11858
+   }
+  ]
+ },
+ {
+  "id": "bambino",
+  "carId": "bambino",
+  "name": "Júlia QV",
+  "chassis": "julia",
+  "skin": null,
+  "paint": "#087250",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.503279748706578,
+    "bytes": 16004
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5556633407243163,
+    "bytes": 17558
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.3986973392461197,
+    "bytes": 12060
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.5516444937176644,
+    "bytes": 15608
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     15,
+     7,
+     312,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5974993840847499,
+    "bytes": 18968
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5014474008376447,
+    "bytes": 17228
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.5395571569352057,
+    "bytes": 16492
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.7075018477457502,
+    "bytes": 18458
+   }
+  ]
+ },
+ {
+  "id": "kafer",
+  "carId": "kafer",
+  "name": "Käffa 63",
+  "chassis": "kafer",
+  "skin": null,
+  "paint": "#34cbb5",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     324,
+     180
+    ],
+    "border": 3,
+    "coverage": 0.5506590293175659,
+    "bytes": 16818
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     24,
+     320,
+     185
+    ],
+    "border": 3,
+    "coverage": 0.6003171963537817,
+    "bytes": 17698
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.429169746242917,
+    "bytes": 13008
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     22,
+     320,
+     188
+    ],
+    "border": 3,
+    "coverage": 0.6106337767923133,
+    "bytes": 17720
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     19,
+     7,
+     314,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5883530426213353,
+    "bytes": 18398
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     18,
+     320,
+     191
+    ],
+    "border": 4,
+    "coverage": 0.5591432618871643,
+    "bytes": 18210
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5792528948016753,
+    "bytes": 18828
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     16,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.7644740083764474,
+    "bytes": 14760
+   }
+  ]
+ },
+ {
+  "id": "sovereign",
+  "carId": "sovereign",
+  "name": "Fiera 220",
+  "chassis": "jag",
+  "skin": null,
+  "paint": "#075343",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.4015459472776546,
+    "bytes": 13804
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     47,
+     320,
+     162
+    ],
+    "border": 4,
+    "coverage": 0.4410107169253511,
+    "bytes": 15108
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     61,
+     320,
+     145
+    ],
+    "border": 7,
+    "coverage": 0.31054446908105443,
+    "bytes": 10408
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     46,
+     320,
+     162
+    ],
+    "border": 3,
+    "coverage": 0.4462767923133777,
+    "bytes": 13968
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     12,
+     7,
+     315,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5514443212613944,
+    "bytes": 19070
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.40240822862774084,
+    "bytes": 15380
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.4406873614190687,
+    "bytes": 15172
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.5631467110125646,
+    "bytes": 13882
+   }
+  ]
+ },
+ {
+  "id": "gullwing",
+  "carId": "gullwing",
+  "name": "Vier M4",
+  "chassis": "vier",
+  "skin": null,
+  "paint": "#ddd925",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.47188346883468835,
+    "bytes": 14564
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     170
+    ],
+    "border": 3,
+    "coverage": 0.5153824833702882,
+    "bytes": 16356
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.3851933973885193,
+    "bytes": 11464
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.531889012071939,
+    "bytes": 15214
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     14,
+     7,
+     313,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.579160507514166,
+    "bytes": 18102
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.4724839862034984,
+    "bytes": 16082
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.5191395663956639,
+    "bytes": 16184
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.6552260408967726,
+    "bytes": 15194
+   }
+  ]
+ },
+ {
+  "id": "deuce",
+  "carId": "deuce",
+  "name": "Truck Classic",
+  "chassis": "classic",
+  "skin": null,
+  "paint": "#ffc225",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.5581270017245628,
+    "bytes": 16764
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     16,
+     320,
+     192
+    ],
+    "border": 3,
+    "coverage": 0.6405980537078098,
+    "bytes": 19454
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.4545762503079576,
+    "bytes": 12290
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     20,
+     320,
+     190
+    ],
+    "border": 3,
+    "coverage": 0.617670608524267,
+    "bytes": 17198
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     19,
+     7,
+     308,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5747413155949741,
+    "bytes": 18278
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5488112835673812,
+    "bytes": 17974
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5906935205715693,
+    "bytes": 17950
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 39,
+    "box": [
+     18,
+     7,
+     309,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7350178615422518,
+    "bytes": 13594
+   }
+  ]
+ },
+ {
+  "id": "mustang",
+  "carId": "mustang",
+  "name": "Stallion 67",
+  "chassis": "mustang",
+  "skin": null,
+  "paint": "#13523d",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.46301428923380145,
+    "bytes": 14254
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     169
+    ],
+    "border": 3,
+    "coverage": 0.5223731214584874,
+    "bytes": 16402
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.3879958117762996,
+    "bytes": 11080
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5218033998521804,
+    "bytes": 14822
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     9,
+     7,
+     318,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5915404040404041,
+    "bytes": 19706
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.4666943828529194,
+    "bytes": 16584
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5095158906134516,
+    "bytes": 16588
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.6960766198571077,
+    "bytes": 12384
+   }
+  ]
+ },
+ {
+  "id": "charger",
+  "carId": "charger",
+  "name": "Outlaw 69",
+  "chassis": "charger",
+  "skin": null,
+  "paint": "#773060",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.4606892091648189,
+    "bytes": 13914
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5129650160137965,
+    "bytes": 15280
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.3814363143631436,
+    "bytes": 10454
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     38,
+     320,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.5123029071199803,
+    "bytes": 13550
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     9,
+     7,
+     318,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5745873367824588,
+    "bytes": 17410
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.460319660014782,
+    "bytes": 15248
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.5060513673318552,
+    "bytes": 15656
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.6873922148312392,
+    "bytes": 13456
+   }
+  ]
+ },
+ {
+  "id": "viper",
+  "carId": "viper",
+  "name": "Venom 92",
+  "chassis": "viper",
+  "skin": null,
+  "paint": "#bd0c28",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.4457378664695738,
+    "bytes": 14140
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     41,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.485679970436068,
+    "bytes": 15274
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.36437546193643755,
+    "bytes": 11130
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.513380758807588,
+    "bytes": 15200
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     12,
+     7,
+     315,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5866592756836659,
+    "bytes": 20516
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.4712521557033752,
+    "bytes": 16554
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.5180617147080562,
+    "bytes": 17624
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.6448016752894802,
+    "bytes": 13524
+   }
+  ]
+ },
+ {
+  "id": "hakone",
+  "carId": "hakone",
+  "name": "Hakone R34",
+  "chassis": "hakone",
+  "skin": null,
+  "paint": "#1959cf",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.4683111603843311,
+    "bytes": 14972
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.5013088199063809,
+    "bytes": 15752
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     51,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.395309805370781,
+    "bytes": 11384
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5335365853658537,
+    "bytes": 16652
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     28,
+     7,
+     299,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.47008191672825816,
+    "bytes": 17254
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.47454730229120473,
+    "bytes": 17220
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5076219512195121,
+    "bytes": 16992
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.6671593988667159,
+    "bytes": 11970
+   }
+  ]
+ },
+ {
+  "id": "aichi",
+  "carId": "aichi",
+  "name": "Aichi A80",
+  "chassis": "aichi",
+  "skin": null,
+  "paint": "#fd6016",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     322,
+     167
+    ],
+    "border": 5,
+    "coverage": 0.47808881497905886,
+    "bytes": 15720
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     169
+    ],
+    "border": 3,
+    "coverage": 0.512010347376201,
+    "bytes": 16730
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     51,
+     320,
+     155
+    ],
+    "border": 7,
+    "coverage": 0.3926151761517615,
+    "bytes": 12626
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     30,
+     320,
+     178
+    ],
+    "border": 3,
+    "coverage": 0.5431140675043115,
+    "bytes": 18196
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     30,
+     7,
+     298,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.49436437546193646,
+    "bytes": 18082
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.4926706085242671,
+    "bytes": 18218
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.5257452574525745,
+    "bytes": 17804
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.6137903424488791,
+    "bytes": 13100
+   }
+  ]
+ },
+ {
+  "id": "rotor",
+  "carId": "rotor",
+  "name": "Rotor FD",
+  "chassis": "rotor",
+  "skin": null,
+  "paint": "#ffce18",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.4771649421039665,
+    "bytes": 15554
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     38,
+     320,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.5234971667898497,
+    "bytes": 16942
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.37915742793791574,
+    "bytes": 12138
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     37,
+     320,
+     172
+    ],
+    "border": 3,
+    "coverage": 0.5135193397388519,
+    "bytes": 16944
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     18,
+     7,
+     309,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5787293668391229,
+    "bytes": 19450
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.484140182310914,
+    "bytes": 16674
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5145971914264598,
+    "bytes": 17278
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.6474347129834934,
+    "bytes": 13772
+   }
+  ]
+ },
+ {
+  "id": "midori",
+  "carId": "midori",
+  "name": "Midori NA1",
+  "chassis": "midori",
+  "skin": null,
+  "paint": "#e62f2a",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.4368532889874353,
+    "bytes": 14780
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     166
+    ],
+    "border": 3,
+    "coverage": 0.4751940133037694,
+    "bytes": 15870
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     150
+    ],
+    "border": 7,
+    "coverage": 0.36491438778024143,
+    "bytes": 11614
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.48697339246119736,
+    "bytes": 15240
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     16,
+     7,
+     311,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5469943335796994,
+    "bytes": 19086
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.4513580931263858,
+    "bytes": 16770
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.49416420300566644,
+    "bytes": 16776
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.6358247105198325,
+    "bytes": 13236
+   }
+  ]
+ },
+ {
+  "id": "hachiro",
+  "carId": "hachiro",
+  "name": "Hachiro 86",
+  "chassis": "hachiro",
+  "skin": null,
+  "paint": "#eee9de",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.48226164079822614,
+    "bytes": 14512
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     174
+    ],
+    "border": 3,
+    "coverage": 0.5331824340970682,
+    "bytes": 16244
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.412940379403794,
+    "bytes": 11578
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.5526761517615176,
+    "bytes": 15392
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     18,
+     7,
+     309,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5565718157181572,
+    "bytes": 16626
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.4995534614437053,
+    "bytes": 16086
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.5327512934220251,
+    "bytes": 16788
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.696369179600887,
+    "bytes": 11148
+   }
+  ]
+ },
+ {
+  "id": "boxer",
+  "carId": "boxer",
+  "name": "Stern GTR",
+  "chassis": "stern",
+  "skin": null,
+  "paint": "#bec4cd",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.4097530179847253,
+    "bytes": 13682
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     42,
+     320,
+     167
+    ],
+    "border": 4,
+    "coverage": 0.44452143385070214,
+    "bytes": 14692
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     150
+    ],
+    "border": 7,
+    "coverage": 0.3351040896772604,
+    "bytes": 10076
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     41,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.46520078837152007,
+    "bytes": 14964
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     20,
+     7,
+     307,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5003233555062824,
+    "bytes": 16382
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.4294315102241931,
+    "bytes": 15150
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.45640859817689083,
+    "bytes": 14866
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.591509608277901,
+    "bytes": 13748
+   }
+  ]
+ },
+ {
+  "id": "delta",
+  "carId": "delta",
+  "name": "Valle HF",
+  "chassis": "delta",
+  "skin": null,
+  "paint": "#f9ecda",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     322,
+     181
+    ],
+    "border": 5,
+    "coverage": 0.5945583887657059,
+    "bytes": 16958
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     23,
+     320,
+     186
+    ],
+    "border": 3,
+    "coverage": 0.6291266321754126,
+    "bytes": 19102
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.5267615176151762,
+    "bytes": 13424
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     12,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.7068089430894309,
+    "bytes": 18586
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     42,
+     7,
+     289,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.46889627987188964,
+    "bytes": 15098
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 31,
+    "box": [
+     9,
+     7,
+     318,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.581839738851934,
+    "bytes": 17930
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.6468341956146835,
+    "bytes": 18464
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.7633191672825819,
+    "bytes": 15806
+   }
+  ]
+ },
+ {
+  "id": "stratos",
+  "carId": "stratos",
+  "name": "Orbite HF",
+  "chassis": "stratos",
+  "skin": null,
+  "paint": "#ffe8c9",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.48089122936683915,
+    "bytes": 14446
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5145509977827051,
+    "bytes": 15546
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.39463229859571325,
+    "bytes": 11764
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.5406042128603105,
+    "bytes": 15668
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     25,
+     7,
+     302,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5230506282335551,
+    "bytes": 17272
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     21,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5147665681202267,
+    "bytes": 15924
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.5387564671101256,
+    "bytes": 16908
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.654779502340478,
+    "bytes": 11106
+   }
+  ]
+ },
+ {
+  "id": "turbine",
+  "carId": "turbine",
+  "name": "Turbine 205",
+  "chassis": "turbine",
+  "skin": null,
+  "paint": "#1649bf",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.6079083518107908,
+    "bytes": 18662
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     23,
+     320,
+     187
+    ],
+    "border": 4,
+    "coverage": 0.6299581177629958,
+    "bytes": 19270
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.5434220251293422,
+    "bytes": 15322
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     9,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6988636363636364,
+    "bytes": 19042
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     47,
+     7,
+     284,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.44316642030056663,
+    "bytes": 16312
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     18,
+     7,
+     309,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5439917467356492,
+    "bytes": 18966
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 37,
+    "box": [
+     7,
+     11,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.648989898989899,
+    "bytes": 19660
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.7533413402315842,
+    "bytes": 13470
+   }
+  ]
+ },
+ {
+  "id": "rosso",
+  "carId": "rosso",
+  "name": "Rosso 40",
+  "chassis": "rosso",
+  "skin": null,
+  "paint": "#ea2220",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.43851626016260165,
+    "bytes": 15390
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     44,
+     320,
+     165
+    ],
+    "border": 4,
+    "coverage": 0.4644770879526977,
+    "bytes": 16894
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     157
+    ],
+    "border": 7,
+    "coverage": 0.379850332594235,
+    "bytes": 12638
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     178
+    ],
+    "border": 3,
+    "coverage": 0.5169376693766937,
+    "bytes": 16354
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     33,
+     7,
+     294,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.4471852673072185,
+    "bytes": 17782
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.47587152007883715,
+    "bytes": 18164
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.508130081300813,
+    "bytes": 17868
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.6168237250554324,
+    "bytes": 13436
+   }
+  ]
+ },
+ {
+  "id": "cuneo",
+  "carId": "cuneo",
+  "name": "Cuneo 84",
+  "chassis": "cuneo",
+  "skin": null,
+  "paint": "#eeeae0",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     321,
+     159
+    ],
+    "border": 6,
+    "coverage": 0.41109263365360926,
+    "bytes": 13512
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     48,
+     320,
+     160
+    ],
+    "border": 3,
+    "coverage": 0.43063254496181325,
+    "bytes": 13610
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.36120349839862037,
+    "bytes": 10130
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     37,
+     320,
+     172
+    ],
+    "border": 4,
+    "coverage": 0.49479551613697953,
+    "bytes": 14926
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     25,
+     7,
+     302,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.48337028824833705,
+    "bytes": 16250
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     21,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.443320399113082,
+    "bytes": 15682
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.4873891352549889,
+    "bytes": 15378
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.5835181079083518,
+    "bytes": 10730
+   }
+  ]
+ },
+ {
+  "id": "miura",
+  "carId": "miura",
+  "name": "Míura SV",
+  "chassis": "miura",
+  "skin": null,
+  "paint": "#a8cf23",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     161
+    ],
+    "border": 7,
+    "coverage": 0.42980105937423013,
+    "bytes": 13684
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.4692658290219266,
+    "bytes": 15220
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     57,
+     320,
+     149
+    ],
+    "border": 7,
+    "coverage": 0.34794592264104457,
+    "bytes": 10458
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.4863420793298842,
+    "bytes": 15708
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     8,
+     7,
+     319,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5977611480660261,
+    "bytes": 18684
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.44150344912540035,
+    "bytes": 15074
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.47673380142892335,
+    "bytes": 15950
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.6021649421039665,
+    "bytes": 12744
+   }
+  ]
+ },
+ {
+  "id": "testa",
+  "carId": "testa",
+  "name": "Testa 84",
+  "chassis": "testa",
+  "skin": null,
+  "paint": "#ee261f",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.4009762256713476,
+    "bytes": 14444
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     47,
+     320,
+     162
+    ],
+    "border": 3,
+    "coverage": 0.43857785168760777,
+    "bytes": 15566
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     57,
+     320,
+     148
+    ],
+    "border": 7,
+    "coverage": 0.34321877309682186,
+    "bytes": 11300
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     45,
+     320,
+     164
+    ],
+    "border": 4,
+    "coverage": 0.45303646218280363,
+    "bytes": 15250
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     7,
+     7,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5696446169007144,
+    "bytes": 19770
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.4155118255728012,
+    "bytes": 16508
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.4654779502340478,
+    "bytes": 17046
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.611249692042375,
+    "bytes": 13204
+   }
+  ]
+ },
+ {
+  "id": "woking",
+  "carId": "woking",
+  "name": "Woking F1",
+  "chassis": "woking",
+  "skin": null,
+  "paint": "#ff790b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     324,
+     164
+    ],
+    "border": 3,
+    "coverage": 0.43793114067504313,
+    "bytes": 16340
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     40,
+     320,
+     169
+    ],
+    "border": 3,
+    "coverage": 0.469619980290712,
+    "bytes": 17236
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     55,
+     320,
+     151
+    ],
+    "border": 7,
+    "coverage": 0.3603412170485341,
+    "bytes": 12220
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     36,
+     320,
+     173
+    ],
+    "border": 4,
+    "coverage": 0.5246674057649667,
+    "bytes": 18526
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     307,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.48709657551120966,
+    "bytes": 18792
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     22,
+     320,
+     178
+    ],
+    "border": 3,
+    "coverage": 0.4477857846760286,
+    "bytes": 18040
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.5009084749938408,
+    "bytes": 17968
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.5870750184774575,
+    "bytes": 15130
+   }
+  ]
+ },
+ {
+  "id": "molsheim",
+  "carId": "molsheim",
+  "name": "Vektor W8",
+  "chassis": "vector",
+  "skin": null,
+  "paint": "#322360",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     157
+    ],
+    "border": 7,
+    "coverage": 0.3863482384823848,
+    "bytes": 13432
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     50,
+     320,
+     158
+    ],
+    "border": 3,
+    "coverage": 0.410430524759793,
+    "bytes": 14010
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     59,
+     320,
+     146
+    ],
+    "border": 7,
+    "coverage": 0.32912971175166295,
+    "bytes": 10762
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     46,
+     320,
+     162
+    ],
+    "border": 4,
+    "coverage": 0.4510039418576004,
+    "bytes": 13950
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     9,
+     7,
+     318,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5555247597930525,
+    "bytes": 16972
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.41156996797240697,
+    "bytes": 15376
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.45223577235772355,
+    "bytes": 15320
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.5351379650160139,
+    "bytes": 11690
+   }
+  ]
+ },
+ {
+  "id": "modena",
+  "carId": "modena",
+  "name": "Nord GT1",
+  "chassis": "nord",
+  "skin": null,
+  "paint": "#fff3dc",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.41455715693520573,
+    "bytes": 14058
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     6,
+     40,
+     320,
+     169
+    ],
+    "border": 6,
+    "coverage": 0.45411431387041146,
+    "bytes": 15008
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     150
+    ],
+    "border": 7,
+    "coverage": 0.3383068489775807,
+    "bytes": 11356
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     41,
+     320,
+     168
+    ],
+    "border": 5,
+    "coverage": 0.475440379403794,
+    "bytes": 14842
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.475440379403794,
+    "bytes": 16730
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.4341586597684159,
+    "bytes": 15888
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.4762410692288741,
+    "bytes": 15910
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5792836905641784,
+    "bytes": 13650
+   }
+  ]
+ },
+ {
+  "id": "enduro",
+  "carId": "enduro",
+  "name": "Enduro 40",
+  "chassis": "enduro",
+  "skin": null,
+  "paint": "#7dcdf3",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.4333887657058389,
+    "bytes": 14282
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     43,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.47079021926582904,
+    "bytes": 15600
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     57,
+     320,
+     149
+    ],
+    "border": 7,
+    "coverage": 0.3578621581670362,
+    "bytes": 10914
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     45,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.4623059866962306,
+    "bytes": 14312
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     12,
+     7,
+     315,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6017645971914265,
+    "bytes": 19220
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.45368317319536833,
+    "bytes": 15484
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.4898681941364868,
+    "bytes": 16618
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.5879526977087953,
+    "bytes": 12932
+   }
+  ]
+ },
+ {
+  "id": "volt",
+  "carId": "volt",
+  "name": "Volt N",
+  "chassis": "volt",
+  "skin": null,
+  "paint": "#125454",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     322,
+     163
+    ],
+    "border": 5,
+    "coverage": 0.4468157181571816,
+    "bytes": 13516
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.4885439763488544,
+    "bytes": 14420
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     57,
+     320,
+     149
+    ],
+    "border": 7,
+    "coverage": 0.34277223454052724,
+    "bytes": 10642
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.4721606306972161,
+    "bytes": 14152
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     10,
+     7,
+     317,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6069536831731953,
+    "bytes": 17538
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.4544838630204484,
+    "bytes": 14916
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.47579453067257943,
+    "bytes": 15526
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.6292344173441734,
+    "bytes": 12562
+   }
+  ]
+ },
+ {
+  "id": "willy",
+  "carId": "willy",
+  "name": "Marea Baja",
+  "chassis": "buggy",
+  "skin": null,
+  "paint": "#ffbc3d",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     321,
+     190
+    ],
+    "border": 6,
+    "coverage": 0.5726779995072678,
+    "bytes": 20400
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     15,
+     320,
+     192
+    ],
+    "border": 3,
+    "coverage": 0.6195337521557034,
+    "bytes": 19888
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.42909275683665926,
+    "bytes": 15396
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     14,
+     320,
+     193
+    ],
+    "border": 3,
+    "coverage": 0.611619241192412,
+    "bytes": 21858
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     36,
+     7,
+     297,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.48963722591771375,
+    "bytes": 19358
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     9,
+     7,
+     317,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5604366839122936,
+    "bytes": 20972
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 26,
+    "box": [
+     11,
+     7,
+     316,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5893539049026854,
+    "bytes": 22094
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     18,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.6822339246119734,
+    "bytes": 14638
+   }
+  ]
+ },
+ {
+  "id": "trailmaster",
+  "carId": "trailmaster",
+  "name": "Trailmaster 40",
+  "chassis": "trailmaster",
+  "skin": null,
+  "paint": "#e57b18",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     19,
+     7,
+     309,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6050443458980045,
+    "bytes": 19650
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     25,
+     7,
+     297,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5520448386302045,
+    "bytes": 19720
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     16,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5788371520078838,
+    "bytes": 16032
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 26,
+    "box": [
+     28,
+     7,
+     299,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6322062084257206,
+    "bytes": 19298
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     51,
+     7,
+     280,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.4472468588322247,
+    "bytes": 17324
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     29,
+     7,
+     298,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5416050751416605,
+    "bytes": 19324
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5773743532889875,
+    "bytes": 18732
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 26,
+    "box": [
+     46,
+     7,
+     281,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5287016506528701,
+    "bytes": 13812
+   }
+  ]
+ },
+ {
+  "id": "gelande",
+  "carId": "gelande",
+  "name": "Titán T4",
+  "chassis": "titan",
+  "skin": null,
+  "paint": "#1859bd",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 26,
+    "box": [
+     30,
+     7,
+     297,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5979767184035477,
+    "bytes": 18312
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 26,
+    "box": [
+     42,
+     7,
+     278,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5088383838383839,
+    "bytes": 17422
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 38,
+    "box": [
+     7,
+     14,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.6415065287016507,
+    "bytes": 15360
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 35,
+    "box": [
+     15,
+     7,
+     305,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7095959595959596,
+    "bytes": 19740
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     50,
+     7,
+     277,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.4833548903670855,
+    "bytes": 17386
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     300,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6082009115545701,
+    "bytes": 19602
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     300,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6123275437299828,
+    "bytes": 19582
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 26,
+    "box": [
+     68,
+     7,
+     261,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.4291851441241685,
+    "bytes": 12626
+   }
+  ]
+ },
+ {
+  "id": "dune",
+  "carId": "dune",
+  "name": "Dune 959",
+  "chassis": "dune",
+  "skin": null,
+  "paint": "#eee8d7",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.5134269524513427,
+    "bytes": 15530
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     20,
+     320,
+     188
+    ],
+    "border": 5,
+    "coverage": 0.5749722838137472,
+    "bytes": 16312
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.4198848238482385,
+    "bytes": 12232
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     22,
+     320,
+     187
+    ],
+    "border": 3,
+    "coverage": 0.5452851687607785,
+    "bytes": 16064
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     17,
+     7,
+     310,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5839338507021434,
+    "bytes": 17946
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 42,
+    "box": [
+     7,
+     16,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.519740083764474,
+    "bytes": 16860
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5541235525991624,
+    "bytes": 17118
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     14,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.6889627987188963,
+    "bytes": 13262
+   }
+  ]
+ },
+ {
+  "id": "superbird",
+  "carId": "superbird",
+  "name": "Supraero 70",
+  "chassis": "superbird",
+  "skin": null,
+  "paint": "#10bacc",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.4457378664695738,
+    "bytes": 14592
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     40,
+     320,
+     170
+    ],
+    "border": 4,
+    "coverage": 0.48632668144863267,
+    "bytes": 15286
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.3778640059127864,
+    "bytes": 10740
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     19,
+     320,
+     190
+    ],
+    "border": 3,
+    "coverage": 0.5405426213353043,
+    "bytes": 16260
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 27,
+    "box": [
+     40,
+     7,
+     287,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.3874722838137472,
+    "bytes": 14478
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 34,
+    "box": [
+     7,
+     7,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.4743471298349347,
+    "bytes": 17014
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5104859571322986,
+    "bytes": 16786
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 36,
+    "box": [
+     7,
+     18,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.6831423996058142,
+    "bytes": 11280
+   }
+  ]
+ },
+ {
+  "id": "tridente",
+  "carId": "tridente",
+  "name": "Furia V12",
+  "chassis": "tridente",
+  "skin": null,
+  "paint": "#e3192b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.4059343434343434,
+    "bytes": 14650
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     46,
+     320,
+     163
+    ],
+    "border": 3,
+    "coverage": 0.4448909830007391,
+    "bytes": 15470
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     59,
+     320,
+     147
+    ],
+    "border": 7,
+    "coverage": 0.34035476718403546,
+    "bytes": 11648
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     45,
+     320,
+     164
+    ],
+    "border": 4,
+    "coverage": 0.4652777777777778,
+    "bytes": 15436
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     8,
+     7,
+     319,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5762811037201281,
+    "bytes": 19722
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     165
+    ],
+    "border": 7,
+    "coverage": 0.42270263611727027,
+    "bytes": 14926
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.4679108154717911,
+    "bytes": 17052
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.5871520078837152,
+    "bytes": 15302
+   }
+  ]
+ },
+ {
+  "id": "p1",
+  "carId": "p1",
+  "name": "Woking P-One",
+  "chassis": "p1",
+  "skin": null,
+  "paint": "#ffcc12",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     323,
+     163
+    ],
+    "border": 4,
+    "coverage": 0.4278609263365361,
+    "bytes": 14560
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.4620750184774575,
+    "bytes": 14774
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     54,
+     320,
+     151
+    ],
+    "border": 7,
+    "coverage": 0.3585088691796009,
+    "bytes": 11426
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     39,
+     320,
+     171
+    ],
+    "border": 4,
+    "coverage": 0.4943489775806849,
+    "bytes": 15784
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     14,
+     7,
+     314,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5555247597930525,
+    "bytes": 18796
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     6,
+     30,
+     320,
+     170
+    ],
+    "border": 6,
+    "coverage": 0.45185082532643506,
+    "bytes": 16330
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.48705038186745503,
+    "bytes": 16650
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.6024267060852426,
+    "bytes": 13804
+   }
+  ]
+ },
+ {
+  "id": "spyder",
+  "carId": "spyder",
+  "name": "Silber 18",
+  "chassis": "spyder",
+  "skin": null,
+  "paint": "#c1c6cb",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     323,
+     160
+    ],
+    "border": 4,
+    "coverage": 0.41816026114806604,
+    "bytes": 13252
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.4586566888396157,
+    "bytes": 14572
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     58,
+     320,
+     148
+    ],
+    "border": 7,
+    "coverage": 0.32755912786400593,
+    "bytes": 10480
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     44,
+     320,
+     165
+    ],
+    "border": 4,
+    "coverage": 0.47687238236018725,
+    "bytes": 14336
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     314,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5478412170485342,
+    "bytes": 17070
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.4339738851933974,
+    "bytes": 15140
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.4707440256220744,
+    "bytes": 15814
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.6041820645479182,
+    "bytes": 13158
+   }
+  ]
+ },
+ {
+  "id": "zen",
+  "carId": "zen",
+  "name": "Mirai X",
+  "chassis": "zen",
+  "skin": null,
+  "paint": "#1259bc",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.433450357230845,
+    "bytes": 15938
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     43,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.47850455777285045,
+    "bytes": 16656
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     55,
+     320,
+     151
+    ],
+    "border": 7,
+    "coverage": 0.3673164572554816,
+    "bytes": 12452
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     41,
+     320,
+     168
+    ],
+    "border": 4,
+    "coverage": 0.4840169992609017,
+    "bytes": 16802
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     11,
+     7,
+     316,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5733863020448386,
+    "bytes": 19986
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.44824772111357475,
+    "bytes": 16750
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.4895140428677014,
+    "bytes": 17836
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.5978073417097808,
+    "bytes": 15042
+   }
+  ]
+ },
+ {
+  "id": "alsace16",
+  "carId": "alsace16",
+  "name": "Molsheim 16",
+  "chassis": "alsace16",
+  "skin": null,
+  "paint": "#166edb",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     323,
+     161
+    ],
+    "border": 4,
+    "coverage": 0.4431818181818182,
+    "bytes": 14778
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.4772419315102242,
+    "bytes": 15566
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     149
+    ],
+    "border": 7,
+    "coverage": 0.37158167036215817,
+    "bytes": 11382
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     41,
+     320,
+     168
+    ],
+    "border": 3,
+    "coverage": 0.5039264597191426,
+    "bytes": 14912
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     12,
+     7,
+     318,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5803923380142892,
+    "bytes": 18412
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     29,
+     320,
+     174
+    ],
+    "border": 5,
+    "coverage": 0.46216740576496673,
+    "bytes": 15996
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.4961813254496181,
+    "bytes": 16432
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.6216894555309189,
+    "bytes": 14272
+   }
+  ]
+ },
+ {
+  "id": "zeta-c",
+  "carId": "zeta-c",
+  "name": "Modena Z",
+  "chassis": "zeta-c",
+  "skin": null,
+  "paint": "#fff5df",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     322,
+     163
+    ],
+    "border": 5,
+    "coverage": 0.42977026361172704,
+    "bytes": 14410
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     168
+    ],
+    "border": 3,
+    "coverage": 0.4705438531658044,
+    "bytes": 15150
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     54,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.38457748213845777,
+    "bytes": 11418
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     37,
+     320,
+     172
+    ],
+    "border": 3,
+    "coverage": 0.49670485341217047,
+    "bytes": 15970
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.4727611480660261,
+    "bytes": 16328
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     19,
+     320,
+     182
+    ],
+    "border": 4,
+    "coverage": 0.4781350086228135,
+    "bytes": 15870
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.504650160137965,
+    "bytes": 16676
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.6273866715939886,
+    "bytes": 13454
+   }
+  ]
+ },
+ {
+  "id": "iska",
+  "carId": "iska",
+  "name": "Iska RS",
+  "chassis": "iska",
+  "skin": null,
+  "paint": "#ff791b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     324,
+     161
+    ],
+    "border": 3,
+    "coverage": 0.4308173195368317,
+    "bytes": 16016
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.45400652870165065,
+    "bytes": 15676
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.3588938162108894,
+    "bytes": 11926
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     32,
+     320,
+     177
+    ],
+    "border": 5,
+    "coverage": 0.5140736634639074,
+    "bytes": 18268
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     304,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.47574833702882485,
+    "bytes": 18838
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     20,
+     320,
+     178
+    ],
+    "border": 4,
+    "coverage": 0.4635378171963538,
+    "bytes": 18064
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.4976441241685144,
+    "bytes": 18360
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.6126047055925105,
+    "bytes": 13782
+   }
+  ]
+ },
+ {
+  "id": "serpe",
+  "carId": "serpe",
+  "name": "Serpe 12",
+  "chassis": "serpe",
+  "skin": null,
+  "paint": "#12bcb1",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     55,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.37244395171224437,
+    "bytes": 13320
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     50,
+     320,
+     159
+    ],
+    "border": 3,
+    "coverage": 0.4026853904902685,
+    "bytes": 14194
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     62,
+     320,
+     143
+    ],
+    "border": 7,
+    "coverage": 0.31487127371273715,
+    "bytes": 11152
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.44111850209411185,
+    "bytes": 15212
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     314,
+     188
+    ],
+    "border": 7,
+    "coverage": 0.5211566888396156,
+    "bytes": 18450
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.40222345405272236,
+    "bytes": 15528
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.44173441734417346,
+    "bytes": 16528
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.5436683912293668,
+    "bytes": 13288
+   }
+  ]
+ },
+ {
+  "id": "stern-a",
+  "carId": "stern-a",
+  "name": "Stern A45",
+  "chassis": "stern-a",
+  "skin": null,
+  "paint": "#f3efe9",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     38,
+     323,
+     170
+    ],
+    "border": 4,
+    "coverage": 0.5066210889381622,
+    "bytes": 14460
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5595590046809559,
+    "bytes": 15736
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.42687546193643755,
+    "bytes": 10728
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     25,
+     320,
+     185
+    ],
+    "border": 3,
+    "coverage": 0.5998244641537325,
+    "bytes": 16754
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     303,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.507160014781966,
+    "bytes": 15014
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     18,
+     320,
+     187
+    ],
+    "border": 5,
+    "coverage": 0.5135193397388519,
+    "bytes": 15886
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.5529379157427938,
+    "bytes": 15736
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     188
+    ],
+    "border": 7,
+    "coverage": 0.7250092387287509,
+    "bytes": 15708
+   }
+  ]
+ },
+ {
+  "id": "gulf-gt",
+  "carId": "gulf-gt",
+  "name": "Gulf GT",
+  "chassis": "gulf-gt",
+  "skin": null,
+  "paint": "#df1929",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     324,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.529579329884208,
+    "bytes": 16308
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     180
+    ],
+    "border": 3,
+    "coverage": 0.5816395663956639,
+    "bytes": 17708
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.45346760285784676,
+    "bytes": 12730
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     23,
+     320,
+     186
+    ],
+    "border": 3,
+    "coverage": 0.6325757575757576,
+    "bytes": 18540
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     28,
+     7,
+     303,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5112712490761271,
+    "bytes": 18384
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     16,
+     320,
+     188
+    ],
+    "border": 3,
+    "coverage": 0.5381251539788126,
+    "bytes": 18848
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5792220990391722,
+    "bytes": 18362
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.7425628233555063,
+    "bytes": 14738
+   }
+  ]
+ },
+ {
+  "id": "b95",
+  "carId": "b95",
+  "name": "Bambino 95",
+  "chassis": "b95",
+  "skin": null,
+  "paint": "#fff1cf",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     324,
+     186
+    ],
+    "border": 3,
+    "coverage": 0.6103104212860311,
+    "bytes": 17358
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     17,
+     320,
+     191
+    ],
+    "border": 3,
+    "coverage": 0.6756436314363143,
+    "bytes": 18990
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.5210181079083518,
+    "bytes": 12738
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     12,
+     320,
+     193
+    ],
+    "border": 3,
+    "coverage": 0.7103658536585366,
+    "bytes": 18848
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     30,
+     7,
+     308,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5424673564917467,
+    "bytes": 15622
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 32,
+    "box": [
+     3,
+     11,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6122967479674797,
+    "bytes": 18220
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 41,
+    "box": [
+     7,
+     13,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.6518231091401823,
+    "bytes": 18106
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     314,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7566210889381622,
+    "bytes": 17006
+   }
+  ]
+ },
+ {
+  "id": "suzuka",
+  "carId": "suzuka",
+  "name": "Suzuka R",
+  "chassis": "suzuka",
+  "skin": null,
+  "paint": "#ffd41b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     323,
+     170
+    ],
+    "border": 4,
+    "coverage": 0.49904533136240453,
+    "bytes": 15598
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.548549519586105,
+    "bytes": 17204
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.4222560975609756,
+    "bytes": 11952
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     31,
+     320,
+     178
+    ],
+    "border": 3,
+    "coverage": 0.5770971914264598,
+    "bytes": 17960
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     302,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.4988451589061345,
+    "bytes": 16988
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     20,
+     320,
+     181
+    ],
+    "border": 5,
+    "coverage": 0.5117485833949249,
+    "bytes": 17714
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.5475178615422518,
+    "bytes": 17664
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.701820029563932,
+    "bytes": 15026
+   }
+  ]
+ },
+ {
+  "id": "ingol",
+  "carId": "ingol",
+  "name": "Ingol TT",
+  "chassis": "ingol",
+  "skin": null,
+  "paint": "#148edb",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     324,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.5040188470066519,
+    "bytes": 16022
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.559220251293422,
+    "bytes": 16850
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.42196353781719637,
+    "bytes": 12012
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     31,
+     320,
+     178
+    ],
+    "border": 3,
+    "coverage": 0.570861049519586,
+    "bytes": 17882
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     22,
+     7,
+     310,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5461320522296133,
+    "bytes": 18002
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     24,
+     320,
+     180
+    ],
+    "border": 5,
+    "coverage": 0.510239591032274,
+    "bytes": 17612
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.5390182310914018,
+    "bytes": 17666
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.7007883715200789,
+    "bytes": 15812
+   }
+  ]
+ },
+ {
+  "id": "fuji",
+  "carId": "fuji",
+  "name": "Fuji 86",
+  "chassis": "fuji",
+  "skin": null,
+  "paint": "#ea481c",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     323,
+     172
+    ],
+    "border": 4,
+    "coverage": 0.4989375461936438,
+    "bytes": 16886
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.550689825080069,
+    "bytes": 17816
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     157
+    ],
+    "border": 7,
+    "coverage": 0.40353227395910324,
+    "bytes": 12316
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     31,
+     320,
+     178
+    ],
+    "border": 3,
+    "coverage": 0.5563870411431387,
+    "bytes": 17958
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     20,
+     7,
+     308,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5569567627494457,
+    "bytes": 19136
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     24,
+     320,
+     184
+    ],
+    "border": 5,
+    "coverage": 0.5093157181571816,
+    "bytes": 17910
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.5386640798226164,
+    "bytes": 18088
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.7050227888642523,
+    "bytes": 15184
+   }
+  ]
+ },
+ {
+  "id": "azur",
+  "carId": "azur",
+  "name": "Azur 110",
+  "chassis": "azur",
+  "skin": null,
+  "paint": "#fff2da",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     321,
+     169
+    ],
+    "border": 6,
+    "coverage": 0.48999137718649916,
+    "bytes": 14356
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5356152993348116,
+    "bytes": 15586
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     51,
+     320,
+     155
+    ],
+    "border": 7,
+    "coverage": 0.3924150036954915,
+    "bytes": 10668
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5491808327174181,
+    "bytes": 15288
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     315,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6044438285291944,
+    "bytes": 18128
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.4857569598423257,
+    "bytes": 15168
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.5463630204483862,
+    "bytes": 15854
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.6923811283567382,
+    "bytes": 14614
+   }
+  ]
+ },
+ {
+  "id": "vantor",
+  "carId": "vantor",
+  "name": "Vantor V8",
+  "chassis": "vantor",
+  "skin": null,
+  "paint": "#09533e",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     321,
+     166
+    ],
+    "border": 6,
+    "coverage": 0.46549334811529935,
+    "bytes": 15122
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     40,
+     320,
+     168
+    ],
+    "border": 3,
+    "coverage": 0.5086690071446169,
+    "bytes": 16206
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.3773250800689825,
+    "bytes": 12042
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     38,
+     320,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.5149821384577482,
+    "bytes": 15468
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     10,
+     7,
+     317,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6086782458733678,
+    "bytes": 20282
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.46998952944074895,
+    "bytes": 16176
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.516829884207933,
+    "bytes": 17116
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.6650960827790096,
+    "bytes": 13794
+   }
+  ]
+ },
+ {
+  "id": "munich",
+  "carId": "munich",
+  "name": "München M5",
+  "chassis": "munich",
+  "skin": null,
+  "paint": "#283fa2",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.4704206701157921,
+    "bytes": 15254
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5283474993840848,
+    "bytes": 16296
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     51,
+     320,
+     155
+    ],
+    "border": 7,
+    "coverage": 0.3862558511948756,
+    "bytes": 11636
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.543160261148066,
+    "bytes": 16178
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     314,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5607292436560729,
+    "bytes": 19552
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.47065163833456514,
+    "bytes": 16850
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5111172702636118,
+    "bytes": 16440
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     21,
+     320,
+     189
+    ],
+    "border": 7,
+    "coverage": 0.7196045824094605,
+    "bytes": 14636
+   }
+  ]
+ },
+ {
+  "id": "crown",
+  "carId": "crown",
+  "name": "Crowne V",
+  "chassis": "crown",
+  "skin": null,
+  "paint": "#542e48",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     321,
+     167
+    ],
+    "border": 6,
+    "coverage": 0.46436930278393695,
+    "bytes": 15278
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     170
+    ],
+    "border": 3,
+    "coverage": 0.5155056664203006,
+    "bytes": 16062
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.37646279871889626,
+    "bytes": 11110
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     174
+    ],
+    "border": 3,
+    "coverage": 0.5373860556787386,
+    "bytes": 15178
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     14,
+     7,
+     313,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5590354767184036,
+    "bytes": 18380
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.46647881251539786,
+    "bytes": 16252
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5074833702882483,
+    "bytes": 15804
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.6899174673564917,
+    "bytes": 15498
+   }
+  ]
+ },
+ {
+  "id": "boxer-s",
+  "carId": "boxer-s",
+  "name": "Boxer STI",
+  "chassis": "boxer-s",
+  "skin": null,
+  "paint": "#184eaf",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.5206023651145603,
+    "bytes": 16944
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     28,
+     320,
+     182
+    ],
+    "border": 3,
+    "coverage": 0.5917251786154225,
+    "bytes": 18336
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     159
+    ],
+    "border": 7,
+    "coverage": 0.420069598423257,
+    "bytes": 13234
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     28,
+     320,
+     182
+    ],
+    "border": 3,
+    "coverage": 0.5983462675535847,
+    "bytes": 18398
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     26,
+     7,
+     301,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5101164079822617,
+    "bytes": 18494
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.519539911308204,
+    "bytes": 18898
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.5556325449618132,
+    "bytes": 18604
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     14,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.7469358216309436,
+    "bytes": 16382
+   }
+  ]
+ },
+ {
+  "id": "fiera",
+  "carId": "fiera",
+  "name": "Fiera SV",
+  "chassis": "fiera",
+  "skin": null,
+  "paint": "#f45114",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.4796747967479675,
+    "bytes": 16130
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5318274205469328,
+    "bytes": 17564
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     155
+    ],
+    "border": 7,
+    "coverage": 0.3930771125893077,
+    "bytes": 12466
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5600671347622567,
+    "bytes": 17552
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     24,
+     7,
+     303,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5074525745257452,
+    "bytes": 17978
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.48911369795516135,
+    "bytes": 17786
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.529779502340478,
+    "bytes": 17732
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.6998029071199803,
+    "bytes": 16192
+   }
+  ]
+ },
+ {
+  "id": "stelva",
+  "carId": "stelva",
+  "name": "Stelva QV",
+  "chassis": "stelva",
+  "skin": null,
+  "paint": "#c61936",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5613913525498891,
+    "bytes": 17180
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     23,
+     320,
+     186
+    ],
+    "border": 3,
+    "coverage": 0.6297425474254743,
+    "bytes": 18680
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.46661739344666175,
+    "bytes": 12946
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     21,
+     320,
+     189
+    ],
+    "border": 3,
+    "coverage": 0.6421994333579699,
+    "bytes": 18436
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     27,
+     7,
+     300,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5251755358462675,
+    "bytes": 18008
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5585581423996058,
+    "bytes": 19118
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.5894462921901946,
+    "bytes": 17594
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     9,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.796039664942104,
+    "bytes": 16402
+   }
+  ]
+ },
+ {
+  "id": "ursa-sv",
+  "carId": "ursa-sv",
+  "name": "Ursa SV",
+  "chassis": "ursa-sv",
+  "skin": null,
+  "paint": "#ffd024",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.5078375215570338,
+    "bytes": 16586
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     30,
+     320,
+     179
+    ],
+    "border": 3,
+    "coverage": 0.5711690071446169,
+    "bytes": 17780
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.4230567873860557,
+    "bytes": 12160
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     27,
+     320,
+     182
+    ],
+    "border": 3,
+    "coverage": 0.5910938654841094,
+    "bytes": 18288
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     18,
+     7,
+     310,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5599439517122444,
+    "bytes": 17856
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.5100240206947524,
+    "bytes": 17302
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.5415588814979059,
+    "bytes": 17080
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.7597160630697216,
+    "bytes": 16838
+   }
+  ]
+ },
+ {
+  "id": "cayen",
+  "carId": "cayen",
+  "name": "Cayen GT",
+  "chassis": "cayen",
+  "skin": null,
+  "paint": "#f5efdf",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.524559620596206,
+    "bytes": 14942
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     179
+    ],
+    "border": 3,
+    "coverage": 0.5780364621828037,
+    "bytes": 16412
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.4378541512687854,
+    "bytes": 11390
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     25,
+     320,
+     185
+    ],
+    "border": 3,
+    "coverage": 0.6060760039418576,
+    "bytes": 16488
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     23,
+     7,
+     304,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5390028332101503,
+    "bytes": 17086
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     189
+    ],
+    "border": 7,
+    "coverage": 0.5298564917467357,
+    "bytes": 16174
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.5698447893569845,
+    "bytes": 16286
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.758361049519586,
+    "bytes": 14764
+   }
+  ]
+ },
+ {
+  "id": "ranger-sv",
+  "carId": "ranger-sv",
+  "name": "Ranger SV",
+  "chassis": "ranger-sv",
+  "skin": null,
+  "paint": "#225cbe",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.5713845774821384,
+    "bytes": 16898
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     22,
+     320,
+     188
+    ],
+    "border": 3,
+    "coverage": 0.6411523774328652,
+    "bytes": 18682
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     165
+    ],
+    "border": 7,
+    "coverage": 0.4854028085735403,
+    "bytes": 12522
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     16,
+     320,
+     192
+    ],
+    "border": 3,
+    "coverage": 0.6786462182803646,
+    "bytes": 18372
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     33,
+     7,
+     294,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.49203929539295393,
+    "bytes": 16414
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     12,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5725086228135009,
+    "bytes": 18762
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     320,
+     188
+    ],
+    "border": 7,
+    "coverage": 0.6077389751170239,
+    "bytes": 17622
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     7,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7997813500862281,
+    "bytes": 15106
+   }
+  ]
+ },
+ {
+  "id": "silber-300",
+  "carId": "silber-300",
+  "name": "Silber 300",
+  "chassis": "silber-300",
+  "skin": null,
+  "paint": "#d4d9df",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.4331270017245627,
+    "bytes": 12846
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     41,
+     320,
+     168
+    ],
+    "border": 3,
+    "coverage": 0.49384084749938406,
+    "bytes": 13870
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.3457440256220744,
+    "bytes": 9258
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     37,
+     320,
+     172
+    ],
+    "border": 5,
+    "coverage": 0.49011456023651145,
+    "bytes": 13510
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     9,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5620688593249569,
+    "bytes": 17078
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.4345436067997044,
+    "bytes": 13862
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.46677137225917714,
+    "bytes": 14126
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.6543021680216802,
+    "bytes": 13616
+   }
+  ]
+ },
+ {
+  "id": "sovereign-e",
+  "carId": "sovereign-e",
+  "name": "Sovereign E",
+  "chassis": "sovereign-e",
+  "skin": null,
+  "paint": "#124e38",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.4209318797733432,
+    "bytes": 13594
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     164
+    ],
+    "border": 3,
+    "coverage": 0.47599470312884945,
+    "bytes": 14680
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     150
+    ],
+    "border": 7,
+    "coverage": 0.32965323971421534,
+    "bytes": 10040
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     38,
+     320,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.482769770879527,
+    "bytes": 14706
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     7,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5643015521064302,
+    "bytes": 18242
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.420269770879527,
+    "bytes": 14308
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     38,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.4707440256220744,
+    "bytes": 14980
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.6584441980783444,
+    "bytes": 15132
+   }
+  ]
+ },
+ {
+  "id": "speed56",
+  "carId": "speed56",
+  "name": "Speedwell 56",
+  "chassis": "speed56",
+  "skin": null,
+  "paint": "#f4e5c1",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     38,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.45811776299581175,
+    "bytes": 13178
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5190471791081547,
+    "bytes": 14940
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.34103227395910324,
+    "bytes": 8814
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     34,
+     320,
+     175
+    ],
+    "border": 4,
+    "coverage": 0.5070984232569599,
+    "bytes": 14430
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     7,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.6060606060606061,
+    "bytes": 18662
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.4608123922148312,
+    "bytes": 14304
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.4937946538556295,
+    "bytes": 15438
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     21,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.7170331362404533,
+    "bytes": 14768
+   }
+  ]
+ },
+ {
+  "id": "belle-57",
+  "carId": "belle-57",
+  "name": "Belle 57",
+  "chassis": "belle-57",
+  "skin": null,
+  "paint": "#41bfbb",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.4375307957625031,
+    "bytes": 14294
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.5000769894062577,
+    "bytes": 15448
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     54,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.35736942596698695,
+    "bytes": 10078
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     170
+    ],
+    "border": 3,
+    "coverage": 0.4846945060359695,
+    "bytes": 15130
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     11,
+     7,
+     316,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5193089430894309,
+    "bytes": 17512
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.4275529687115053,
+    "bytes": 15602
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     38,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.46797240699679726,
+    "bytes": 14908
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.7306448632668144,
+    "bytes": 14022
+   }
+  ]
+ },
+ {
+  "id": "siete",
+  "carId": "siete",
+  "name": "Suya S7 Ultra",
+  "chassis": "siete",
+  "skin": null,
+  "paint": "#ffcc15",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.4676028578467603,
+    "bytes": 15156
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5127648435575265,
+    "bytes": 15954
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.37489221483123925,
+    "bytes": 10738
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5293945553091894,
+    "bytes": 16526
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     23,
+     7,
+     304,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5078067257945307,
+    "bytes": 17906
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.47822739591032276,
+    "bytes": 16436
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.5089153732446415,
+    "bytes": 16494
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     21,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.6907489529440749,
+    "bytes": 14832
+   }
+  ]
+ },
+ {
+  "id": "yang",
+  "carId": "yang",
+  "name": "Yun U9",
+  "chassis": "yang",
+  "skin": null,
+  "paint": "#fc6313",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.43674550381867455,
+    "bytes": 15184
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.4778116531165312,
+    "bytes": 16286
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     55,
+     320,
+     151
+    ],
+    "border": 7,
+    "coverage": 0.35740022172949004,
+    "bytes": 11574
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     38,
+     320,
+     172
+    ],
+    "border": 3,
+    "coverage": 0.505989775806849,
+    "bytes": 17192
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     23,
+     7,
+     304,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.48945245134269527,
+    "bytes": 18100
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.4534368070953437,
+    "bytes": 16800
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.49023774328652375,
+    "bytes": 17440
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.6367947770386795,
+    "bytes": 15834
+   }
+  ]
+ },
+ {
+  "id": "neyo",
+  "carId": "neyo",
+  "name": "Neyo E9",
+  "chassis": "neyo",
+  "skin": null,
+  "paint": "#1956b9",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.3958025375708302,
+    "bytes": 14028
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     49,
+     320,
+     159
+    ],
+    "border": 4,
+    "coverage": 0.4274451835427445,
+    "bytes": 14584
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     61,
+     320,
+     144
+    ],
+    "border": 7,
+    "coverage": 0.33357969943335797,
+    "bytes": 10922
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     47,
+     320,
+     162
+    ],
+    "border": 3,
+    "coverage": 0.449310174919931,
+    "bytes": 15154
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     17,
+     7,
+     310,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5157520325203252,
+    "bytes": 18976
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.43166420300566644,
+    "bytes": 15826
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.47108277900960827,
+    "bytes": 17040
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.5569875585119488,
+    "bytes": 13374
+   }
+  ]
+ },
+ {
+  "id": "cyber",
+  "carId": "cyber",
+  "name": "Cíber S",
+  "chassis": "cyber",
+  "skin": null,
+  "paint": "#a9163b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.45902623798965264,
+    "bytes": 15976
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5057434097068243,
+    "bytes": 16654
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.35122567134762256,
+    "bytes": 11474
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     37,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5012010347376201,
+    "bytes": 16168
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     14,
+     7,
+     313,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5703067257945307,
+    "bytes": 19730
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.47196045824094607,
+    "bytes": 17374
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5040650406504065,
+    "bytes": 17786
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.6858678245873367,
+    "bytes": 15494
+   }
+  ]
+ },
+ {
+  "id": "paris-2",
+  "carId": "paris-2",
+  "name": "Parisienne 2",
+  "chassis": "paris-2",
+  "skin": null,
+  "paint": "#e5bd49",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     16,
+     324,
+     192
+    ],
+    "border": 3,
+    "coverage": 0.6292344173441734,
+    "bytes": 19252
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     10,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6879465385562946,
+    "bytes": 20234
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     172
+    ],
+    "border": 7,
+    "coverage": 0.4911616161616162,
+    "bytes": 12554
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     8,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6984324956885932,
+    "bytes": 19218
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     33,
+     7,
+     299,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.511009485094851,
+    "bytes": 17326
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     8,
+     7,
+     318,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.597330007390983,
+    "bytes": 19130
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     11,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6460489036708549,
+    "bytes": 18862
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 26,
+    "box": [
+     39,
+     7,
+     288,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6137133530426213,
+    "bytes": 14494
+   }
+  ]
+ },
+ {
+  "id": "burbuja",
+  "carId": "burbuja",
+  "name": "Bubble 57",
+  "chassis": "burbuja",
+  "skin": null,
+  "paint": "#87cbd2",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 26,
+    "box": [
+     24,
+     7,
+     303,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6156534860803153,
+    "bytes": 15866
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 26,
+    "box": [
+     36,
+     7,
+     291,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5900006159152501,
+    "bytes": 16038
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 29,
+    "box": [
+     7,
+     10,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.6920115792067012,
+    "bytes": 14362
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 26,
+    "box": [
+     20,
+     7,
+     300,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.62479982754373,
+    "bytes": 15868
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     48,
+     7,
+     279,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.45814855875831484,
+    "bytes": 14114
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 26,
+    "box": [
+     34,
+     7,
+     294,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5244364375461936,
+    "bytes": 14870
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 27,
+    "box": [
+     21,
+     7,
+     306,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.6256775067750677,
+    "bytes": 15568
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 26,
+    "box": [
+     40,
+     7,
+     289,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.6169931017491993,
+    "bytes": 13060
+   }
+  ]
+ },
+ {
+  "id": "montane-110",
+  "carId": "montane-110",
+  "name": "Montane 110",
+  "chassis": "montane-110",
+  "skin": null,
+  "paint": "#2088e5",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.46101256467110124,
+    "bytes": 14580
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     39,
+     320,
+     170
+    ],
+    "border": 4,
+    "coverage": 0.5193243409706825,
+    "bytes": 16096
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.36674673564917465,
+    "bytes": 10758
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5137965016013797,
+    "bytes": 15750
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     8,
+     7,
+     319,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5883992362650899,
+    "bytes": 18968
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.4570553091894555,
+    "bytes": 15060
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.4911308203991131,
+    "bytes": 15804
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.6929508499630451,
+    "bytes": 16824
+   }
+  ]
+ },
+ {
+  "id": "d21",
+  "carId": "d21",
+  "name": "Déesse 21",
+  "chassis": "d21",
+  "skin": null,
+  "paint": "#abccb6",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     324,
+     170
+    ],
+    "border": 3,
+    "coverage": 0.48329329884207933,
+    "bytes": 12840
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5382175412663217,
+    "bytes": 15374
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     51,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.3817288741069229,
+    "bytes": 8778
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     31,
+     320,
+     179
+    ],
+    "border": 3,
+    "coverage": 0.5526761517615176,
+    "bytes": 14212
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     17,
+     7,
+     315,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5358154717910816,
+    "bytes": 14774
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     25,
+     320,
+     185
+    ],
+    "border": 3,
+    "coverage": 0.48281596452328157,
+    "bytes": 14402
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5046039664942104,
+    "bytes": 13818
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     18,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.7413309928553831,
+    "bytes": 14656
+   }
+  ]
+ },
+ {
+  "id": "rocoso",
+  "carId": "rocoso",
+  "name": "Rocoso SS",
+  "chassis": "rocoso",
+  "skin": null,
+  "paint": "#f95a1b",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     161
+    ],
+    "border": 7,
+    "coverage": 0.4158351810790835,
+    "bytes": 13752
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     45,
+     320,
+     163
+    ],
+    "border": 3,
+    "coverage": 0.4664942103966494,
+    "bytes": 14234
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     150
+    ],
+    "border": 7,
+    "coverage": 0.3445121951219512,
+    "bytes": 9792
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     42,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.46355321507760533,
+    "bytes": 14594
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     10,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5540619610741562,
+    "bytes": 19046
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.42017738359201773,
+    "bytes": 15572
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.459950110864745,
+    "bytes": 15840
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.6355321507760532,
+    "bytes": 11266
+   }
+  ]
+ },
+ {
+  "id": "fenix77",
+  "carId": "fenix77",
+  "name": "Fénix 77",
+  "chassis": "fenix77",
+  "skin": null,
+  "paint": "#161522",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     159
+    ],
+    "border": 7,
+    "coverage": 0.3983739837398374,
+    "bytes": 12702
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     48,
+     320,
+     161
+    ],
+    "border": 3,
+    "coverage": 0.447370041882237,
+    "bytes": 13456
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     58,
+     320,
+     147
+    ],
+    "border": 7,
+    "coverage": 0.32451034737620105,
+    "bytes": 9372
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     43,
+     320,
+     166
+    ],
+    "border": 4,
+    "coverage": 0.4596883468834688,
+    "bytes": 12922
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     8,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.5426059374230106,
+    "bytes": 18042
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.40896772604089676,
+    "bytes": 14138
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.44495257452574527,
+    "bytes": 14172
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.609879280610988,
+    "bytes": 11034
+   }
+  ]
+ },
+ {
+  "id": "stinger63",
+  "carId": "stinger63",
+  "name": "Stinger 63",
+  "chassis": "stinger63",
+  "skin": null,
+  "paint": "#1177cc",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.4249353288987435,
+    "bytes": 15146
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     43,
+     320,
+     166
+    ],
+    "border": 4,
+    "coverage": 0.47853535353535354,
+    "bytes": 16946
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     54,
+     320,
+     151
+    ],
+    "border": 7,
+    "coverage": 0.3483154717910815,
+    "bytes": 11080
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     39,
+     320,
+     170
+    ],
+    "border": 3,
+    "coverage": 0.48461751662971175,
+    "bytes": 16348
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     9,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5682280118255728,
+    "bytes": 19786
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.43950172456270015,
+    "bytes": 15856
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.4786431387041143,
+    "bytes": 16830
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.6573817442719881,
+    "bytes": 14676
+   }
+  ]
+ },
+ {
+  "id": "tempesta",
+  "carId": "tempesta",
+  "name": "Tempesta 65",
+  "chassis": "tempesta",
+  "skin": null,
+  "paint": "#95233e",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     159
+    ],
+    "border": 7,
+    "coverage": 0.4049334811529933,
+    "bytes": 13090
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     46,
+     320,
+     163
+    ],
+    "border": 3,
+    "coverage": 0.45767122443951713,
+    "bytes": 14338
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     58,
+     320,
+     148
+    ],
+    "border": 7,
+    "coverage": 0.3329483863020448,
+    "bytes": 8978
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.4555309189455531,
+    "bytes": 13308
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     11,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.5255758807588076,
+    "bytes": 18050
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     168
+    ],
+    "border": 7,
+    "coverage": 0.3988205222961321,
+    "bytes": 14766
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.4452143385070214,
+    "bytes": 14674
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.6666358709041635,
+    "bytes": 13512
+   }
+  ]
+ },
+ {
+  "id": "boreal22",
+  "carId": "boreal22",
+  "name": "Boreal 22",
+  "chassis": "boreal22",
+  "skin": null,
+  "paint": "#1054cb",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     38,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.48934466617393446,
+    "bytes": 16042
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     174
+    ],
+    "border": 3,
+    "coverage": 0.5469635378171963,
+    "bytes": 16430
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     320,
+     157
+    ],
+    "border": 7,
+    "coverage": 0.41101564424735154,
+    "bytes": 11540
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     31,
+     320,
+     178
+    ],
+    "border": 4,
+    "coverage": 0.571969696969697,
+    "bytes": 16660
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     22,
+     7,
+     305,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5208487312145849,
+    "bytes": 18864
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.4978750923872875,
+    "bytes": 17662
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.5308419561468342,
+    "bytes": 16906
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.7030210643015521,
+    "bytes": 15458
+   }
+  ]
+ },
+ {
+  "id": "selene4",
+  "carId": "selene4",
+  "name": "Sélène GT4",
+  "chassis": "selene4",
+  "skin": null,
+  "paint": "#f8f4df",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.4650622074402562,
+    "bytes": 13082
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     38,
+     320,
+     171
+    ],
+    "border": 3,
+    "coverage": 0.5158444198078345,
+    "bytes": 15142
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     153
+    ],
+    "border": 7,
+    "coverage": 0.38189825080068984,
+    "bytes": 9698
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     174
+    ],
+    "border": 3,
+    "coverage": 0.5463322246858833,
+    "bytes": 14830
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     24,
+     7,
+     303,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.49664326188716434,
+    "bytes": 15482
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.47451650652870164,
+    "bytes": 14500
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     34,
+     320,
+     176
+    ],
+    "border": 7,
+    "coverage": 0.5082378664695738,
+    "bytes": 13992
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.67779933481153,
+    "bytes": 14856
+   }
+  ]
+ },
+ {
+  "id": "ingol-s",
+  "carId": "ingol-s",
+  "name": "Ingol S",
+  "chassis": "ingol-s",
+  "skin": null,
+  "paint": "#d82e29",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.49223946784922396,
+    "bytes": 16000
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     34,
+     320,
+     174
+    ],
+    "border": 5,
+    "coverage": 0.5514135254988913,
+    "bytes": 16990
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.4182372505543237,
+    "bytes": 12836
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     5,
+     33,
+     320,
+     176
+    ],
+    "border": 5,
+    "coverage": 0.5574648928307465,
+    "bytes": 17100
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     17,
+     7,
+     310,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5523527962552353,
+    "bytes": 19174
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.49939948263118994,
+    "bytes": 18058
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5300258684405026,
+    "bytes": 17722
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.7081947524020695,
+    "bytes": 12602
+   }
+  ]
+ },
+ {
+  "id": "lago37",
+  "carId": "lago37",
+  "name": "Lago 37",
+  "chassis": "lago37",
+  "skin": null,
+  "paint": "#bf192a",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     167
+    ],
+    "border": 7,
+    "coverage": 0.4725609756097561,
+    "bytes": 16016
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     38,
+     320,
+     172
+    ],
+    "border": 4,
+    "coverage": 0.5217110125646711,
+    "bytes": 17044
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     157
+    ],
+    "border": 7,
+    "coverage": 0.40946045824094607,
+    "bytes": 11698
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     174
+    ],
+    "border": 3,
+    "coverage": 0.5339677260408968,
+    "bytes": 16004
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     314,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5769894062576989,
+    "bytes": 19926
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.4890983000739098,
+    "bytes": 17318
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.5169838630204484,
+    "bytes": 17794
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.6665126878541513,
+    "bytes": 14712
+   }
+  ]
+ },
+ {
+  "id": "sakura-na",
+  "carId": "sakura-na",
+  "name": "Sakura NA",
+  "chassis": "sakura-na",
+  "skin": null,
+  "paint": "#eb3234",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.46871150529687117,
+    "bytes": 16062
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.5422209903917221,
+    "bytes": 16800
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.3487928061098793,
+    "bytes": 11364
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     176
+    ],
+    "border": 3,
+    "coverage": 0.5153054939640306,
+    "bytes": 16152
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     9,
+     7,
+     318,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.591509608277901,
+    "bytes": 19738
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     29,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.46278332101502834,
+    "bytes": 16874
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.5076681448632668,
+    "bytes": 18354
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.7294130327666913,
+    "bytes": 14426
+   }
+  ]
+ },
+ {
+  "id": "hako71",
+  "carId": "hako71",
+  "name": "Hako 71",
+  "chassis": "hako71",
+  "skin": null,
+  "paint": "#b3b8be",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     40,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.4691888396156689,
+    "bytes": 14030
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     36,
+     320,
+     173
+    ],
+    "border": 3,
+    "coverage": 0.5220343680709535,
+    "bytes": 14956
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.39424735156442475,
+    "bytes": 10056
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.540650406504065,
+    "bytes": 14330
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     14,
+     7,
+     313,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5470251293422025,
+    "bytes": 15822
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.4755943582163094,
+    "bytes": 15082
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.5133653609263366,
+    "bytes": 15330
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     191
+    ],
+    "border": 6,
+    "coverage": 0.7234078590785907,
+    "bytes": 13458
+   }
+  ]
+ },
+ {
+  "id": "sen-2",
+  "carId": "sen-2",
+  "name": "Sen 2K",
+  "chassis": "sen-2",
+  "skin": null,
+  "paint": "#ffbe16",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     170
+    ],
+    "border": 7,
+    "coverage": 0.4598423256959842,
+    "bytes": 14340
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     35,
+     320,
+     174
+    ],
+    "border": 3,
+    "coverage": 0.5173380142892338,
+    "bytes": 16272
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     50,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.35145663956639567,
+    "bytes": 10838
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     34,
+     320,
+     175
+    ],
+    "border": 3,
+    "coverage": 0.5065902931756591,
+    "bytes": 16018
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     12,
+     7,
+     315,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5725856122197586,
+    "bytes": 17722
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     179
+    ],
+    "border": 7,
+    "coverage": 0.4620288248337029,
+    "bytes": 15602
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     180
+    ],
+    "border": 7,
+    "coverage": 0.493409706824341,
+    "bytes": 16938
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     184
+    ],
+    "border": 7,
+    "coverage": 0.6750123183050012,
+    "bytes": 13894
+   }
+  ]
+ },
+ {
+  "id": "ingol-q",
+  "carId": "ingol-q",
+  "name": "Ingol Q6e",
+  "chassis": "ingol-q",
+  "skin": null,
+  "paint": "#398da9",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     321,
+     178
+    ],
+    "border": 6,
+    "coverage": 0.5675043114067504,
+    "bytes": 16866
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     24,
+     320,
+     185
+    ],
+    "border": 3,
+    "coverage": 0.6251077851687608,
+    "bytes": 18734
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.48066026114806604,
+    "bytes": 11766
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     20,
+     320,
+     190
+    ],
+    "border": 3,
+    "coverage": 0.6613543976348855,
+    "bytes": 16504
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     29,
+     7,
+     298,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5173996058142399,
+    "bytes": 16328
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5655949741315595,
+    "bytes": 17978
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     188
+    ],
+    "border": 7,
+    "coverage": 0.5962059620596206,
+    "bytes": 17066
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     8,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.8111757822123675,
+    "bytes": 17072
+   }
+  ]
+ },
+ {
+  "id": "sangue",
+  "carId": "sangue",
+  "name": "Puro V12",
+  "chassis": "sangue",
+  "skin": null,
+  "paint": "#a51132",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     321,
+     172
+    ],
+    "border": 6,
+    "coverage": 0.509669869425967,
+    "bytes": 15774
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     33,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.5622536338999754,
+    "bytes": 17036
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.42408844542990887,
+    "bytes": 11944
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5871058142399606,
+    "bytes": 16800
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     17,
+     7,
+     310,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5711536092633653,
+    "bytes": 17866
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     23,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.5157212367578221,
+    "bytes": 16822
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     181
+    ],
+    "border": 7,
+    "coverage": 0.5468403547671841,
+    "bytes": 17568
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.7541420300566642,
+    "bytes": 15444
+   }
+  ]
+ },
+ {
+  "id": "stern-63",
+  "carId": "stern-63",
+  "name": "Stern GL 63",
+  "chassis": "stern-63",
+  "skin": null,
+  "paint": "#a2acb7",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.544130327666913,
+    "bytes": 15442
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     26,
+     320,
+     183
+    ],
+    "border": 3,
+    "coverage": 0.6044438285291944,
+    "bytes": 17648
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.45163525498891355,
+    "bytes": 11008
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     24,
+     320,
+     185
+    ],
+    "border": 3,
+    "coverage": 0.6189948263118995,
+    "bytes": 15862
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     18,
+     7,
+     309,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5728781719635379,
+    "bytes": 16392
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     20,
+     320,
+     189
+    ],
+    "border": 7,
+    "coverage": 0.5394185760039418,
+    "bytes": 15976
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5711228135008622,
+    "bytes": 15852
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     11,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7916974624291697,
+    "bytes": 17640
+   }
+  ]
+ },
+ {
+  "id": "levanto",
+  "carId": "levanto",
+  "name": "Levanto T",
+  "chassis": "levanto",
+  "skin": null,
+  "paint": "#134281",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     33,
+     320,
+     175
+    ],
+    "border": 7,
+    "coverage": 0.530549396403055,
+    "bytes": 16786
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5860741561961074,
+    "bytes": 17408
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     45,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.43851626016260165,
+    "bytes": 12624
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     23,
+     320,
+     187
+    ],
+    "border": 3,
+    "coverage": 0.6298657304754866,
+    "bytes": 17530
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     25,
+     7,
+     302,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5237589307711259,
+    "bytes": 17386
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.5281165311653117,
+    "bytes": 17688
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     26,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5655179847253018,
+    "bytes": 17322
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     12,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7838753387533876,
+    "bytes": 15934
+   }
+  ]
+ },
+ {
+  "id": "jade-y",
+  "carId": "jade-y",
+  "name": "Jade Y7 Max",
+  "chassis": "jade-y",
+  "skin": null,
+  "paint": "#087565",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.5084226410445922,
+    "bytes": 14712
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     30,
+     320,
+     179
+    ],
+    "border": 3,
+    "coverage": 0.5697216063069721,
+    "bytes": 16132
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     158
+    ],
+    "border": 7,
+    "coverage": 0.4280457009115546,
+    "bytes": 11312
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     29,
+     320,
+     181
+    ],
+    "border": 3,
+    "coverage": 0.5817473515644247,
+    "bytes": 15726
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     15,
+     7,
+     312,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5832409460458241,
+    "bytes": 17558
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5161523774328652,
+    "bytes": 15904
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     28,
+     320,
+     182
+    ],
+    "border": 7,
+    "coverage": 0.5509669869425967,
+    "bytes": 16306
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.7723423256959843,
+    "bytes": 13580
+   }
+  ]
+ },
+ {
+  "id": "zeta-7x",
+  "carId": "zeta-7x",
+  "name": "Zeta 7X",
+  "chassis": "zeta-7x",
+  "skin": null,
+  "paint": "#db7130",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     32,
+     320,
+     177
+    ],
+    "border": 7,
+    "coverage": 0.5548164572554817,
+    "bytes": 16602
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     26,
+     320,
+     183
+    ],
+    "border": 3,
+    "coverage": 0.6192411924119241,
+    "bytes": 17948
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.4710673811283567,
+    "bytes": 12378
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     22,
+     320,
+     187
+    ],
+    "border": 3,
+    "coverage": 0.6414911308203991,
+    "bytes": 17446
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     25,
+     7,
+     302,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5379095836412909,
+    "bytes": 17100
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     17,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5585581423996058,
+    "bytes": 18138
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     24,
+     320,
+     186
+    ],
+    "border": 7,
+    "coverage": 0.5848269278147327,
+    "bytes": 16762
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     9,
+     320,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.8203683173195369,
+    "bytes": 15336
+   }
+  ]
+ },
+ {
+  "id": "neyo-el",
+  "carId": "neyo-el",
+  "name": "Neyo EL8",
+  "chassis": "neyo-el",
+  "skin": null,
+  "paint": "#9ba6bb",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.5593126385809313,
+    "bytes": 14562
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     23,
+     320,
+     187
+    ],
+    "border": 3,
+    "coverage": 0.6237989652623799,
+    "bytes": 16150
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.4749322493224932,
+    "bytes": 10644
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     21,
+     320,
+     189
+    ],
+    "border": 3,
+    "coverage": 0.6565040650406504,
+    "bytes": 15750
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     29,
+     7,
+     298,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5078221236757822,
+    "bytes": 14682
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     15,
+     320,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5585735402808574,
+    "bytes": 15914
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     25,
+     320,
+     185
+    ],
+    "border": 7,
+    "coverage": 0.5894308943089431,
+    "bytes": 15268
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     11,
+     7,
+     316,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.7687238236018724,
+    "bytes": 13158
+   }
+  ]
+ },
+ {
+  "id": "avatar-11",
+  "carId": "avatar-11",
+  "name": "Avara 11",
+  "chassis": "avatar-11",
+  "skin": null,
+  "paint": "#655281",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     36,
+     322,
+     173
+    ],
+    "border": 5,
+    "coverage": 0.5178923380142892,
+    "bytes": 14904
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     177
+    ],
+    "border": 3,
+    "coverage": 0.5773281596452328,
+    "bytes": 16194
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     159
+    ],
+    "border": 7,
+    "coverage": 0.4360525991623553,
+    "bytes": 11756
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     28,
+     320,
+     183
+    ],
+    "border": 3,
+    "coverage": 0.5917559743779256,
+    "bytes": 15648
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     18,
+     7,
+     310,
+     194
+    ],
+    "border": 3,
+    "coverage": 0.5682126139443212,
+    "bytes": 16632
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     22,
+     320,
+     187
+    ],
+    "border": 7,
+    "coverage": 0.5216186252771619,
+    "bytes": 16488
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     27,
+     320,
+     183
+    ],
+    "border": 7,
+    "coverage": 0.5568181818181818,
+    "bytes": 16392
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     19,
+     320,
+     190
+    ],
+    "border": 7,
+    "coverage": 0.7593003202759301,
+    "bytes": 12520
+   }
+  ]
+ },
+ {
+  "id": "flecha88",
+  "carId": "flecha88",
+  "name": "Flecha 88",
+  "chassis": "flecha88",
+  "skin": null,
+  "paint": "#f6eee5",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     60,
+     324,
+     148
+    ],
+    "border": 3,
+    "coverage": 0.3005358462675536,
+    "bytes": 9836
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     58,
+     320,
+     150
+    ],
+    "border": 3,
+    "coverage": 0.3100979305247598,
+    "bytes": 10510
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     65,
+     320,
+     141
+    ],
+    "border": 7,
+    "coverage": 0.2629342202512934,
+    "bytes": 7290
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     49,
+     320,
+     159
+    ],
+    "border": 3,
+    "coverage": 0.39019770879526977,
+    "bytes": 11668
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     322,
+     188
+    ],
+    "border": 5,
+    "coverage": 0.4453991130820399,
+    "bytes": 15498
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     32,
+     320,
+     167
+    ],
+    "border": 3,
+    "coverage": 0.3361049519586105,
+    "bytes": 12120
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     46,
+     320,
+     162
+    ],
+    "border": 7,
+    "coverage": 0.3761548410938655,
+    "bytes": 12102
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     53,
+     323,
+     155
+    ],
+    "border": 4,
+    "coverage": 0.3838383838383838,
+    "bytes": 9488
+   }
+  ]
+ },
+ {
+  "id": "corsa04",
+  "carId": "corsa04",
+  "name": "Corsa 04",
+  "chassis": "corsa04",
+  "skin": null,
+  "paint": "#c81525",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     324,
+     152
+    ],
+    "border": 3,
+    "coverage": 0.3262811037201281,
+    "bytes": 12332
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     55,
+     320,
+     154
+    ],
+    "border": 3,
+    "coverage": 0.3385378171963538,
+    "bytes": 12164
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     62,
+     320,
+     142
+    ],
+    "border": 7,
+    "coverage": 0.27914818920916484,
+    "bytes": 8972
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     43,
+     321,
+     167
+    ],
+    "border": 4,
+    "coverage": 0.43603720128110374,
+    "bytes": 14642
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     19,
+     7,
+     319,
+     188
+    ],
+    "border": 7,
+    "coverage": 0.4066580438531658,
+    "bytes": 16542
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     28,
+     320,
+     170
+    ],
+    "border": 3,
+    "coverage": 0.3532889874353289,
+    "bytes": 14024
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     320,
+     165
+    ],
+    "border": 7,
+    "coverage": 0.3932618871643262,
+    "bytes": 14658
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     323,
+     165
+    ],
+    "border": 4,
+    "coverage": 0.4669869425966987,
+    "bytes": 11768
+   }
+  ]
+ },
+ {
+  "id": "kurz17",
+  "carId": "kurz17",
+  "name": "Kurz 17",
+  "chassis": "kurz17",
+  "skin": null,
+  "paint": "#f3eaca",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     152
+    ],
+    "border": 7,
+    "coverage": 0.3588938162108894,
+    "bytes": 11798
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     49,
+     320,
+     159
+    ],
+    "border": 7,
+    "coverage": 0.39711135747721116,
+    "bytes": 13040
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     63,
+     320,
+     143
+    ],
+    "border": 7,
+    "coverage": 0.31644185760039417,
+    "bytes": 8602
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     4,
+     53,
+     320,
+     155
+    ],
+    "border": 4,
+    "coverage": 0.3854089677260409,
+    "bytes": 11832
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     9,
+     7,
+     318,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5284860803153486,
+    "bytes": 16740
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     35,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.3864406257698941,
+    "bytes": 13202
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     44,
+     320,
+     164
+    ],
+    "border": 7,
+    "coverage": 0.42436560729243655,
+    "bytes": 14100
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     42,
+     320,
+     166
+    ],
+    "border": 7,
+    "coverage": 0.49111542251786156,
+    "bytes": 11750
+   }
+  ]
+ },
+ {
+  "id": "marano49",
+  "carId": "marano49",
+  "name": "Marano 49H",
+  "chassis": "marano49",
+  "skin": null,
+  "paint": "#c41022",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     55,
+     320,
+     154
+    ],
+    "border": 7,
+    "coverage": 0.3615730475486573,
+    "bytes": 13686
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     52,
+     320,
+     157
+    ],
+    "border": 3,
+    "coverage": 0.39235341217048536,
+    "bytes": 14292
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     63,
+     320,
+     143
+    ],
+    "border": 7,
+    "coverage": 0.30724932249322495,
+    "bytes": 10012
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     49,
+     320,
+     160
+    ],
+    "border": 3,
+    "coverage": 0.41816026114806604,
+    "bytes": 14676
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     15,
+     7,
+     312,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.47095959595959597,
+    "bytes": 18486
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     30,
+     320,
+     174
+    ],
+    "border": 7,
+    "coverage": 0.3862250554323725,
+    "bytes": 15276
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     47,
+     320,
+     163
+    ],
+    "border": 7,
+    "coverage": 0.41594296624784427,
+    "bytes": 15960
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.5294869425966987,
+    "bytes": 14176
+   }
+  ]
+ },
+ {
+  "id": "prisma74",
+  "carId": "prisma74",
+  "name": "Prisma 74",
+  "chassis": "prisma74",
+  "skin": null,
+  "paint": "#b0b6bf",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     48,
+     320,
+     160
+    ],
+    "border": 7,
+    "coverage": 0.42304138950480413,
+    "bytes": 12762
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     44,
+     320,
+     165
+    ],
+    "border": 3,
+    "coverage": 0.4649236265089924,
+    "bytes": 14266
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     56,
+     320,
+     149
+    ],
+    "border": 7,
+    "coverage": 0.3551521310667652,
+    "bytes": 9904
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     43,
+     320,
+     166
+    ],
+    "border": 3,
+    "coverage": 0.4783967726040897,
+    "bytes": 14474
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     13,
+     7,
+     314,
+     192
+    ],
+    "border": 5,
+    "coverage": 0.5337213599408721,
+    "bytes": 16864
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     173
+    ],
+    "border": 7,
+    "coverage": 0.43937854151268785,
+    "bytes": 15198
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     39,
+     320,
+     171
+    ],
+    "border": 7,
+    "coverage": 0.4640151515151515,
+    "bytes": 14798
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     31,
+     320,
+     178
+    ],
+    "border": 7,
+    "coverage": 0.6359170978073417,
+    "bytes": 11154
+   }
+  ]
+ },
+ {
+  "id": "onix-h",
+  "carId": "onix-h",
+  "name": "Ónix H8",
+  "chassis": "onix-h",
+  "skin": null,
+  "paint": "#1f2430",
+  "frames": [
+   {
+    "pose": "portada",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     52,
+     320,
+     156
+    ],
+    "border": 7,
+    "coverage": 0.38527038679477704,
+    "bytes": 12170
+   },
+   {
+    "pose": "ataque",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     51,
+     320,
+     157
+    ],
+    "border": 3,
+    "coverage": 0.4133869179600887,
+    "bytes": 13598
+   },
+   {
+    "pose": "recta",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     61,
+     320,
+     145
+    ],
+    "border": 7,
+    "coverage": 0.3206608770633161,
+    "bytes": 9586
+   },
+   {
+    "pose": "fuga",
+    "sourceBorder": 44,
+    "box": [
+     3,
+     47,
+     320,
+     161
+    ],
+    "border": 3,
+    "coverage": 0.43147942843064796,
+    "bytes": 12848
+   },
+   {
+    "pose": "vertice",
+    "sourceBorder": 26,
+    "box": [
+     7,
+     8,
+     320,
+     193
+    ],
+    "border": 4,
+    "coverage": 0.5843341956146835,
+    "bytes": 18056
+   },
+   {
+    "pose": "horquilla",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     37,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.41233986203498396,
+    "bytes": 13486
+   },
+   {
+    "pose": "salida",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     41,
+     320,
+     169
+    ],
+    "border": 7,
+    "coverage": 0.4551921655580192,
+    "bytes": 14876
+   },
+   {
+    "pose": "pole",
+    "sourceBorder": 44,
+    "box": [
+     7,
+     43,
+     320,
+     165
+    ],
+    "border": 7,
+    "coverage": 0.5384485094850948,
+    "bytes": 11790
+   }
+  ]
+ }
+]

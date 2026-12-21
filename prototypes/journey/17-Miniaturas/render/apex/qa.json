@@ -1,0 +1,114 @@
+{
+  "id": "apex",
+  "carId": "apex",
+  "name": "Evo Rally",
+  "chassis": "apex",
+  "skin": null,
+  "paint": "#235bc4",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        323,
+        182
+      ],
+      "border": 4,
+      "coverage": 0.5603288987435329,
+      "bytes": 17952
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        23,
+        320,
+        187
+      ],
+      "border": 3,
+      "coverage": 0.5805617147080562,
+      "bytes": 18516
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.47502463661000244,
+      "bytes": 14998
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        21,
+        320,
+        188
+      ],
+      "border": 4,
+      "coverage": 0.6497443951712244,
+      "bytes": 21066
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        41,
+        7,
+        291,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.46381497905888147,
+      "bytes": 17484
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        5,
+        7,
+        320,
+        190
+      ],
+      "border": 5,
+      "coverage": 0.5926952451342695,
+      "bytes": 20898
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        19,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.6100178615422518,
+      "bytes": 20686
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        9,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.7141229366839122,
+      "bytes": 12706
+    }
+  ]
+}

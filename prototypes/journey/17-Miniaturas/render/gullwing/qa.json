@@ -1,0 +1,114 @@
+{
+  "id": "gullwing",
+  "carId": "gullwing",
+  "name": "Vier M4",
+  "chassis": "vier",
+  "skin": null,
+  "paint": "#ddd925",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.47188346883468835,
+      "bytes": 14564
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        39,
+        320,
+        170
+      ],
+      "border": 3,
+      "coverage": 0.5153824833702882,
+      "bytes": 16356
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        52,
+        320,
+        154
+      ],
+      "border": 7,
+      "coverage": 0.3851933973885193,
+      "bytes": 11464
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        35,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.531889012071939,
+      "bytes": 15214
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        14,
+        7,
+        313,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.579160507514166,
+      "bytes": 18102
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.4724839862034984,
+      "bytes": 16082
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.5191395663956639,
+      "bytes": 16184
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.6552260408967726,
+      "bytes": 15194
+    }
+  ]
+}

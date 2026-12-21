@@ -1,0 +1,114 @@
+{
+  "id": "p1",
+  "carId": "p1",
+  "name": "Woking P-One",
+  "chassis": "p1",
+  "skin": null,
+  "paint": "#ffcc12",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        323,
+        163
+      ],
+      "border": 4,
+      "coverage": 0.4278609263365361,
+      "bytes": 14560
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.4620750184774575,
+      "bytes": 14774
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        54,
+        320,
+        151
+      ],
+      "border": 7,
+      "coverage": 0.3585088691796009,
+      "bytes": 11426
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        39,
+        320,
+        171
+      ],
+      "border": 4,
+      "coverage": 0.4943489775806849,
+      "bytes": 15784
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        14,
+        7,
+        314,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5555247597930525,
+      "bytes": 18796
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        6,
+        30,
+        320,
+        170
+      ],
+      "border": 6,
+      "coverage": 0.45185082532643506,
+      "bytes": 16330
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.48705038186745503,
+      "bytes": 16650
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.6024267060852426,
+      "bytes": 13804
+    }
+  ]
+}

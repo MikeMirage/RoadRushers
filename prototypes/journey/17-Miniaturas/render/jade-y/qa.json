@@ -1,0 +1,114 @@
+{
+  "id": "jade-y",
+  "carId": "jade-y",
+  "name": "Jade Y7 Max",
+  "chassis": "jade-y",
+  "skin": null,
+  "paint": "#087565",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.5084226410445922,
+      "bytes": 14712
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        30,
+        320,
+        179
+      ],
+      "border": 3,
+      "coverage": 0.5697216063069721,
+      "bytes": 16132
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.4280457009115546,
+      "bytes": 11312
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        29,
+        320,
+        181
+      ],
+      "border": 3,
+      "coverage": 0.5817473515644247,
+      "bytes": 15726
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        15,
+        7,
+        312,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5832409460458241,
+      "bytes": 17558
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.5161523774328652,
+      "bytes": 15904
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.5509669869425967,
+      "bytes": 16306
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.7723423256959843,
+      "bytes": 13580
+    }
+  ]
+}

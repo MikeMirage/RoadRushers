@@ -1,0 +1,277 @@
+﻿coche;pista;lugar;automatico;mejor_pasada;serie_s;elegido_s;mejor_s;perdida_pct;respecto_serie_s
+Silver S15;Río de barro;Brasil;Offroad;Offroad;74,142;73,243;73,243;0;-0,9
+Hakone R34;Río de barro;Brasil;Offroad;Offroad;65,185;64,682;64,682;0;-0,5
+Fiera 220;Río de barro;Brasil;Offroad;Offroad;69,742;68,713;68,713;0;-1,03
+Vektor W8;Río de barro;Brasil;Offroad;Offroad;71,627;71,073;71,073;0;-0,55
+Silver S15;Vuelta al oasis;Sáhara;Offroad;Offroad;23,303;23,048;23,048;0;-0,26
+Hakone R34;Vuelta al oasis;Sáhara;Offroad;Offroad;21,902;21,818;21,818;0;-0,08
+Fiera 220;Vuelta al oasis;Sáhara;Offroad;Serie;20,83;20,92;20,83;0,43;0,09
+Vektor W8;Vuelta al oasis;Sáhara;Offroad;Serie;21,299;21,307;21,299;0,04;0,01
+Silver S15;De la selva al mar;Brasil;Offroad;Offroad;181,625;179,458;179,458;0;-2,17
+Hakone R34;De la selva al mar;Brasil;Offroad;Offroad;161,992;161,125;161,125;0;-0,87
+Fiera 220;De la selva al mar;Brasil;Offroad;Offroad;176,05;174,225;174,225;0;-1,83
+Vektor W8;De la selva al mar;Brasil;Offroad;Offroad;179,383;179,25;179,25;0;-0,13
+Silver S15;Velo de agua;Brasil;Offroad;Offroad;138,017;136,708;136,708;0;-1,31
+Hakone R34;Velo de agua;Brasil;Offroad;Offroad;123,042;122,083;122,083;0;-0,96
+Fiera 220;Velo de agua;Brasil;Offroad;Offroad;132,867;132,033;132,033;0;-0,83
+Vektor W8;Velo de agua;Brasil;Offroad;Offroad;136,35;135,192;135,192;0;-1,16
+Silver S15;El Palmeral;Sáhara;Offroad;Offroad;37,919;37,347;37,347;0;-0,57
+Hakone R34;El Palmeral;Sáhara;Offroad;Offroad;35,794;35,483;35,483;0;-0,31
+Fiera 220;El Palmeral;Sáhara;Offroad;Offroad;35,648;35,237;35,237;0;-0,41
+Vektor W8;El Palmeral;Sáhara;Offroad;Serie;35,961;36,043;35,961;0,23;0,08
+Silver S15;Gran Macizo;Sáhara;Offroad;Offroad;59,289;59,238;59,238;0;-0,05
+Hakone R34;Gran Macizo;Sáhara;Offroad;Offroad;56,353;56,307;56,307;0;-0,05
+Fiera 220;Gran Macizo;Sáhara;Offroad;Serie;55,363;55,621;55,363;0,47;0,26
+Vektor W8;Gran Macizo;Sáhara;Offroad;Offroad;56,67;56,397;56,397;0;-0,27
+Silver S15;Paso del Atlas;Sáhara;Offroad;Serie;252,583;253,083;252,583;0,2;0,5
+Hakone R34;Paso del Atlas;Sáhara;Offroad;Slick;240,683;240,683;240,542;0,06;0
+Fiera 220;Paso del Atlas;Sáhara;Offroad;Slick;243,15;243,083;241,8;0,53;-0,07
+Vektor W8;Paso del Atlas;Sáhara;Offroad;Slick;246,542;246,025;245,242;0,32;-0,52
+Silver S15;Fiordo de invierno;Noruega;Offroad;Offroad;24,387;23,024;23,024;0;-1,36
+Hakone R34;Fiordo de invierno;Noruega;Offroad;Offroad;20,435;20,003;20,003;0;-0,43
+Fiera 220;Fiordo de invierno;Noruega;Offroad;Offroad;21,07;20,576;20,576;0;-0,49
+Vektor W8;Fiordo de invierno;Noruega;Offroad;Offroad;21,287;20,896;20,896;0;-0,39
+Silver S15;Paso de la Cascada;Noruega;Offroad;Offroad;209,625;203,892;203,892;0;-5,73
+Hakone R34;Paso de la Cascada;Noruega;Offroad;Offroad;188,933;185,6;185,6;0;-3,33
+Fiera 220;Paso de la Cascada;Noruega;Offroad;Offroad;198,617;193,958;193,958;0;-4,66
+Vektor W8;Paso de la Cascada;Noruega;Offroad;Offroad;201,233;196,492;196,492;0;-4,74
+Silver S15;Ocho boreal;Noruega;Offroad;Offroad;84,763;82,596;82,596;0;-2,17
+Hakone R34;Ocho boreal;Noruega;Offroad;Offroad;76,192;75,562;75,562;0;-0,63
+Fiera 220;Ocho boreal;Noruega;Offroad;Offroad;75,982;75,39;75,39;0;-0,59
+Vektor W8;Ocho boreal;Noruega;Offroad;Offroad;78,708;76,713;76,713;0;-2
+Silver S15;Primer sol;Noruega;Offroad;Offroad;234,275;230,617;230,617;0;-3,66
+Hakone R34;Primer sol;Noruega;Offroad;Offroad;218,45;217,617;217,617;0;-0,83
+Fiera 220;Primer sol;Noruega;Offroad;Offroad;221,683;220,392;220,392;0;-1,29
+Vektor W8;Primer sol;Noruega;Offroad;Offroad;224,533;222,667;222,667;0;-1,87
+Silver S15;Bosque de Värmland;Suecia;Slick;Lluvia;147,527;147,897;147,23;0,45;0,37
+Hakone R34;Bosque de Värmland;Suecia;Slick;Lluvia;139,088;139,143;138,786;0,26;0,06
+Fiera 220;Bosque de Värmland;Suecia;Slick;Lluvia;137,472;138,419;137,217;0,88;0,95
+Vektor W8;Bosque de Värmland;Suecia;Slick;Slick;139,692;139,467;139,467;0;-0,22
+Silver S15;Lazos del Aserradero ×2;Suecia;Offroad;Lluvia;45,357;45,32;45,185;0,3;-0,04
+Hakone R34;Lazos del Aserradero ×2;Suecia;Offroad;Offroad;40,773;40,555;40,555;0;-0,22
+Fiera 220;Lazos del Aserradero ×2;Suecia;Offroad;Offroad;43,211;42,734;42,734;0;-0,48
+Vektor W8;Lazos del Aserradero ×2;Suecia;Offroad;Lluvia;44,401;44,395;44,17;0,51;-0,01
+Silver S15;Lago espejo;Japón;Slick;Slick;94,325;93,683;93,683;0;-0,64
+Hakone R34;Lago espejo;Japón;Slick;Slick;88,783;88,517;88,517;0;-0,27
+Fiera 220;Lago espejo;Japón;Slick;Serie;88,283;88,425;88,283;0,16;0,14
+Vektor W8;Lago espejo;Japón;Slick;Slick;89,7;89,092;89,092;0;-0,61
+Silver S15;Paso del arce;Japón;Slick;Lluvia;140,908;143,967;139,183;3,44;3,06
+Hakone R34;Paso del arce;Japón;Slick;Lluvia;132,158;133,058;131,45;1,22;0,9
+Fiera 220;Paso del arce;Japón;Slick;Lluvia;135,717;137,583;134,258;2,48;1,87
+Vektor W8;Paso del arce;Japón;Slick;Lluvia;136,333;139,067;135,658;2,51;2,73
+Silver S15;Último tren;Japón;Slick;Slick;48,523;48,329;48,329;0;-0,19
+Hakone R34;Último tren;Japón;Slick;Slick;45,918;45,747;45,747;0;-0,17
+Fiera 220;Último tren;Japón;Slick;Slick;46,668;46,112;46,112;0;-0,56
+Vektor W8;Último tren;Japón;Slick;Slick;46,673;46,623;46,623;0;-0,05
+Silver S15;Arenas negras;Islandia;Offroad;Serie;158,467;159,008;158,467;0,34;0,54
+Hakone R34;Arenas negras;Islandia;Offroad;Offroad;143,125;142,758;142,758;0;-0,37
+Fiera 220;Arenas negras;Islandia;Offroad;Serie;154,55;154,683;154,55;0,09;0,13
+Vektor W8;Arenas negras;Islandia;Offroad;Offroad;159,208;158,392;158,392;0;-0,82
+Silver S15;Valle geotérmico;Islandia;Offroad;Offroad;154,342;153,167;153,167;0;-1,18
+Hakone R34;Valle geotérmico;Islandia;Offroad;Offroad;141,892;140,475;140,475;0;-1,42
+Fiera 220;Valle geotérmico;Islandia;Offroad;Offroad;145,8;144,933;144,933;0;-0,87
+Vektor W8;Valle geotérmico;Islandia;Offroad;Offroad;149,225;148,25;148,25;0;-0,97
+Silver S15;Campos de lava;Islandia;Slick;Lluvia;129,21;130,166;129,208;0,74;0,96
+Hakone R34;Campos de lava;Islandia;Slick;Offroad;121,43;121,498;120,824;0,56;0,07
+Fiera 220;Campos de lava;Islandia;Slick;Offroad;125,058;125,665;124,674;0,79;0,61
+Vektor W8;Campos de lava;Islandia;Slick;Offroad;127,273;127,766;126,967;0,63;0,49
+Silver S15;Aurora boreal;Islandia;Offroad;Offroad;207,617;206,508;206,508;0;-1,11
+Hakone R34;Aurora boreal;Islandia;Offroad;Offroad;195,05;194,617;194,617;0;-0,43
+Fiera 220;Aurora boreal;Islandia;Offroad;Offroad;199,692;198,367;198,367;0;-1,33
+Vektor W8;Aurora boreal;Islandia;Offroad;Lluvia;201,733;201,683;201,475;0,1;-0,05
+Silver S15;Palma;Mallorca;Slick;Lluvia;115,829;117,019;115,223;1,56;1,19
+Hakone R34;Palma;Mallorca;Slick;Slick;109,503;109,451;109,451;0;-0,05
+Fiera 220;Palma;Mallorca;Slick;Serie;109,5;110,597;109,5;1;1,1
+Vektor W8;Palma;Mallorca;Slick;Serie;110,763;111,857;110,763;0,99;1,09
+Silver S15;Serra de Tramuntana;Mallorca;Slick;Slick;196,433;195,975;195,975;0;-0,46
+Hakone R34;Serra de Tramuntana;Mallorca;Slick;Slick;187,592;187,342;187,342;0;-0,25
+Fiera 220;Serra de Tramuntana;Mallorca;Slick;Lluvia;186,417;186,267;185,833;0,23;-0,15
+Vektor W8;Serra de Tramuntana;Mallorca;Slick;Slick;188,858;188,117;188,117;0;-0,74
+Silver S15;Cap de Formentor;Mallorca;Slick;Lluvia;219,217;218,3;217,525;0,36;-0,92
+Hakone R34;Cap de Formentor;Mallorca;Slick;Offroad;211,033;210,5;210,333;0,08;-0,53
+Fiera 220;Cap de Formentor;Mallorca;Slick;Offroad;206,867;206,367;206,025;0,17;-0,5
+Vektor W8;Cap de Formentor;Mallorca;Slick;Serie;208,95;209,892;208,95;0,45;0,94
+Borough K;Río de barro;Brasil;Offroad;Offroad;72,728;71,452;71,452;0;-1,28
+Rosso 40;Río de barro;Brasil;Offroad;Offroad;69,447;68,518;68,518;0;-0,93
+Valle HF;Río de barro;Brasil;Offroad;Offroad;63,513;62,289;62,289;0;-1,22
+Badlands R;Río de barro;Brasil;Offroad;Offroad;65,336;65,029;65,029;0;-0,31
+Borough K;Vuelta al oasis;Sáhara;Offroad;Offroad;26,26;25,806;25,806;0;-0,45
+Rosso 40;Vuelta al oasis;Sáhara;Offroad;Lluvia;20,577;20,603;20,526;0,38;0,03
+Valle HF;Vuelta al oasis;Sáhara;Offroad;Offroad;23,155;23,085;23,085;0;-0,07
+Badlands R;Vuelta al oasis;Sáhara;Offroad;Offroad;23,786;23,707;23,707;0;-0,08
+Borough K;De la selva al mar;Brasil;Offroad;Offroad;182,558;179,792;179,792;0;-2,77
+Rosso 40;De la selva al mar;Brasil;Offroad;Offroad;172,675;171,533;171,533;0;-1,14
+Valle HF;De la selva al mar;Brasil;Offroad;Offroad;158,05;156,433;156,433;0;-1,62
+Badlands R;De la selva al mar;Brasil;Offroad;Offroad;164,475;163,175;163,175;0;-1,3
+Borough K;Velo de agua;Brasil;Offroad;Offroad;135,1;132,517;132,517;0;-2,58
+Rosso 40;Velo de agua;Brasil;Offroad;Offroad;131,892;130,85;130,85;0;-1,04
+Valle HF;Velo de agua;Brasil;Offroad;Offroad;118,458;117,775;117,775;0;-0,68
+Badlands R;Velo de agua;Brasil;Offroad;Offroad;123,1;121,883;121,883;0;-1,22
+Borough K;El Palmeral;Sáhara;Offroad;Offroad;40,305;39,562;39,562;0;-0,74
+Rosso 40;El Palmeral;Sáhara;Offroad;Serie;34,559;34,602;34,559;0,12;0,04
+Valle HF;El Palmeral;Sáhara;Offroad;Serie;36,016;36,166;36,016;0,42;0,15
+Badlands R;El Palmeral;Sáhara;Offroad;Offroad;37,347;37,156;37,156;0;-0,19
+Borough K;Gran Macizo;Sáhara;Offroad;Offroad;63,172;62,134;62,134;0;-1,04
+Rosso 40;Gran Macizo;Sáhara;Offroad;Serie;54,66;54,973;54,66;0,57;0,31
+Valle HF;Gran Macizo;Sáhara;Offroad;Serie;57,67;57,949;57,67;0,48;0,28
+Badlands R;Gran Macizo;Sáhara;Offroad;Offroad;59,505;59,437;59,437;0;-0,07
+Borough K;Paso del Atlas;Sáhara;Offroad;Offroad;251,225;249,417;249,417;0;-1,81
+Rosso 40;Paso del Atlas;Sáhara;Offroad;Slick;238,775;238,367;238,133;0,1;-0,41
+Valle HF;Paso del Atlas;Sáhara;Offroad;Offroad;242,742;242,325;242,325;0;-0,42
+Badlands R;Paso del Atlas;Sáhara;Offroad;Slick;250,742;251,008;249,575;0,57;0,27
+Borough K;Fiordo de invierno;Noruega;Offroad;Offroad;25,12;23,738;23,738;0;-1,38
+Rosso 40;Fiordo de invierno;Noruega;Offroad;Offroad;20,136;19,322;19,322;0;-0,81
+Valle HF;Fiordo de invierno;Noruega;Offroad;Offroad;20,576;20,19;20,19;0;-0,39
+Badlands R;Fiordo de invierno;Noruega;Offroad;Offroad;21,596;21,175;21,175;0;-0,42
+Borough K;Paso de la Cascada;Noruega;Offroad;Offroad;213,667;208,892;208,892;0;-4,78
+Rosso 40;Paso de la Cascada;Noruega;Offroad;Offroad;190,867;184,15;184,15;0;-6,72
+Valle HF;Paso de la Cascada;Noruega;Offroad;Offroad;188,558;186,025;186,025;0;-2,53
+Badlands R;Paso de la Cascada;Noruega;Offroad;Offroad;198,367;195,633;195,633;0;-2,73
+Borough K;Ocho boreal;Noruega;Offroad;Offroad;88,229;85,999;85,999;0;-2,23
+Rosso 40;Ocho boreal;Noruega;Offroad;Offroad;74,908;73,808;73,808;0;-1,1
+Valle HF;Ocho boreal;Noruega;Offroad;Offroad;76,802;75,993;75,993;0;-0,81
+Badlands R;Ocho boreal;Noruega;Offroad;Offroad;79,734;79,383;79,383;0;-0,35
+Borough K;Primer sol;Noruega;Offroad;Offroad;246,308;241,292;241,292;0;-5,02
+Rosso 40;Primer sol;Noruega;Offroad;Offroad;215,1;212,75;212,75;0;-2,35
+Valle HF;Primer sol;Noruega;Offroad;Offroad;221,775;220,758;220,758;0;-1,02
+Badlands R;Primer sol;Noruega;Offroad;Offroad;231,125;229,85;229,85;0;-1,28
+Borough K;Bosque de Värmland;Suecia;Slick;Lluvia;159,368;159,132;158,84;0,18;-0,24
+Rosso 40;Bosque de Värmland;Suecia;Slick;Lluvia;133,464;133,607;133,385;0,17;0,14
+Valle HF;Bosque de Värmland;Suecia;Slick;Offroad;143,915;144,087;143,816;0,19;0,17
+Badlands R;Bosque de Värmland;Suecia;Slick;Lluvia;149,451;149,826;149,285;0,36;0,38
+Borough K;Lazos del Aserradero ×2;Suecia;Offroad;Serie;44,39;44,672;44,39;0,64;0,28
+Rosso 40;Lazos del Aserradero ×2;Suecia;Offroad;Offroad;42,895;42,561;42,561;0;-0,33
+Valle HF;Lazos del Aserradero ×2;Suecia;Offroad;Offroad;39,353;39,184;39,184;0;-0,17
+Badlands R;Lazos del Aserradero ×2;Suecia;Offroad;Offroad;40,651;40,459;40,459;0;-0,19
+Borough K;Lago espejo;Japón;Slick;Slick;102,65;101,875;101,875;0;-0,78
+Rosso 40;Lago espejo;Japón;Slick;Slick;85,2;84,925;84,925;0;-0,28
+Valle HF;Lago espejo;Japón;Slick;Slick;92,475;92,292;92,292;0;-0,18
+Badlands R;Lago espejo;Japón;Slick;Slick;96,308;96,092;96,092;0;-0,22
+Borough K;Paso del arce;Japón;Slick;Lluvia;149,325;152,675;147,35;3,61;3,35
+Rosso 40;Paso del arce;Japón;Slick;Lluvia;129,167;130,758;128,883;1,45;1,59
+Valle HF;Paso del arce;Japón;Slick;Lluvia;134;135;133,583;1,06;1
+Badlands R;Paso del arce;Japón;Slick;Lluvia;140,425;141,517;139,542;1,42;1,09
+Borough K;Último tren;Japón;Slick;Slick;51,351;50,732;50,732;0;-0,62
+Rosso 40;Último tren;Japón;Slick;Slick;44,59;44,558;44,558;0;-0,03
+Valle HF;Último tren;Japón;Slick;Slick;46,555;46,541;46,541;0;-0,01
+Badlands R;Último tren;Japón;Slick;Slick;48,56;48,437;48,437;0;-0,12
+Borough K;Arenas negras;Islandia;Offroad;Offroad;154,258;151,967;151,967;0;-2,29
+Rosso 40;Arenas negras;Islandia;Offroad;Offroad;154,792;154,042;154,042;0;-0,75
+Valle HF;Arenas negras;Islandia;Offroad;Offroad;135,275;134,05;134,05;0;-1,22
+Badlands R;Arenas negras;Islandia;Offroad;Offroad;138,958;137,425;137,425;0;-1,53
+Borough K;Valle geotérmico;Islandia;Offroad;Offroad;155,117;154,008;154,008;0;-1,11
+Rosso 40;Valle geotérmico;Islandia;Offroad;Offroad;146,075;144,892;144,892;0;-1,18
+Valle HF;Valle geotérmico;Islandia;Offroad;Offroad;138,15;137,767;137,767;0;-0,38
+Badlands R;Valle geotérmico;Islandia;Offroad;Offroad;141,267;140,8;140,8;0;-0,47
+Borough K;Campos de lava;Islandia;Slick;Serie;132,269;132,375;132,269;0,08;0,11
+Rosso 40;Campos de lava;Islandia;Slick;Offroad;124,04;125,203;123,873;1,07;1,16
+Valle HF;Campos de lava;Islandia;Slick;Slick;119,794;119,596;119,596;0;-0,2
+Badlands R;Campos de lava;Islandia;Slick;Offroad;122,402;122,24;121,659;0,48;-0,16
+Borough K;Aurora boreal;Islandia;Offroad;Lluvia;211,317;210,958;209,842;0,53;-0,36
+Rosso 40;Aurora boreal;Islandia;Offroad;Offroad;197,867;197,7;197,7;0;-0,17
+Valle HF;Aurora boreal;Islandia;Offroad;Lluvia;193,867;193,733;193,392;0,18;-0,13
+Badlands R;Aurora boreal;Islandia;Offroad;Serie;196,233;196,308;196,233;0,04;0,07
+Borough K;Palma;Mallorca;Slick;Lluvia;120,606;121,428;120,261;0,97;0,82
+Rosso 40;Palma;Mallorca;Slick;Offroad;107,121;107,292;106,902;0,36;0,17
+Valle HF;Palma;Mallorca;Slick;Serie;110,897;111,488;110,897;0,53;0,59
+Badlands R;Palma;Mallorca;Slick;Offroad;113,811;114,75;113,487;1,11;0,94
+Borough K;Serra de Tramuntana;Mallorca;Slick;Slick;204,558;201,8;201,8;0;-2,76
+Rosso 40;Serra de Tramuntana;Mallorca;Slick;Offroad;183,575;183,9;183,533;0,2;0,33
+Valle HF;Serra de Tramuntana;Mallorca;Slick;Offroad;190,333;190,558;190,158;0,21;0,22
+Badlands R;Serra de Tramuntana;Mallorca;Slick;Serie;194,608;195,117;194,608;0,26;0,51
+Borough K;Cap de Formentor;Mallorca;Slick;Slick;227;225,65;225,65;0;-1,35
+Rosso 40;Cap de Formentor;Mallorca;Slick;Serie;205,775;206,342;205,775;0,28;0,57
+Valle HF;Cap de Formentor;Mallorca;Slick;Serie;213,167;213,283;213,167;0,05;0,12
+Badlands R;Cap de Formentor;Mallorca;Slick;Slick;216,158;215,917;215,917;0;-0,24
+Evo Rally;Río de barro;Brasil;Offroad;Offroad;62,653;62,083;62,083;0;-0,57
+Woking F1;Río de barro;Brasil;Offroad;Offroad;66,712;65,632;65,632;0;-1,08
+Dune 959;Río de barro;Brasil;Offroad;Offroad;59,524;58,959;58,959;0;-0,56
+Volt N;Río de barro;Brasil;Offroad;Offroad;61,983;61,225;61,225;0;-0,76
+Evo Rally;Vuelta al oasis;Sáhara;Offroad;Offroad;21,926;21,857;21,857;0;-0,07
+Woking F1;Vuelta al oasis;Sáhara;Offroad;Offroad;19,69;19,667;19,667;0;-0,02
+Dune 959;Vuelta al oasis;Sáhara;Offroad;Offroad;21,232;21,163;21,163;0;-0,07
+Volt N;Vuelta al oasis;Sáhara;Offroad;Serie;18,568;18,721;18,568;0,82;0,15
+Evo Rally;De la selva al mar;Brasil;Offroad;Offroad;155,967;154,833;154,833;0;-1,13
+Woking F1;De la selva al mar;Brasil;Offroad;Offroad;166,683;166,067;166,067;0;-0,62
+Dune 959;De la selva al mar;Brasil;Offroad;Offroad;147,708;147,083;147,083;0;-0,62
+Volt N;De la selva al mar;Brasil;Offroad;Offroad;158,175;157,267;157,267;0;-0,91
+Evo Rally;Velo de agua;Brasil;Offroad;Offroad;118,025;117,342;117,342;0;-0,68
+Woking F1;Velo de agua;Brasil;Offroad;Offroad;127,908;126,517;126,517;0;-1,39
+Dune 959;Velo de agua;Brasil;Offroad;Offroad;111,608;111,158;111,158;0;-0,45
+Volt N;Velo de agua;Brasil;Offroad;Offroad;120,3;119,592;119,592;0;-0,71
+Evo Rally;El Palmeral;Sáhara;Offroad;Offroad;35,055;35,004;35,004;0;-0,05
+Woking F1;El Palmeral;Sáhara;Offroad;Offroad;32,761;32,715;32,715;0;-0,05
+Dune 959;El Palmeral;Sáhara;Offroad;Serie;34,197;34,332;34,197;0,39;0,13
+Volt N;El Palmeral;Sáhara;Offroad;Offroad;31,399;31,341;31,341;0;-0,06
+Evo Rally;Gran Macizo;Sáhara;Offroad;Offroad;56,697;56,652;56,652;0;-0,05
+Woking F1;Gran Macizo;Sáhara;Offroad;Serie;52,701;52,814;52,701;0,21;0,11
+Dune 959;Gran Macizo;Sáhara;Offroad;Offroad;55,36;55,217;55,217;0;-0,14
+Volt N;Gran Macizo;Sáhara;Offroad;Slick;51,106;51,053;50,985;0,13;-0,05
+Evo Rally;Paso del Atlas;Sáhara;Offroad;Slick;242,975;243,342;242,767;0,24;0,37
+Woking F1;Paso del Atlas;Sáhara;Offroad;Slick;231,008;230,242;230,15;0,04;-0,77
+Dune 959;Paso del Atlas;Sáhara;Offroad;Slick;236,708;236,333;235,117;0,52;-0,37
+Volt N;Paso del Atlas;Sáhara;Offroad;Slick;224,983;224,767;224,583;0,08;-0,22
+Evo Rally;Fiordo de invierno;Noruega;Offroad;Offroad;19,77;19,424;19,424;0;-0,35
+Woking F1;Fiordo de invierno;Noruega;Offroad;Offroad;18,109;17,731;17,731;0;-0,38
+Dune 959;Fiordo de invierno;Noruega;Offroad;Offroad;19,241;18,899;18,899;0;-0,34
+Volt N;Fiordo de invierno;Noruega;Offroad;Offroad;17,085;16,633;16,633;0;-0,45
+Evo Rally;Paso de la Cascada;Noruega;Offroad;Offroad;183,7;181,608;181,608;0;-2,09
+Woking F1;Paso de la Cascada;Noruega;Offroad;Offroad;175,55;172,667;172,667;0;-2,88
+Dune 959;Paso de la Cascada;Noruega;Offroad;Offroad;179,25;177,717;177,717;0;-1,53
+Volt N;Paso de la Cascada;Noruega;Offroad;Offroad;168,342;165,608;165,608;0;-2,73
+Evo Rally;Ocho boreal;Noruega;Offroad;Offroad;74,606;74,182;74,182;0;-0,42
+Woking F1;Ocho boreal;Noruega;Offroad;Offroad;69,607;69,371;69,371;0;-0,24
+Dune 959;Ocho boreal;Noruega;Offroad;Offroad;73,085;72,141;72,141;0;-0,94
+Volt N;Ocho boreal;Noruega;Offroad;Offroad;65,776;65,464;65,464;0;-0,31
+Evo Rally;Primer sol;Noruega;Offroad;Offroad;216,45;215,175;215,175;0;-1,27
+Woking F1;Primer sol;Noruega;Offroad;Offroad;203,592;201,183;201,183;0;-2,41
+Dune 959;Primer sol;Noruega;Offroad;Offroad;210,433;209,442;209,442;0;-0,99
+Volt N;Primer sol;Noruega;Offroad;Offroad;194,967;193,592;193,592;0;-1,37
+Evo Rally;Bosque de Värmland;Suecia;Slick;Lluvia;140,391;140,583;139,969;0,44;0,19
+Woking F1;Bosque de Värmland;Suecia;Slick;Slick;127,486;127,298;127,298;0;-0,19
+Dune 959;Bosque de Värmland;Suecia;Slick;Serie;135,201;135,596;135,201;0,29;0,4
+Volt N;Bosque de Värmland;Suecia;Slick;Serie;124,698;125,001;124,698;0,24;0,3
+Evo Rally;Lazos del Aserradero ×2;Suecia;Offroad;Offroad;38,885;38,76;38,76;0;-0,12
+Woking F1;Lazos del Aserradero ×2;Suecia;Offroad;Lluvia;41,438;41,375;41,319;0,14;-0,06
+Dune 959;Lazos del Aserradero ×2;Suecia;Offroad;Serie;36,464;36,952;36,464;1,34;0,49
+Volt N;Lazos del Aserradero ×2;Suecia;Offroad;Serie;37,879;38,101;37,879;0,59;0,22
+Evo Rally;Lago espejo;Japón;Slick;Slick;89,375;89,125;89,125;0;-0,25
+Woking F1;Lago espejo;Japón;Slick;Slick;80,1;80,067;80,067;0;-0,03
+Dune 959;Lago espejo;Japón;Slick;Slick;86,292;86,075;86,075;0;-0,22
+Volt N;Lago espejo;Japón;Slick;Lluvia;78,433;78,608;78,308;0,38;0,17
+Evo Rally;Paso del arce;Japón;Slick;Lluvia;131,742;132,25;131,558;0,53;0,51
+Woking F1;Paso del arce;Japón;Slick;Lluvia;123,675;125,292;122,967;1,89;1,62
+Dune 959;Paso del arce;Japón;Slick;Lluvia;127,8;128,583;127,533;0,82;0,78
+Volt N;Paso del arce;Japón;Slick;Lluvia;121,883;122,908;121,558;1,11;1,03
+Evo Rally;Último tren;Japón;Slick;Slick;45,808;45,656;45,656;0;-0,15
+Woking F1;Último tren;Japón;Slick;Slick;42,82;42,777;42,777;0;-0,04
+Dune 959;Último tren;Japón;Slick;Slick;44,375;44,346;44,346;0;-0,03
+Volt N;Último tren;Japón;Slick;Slick;41,632;41,495;41,495;0;-0,14
+Evo Rally;Arenas negras;Islandia;Offroad;Offroad;134,458;134,217;134,217;0;-0,24
+Woking F1;Arenas negras;Islandia;Offroad;Offroad;150,458;149,958;149,958;0;-0,5
+Dune 959;Arenas negras;Islandia;Offroad;Offroad;126,867;125,833;125,833;0;-1,03
+Volt N;Arenas negras;Islandia;Offroad;Offroad;141,475;141,075;141,075;0;-0,4
+Evo Rally;Valle geotérmico;Islandia;Offroad;Offroad;137,45;136,642;136,642;0;-0,81
+Woking F1;Valle geotérmico;Islandia;Offroad;Offroad;141,467;141,025;141,025;0;-0,44
+Dune 959;Valle geotérmico;Islandia;Offroad;Serie;131,783;131,95;131,783;0,13;0,17
+Volt N;Valle geotérmico;Islandia;Offroad;Offroad;133,867;133,358;133,358;0;-0,51
+Evo Rally;Campos de lava;Islandia;Slick;Serie;117,878;119,072;117,878;1,01;1,19
+Woking F1;Campos de lava;Islandia;Slick;Lluvia;120,48;121,203;119,944;1,05;0,72
+Dune 959;Campos de lava;Islandia;Slick;Slick;114,721;113,748;113,748;0;-0,97
+Volt N;Campos de lava;Islandia;Slick;Offroad;114,983;114,668;114,502;0,14;-0,31
+Evo Rally;Aurora boreal;Islandia;Offroad;Offroad;192,475;191,583;191,583;0;-0,89
+Woking F1;Aurora boreal;Islandia;Offroad;Serie;191,75;191,833;191,75;0,04;0,08
+Dune 959;Aurora boreal;Islandia;Offroad;Slick;186,417;187,15;186,092;0,57;0,73
+Volt N;Aurora boreal;Islandia;Offroad;Slick;184,875;184,125;184,083;0,02;-0,75
+Evo Rally;Palma;Mallorca;Slick;Offroad;109,475;109,382;109,185;0,18;-0,09
+Woking F1;Palma;Mallorca;Slick;Lluvia;103,053;102,877;102,762;0,11;-0,18
+Dune 959;Palma;Mallorca;Slick;Offroad;107,052;106,673;106,416;0,24;-0,38
+Volt N;Palma;Mallorca;Slick;Lluvia;99,532;99,956;99,408;0,55;0,42
+Evo Rally;Serra de Tramuntana;Mallorca;Slick;Lluvia;187,658;188,533;187,483;0,56;0,88
+Woking F1;Serra de Tramuntana;Mallorca;Slick;Slick;176,2;175,225;175,225;0;-0,97
+Dune 959;Serra de Tramuntana;Mallorca;Slick;Slick;183,308;182,825;182,825;0;-0,48
+Volt N;Serra de Tramuntana;Mallorca;Slick;Lluvia;169,8;169,742;169,708;0,02;-0,06
+Evo Rally;Cap de Formentor;Mallorca;Slick;Lluvia;209,5;210;209,333;0,32;0,5
+Woking F1;Cap de Formentor;Mallorca;Slick;Lluvia;199,467;199,842;199,183;0,33;0,38
+Dune 959;Cap de Formentor;Mallorca;Slick;Slick;206,183;205,8;205,8;0;-0,38
+Volt N;Cap de Formentor;Mallorca;Slick;Offroad;192;191,983;191,9;0,04;-0,02

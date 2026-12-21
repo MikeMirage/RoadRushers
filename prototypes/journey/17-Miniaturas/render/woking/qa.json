@@ -1,0 +1,114 @@
+{
+  "id": "woking",
+  "carId": "woking",
+  "name": "Woking F1",
+  "chassis": "woking",
+  "skin": null,
+  "paint": "#ff790b",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        324,
+        164
+      ],
+      "border": 3,
+      "coverage": 0.43793114067504313,
+      "bytes": 16340
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        40,
+        320,
+        169
+      ],
+      "border": 3,
+      "coverage": 0.469619980290712,
+      "bytes": 17236
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        55,
+        320,
+        151
+      ],
+      "border": 7,
+      "coverage": 0.3603412170485341,
+      "bytes": 12220
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        36,
+        320,
+        173
+      ],
+      "border": 4,
+      "coverage": 0.5246674057649667,
+      "bytes": 18526
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        307,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.48709657551120966,
+      "bytes": 18792
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        22,
+        320,
+        178
+      ],
+      "border": 3,
+      "coverage": 0.4477857846760286,
+      "bytes": 18040
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.5009084749938408,
+      "bytes": 17968
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.5870750184774575,
+      "bytes": 15130
+    }
+  ]
+}

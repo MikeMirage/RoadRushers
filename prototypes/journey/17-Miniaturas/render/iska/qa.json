@@ -1,0 +1,114 @@
+{
+  "id": "iska",
+  "carId": "iska",
+  "name": "Iska RS",
+  "chassis": "iska",
+  "skin": null,
+  "paint": "#ff791b",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        324,
+        161
+      ],
+      "border": 3,
+      "coverage": 0.4308173195368317,
+      "bytes": 16016
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        44,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.45400652870165065,
+      "bytes": 15676
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.3588938162108894,
+      "bytes": 11926
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        32,
+        320,
+        177
+      ],
+      "border": 5,
+      "coverage": 0.5140736634639074,
+      "bytes": 18268
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        304,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.47574833702882485,
+      "bytes": 18838
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        20,
+        320,
+        178
+      ],
+      "border": 4,
+      "coverage": 0.4635378171963538,
+      "bytes": 18064
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.4976441241685144,
+      "bytes": 18360
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.6126047055925105,
+      "bytes": 13782
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+﻿tid;orden;lugar;tramo;metros;clima;base;entorno;Tierra;Asfalto;Grava;Barro;Hielo
+"world-sahara";0;"Sáhara";"Vuelta al oasis";659;"Despejado";"Asfalto";"Arena";0;100;0;0;0
+"sahara-palmeral";1;"Sáhara";"El Palmeral";988;"Despejado";"Asfalto";"Arena";0;100;0;0;0
+"sahara-macizo";2;"Sáhara";"Gran Macizo";1646;"Despejado";"Asfalto";"Arena";0;100;0;0;0
+"sahara-cumbre";3;"Sáhara";"Paso del Atlas";5544;"Despejado";"Asfalto";"Arena";0;100;0;0;0
+"world-norway";4;"Noruega";"Fiordo de invierno";468;"Nieve";"Asfalto";"Nieve";0;100;0;0;0
+"norway-cascade";5;"Noruega";"Paso de la Cascada";5027;"Nieve";"Asfalto";"Nieve";0;100;0;0;0
+"norway-eight";6;"Noruega";"Ocho boreal";1849;"Nieve";"Asfalto";"Nieve";0;100;0;0;0
+"norway-sunrise";7;"Noruega";"Primer sol";6265;"Despejado";"Asfalto";"Nieve";0;100;0;0;0
+"sweden-skog";8;"Suecia";"Bosque de Värmland";4352;"Despejado";"Asfalto";"Bosque";8,09;86,05;4,59;1,27;0
+"sweden-mill";9;"Suecia";"Lazos del Aserradero ×2";924;"Despejado";"Asfalto";"Bosque";20;65;15;0;0
+"fuji-lake";10;"Japón";"Lago espejo";2921;"Despejado";"Asfalto";"Bosque";0;100;0;0;0
+"fuji-pass";11;"Japón";"Paso del arce";4081;"Lluvia";"Asfalto";"Bosque";0;100;0;0;0
+"fuji-train";12;"Japón";"Último tren";1365;"Despejado";"Asfalto";"Bosque";0;100;0;0;0
+"brasil-costa";13;"Brasil";"De la selva al mar";4196;"Despejado";"Tierra";"Bosque";35,12;32,86;21,25;10,77;0
+"brasil-quedas";14;"Brasil";"Velo de agua";2783;"Lluvia";"Grava";"Bosque";33,72;0;38,57;27,71;0
+"brasil-lama";15;"Brasil";"Río de barro";1366;"Despejado";"Tierra";"Bosque";34,56;0;33,9;31,54;0
+"iceland-arenas";16;"Islandia";"Arenas negras";3024;"Lluvia";"Asfalto";"Bosque";38,77;16,7;44,53;0;0
+"iceland-valle";17;"Islandia";"Valle geotérmico";2891;"Niebla";"Grava";"Bosque";0;37,79;45,08;17,13;0
+"iceland-lava";18;"Islandia";"Campos de lava";2771;"Despejado";"Asfalto";"Bosque";0;68,72;31,28;0;0
+"iceland-aurora";19;"Islandia";"Aurora boreal";4196;"Despejado";"Asfalto";"Bosque";0;62,59;26,54;0;10,87
+"mallorca-palma";20;"Mallorca";"Palma";2782;"Despejado";"Asfalto";"Bosque";0;100;0;0;0
+"mallorca-tramuntana";21;"Mallorca";"Serra de Tramuntana";4742;"Despejado";"Asfalto";"Bosque";0;100;0;0;0
+"mallorca-formentor";22;"Mallorca";"Cap de Formentor";5022;"Despejado";"Asfalto";"Bosque";0;100;0;0;0

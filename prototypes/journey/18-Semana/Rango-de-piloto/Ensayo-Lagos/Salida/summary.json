@@ -1,0 +1,856 @@
+{
+  "fuji-lake": {
+    "sectors": [
+      0.854,
+      1.526,
+      3.137,
+      5.558
+    ],
+    "frontWins": [
+      [
+        96,
+        89
+      ],
+      [
+        24,
+        24
+      ],
+      [
+        24,
+        24
+      ]
+    ],
+    "model": {
+      "fairwind": {
+        "base": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "sport": [
+          3,
+          0.121,
+          1,
+          0
+        ],
+        "sportFixed": [
+          3,
+          0.083,
+          1,
+          0
+        ],
+        "pro": [
+          3,
+          0.237,
+          1,
+          0
+        ],
+        "proFixed": [
+          4,
+          0.233,
+          2,
+          0
+        ]
+      },
+      "apex": {
+        "base": [
+          16,
+          0,
+          0,
+          0
+        ],
+        "sport": [
+          16,
+          0.1,
+          0,
+          0
+        ],
+        "sportFixed": [
+          16,
+          0.092,
+          0,
+          0
+        ],
+        "pro": [
+          16,
+          0.171,
+          0,
+          0
+        ],
+        "proFixed": [
+          18,
+          0.179,
+          2,
+          0
+        ]
+      }
+    },
+    "noTraffic": {
+      "silver": [
+        6.018,
+        4.167,
+        94.417
+      ],
+      "force": [
+        4.73,
+        3.754,
+        92.792
+      ],
+      "drive": [
+        5.921,
+        4.161,
+        93.883
+      ],
+      "driveForce": [
+        4.694,
+        3.747,
+        92.392
+      ],
+      "top": [
+        5.919,
+        4.162,
+        93.7
+      ],
+      "forceDriveTop": [
+        4.626,
+        3.741,
+        91.75
+      ],
+      "evo": [
+        4.614,
+        3.731,
+        89.383
+      ]
+    },
+    "heldOut": {
+      "all": {
+        "current": {
+          "n": 128,
+          "wins": 71,
+          "close1": 22,
+          "close3": 52,
+          "large": 9,
+          "typical": 3.671,
+          "touch": 116
+        },
+        "points": {
+          "n": 128,
+          "wins": 67,
+          "close1": 36,
+          "close3": 77,
+          "large": 6,
+          "typical": 2.271,
+          "touch": 102
+        },
+        "pace": {
+          "n": 128,
+          "wins": 51,
+          "close1": 65,
+          "close3": 124,
+          "large": 0,
+          "typical": 0.988,
+          "touch": 123
+        }
+      },
+      "fairwind": {
+        "current": {
+          "n": 32,
+          "wins": 3,
+          "close1": 4,
+          "close3": 9,
+          "large": 3,
+          "typical": 4.988,
+          "touch": 22
+        },
+        "points": {
+          "n": 32,
+          "wins": 13,
+          "close1": 2,
+          "close3": 10,
+          "large": 2,
+          "typical": 3.596,
+          "touch": 22
+        },
+        "pace": {
+          "n": 32,
+          "wins": 12,
+          "close1": 19,
+          "close3": 28,
+          "large": 0,
+          "typical": 0.783,
+          "touch": 32
+        }
+      },
+      "apex": {
+        "current": {
+          "n": 32,
+          "wins": 23,
+          "close1": 7,
+          "close3": 17,
+          "large": 1,
+          "typical": 2.737,
+          "touch": 32
+        },
+        "points": {
+          "n": 32,
+          "wins": 29,
+          "close1": 1,
+          "close3": 9,
+          "large": 4,
+          "typical": 5.771,
+          "touch": 18
+        },
+        "pace": {
+          "n": 32,
+          "wins": 21,
+          "close1": 13,
+          "close3": 32,
+          "large": 0,
+          "typical": 1.029,
+          "touch": 32
+        }
+      },
+      "hakone": {
+        "current": {
+          "n": 32,
+          "wins": 21,
+          "close1": 6,
+          "close3": 17,
+          "large": 1,
+          "typical": 2.788,
+          "touch": 30
+        },
+        "points": {
+          "n": 32,
+          "wins": 13,
+          "close1": 17,
+          "close3": 31,
+          "large": 0,
+          "typical": 0.908,
+          "touch": 32
+        },
+        "pace": {
+          "n": 32,
+          "wins": 14,
+          "close1": 15,
+          "close3": 32,
+          "large": 0,
+          "typical": 1.092,
+          "touch": 32
+        }
+      },
+      "rosso": {
+        "current": {
+          "n": 32,
+          "wins": 24,
+          "close1": 5,
+          "close3": 9,
+          "large": 4,
+          "typical": 5.05,
+          "touch": 32
+        },
+        "points": {
+          "n": 32,
+          "wins": 12,
+          "close1": 16,
+          "close3": 27,
+          "large": 0,
+          "typical": 0.967,
+          "touch": 30
+        },
+        "pace": {
+          "n": 32,
+          "wins": 4,
+          "close1": 18,
+          "close3": 32,
+          "large": 0,
+          "typical": 0.863,
+          "touch": 27
+        }
+      },
+      "club": {
+        "current": {
+          "n": 64,
+          "wins": 33,
+          "close1": 12,
+          "close3": 24,
+          "large": 4,
+          "typical": 3.65,
+          "touch": 58
+        },
+        "points": {
+          "n": 64,
+          "wins": 30,
+          "close1": 18,
+          "close3": 40,
+          "large": 2,
+          "typical": 2.308,
+          "touch": 51
+        },
+        "pace": {
+          "n": 64,
+          "wins": 19,
+          "close1": 35,
+          "close3": 64,
+          "large": 0,
+          "typical": 0.95,
+          "touch": 61
+        }
+      },
+      "expert": {
+        "current": {
+          "n": 64,
+          "wins": 38,
+          "close1": 10,
+          "close3": 28,
+          "large": 5,
+          "typical": 3.775,
+          "touch": 58
+        },
+        "points": {
+          "n": 64,
+          "wins": 37,
+          "close1": 18,
+          "close3": 37,
+          "large": 4,
+          "typical": 2.271,
+          "touch": 51
+        },
+        "pace": {
+          "n": 64,
+          "wins": 32,
+          "close1": 30,
+          "close3": 60,
+          "large": 0,
+          "typical": 1.025,
+          "touch": 62
+        }
+      }
+    },
+    "differentRivals": [
+      {
+        "fairwind": 12,
+        "apex": 12,
+        "hakone": 12,
+        "rosso": 12
+      },
+      {
+        "fairwind": 8,
+        "apex": 8,
+        "hakone": 8,
+        "rosso": 8
+      },
+      {
+        "fairwind": 8,
+        "apex": 8,
+        "hakone": 8,
+        "rosso": 8
+      }
+    ]
+  },
+  "norway-eight": {
+    "sectors": [
+      1.014,
+      1.861,
+      6.375,
+      10.544
+    ],
+    "frontWins": [
+      [
+        96,
+        92
+      ],
+      [
+        24,
+        22
+      ],
+      [
+        24,
+        23
+      ]
+    ],
+    "model": {
+      "fairwind": {
+        "base": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "sport": [
+          4,
+          0.247,
+          0,
+          2
+        ],
+        "sportFixed": [
+          8,
+          0.242,
+          2,
+          0
+        ],
+        "pro": [
+          4,
+          0.35,
+          0,
+          2
+        ],
+        "proFixed": [
+          9,
+          0.46,
+          3,
+          0
+        ]
+      },
+      "apex": {
+        "base": [
+          17,
+          0,
+          0,
+          0
+        ],
+        "sport": [
+          20,
+          0.14,
+          3,
+          0
+        ],
+        "sportFixed": [
+          19,
+          0.143,
+          2,
+          0
+        ],
+        "pro": [
+          19,
+          0.27,
+          2,
+          0
+        ],
+        "proFixed": [
+          20,
+          0.282,
+          3,
+          0
+        ]
+      }
+    },
+    "noTraffic": {
+      "silver": [
+        7.842,
+        4.646,
+        85.119
+      ],
+      "force": [
+        6.086,
+        4.125,
+        82.207
+      ],
+      "drive": [
+        6.173,
+        4.218,
+        82.066
+      ],
+      "driveForce": [
+        4.946,
+        3.803,
+        79.772
+      ],
+      "top": [
+        7.714,
+        4.641,
+        84.774
+      ],
+      "forceDriveTop": [
+        4.872,
+        3.797,
+        79.268
+      ],
+      "evo": [
+        4.82,
+        3.78,
+        75.253
+      ]
+    },
+    "heldOut": {
+      "all": {
+        "current": {
+          "n": 128,
+          "wins": 52,
+          "close1": 20,
+          "close3": 52,
+          "large": 35,
+          "typical": 4.703,
+          "touch": 76
+        },
+        "points": {
+          "n": 128,
+          "wins": 80,
+          "close1": 25,
+          "close3": 56,
+          "large": 21,
+          "typical": 4.164,
+          "touch": 89
+        },
+        "pace": {
+          "n": 128,
+          "wins": 39,
+          "close1": 62,
+          "close3": 127,
+          "large": 0,
+          "typical": 1.037,
+          "touch": 128
+        }
+      },
+      "fairwind": {
+        "current": {
+          "n": 32,
+          "wins": 5,
+          "close1": 4,
+          "close3": 10,
+          "large": 10,
+          "typical": 7.97,
+          "touch": 14
+        },
+        "points": {
+          "n": 32,
+          "wins": 19,
+          "close1": 8,
+          "close3": 16,
+          "large": 2,
+          "typical": 2.959,
+          "touch": 25
+        },
+        "pace": {
+          "n": 32,
+          "wins": 16,
+          "close1": 7,
+          "close3": 31,
+          "large": 0,
+          "typical": 1.755,
+          "touch": 32
+        }
+      },
+      "apex": {
+        "current": {
+          "n": 32,
+          "wins": 17,
+          "close1": 3,
+          "close3": 15,
+          "large": 9,
+          "typical": 3.073,
+          "touch": 18
+        },
+        "points": {
+          "n": 32,
+          "wins": 30,
+          "close1": 2,
+          "close3": 2,
+          "large": 19,
+          "typical": 10.867,
+          "touch": 6
+        },
+        "pace": {
+          "n": 32,
+          "wins": 7,
+          "close1": 14,
+          "close3": 32,
+          "large": 0,
+          "typical": 1.095,
+          "touch": 32
+        }
+      },
+      "hakone": {
+        "current": {
+          "n": 32,
+          "wins": 14,
+          "close1": 4,
+          "close3": 13,
+          "large": 6,
+          "typical": 4.265,
+          "touch": 24
+        },
+        "points": {
+          "n": 32,
+          "wins": 24,
+          "close1": 1,
+          "close3": 15,
+          "large": 0,
+          "typical": 3.665,
+          "touch": 32
+        },
+        "pace": {
+          "n": 32,
+          "wins": 12,
+          "close1": 17,
+          "close3": 32,
+          "large": 0,
+          "typical": 0.954,
+          "touch": 32
+        }
+      },
+      "rosso": {
+        "current": {
+          "n": 32,
+          "wins": 16,
+          "close1": 9,
+          "close3": 14,
+          "large": 10,
+          "typical": 3.18,
+          "touch": 20
+        },
+        "points": {
+          "n": 32,
+          "wins": 7,
+          "close1": 14,
+          "close3": 23,
+          "large": 0,
+          "typical": 1.68,
+          "touch": 26
+        },
+        "pace": {
+          "n": 32,
+          "wins": 4,
+          "close1": 24,
+          "close3": 32,
+          "large": 0,
+          "typical": 0.575,
+          "touch": 32
+        }
+      },
+      "club": {
+        "current": {
+          "n": 64,
+          "wins": 25,
+          "close1": 6,
+          "close3": 22,
+          "large": 15,
+          "typical": 4.47,
+          "touch": 40
+        },
+        "points": {
+          "n": 64,
+          "wins": 37,
+          "close1": 14,
+          "close3": 29,
+          "large": 8,
+          "typical": 4.266,
+          "touch": 44
+        },
+        "pace": {
+          "n": 64,
+          "wins": 13,
+          "close1": 27,
+          "close3": 63,
+          "large": 0,
+          "typical": 1.206,
+          "touch": 64
+        }
+      },
+      "expert": {
+        "current": {
+          "n": 64,
+          "wins": 27,
+          "close1": 14,
+          "close3": 30,
+          "large": 20,
+          "typical": 4.773,
+          "touch": 36
+        },
+        "points": {
+          "n": 64,
+          "wins": 43,
+          "close1": 11,
+          "close3": 27,
+          "large": 13,
+          "typical": 3.943,
+          "touch": 45
+        },
+        "pace": {
+          "n": 64,
+          "wins": 26,
+          "close1": 35,
+          "close3": 64,
+          "large": 0,
+          "typical": 0.864,
+          "touch": 64
+        }
+      }
+    },
+    "differentRivals": [
+      {
+        "fairwind": 16,
+        "apex": 16,
+        "hakone": 16,
+        "rosso": 16
+      },
+      {
+        "fairwind": 7,
+        "apex": 7,
+        "hakone": 7,
+        "rosso": 7
+      },
+      {
+        "fairwind": 7,
+        "apex": 7,
+        "hakone": 7,
+        "rosso": 7
+      }
+    ]
+  },
+  "grid": {
+    "starts": {
+      "n": 30,
+      "asShipped": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "sameCar": [
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          17,
+          29
+        ]
+      ]
+    },
+    "distinct": {
+      "n": 24,
+      "asShipped": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "sameCar": [
+        [
+          5,
+          4
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          15,
+          23
+        ]
+      ]
+    }
+  },
+  "names": {
+    "fairwind": "Silver S15",
+    "apex": "Evo Rally",
+    "hakone": "Hakone R34",
+    "rosso": "Rosso 40"
+  },
+  "prices": [
+    {
+      "id": "fairwind",
+      "configs": [
+        {
+          "level": 1,
+          "components": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "score": 286,
+          "credits": 0,
+          "cards": 0
+        },
+        {
+          "level": 2,
+          "components": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "score": 289,
+          "credits": 200,
+          "cards": 8
+        },
+        {
+          "level": 3,
+          "components": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "score": 293,
+          "credits": 1000,
+          "cards": 28
+        }
+      ]
+    },
+    {
+      "id": "apex",
+      "configs": [
+        {
+          "level": 1,
+          "components": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "score": 290,
+          "credits": 0,
+          "cards": 0
+        },
+        {
+          "level": 2,
+          "components": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "score": 293,
+          "credits": 600,
+          "cards": 8
+        },
+        {
+          "level": 3,
+          "components": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "score": 297,
+          "credits": 3000,
+          "cards": 28
+        }
+      ]
+    }
+  ]
+}

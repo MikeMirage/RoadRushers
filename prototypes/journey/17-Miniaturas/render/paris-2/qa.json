@@ -1,0 +1,114 @@
+{
+  "id": "paris-2",
+  "carId": "paris-2",
+  "name": "Parisienne 2",
+  "chassis": "paris-2",
+  "skin": null,
+  "paint": "#e5bd49",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        16,
+        324,
+        192
+      ],
+      "border": 3,
+      "coverage": 0.6292344173441734,
+      "bytes": 19252
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        10,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6879465385562946,
+      "bytes": 20234
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.4911616161616162,
+      "bytes": 12554
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        8,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6984324956885932,
+      "bytes": 19218
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        33,
+        7,
+        299,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.511009485094851,
+      "bytes": 17326
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        8,
+        7,
+        318,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.597330007390983,
+      "bytes": 19130
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        11,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6460489036708549,
+      "bytes": 18862
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 26,
+      "box": [
+        39,
+        7,
+        288,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6137133530426213,
+      "bytes": 14494
+    }
+  ]
+}

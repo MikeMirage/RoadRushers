@@ -1,0 +1,114 @@
+{
+  "id": "zeta-7x",
+  "carId": "zeta-7x",
+  "name": "Zeta 7X",
+  "chassis": "zeta-7x",
+  "skin": null,
+  "paint": "#db7130",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5548164572554817,
+      "bytes": 16602
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        26,
+        320,
+        183
+      ],
+      "border": 3,
+      "coverage": 0.6192411924119241,
+      "bytes": 17948
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        43,
+        320,
+        162
+      ],
+      "border": 7,
+      "coverage": 0.4710673811283567,
+      "bytes": 12378
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        22,
+        320,
+        187
+      ],
+      "border": 3,
+      "coverage": 0.6414911308203991,
+      "bytes": 17446
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        25,
+        7,
+        302,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5379095836412909,
+      "bytes": 17100
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5585581423996058,
+      "bytes": 18138
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        186
+      ],
+      "border": 7,
+      "coverage": 0.5848269278147327,
+      "bytes": 16762
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        9,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.8203683173195369,
+      "bytes": 15336
+    }
+  ]
+}

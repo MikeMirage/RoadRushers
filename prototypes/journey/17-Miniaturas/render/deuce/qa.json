@@ -1,0 +1,114 @@
+{
+  "id": "deuce",
+  "carId": "deuce",
+  "name": "Truck Classic",
+  "chassis": "classic",
+  "skin": null,
+  "paint": "#ffc225",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.5581270017245628,
+      "bytes": 16764
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        16,
+        320,
+        192
+      ],
+      "border": 3,
+      "coverage": 0.6405980537078098,
+      "bytes": 19454
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        168
+      ],
+      "border": 7,
+      "coverage": 0.4545762503079576,
+      "bytes": 12290
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        20,
+        320,
+        190
+      ],
+      "border": 3,
+      "coverage": 0.617670608524267,
+      "bytes": 17198
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        19,
+        7,
+        308,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5747413155949741,
+      "bytes": 18278
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5488112835673812,
+      "bytes": 17974
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5906935205715693,
+      "bytes": 17950
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 39,
+      "box": [
+        18,
+        7,
+        309,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7350178615422518,
+      "bytes": 13594
+    }
+  ]
+}

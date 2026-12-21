@@ -1,0 +1,114 @@
+{
+  "id": "corsa04",
+  "carId": "corsa04",
+  "name": "Corsa 04",
+  "chassis": "corsa04",
+  "skin": null,
+  "paint": "#c81525",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        324,
+        152
+      ],
+      "border": 3,
+      "coverage": 0.3262811037201281,
+      "bytes": 12332
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        55,
+        320,
+        154
+      ],
+      "border": 3,
+      "coverage": 0.3385378171963538,
+      "bytes": 12164
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        62,
+        320,
+        142
+      ],
+      "border": 7,
+      "coverage": 0.27914818920916484,
+      "bytes": 8972
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        43,
+        321,
+        167
+      ],
+      "border": 4,
+      "coverage": 0.43603720128110374,
+      "bytes": 14642
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        19,
+        7,
+        319,
+        188
+      ],
+      "border": 7,
+      "coverage": 0.4066580438531658,
+      "bytes": 16542
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        28,
+        320,
+        170
+      ],
+      "border": 3,
+      "coverage": 0.3532889874353289,
+      "bytes": 14024
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        320,
+        165
+      ],
+      "border": 7,
+      "coverage": 0.3932618871643262,
+      "bytes": 14658
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        323,
+        165
+      ],
+      "border": 4,
+      "coverage": 0.4669869425966987,
+      "bytes": 11768
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "build": "10c1e80f9e8d782fade970715fcca4e2c996a101",
+  "pairedStats": {
+    "raw": 30,
+    "uniqueSeeds": 12,
+    "conditions": 24
+  },
+  "overall": {
+    "visits": 125,
+    "starts": 672,
+    "finishes": 628,
+    "final": 16,
+    "gold": 11,
+    "due": 6,
+    "rank": 18,
+    "models": 100
+  },
+  "summary": [
+    {
+      "t": 1,
+      "pilots": 8,
+      "duels": 57,
+      "wins": 8,
+      "fujiWins": 2,
+      "fuji": 30,
+      "northWins": 6,
+      "north": 27,
+      "worst": 9,
+      "streaks": 3,
+      "quick": 49,
+      "due": 6,
+      "credits": 2132,
+      "cars": 19,
+      "final": 8,
+      "desert": 2,
+      "pairedWins": 2,
+      "paired": 30,
+      "under": 7,
+      "baseCredits": -16400,
+      "rallies": 342
+    },
+    {
+      "t": 0.75,
+      "pilots": 8,
+      "duels": 57,
+      "wins": 8,
+      "fujiWins": 2,
+      "fuji": 30,
+      "northWins": 6,
+      "north": 27,
+      "worst": 9,
+      "streaks": 3,
+      "quick": 49,
+      "due": 6,
+      "credits": 2132,
+      "cars": 19,
+      "final": 8,
+      "desert": 2,
+      "pairedWins": 2,
+      "paired": 30,
+      "under": 7,
+      "baseCredits": -16400,
+      "rallies": 342
+    },
+    {
+      "t": 0.5,
+      "pilots": 8,
+      "duels": 57,
+      "wins": 11,
+      "fujiWins": 5,
+      "fuji": 27,
+      "northWins": 6,
+      "north": 30,
+      "worst": 6,
+      "streaks": 3,
+      "quick": 44,
+      "due": 3,
+      "credits": 3032,
+      "cars": 19,
+      "final": 8,
+      "desert": 2,
+      "pairedWins": 6,
+      "paired": 30,
+      "under": 6,
+      "baseCredits": -14000,
+      "rallies": 336
+    },
+    {
+      "t": 0.25,
+      "pilots": 8,
+      "duels": 54,
+      "wins": 18,
+      "fujiWins": 12,
+      "fuji": 24,
+      "northWins": 6,
+      "north": 30,
+      "worst": 3,
+      "streaks": 0,
+      "quick": 18,
+      "due": 0,
+      "credits": 6603,
+      "cars": 19,
+      "final": 8,
+      "desert": 3,
+      "pairedWins": 14,
+      "paired": 30,
+      "under": 4,
+      "baseCredits": -7200,
+      "rallies": 314
+    },
+    {
+      "t": 0,
+      "pilots": 8,
+      "duels": 53,
+      "wins": 30,
+      "fujiWins": 23,
+      "fuji": 24,
+      "northWins": 7,
+      "north": 29,
+      "worst": 2,
+      "streaks": 0,
+      "quick": 16,
+      "due": 1,
+      "credits": 10125,
+      "cars": 19,
+      "final": 8,
+      "desert": 3,
+      "pairedWins": 29,
+      "paired": 30,
+      "under": 4,
+      "baseCredits": 2800,
+      "rallies": 317
+    }
+  ],
+  "slots": {
+    "n": 30,
+    "wins": {
+      "base": 2,
+      "swap": 5,
+      "mirror": 5,
+      "mirrorSwap": 29
+    }
+  },
+  "controls": [
+    {
+      "id": "fairwind",
+      "name": "Silver S15",
+      "rating": 286,
+      "groups": [
+        {
+          "skill": "club",
+          "fuji": 1,
+          "half": 3,
+          "quarter": 7,
+          "mirror": 0,
+          "north": 2
+        },
+        {
+          "skill": "expert",
+          "fuji": 1,
+          "half": 2,
+          "quarter": 11,
+          "mirror": 5,
+          "north": 4
+        }
+      ],
+      "fuji": 2,
+      "half": 5,
+      "quarter": 18,
+      "mirror": 5,
+      "north": 6
+    },
+    {
+      "id": "apex",
+      "name": "Evo Rally",
+      "rating": 290,
+      "groups": [
+        {
+          "skill": "club",
+          "fuji": 8,
+          "half": 10,
+          "quarter": 12,
+          "mirror": 0,
+          "north": 8
+        },
+        {
+          "skill": "expert",
+          "fuji": 8,
+          "half": 11,
+          "quarter": 12,
+          "mirror": 1,
+          "north": 9
+        }
+      ],
+      "fuji": 16,
+      "half": 21,
+      "quarter": 24,
+      "mirror": 1,
+      "north": 17
+    },
+    {
+      "id": "hakone",
+      "name": "Hakone R34",
+      "rating": 345,
+      "groups": [
+        {
+          "skill": "club",
+          "fuji": 7,
+          "half": 9,
+          "quarter": 12,
+          "mirror": 0,
+          "north": 8
+        },
+        {
+          "skill": "expert",
+          "fuji": 7,
+          "half": 11,
+          "quarter": 12,
+          "mirror": 2,
+          "north": 9
+        }
+      ],
+      "fuji": 14,
+      "half": 20,
+      "quarter": 24,
+      "mirror": 2,
+      "north": 17
+    },
+    {
+      "id": "rosso",
+      "name": "Rosso 40",
+      "rating": 429,
+      "groups": [
+        {
+          "skill": "club",
+          "fuji": 8,
+          "half": 12,
+          "quarter": 12,
+          "mirror": 0,
+          "north": 8
+        },
+        {
+          "skill": "expert",
+          "fuji": 11,
+          "half": 12,
+          "quarter": 12,
+          "mirror": 4,
+          "north": 8
+        }
+      ],
+      "fuji": 19,
+      "half": 24,
+      "quarter": 24,
+      "mirror": 4,
+      "north": 16
+    }
+  ]
+}

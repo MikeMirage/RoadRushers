@@ -1,0 +1,114 @@
+{
+  "id": "bambino",
+  "carId": "bambino",
+  "name": "Júlia QV",
+  "chassis": "julia",
+  "skin": null,
+  "paint": "#087250",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.503279748706578,
+      "bytes": 16004
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.5556633407243163,
+      "bytes": 17558
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.3986973392461197,
+      "bytes": 12060
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.5516444937176644,
+      "bytes": 15608
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        15,
+        7,
+        312,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5974993840847499,
+      "bytes": 18968
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        26,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.5014474008376447,
+      "bytes": 17228
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.5395571569352057,
+      "bytes": 16492
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        186
+      ],
+      "border": 7,
+      "coverage": 0.7075018477457502,
+      "bytes": 18458
+    }
+  ]
+}

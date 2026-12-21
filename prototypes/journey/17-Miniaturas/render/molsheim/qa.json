@@ -1,0 +1,114 @@
+{
+  "id": "molsheim",
+  "carId": "molsheim",
+  "name": "Vektor W8",
+  "chassis": "vector",
+  "skin": null,
+  "paint": "#322360",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        52,
+        320,
+        157
+      ],
+      "border": 7,
+      "coverage": 0.3863482384823848,
+      "bytes": 13432
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        50,
+        320,
+        158
+      ],
+      "border": 3,
+      "coverage": 0.410430524759793,
+      "bytes": 14010
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        59,
+        320,
+        146
+      ],
+      "border": 7,
+      "coverage": 0.32912971175166295,
+      "bytes": 10762
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        46,
+        320,
+        162
+      ],
+      "border": 4,
+      "coverage": 0.4510039418576004,
+      "bytes": 13950
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        9,
+        7,
+        318,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5555247597930525,
+      "bytes": 16972
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.41156996797240697,
+      "bytes": 15376
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.45223577235772355,
+      "bytes": 15320
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.5351379650160139,
+      "bytes": 11690
+    }
+  ]
+}

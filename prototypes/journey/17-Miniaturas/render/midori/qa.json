@@ -1,0 +1,114 @@
+{
+  "id": "midori",
+  "carId": "midori",
+  "name": "Midori NA1",
+  "chassis": "midori",
+  "skin": null,
+  "paint": "#e62f2a",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        162
+      ],
+      "border": 7,
+      "coverage": 0.4368532889874353,
+      "bytes": 14780
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        166
+      ],
+      "border": 3,
+      "coverage": 0.4751940133037694,
+      "bytes": 15870
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        150
+      ],
+      "border": 7,
+      "coverage": 0.36491438778024143,
+      "bytes": 11614
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.48697339246119736,
+      "bytes": 15240
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        16,
+        7,
+        311,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5469943335796994,
+      "bytes": 19086
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.4513580931263858,
+      "bytes": 16770
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.49416420300566644,
+      "bytes": 16776
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.6358247105198325,
+      "bytes": 13236
+    }
+  ]
+}

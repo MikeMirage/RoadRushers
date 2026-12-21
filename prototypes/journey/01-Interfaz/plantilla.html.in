@@ -1,0 +1,939 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><meta name="theme-color" content="#080e20"><title>Pocket Racing League · Prototipo de campaña</title>
+<style>
+@font-face{font-family:Barlow;font-style:italic;font-weight:800;src:url(__BARLOW__) format('woff2')}
+@font-face{font-family:DM;font-weight:400 900;src:url(__DM__) format('woff2')}
+@font-face{font-family:DM;font-weight:700 900;src:url(__BOLD__) format('woff2')}
+:root{color-scheme:dark;--sky:#94ebff;--line:#324764;--lime:#c2ff30;--dim:#b6c8e3;--red:#f41743;--pad:clamp(12px,4vw,20px);font:600 14px/1.28 DM,sans-serif;background:#050915;color:#f6f9ff}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}body{background:radial-gradient(ellipse at top,#0b2b5b,transparent 72%);overflow:hidden}svg,img{display:block;flex:none}button{cursor:pointer;font:inherit;text-align:inherit;background:none;color:inherit;border:none;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active:enabled{filter:brightness(.82)}button:disabled{cursor:default}button:focus-visible{outline:3px solid white;outline-offset:-3px}h1,h2,h3,p{margin:0}h1,h2,h3,.face{font:italic 800 25px/.99 Barlow,sans-serif;text-transform:uppercase}h1{font-size:clamp(32px,9.3vw,44px);letter-spacing:-.02em}h3{font-size:20px}small{font-size:12px;color:var(--dim)}b,strong{font-weight:800}button,small,b{font-variant-numeric:tabular-nums}span{min-width:0}.sky{color:var(--sky)}.lime{color:var(--lime)}.gold{color:#ffda73}.muted{color:var(--dim)}
+#shell{width:min(100%,480px);height:100vh;height:100dvh;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(168deg,#122849,#090f20 49%,#080d1b 94%);isolation:isolate;box-shadow:0 0 60px #0009;position:relative}
+#top{background:#0c1223;padding:calc(8px + env(safe-area-inset-top,0px)) var(--pad) 8px;display:flex;align-items:center;gap:10px;z-index:3;position:relative}
+#top:after{position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(110deg,var(--red) 0 30%,white 30% 31%,#188bff 31% 39%,#28415c 39%);content:''}
+#profile{display:flex;align-items:center;gap:8px;flex:1;min-height:48px}.prl-team{flex:none;background:var(--livery);clip-path:polygon(50% 0,100% 18%,95% 75%,50% 100%,5% 75%,0 18%);width:40px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 3px 2px #0005)}.prl-team svg{width:70%;height:70%;filter:drop-shadow(1px 1px 1px #001535)}.prl-team:has(svg){color:white}
+.driver{flex:1;max-width:178px;display:grid;gap:3px}.driver .line{font:italic 800 19px/.98 Barlow;display:flex;align-items:end;justify-content:space-between;gap:4px}.driver .line small{font:800 11px/1 DM;color:var(--sky);white-space:nowrap}.driver .license{font-size:11px;white-space:nowrap;color:#d0dcf2}
+.meter{display:block;height:5px;overflow:hidden;background:#293b58;border-radius:1px}.meter i{height:100%;display:block;background:linear-gradient(90deg,#0773ff,#69ebff);transition:width .2s}
+.wallet{display:grid;gap:3px;justify-items:end}.wallet .cash{font:italic 800 18px/1 Barlow}.cash,.prize,.mini-icon,.fee{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}.cash svg{width:19px;height:19px}.diamond{color:#cca1ff}.demo{display:grid;justify-items:center;font-size:10px;color:var(--sky);font-weight:800;gap:3px;padding:5px;border-radius:6px;border:1px solid #385471;background:#14223a;min-height:44px;min-width:44px}
+#main{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;scroll-padding-bottom:15px}#main>*{flex-shrink:0}#main::-webkit-scrollbar,.track::-webkit-scrollbar{display:none}
+#nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 0 env(safe-area-inset-bottom,0px);background:#090f1a;border-top:2px solid var(--red);position:relative;z-index:3}
+#nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:clamp(56px,8dvh,70px);font:700 clamp(11px,3vw,13px)/1.2 DM;color:#c0cfe2}#nav svg{height:24px;width:24px}#nav button[aria-current]{color:white;background:linear-gradient(165deg,#ff2348,#cc073e);box-shadow:inset 0 -4px #a00732}#nav button[aria-current]:before{content:'';height:4px;position:absolute;inset:-5px 0 auto;background:#ff2348;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}#nav sup{background:var(--lime);color:#122039;position:absolute;left:56%;top:5%;min-width:17px;line-height:17px;text-align:center;border-radius:12px;font:800 11px/17px DM}
+.tag{display:inline-flex;gap:6px;align-items:center;text-transform:uppercase;color:white;font:italic 800 15px/1 Barlow;letter-spacing:.04em;background:var(--red);padding:5px 12px 6px;box-shadow:3px 0 white,8px 0 #2787ff;transform:skewX(-8deg);width:max-content;margin-left:3px}.kicker{font:800 11px/1.2 DM;letter-spacing:.07em;text-transform:uppercase;color:var(--sky)}
+.hero{position:relative;background-size:cover;background-position:50% 53%;isolation:isolate;min-height:clamp(212px,32.5dvh,303px);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:var(--pad) var(--pad) 0}
+.hero:before,.scenery:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#07132844 0%,transparent 32%,#020818bd 71%,#0a1224 99%),linear-gradient(114deg,#06162a80 0%,transparent 70%);z-index:-1}
+.hero .sponsor{display:flex;align-items:center;gap:10px;justify-content:space-between}.sponsor small{font:italic 800 16px/1 Barlow;background:#0b1328d9;border:1px solid #ffffff76;padding:5px 8px;transform:skew(-7deg);border-radius:3px}
+.hero .bottom{display:grid;gap:12px}.headline{display:flex;gap:11px;align-items:center;text-shadow:0 2px 6px #000b}.headline img{height:clamp(58px,17vw,85px);filter:drop-shadow(0 3px 2px #0106138a);width:23%;object-fit:contain}.headline h1{font-size:clamp(32px,10vw,47px);margin-block:2px 4px}.headline p{font-size:clamp(13px,3.4vw,16px)}
+.go{display:flex;position:relative;width:100%;min-height:clamp(50px,6.7dvh,66px);clip-path:polygon(5% 0,100% 0,96% 87%,94% 100%,0 100%,0 82%,3% 11%);color:#07132a;align-items:center;justify-content:center;padding:9px 19% 11px 8%;font:italic 800 clamp(20px,5.9vw,28px)/1 Barlow;text-align:center;text-transform:uppercase;background:linear-gradient(107deg,transparent 10%,#c6ff1f 20%,transparent 38%),linear-gradient(175deg,#f5ffb9 1%,#caff2d 38%,#85ec00 93%);box-shadow:inset 0 2px white,inset 0 -5px #346900}
+.go:before,.go:after{position:absolute;content:'';inset:0 auto 0 0;width:20%;background:conic-gradient(from 90deg,#182b32a3 25%,transparent 0 50%,#182b32a3 0 75%,transparent 0) 0 0/17px 17px;mask-image:linear-gradient(90deg,black,transparent);transform:skewX(-12deg)}
+.go:after{content:'❯❯';display:grid;place-items:center;left:auto;right:-2%;width:20%;background:linear-gradient(155deg,#5ddfff,#0079ed 57%,#0539a3);mask-image:none;color:white;border-left:3px solid white;box-shadow:inset 0 2px #f1fbff,inset 0 -5px #082460;font:900 22px/1 sans-serif;letter-spacing:-3px;padding-right:3%}
+.go:disabled{background:#243650;box-shadow:none;color:#b6c8da;clip-path:none;padding:9px;border-radius:7px}.go:disabled:before,.go:disabled:after{display:none}
+.stack{padding:var(--pad);display:grid;gap:10px}.subhead{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:5px 0 0}.subhead h2{font-size:22px}.subhead small{color:var(--sky)}
+.row{width:100%;display:flex;gap:11px;align-items:center;min-height:68px;padding:10px 12px 10px 9px;border:1px solid #354b6a;border-radius:9px;background:linear-gradient(114deg,#172e50,#101e35);overflow:hidden}
+.row>.grow,.grow{flex:1;min-width:0}.row>.grow{display:grid;gap:4px}.row .label{font:800 clamp(14px,4vw,17px)/1.18 DM}.row small{display:block}.row .next{color:var(--sky)}.row img.badge,.badge{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 2px #060b16a3)}
+.row.bonus{background:radial-gradient(ellipse at 4% 50%,#80452588,transparent 52%),linear-gradient(110deg,#30243c,#141b33);border-color:#81543d}.row.bonus .prl-mark{margin-inline:3px}button.claim{background:#ffd061;border-radius:5px;min-height:44px;padding:0 12px;color:#23162a;font:italic 800 18px/1 Barlow;text-transform:uppercase}
+.row .smallCar{width:25%;height:auto;max-height:59px;object-fit:contain;filter:drop-shadow(0 4px 3px #010915ac)}.row .cash{font-weight:800;font-size:14px}.upgrade{border-color:#416e92;background:linear-gradient(105deg,#0d467c,#142743)}
+.progress{display:flex;gap:4px;width:100%;height:6px}.progress i{flex:1;background:#3d5678;transform:skewX(-12deg)}.progress i.ok{background:var(--lime)}
+.outline,.danger,.plain{width:100%;min-height:45px;text-align:center;border:1px solid #436487;color:#cdf4ff;background:#142b48;border-radius:7px;font-weight:800;padding:6px 9px}.plain{background:transparent;border:none}.danger{color:#ffb6c1;border-color:#a53e58;background:#471a2a}.outline svg{display:inline;vertical-align:middle;margin-right:6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0a1326;border-bottom:1px solid #2a405d;position:sticky;top:0;z-index:2;padding:4px 9px 0}
+.tabs button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;color:#aac2df;font:italic 800 clamp(17px,4.8vw,22px)/1 Barlow;text-transform:uppercase;border-bottom:3px solid transparent}.tabs button.on{color:white;border-color:var(--lime);background:linear-gradient(transparent,#3b627647)}.tabs button i{width:7px;height:7px;background:var(--lime);border-radius:100%}
+.title{display:grid;gap:7px}.title p{color:#cbdbef;font-size:13px}.title .progress{height:8px}.daily{display:grid;gap:8px}.daily .row{padding:0 10px 0 0;min-height:74px;gap:9px}.daily .pic{width:24%;align-self:stretch;position:relative;background-position:center;background-size:cover;display:grid;place-items:end start;clip-path:polygon(0 0,100% 0,85% 100%,0 100%)}.pic span{background:#091629db;width:40px;height:35px;display:grid;place-items:center;border-top-right-radius:9px}
+.daily .row .fee{display:grid;text-align:right;justify-items:end;gap:4px}.daily .row .cash{font-size:13px}.daily .done{background:#111e35;border-color:#233956}.daily .done .pic{opacity:.56}.daily .done .label{color:#bbd1e8}.daily .done .fee{color:var(--lime);display:flex;align-items:center}.daily .row small{font-size:clamp(11px,3vw,13px)}
+.round{height:44px;width:44px;display:grid;place-items:center;background:#071634bd;border:1px solid #688fba;border-radius:50%}
+.costs{display:flex;gap:11px;padding:10px 0;border-block:1px solid #7193bb5e}.costs>span{flex:1;display:grid;gap:5px}.costs>span+span{flex:1.45;border-left:1px solid #7193bb55;padding-left:12px}.costs strong{font:italic 800 21px/1 Barlow;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.costs .cash{color:#ffda73}.costs small{font:800 11px/1.25 DM;letter-spacing:.04em;text-transform:uppercase}
+.flank{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scenery{display:flex;flex-direction:column;justify-content:end;position:relative;min-height:clamp(140px,25dvh,215px);background-size:cover;background-position:center;padding:var(--pad);isolation:isolate}.scenery h1{margin:8px 0 5px}.scenery:before{background:linear-gradient(0deg,#091122 1%,#050c26cf 24%,transparent 100%)}
+dialog{color:white;box-sizing:border-box;margin:auto auto max(0px,calc(env(safe-area-inset-bottom,0px)));padding:0;width:min(100%,480px);max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 14px);overflow:auto;background:linear-gradient(160deg,#193759 0%,#0c1830 50%,#0b1323);border:none;box-shadow:0 -6px 42px #04091889;border-radius:18px 18px 0 0;overscroll-behavior:contain}
+dialog::backdrop{background:#00091cc7;backdrop-filter:blur(3px)}dialog .sheet{padding:14px var(--pad) max(17px,env(safe-area-inset-bottom));display:grid;gap:13px;border-top:1px solid #648dc4}
+.sheet h2{font-size:28px}.sheet p{color:#cfdef5;line-height:1.42}.sheet .round{background:#111f37;border:1px solid #537295;border-radius:8px}
+.preview-img{width:100%;height:clamp(95px,21dvh,188px);object-fit:cover;border-radius:9px}.preview-img.car{object-fit:contain;filter:drop-shadow(0 8px 6px #0007)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid2 .outline{padding:8px}.stack .row>svg,.sheet .row>svg{flex:none}.sold{opacity:.7}
+#toast{position:absolute;bottom:calc(clamp(56px,8dvh,70px) + env(safe-area-inset-bottom) + 10px);left:var(--pad);right:var(--pad);z-index:5;pointer-events:none;text-align:center}#toast:not(:empty){padding:12px 9px;background:#dcff93;color:#071b19;border-radius:7px;font-weight:800;box-shadow:0 5px 12px #0007}
+@media(max-width:355px),(max-height:640px){#top{gap:6px;padding-block:calc(4px + env(safe-area-inset-top,0px)) 5px}.driver .license{font-size:10px}.prl-team{width:32px;height:36px}.driver .line{font-size:17px}.driver .line small{font-size:10px}.wallet .cash{font-size:16px}.stack{gap:7px;padding-block:10px}.row{min-height:59px;padding-block:7px;gap:8px}.row .label{font-size:14px}.row .badge{width:37px;height:37px}.daily .row{min-height:59px}.daily .row .fee .cash{font-size:12px}.daily .row small{font-size:11px}.poster-body{gap:7px}.poster-head{padding:5px 8px}.costs{padding:7px 0}.costs strong{font-size:19px}.poster .go{font-size:19px}.poster-actions .leave{padding-inline:9px}.hero{min-height:183px}.hero .bottom{gap:6px}.tabs button{min-height:45px}.driver{gap:2px}.sheet{font-size:13px}.sheet h2{font-size:25px}}
+@media (min-width:600px){#shell{border-inline:1px solid #243958}body:before{content:'POCKET RACING LEAGUE';font:italic 800 clamp(46px,9vw,140px)/1 Barlow;position:fixed;top:36%;left:0;color:#b9d8ff08;transform:rotate(-9deg);white-space:nowrap;pointer-events:none}}
+@media(prefers-reduced-motion:no-preference){.stack,.hero,dialog[open]{animation:arrive .19s ease-out both}@keyframes arrive{from{opacity:.42;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}}
+
+.poster-head.fixed{justify-content:center;padding-block:17px}
+.profile-hero{isolation:isolate;background-size:cover;background-position:center;position:relative;border-radius:9px;overflow:hidden;display:grid;gap:8px;padding:15px;border:1px solid #527096}.profile-hero:before{content:'';inset:0;position:absolute;background:linear-gradient(95deg,#06182aef 4%,#031636a4 80%),linear-gradient(0deg,#06172cdc,transparent);z-index:-1}
+.profile-hero .meter{height:9px}.profile-hero .meter i{background:linear-gradient(90deg,#51aaff,#9dfff5)}.profile-hero small{color:#edf6ff}.profile-hero strong{font:italic 800 22px/1 Barlow}.profile-hero .flank{align-items:end}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}.totals div{display:grid;gap:4px;border-right:1px solid #436389}.totals div:last-child{border:0}.totals b{font:italic 800 28px/1 Barlow}.teamchange{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.teamchange button{display:grid;justify-items:center;gap:8px;padding:12px 3px}.teamchange .prl-team{width:55px;height:58px}.teamchange [aria-pressed=true]{border-color:var(--lime);background:#244150;color:var(--lime)}.teamchange button svg{margin:0}
+.sheet:has(.profile-hero){gap:10px}.sheet .team-row>.prl-team{width:49px;height:50px}.team-row .outline{width:auto;font-size:12px;max-width:39%}.profile-links{display:grid;gap:7px}.history-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #385374;gap:8px;padding:10px 0}.history-row>span{display:grid;gap:5px}.history-row>span:last-child{text-align:right}.history-row strong{color:var(--sky)}.history-row small{font-size:12px}.profile-links .row{min-height:63px}.profile-links .smallCar{width:53px}.sheet h2{line-height:1.08}
+@media(max-width:355px),(max-height:640px){.sheet:has(.profile-hero){gap:7px}.profile-hero{gap:6px;padding:10px}.profile-hero strong{font-size:20px}.profile-links .row{min-height:54px}.profile-links .row small{font-size:11px}.totals b{font-size:23px}.team-row .outline{font-size:11px;padding:5px}}
+
+.shelf{position:relative;isolation:isolate;display:flex;flex-direction:column;height:calc(100% - 53px);min-height:396px;overflow:hidden;--left:clamp(25px,8.5vw,41px);--gap:9px;--tint:#ffa958;--shade:#213451}
+.shelf:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 52% 38%,color-mix(in srgb,var(--tint) 25%,#0c1934),#091022 82%);z-index:-1}
+.track{flex:1;display:flex;align-items:stretch;gap:var(--gap);overflow:auto hidden;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;cursor:grab;user-select:none;min-height:0;touch-action:pan-x pan-y pinch-zoom;padding-top:clamp(7px,1.6dvh,15px);padding-bottom:2px}
+.track:before,.track:after{display:block;flex:none;content:'';width:calc(var(--left) - var(--gap))}
+.track.dragging{scroll-snap-type:none;cursor:grabbing}.track.dragging *{pointer-events:none}
+.shelf.pinned{--left:var(--pad)}.pinned .track{padding-bottom:var(--pad);cursor:default;overflow-x:hidden}
+.poster{--in:clamp(9px,3.45vw,17px);width:calc(100% - var(--left)*2);flex:none;scroll-snap-align:center;scroll-snap-stop:always;isolation:isolate;border-radius:15px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#0c1c35;box-shadow:0 6px 14px #0207148f,0 0 0 1px #b9d7fb41;transition:opacity .2s,transform .22s ease}
+.poster:before{content:'';position:absolute;inset:0;border-radius:inherit;border:1px solid #fff4;border-top:2px solid #ffffffa3;z-index:6;pointer-events:none}
+.poster:not(.current){opacity:.79;transform:scaleY(.932);cursor:pointer}.poster:not(.current)>*{pointer-events:none}
+.poster-stage{position:relative;isolation:isolate;flex:1 1 0;min-height:0;display:flex;align-items:start;background-color:var(--shade);background-position:50% 62%;background-size:cover;overflow:hidden}
+.poster-stage:before,.poster-stage:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1}
+.poster-stage:before{background:linear-gradient(145deg,#030d25a0 0%,#0d20343a 42%,transparent 62%),linear-gradient(0deg,#07162e 0%,#09204048 22%,transparent 53%),radial-gradient(ellipse at 80% 24%,#fff5 2%,transparent 34%)}
+.poster-stage:after{background:linear-gradient(168deg,transparent 51%,color-mix(in srgb,var(--tint) 40%,transparent) 91%,transparent 91.4%),radial-gradient(ellipse at 40% 0%,var(--tint),transparent 65%);mix-blend-mode:soft-light}
+.cup-title{position:absolute;inset:clamp(12px,2.6dvh,22px) auto auto var(--in);z-index:3;width:58%;text-shadow:0 2px 4px #06152f,0 2px 12px #06152f77;pointer-events:none}
+.cup-title .tag{font-size:clamp(13px,4vw,18px);padding:5px 11px 6px;margin:0 0 5px 3px;text-shadow:none}
+.cup-title h1{font-size:clamp(33px,10.7vw,50px);letter-spacing:-.018em;line-height:1.02;margin:0 0 6px;white-space:normal}
+.cup-title p{font-size:clamp(12px,3.25vw,15px);line-height:1.3;text-shadow:0 1px 6px #061132,0 1px 2px #000}.cup-title .stage-status{display:block;color:#f2ff99;margin-top:5px;font-size:12px}
+.poster-crest{position:absolute;aspect-ratio:1;width:53%;right:-3%;top:6.5%;max-height:62%;max-width:65%;z-index:2;filter:drop-shadow(0 9px 7px #0b14295c);pointer-events:none}
+.poster-crest:before{content:'';position:absolute;inset:-12%;background:radial-gradient(closest-side,#fffff6d4,color-mix(in srgb,var(--tint) 55%,transparent) 35%,transparent 95%);mix-blend-mode:screen}
+.poster-crest img,.poster-crest canvas{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.poster-crest canvas[data-emblema]+img{visibility:hidden}.poster-crest img{filter:drop-shadow(0 3px 1px #202034) drop-shadow(0 3px 6px #150a1170)}
+.trophy-car{position:absolute;display:grid;place-items:center;width:96%;height:51%;bottom:.5%;left:2%;z-index:2;pointer-events:none}
+.trophy-car:before{content:'';position:absolute;bottom:7%;left:11%;width:80%;height:31%;transform:rotate(-6deg);background:radial-gradient(closest-side,#01071de8,#010a20bb 36%,transparent 94%);filter:blur(3px)}
+.trophy-car img{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;filter:drop-shadow(0 8px 4px #0107129c)}
+.no-car .poster-crest{width:67%;max-width:73%;max-height:65%;right:auto;left:50%;top:auto;bottom:4%;transform:translateX(-50%)}
+.no-car .cup-title{width:96%}.no-car .cup-title h1{font-size:clamp(30px,9vw,44px)}
+.poster-body{position:relative;margin-top:-1px;padding:0 var(--in) var(--in);display:grid;gap:clamp(7px,1.3dvh,12px);background:linear-gradient(0deg,#0c1831,#07162e)}
+.car-award{display:flex;align-items:center;gap:9px;min-height:43px;position:relative;color:white}
+.car-award strong{font:italic 800 clamp(21px,6.3vw,30px)/1 Barlow;text-transform:uppercase;display:block}.car-award small{font-size:11px;display:block;color:#b8d2ef}
+.car-award>span:last-child{color:var(--sky);font:italic 800 clamp(17px,5.2vw,24px)/1 Barlow;white-space:nowrap;margin-left:auto}
+.receipt{display:grid;grid-template-columns:38% 62%;isolation:isolate;position:relative;align-items:center;border-radius:8px;overflow:hidden;background:linear-gradient(130deg,#243f63,#182d4a);box-shadow:inset 0 0 0 1px #577598}
+.receipt:before{position:absolute;content:'';inset:0 0 0 33%;background:linear-gradient(157deg,#ffefab,#ffc248 55%,#ff9e1e);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 2px #fff4d4,inset 0 -3px #cc7011;z-index:-1}
+.receipt>div{padding:10px 7px 10px 10px;display:grid;gap:3px;min-width:0}.receipt>div:last-child{color:#25170a;padding-left:8%}.receipt small{font:800 clamp(10px,2.9vw,12px)/1.16 DM;text-transform:uppercase;letter-spacing:.03em;color:inherit;display:flex;align-items:center;gap:5px}
+.receipt .cost{font:italic 800 clamp(21px,5.9vw,29px)/1 Barlow;white-space:nowrap}.receipt .purse{font:italic 800 clamp(28px,8.5vw,39px)/1 Barlow;letter-spacing:-.01em;white-space:nowrap}.receipt .times{background:#39200b;color:#ffe486;display:inline-flex;padding:1px 5px 2px;transform:skew(-9deg);font:italic 800 14px/1 Barlow}.receipt .net{font:800 clamp(11px,3vw,13px)/1.12 DM;color:#502700}
+.poster-actions{display:flex;align-items:center;gap:7px}.poster-actions .leave{width:auto;padding-inline:11px}.poster .go{font-size:clamp(20px,5.6vw,27px)}.poster .go:disabled{color:white;background:#1e3352;font-size:clamp(16px,4.6vw,21px);gap:7px;flex-direction:row}
+.rail-pager{flex:none;height:clamp(44px,6.6dvh,60px);display:flex;justify-content:center;align-items:center;gap:8px}
+.rail-pager button{width:49px;height:44px;display:grid;place-items:center;color:var(--sky)}.rail-pager button:disabled{color:#435774}.rail-pager .prev svg{transform:rotate(180deg)}
+.rail-pager .slide-pos{display:flex;align-items:center;gap:4px;font:italic 800 16px/1 Barlow;color:#e7effe}
+.slide-pos i{width:clamp(7px,2.1vw,10px);height:6px;display:inline-flex;transform:skew(-20deg);background:#57698a;border-radius:1px}.slide-pos i.active{background:var(--lime);box-shadow:0 0 10px #abed1a66;width:22px}.slide-pos b{display:block;min-width:24px}.slide-pos b:last-child{text-align:right}
+.sheet .receipt{margin-top:2px}.sheet .car-award{min-height:58px}.sheet .car-award .smallCar{width:81px}
+@media(max-height:730px){.receipt>div{padding-block:7px}.receipt .purse{font-size:28px}.car-award{min-height:36px}.poster-body{gap:7px;padding-bottom:9px}.cup-title{top:12px}.rail-pager{height:44px}.track{padding-top:8px}.poster-crest{width:auto;height:56%;top:1%;right:1%}.cup-title h1{font-size:clamp(31px,9vw,42px)}.poster .go{min-height:45px}.car-award strong{font-size:21px}}
+@media(max-width:355px),(max-height:640px){.shelf{height:calc(100% - 50px)}.poster{--in:9px}.poster-body{gap:6px}.receipt>div{padding:6px 4px 7px 8px;gap:2px}.receipt .cost{font-size:20px}.receipt .purse{font-size:25px}.receipt .times{font-size:12px}.car-award{gap:5px;min-height:35px}.car-award strong{font-size:20px}.car-award small{font-size:10px}.poster-actions .leave{font-size:12px;padding-inline:7px}.poster .go{font-size:19px}.poster .go:disabled{font-size:16px}}
+@media(max-height:640px){.poster-crest{width:auto;height:55%;top:0;right:1%}.cup-title{top:9px;width:63%}.cup-title h1{margin-bottom:3px;font-size:31px}.cup-title .tag{font-size:12px;padding:3px 9px 4px;margin-bottom:3px}.cup-title p{font-size:11px}.trophy-car{height:54%;bottom:-3%}.no-car .poster-crest{height:51%;bottom:2%;top:auto}.no-car .cup-title h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.poster,.meter i{transition:none}}
+
+#nav{grid-template-columns:repeat(4,minmax(0,1fr))}#nav .home-nav[aria-current]{box-shadow:inset 0 -5px #a00732}#nav .home-nav:not([aria-current]){color:white;background:linear-gradient(0deg,#70243952,transparent)}#nav .home-nav:not([aria-current]) span:first-child{color:#ff5679}
+.demo-cups{display:block;font-size:10px;line-height:1;color:var(--lime);font-weight:800}.shelf-demo{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px;background:#11203b;color:#bee9ff;font-size:11px}.shelf:has(.shelf-demo){min-height:403px}.shelf-demo b{color:var(--lime);text-transform:uppercase}
+a.garage-link{text-decoration:none;display:grid;align-items:center;justify-content:center;gap:4px}.garage-link small{display:block;font-weight:600}
+
+.pilot-grade{display:flex;align-items:center;gap:4px;line-height:1;font-size:12px;color:#ecf5ff}.rank-badge{width:21px;height:21px;object-fit:contain}.grade-line{display:flex;align-items:center;gap:9px}.grade-line>span{display:grid;gap:4px;flex:1}.grade-line>span strong{font-size:24px}.grade-line .rank-badge{height:53px;width:53px;filter:drop-shadow(0 3px 5px #01091b)}
+@media(max-width:355px),(max-height:640px){.pilot-grade{font-size:11px}.driver .rank-badge{height:17px;width:17px}.grade-line .rank-badge{height:42px;width:42px}.grade-line strong,.grade-line>span strong{font-size:19px}}
+
+.racing-poster{background:var(--ink)}
+.racing-poster:before,.racing-poster:after{display:none}
+.cup-art{position:absolute;inset:0;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 87% 43%,var(--light) 0,transparent 44%),linear-gradient(138deg,var(--ink) 0,var(--paint) 58%,var(--ink) 100%);pointer-events:none}
+.cup-art .mural{position:absolute;height:94%;width:auto;left:-27%;top:-5%;transform:rotate(-13deg);opacity:.48;mix-blend-mode:luminosity;filter:grayscale(1) contrast(1.2);mask-image:linear-gradient(130deg,#000 40%,transparent 97%)}
+.cup-art:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(174deg,#06143570,transparent 53%),linear-gradient(119deg,var(--ink) -4%,transparent 59%);opacity:.89}
+.sash{position:absolute;inset:0;background:linear-gradient(124deg,transparent 42%,#ffffff3d 42.1%,#ffffff3d 42.35%,transparent 42.45%,transparent 44%,var(--accent) 44.1%,var(--accent) 48%,#f8ffff 48.1%,#f8ffff 49%,transparent 49.1%,transparent 50%,#ffffffa1 50.1%,#ffffffa1 50.5%,transparent 50.6%,transparent 61%,#ffffff60 61.1%,#ffffff60 61.4%,transparent 61.5%);opacity:.98}
+.checks{position:absolute;width:59%;height:60%;right:-23%;top:-15%;transform:skewX(-25deg) rotate(5deg);background:conic-gradient(#fff5 25%,transparent 25% 50%,#fff5 50% 75%,transparent 75%) 0 0/26px 26px;mask-image:linear-gradient(180deg,#000,transparent 93%)}
+.podium-floor{position:absolute;inset:47% 0 0;background:linear-gradient(173deg,transparent 0 9.2%,#ffffff90 9.4% 9.7%,transparent 10%),linear-gradient(0deg,#07162e,transparent 30%),linear-gradient(155deg,var(--ink),var(--paint) 47%,#101d3e 85%);clip-path:polygon(0 25%,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 36px #0b15372c;z-index:2}
+.podium-floor:before{content:'';position:absolute;inset:0;background:linear-gradient(153deg,transparent 41%,#fff6 41.1% 41.5%,transparent 41.6% 44%,var(--accent) 44.1% 50%,#ffffffb5 50.1% 51.4%,transparent 51.5%),radial-gradient(ellipse 73% 59% at 28% 30%,var(--light),transparent);mask-image:linear-gradient(#000,transparent 95%)}
+.podium-floor:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(172deg,#ffffff19 0 1px,transparent 1.2px 26px);mask-image:linear-gradient(#000,transparent)}
+.racing-poster .cup-title{text-shadow:0 3px 0 #06163347,0 3px 11px #10082c66}
+.racing-poster .cup-title h1{font-size:clamp(34px,10.9vw,52px);letter-spacing:-.025em;margin-top:7px}.racing-poster .cup-title p{font-weight:800;text-shadow:0 2px 4px #0009}
+.round-marker{display:flex;align-items:center;gap:0;font:italic 800 clamp(14px,4vw,18px)/1 Barlow;text-transform:uppercase;letter-spacing:.06em;transform:skew(-9deg);width:max-content;margin-left:3px;text-shadow:none;white-space:nowrap}
+.round-marker b,.round-marker span,.round-marker i{padding:4px 7px 5px;color:#07132d;background:#f2f7ff}
+.round-marker span{background:#07132d;color:white;padding-inline:6px;box-shadow:3px 0 var(--accent)}
+.round-marker i{font-size:12px;color:white;background:#081428ae;margin-left:4px}
+.racing-poster .poster-crest{position:absolute;z-index:2;top:1%;right:1%;width:auto;height:51%;max-height:53%;max-width:54%;filter:drop-shadow(0 6px 7px #020d2c4f)}
+.racing-poster .poster-crest:before{inset:7% -6% -6%;background:radial-gradient(closest-side,var(--light),transparent);opacity:.62}
+.racing-poster .poster-crest:after{position:absolute;content:'';inset:auto 3% -3%;height:12.5%;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,#0d163f 18%,#0b1a37aa 27%,var(--paint) 66%,var(--light) 94%,#fff 100%);box-shadow:0 2px 0 var(--paint),0 5px 0 var(--ink),0 8px 0 #071737,0 13px 12px #07173788}
+.racing-poster .trophy-car{width:96%;left:-2.5%;height:54%;bottom:-.3%}
+.racing-poster .trophy-car:before{background:radial-gradient(closest-side,#031328f5 8%,#061633bf 49%,transparent 94%);transform:rotate(-9deg);bottom:5%;left:8%;width:86%;height:27%}
+.racing-poster .trophy-car img{filter:drop-shadow(0 9px 5px #07112e77)}
+.no-car .racing-poster .poster-crest{height:62%;width:auto;max-height:68%;max-width:72%;top:auto;bottom:7%;left:52%}
+@media(max-height:730px){.racing-poster .cup-title h1{font-size:clamp(30px,9vw,44px)}.round-marker{font-size:13px}.racing-poster .poster-crest{right:2.5%}.racing-poster .trophy-car{left:-2.5%}}
+@media(max-height:640px){.round-marker{font-size:12px}.round-marker b,.round-marker i,.round-marker span{padding:3px 6px 4px}.round-marker i{font-size:10px}.racing-poster .cup-title h1{font-size:30px;margin-top:4px}.racing-poster .trophy-car{height:59%;bottom:-3%}.racing-poster .poster-crest{height:48%;top:3.5%;right:4%}.cup-art .mural{left:-13%;height:108%}.no-car .racing-poster .poster-crest{height:54%;bottom:5%}}
+
+.daily-board .title{gap:8px}.daily-board .title h1{font-size:clamp(27px,8.2vw,35px)}
+.daily-board .subhead{align-items:end;margin:0}.daily-board .title .kicker{font-size:11px;display:block;margin:0 0 3px}
+.daily .daily-race.row{--tone:#219eeb;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) max-content;gap:6px;padding:5px 11px 6px 8px;position:relative;isolation:isolate;min-height:clamp(80px,11.2dvh,102px);background:linear-gradient(120deg,#1e385f 0%,#122942 59%,#10213d 100%);overflow:hidden}
+.daily .row.duel{--tone:#f32955}.daily .row.clock{--tone:#eb4496}
+.daily-race:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,color-mix(in srgb,var(--tone) 24%,#142945),#142e4c 44%,#94deff30 44.2%,#94deff30 44.4%,transparent 44.5%);border-left:3px solid var(--tone)}
+.day-type,.day-place{display:grid;grid-template-rows:38px 37px;align-items:center;justify-items:center;text-align:center;align-content:center}
+.day-type{padding-right:5px}.mode-name,.day-env{display:inline-flex;justify-content:center;align-items:center;gap:5px;color:white;line-height:1}
+.mode-name b{font:italic 800 clamp(17px,4.9vw,23px)/1 Barlow;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 2px #0006}
+.mode-name .chrono-seal{width:35px;height:35px;object-fit:contain;filter:drop-shadow(0 2px 1px #06163070)}
+.vs-seal{display:grid;place-items:center;width:32px;height:29px;position:relative;isolation:isolate;font:italic 800 22px/1 Barlow;color:white;text-shadow:1px 2px #0f1c38;letter-spacing:-.06em}
+.vs-seal:before{content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(8% 15%,93% 0,95% 68%,49% 100%,3% 75%);background:linear-gradient(114deg,#ff2b4f 0 46%,white 46.5% 52.5%,#1378df 53%)}
+.day-env b{font-size:clamp(12px,3.4vw,15px)}.day-env svg{width:clamp(29px,8.4vw,39px);height:auto;filter:drop-shadow(0 2px 2px #03102988)}
+.daily .row .day-place small{color:#d4e6fc;line-height:1.16;font-size:clamp(11px,3.05vw,13px);text-wrap:balance;overflow-wrap:anywhere}
+.daily .daily-race.row .fee{min-width:54px;color:#ffd568;gap:6px;display:grid;justify-items:end}.daily-race.row .fee .cash{font:italic 800 clamp(16px,4.4vw,21px)/1 Barlow;gap:3px}
+.daily-race.row .fee small{color:var(--sky);font-weight:800}.daily-race.done .fee small{color:var(--lime)}
+.daily-race.done .day-type,.daily-race.done .day-place{opacity:.67}.daily .row.done:before{opacity:.48}
+.mini-field{display:flex;align-items:center;justify-content:center;isolation:isolate;width:100%;gap:1px}
+.mini-entrant{display:block;position:relative;flex:0 1 52px;min-width:0;max-width:58px;line-height:1}
+.cars-4:not(.full-field) .mini-entrant{flex:0 0 28%}.cars-4:not(.full-field) .mini-entrant+.mini-entrant{margin-left:-4%}
+.daily-paint{display:block;position:relative;aspect-ratio:416/250;width:100%;filter:drop-shadow(0 3px 2px #030a208a)}
+.mini-model{position:absolute;inset:0;width:100%;height:100%}
+
+.mini-entrant b{position:absolute;right:-2px;bottom:-3px;color:#08162a;background:var(--lime);font:italic 800 10px/1 Barlow;padding:1px 4px 2px;border-radius:3px;text-transform:uppercase;box-shadow:0 1px 2px #080b1b88}
+.full-field{gap:6px;padding-block:4px 6px}.full-field .mini-entrant{max-width:117px;flex-basis:110px}.full-field .mini-entrant b{font-size:13px;bottom:-5px}.full-field .cpu b{background:#224d7c;color:white}
+.daily-preview .prl-destino{flex:none}.daily-preview{display:flex;align-items:center;gap:8px}.daily-preview small{display:block;margin:3px 0}
+@media(max-height:710px),(max-width:355px){
+ .daily-board{gap:7px}.daily-board .title{gap:5px}.daily-board .title h1{font-size:24px}.daily-board .title p{font-size:11px}.daily-board .title .kicker{font-size:10px}.daily-board .title .progress{height:5px}
+ .daily{gap:5px}.daily .daily-race.row{min-height:66px;gap:3px;padding:3px 7px}
+ .day-type,.day-place{grid-template-rows:30px 30px}.mode-name,.day-env{gap:3px}
+ .mode-name .chrono-seal{width:28px;height:28px}.mode-name>span{max-width:27px;max-height:27px}.mode-name b{font-size:16px}.vs-seal{width:26px;height:25px;font-size:19px}
+ .day-env b{font-size:12px}.day-env svg{width:26px}.daily .row .day-place small{font-size:10.7px}
+ .daily .daily-race.row .fee{min-width:50px}.daily .daily-race.row .fee .cash{font-size:15px;gap:2px}.daily-race .cash>span{max-width:15px;max-height:15px}.daily .row .fee small{font-size:11px}
+ .mini-entrant{max-width:44px}.mini-entrant b{font-size:9px;bottom:-4px}
+}
+
+.chrono-seal{width:35px;height:35px;object-fit:contain}.poster-stage:not(.racing-poster):before{background:linear-gradient(125deg,#031033bb,transparent 51%),linear-gradient(0deg,#07162e,transparent 21%)}
+.poster-stage:not(.racing-poster):after{opacity:.14}
+
+.cars-4:not(.full-field){gap:0}.cars-4:not(.full-field) .mini-entrant{flex-basis:27.5%}.cars-4:not(.full-field) .mini-entrant.mine b{right:0}
+@media(max-height:615px){
+ .daily-board{padding-top:6px;gap:6px}.daily-board .title .subhead{align-items:center}.daily-board .title .subhead>div{display:flex;align-items:center;gap:7px}
+ .daily-board .title .kicker{font-size:12px;margin:0}.daily-board .title h1{font-size:17px;line-height:1.08;color:white}
+ .daily-board .title p{display:none}.daily-board .daily{gap:4px}.daily-board .daily-race.row{min-height:65px;padding-block:2px}
+ .daily-board .title .subhead .sky{font-size:12px}
+}
+
+.event-panel{--accent:#73dcff;--paddock:#196fad;background:radial-gradient(at 72% 0%,#1d3a60aa,transparent 55%),linear-gradient(#0e1c36,#0b1427);display:flex;flex-direction:column;gap:clamp(10px,1.7dvh,16px);min-height:calc(100% - 53px);padding-bottom:var(--pad)}
+.event-panel>*:not(.official-head){margin-inline:var(--pad)}
+.official-head{isolation:isolate;overflow:hidden;position:relative;display:flex;align-items:center;gap:10px;min-height:clamp(68px,10.5dvh,98px);padding:9px var(--pad);background:linear-gradient(122deg,var(--paddock),#0c1e3c 61%,#081631);border-bottom:1px solid #719bc35e}
+.official-head:before,.official-head:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+.official-head:before{background:linear-gradient(117deg,transparent 54%,#ffffff2b 54.1% 54.5%,transparent 54.6% 57%,var(--accent) 57.1% 60%,#ecf8ffbb 60.1% 60.6%,transparent 60.7%);opacity:.35}
+.official-head:after{background:conic-gradient(#fff2 25%,transparent 25% 50%,#fff2 50% 75%,transparent 75%) 0 0/21px 21px;transform:skewX(-16deg) translateX(17px);mask-image:linear-gradient(88deg,black,transparent 69%);opacity:.58}
+.official-head>.badge{width:clamp(40px,13.5vw,65px);height:auto;aspect-ratio:1}
+.meet-title{flex:1;display:grid;gap:5px;text-shadow:0 1px 5px #0d1432}
+.meet-title h1{font-size:clamp(24px,7.4vw,36px);line-height:.96}
+.meet-title h1.long-title{font-size:clamp(21px,6.2vw,29px)}
+.meet-title small{font-size:11px;line-height:1.15;color:#e0f9ff;text-transform:uppercase;font-weight:800;letter-spacing:.035em}
+.official-head .prl-patrocinador{color:white;display:block;flex:none;width:clamp(78px,23.4vw,105px);height:auto;filter:drop-shadow(0 1px 4px #050e21)}
+.meet-route{display:grid;gap:8px}
+.stage-rail{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));isolation:isolate}
+.stage-rail .stage-tab{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;min-height:51px;gap:4px;--span:32px;--y:17px;border-radius:7px;padding:1px 0 3px;min-width:0}
+.stage-tab:not(:last-child):after{content:'';position:absolute;top:var(--y);margin-top:-1.5px;left:50%;height:3px;width:100%;background:#3a5274;z-index:-1}
+.stage-tab.done:not(:last-child):after{background:linear-gradient(90deg,#2999fc,#80e5fe)}
+.stage-tab.done:has(+.future):after{background:#3a5274}
+.stage-tab.done:has(+.now):after{background:linear-gradient(90deg,#459cff,#82e8ff 48%,#bdff38)}
+.stage-tab strong{color:#91aace;font:italic 800 17px/1 Barlow;background:#10223c;box-shadow:0 0 0 4px #0e1b32,inset 0 0 0 2px #476486;width:var(--span);height:var(--span);display:flex;align-items:center;justify-content:center;border-radius:50%}
+.stage-tab small{font:800 11px/1.12 DM;color:#98afc9;white-space:nowrap}
+.stage-tab.done strong{background:linear-gradient(160deg,#25568a,#10233e);color:#fff;box-shadow:0 0 0 3px #0e1b32,inset 0 0 0 2px #62c6ff}
+.stage-tab.done small{color:#d2ebff}.stage-tab.now small{color:var(--lime)}
+.stage-tab.done .victory{color:#ffe67f;background:linear-gradient(145deg,#845115,#241718);box-shadow:0 0 0 3px #0e1b32,inset 0 0 0 2px #ffbe40}
+.stage-tab.now strong{background:#152d39;box-shadow:0 0 0 3px #233f37,0 0 12px #caff2f4a,inset 0 0 0 2px var(--lime)}
+.stage-tab.now strong:before{content:'';width:44%;height:44%;border-radius:50%;background:var(--lime)}
+.stage-tab.future strong{width:49%;max-width:var(--span);padding:0;box-shadow:none;background:transparent;position:relative}
+.stage-tab.future strong:before{content:'';width:58%;aspect-ratio:1;border-radius:50%;background:#132744;box-shadow:0 0 0 4px #0e1b32,inset 0 0 0 2px #58708f}
+.stage-stats{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#d4e8ff}
+.stage-stats b{color:var(--lime);font-weight:800}
+.sheet .stage-summary{display:grid;gap:11px}.stage-summary .preview-img{height:clamp(95px,19dvh,186px);object-fit:cover}.stage-summary .classification{margin-top:4px}
+.sheet:has(.stage-summary){gap:12px}
+@media(max-width:355px),(max-height:640px){
+ .stage-rail .stage-tab{--span:27px;--y:14.5px;min-height:44px;gap:3px;padding-bottom:2px}
+ .stage-tab strong{font-size:15px}.stage-tab small{font-size:10px}
+ .sheet .stage-summary,.sheet:has(.stage-summary){gap:8px}.stage-stats{font-size:12px}.stage-facts{padding:6px 0}.stage-summary .preview-img{height:88px}
+}
+.stage-spot{display:flex;align-items:center;gap:9px;background:#132946;border:1px solid #335279;min-height:58px;overflow:hidden;border-radius:7px;padding-right:10px}
+.stage-spot .stage-image{display:block;flex:none;width:26%;background-size:cover;background-position:center;align-self:stretch;clip-path:polygon(0 0,100% 0,82% 100%,0 100%)}
+.stage-spot .grow{display:grid;gap:3px;flex:1}.stage-spot .grow b{font-size:15px;line-height:1.1}.stage-spot .grow small{font-size:12px;color:#aad8fc}.stage-spot .next{color:var(--sky)}
+.stage-spot .signal{font-size:11px;color:var(--lime);font-weight:800;text-transform:uppercase}
+.classification{display:grid;gap:5px}
+.classification h2,.sheet .classification h2{font-size:clamp(19px,5.6vw,26px);line-height:1.04}.table-title{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.table-title b{font-size:12px;color:var(--sky)}
+.race-table{width:100%;border-collapse:collapse;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+.race-table tr{border-bottom:1px solid #57759559}.race-table th,.race-table td{padding:5px 4px;text-align:right;vertical-align:middle}.race-table th{color:#b0c5e5;text-transform:uppercase;font-size:10px;letter-spacing:.03em;font-weight:800}
+.race-table td{height:clamp(30px,4.6dvh,42px)}.race-table tbody tr.player{background:linear-gradient(95deg,#bfff292f,#bfff290c);box-shadow:inset 3px 0 var(--lime);color:#e0ff98}
+.race-table th:first-child,.race-table td:first-child{width:27px;text-align:center}
+.race-table th:nth-child(2),.race-table td:nth-child(2){text-align:left}
+.race-table td:first-child{font:italic 800 18px/1 Barlow}.entrant-id{display:flex;align-items:center;gap:6px}.entrant-id .prl-team{width:22px;height:23px}.entrant-id b{white-space:nowrap}
+.entrant-id i{font:italic 800 12px/1 Barlow;display:inline-block;padding:2px 5px 3px;color:#0b182a;background:var(--lime);transform:skew(-6deg);border-radius:2px}
+.race-table .points{font-weight:800}.race-table .timing{white-space:nowrap}.race-table .phase{font-size:12px;color:#cbdcf1}
+.briefing{display:flex;align-items:center;gap:10px;padding:8px 10px;position:relative;border-radius:8px;border:1px solid #33547b;background:linear-gradient(130deg,#183456,#10213d 74%)}
+.briefing svg{flex:none;width:43px;height:43px;object-fit:contain}.briefing span{display:grid;gap:3px}.briefing b{font:800 10px/1.1 DM;text-transform:uppercase;letter-spacing:.07em;color:var(--sky)}.briefing p{font-size:13px;line-height:1.32;color:#e8f2ff;text-wrap:pretty}
+.event-cta{display:flex;gap:8px;align-items:center;margin-top:auto}.event-cta .go{font-size:clamp(19px,5.55vw,24px);min-height:54px}.event-cta .outline{width:auto;min-width:84px;min-height:46px;font-size:13px;padding-inline:11px;color:#d4e3f7}
+.event-cta .out{border-color:#4b5977;background:#15223c;color:#e6ddec}
+.stage-sheet-location{display:flex;gap:9px;align-items:center}.stage-sheet-location>span{display:grid;gap:3px}.stage-sheet-location .prl-destino{width:43px;height:auto}
+.sheet .stage-table{display:grid;gap:4px}.sheet .stage-table small{color:#bfd2ed}
+.event-panel .events-result{text-align:center;color:#a8f7ff;font-size:12px}.history-events{display:grid;gap:7px}
+@media(max-height:745px),(max-width:355px){
+ .event-panel{gap:8px;padding-bottom:10px}.official-head{min-height:60px;padding-block:6px}.official-head .badge{width:44px}.meet-title h1{font-size:26px}.meet-title h1.long-title{font-size:21px}
+ .meet-route{gap:5px}.race-table td{height:30px;padding-block:3px}.stage-spot{min-height:48px}.stage-spot .grow b{font-size:14px}.briefing p{font-size:12px}.briefing{padding:6px 8px}.briefing svg{width:37px;height:37px}.event-cta .go{min-height:48px}.race-table{font-size:13px}
+}
+@media(max-width:355px),(max-height:640px){
+ .event-panel{min-height:calc(100% - 50px);gap:6px;padding-bottom:7px}
+ .official-head{min-height:51px;padding-block:4px;gap:7px}.official-head .badge{width:38px}.official-head .prl-patrocinador{width:77px}
+ .meet-title{gap:3px}.meet-title small{font-size:10px;letter-spacing:0}.meet-title h1{font-size:23px}.meet-title h1.long-title{font-size:18px}
+
+ .meet-route{gap:5px}.stage-spot{min-height:43px}.stage-spot .grow b{font-size:13px}.stage-spot .stage-image{width:22%}.stage-spot .grow small{font-size:11px}
+ .classification{gap:1px}.classification h2{font-size:18px}.table-title b{font-size:11px}
+ .race-table th{padding-block:3px;font-size:9px}.race-table tbody td{height:24px;font-size:12px;padding:2px 3px}.race-table tbody td:first-child{font-size:16px}.race-table .phase{font-size:11px}
+ .entrant-id{gap:4px}.entrant-id .prl-team{width:17px;height:18px}.entrant-id i{font-size:10px}
+ .briefing{gap:6px;padding:5px 6px}.briefing svg{width:34px;height:34px}.briefing b{font-size:9px}.briefing p{font-size:11.5px;line-height:1.23}
+ .event-cta{gap:5px}.event-cta .outline{font-size:12px;padding-inline:8px;min-height:44px}.event-cta .go{min-height:46px;font-size:18px}
+}
+
+.result-picks{display:flex;gap:7px}.result-picks button{min-width:0;flex:1;padding-inline:3px}
+@media(max-width:355px){.result-picks button{font-size:12px}}
+
+.event-cta .outline{flex:none}.event-cta .go{flex:1;min-width:0}.event-cta .go:after{font-size:19px}
+@media(min-height:800px) and (min-width:356px){.event-panel .race-table td{height:min(5.25dvh,49px)}.event-panel .stage-tab{min-height:49px}}
+@media(max-width:355px),(max-height:640px){
+ .event-panel{gap:4px;padding-bottom:6px}.official-head{min-height:49px}.official-head .prl-patrocinador{width:86px}
+ .meet-title small{font-size:9.5px}.meet-title h1.long-title{font-size:17px}.stage-spot{min-height:42px}
+ .event-cta .go{min-height:45px;font-size:17px}.event-cta .go:after{font-size:16px}
+ .briefing{padding:4px 6px}
+}
+</style></head><body>
+<div id="shell"><header id="top"></header><main id="main" tabindex="-1"></main><nav aria-label="Navegación principal" id="nav"></nav><div id="toast" role="status"></div></div>
+<dialog id="modal" aria-labelledby="sheet-title"></dialog>
+<script>
+'use strict';
+const art=__ART__, shapes=__ICON__;
+
+const $=id=>document.getElementById(id),main=$('main'),modal=$('modal');
+const pages={pase:'Pase',campana:'Campaña',inicio:'Inicio',garaje:'Garaje',tienda:'Tienda'};
+const tabs={diarias:'Diarias',copas:'Copas',torneos:'Torneos'};
+const {races,levels,ranks,grids,models,gift,temas,tours,total}=__DEMO__;
+const regions=Object.fromEntries(Object.entries(races).map(([id,t])=>[id,t.includes(' · ')?t.split(' · ')[0]:id==='world-sahara'?'Sáhara':'Noruega']));
+const names=Object.fromEntries(Object.entries(races).map(([id,t])=>[id,t.split(' · ').pop()]));
+const cars=Object.fromEntries(Object.entries(models).map(([id,t])=>[id,t.name]));
+const sample=temas.map(({name,tracks,fee},i)=>[name,['club','woods','lake','sand','winter','climb','brazil','tokyo','global'][i],tracks,fee,fee*3,40*(tracks.length+1),[0,240,850,2150,4800,9050,15000,24000,40000][i],gift[i]]);
+const tournaments=tours.map(({name,tracks,fee,prizes,qualifiers,targets},i)=>[name,['open','inter','masters'][i],[qualifiers[0],...tracks.slice(-2)],fee,prizes[0],280,sample[[0,2,6][i]][6],null,targets[0]]);
+const series={copas:sample,torneos:tournaments};
+const kind=k=>k==='copas'?'copa':'torneo';
+const event=(k,i)=>{const [name,crest,tracks,fee,cr,xp,need,gift,cut]=series[k][i];return {k,i,title:(k==='copas'?'Copa ':'')+name,crest,tracks,fee,cr,xp,need,gift,cut}};
+const previous=e=>(e.k==='copas'?e.i:[0,2,6][e.i])-1;
+const pending=e=>previous(e)>=0&&!completed('copas',previous(e));
+const blocked=e=>!(showcase&&e.k==='copas')&&(pending(e)||s.xp<e.need);
+const needed=e=>(pending(e)?'Completa '+event('copas',previous(e)).title:'')+(pending(e)&&s.xp<e.need?' + ':'')+(s.xp<e.need?e.need+' XP':'');
+const short=['world-sahara','sahara-palmeral','sahara-macizo','world-norway','norway-eight','sweden-mill','fuji-train','brasil-lama','iceland-lava','mallorca-palma'];
+const clocks=Object.keys(races).filter(id=>!short.includes(id));
+const times=Object.fromEntries(clocks.map((id,i)=>[id,[96,98,90,108,78,92,76,80,121,150,137,165,136][i]]));
+const clock=seconds=>Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+
+function daily(i){
+ const course=i<3?short[(s.day*3+3*(s.batch-1)+i)%short.length]:clocks[(s.day*2+2*(s.batch-1)+i-3)%clocks.length];
+ const kind=['duel','race','race','clock','clock'][i],grid=grids[kind];
+ return {i,kind,course,grid,rule:kind==='clock'?'serie':'modelo',title:kind==='clock'?'Crono':kind==='duel'?'Duelo IA':'Carrera',
+  hint:kind==='duel'?'1 contra 1':kind==='clock'?(s.records[course]?'Tu marca '+clock(s.records[course]):'Primera marca'):'Parrilla de '+grid.length,cr:kind==='clock'?50:60,xp:40};
+}
+function modeSeal(d){
+ if(d.kind==='clock')return pic('chrono','chrono-seal');
+ if(d.kind==='race')return icon('flag',36);
+ return '<i class="vs-seal" aria-hidden="true">VS</i>';
+}
+__CONDITIONS__
+const destination=(trackId,size=38)=>window.prlDestino?.(trackId,size)||'';
+function miniLineup(d,large=false){
+ const pose=['ataque','portada','salida','recta','horquilla'][d.i];
+ const names=d.grid.map(r=>(r.isPlayer?'Tú':'IA')+' · '+r.name).join(', ');
+ return '<span class="mini-field cars-'+d.grid.length+(large?' full-field':'')+'" role="img" aria-label="'+names+'">'+d.grid.map(r=>'<span class="mini-entrant '+(r.isPlayer?'mine':'cpu')+'" data-driver="'+r.id+'" data-model="'+r.model+'" data-slot="'+r.slot+'"><i class="daily-paint" data-pose="'+pose+'">'+pic('cam-'+(r.isPlayer?r.model:r.vehicleId+'-r'+r.slot)+'-'+pose,'mini-model')+'</i>'+(r.isPlayer?'<b>Tú</b>':large?'<b>IA</b>':'')+'</span>').join('')+'</span>';
+}
+function dayCard(i){
+ const d=daily(i),done=s.dones.includes(i);
+ const mode='<span class="day-type"><span class="mode-name">'+modeSeal(d)+'<b>'+d.title+'</b></span><span class="brand-fleet">'+brandArt(d)+miniLineup(d)+'</span></span>';
+ const place='<span class="day-place">'+trackMeta(d.course,true)+'<small>'+names[d.course]+'</small></span>';
+ const fee='<span class="fee">'+(done?icon('check',23)+'<small>Hecho</small>':cash('+'+d.cr)+'<small>+'+d.xp+' XP</small>')+'</span>';
+ return btn('daily:'+i,mode+place+fee,'row daily-race '+d.kind+(done?' done':''),'data-course="'+d.course+'"'+(done?' disabled':''));
+}
+
+const mods=[
+ {id:'engine',name:'Motor Pro',price:300,cards:4,stat:'Aceleración',effect:'+1,5 % → +2 %',score:3},
+ {id:'gears',name:'Transmisión corta',price:500,cards:16,stat:'Salida',effect:'+0,5 %',score:1}
+];
+
+
+const params=new URLSearchParams(location.search),showcase=params.get('vista')==='copas',paddock=params.get('vista')==='paddock';
+const previewRace=['etapa','podio','victoria'].includes(params.get('vista'))?params.get('vista'):'';
+const gridStart=params.get('vista')==='pase'&&params.get('salida')==='1';
+const key=gridStart?'prl-pase-salida-v1':previewRace?'prl-demo-recibo-v3-'+previewRace:params.get('vista')==='pase'?'prl-season-v2':params.get('vista')==='bono'?'prl-rachas-a-'+params.get('racha'):paddock?'prl-paddock-1':showcase?'prl-escaparate-copas-1':'prl-redesign-nav-5';
+const storage=()=>previewRace||showcase||paddock||['bono','pase'].includes(params.get('vista'))?sessionStorage:localStorage;
+const fresh=(starter=false)=>({cr:starter?180:showcase?6500:760,xp:starter?80:420,gems:15,cards:starter?2:12,cardsByCar:{},paseCarreras:starter||showcase?0:1,owned:['s15'],gear:[],day:starter?1:2,batch:1,dones:[],bonus:false,pass:starter||showcase?[]:[0],completed:{copas:[],torneos:[]},copas:starter||showcase?null:{i:0,leg:1,points:9,entryId:1},torneos:null,entryNo:1,finishNo:0,finishes:[],last:'copas',emblem:0,tyres:starter?null:'auto',manual:{},raced:starter?0:showcase?1:2,wins:0,records:starter?{}:{'fuji-lake':76},history:starter?[]:[{label:'Copa Club · Manga 1',course:'world-sahara',result:'2.º · 9 pts',xp:40,cr:0,day:2},{label:'Crono · Diarias',course:'fuji-lake',result:'1:16',xp:40,cr:50,day:1}].slice(showcase?1:0)});
+
+function seedState(starter=false){
+ const seed=fresh(starter);
+ if(params.get('vista')==='pase'&&!starter){seed.paseCarreras=gridStart?0:2;seed.pass=[];}
+ if(previewRace&&!starter){
+  const e=event('copas',0);
+  const leg1=PRLEtapas.avanzar(e,{i:0,leg:0,points:0,entryId:1},2);
+  seed.copas=leg1.run;
+  if(previewRace!=='etapa'){
+   const pos=previewRace==='victoria'?4:1;
+   const leg2=PRLEtapas.avanzar(e,seed.copas,pos);
+   seed.copas=leg2.run;seed.raced++;seed.paseCarreras++;seed.xp+=40;
+   if(pos===1)seed.wins++;
+   seed.history.unshift({label:e.title+' · '+leg2.round.name,course:leg2.round.trackId,result:pos+'.º · '+(pos===1?12:5)+' pts',xp:40,cr:0,day:seed.day});
+  }
+ }
+ if(paddock&&!starter){
+  const open=event('torneos',0);
+  seed.torneos=PRLEtapas.avanzar(open,{i:0,leg:0,entryId:2},'pass').run;
+  seed.entryNo=2;seed.cr-=open.fee;seed.raced++;seed.xp+=40;
+  seed.history.unshift({label:'Club Open · Corte',course:open.tracks[0],result:'0:38.000',xp:40,cr:0,day:seed.day});
+ }
+ return seed;
+}
+let s=seedState();
+
+try{const raw=JSON.parse(storage().getItem(key));if(raw&&Object.hasOwn(raw,'copas')&&raw.completed)s=raw}catch{}
+s.finishes??=[];s.finishNo??=0;s.entryNo??=2;
+s.paseCarreras??=s.raced||0;s.cardsByCar??={};
+const cardsFor=id=>id==='s15'?s.cards:s.cardsByCar[id]||0;
+const save=()=>{try{storage().setItem(key,JSON.stringify(s))}catch{}};
+let page='inicio',tab='diarias',viewFinal=0,idx={copas:s.copas?.i||0,torneos:s.torneos?.i||0},notice=0;
+const navKey=()=>viewFinal?eventSerialKey(viewFinal):page==='campana'?tab:page;
+const icon=(id,size=20)=>'<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:'+size+'px;height:'+size+'px;flex:none">'+shapes[id].replace('<svg ','<svg style="width:100%;height:100%" ')+'</span>';
+const pic=(id,cls='badge')=>'<img class="'+cls+'" src="'+art[id]+'" alt="">';
+const bg=id=>'style="background-image:url('+art[id]+')"';
+const cash=(amt,kind='coin')=>' <span class="cash">'+icon(kind,18)+amt+(kind==='coin'?' CR':'')+'</span>';
+const money=n=>n?cash(n):'<span class="lime">Gratis</span>';
+const arrow=()=>'<span class="next">'+icon('next',18)+'</span>';
+const tag=t=>'<span class="tag">'+t+'</span>';
+const progress=(n,total)=>'<span class="progress" role="img" aria-label="'+n+' de '+total+'">'+Array.from({length:total},(_,i)=>'<i class="'+(i<n?'ok':'')+'"></i>').join('')+'</span>';
+const btn=(a,t,c='outline',extra='')=>'<button type="button" data-do="'+a+'" class="'+c+'" '+extra+'>'+t+'</button>';
+const count=()=>s.dones.length;
+const completed=(k,i)=>s.completed[k].includes(i);
+const xpView=()=>{const level=levels.filter(x=>x<=s.xp).length,from=levels[level-1],next=levels[level]??null;return {level,from,next,progress:next===null?100:Math.floor(100*(s.xp-from)/(next-from))}};
+const emblem=()=>shapes.crests[s.emblem].svg;
+const carScore=()=>289+mods.filter(m=>s.gear.includes(m.id)).reduce((a,b)=>a+b.score,0);
+const enrolled=()=>Boolean(s.copas||s.torneos);
+const able=m=>!enrolled()&&!s.gear.includes(m.id)&&s.cr>=m.price&&s.cards>=m.cards;
+const ready=()=>mods.filter(able);
+const dailyDone=()=>s.batch===3&&count()===5;
+const running=()=>[s.last,s.last==='copas'?'torneos':'copas'].filter(k=>s[k]);
+const toast=t=>{clearTimeout(notice);$('toast').textContent=t;notice=setTimeout(()=>$('toast').textContent='',2400)};
+const rankInfo=()=>ranks[xpView().level-1];
+const rankBadge=()=>pic('rank'+rankInfo().level,'rank-badge');
+function bar(){
+ $('top').innerHTML=btn('profile',emblem()+'<span class="driver"><span class="line">Álex <small>'+s.xp+' XP</small></span><span class="meter"><i style="width:'+xpView().progress+'%"></i></span><span class="pilot-grade">'+rankBadge()+rankInfo().title+'</span></span>','','id="profile" aria-label="Perfil del piloto. '+s.xp+' XP. '+rankInfo().title+'"')+
+ '<div class="wallet">'+cash(s.cr)+'<span class="cash">'+icon('gem',18)+s.gems+'</span></div>'+btn('demo',icon('settings')+'DEMO','demo','aria-label="Demo · Datos simulados y reinicio"');
+ $('nav').innerHTML=Object.entries(pages).filter(([id])=>id!=='pase').map(([id,label])=>
+ btn('nav:'+id,icon(id,24)+'<span>'+label+'</span>'+(id==='garaje'&&ready().length?'<sup>'+ready().length+'</sup>':''),id==='inicio'?'home-nav':'',page===id?'aria-current="page"':'')).join('');
+}
+const tile=(a,artwork,label,line,end='',cls='')=>btn(a,artwork+'<span class="grow"><span class="label">'+label+'</span><small>'+line+'</small></span>'+end+arrow(),'row '+cls);
+const status=(k,l)=>k==='torneos'?(l===0?'Clasificatoria':l===1?'Semifinal':'Duelo final'):'Manga '+(l+1)+' de '+sample[s[k]?.i||0][2].length;
+const eventTrack=e=>e.tracks[s[e.k]?.i===e.i?s[e.k].leg:0];
+const rewardLine=e=>cash('+'+e.cr)+' <span class="sky">+'+e.xp+' XP</span>';
+function homeHero(){
+ const k=running()[0],active=s[k];
+ let track,label,title,line,action,caption,crest,extra;
+ if(active){
+   const e=event(k,active.i);track=eventTrack(e);label=status(k,active.leg);title=e.title;
+   line=names[track]+' · '+regions[track];action='tab:'+k;caption='Ver '+kind(k);crest=e.crest;
+   extra=k==='copas'?active.points+' pts':active.leg?'Clasificado':'Corte '+clock(e.cut);
+ }else if(count()<5){
+   const i=[0,1,2,3,4].find(x=>!s.dones.includes(x)),d=daily(i);track=d.course;label='Diaria '+(count()+1)+' de 5';title=names[track];line=d.title+' · '+d.hint;action='daily:'+i;caption='Correr gratis';crest='flag';extra='+'+d.xp+' XP';
+ }else if(s.batch<3){
+   track='iceland-aurora';label='Tanda completa';title='5 de 5 diarias';line='Cinco pruebas nuevas disponibles';action='renew';caption='Renovar diarias';crest='flag';extra='Tanda '+s.batch+' / 3';
+ }else{
+   track='desert';label='Carrera libre';title='Vuelta al oasis';line='Siempre gratis · Fuera de las diarias';action='free';caption='Correr gratis';crest='club';extra='+'+freePayout()+' CR';
+ }
+ return '<section class="hero" '+bg(track)+'><div class="sponsor">'+tag(label)+'<small>'+extra+'</small></div><div class="bottom"><div class="headline">'+(crest==='flag'?icon('flag',60):pic(crest,''))+'<div><h1>'+title+'</h1><p>'+line+'</p></div></div>'+btn(action,caption,'go')+'</div></section>';
+}
+__RUTINA__
+function upgrade(m){
+ return tile('upgrade:'+m.id,pic(m.id===mods[0].id?'cam-s15-ataque':'cam-s15-fuga','smallCar'),m.name,'Silver S15 · '+s.cards+' cartas', '<span style="display:grid;gap:4px">'+cash(m.cards,'card')+cash(m.price)+'</span>','upgrade');
+}
+const terrain=course=>/norway|iceland/.test(course)?'Nieve':/sahara|brasil-lama/.test(course)?'Tierra':'Asfalto';
+const tireMode=k=>s.manual[k+':'+s[k].i+':'+s[k].leg]||'auto';
+const tireLabel=(k,mode=tireMode(k))=>mode==='auto'?terrain(eventTrack(event(k,s[k].i)))==='Asfalto'?'Serie':'Offroad':mode==='road'?'Serie':'Offroad';
+function tireRow(k){
+ const course=eventTrack(event(k,s[k].i));
+ return tile('tires:'+k,icon('tires',34),tireLabel(k)+' · '+terrain(course),(tireMode(k)==='auto'?'Automático':'Manual')+' · En propiedad','<b class="sky">Cambiar</b>');
+}
+const freePayout=()=>Math.max(80,Math.ceil(sample.filter((_,i)=>!blocked(event('copas',i))).at(-1)[3]/50)*10);
+const free=()=>tile('free',icon('flag',35),'Carrera libre','Gratis · Fuera de las diarias',cash('+'+freePayout()));
+function home(){
+ const live=running(),other=live[1];
+ const bonusRow=rewardPack()+bonus();
+ let actions='';
+ if(other){
+   const e=event(other,s[other].i);
+   actions+=tile('tab:'+other,pic(e.crest),e.title,status(other,s[other].leg)+' · Retomar');
+ }
+ const dailyLabel=dailyDone()?'Diarias completadas':count()===5?'Renovar diarias':'Carreras diarias';
+ const row=tile('tab:diarias',icon('race',35),dailyLabel,'Tanda '+s.batch+' de 3'+(dailyDone()?' · Hasta mañana':''),'<span style="display:grid;gap:5px;width:65px;text-align:right"><strong>'+count()+' / 5</strong>'+progress(count(),5)+'</span>');
+ const m=ready()[0];
+ const available=['copas','torneos'].filter(k=>!s[k]).map(k=>{
+   const e=event(k,0);
+   return tile('tab:'+k,pic(e.crest),k==='copas'?'Explorar copas':'Explorar torneos',e.title+' · '+(s.xp<e.need?e.need+' XP':e.fee?'Desde '+e.fee+' CR':'Gratis'));
+ }).join('');
+ const limited=s.cr<100&&(live.length||!dailyDone());
+ return homeHero()+'<div class="stack">'+passBanner()+bonusRow+actions+(limited?free():'')+row+
+ (live.length&&s.tyres?'<div class="subhead"><h2>Neumáticos</h2><small>Próxima manga</small></div>'+tireRow(live[0]):m?'<div class="subhead"><h2>Mejora disponible</h2><small>Vista previa</small></div>'+upgrade(m):'')+
+ (available?'<div class="subhead"><h2>Campaña</h2></div>'+available:'')+
+ (s.finishes.length?'<div class="subhead"><h2>Última clasificación</h2></div>'+archiveTile(s.finishes[0]):'')+(!limited&&live.length?free():'')+
+ '<small style="text-align:center">Prototipo · Datos de demostración</small></div>';
+}
+
+
+const moneyText=n=>n+' CR';
+function cupGift(e){
+ const id=e.gift;if(!id||completed(e.k,e.i))return null;
+ const requirement=models[id].cards,balance=cardsFor(id),owned=s.owned.includes(id);
+ return {id,owned,balance,requirement,count:owned?requirement:Math.max(0,requirement-balance)};
+}
+const destinationPaint=['#ff9d51','#5ad792','#79e6ff','#ffa339','#72bffd','#cd94fa','#3feda3','#ff8499','#f9bf40'];
+/* TORNEOS_AEREOS · Insertar los cuatro data URL en art. */
+Object.assign(art, { /* art.airDesert, art.airBrazil, art.airNorth, art.airJapan */ });
+function tournamentArt(id,track,here){
+ const photo=here&&track.startsWith('fuji-')?'airJapan':({'club-open':'airDesert','sport-open':'airBrazil','masters-open':'airNorth'})[id];
+ return bg(art[photo]?photo:track);
+}
+function prize(e,compact=false){
+ const gift=cupGift(e),paid=s[e.k]?.i===e.i,ratio=e.cr/e.fee;
+ const remainingXP=e.xp-(paid?40*s[e.k].leg:0);
+ const reward=gift?(compact?icon(gift.owned?'card':'gift',33):pic(e.gift,'smallCar')):icon('race',30);
+ const title=gift?cars[e.gift]:paid?names[eventTrack(e)]:names[e.tracks[0]];
+ const line=gift?(gift.owned?'+'+gift.count+' cartas · 1.ª vez':gift.balance?'Completa '+gift.balance+' / '+gift.requirement+' · 1.ª vez':'Al completar por 1.ª vez'):paid?status(e.k,s[e.k].leg):e.k==='copas'?'Primera manga':'Clasificatoria';
+ return '<div class="car-award">'+reward+'<span><small>'+line+'</small><strong>'+title+'</strong></span><span>+'+remainingXP+' XP</span></div>'+
+ '<div class="receipt"><div><small>'+(paid?'Pagada':'Entrada')+'</small><strong class="cost">'+moneyText(e.fee)+'</strong></div><div><small>Si ganas '+(Number.isInteger(ratio)?'<span class="times">×'+ratio+'</span>':'')+'</small><strong class="purse">'+moneyText(e.cr)+'</strong><span class="net">Neto +'+moneyText(e.cr-e.fee)+'</span></div></div>';
+}
+
+const liveries=[
+ ['#1762dd','#101a73','#ff2749','#9ce7ff'],
+ ['#058764','#003f46','#c5f952','#a5ffd6'],
+ ['#117fc9','#132063','#36eddc','#bff2ff'],
+ ['#dc641b','#722236','#ffe249','#ffdb8c'],
+ ['#2ba6d9','#104991','#f0fbff','#b6f4ff'],
+ ['#8137d5','#301878','#f67bc5','#ffe0fd'],
+ ['#058e52','#004246','#ffdb27','#bbff6c'],
+ ['#e32b59','#890a42','#ffecde','#ffc9da'],
+ ['#425276','#0e1430','#efbc45','#ffdc85']
+];
+function racingArt(e){
+ return '<div class="cup-art" aria-hidden="true">'+pic(e.crest,'mural')+'<div class="sash"></div><div class="checks"></div><div class="podium-floor"></div></div>';
+}
+function poster(k,i){
+ const e=event(k,i),run=s[k],here=run?.i===i,locked=!here&&blocked(e),cup=k==='copas';
+ const len=series[k].length,track=eventTrack(e);
+ const gift=cupGift(e),id=(cup?temas:tours)[i].id;
+ const badge=here?'En curso':locked?'Bloqueada':completed(k,i)?'Completada':cup?'Copa':'Torneo';
+ const caption=cup?e.tracks.length+' mangas por puntos':'Corte '+clock(e.cut)+' · Semifinal y duelo';
+ const action=here?'<div class="poster-actions">'+btn('race:'+k,'Continuar','go')+btn('retire:'+k,'Abandonar','outline leave')+'</div>':
+ locked?btn('',icon('lock',18)+needed(e),'go','disabled'):
+ s.cr<e.fee?btn('free','Ganar CR · Carrera gratis','go'):
+ btn('entry:'+k+':'+i,'Inscribirme','go','aria-label="Inscribirme en '+e.title+' por '+e.fee+' CR"');
+ const line=here?status(k,run.leg)+(cup?' · '+run.points+' pts':''):!locked&&s.cr<e.fee?'Faltan '+(e.fee-s.cr)+' CR':'';
+ const label=(here||locked||completed(k,i))?(cup?'Copa · ':'')+(cup?badge:badge.replace(/a$/,'o')):badge;
+ const heading=cup?temas[i].name:e.title;
+ const sceneStyle=cup?'style="--paint:'+liveries[i][0]+';--ink:'+liveries[i][1]+';--accent:'+liveries[i][2]+';--light:'+liveries[i][3]+'"':tournamentArt(id,track,here);
+ const titleTag=cup?'<div class="round-marker"><b>Copa</b><span>'+String(i+1).padStart(2,'0')+'</span>'+(here||locked||completed(k,i)?'<i>'+badge+'</i>':'')+'</div>':tag(label);
+
+ return '<article role="group" aria-roledescription="ficha" aria-label="'+e.title+', '+(i+1)+' de '+len+'" data-slot="'+i+'" data-id="'+id+'" class="poster '+(locked?'locked ':'')+(gift?'has-car':'no-car')+'" style="--tint:'+destinationPaint[i]+'">'+
+ '<div class="poster-stage '+(cup?'racing-poster':'')+'" '+sceneStyle+'>'+(cup?racingArt(e):'')+'<div class="cup-title">'+titleTag+'<h1>'+heading+'</h1><p>'+caption+'</p>'+(line?'<strong class="stage-status">'+line+'</strong>':'')+'</div>'+
+ '<div class="poster-crest" aria-hidden="true">'+pic(e.crest,'')+'</div>'+
+ (gift?'<div class="trophy-car">'+pic('premio-'+e.gift,'prize-car')+'</div>':'')+'</div>'+
+ '<div class="poster-body">'+prize(e,true)+action+'</div></article>';
+}
+
+const eventSerialKey=id=>'resultado-'+id;
+const finishByKey=hash=>s.finishes.find(r=>eventSerialKey(r.id)===hash);
+const clipText=value=>String(value??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[x]));
+const precise=n=>{
+ if(!Number.isFinite(n)||n<=0)return '—';
+ const ms=Math.round(n*1000);
+ return clock(Math.floor(ms/1000))+'.'+String(ms%1000).padStart(3,'0');
+};
+function panelVM(k=tab){
+ const receipt=s.finishes.find(f=>f.id===viewFinal&&f.k===k);
+ const run=receipt?.run||s[k];if(!run)return null;
+ const e=event(k,run.i);
+ return {...PRLEtapas.vista(e,run),receipt,e};
+}
+function eventTable(rows,cup,label,subtitle='',single=false,timeLabel='Tiempo'){
+ const body=(rows||[]).map(r=>{
+  const who=r.isPlayer?'Álex':r.name;
+  const mark=r.isPlayer?emblem():shapes.teams[who]||'';
+  return '<tr class="'+(r.isPlayer?'player':'')+'"><td>'+(r.position??'—')+'</td><td><span class="entrant-id">'+mark+'<b>'+clipText(who)+'</b>'+(r.isPlayer?'<i>Tú</i>':'')+'</span></td><td class="'+(cup?'points':'phase')+'">'+(cup?(r.points??'—'):clipText(r.status||'—'))+'</td><td class="timing">'+precise(r.seconds)+'</td></tr>';
+ }).join('');
+ return '<section class="classification"><div class="table-title"><h2>'+clipText(label)+'</h2>'+(subtitle?'<b>'+clipText(subtitle)+'</b>':'')+'</div>'+
+ (body?'<table class="race-table" aria-label="'+clipText(label)+'"><thead><tr><th scope="col">P.</th><th scope="col">Piloto</th><th scope="col">'+(cup?'Pts':'Estado')+'</th><th scope="col">'+(cup&&!single?'Total':timeLabel)+'</th></tr></thead><tbody>'+body+'</tbody></table>':'<small>Sin tiempos todavía</small>')+'</section>';
+}
+function boardStage(vm){
+ const completedStages=vm.rounds.map((r,i)=>r.status==='done'?i:-1).filter(n=>n>=0);
+ return vm.active?Math.min(vm.stage,vm.rounds.length-1):completedStages.at(-1)??0;
+}
+function stageLabel(vm,i){
+ const round=vm.rounds[i];
+ return round.status==='done'?'Terminada':round.status==='current'?'Actual':!vm.active?'Sin disputar':'Próxima';
+}
+const roundArt=(k,id)=>k==='torneos'&&id.startsWith('fuji-')&&art.airJapan?'airJapan':id;
+function routeDisplay(vm,index){
+ const r=vm.rounds[index],trackId=r.trackId;
+ const markers=vm.rounds.map((round,i)=>{
+  const own=round.rows.find(p=>p.isPlayer),done=round.status==='done',now=round.status==='current';
+  const place=done&&own?.position?own.position+'.º':'';
+  const label=place?'Puesto '+own.position:done?'Corte superado':stageLabel(vm,i);
+  const aria=round.name+' · '+names[round.trackId]+' · '+label+'. Ver detalles';
+  const mark=done&&!place?icon('check',16):place;
+  return btn('stage:'+i,'<strong class="'+(done&&own?.position===1?'victory':'')+'">'+mark+'</strong><small>'+round.name+'</small>',
+   'stage-tab '+round.status+(now?' now':''),'aria-label="'+clipText(aria)+'" aria-haspopup="dialog" '+(now?'aria-current="step"':''));
+ }).join('');
+ const summary=regions[trackId]+' · '+r.name+(r.target?' · '+clock(r.target):'');
+ return '<div class="meet-route"><div class="stage-rail" role="group" aria-label="Resultados y próximas etapas" style="--count:'+vm.rounds.length+'">'+markers+'</div>'+
+ btn('stage:'+index,'<span class="stage-image" '+bg(roundArt(vm.k,trackId))+'></span><span class="grow"><b>'+names[trackId]+'</b><small>'+summary+'</small></span><span class="signal">Detalle</span>'+arrow(),'stage-spot','aria-haspopup="dialog"')+'</div>';
+}
+function renderEventPanel(vm){
+ const {e,k,rounds,active,receipt}=vm,cup=k==='copas',index=boardStage(vm),r=rounds[index];
+ const eventId=cup?'cup-'+temas[e.i].id:tours[e.i].id;
+ const shade=cup?liveries[e.i][0]:['#0872b0','#7956ba','#b37631'][e.i];
+ const accent=cup?liveries[e.i][2]:'#abebff';
+ const kicker=active?'Etapa '+(index+1)+' / '+rounds.length+' · En curso':receipt?.rank===1?'Victoria · Fin de prueba':index<rounds.length-1?'Eliminado · '+r.name:'Finalizada';
+ const heading='<header class="official-head">'+pic(e.crest)+'<div class="meet-title"><small>'+kicker+'</small><h1 class="'+(e.title.length>14?'long-title':'')+'">'+e.title+'</h1></div>'+window.prlPatrocinador(eventId)+'</header>';
+ const section=active?(cup?'Clasificación general':r.name):'Clasificación final';
+ const subtitle=!active?'+'+(receipt?.cr||0)+' CR':cup?'Por puntos':index===0?'Corte '+clock(e.cut):index===1?'Pasan 2 de 4':'1 contra 1';
+ const board=eventTable(vm.rows,cup,section,subtitle,false,!cup&&active?(index===2?'Semi':'Corte'):'Tiempo');
+ let message,actions;
+ if(active){
+  const tip=window.prlManager(vm);
+  message='<aside class="briefing">'+tip.avatar+'<span><b>Mánager</b><p>'+clipText(tip.text)+'</p></span></aside>';
+  const play=cup?'Correr manga':index===0?(r.attempts?.length?'Reintentar':'Clasificar'):index===1?'Correr semifinal':'Correr final';
+  actions=btn('race:'+k,play,'go')+btn('retire:'+k,'Abandonar','outline out');
+ }else{
+  const best=vm.champion;
+  const txt=best?(best.isPlayer?'¡Has ganado '+e.title+'!':clipText(best.name)+' gana '+e.title+'.'):'Tu participación ha terminado.';
+  message='<div class="briefing">'+icon(best?.isPlayer?'gift':'flag',38)+'<span><b>Resultado de demo</b><p>'+txt+' '+(receipt?.rank?'Puesto '+receipt.rank+'.º':'')+'</p></span></div>';
+  actions=btn('tab:'+k,s[k]?'Volver a mi '+kind(k):'Ver '+tabs[k].toLowerCase(),'go')+btn('nav:inicio','Inicio','outline');
+ }
+ return '<section class="event-panel" data-event="'+eventId+'" data-event-state="'+(active?'active':'finished')+'" style="--paddock:'+shade+';--accent:'+accent+'">'+heading+routeDisplay(vm,index)+board+message+'<div class="event-cta">'+actions+'</div></section>';
+}
+function stageDetail(index){
+ const vm=panelVM();if(!vm||!vm.rounds[index])return;
+ const r=vm.rounds[index],course=r.trackId,cup=vm.k==='copas',own=r.rows.find(p=>p.isPlayer);
+ const size=cup||index===1?4:index===0?1:2;
+ const desc=cup?'12, 9, 7 o 5 puntos según el puesto.':index===0?'Iguala o mejora '+clock(vm.e.cut)+' para clasificarte.':index===1?'Los dos primeros pasan al duelo final.':'El ganador del duelo se lleva el torneo.';
+ const preview='<div class="stage-sheet-location"><span><h3>'+names[course]+'</h3><small>'+stageLabel(vm,index)+'</small></span></div>';
+ const facts=trackInfo(course);
+ const field=own&&own.position?'<b>'+own.position+'.º'+(cup?' · +'+own.points+' pts':'')+'</b><b>'+precise(own.seconds)+'</b>':'<b>'+(size===1?'Contrarreloj':size+' pilotos')+'</b>';
+ const raceData='<div class="stage-stats"><span>'+r.name+' · '+vm.e.title+'</span>'+field+'</div><p>'+desc+'</p>';
+ const runs=r.attempts?.length?'<div class="stage-table"><h3>Intentos</h3>'+r.attempts.map((x,j)=>historyLine('Intento '+(j+1),x.passed?'Clasificado':'Fuera del corte',precise(x.seconds))).join('')+'</div>':'';
+ const stats=r.rows.length&&!runs?eventTable(r.rows,cup,'Resultado de etapa','',true):'';
+ show('Datos de la etapa','<div class="stage-summary">'+pic(course,'preview-img')+preview+facts+raceData+runs+stats+'</div>'+btn('close','Volver al panel','outline'),'Etapa '+(index+1)+' de '+vm.rounds.length+' · Demo');
+}
+function archiveTile(f){
+ const e=event(f.k,f.i);
+ return tile('archive:'+f.id,pic(e.crest),e.title,'Clasificación final · Día '+f.day,'<b class="sky">'+f.rank+'.º</b>');
+}
+
+function campaign(){
+ const menu='<nav class="tabs" aria-label="Campaña">'+Object.entries(tabs).map(([id,label])=>btn('tab:'+id,label+(s[id]?'<i aria-label="En curso"></i>':''),id===tab?'on':'',id===tab?'aria-current="page"':'')).join('')+'</nav>';
+ if(tab==='diarias')return menu+dailyView();
+ const vm=panelVM();if(vm)return menu+renderEventPanel(vm);
+ const pinned=false;
+ const pager=pinned?'':'<div class="rail-pager">'+btn('slide:-1',icon('next',23),'prev','aria-label="Anterior"')+'<div aria-live="polite" class="slide-pos"><b>01</b>'+series[tab].map(()=>'<i></i>').join('')+'<b>0'+series[tab].length+'</b></div>'+btn('slide:1',icon('next',23),'','aria-label="Siguiente"')+'</div>';
+ return menu+'<section class="shelf '+(pinned?'pinned':'')+'" aria-label="'+tabs[tab]+'" '+(pinned?'':'aria-roledescription="carrusel"')+'>'+(showcase&&tab==='copas'?'<div class="shelf-demo"><b>Demo</b> Acceso libre · Sesión independiente</div>':'')+'<div class="track">'+(pinned?poster(tab,s[tab].i):series[tab].map((_,i)=>poster(tab,i)).join(''))+'</div>'+pager+'</section>';
+}
+
+function pendingCards(){
+  const list=Object.keys(models).filter(id=>!s.owned.includes(id)&&cardsFor(id)>0);
+  return list.length?'<div class="subhead"><h2>En colección</h2><small>Por desbloquear</small></div>'+list.map(id=>'<div class="row">'+pic(id==='neun'&&s.seasonKit?'gold992':id,'smallCar')+'<span class="grow"><b>'+cars[id]+'</b>'+(id==='neun'&&s.seasonKit?'<small class="gold">Motor I · Turbo I · Vektor Sprint</small>':'')+'<small>'+cardsFor(id)+' / '+models[id].cards+' cartas</small><span class="meter"><i style="width:'+Math.min(100,100*cardsFor(id)/models[id].cards)+'%"></i></span></span>'+icon('lock',22)+'</div>').join(''):'';
+}
+const cameraOptions=['portada','ataque','recta','fuga','vertice','horquilla','salida','pole'];
+let garageAngle=0;
+function garageCamera(){
+ const pose=cameraOptions[garageAngle];
+ const change=(action,accessible,cls='')=>btn('photo:'+action,icon('next',20),'turn-photo '+cls,'aria-label="'+accessible+'"');
+ return '<section class="workbench" data-pose="'+pose+'">'+
+ '<div class="wb-name">'+window.prlMarca('s15',24).firma+'<h1>Silver S15</h1></div>'+
+ '<div class="wb-rating">B '+carScore()+'<small>'+icon('card',15)+' '+s.cards+' cartas</small></div>'+
+ '<div class="wb-focus">'+pic('large-s15-'+pose,'wb-model')+'</div>'+
+ change('back','Cámara anterior','left')+change('next','Cámara siguiente','right')+
+ '<div class="wb-mark" aria-label="Cámara '+(garageAngle+1)+' de 8">'+cameraOptions.map((p,i)=>'<i class="'+(p===pose?'on':'')+'"></i>').join('')+'</div></section>';
+}
+function turnGaragePhoto(action){
+ const pane=main.querySelector('.workbench');if(!pane)return;
+ garageAngle=(garageAngle+(action==='back'?7:1))%cameraOptions.length;
+ pane.outerHTML=garageCamera();
+ main.querySelector('[data-do="photo:'+action+'"]')?.focus({preventScroll:true});
+}
+function garage(){
+ const full=location.origin==='http://127.0.0.1:47682'?'<a class="garage-link outline" href="http://127.0.0.1:47683/?abrir=garaje" target="_blank" rel="noopener">Garaje completo · partida independiente<small>Abre la versión actual en otra pestaña.</small></a>':'';
+ return garageCamera()+'<div class="stack"><div class="subhead"><h2>Rendimiento</h2><small>'+(enrolled()?'Coche inscrito':ready().length+' asequibles')+'</small></div>'+(enrolled()?'<small>Al terminar o abandonar las inscripciones podrás cambiar motor y transmisión.</small>'+(s.tyres?tireRow(running()[0]):''):'')+
+ mods.map(m=>s.gear.includes(m.id)?'<div class="row sold">'+icon('check',32)+'<b>'+m.name+' · Instalado</b></div>':upgrade(m)).join('')+
+ full+'<div class="subhead"><h2>Mi colección · '+s.owned.length+'</h2><a class="wb-cameras" href="../17-Miniaturas/index.html?coche=fairwind" target="_blank" rel="noopener">Ver cámaras ↗</a></div>'+s.owned.map(id=>'<div class="row">'+pic(id==='neun'&&s.seasonKit?'gold992':id,'smallCar')+'<span class="grow"><b>'+cars[id]+'</b>'+(id==='neun'&&s.seasonKit?'<small class="gold">Motor I · Turbo I · Vektor Sprint</small>':'')+'<small>'+(id==='s15'?'En uso · B '+carScore():'Índice '+models[id].score)+' · '+cardsFor(id)+' cartas</small></span></div>').join('')+pendingCards()+free()+'</div>';
+}
+__STORE__
+let clearBadge=null,gestureFrame=0,settleFrame=0,ignoreClickUntil=0;
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clearCrest(){
+ cancelAnimationFrame(gestureFrame);clearTimeout(settleFrame);
+ if(clearBadge){clearBadge();clearBadge=null}
+}
+function mountCrest(article){
+ if(!article?.isConnected||!article.classList.contains('current')||!window.prlEmblema)return;
+ const holder=article.querySelector('.poster-crest'),img=holder.querySelector('img'),canvas=document.createElement('canvas');
+ holder.prepend(canvas);
+ let release;
+ try{release=window.prlEmblema(canvas,img,{tipo:kind(tab),id:article.dataset.id,quieto:reduceMotion()})}catch{canvas.remove()}
+ clearBadge=()=>{if(typeof release==='function')release();canvas.remove()};
+}
+function highlight(deck,n,immediate=false){
+ if(!deck?.isConnected)return;
+ const card=deck.querySelector('[data-slot="'+n+'"]');
+ if(!card||card.classList.contains('current'))return;
+ clearCrest();idx[tab]=n;
+ for(const c of deck.children){
+  const active=c===card;c.classList.toggle('current',active);
+  c.setAttribute('aria-hidden',String(!active));for(const button of c.querySelectorAll('button'))button.tabIndex=active?0:-1;
+ }
+ deck.parentElement.style.setProperty('--tint',destinationPaint[n]);
+ const dots=deck.parentElement.querySelector('.slide-pos');
+ if(dots){
+  dots.firstElementChild.textContent=String(n+1).padStart(2,'0');
+  dots.setAttribute('aria-label',event(tab,n).title+' · '+(n+1)+' de '+series[tab].length);
+  [...dots.querySelectorAll('i')].forEach((el,i)=>el.classList.toggle('active',i===n));
+  dots.previousElementSibling.disabled=n===0;dots.nextElementSibling.disabled=n===series[tab].length-1;
+ }
+ if(immediate)mountCrest(card);else settleFrame=setTimeout(()=>mountCrest(card),105);
+}
+const spacing=deck=>deck.children[1].getBoundingClientRect().left-deck.children[0].getBoundingClientRect().left;
+function focusSlide(n,smooth=true){
+ const deck=main.querySelector('.track');if(!deck||s[tab])return;
+ const next=Math.max(0,Math.min(series[tab].length-1,n)),left=spacing(deck)*next;
+ if(!smooth||reduceMotion()){deck.scrollLeft=left;highlight(deck,next,!smooth)}
+ else deck.scrollTo({left,behavior:'smooth'});
+}
+function setupShelf(deck){
+ if(s[tab]){highlight(deck,s[tab].i,true);return}
+ focusSlide(idx[tab],false);
+ deck.onscroll=()=>{
+  cancelAnimationFrame(gestureFrame);
+  gestureFrame=requestAnimationFrame(()=>{
+    if(!deck.isConnected||s[tab])return;
+    const n=Math.max(0,Math.min(series[tab].length-1,Math.round(deck.scrollLeft/spacing(deck))));
+    highlight(deck,n);
+  });
+ };
+ let drag=null;
+ deck.onpointerdown=e=>{
+   if(e.pointerType!=='mouse'||e.button!==0)return;
+   drag={x:e.clientX,y:e.clientY,left:deck.scrollLeft,id:e.pointerId,start:idx[tab],moved:false};
+ };
+ deck.onpointermove=e=>{
+   if(!drag||e.pointerId!==drag.id||!(e.buttons&1))return;
+   if(!drag.moved&&Math.abs(drag.x-e.clientX)<6)return;
+   drag.moved=true;deck.setPointerCapture(e.pointerId);deck.classList.add('dragging');
+   deck.scrollLeft=drag.left+drag.x-e.clientX;
+ };
+ deck.onpointercancel=deck.onpointerup=e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   if(drag.moved){
+    ignoreClickUntil=performance.now()+180;
+    const dist=drag.x-e.clientX,delta=Math.abs(dist)>36?Math.sign(dist):0;
+    deck.classList.remove('dragging');focusSlide(drag.start+delta);
+   }
+   drag=null;
+ };
+ deck.onclick=e=>{
+  if(performance.now()<ignoreClickUntil){e.preventDefault();e.stopPropagation();return}
+  const card=e.target.closest('[data-slot]');
+  if(card&&!card.classList.contains('current')){e.preventDefault();e.stopPropagation();focusSlide(+card.dataset.slot)}
+ };
+}
+function render(keep=false){
+ clearCrest();
+ const y=keep?main.scrollTop:0;
+ bar();
+ main.innerHTML=({inicio:home,campana:campaign,garaje:garage,pase:passView,tienda:shop})[page]();
+ main.scrollTop=y;
+ const deck=main.querySelector('.track');if(deck)setupShelf(deck);if(page==='pase')passMove(keep);
+}
+function hide(){if(modal.open)modal.close()}
+function show(title,content,tagline='Simulación'){
+ modal.innerHTML='<div class="sheet"><div class="flank"><div><span class="kicker">'+tagline+'</span><h2 id="sheet-title">'+title+'</h2></div>'+btn('close',icon('close',21),'round','aria-label="Cerrar"')+'</div>'+content+'</div>';
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+function go(where,write=true){
+ hide();const result=finishByKey(where);viewFinal=result?.id||0;
+ if(result){page='campana';tab=result.k}else if(tabs[where]){page='campana';tab=where;if(s[tab])idx[tab]=s[tab].i}
+ else if(pages[where])page=where;
+ if(write&&location.hash!=='#'+navKey())location.hash=navKey();
+ render();
+}
+function commit(message,keep=true){
+ hide();save();render(keep);if(message)toast(message);
+}
+function confirmAction(title,content,action,caption,danger=false){
+ show(title,content+btn(action,caption,danger?'danger':'go')+btn('close','Cancelar','outline'),'Confirmar · Demo');
+}
+function settle({title,cr,xp,cards=0,detail='',more,timed=false,final=false}){
+ s.cr+=cr;s.xp+=xp;s.cards+=cards;s.raced++;if(!timed&&(cr||xp||cards))s.paseCarreras++;save();render(true);
+ show(title,'<div class="row">'+icon('check',40)+'<span class="grow">'+(cr?'<b class="gold">'+cash('+'+cr)+'</b>':'')+'<b class="sky">+'+xp+' XP'+(cards?' · +'+cards+' cartas de Silver S15':'')+'</b></span></div><p>'+detail+'</p>'+
+ (more||'')+btn('close',final?'Clasificación final':'Listo','go')+btn('nav:inicio','Volver a Inicio','plain'),'Resultado simulado');
+}
+
+function raceSheet(k){
+ const run=s[k];if(!run)return;
+ const e=event(k,run.i),course=eventTrack(e),cut=e.cut&&run.leg===0;
+ const vm=PRLEtapas.vista(e,run);
+ const aim=cut?'Iguala o mejora '+clock(e.cut)+' para acceder a la semifinal.':k==='copas'?'Acumula puntos · 12, 9, 7 o 5 según tu puesto.':run.leg===1?'Semifinal de cuatro. Los dos primeros pasan al duelo final.':'Duelo final. Gana para llevarte el torneo.';
+ const sim=(result,label,style='outline')=>btn('run:'+k+(result?':'+result:''),label,style,'data-attempt="'+vm.token+'"');
+ const positions=k==='torneos'&&run.leg===2?[2]:[2,3,4];
+ const choices=cut?sim('pass','Simular · '+clock(e.cut-2),'go')+sim('fail','Fuera de corte · '+clock(e.cut+3)):sim('','Simular 1.º','go')+
+  '<div class="result-picks">'+positions.map(pos=>sim(k==='torneos'&&pos===3?'out':pos,'Simular '+pos+'.º')).join('')+'</div>';
+ show(e.title,pic(course,'preview-img')+'<div class="flank"><h3>'+names[course]+'</h3><span class="sky">'+status(k,run.leg)+'</span></div>'+trackMeta(course)+'<p>'+aim+'</p>'+
+ '<div class="row">'+pic('cam-s15-pole','smallCar')+'<span class="grow"><b>Silver S15 · B '+carScore()+'</b><small>'+(s.tyres?tireLabel(k)+' · ':'')+'Sin nuevo cobro</small></span></div>'+choices+btn('close','Volver al panel','plain'),'Previa · Demo');
+}
+function finishRun(k,outcome,expected){
+ const run=s[k];if(!run||!expected)return;
+ const e=event(k,run.i);if(PRLEtapas.vista(e,run).token!==expected)return;
+ const result=PRLEtapas.avanzar(e,run,outcome,expected);
+ if(result.duplicate)return;
+ const {run:next,round,finished,rank}=result;
+ const driver=round.rows.find(row=>row.isPlayer),course=round.trackId,label=e.title+' · '+round.name;
+ s.last=k;s[k]=next;
+ if(round.passed!==null){
+  const xp=round.passed?40:10;
+  record(label,course,precise(driver.seconds),{xp,cr:0});
+  settle({title:round.passed?'¡Clasificado!':'Fuera del corte',cr:0,xp,timed:true,detail:precise(driver.seconds)+' · '+(round.passed?'Pasas a la semifinal.':'Conservas tu plaza. Puedes volver a intentarlo sin pagar.'),more:round.passed?'':btn('race:'+k,'Reintentar gratis')});return;
+ }
+ const cup=k==='copas',out=!cup&&round.leg===1&&driver.position>2;
+ const place=driver.position+'.º',didWin=driver.position===1;
+ if(!finished){
+  record(label,course,place+' · '+(cup?driver.points+' pts':'Finalista'),{xp:40,cr:0,win:didWin});
+  settle({title:cup?place+' · +'+driver.points+' puntos':'¡A la final!',cr:0,xp:40,detail:precise(driver.seconds)+' · '+(cup?next.points+' puntos en total.':'Pasas al duelo final.'),more:btn('stage:'+round.leg,'Resultado de etapa')});return;
+ }
+ const gift=cupGift(e),award=gift?pdCards(gift.id,gift.count):'';
+ if(!completed(k,run.i))s.completed[k].push(run.i);
+ const cr=cup?Math.round(e.fee*[3,1.2,1,.5][rank-1]):tours[e.i].prizes[rank-1],xp=cup?80:out?100:200;
+ record(label,course,place+' · '+precise(driver.seconds),{xp,cr,win:didWin});
+ s[k]=null;
+ const f={id:++s.finishNo,k,i:e.i,run:next,cr,xp,rank,day:s.day};
+ s.finishes.unshift(f);s.finishes=s.finishes.slice(0,50);viewFinal=f.id;
+ page='campana';tab=k;location.hash=navKey();
+ const finishLabel=rank===1?'¡Victoria!':out?rank+'.º · Eliminado':rank+'.º · '+e.title;
+ settle({title:finishLabel,cr,xp,detail:e.title+(cup?' · '+next.points+' puntos. ':'')+(gift?(gift.owned?'Cartas de mejora por completar la copa.':'Has ganado el '+cars[e.gift]+'.'):''),more:award,final:true});
+}
+function dailySheet(i){
+ if(s.dones.includes(i))return;const d=daily(i);
+ show(d.title,pic(d.course,'preview-img')+'<div class="daily-preview"><div><h3>'+names[d.course]+'</h3><small>'+d.hint+'</small></div></div>'+trackMeta(d.course)+'<div class="model-line">'+(brandArt(d,true)||icon('time',27))+'<span><b>'+d.grid[0].name+'</b><small>'+(d.grid.length===1?'De serie':'Mismo modelo')+'</small></span></div>'+miniLineup(d,true)+'<div class="row">'+modeSeal(d)+'<span class="grow"><b>'+cash('+'+d.cr)+' · +'+d.xp+' XP</b><small>Por terminar · Sin exigir victoria</small></span></div>'+
+ btn('complete:'+i,'Simular carrera','go')+btn('close','Volver','plain'),'Diaria · Tanda '+s.batch+' de 3');
+}
+function complete(i){
+ if(s.dones.includes(i)||i<0||i>4)return;
+ const d=daily(i);s.dones.push(i);const earned=cycle.grant(s);
+ const title=i===0?'2.º · Duelo completado':i<3?'3.º · Carrera completada':'Tiempo · '+clock(times[d.course]-2);
+ record(d.title+' · Diarias',d.course,i===0?'2.º':i<3?'3.º':clock(times[d.course]-2),{xp:d.xp,cr:d.cr,time:i>2?times[d.course]-2:0});
+ settle({title,cr:d.cr,xp:d.xp,timed:i>2,detail:'Tanda '+s.batch+' · '+count()+' de 5 pruebas. '+(dailyDone()?'Has terminado las 15 diarias.':count()===5?'Puedes renovar la tanda.':i===0?'Duelo de campaña.':''),more:(earned?rewardPack():miniLineup(d,true))+(count()===5&&!dailyDone()?btn('renew','Renovar · Tanda '+(s.batch+1)):'')});
+}
+function enter(k,i){
+ const e=event(k,i);if(s[k]||blocked(e)||s.cr<e.fee)return;
+ confirmAction(e.title,prize(e)+'<p>Reservas una plaza de '+kind(k)+' hasta terminar o abandonar. '+(e.fee?'Solo se cobra una vez.':'Entrada gratuita.')+'</p><div class="flank"><small>Saldo después</small>'+cash(s.cr-e.fee)+'</div>','join:'+k+':'+i,e.fee?'Confirmar · '+e.fee+' CR':'Confirmar gratis');
+}
+
+function profile(){
+ const {next,from,level,progress}=xpView(),xpLine='<div class="profile-hero" '+bg('fuji-lake')+'><div class="grade-line">'+rankBadge()+'<span><small>Rango de piloto</small><strong>'+rankInfo().title+'</strong></span><strong class="sky">'+s.xp+' XP</strong></div>'+
+ '<span class="meter" role="progressbar" aria-label="Experiencia del nivel" aria-valuenow="'+s.xp+'" aria-valuemin="'+from+'" aria-valuemax="'+(next||s.xp)+'"><i style="width:'+progress+'%"></i></span><small>'+(next?'Faltan '+(next-s.xp)+' XP para '+ranks[level].title:'Rango máximo')+'</small></div>';
+ const totals='<div class="totals">'+[[s.raced,'Pruebas'],[s.wins,'Victorias'],[s.owned.length,'Coches']].map(([n,t])=>'<div><b>'+n+'</b><small>'+t+'</small></div>').join('')+'</div>';
+ const marks=Object.keys(s.records),lastMark=marks[marks.length-1];
+ const links='<div class="profile-links">'+tile('rankings',icon('time',31),'Mis rankings',lastMark?names[lastMark]+' · '+clock(s.records[lastMark])+' personal · Demo':'Sin marca · Sin clasificar')+tile('history',icon('flag',35),'Historial',s.history.length?s.history[0].label:'Sin resultados')+tile('collection',pic('cam-s15-horquilla','smallCar'),'Colección',s.owned.length+' de '+total+' coches')+'</div>';
+ const team='<div class="subhead"><h2>Escudería</h2></div><div class="row team-row">'+emblem()+'<span class="grow"><b>Equipo Álex</b><small>Emblema · '+shapes.crests[s.emblem].label+'</small></span>'+btn('emblemedit','Editar emblema')+'</div>';
+ show('Álex',xpLine+totals+links+team+btn('close','Volver')+btn('demo','Opciones de demo','plain'),'Perfil de piloto · Demo');
+}
+const detail=(title,body)=>show(title,body+btn('profile','Volver al perfil'),'Álex · Datos de demo');
+const historyLine=(title,desc,right,hint='')=>'<div class="history-row"><span><b>'+title+'</b><small>'+desc+'</small></span><span><strong>'+right+'</strong><small>'+hint+'</small></span></div>';
+function rankings(){
+ const saved=Object.keys(s.records);
+ const ids=[...new Set([...saved,...[3,4].map(i=>daily(i).course)])];
+ detail('Mis rankings','<div class="row">'+icon('race',34)+'<span class="grow"><b>Clasificación mundial</b><small>Sin clasificar · Sin posición oficial</small></span></div><h3>Mejores tiempos personales</h3><small>Cronos de demo · Coche de serie.</small><div>'+ids.map(id=>historyLine(names[id],regions[id]+' · Silver S15',s.records[id]?clock(s.records[id]):'Sin marca','Puesto global · —')).join('')+'</div>');
+}
+function historyView(){
+ const previous=s.finishes.length?'<div class="history-events"><h3>Clasificaciones finales</h3>'+s.finishes.map(archiveTile).join('')+'</div><h3>Últimas pruebas</h3>':'';
+ detail('Historial',previous+(s.history.length?'<div>'+s.history.map(r=>historyLine(r.label,names[r.course]+' · Día '+r.day,r.result,'+'+r.xp+' XP'+(r.cr?' · +'+r.cr+' CR':''))).join('')+'</div>':'<p>Al terminar tu primera prueba verás el resultado aquí.</p>'));
+}
+function collection(){
+ detail('Mi colección','<b class="sky">'+s.owned.length+' de '+total+' coches</b>'+s.owned.map(id=>'<div class="row">'+pic(id==='neun'&&s.seasonKit?'gold992':id,'smallCar')+'<span class="grow"><b>'+cars[id]+'</b>'+(id==='neun'&&s.seasonKit?'<small class="gold">Motor I · Turbo I · Vektor Sprint</small>':'')+'<small>'+(id==='s15'?'En uso · Índice '+carScore()+' · '+s.cards+' cartas':'Índice '+models[id].score+' · '+cardsFor(id)+' cartas')+'</small></span></div>').join('')+pendingCards()+btn('nav:garaje','Abrir garaje'));
+}
+function changeEmblem(){
+ detail('Editar emblema','<p>Escudería de Álex</p><div class="teamchange">'+shapes.crests.map(({label,svg},i)=>btn('emblem:'+i,svg+label,'outline','aria-pressed="'+(i===s.emblem)+'"')).join('')+'</div><small>Elige un escudo para tu escudería. Tus tiempos y tu progreso se conservan.</small>');
+}
+function record(label,course,result,{xp,cr,win=false,time}){
+ if(win)s.wins++;
+ if(time)s.records[course]=Math.min(s.records[course]||Infinity,time);
+ s.history.unshift({label,course,result,day:s.day,xp,cr});s.history=s.history.slice(0,50);
+}
+
+function doAction(action,expected){
+ const [op,a,b]=action.split(':');
+ switch(op){
+ case 'photo':turnGaragePhoto(a);return;
+ case 'close':hide();return;
+ case 'nav':case 'tab':go(a);return;
+ case 'season':passAction(a,b);return;
+ case 'stage':stageDetail(+a);return;
+ case 'archive':if(finishByKey(eventSerialKey(+a)))go(eventSerialKey(+a));return;
+ case 'slide':focusSlide(idx[tab]+Number(a));return;
+ case 'shop':if(typeof shopAction==='function')shopAction(a,b,action.split(':')[3]);return;
+ case 'focus':focusSlide(+b);return;
+ case 'demo':
+  show('Datos de demo','<p>Las carreras y los premios son simulados. Tu partida de RoadRushers queda intacta.</p>'+(previewRace?btn('playSample','Repetir resultado de muestra'):'')+btn('calendar','Calendario de premios')+btn('nextday','Avanzar un día')+btn('scenario:welcome','Ver Inicio tras la bienvenida')+btn('scenario:recovery','Probar sin créditos')+btn('reset','Restablecer la demo','danger'),'Pocket Racing League');return;
+ case 'profile':profile();return;
+ case 'rankings':rankings();return;
+ case 'history':historyView();return;
+ case 'collection':collection();return;
+ case 'emblemedit':changeEmblem();return;
+ case 'emblem':if(shapes.crests[+a]){s.emblem=+a;save();bar();profile()}return;
+ case 'playSample':if(previewRace)confirmAction('¿Repetir la escena?','<p>Se reiniciará solo este ejemplo de la Copa Club.</p>','resetSample','Repetir');return;
+ case 'resetSample':if(previewRace){s=seedState();cycle.boot(s);hide();idx={copas:0,torneos:0};viewFinal=0;go('copas');showSampleResult();}return;
+ case 'reset':confirmAction('¿Restablecer la demo?','<p>Se borrarán los resultados y cambios de esta prueba local. Tu partida del juego queda intacta.</p>','scenario:default','Sí, restablecer',true);return;
+ case 'scenario':
+  s=seedState(a==='welcome');if(a==='recovery'){s.cr=0;s.bonus=true;s.batch=3;s.dones=[0,1,2,3,4];s.copas=null;s.torneos=null}
+  cycle.boot(s);idx={copas:0,torneos:0};tab='diarias';save();go('inicio');toast('Escenario de demostración');return;
+ case 'nextday':case 'skipday':cycle.advance(s,op==='nextday'?1:2);commit(a==='calendar'?'':'Nuevo día · Diarias renovadas',false);if(a==='calendar')calendar();return;
+ case 'calendar':calendar();return;
+ case 'bonus':collectBonus(+a);return;
+ case 'pack':openDaily(a);return;
+ case 'daily':dailySheet(+a);return;
+ case 'complete':complete(+a);return;
+ case 'renew':if(count()!==5||s.batch>=3)return;s.batch++;s.dones=[];save();go('diarias');toast('Tanda '+s.batch+' de 3');return;
+ case 'entry':enter(a,+b);return;
+ case 'join':{
+  const e=event(a,+b);if(s[a]||blocked(e)||s.cr<e.fee)return;
+  s.cr-=e.fee;for(const key in s.manual)if(key.startsWith(a+':'))delete s.manual[key];s[a]={i:+b,leg:0,points:0,entryId:++s.entryNo};s.last=a;idx[a]=+b;commit('',false);return;
+ }
+ case 'retire':{
+  if(!s[a])return;const e=event(a,s[a].i);
+  confirmAction('¿Abandonar '+e.title+'?','<p>Perderás los puntos y el progreso de esta '+(a==='copas'?'copa':'inscripción')+'. '+(e.fee?'No se devuelven los '+e.fee+' CR de entrada.':'')+'</p>','drop:'+a,'Sí, abandonar',true);return;
+ }
+ case 'drop':if(!s[a])return;s[a]=null;commit('Inscripción cancelada');return;
+ case 'race':raceSheet(a);return;
+ case 'run':finishRun(a,b,expected);return;
+ case 'free':
+  show('Carrera libre',pic('desert','preview-img')+'<h3>Vuelta al oasis</h3><p>Sin entrada ni límite diario. No gasta una de tus 15 diarias y conserva tus inscripciones.</p>'+btn('recover','Simular · +'+freePayout()+' CR','go')+btn('close','Volver','plain'),'Recuperar créditos · Demo');return;
+ case 'recover':record('Carrera libre','world-sahara','4.º',{xp:40,cr:freePayout()});settle({title:'Meta alcanzada',cr:freePayout(),xp:40,detail:'Tus diarias siguen igual. Puedes repetir esta carrera.'});return;
+ case 'tires':{
+   const k=a;if(!s[k]||!s.tyres)return;
+   const e=event(k,s[k].i),course=eventTrack(e);
+   show('Neumáticos',pic(course,'preview-img')+'<h3>'+names[course]+' · '+terrain(course)+'</h3><p>Tus compuestos en propiedad. La elección solo vale para esta manga.</p>'+[['auto','Automático · '+tireLabel(k,'auto')],['road','Serie'],['loose','Offroad']].map(([value,text])=>btn('compound:'+k+':'+value,(value===tireMode(k)?'✓ ':'')+text,'outline','aria-pressed="'+(value===tireMode(k))+'"')).join('')+btn('close','Volver','plain'),'Silver S15 · Cambio gratis');return;
+ }
+ case 'compound':if(s[a]&&s.tyres){s.manual[a+':'+s[a].i+':'+s[a].leg]=b;commit('Neumáticos · '+tireLabel(a))}return;
+ case 'upgrade':{
+  const m=mods.find(x=>x.id===a);if(!m)return;
+  const gap=[s.cr<m.price?(m.price-s.cr)+' CR':'',s.cards<m.cards?(m.cards-s.cards)+' cartas':''].filter(Boolean).join(' y ');
+  show(m.name,pic(m.id===mods[0].id?'cam-s15-vertice':'cam-s15-fuga','preview-img car')+'<div class="flank"><h3>Silver S15</h3><strong class="lime">B '+carScore()+' → B '+(carScore()+m.score)+'</strong></div><p>'+m.stat+' · '+m.effect+'</p><div class="costs"><span><small>Disponibles</small>'+cash(s.cards,'card')+cash(s.cr)+'</span><span><small>Coste</small>'+cash(m.cards,'card')+cash(m.price)+'</span></div>'+
+    (enrolled()?'<p>Silver S15 inscrito. Disponible al terminar o abandonar las inscripciones.</p>':able(m)?btn('install:'+m.id,'Instalar mejora','go'):'<p>Faltan '+gap+'.</p>'+(s.cr<m.price?btn('free','Ganar créditos gratis','go'):''))+btn('close','Volver sin gastar','outline'),'Vista previa · Demo');return;
+ }
+ case 'install':{
+   const m=mods.find(x=>x.id===a);if(!m||!able(m))return;
+   s.gear.push(a);s.cr-=m.price;s.cards-=m.cards;commit(m.name+' instalado · B '+carScore());return;
+ }
+ }
+}
+document.addEventListener('click',e=>{const button=e.target.closest('button[data-do]');if(button&&!button.disabled&&button.dataset.do)doAction(button.dataset.do,button.dataset.attempt)});
+modal.addEventListener('click',e=>{if(e.target===modal)hide()});
+window.addEventListener('hashchange',()=>{const dest=location.hash.slice(1)||(showcase?'copas':'');if(navKey()!==dest)go(tabs[dest]||pages[dest]||finishByKey(dest)?dest:'inicio',false)});
+window.addEventListener('resize',()=>focusSlide(idx[tab],false));
+window.addEventListener('keydown',event=>{if(modal.open||!main.querySelector('.track'))return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();focusSlide(idx[tab]+(event.key==='ArrowRight'?1:-1))}});
+if(!s.dailyLog&&params.get('vista')==='bono'&&['1','7','15','21'].includes(params.get('racha'))){
+ const n=Number(params.get('racha'));
+ s.day=n;s.batch=1;s.dones=[];s.bonus=false;
+ s.dailyLog={seen:n,streak:n,claimed:Array.from({length:n-1},(_,i)=>i+1),civil:cycle.local(),carDay:n>15?15:null};
+ if(n>15&&!s.owned.includes('kaze240'))s.owned.push('kaze240');
+}
+cycle.boot(s);save();
+window.addEventListener('focus',dailyClock);
+window.addEventListener('pageshow',dailyClock);
+document.addEventListener('visibilitychange',dailyClock);
+modal.addEventListener('close',dailyClock);
+window.setInterval(dailyClock,30000);
+const start=location.hash.slice(1)||(showcase?'copas':params.get('vista')==='pase'?'pase':'');if(finishByKey(start)){viewFinal=finishByKey(start).id;tab=finishByKey(start).k;page='campana'}else if(tabs[start]){page='campana';tab=start}else if(pages[start])page=start;
+render();
+function showSampleResult(){
+ if(!previewRace||!s.copas||s.sampleSeen||s.resultadosPendientes?.length)return;
+ s.sampleSeen=true;
+ page='campana';tab='copas';
+ const token=PRLEtapas.vista(event('copas',s.copas.i),s.copas).token;
+ doAction(previewRace==='etapa'?'run:copas:2':previewRace==='podio'?'run:copas:4':'run:copas:1',token);
+}
+if(previewRace)showSampleResult();
+if(params.get('vista')==='perfil'&&!start)profile();
+if(params.get('vista')==='bono'&&!start)calendar();
+</script></body></html>

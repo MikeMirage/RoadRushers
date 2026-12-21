@@ -1,0 +1,114 @@
+{
+  "id": "volt",
+  "carId": "volt",
+  "name": "Volt N",
+  "chassis": "volt",
+  "skin": null,
+  "paint": "#125454",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        46,
+        322,
+        163
+      ],
+      "border": 5,
+      "coverage": 0.4468157181571816,
+      "bytes": 13516
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.4885439763488544,
+      "bytes": 14420
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        57,
+        320,
+        149
+      ],
+      "border": 7,
+      "coverage": 0.34277223454052724,
+      "bytes": 10642
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.4721606306972161,
+      "bytes": 14152
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        10,
+        7,
+        317,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6069536831731953,
+      "bytes": 17538
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.4544838630204484,
+      "bytes": 14916
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.47579453067257943,
+      "bytes": 15526
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.6292344173441734,
+      "bytes": 12562
+    }
+  ]
+}

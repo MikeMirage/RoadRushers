@@ -1,0 +1,114 @@
+{
+  "id": "rotor",
+  "carId": "rotor",
+  "name": "Rotor FD",
+  "chassis": "rotor",
+  "skin": null,
+  "paint": "#ffce18",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.4771649421039665,
+      "bytes": 15554
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        38,
+        320,
+        171
+      ],
+      "border": 3,
+      "coverage": 0.5234971667898497,
+      "bytes": 16942
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        52,
+        320,
+        153
+      ],
+      "border": 7,
+      "coverage": 0.37915742793791574,
+      "bytes": 12138
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        37,
+        320,
+        172
+      ],
+      "border": 3,
+      "coverage": 0.5135193397388519,
+      "bytes": 16944
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        18,
+        7,
+        309,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5787293668391229,
+      "bytes": 19450
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.484140182310914,
+      "bytes": 16674
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5145971914264598,
+      "bytes": 17278
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.6474347129834934,
+      "bytes": 13772
+    }
+  ]
+}

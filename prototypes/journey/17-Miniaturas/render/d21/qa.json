@@ -1,0 +1,114 @@
+{
+  "id": "d21",
+  "carId": "d21",
+  "name": "Déesse 21",
+  "chassis": "d21",
+  "skin": null,
+  "paint": "#abccb6",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        324,
+        170
+      ],
+      "border": 3,
+      "coverage": 0.48329329884207933,
+      "bytes": 12840
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.5382175412663217,
+      "bytes": 15374
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        51,
+        320,
+        154
+      ],
+      "border": 7,
+      "coverage": 0.3817288741069229,
+      "bytes": 8778
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        31,
+        320,
+        179
+      ],
+      "border": 3,
+      "coverage": 0.5526761517615176,
+      "bytes": 14212
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        17,
+        7,
+        315,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5358154717910816,
+      "bytes": 14774
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        25,
+        320,
+        185
+      ],
+      "border": 3,
+      "coverage": 0.48281596452328157,
+      "bytes": 14402
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5046039664942104,
+      "bytes": 13818
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        18,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.7413309928553831,
+      "bytes": 14656
+    }
+  ]
+}

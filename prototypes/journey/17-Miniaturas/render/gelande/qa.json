@@ -1,0 +1,114 @@
+{
+  "id": "gelande",
+  "carId": "gelande",
+  "name": "Titán T4",
+  "chassis": "titan",
+  "skin": null,
+  "paint": "#1859bd",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 26,
+      "box": [
+        30,
+        7,
+        297,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5979767184035477,
+      "bytes": 18312
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 26,
+      "box": [
+        42,
+        7,
+        278,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5088383838383839,
+      "bytes": 17422
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 38,
+      "box": [
+        7,
+        14,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.6415065287016507,
+      "bytes": 15360
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 35,
+      "box": [
+        15,
+        7,
+        305,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7095959595959596,
+      "bytes": 19740
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        50,
+        7,
+        277,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.4833548903670855,
+      "bytes": 17386
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        300,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6082009115545701,
+      "bytes": 19602
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        300,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6123275437299828,
+      "bytes": 19582
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 26,
+      "box": [
+        68,
+        7,
+        261,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.4291851441241685,
+      "bytes": 12626
+    }
+  ]
+}

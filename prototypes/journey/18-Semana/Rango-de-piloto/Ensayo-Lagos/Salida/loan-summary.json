@@ -1,0 +1,711 @@
+{
+  "base": {
+    "all": {
+      "n": 20,
+      "sessions": 125,
+      "starts": 672,
+      "reached": 16,
+      "gold": 11,
+      "finished": 628,
+      "paid": 60,
+      "startsLake": 66,
+      "wins": 8,
+      "endsLake": 57,
+      "pending": 3,
+      "cost": 17600,
+      "laterFree": 52,
+      "below": 7,
+      "belowNoPaid": 6,
+      "cash": 940,
+      "desert": 2
+    },
+    "focus": {
+      "n": 10,
+      "sessions": 62,
+      "starts": 423,
+      "reached": 10,
+      "gold": 9,
+      "finished": 402,
+      "paid": 60,
+      "startsLake": 66,
+      "wins": 8,
+      "endsLake": 57,
+      "pending": 3,
+      "cost": 17600,
+      "laterFree": 50,
+      "below": 7,
+      "belowNoPaid": 6,
+      "cash": 270,
+      "desert": 2
+    }
+  },
+  "both": {
+    "all": {
+      "n": 20,
+      "sessions": 125,
+      "starts": 664,
+      "reached": 16,
+      "gold": 11,
+      "finished": 614,
+      "paid": 58,
+      "startsLake": 63,
+      "wins": 34,
+      "endsLake": 52,
+      "pending": 6,
+      "cost": -4000,
+      "laterFree": 29,
+      "below": 3,
+      "belowNoPaid": 1,
+      "cash": 1375,
+      "desert": 3
+    },
+    "focus": {
+      "n": 10,
+      "sessions": 62,
+      "starts": 415,
+      "reached": 10,
+      "gold": 9,
+      "finished": 388,
+      "paid": 58,
+      "startsLake": 63,
+      "wins": 34,
+      "endsLake": 52,
+      "pending": 6,
+      "cost": -4000,
+      "laterFree": 27,
+      "below": 3,
+      "belowNoPaid": 1,
+      "cash": 1540,
+      "desert": 3
+    }
+  },
+  "fuji-lake": {
+    "all": {
+      "n": 20,
+      "sessions": 125,
+      "starts": 656,
+      "reached": 16,
+      "gold": 11,
+      "finished": 610,
+      "paid": 62,
+      "startsLake": 68,
+      "wins": 20,
+      "endsLake": 58,
+      "pending": 4,
+      "cost": 8800,
+      "laterFree": 28,
+      "below": 4,
+      "belowNoPaid": 3,
+      "cash": 1140,
+      "desert": 2
+    },
+    "focus": {
+      "n": 10,
+      "sessions": 62,
+      "starts": 407,
+      "reached": 10,
+      "gold": 9,
+      "finished": 384,
+      "paid": 62,
+      "startsLake": 68,
+      "wins": 20,
+      "endsLake": 58,
+      "pending": 4,
+      "cost": 8800,
+      "laterFree": 26,
+      "below": 4,
+      "belowNoPaid": 3,
+      "cash": 794,
+      "desert": 2
+    }
+  },
+  "norway-eight": {
+    "all": {
+      "n": 20,
+      "sessions": 125,
+      "starts": 667,
+      "reached": 16,
+      "gold": 11,
+      "finished": 621,
+      "paid": 64,
+      "startsLake": 69,
+      "wins": 25,
+      "endsLake": 58,
+      "pending": 6,
+      "cost": 5600,
+      "laterFree": 36,
+      "below": 4,
+      "belowNoPaid": 3,
+      "cash": 1355,
+      "desert": 3
+    },
+    "focus": {
+      "n": 10,
+      "sessions": 62,
+      "starts": 418,
+      "reached": 10,
+      "gold": 9,
+      "finished": 395,
+      "paid": 64,
+      "startsLake": 69,
+      "wins": 25,
+      "endsLake": 58,
+      "pending": 6,
+      "cost": 5600,
+      "laterFree": 34,
+      "below": 4,
+      "belowNoPaid": 3,
+      "cash": 1260,
+      "desert": 3
+    }
+  },
+  "league": {
+    "all": {
+      "n": 60,
+      "base": [
+        8,
+        -4.171
+      ],
+      "loan": [
+        40,
+        3.513
+      ],
+      "sameRival": [
+        13,
+        -4.112
+      ],
+      "sameRivalHigh": [
+        44,
+        3.467
+      ],
+      "winFromLoss": 32,
+      "lossFromWin": 0,
+      "timeSaved": 7.275
+    },
+    "fuji-lake": {
+      "n": 31,
+      "base": [
+        2,
+        -4.567
+      ],
+      "loan": [
+        15,
+        -0.158
+      ],
+      "sameRival": [
+        2,
+        -4.567
+      ],
+      "sameRivalHigh": [
+        19,
+        1.583
+      ],
+      "winFromLoss": 13,
+      "lossFromWin": 0,
+      "timeSaved": 6.192
+    },
+    "norway-eight": {
+      "n": 29,
+      "base": [
+        6,
+        -2.683
+      ],
+      "loan": [
+        25,
+        8.412
+      ],
+      "sameRival": [
+        11,
+        -2.683
+      ],
+      "sameRivalHigh": [
+        25,
+        7.877
+      ],
+      "winFromLoss": 19,
+      "lossFromWin": 0,
+      "timeSaved": 9.725
+    }
+  },
+  "noRepeats": {
+    "all": {
+      "n": 48,
+      "base": [
+        7,
+        -4.525
+      ],
+      "loan": [
+        31,
+        3.254
+      ],
+      "sameRival": [
+        9,
+        -4.483
+      ],
+      "sameRivalHigh": [
+        33,
+        3.1
+      ],
+      "winFromLoss": 24,
+      "lossFromWin": 0,
+      "timeSaved": 7.263
+    },
+    "fuji-lake": {
+      "n": 25,
+      "base": [
+        2,
+        -4.567
+      ],
+      "loan": [
+        12,
+        -0.158
+      ],
+      "sameRival": [
+        2,
+        -4.567
+      ],
+      "sameRivalHigh": [
+        14,
+        1.542
+      ],
+      "winFromLoss": 10,
+      "lossFromWin": 0,
+      "timeSaved": 6.333
+    },
+    "norway-eight": {
+      "n": 23,
+      "base": [
+        5,
+        -3.734
+      ],
+      "loan": [
+        19,
+        6.502
+      ],
+      "sameRival": [
+        7,
+        -3.367
+      ],
+      "sameRivalHigh": [
+        19,
+        6.502
+      ],
+      "winFromLoss": 14,
+      "lossFromWin": 0,
+      "timeSaved": 9.716
+    }
+  },
+  "scaled": 44,
+  "individual": [
+    [
+      7,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 33,
+        "reached": 1,
+        "gold": 1,
+        "finished": 30,
+        "paid": 1,
+        "startsLake": 1,
+        "wins": 0,
+        "endsLake": 0,
+        "pending": 1,
+        "cost": 400,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 1350,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 33,
+        "reached": 1,
+        "gold": 1,
+        "finished": 30,
+        "paid": 1,
+        "startsLake": 1,
+        "wins": 0,
+        "endsLake": 0,
+        "pending": 1,
+        "cost": 400,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 1350,
+        "desert": 0
+      }
+    ],
+    [
+      9,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 33,
+        "reached": 1,
+        "gold": 1,
+        "finished": 30,
+        "paid": 1,
+        "startsLake": 1,
+        "wins": 0,
+        "endsLake": 0,
+        "pending": 1,
+        "cost": 400,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 2050,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 33,
+        "reached": 1,
+        "gold": 1,
+        "finished": 30,
+        "paid": 1,
+        "startsLake": 1,
+        "wins": 0,
+        "endsLake": 0,
+        "pending": 1,
+        "cost": 400,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 2050,
+        "desert": 0
+      }
+    ],
+    [
+      12,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 41,
+        "reached": 1,
+        "gold": 1,
+        "finished": 38,
+        "paid": 7,
+        "startsLake": 9,
+        "wins": 0,
+        "endsLake": 7,
+        "pending": 0,
+        "cost": 2800,
+        "laterFree": 3,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 230,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 40,
+        "reached": 1,
+        "gold": 1,
+        "finished": 36,
+        "paid": 9,
+        "startsLake": 11,
+        "wins": 5,
+        "endsLake": 8,
+        "pending": 1,
+        "cost": -400,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 3090,
+        "desert": 0
+      }
+    ],
+    [
+      13,
+      {
+        "n": 1,
+        "sessions": 3,
+        "starts": 33,
+        "reached": 1,
+        "gold": 1,
+        "finished": 33,
+        "paid": 6,
+        "startsLake": 6,
+        "wins": 1,
+        "endsLake": 6,
+        "pending": 0,
+        "cost": 1600,
+        "laterFree": 2,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 60,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 3,
+        "starts": 33,
+        "reached": 1,
+        "gold": 1,
+        "finished": 32,
+        "paid": 8,
+        "startsLake": 8,
+        "wins": 5,
+        "endsLake": 7,
+        "pending": 1,
+        "cost": -800,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 2270,
+        "desert": 0
+      }
+    ],
+    [
+      14,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 48,
+        "reached": 1,
+        "gold": 1,
+        "finished": 47,
+        "paid": 9,
+        "startsLake": 9,
+        "wins": 0,
+        "endsLake": 9,
+        "pending": 0,
+        "cost": 3600,
+        "laterFree": 9,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 50,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 50,
+        "reached": 1,
+        "gold": 1,
+        "finished": 49,
+        "paid": 9,
+        "startsLake": 9,
+        "wins": 5,
+        "endsLake": 9,
+        "pending": 0,
+        "cost": -400,
+        "laterFree": 8,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 804,
+        "desert": 1
+      }
+    ],
+    [
+      15,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 56,
+        "reached": 1,
+        "gold": 1,
+        "finished": 54,
+        "paid": 12,
+        "startsLake": 14,
+        "wins": 2,
+        "endsLake": 12,
+        "pending": 0,
+        "cost": 3200,
+        "laterFree": 11,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 423,
+        "desert": 1
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 53,
+        "reached": 1,
+        "gold": 1,
+        "finished": 49,
+        "paid": 8,
+        "startsLake": 10,
+        "wins": 6,
+        "endsLake": 8,
+        "pending": 0,
+        "cost": -1600,
+        "laterFree": 1,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 188,
+        "desert": 1
+      }
+    ],
+    [
+      16,
+      {
+        "n": 1,
+        "sessions": 2,
+        "starts": 31,
+        "reached": 1,
+        "gold": 1,
+        "finished": 30,
+        "paid": 4,
+        "startsLake": 4,
+        "wins": 0,
+        "endsLake": 4,
+        "pending": 0,
+        "cost": 1600,
+        "laterFree": 0,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 130,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 2,
+        "starts": 31,
+        "reached": 1,
+        "gold": 1,
+        "finished": 30,
+        "paid": 4,
+        "startsLake": 4,
+        "wins": 2,
+        "endsLake": 4,
+        "pending": 0,
+        "cost": 0,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 1730,
+        "desert": 0
+      }
+    ],
+    [
+      17,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 40,
+        "reached": 1,
+        "gold": 0,
+        "finished": 35,
+        "paid": 3,
+        "startsLake": 4,
+        "wins": 0,
+        "endsLake": 2,
+        "pending": 1,
+        "cost": 1200,
+        "laterFree": 0,
+        "below": 1,
+        "belowNoPaid": 0,
+        "cash": 310,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 40,
+        "reached": 1,
+        "gold": 0,
+        "finished": 35,
+        "paid": 3,
+        "startsLake": 4,
+        "wins": 0,
+        "endsLake": 2,
+        "pending": 1,
+        "cost": 1200,
+        "laterFree": 0,
+        "below": 1,
+        "belowNoPaid": 0,
+        "cash": 310,
+        "desert": 0
+      }
+    ],
+    [
+      18,
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 74,
+        "reached": 1,
+        "gold": 1,
+        "finished": 71,
+        "paid": 11,
+        "startsLake": 12,
+        "wins": 3,
+        "endsLake": 11,
+        "pending": 0,
+        "cost": 2000,
+        "laterFree": 25,
+        "below": 1,
+        "belowNoPaid": 1,
+        "cash": 159,
+        "desert": 1
+      },
+      {
+        "n": 1,
+        "sessions": 8,
+        "starts": 67,
+        "reached": 1,
+        "gold": 1,
+        "finished": 63,
+        "paid": 8,
+        "startsLake": 8,
+        "wins": 6,
+        "endsLake": 8,
+        "pending": 0,
+        "cost": -1600,
+        "laterFree": 18,
+        "below": 1,
+        "belowNoPaid": 0,
+        "cash": 153,
+        "desert": 1
+      }
+    ],
+    [
+      19,
+      {
+        "n": 1,
+        "sessions": 1,
+        "starts": 34,
+        "reached": 1,
+        "gold": 1,
+        "finished": 34,
+        "paid": 6,
+        "startsLake": 6,
+        "wins": 2,
+        "endsLake": 6,
+        "pending": 0,
+        "cost": 800,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 770,
+        "desert": 0
+      },
+      {
+        "n": 1,
+        "sessions": 1,
+        "starts": 35,
+        "reached": 1,
+        "gold": 1,
+        "finished": 34,
+        "paid": 7,
+        "startsLake": 7,
+        "wins": 5,
+        "endsLake": 6,
+        "pending": 1,
+        "cost": -1200,
+        "laterFree": 0,
+        "below": 0,
+        "belowNoPaid": 0,
+        "cash": 2770,
+        "desert": 0
+      }
+    ]
+  ]
+}

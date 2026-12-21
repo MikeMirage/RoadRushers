@@ -1,0 +1,114 @@
+{
+  "id": "stinger63",
+  "carId": "stinger63",
+  "name": "Stinger 63",
+  "chassis": "stinger63",
+  "skin": null,
+  "paint": "#1177cc",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.4249353288987435,
+      "bytes": 15146
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        43,
+        320,
+        166
+      ],
+      "border": 4,
+      "coverage": 0.47853535353535354,
+      "bytes": 16946
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        54,
+        320,
+        151
+      ],
+      "border": 7,
+      "coverage": 0.3483154717910815,
+      "bytes": 11080
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        39,
+        320,
+        170
+      ],
+      "border": 3,
+      "coverage": 0.48461751662971175,
+      "bytes": 16348
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        7,
+        9,
+        320,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5682280118255728,
+      "bytes": 19786
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.43950172456270015,
+      "bytes": 15856
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.4786431387041143,
+      "bytes": 16830
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.6573817442719881,
+      "bytes": 14676
+    }
+  ]
+}

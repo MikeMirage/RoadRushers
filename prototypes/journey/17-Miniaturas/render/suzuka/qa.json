@@ -1,0 +1,114 @@
+{
+  "id": "suzuka",
+  "carId": "suzuka",
+  "name": "Suzuka R",
+  "chassis": "suzuka",
+  "skin": null,
+  "paint": "#ffd41b",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        323,
+        170
+      ],
+      "border": 4,
+      "coverage": 0.49904533136240453,
+      "bytes": 15598
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.548549519586105,
+      "bytes": 17204
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.4222560975609756,
+      "bytes": 11952
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        31,
+        320,
+        178
+      ],
+      "border": 3,
+      "coverage": 0.5770971914264598,
+      "bytes": 17960
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        302,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.4988451589061345,
+      "bytes": 16988
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        20,
+        320,
+        181
+      ],
+      "border": 5,
+      "coverage": 0.5117485833949249,
+      "bytes": 17714
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.5475178615422518,
+      "bytes": 17664
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        19,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.701820029563932,
+      "bytes": 15026
+    }
+  ]
+}

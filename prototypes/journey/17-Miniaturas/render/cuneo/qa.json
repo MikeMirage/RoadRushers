@@ -1,0 +1,114 @@
+{
+  "id": "cuneo",
+  "carId": "cuneo",
+  "name": "Cuneo 84",
+  "chassis": "cuneo",
+  "skin": null,
+  "paint": "#eeeae0",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        321,
+        159
+      ],
+      "border": 6,
+      "coverage": 0.41109263365360926,
+      "bytes": 13512
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        48,
+        320,
+        160
+      ],
+      "border": 3,
+      "coverage": 0.43063254496181325,
+      "bytes": 13610
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        153
+      ],
+      "border": 7,
+      "coverage": 0.36120349839862037,
+      "bytes": 10130
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        37,
+        320,
+        172
+      ],
+      "border": 4,
+      "coverage": 0.49479551613697953,
+      "bytes": 14926
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        25,
+        7,
+        302,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.48337028824833705,
+      "bytes": 16250
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        21,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.443320399113082,
+      "bytes": 15682
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.4873891352549889,
+      "bytes": 15378
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.5835181079083518,
+      "bytes": 10730
+    }
+  ]
+}

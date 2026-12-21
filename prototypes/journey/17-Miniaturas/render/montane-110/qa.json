@@ -1,0 +1,114 @@
+{
+  "id": "montane-110",
+  "carId": "montane-110",
+  "name": "Montane 110",
+  "chassis": "montane-110",
+  "skin": null,
+  "paint": "#2088e5",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.46101256467110124,
+      "bytes": 14580
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        39,
+        320,
+        170
+      ],
+      "border": 4,
+      "coverage": 0.5193243409706825,
+      "bytes": 16096
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        153
+      ],
+      "border": 7,
+      "coverage": 0.36674673564917465,
+      "bytes": 10758
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5137965016013797,
+      "bytes": 15750
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        8,
+        7,
+        319,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5883992362650899,
+      "bytes": 18968
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.4570553091894555,
+      "bytes": 15060
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.4911308203991131,
+      "bytes": 15804
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        26,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.6929508499630451,
+      "bytes": 16824
+    }
+  ]
+}

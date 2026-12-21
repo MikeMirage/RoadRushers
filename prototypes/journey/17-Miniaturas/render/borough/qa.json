@@ -1,0 +1,114 @@
+{
+  "id": "borough",
+  "carId": "borough",
+  "name": "Borough K",
+  "chassis": "borough",
+  "skin": null,
+  "paint": "#df3223",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        19,
+        324,
+        189
+      ],
+      "border": 3,
+      "coverage": 0.6518539049026854,
+      "bytes": 18650
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        8,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7326927814732693,
+      "bytes": 22114
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        173
+      ],
+      "border": 7,
+      "coverage": 0.5335057896033506,
+      "bytes": 13652
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        9,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7554662478442966,
+      "bytes": 19514
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        39,
+        7,
+        295,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5050505050505051,
+      "bytes": 16184
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 38,
+      "box": [
+        5,
+        8,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6172548657304755,
+      "bytes": 19766
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 37,
+      "box": [
+        7,
+        11,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6929970436067997,
+      "bytes": 19150
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 34,
+      "box": [
+        18,
+        7,
+        309,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7343557526484356,
+      "bytes": 17520
+    }
+  ]
+}

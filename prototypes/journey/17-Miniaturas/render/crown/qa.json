@@ -1,0 +1,114 @@
+{
+  "id": "crown",
+  "carId": "crown",
+  "name": "Crowne V",
+  "chassis": "crown",
+  "skin": null,
+  "paint": "#542e48",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        321,
+        167
+      ],
+      "border": 6,
+      "coverage": 0.46436930278393695,
+      "bytes": 15278
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        39,
+        320,
+        170
+      ],
+      "border": 3,
+      "coverage": 0.5155056664203006,
+      "bytes": 16062
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        153
+      ],
+      "border": 7,
+      "coverage": 0.37646279871889626,
+      "bytes": 11110
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        35,
+        320,
+        174
+      ],
+      "border": 3,
+      "coverage": 0.5373860556787386,
+      "bytes": 15178
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        14,
+        7,
+        313,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5590354767184036,
+      "bytes": 18380
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.46647881251539786,
+      "bytes": 16252
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5074833702882483,
+      "bytes": 15804
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.6899174673564917,
+      "bytes": 15498
+    }
+  ]
+}

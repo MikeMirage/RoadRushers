@@ -1,0 +1,114 @@
+{
+  "id": "stelva",
+  "carId": "stelva",
+  "name": "Stelva QV",
+  "chassis": "stelva",
+  "skin": null,
+  "paint": "#c61936",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.5613913525498891,
+      "bytes": 17180
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        23,
+        320,
+        186
+      ],
+      "border": 3,
+      "coverage": 0.6297425474254743,
+      "bytes": 18680
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.46661739344666175,
+      "bytes": 12946
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        21,
+        320,
+        189
+      ],
+      "border": 3,
+      "coverage": 0.6421994333579699,
+      "bytes": 18436
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        300,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5251755358462675,
+      "bytes": 18008
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5585581423996058,
+      "bytes": 19118
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        186
+      ],
+      "border": 7,
+      "coverage": 0.5894462921901946,
+      "bytes": 17594
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        9,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.796039664942104,
+      "bytes": 16402
+    }
+  ]
+}

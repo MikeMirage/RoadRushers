@@ -1,0 +1,114 @@
+{
+  "id": "onix-h",
+  "carId": "onix-h",
+  "name": "Ónix H8",
+  "chassis": "onix-h",
+  "skin": null,
+  "paint": "#1f2430",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        52,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.38527038679477704,
+      "bytes": 12170
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        51,
+        320,
+        157
+      ],
+      "border": 3,
+      "coverage": 0.4133869179600887,
+      "bytes": 13598
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        61,
+        320,
+        145
+      ],
+      "border": 7,
+      "coverage": 0.3206608770633161,
+      "bytes": 9586
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        47,
+        320,
+        161
+      ],
+      "border": 3,
+      "coverage": 0.43147942843064796,
+      "bytes": 12848
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        7,
+        8,
+        320,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5843341956146835,
+      "bytes": 18056
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.41233986203498396,
+      "bytes": 13486
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.4551921655580192,
+      "bytes": 14876
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        43,
+        320,
+        165
+      ],
+      "border": 7,
+      "coverage": 0.5384485094850948,
+      "bytes": 11790
+    }
+  ]
+}

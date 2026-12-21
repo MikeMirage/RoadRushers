@@ -1,0 +1,114 @@
+{
+  "id": "selene4",
+  "carId": "selene4",
+  "name": "Sélène GT4",
+  "chassis": "selene4",
+  "skin": null,
+  "paint": "#f8f4df",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.4650622074402562,
+      "bytes": 13082
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        38,
+        320,
+        171
+      ],
+      "border": 3,
+      "coverage": 0.5158444198078345,
+      "bytes": 15142
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        52,
+        320,
+        153
+      ],
+      "border": 7,
+      "coverage": 0.38189825080068984,
+      "bytes": 9698
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        35,
+        320,
+        174
+      ],
+      "border": 3,
+      "coverage": 0.5463322246858833,
+      "bytes": 14830
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        24,
+        7,
+        303,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.49664326188716434,
+      "bytes": 15482
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.47451650652870164,
+      "bytes": 14500
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.5082378664695738,
+      "bytes": 13992
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.67779933481153,
+      "bytes": 14856
+    }
+  ]
+}

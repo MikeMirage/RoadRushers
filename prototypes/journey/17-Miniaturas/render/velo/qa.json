@@ -1,0 +1,114 @@
+{
+  "id": "velo",
+  "carId": "velo",
+  "name": "Kobra 427",
+  "chassis": "velo",
+  "skin": null,
+  "paint": "#5141a1",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.4602888642522789,
+      "bytes": 14828
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        38,
+        320,
+        171
+      ],
+      "border": 4,
+      "coverage": 0.5006621088938162,
+      "bytes": 15610
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        51,
+        320,
+        155
+      ],
+      "border": 7,
+      "coverage": 0.3716586597684159,
+      "bytes": 11716
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        35,
+        320,
+        174
+      ],
+      "border": 5,
+      "coverage": 0.5162447647203745,
+      "bytes": 16046
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        8,
+        7,
+        319,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5967756836659276,
+      "bytes": 18878
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.47574833702882485,
+      "bytes": 15612
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.5124722838137472,
+      "bytes": 17232
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.6269555309189455,
+      "bytes": 13852
+    }
+  ]
+}

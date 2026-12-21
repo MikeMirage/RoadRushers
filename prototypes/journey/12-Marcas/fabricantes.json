@@ -1,0 +1,818 @@
+{
+  "provisional": true,
+  "alias": {
+    "s15": "fairwind"
+  },
+  "fabricantes": [
+    {
+      "id": "kaze",
+      "name": "KAZE",
+      "modelos": [
+        "hakone",
+        "fairwind",
+        "kaze240",
+        "hako71"
+      ]
+    },
+    {
+      "id": "boreal",
+      "name": "BOREAL",
+      "modelos": [
+        "apex",
+        "boxer-s",
+        "boreal22"
+      ]
+    },
+    {
+      "id": "crowne",
+      "name": "CROWNE",
+      "modelos": [
+        "charger",
+        "viper",
+        "superbird",
+        "crown"
+      ]
+    },
+    {
+      "id": "fiera",
+      "name": "FIERA",
+      "modelos": [
+        "borough",
+        "sovereign",
+        "vantor",
+        "fiera",
+        "ranger-sv",
+        "sovereign-e"
+      ]
+    },
+    {
+      "id": "hachiro",
+      "name": "HACHIRO",
+      "modelos": [
+        "aichi",
+        "hachiro",
+        "trailmaster",
+        "zen",
+        "fuji",
+        "selene4"
+      ]
+    },
+    {
+      "id": "ingol",
+      "name": "INGOL",
+      "modelos": [
+        "kafer",
+        "gelande",
+        "gulf-gt",
+        "ingol",
+        "burbuja",
+        "ingol-s",
+        "ingol-q"
+      ]
+    },
+    {
+      "id": "kurz",
+      "name": "KURZ",
+      "modelos": [
+        "neun",
+        "dune",
+        "spyder",
+        "cayen",
+        "speed56",
+        "kurz17"
+      ]
+    },
+    {
+      "id": "levanto",
+      "name": "LEVANTO",
+      "modelos": [
+        "cuneo",
+        "miura",
+        "tridente",
+        "serpe",
+        "ursa-sv",
+        "levanto"
+      ]
+    },
+    {
+      "id": "marano",
+      "name": "MARANO",
+      "modelos": [
+        "rosso",
+        "testa",
+        "modena",
+        "zeta-c",
+        "sangue",
+        "corsa04",
+        "marano49"
+      ]
+    },
+    {
+      "id": "midori",
+      "name": "MIDORI",
+      "modelos": [
+        "rotor",
+        "midori",
+        "suzuka",
+        "sakura-na",
+        "sen-2"
+      ]
+    },
+    {
+      "id": "montane",
+      "name": "MONTANE",
+      "modelos": [
+        "turbine",
+        "molsheim",
+        "alsace16",
+        "azur",
+        "paris-2",
+        "montane-110",
+        "d21",
+        "onix-h"
+      ]
+    },
+    {
+      "id": "neyo",
+      "name": "NEYO",
+      "modelos": [
+        "siete",
+        "yang",
+        "neyo",
+        "cyber",
+        "jade-y",
+        "zeta-7x",
+        "neyo-el",
+        "avatar-11"
+      ]
+    },
+    {
+      "id": "prisma",
+      "name": "PRISMA",
+      "modelos": [
+        "volt",
+        "iska",
+        "prisma74"
+      ]
+    },
+    {
+      "id": "redmesa",
+      "name": "REDMESA",
+      "modelos": [
+        "coda",
+        "velo",
+        "deuce",
+        "mustang",
+        "enduro",
+        "willy"
+      ]
+    },
+    {
+      "id": "stern",
+      "name": "STERN",
+      "modelos": [
+        "gullwing",
+        "boxer",
+        "stern-a",
+        "munich",
+        "silber-300",
+        "stern-63"
+      ]
+    },
+    {
+      "id": "stinger",
+      "name": "STINGER",
+      "modelos": [
+        "c7-sport",
+        "belle-57",
+        "rocoso",
+        "fenix77",
+        "stinger63",
+        "tempesta"
+      ]
+    },
+    {
+      "id": "valle",
+      "name": "VALLE",
+      "modelos": [
+        "bambino",
+        "delta",
+        "stratos",
+        "b95",
+        "stelva",
+        "lago37"
+      ]
+    },
+    {
+      "id": "woking",
+      "name": "WOKING",
+      "modelos": [
+        "woking",
+        "p1",
+        "flecha88"
+      ]
+    }
+  ],
+  "coches": [
+    {
+      "id": "coda",
+      "name": "Badlands R",
+      "model": "raptor",
+      "fabricante": "redmesa"
+    },
+    {
+      "id": "apex",
+      "name": "Evo Rally",
+      "model": "apex",
+      "fabricante": "boreal"
+    },
+    {
+      "id": "velo",
+      "name": "Kobra 427",
+      "model": "velo",
+      "fabricante": "redmesa"
+    },
+    {
+      "id": "c7-sport",
+      "name": "Stingrai GT",
+      "model": "c7-sport",
+      "fabricante": "stinger"
+    },
+    {
+      "id": "bambino",
+      "name": "Júlia QV",
+      "model": "julia",
+      "fabricante": "valle"
+    },
+    {
+      "id": "borough",
+      "name": "Borough K",
+      "model": "borough",
+      "fabricante": "fiera"
+    },
+    {
+      "id": "kafer",
+      "name": "Käffa 63",
+      "model": "kafer",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "sovereign",
+      "name": "Fiera 220",
+      "model": "jag",
+      "fabricante": "fiera"
+    },
+    {
+      "id": "gullwing",
+      "name": "Vier M4",
+      "model": "vier",
+      "fabricante": "stern"
+    },
+    {
+      "id": "deuce",
+      "name": "Truck Classic",
+      "model": "classic",
+      "fabricante": "redmesa"
+    },
+    {
+      "id": "mustang",
+      "name": "Stallion 67",
+      "model": "mustang",
+      "fabricante": "redmesa"
+    },
+    {
+      "id": "charger",
+      "name": "Outlaw 69",
+      "model": "charger",
+      "fabricante": "crowne"
+    },
+    {
+      "id": "viper",
+      "name": "Venom 92",
+      "model": "viper",
+      "fabricante": "crowne"
+    },
+    {
+      "id": "hakone",
+      "name": "Hakone R34",
+      "model": "hakone",
+      "fabricante": "kaze"
+    },
+    {
+      "id": "aichi",
+      "name": "Aichi A80",
+      "model": "aichi",
+      "fabricante": "hachiro"
+    },
+    {
+      "id": "rotor",
+      "name": "Rotor FD",
+      "model": "rotor",
+      "fabricante": "midori"
+    },
+    {
+      "id": "midori",
+      "name": "Midori NA1",
+      "model": "midori",
+      "fabricante": "midori"
+    },
+    {
+      "id": "hachiro",
+      "name": "Hachiro 86",
+      "model": "hachiro",
+      "fabricante": "hachiro"
+    },
+    {
+      "id": "fairwind",
+      "name": "Silver S15",
+      "model": "s15",
+      "fabricante": "kaze"
+    },
+    {
+      "id": "boxer",
+      "name": "Stern GTR",
+      "model": "stern",
+      "fabricante": "stern"
+    },
+    {
+      "id": "delta",
+      "name": "Valle HF",
+      "model": "delta",
+      "fabricante": "valle"
+    },
+    {
+      "id": "stratos",
+      "name": "Orbite HF",
+      "model": "stratos",
+      "fabricante": "valle"
+    },
+    {
+      "id": "turbine",
+      "name": "Turbine 205",
+      "model": "turbine",
+      "fabricante": "montane"
+    },
+    {
+      "id": "neun",
+      "name": "Karrera 992",
+      "model": "c992",
+      "fabricante": "kurz"
+    },
+    {
+      "id": "rosso",
+      "name": "Rosso 40",
+      "model": "rosso",
+      "fabricante": "marano"
+    },
+    {
+      "id": "cuneo",
+      "name": "Cuneo 84",
+      "model": "cuneo",
+      "fabricante": "levanto"
+    },
+    {
+      "id": "miura",
+      "name": "Míura SV",
+      "model": "miura",
+      "fabricante": "levanto"
+    },
+    {
+      "id": "testa",
+      "name": "Testa 84",
+      "model": "testa",
+      "fabricante": "marano"
+    },
+    {
+      "id": "woking",
+      "name": "Woking F1",
+      "model": "woking",
+      "fabricante": "woking"
+    },
+    {
+      "id": "molsheim",
+      "name": "Vektor W8",
+      "model": "vector",
+      "fabricante": "montane"
+    },
+    {
+      "id": "modena",
+      "name": "Nord GT1",
+      "model": "nord",
+      "fabricante": "marano"
+    },
+    {
+      "id": "enduro",
+      "name": "Enduro 40",
+      "model": "enduro",
+      "fabricante": "redmesa"
+    },
+    {
+      "id": "volt",
+      "name": "Volt N",
+      "model": "volt",
+      "fabricante": "prisma"
+    },
+    {
+      "id": "willy",
+      "name": "Marea Baja",
+      "model": "buggy",
+      "fabricante": "redmesa"
+    },
+    {
+      "id": "trailmaster",
+      "name": "Trailmaster 40",
+      "model": "trailmaster",
+      "fabricante": "hachiro"
+    },
+    {
+      "id": "gelande",
+      "name": "Titán T4",
+      "model": "titan",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "dune",
+      "name": "Dune 959",
+      "model": "dune",
+      "fabricante": "kurz"
+    },
+    {
+      "id": "superbird",
+      "name": "Supraero 70",
+      "model": "superbird",
+      "fabricante": "crowne"
+    },
+    {
+      "id": "tridente",
+      "name": "Furia V12",
+      "model": "tridente",
+      "fabricante": "levanto"
+    },
+    {
+      "id": "p1",
+      "name": "Woking P-One",
+      "model": "p1",
+      "fabricante": "woking"
+    },
+    {
+      "id": "spyder",
+      "name": "Silber 18",
+      "model": "spyder",
+      "fabricante": "kurz"
+    },
+    {
+      "id": "zen",
+      "name": "Mirai X",
+      "model": "zen",
+      "fabricante": "hachiro"
+    },
+    {
+      "id": "alsace16",
+      "name": "Molsheim 16",
+      "model": "alsace16",
+      "fabricante": "montane"
+    },
+    {
+      "id": "zeta-c",
+      "name": "Modena Z",
+      "model": "zeta-c",
+      "fabricante": "marano"
+    },
+    {
+      "id": "iska",
+      "name": "Iska RS",
+      "model": "iska",
+      "fabricante": "prisma"
+    },
+    {
+      "id": "serpe",
+      "name": "Serpe 12",
+      "model": "serpe",
+      "fabricante": "levanto"
+    },
+    {
+      "id": "stern-a",
+      "name": "Stern A45",
+      "model": "stern-a",
+      "fabricante": "stern"
+    },
+    {
+      "id": "gulf-gt",
+      "name": "Gulf GT",
+      "model": "gulf-gt",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "b95",
+      "name": "Bambino 95",
+      "model": "b95",
+      "fabricante": "valle"
+    },
+    {
+      "id": "suzuka",
+      "name": "Suzuka R",
+      "model": "suzuka",
+      "fabricante": "midori"
+    },
+    {
+      "id": "ingol",
+      "name": "Ingol TT",
+      "model": "ingol",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "fuji",
+      "name": "Fuji 86",
+      "model": "fuji",
+      "fabricante": "hachiro"
+    },
+    {
+      "id": "azur",
+      "name": "Azur 110",
+      "model": "azur",
+      "fabricante": "montane"
+    },
+    {
+      "id": "vantor",
+      "name": "Vantor V8",
+      "model": "vantor",
+      "fabricante": "fiera"
+    },
+    {
+      "id": "munich",
+      "name": "München M5",
+      "model": "munich",
+      "fabricante": "stern"
+    },
+    {
+      "id": "crown",
+      "name": "Crowne V",
+      "model": "crown",
+      "fabricante": "crowne"
+    },
+    {
+      "id": "boxer-s",
+      "name": "Boxer STI",
+      "model": "boxer-s",
+      "fabricante": "boreal"
+    },
+    {
+      "id": "fiera",
+      "name": "Fiera SV",
+      "model": "fiera",
+      "fabricante": "fiera"
+    },
+    {
+      "id": "stelva",
+      "name": "Stelva QV",
+      "model": "stelva",
+      "fabricante": "valle"
+    },
+    {
+      "id": "ursa-sv",
+      "name": "Ursa SV",
+      "model": "ursa-sv",
+      "fabricante": "levanto"
+    },
+    {
+      "id": "cayen",
+      "name": "Cayen GT",
+      "model": "cayen",
+      "fabricante": "kurz"
+    },
+    {
+      "id": "ranger-sv",
+      "name": "Ranger SV",
+      "model": "ranger-sv",
+      "fabricante": "fiera"
+    },
+    {
+      "id": "silber-300",
+      "name": "Silber 300",
+      "model": "silber-300",
+      "fabricante": "stern"
+    },
+    {
+      "id": "sovereign-e",
+      "name": "Sovereign E",
+      "model": "sovereign-e",
+      "fabricante": "fiera"
+    },
+    {
+      "id": "speed56",
+      "name": "Speedwell 56",
+      "model": "speed56",
+      "fabricante": "kurz"
+    },
+    {
+      "id": "belle-57",
+      "name": "Belle 57",
+      "model": "belle-57",
+      "fabricante": "stinger"
+    },
+    {
+      "id": "siete",
+      "name": "Suya S7 Ultra",
+      "model": "siete",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "yang",
+      "name": "Yun U9",
+      "model": "yang",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "neyo",
+      "name": "Neyo E9",
+      "model": "neyo",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "cyber",
+      "name": "Cíber S",
+      "model": "cyber",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "paris-2",
+      "name": "Parisienne 2",
+      "model": "paris-2",
+      "fabricante": "montane"
+    },
+    {
+      "id": "burbuja",
+      "name": "Bubble 57",
+      "model": "burbuja",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "montane-110",
+      "name": "Montane 110",
+      "model": "montane-110",
+      "fabricante": "montane"
+    },
+    {
+      "id": "d21",
+      "name": "Déesse 21",
+      "model": "d21",
+      "fabricante": "montane"
+    },
+    {
+      "id": "rocoso",
+      "name": "Rocoso SS",
+      "model": "rocoso",
+      "fabricante": "stinger"
+    },
+    {
+      "id": "fenix77",
+      "name": "Fénix 77",
+      "model": "fenix77",
+      "fabricante": "stinger"
+    },
+    {
+      "id": "stinger63",
+      "name": "Stinger 63",
+      "model": "stinger63",
+      "fabricante": "stinger"
+    },
+    {
+      "id": "tempesta",
+      "name": "Tempesta 65",
+      "model": "tempesta",
+      "fabricante": "stinger"
+    },
+    {
+      "id": "boreal22",
+      "name": "Boreal 22",
+      "model": "boreal22",
+      "fabricante": "boreal"
+    },
+    {
+      "id": "selene4",
+      "name": "Sélène GT4",
+      "model": "selene4",
+      "fabricante": "hachiro"
+    },
+    {
+      "id": "ingol-s",
+      "name": "Ingol S",
+      "model": "ingol-s",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "lago37",
+      "name": "Lago 37",
+      "model": "lago37",
+      "fabricante": "valle"
+    },
+    {
+      "id": "kaze240",
+      "name": "Kaze 240",
+      "model": "kaze240",
+      "fabricante": "kaze"
+    },
+    {
+      "id": "sakura-na",
+      "name": "Sakura NA",
+      "model": "sakura-na",
+      "fabricante": "midori"
+    },
+    {
+      "id": "hako71",
+      "name": "Hako 71",
+      "model": "hako71",
+      "fabricante": "kaze"
+    },
+    {
+      "id": "sen-2",
+      "name": "Sen 2K",
+      "model": "sen-2",
+      "fabricante": "midori"
+    },
+    {
+      "id": "ingol-q",
+      "name": "Ingol Q6e",
+      "model": "ingol-q",
+      "fabricante": "ingol"
+    },
+    {
+      "id": "sangue",
+      "name": "Puro V12",
+      "model": "sangue",
+      "fabricante": "marano"
+    },
+    {
+      "id": "stern-63",
+      "name": "Stern GL 63",
+      "model": "stern-63",
+      "fabricante": "stern"
+    },
+    {
+      "id": "levanto",
+      "name": "Levanto T",
+      "model": "levanto",
+      "fabricante": "levanto"
+    },
+    {
+      "id": "jade-y",
+      "name": "Jade Y7 Max",
+      "model": "jade-y",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "zeta-7x",
+      "name": "Zeta 7X",
+      "model": "zeta-7x",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "neyo-el",
+      "name": "Neyo EL8",
+      "model": "neyo-el",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "avatar-11",
+      "name": "Avara 11",
+      "model": "avatar-11",
+      "fabricante": "neyo"
+    },
+    {
+      "id": "flecha88",
+      "name": "Flecha 88",
+      "model": "flecha88",
+      "fabricante": "woking"
+    },
+    {
+      "id": "corsa04",
+      "name": "Corsa 04",
+      "model": "corsa04",
+      "fabricante": "marano"
+    },
+    {
+      "id": "kurz17",
+      "name": "Kurz 17",
+      "model": "kurz17",
+      "fabricante": "kurz"
+    },
+    {
+      "id": "marano49",
+      "name": "Marano 49H",
+      "model": "marano49",
+      "fabricante": "marano"
+    },
+    {
+      "id": "prisma74",
+      "name": "Prisma 74",
+      "model": "prisma74",
+      "fabricante": "prisma"
+    },
+    {
+      "id": "onix-h",
+      "name": "Ónix H8",
+      "model": "onix-h",
+      "fabricante": "montane"
+    }
+  ]
+}

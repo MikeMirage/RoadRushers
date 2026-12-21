@@ -1,0 +1,1224 @@
+{
+  "all": {
+    "both": {
+      "n": 60,
+      "normal": {
+        "own": {
+          "wins": 8,
+          "timeGap": 4.492,
+          "within3": 14,
+          "over10": 9
+        },
+        "loan": {
+          "wins": 40,
+          "timeGap": 3.987,
+          "within3": 18,
+          "over10": 14
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 13,
+          "timeGap": 4.408,
+          "within3": 13,
+          "over10": 10
+        },
+        "loan": {
+          "wins": 40,
+          "timeGap": 3.987,
+          "within3": 18,
+          "over10": 14
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 25,
+          "timeGap": 2.002,
+          "within3": 38,
+          "over10": 4,
+          "contact": 37
+        },
+        "loan": {
+          "wins": 15,
+          "timeGap": 2.358,
+          "within3": 33,
+          "over10": 2,
+          "contact": 50
+        },
+        "upgrade": {
+          "n": 44,
+          "base": 16,
+          "tuned": 20,
+          "faster": 34,
+          "becameWin": 6,
+          "becameLoss": 2,
+          "saved": 0.225
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 40,
+          "timeGap": 1.545,
+          "within3": 55,
+          "over10": 2,
+          "contact": 60
+        },
+        "loan": {
+          "wins": 29,
+          "timeGap": 2.43,
+          "within3": 46,
+          "over10": 3,
+          "contact": 60
+        },
+        "upgrade": {
+          "n": 44,
+          "base": 25,
+          "tuned": 29,
+          "faster": 38,
+          "becameWin": 5,
+          "becameLoss": 1,
+          "saved": 0.19
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 32,
+          "timeGap": 1.997,
+          "within3": 44,
+          "over10": 3,
+          "contact": 58
+        },
+        "loan": {
+          "wins": 40,
+          "timeGap": 2.046,
+          "within3": 41,
+          "over10": 2,
+          "contact": 60
+        },
+        "upgrade": {
+          "n": 44,
+          "base": 20,
+          "tuned": 25,
+          "faster": 38,
+          "becameWin": 5,
+          "becameLoss": 0,
+          "saved": 0.199
+        }
+      }
+    },
+    "fuji-lake": {
+      "n": 31,
+      "normal": {
+        "own": {
+          "wins": 2,
+          "timeGap": 4.783,
+          "within3": 1,
+          "over10": 5
+        },
+        "loan": {
+          "wins": 15,
+          "timeGap": 3.15,
+          "within3": 12,
+          "over10": 4
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 2,
+          "timeGap": 4.817,
+          "within3": 1,
+          "over10": 6
+        },
+        "loan": {
+          "wins": 15,
+          "timeGap": 3.15,
+          "within3": 12,
+          "over10": 4
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 8,
+          "timeGap": 1.225,
+          "within3": 22,
+          "over10": 3,
+          "contact": 20
+        },
+        "loan": {
+          "wins": 3,
+          "timeGap": 2.067,
+          "within3": 20,
+          "over10": 2,
+          "contact": 31
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 6,
+          "tuned": 7,
+          "faster": 17,
+          "becameWin": 3,
+          "becameLoss": 2,
+          "saved": 0.15
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 13,
+          "timeGap": 1.058,
+          "within3": 29,
+          "over10": 2,
+          "contact": 31
+        },
+        "loan": {
+          "wins": 14,
+          "timeGap": 1.633,
+          "within3": 27,
+          "over10": 2,
+          "contact": 31
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 6,
+          "tuned": 10,
+          "faster": 18,
+          "becameWin": 4,
+          "becameLoss": 0,
+          "saved": 0.1
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 17,
+          "timeGap": 2.458,
+          "within3": 19,
+          "over10": 2,
+          "contact": 29
+        },
+        "loan": {
+          "wins": 22,
+          "timeGap": 2.15,
+          "within3": 21,
+          "over10": 2,
+          "contact": 31
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 10,
+          "tuned": 13,
+          "faster": 21,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.167
+        }
+      }
+    },
+    "norway-eight": {
+      "n": 29,
+      "normal": {
+        "own": {
+          "wins": 6,
+          "timeGap": 3.289,
+          "within3": 13,
+          "over10": 4
+        },
+        "loan": {
+          "wins": 25,
+          "timeGap": 8.412,
+          "within3": 6,
+          "over10": 10
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 11,
+          "timeGap": 3.289,
+          "within3": 12,
+          "over10": 4
+        },
+        "loan": {
+          "wins": 25,
+          "timeGap": 8.412,
+          "within3": 6,
+          "over10": 10
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 17,
+          "timeGap": 2.269,
+          "within3": 16,
+          "over10": 1,
+          "contact": 17
+        },
+        "loan": {
+          "wins": 12,
+          "timeGap": 3.536,
+          "within3": 13,
+          "over10": 0,
+          "contact": 19
+        },
+        "upgrade": {
+          "n": 21,
+          "base": 10,
+          "tuned": 13,
+          "faster": 17,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.284
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 27,
+          "timeGap": 1.847,
+          "within3": 26,
+          "over10": 0,
+          "contact": 29
+        },
+        "loan": {
+          "wins": 15,
+          "timeGap": 2.759,
+          "within3": 19,
+          "over10": 1,
+          "contact": 29
+        },
+        "upgrade": {
+          "n": 21,
+          "base": 19,
+          "tuned": 19,
+          "faster": 20,
+          "becameWin": 1,
+          "becameLoss": 1,
+          "saved": 0.394
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 15,
+          "timeGap": 1.847,
+          "within3": 25,
+          "over10": 1,
+          "contact": 29
+        },
+        "loan": {
+          "wins": 18,
+          "timeGap": 1.743,
+          "within3": 20,
+          "over10": 0,
+          "contact": 29
+        },
+        "upgrade": {
+          "n": 21,
+          "base": 10,
+          "tuned": 12,
+          "faster": 17,
+          "becameWin": 2,
+          "becameLoss": 0,
+          "saved": 0.263
+        }
+      }
+    },
+    "club": {
+      "n": 22,
+      "normal": {
+        "own": {
+          "wins": 0,
+          "timeGap": 3.798,
+          "within3": 5,
+          "over10": 1
+        },
+        "loan": {
+          "wins": 14,
+          "timeGap": 4.342,
+          "within3": 7,
+          "over10": 3
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 5,
+          "timeGap": 3.721,
+          "within3": 5,
+          "over10": 1
+        },
+        "loan": {
+          "wins": 14,
+          "timeGap": 4.342,
+          "within3": 7,
+          "over10": 3
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 8,
+          "timeGap": 2.05,
+          "within3": 13,
+          "over10": 0,
+          "contact": 13
+        },
+        "loan": {
+          "wins": 6,
+          "timeGap": 3.656,
+          "within3": 3,
+          "over10": 0,
+          "contact": 18
+        },
+        "upgrade": {
+          "n": 21,
+          "base": 6,
+          "tuned": 8,
+          "faster": 16,
+          "becameWin": 4,
+          "becameLoss": 2,
+          "saved": 0.242
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 12,
+          "timeGap": 1.142,
+          "within3": 22,
+          "over10": 0,
+          "contact": 22
+        },
+        "loan": {
+          "wins": 2,
+          "timeGap": 0.771,
+          "within3": 22,
+          "over10": 0,
+          "contact": 22
+        },
+        "upgrade": {
+          "n": 21,
+          "base": 10,
+          "tuned": 11,
+          "faster": 18,
+          "becameWin": 2,
+          "becameLoss": 1,
+          "saved": 0.15
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 11,
+          "timeGap": 2.252,
+          "within3": 17,
+          "over10": 0,
+          "contact": 22
+        },
+        "loan": {
+          "wins": 10,
+          "timeGap": 1.517,
+          "within3": 22,
+          "over10": 0,
+          "contact": 22
+        },
+        "upgrade": {
+          "n": 21,
+          "base": 9,
+          "tuned": 11,
+          "faster": 18,
+          "becameWin": 2,
+          "becameLoss": 0,
+          "saved": 0.25
+        }
+      }
+    },
+    "novice": {
+      "n": 3,
+      "normal": {
+        "own": {
+          "wins": 0,
+          "timeGap": 37.125,
+          "within3": 0,
+          "over10": 3
+        },
+        "loan": {
+          "wins": 0,
+          "timeGap": 28.533,
+          "within3": 0,
+          "over10": 3
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 0,
+          "timeGap": 37.125,
+          "within3": 0,
+          "over10": 3
+        },
+        "loan": {
+          "wins": 0,
+          "timeGap": 28.533,
+          "within3": 0,
+          "over10": 3
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 0,
+          "timeGap": 37.067,
+          "within3": 0,
+          "over10": 3,
+          "contact": 1
+        },
+        "loan": {
+          "wins": 1,
+          "timeGap": 32.758,
+          "within3": 1,
+          "over10": 2,
+          "contact": 3
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 1,
+          "timeGap": 29.133,
+          "within3": 1,
+          "over10": 2,
+          "contact": 3
+        },
+        "loan": {
+          "wins": 0,
+          "timeGap": 30.642,
+          "within3": 0,
+          "over10": 3,
+          "contact": 3
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 0,
+          "timeGap": 27.375,
+          "within3": 0,
+          "over10": 3,
+          "contact": 3
+        },
+        "loan": {
+          "wins": 1,
+          "timeGap": 29.542,
+          "within3": 1,
+          "over10": 2,
+          "contact": 3
+        }
+      }
+    },
+    "expert": {
+      "n": 35,
+      "normal": {
+        "own": {
+          "wins": 8,
+          "timeGap": 4.475,
+          "within3": 9,
+          "over10": 5
+        },
+        "loan": {
+          "wins": 26,
+          "timeGap": 3.758,
+          "within3": 11,
+          "over10": 8
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 8,
+          "timeGap": 4.358,
+          "within3": 8,
+          "over10": 6
+        },
+        "loan": {
+          "wins": 26,
+          "timeGap": 3.758,
+          "within3": 11,
+          "over10": 8
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 17,
+          "timeGap": 1.881,
+          "within3": 25,
+          "over10": 1,
+          "contact": 23
+        },
+        "loan": {
+          "wins": 8,
+          "timeGap": 1.658,
+          "within3": 29,
+          "over10": 0,
+          "contact": 29
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 10,
+          "tuned": 12,
+          "faster": 18,
+          "becameWin": 2,
+          "becameLoss": 0,
+          "saved": 0.142
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 27,
+          "timeGap": 1.673,
+          "within3": 32,
+          "over10": 0,
+          "contact": 35
+        },
+        "loan": {
+          "wins": 27,
+          "timeGap": 2.775,
+          "within3": 24,
+          "over10": 0,
+          "contact": 35
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 15,
+          "tuned": 18,
+          "faster": 20,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.204
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 21,
+          "timeGap": 1.847,
+          "within3": 27,
+          "over10": 0,
+          "contact": 33
+        },
+        "loan": {
+          "wins": 29,
+          "timeGap": 2.987,
+          "within3": 18,
+          "over10": 0,
+          "contact": 35
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 11,
+          "tuned": 14,
+          "faster": 20,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.167
+        }
+      }
+    }
+  },
+  "unique": {
+    "both": {
+      "n": 48,
+      "normal": {
+        "own": {
+          "wins": 7,
+          "timeGap": 4.554,
+          "within3": 10,
+          "over10": 9
+        },
+        "loan": {
+          "wins": 31,
+          "timeGap": 3.987,
+          "within3": 15,
+          "over10": 11
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 9,
+          "timeGap": 4.513,
+          "within3": 9,
+          "over10": 10
+        },
+        "loan": {
+          "wins": 31,
+          "timeGap": 3.987,
+          "within3": 15,
+          "over10": 11
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 21,
+          "timeGap": 2.002,
+          "within3": 29,
+          "over10": 4,
+          "contact": 31
+        },
+        "loan": {
+          "wins": 12,
+          "timeGap": 2.112,
+          "within3": 29,
+          "over10": 2,
+          "contact": 40
+        },
+        "upgrade": {
+          "n": 36,
+          "base": 14,
+          "tuned": 17,
+          "faster": 27,
+          "becameWin": 4,
+          "becameLoss": 1,
+          "saved": 0.199
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 33,
+          "timeGap": 1.545,
+          "within3": 43,
+          "over10": 2,
+          "contact": 48
+        },
+        "loan": {
+          "wins": 25,
+          "timeGap": 2.65,
+          "within3": 36,
+          "over10": 3,
+          "contact": 48
+        },
+        "upgrade": {
+          "n": 36,
+          "base": 21,
+          "tuned": 25,
+          "faster": 31,
+          "becameWin": 5,
+          "becameLoss": 1,
+          "saved": 0.19
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 26,
+          "timeGap": 1.997,
+          "within3": 35,
+          "over10": 3,
+          "contact": 46
+        },
+        "loan": {
+          "wins": 32,
+          "timeGap": 2.117,
+          "within3": 32,
+          "over10": 2,
+          "contact": 48
+        },
+        "upgrade": {
+          "n": 36,
+          "base": 16,
+          "tuned": 21,
+          "faster": 31,
+          "becameWin": 5,
+          "becameLoss": 0,
+          "saved": 0.199
+        }
+      }
+    },
+    "fuji-lake": {
+      "n": 25,
+      "normal": {
+        "own": {
+          "wins": 2,
+          "timeGap": 4.783,
+          "within3": 1,
+          "over10": 5
+        },
+        "loan": {
+          "wins": 12,
+          "timeGap": 3.358,
+          "within3": 9,
+          "over10": 4
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 2,
+          "timeGap": 4.817,
+          "within3": 1,
+          "over10": 6
+        },
+        "loan": {
+          "wins": 12,
+          "timeGap": 3.358,
+          "within3": 9,
+          "over10": 4
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 8,
+          "timeGap": 1.217,
+          "within3": 17,
+          "over10": 3,
+          "contact": 18
+        },
+        "loan": {
+          "wins": 2,
+          "timeGap": 2.067,
+          "within3": 17,
+          "over10": 2,
+          "contact": 25
+        },
+        "upgrade": {
+          "n": 19,
+          "base": 5,
+          "tuned": 7,
+          "faster": 14,
+          "becameWin": 3,
+          "becameLoss": 1,
+          "saved": 0.142
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 12,
+          "timeGap": 1.05,
+          "within3": 23,
+          "over10": 2,
+          "contact": 25
+        },
+        "loan": {
+          "wins": 12,
+          "timeGap": 2.55,
+          "within3": 21,
+          "over10": 2,
+          "contact": 25
+        },
+        "upgrade": {
+          "n": 19,
+          "base": 6,
+          "tuned": 10,
+          "faster": 15,
+          "becameWin": 4,
+          "becameLoss": 0,
+          "saved": 0.1
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 15,
+          "timeGap": 2.317,
+          "within3": 16,
+          "over10": 2,
+          "contact": 23
+        },
+        "loan": {
+          "wins": 17,
+          "timeGap": 2.383,
+          "within3": 16,
+          "over10": 2,
+          "contact": 25
+        },
+        "upgrade": {
+          "n": 19,
+          "base": 9,
+          "tuned": 12,
+          "faster": 17,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.167
+        }
+      }
+    },
+    "norway-eight": {
+      "n": 23,
+      "normal": {
+        "own": {
+          "wins": 5,
+          "timeGap": 3.734,
+          "within3": 9,
+          "over10": 4
+        },
+        "loan": {
+          "wins": 19,
+          "timeGap": 8.412,
+          "within3": 6,
+          "over10": 7
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 7,
+          "timeGap": 3.484,
+          "within3": 8,
+          "over10": 4
+        },
+        "loan": {
+          "wins": 19,
+          "timeGap": 8.412,
+          "within3": 6,
+          "over10": 7
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 13,
+          "timeGap": 2.28,
+          "within3": 12,
+          "over10": 1,
+          "contact": 13
+        },
+        "loan": {
+          "wins": 10,
+          "timeGap": 2.158,
+          "within3": 12,
+          "over10": 0,
+          "contact": 15
+        },
+        "upgrade": {
+          "n": 17,
+          "base": 9,
+          "tuned": 10,
+          "faster": 13,
+          "becameWin": 1,
+          "becameLoss": 0,
+          "saved": 0.237
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 21,
+          "timeGap": 1.866,
+          "within3": 20,
+          "over10": 0,
+          "contact": 23
+        },
+        "loan": {
+          "wins": 13,
+          "timeGap": 2.759,
+          "within3": 15,
+          "over10": 1,
+          "contact": 23
+        },
+        "upgrade": {
+          "n": 17,
+          "base": 15,
+          "tuned": 15,
+          "faster": 16,
+          "becameWin": 1,
+          "becameLoss": 1,
+          "saved": 0.289
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 11,
+          "timeGap": 1.902,
+          "within3": 19,
+          "over10": 1,
+          "contact": 23
+        },
+        "loan": {
+          "wins": 15,
+          "timeGap": 1.743,
+          "within3": 16,
+          "over10": 0,
+          "contact": 23
+        },
+        "upgrade": {
+          "n": 17,
+          "base": 7,
+          "tuned": 9,
+          "faster": 14,
+          "becameWin": 2,
+          "becameLoss": 0,
+          "saved": 0.261
+        }
+      }
+    },
+    "club": {
+      "n": 14,
+      "normal": {
+        "own": {
+          "wins": 0,
+          "timeGap": 4.564,
+          "within3": 2,
+          "over10": 1
+        },
+        "loan": {
+          "wins": 9,
+          "timeGap": 4.342,
+          "within3": 4,
+          "over10": 1
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 2,
+          "timeGap": 4.571,
+          "within3": 2,
+          "over10": 1
+        },
+        "loan": {
+          "wins": 9,
+          "timeGap": 4.342,
+          "within3": 4,
+          "over10": 1
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 5,
+          "timeGap": 2.621,
+          "within3": 7,
+          "over10": 0,
+          "contact": 9
+        },
+        "loan": {
+          "wins": 4,
+          "timeGap": 3.69,
+          "within3": 2,
+          "over10": 0,
+          "contact": 11
+        },
+        "upgrade": {
+          "n": 13,
+          "base": 4,
+          "tuned": 5,
+          "faster": 9,
+          "becameWin": 2,
+          "becameLoss": 1,
+          "saved": 0.217
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 8,
+          "timeGap": 1.069,
+          "within3": 14,
+          "over10": 0,
+          "contact": 14
+        },
+        "loan": {
+          "wins": 1,
+          "timeGap": 0.771,
+          "within3": 14,
+          "over10": 0,
+          "contact": 14
+        },
+        "upgrade": {
+          "n": 13,
+          "base": 6,
+          "tuned": 7,
+          "faster": 11,
+          "becameWin": 2,
+          "becameLoss": 1,
+          "saved": 0.15
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 7,
+          "timeGap": 2.252,
+          "within3": 11,
+          "over10": 0,
+          "contact": 14
+        },
+        "loan": {
+          "wins": 6,
+          "timeGap": 1.525,
+          "within3": 14,
+          "over10": 0,
+          "contact": 14
+        },
+        "upgrade": {
+          "n": 13,
+          "base": 5,
+          "tuned": 7,
+          "faster": 11,
+          "becameWin": 2,
+          "becameLoss": 0,
+          "saved": 0.25
+        }
+      }
+    },
+    "novice": {
+      "n": 3,
+      "normal": {
+        "own": {
+          "wins": 0,
+          "timeGap": 37.125,
+          "within3": 0,
+          "over10": 3
+        },
+        "loan": {
+          "wins": 0,
+          "timeGap": 28.533,
+          "within3": 0,
+          "over10": 3
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 0,
+          "timeGap": 37.125,
+          "within3": 0,
+          "over10": 3
+        },
+        "loan": {
+          "wins": 0,
+          "timeGap": 28.533,
+          "within3": 0,
+          "over10": 3
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 0,
+          "timeGap": 37.067,
+          "within3": 0,
+          "over10": 3,
+          "contact": 1
+        },
+        "loan": {
+          "wins": 1,
+          "timeGap": 32.758,
+          "within3": 1,
+          "over10": 2,
+          "contact": 3
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 1,
+          "timeGap": 29.133,
+          "within3": 1,
+          "over10": 2,
+          "contact": 3
+        },
+        "loan": {
+          "wins": 0,
+          "timeGap": 30.642,
+          "within3": 0,
+          "over10": 3,
+          "contact": 3
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 0,
+          "timeGap": 27.375,
+          "within3": 0,
+          "over10": 3,
+          "contact": 3
+        },
+        "loan": {
+          "wins": 1,
+          "timeGap": 29.542,
+          "within3": 1,
+          "over10": 2,
+          "contact": 3
+        }
+      }
+    },
+    "expert": {
+      "n": 31,
+      "normal": {
+        "own": {
+          "wins": 7,
+          "timeGap": 4.508,
+          "within3": 8,
+          "over10": 5
+        },
+        "loan": {
+          "wins": 22,
+          "timeGap": 3.758,
+          "within3": 11,
+          "over10": 7
+        }
+      },
+      "stock": {
+        "own": {
+          "wins": 7,
+          "timeGap": 4.458,
+          "within3": 7,
+          "over10": 6
+        },
+        "loan": {
+          "wins": 22,
+          "timeGap": 3.758,
+          "within3": 11,
+          "over10": 7
+        }
+      },
+      "points8": {
+        "own": {
+          "wins": 16,
+          "timeGap": 1.706,
+          "within3": 22,
+          "over10": 1,
+          "contact": 21
+        },
+        "loan": {
+          "wins": 7,
+          "timeGap": 1.658,
+          "within3": 26,
+          "over10": 0,
+          "contact": 26
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 10,
+          "tuned": 12,
+          "faster": 18,
+          "becameWin": 2,
+          "becameLoss": 0,
+          "saved": 0.142
+        }
+      },
+      "pace8": {
+        "own": {
+          "wins": 24,
+          "timeGap": 1.673,
+          "within3": 28,
+          "over10": 0,
+          "contact": 31
+        },
+        "loan": {
+          "wins": 24,
+          "timeGap": 2.759,
+          "within3": 22,
+          "over10": 0,
+          "contact": 31
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 15,
+          "tuned": 18,
+          "faster": 20,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.204
+        }
+      },
+      "pace16": {
+        "own": {
+          "wins": 19,
+          "timeGap": 1.864,
+          "within3": 24,
+          "over10": 0,
+          "contact": 29
+        },
+        "loan": {
+          "wins": 25,
+          "timeGap": 2.975,
+          "within3": 17,
+          "over10": 0,
+          "contact": 31
+        },
+        "upgrade": {
+          "n": 23,
+          "base": 11,
+          "tuned": 14,
+          "faster": 20,
+          "becameWin": 3,
+          "becameLoss": 0,
+          "saved": 0.167
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "yang",
+  "carId": "yang",
+  "name": "Yun U9",
+  "chassis": "yang",
+  "skin": null,
+  "paint": "#fc6313",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.43674550381867455,
+      "bytes": 15184
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        44,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.4778116531165312,
+      "bytes": 16286
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        55,
+        320,
+        151
+      ],
+      "border": 7,
+      "coverage": 0.35740022172949004,
+      "bytes": 11574
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        38,
+        320,
+        172
+      ],
+      "border": 3,
+      "coverage": 0.505989775806849,
+      "bytes": 17192
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        23,
+        7,
+        304,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.48945245134269527,
+      "bytes": 18100
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.4534368070953437,
+      "bytes": 16800
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.49023774328652375,
+      "bytes": 17440
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.6367947770386795,
+      "bytes": 15834
+    }
+  ]
+}

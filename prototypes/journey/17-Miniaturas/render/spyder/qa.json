@@ -1,0 +1,114 @@
+{
+  "id": "spyder",
+  "carId": "spyder",
+  "name": "Silber 18",
+  "chassis": "spyder",
+  "skin": null,
+  "paint": "#c1c6cb",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        48,
+        323,
+        160
+      ],
+      "border": 4,
+      "coverage": 0.41816026114806604,
+      "bytes": 13252
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        44,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.4586566888396157,
+      "bytes": 14572
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        58,
+        320,
+        148
+      ],
+      "border": 7,
+      "coverage": 0.32755912786400593,
+      "bytes": 10480
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        44,
+        320,
+        165
+      ],
+      "border": 4,
+      "coverage": 0.47687238236018725,
+      "bytes": 14336
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        13,
+        7,
+        314,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5478412170485342,
+      "bytes": 17070
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.4339738851933974,
+      "bytes": 15140
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        173
+      ],
+      "border": 7,
+      "coverage": 0.4707440256220744,
+      "bytes": 15814
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.6041820645479182,
+      "bytes": 13158
+    }
+  ]
+}

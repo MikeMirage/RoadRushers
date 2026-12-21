@@ -1,0 +1,114 @@
+{
+  "id": "stern-a",
+  "carId": "stern-a",
+  "name": "Stern A45",
+  "chassis": "stern-a",
+  "skin": null,
+  "paint": "#f3efe9",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        38,
+        323,
+        170
+      ],
+      "border": 4,
+      "coverage": 0.5066210889381622,
+      "bytes": 14460
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.5595590046809559,
+      "bytes": 15736
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.42687546193643755,
+      "bytes": 10728
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        25,
+        320,
+        185
+      ],
+      "border": 3,
+      "coverage": 0.5998244641537325,
+      "bytes": 16754
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        27,
+        7,
+        303,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.507160014781966,
+      "bytes": 15014
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        18,
+        320,
+        187
+      ],
+      "border": 5,
+      "coverage": 0.5135193397388519,
+      "bytes": 15886
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.5529379157427938,
+      "bytes": 15736
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        19,
+        320,
+        188
+      ],
+      "border": 7,
+      "coverage": 0.7250092387287509,
+      "bytes": 15708
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "dune",
+  "carId": "dune",
+  "name": "Dune 959",
+  "chassis": "dune",
+  "skin": null,
+  "paint": "#eee8d7",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.5134269524513427,
+      "bytes": 15530
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        20,
+        320,
+        188
+      ],
+      "border": 5,
+      "coverage": 0.5749722838137472,
+      "bytes": 16312
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        168
+      ],
+      "border": 7,
+      "coverage": 0.4198848238482385,
+      "bytes": 12232
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        22,
+        320,
+        187
+      ],
+      "border": 3,
+      "coverage": 0.5452851687607785,
+      "bytes": 16064
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        17,
+        7,
+        310,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5839338507021434,
+      "bytes": 17946
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 42,
+      "box": [
+        7,
+        16,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.519740083764474,
+      "bytes": 16860
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5541235525991624,
+      "bytes": 17118
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        14,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.6889627987188963,
+      "bytes": 13262
+    }
+  ]
+}

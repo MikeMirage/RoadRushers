@@ -1,0 +1,2 @@
+# CSV exports are byte-stable CRLF fixtures for the prototype tests.
+*.csv -text whitespace=cr-at-eol

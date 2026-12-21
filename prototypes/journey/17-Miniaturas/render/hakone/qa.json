@@ -1,0 +1,114 @@
+{
+  "id": "hakone",
+  "carId": "hakone",
+  "name": "Hakone R34",
+  "chassis": "hakone",
+  "skin": null,
+  "paint": "#1959cf",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.4683111603843311,
+      "bytes": 14972
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        39,
+        320,
+        171
+      ],
+      "border": 3,
+      "coverage": 0.5013088199063809,
+      "bytes": 15752
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        51,
+        320,
+        154
+      ],
+      "border": 7,
+      "coverage": 0.395309805370781,
+      "bytes": 11384
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.5335365853658537,
+      "bytes": 16652
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        28,
+        7,
+        299,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.47008191672825816,
+      "bytes": 17254
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        20,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.47454730229120473,
+      "bytes": 17220
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5076219512195121,
+      "bytes": 16992
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.6671593988667159,
+      "bytes": 11970
+    }
+  ]
+}

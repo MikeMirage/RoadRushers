@@ -1,0 +1,114 @@
+{
+  "id": "ingol-q",
+  "carId": "ingol-q",
+  "name": "Ingol Q6e",
+  "chassis": "ingol-q",
+  "skin": null,
+  "paint": "#398da9",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        321,
+        178
+      ],
+      "border": 6,
+      "coverage": 0.5675043114067504,
+      "bytes": 16866
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        24,
+        320,
+        185
+      ],
+      "border": 3,
+      "coverage": 0.6251077851687608,
+      "bytes": 18734
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        164
+      ],
+      "border": 7,
+      "coverage": 0.48066026114806604,
+      "bytes": 11766
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        20,
+        320,
+        190
+      ],
+      "border": 3,
+      "coverage": 0.6613543976348855,
+      "bytes": 16504
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        29,
+        7,
+        298,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5173996058142399,
+      "bytes": 16328
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5655949741315595,
+      "bytes": 17978
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        188
+      ],
+      "border": 7,
+      "coverage": 0.5962059620596206,
+      "bytes": 17066
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        8,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.8111757822123675,
+      "bytes": 17072
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "world-sahara": {
+    "meters": 659,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Tarde",
+    "note": ""
+  },
+  "sahara-palmeral": {
+    "meters": 988,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Tarde",
+    "note": ""
+  },
+  "sahara-macizo": {
+    "meters": 1646,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Tarde",
+    "note": ""
+  },
+  "sahara-cumbre": {
+    "meters": 5544,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Tarde",
+    "note": ""
+  },
+  "world-norway": {
+    "meters": 468,
+    "weather": "Nieve",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Día",
+    "note": ""
+  },
+  "norway-cascade": {
+    "meters": 5027,
+    "weather": "Nieve",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Cambio",
+    "note": "Nieva con más fuerza en la subida y anochece al bajar al valle."
+  },
+  "norway-eight": {
+    "meters": 1849,
+    "weather": "Nieve",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Día",
+    "note": ""
+  },
+  "norway-sunrise": {
+    "meters": 6265,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Amanecer",
+    "note": "Tras el salto, la nieve cubre el descenso."
+  },
+  "sweden-skog": {
+    "meters": 4352,
+    "weather": "Variable",
+    "ground": "Mixta",
+    "route": "Circuito",
+    "light": "Cambio",
+    "note": "Empieza a llover al minuto y oscurece al acercarte al aserradero."
+  },
+  "sweden-mill": {
+    "meters": 924,
+    "weather": "Variable",
+    "ground": "Mixta",
+    "route": "Circuito",
+    "light": "Ocaso",
+    "note": "Si la carrera supera el minuto, empieza a llover."
+  },
+  "fuji-lake": {
+    "meters": 2921,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Amanecer",
+    "note": ""
+  },
+  "fuji-pass": {
+    "meters": 4081,
+    "weather": "Lluvia",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Día",
+    "note": "La lluvia se intensifica y la niebla aumenta en altura."
+  },
+  "fuji-train": {
+    "meters": 1365,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Hora azul",
+    "note": ""
+  },
+  "brasil-costa": {
+    "meters": 4196,
+    "weather": "Variable",
+    "ground": "Mixta",
+    "route": "Tramo",
+    "light": "Cambio",
+    "note": "La lluvia cesa a mitad de tramo y llegas al mar al ocaso."
+  },
+  "brasil-quedas": {
+    "meters": 2783,
+    "weather": "Lluvia",
+    "ground": "Mixta",
+    "route": "Tramo",
+    "light": "Día",
+    "note": ""
+  },
+  "brasil-lama": {
+    "meters": 1366,
+    "weather": "Despejado",
+    "ground": "Mixta",
+    "route": "Circuito",
+    "light": "Día",
+    "note": ""
+  },
+  "iceland-arenas": {
+    "meters": 3024,
+    "weather": "Lluvia",
+    "ground": "Mixta",
+    "route": "Tramo",
+    "light": "Día",
+    "note": ""
+  },
+  "iceland-valle": {
+    "meters": 2891,
+    "weather": "Niebla",
+    "ground": "Mixta",
+    "route": "Tramo",
+    "light": "Día",
+    "note": ""
+  },
+  "iceland-lava": {
+    "meters": 2771,
+    "weather": "Despejado",
+    "ground": "Mixta",
+    "route": "Circuito",
+    "light": "Día",
+    "note": ""
+  },
+  "iceland-aurora": {
+    "meters": 4196,
+    "weather": "Despejado",
+    "ground": "Mixta",
+    "route": "Tramo",
+    "light": "Noche",
+    "note": "El firme cambia de asfalto y grava a hielo junto al glaciar."
+  },
+  "mallorca-palma": {
+    "meters": 2782,
+    "weather": "Variable",
+    "ground": "Asfalto",
+    "route": "Circuito",
+    "light": "Día",
+    "note": "Un chubasco moja la pista y el asfalto tarda en secarse."
+  },
+  "mallorca-tramuntana": {
+    "meters": 4742,
+    "weather": "Despejado",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Tarde",
+    "note": "El sol baja a medida que te acercas al puerto."
+  },
+  "mallorca-formentor": {
+    "meters": 5022,
+    "weather": "Tormenta",
+    "ground": "Asfalto",
+    "route": "Tramo",
+    "light": "Noche",
+    "note": "Sales al atardecer y terminas de noche bajo la tormenta."
+  }
+}

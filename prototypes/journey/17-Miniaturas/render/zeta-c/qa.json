@@ -1,0 +1,114 @@
+{
+  "id": "zeta-c",
+  "carId": "zeta-c",
+  "name": "Modena Z",
+  "chassis": "zeta-c",
+  "skin": null,
+  "paint": "#fff5df",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        322,
+        163
+      ],
+      "border": 5,
+      "coverage": 0.42977026361172704,
+      "bytes": 14410
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        168
+      ],
+      "border": 3,
+      "coverage": 0.4705438531658044,
+      "bytes": 15150
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        54,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.38457748213845777,
+      "bytes": 11418
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        37,
+        320,
+        172
+      ],
+      "border": 3,
+      "coverage": 0.49670485341217047,
+      "bytes": 15970
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        26,
+        7,
+        301,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.4727611480660261,
+      "bytes": 16328
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        19,
+        320,
+        182
+      ],
+      "border": 4,
+      "coverage": 0.4781350086228135,
+      "bytes": 15870
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.504650160137965,
+      "bytes": 16676
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.6273866715939886,
+      "bytes": 13454
+    }
+  ]
+}

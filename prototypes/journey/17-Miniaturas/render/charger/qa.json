@@ -1,0 +1,114 @@
+{
+  "id": "charger",
+  "carId": "charger",
+  "name": "Outlaw 69",
+  "chassis": "charger",
+  "skin": null,
+  "paint": "#773060",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        320,
+        164
+      ],
+      "border": 7,
+      "coverage": 0.4606892091648189,
+      "bytes": 13914
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.5129650160137965,
+      "bytes": 15280
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.3814363143631436,
+      "bytes": 10454
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        38,
+        320,
+        171
+      ],
+      "border": 3,
+      "coverage": 0.5123029071199803,
+      "bytes": 13550
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        9,
+        7,
+        318,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5745873367824588,
+      "bytes": 17410
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.460319660014782,
+      "bytes": 15248
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.5060513673318552,
+      "bytes": 15656
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.6873922148312392,
+      "bytes": 13456
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "flecha88",
+  "carId": "flecha88",
+  "name": "Flecha 88",
+  "chassis": "flecha88",
+  "skin": null,
+  "paint": "#f6eee5",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        60,
+        324,
+        148
+      ],
+      "border": 3,
+      "coverage": 0.3005358462675536,
+      "bytes": 9836
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        58,
+        320,
+        150
+      ],
+      "border": 3,
+      "coverage": 0.3100979305247598,
+      "bytes": 10510
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        65,
+        320,
+        141
+      ],
+      "border": 7,
+      "coverage": 0.2629342202512934,
+      "bytes": 7290
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        49,
+        320,
+        159
+      ],
+      "border": 3,
+      "coverage": 0.39019770879526977,
+      "bytes": 11668
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        13,
+        7,
+        322,
+        188
+      ],
+      "border": 5,
+      "coverage": 0.4453991130820399,
+      "bytes": 15498
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.3361049519586105,
+      "bytes": 12120
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        46,
+        320,
+        162
+      ],
+      "border": 7,
+      "coverage": 0.3761548410938655,
+      "bytes": 12102
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        323,
+        155
+      ],
+      "border": 4,
+      "coverage": 0.3838383838383838,
+      "bytes": 9488
+    }
+  ]
+}

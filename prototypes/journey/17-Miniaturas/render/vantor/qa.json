@@ -1,0 +1,114 @@
+{
+  "id": "vantor",
+  "carId": "vantor",
+  "name": "Vantor V8",
+  "chassis": "vantor",
+  "skin": null,
+  "paint": "#09533e",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        43,
+        321,
+        166
+      ],
+      "border": 6,
+      "coverage": 0.46549334811529935,
+      "bytes": 15122
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        40,
+        320,
+        168
+      ],
+      "border": 3,
+      "coverage": 0.5086690071446169,
+      "bytes": 16206
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.3773250800689825,
+      "bytes": 12042
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        38,
+        320,
+        171
+      ],
+      "border": 3,
+      "coverage": 0.5149821384577482,
+      "bytes": 15468
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        10,
+        7,
+        317,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6086782458733678,
+      "bytes": 20282
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.46998952944074895,
+      "bytes": 16176
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.516829884207933,
+      "bytes": 17116
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.6650960827790096,
+      "bytes": 13794
+    }
+  ]
+}

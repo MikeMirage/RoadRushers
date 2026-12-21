@@ -1,0 +1,114 @@
+{
+  "id": "enduro",
+  "carId": "enduro",
+  "name": "Enduro 40",
+  "chassis": "enduro",
+  "skin": null,
+  "paint": "#7dcdf3",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        160
+      ],
+      "border": 7,
+      "coverage": 0.4333887657058389,
+      "bytes": 14282
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        43,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.47079021926582904,
+      "bytes": 15600
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        57,
+        320,
+        149
+      ],
+      "border": 7,
+      "coverage": 0.3578621581670362,
+      "bytes": 10914
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        45,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.4623059866962306,
+      "bytes": 14312
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        12,
+        7,
+        315,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6017645971914265,
+      "bytes": 19220
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.45368317319536833,
+      "bytes": 15484
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.4898681941364868,
+      "bytes": 16618
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.5879526977087953,
+      "bytes": 12932
+    }
+  ]
+}

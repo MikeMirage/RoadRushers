@@ -1,0 +1,114 @@
+{
+  "id": "tridente",
+  "carId": "tridente",
+  "name": "Furia V12",
+  "chassis": "tridente",
+  "skin": null,
+  "paint": "#e3192b",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        50,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.4059343434343434,
+      "bytes": 14650
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        46,
+        320,
+        163
+      ],
+      "border": 3,
+      "coverage": 0.4448909830007391,
+      "bytes": 15470
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        59,
+        320,
+        147
+      ],
+      "border": 7,
+      "coverage": 0.34035476718403546,
+      "bytes": 11648
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        45,
+        320,
+        164
+      ],
+      "border": 4,
+      "coverage": 0.4652777777777778,
+      "bytes": 15436
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        8,
+        7,
+        319,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5762811037201281,
+      "bytes": 19722
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        165
+      ],
+      "border": 7,
+      "coverage": 0.42270263611727027,
+      "bytes": 14926
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.4679108154717911,
+      "bytes": 17052
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.5871520078837152,
+      "bytes": 15302
+    }
+  ]
+}

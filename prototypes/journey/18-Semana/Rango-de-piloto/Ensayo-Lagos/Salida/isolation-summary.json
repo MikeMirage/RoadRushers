@@ -1,0 +1,260 @@
+{
+  "all": {
+    "n": 96,
+    "actual": {
+      "wins": 13,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0,
+      "marginDelta": 0,
+      "faster": 0
+    },
+    "sport": {
+      "wins": 14,
+      "fromLoss": 1,
+      "fromWin": 0,
+      "saved": 0.223,
+      "marginDelta": 0.048,
+      "faster": 81
+    },
+    "sportFixed": {
+      "wins": 14,
+      "fromLoss": 2,
+      "fromWin": 1,
+      "saved": 0.138,
+      "marginDelta": 0.169,
+      "faster": 74
+    },
+    "pro": {
+      "wins": 12,
+      "fromLoss": 0,
+      "fromWin": 1,
+      "saved": 0.242,
+      "marginDelta": 0.011,
+      "faster": 78
+    },
+    "proFixed": {
+      "wins": 16,
+      "fromLoss": 3,
+      "fromWin": 0,
+      "saved": 0.242,
+      "marginDelta": 0.253,
+      "faster": 78
+    }
+  },
+  "fuji-lake": {
+    "n": 48,
+    "actual": {
+      "wins": 6,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0,
+      "marginDelta": 0,
+      "faster": 0
+    },
+    "sport": {
+      "wins": 6,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.15,
+      "marginDelta": 0.05,
+      "faster": 42
+    },
+    "sportFixed": {
+      "wins": 7,
+      "fromLoss": 1,
+      "fromWin": 0,
+      "saved": 0.121,
+      "marginDelta": 0.175,
+      "faster": 40
+    },
+    "pro": {
+      "wins": 6,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.179,
+      "marginDelta": -0.029,
+      "faster": 38
+    },
+    "proFixed": {
+      "wins": 8,
+      "fromLoss": 2,
+      "fromWin": 0,
+      "saved": 0.204,
+      "marginDelta": 0.196,
+      "faster": 41
+    }
+  },
+  "norway-eight": {
+    "n": 48,
+    "actual": {
+      "wins": 7,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0,
+      "marginDelta": 0,
+      "faster": 0
+    },
+    "sport": {
+      "wins": 8,
+      "fromLoss": 1,
+      "fromWin": 0,
+      "saved": 0.319,
+      "marginDelta": 0.048,
+      "faster": 39
+    },
+    "sportFixed": {
+      "wins": 7,
+      "fromLoss": 1,
+      "fromWin": 1,
+      "saved": 0.159,
+      "marginDelta": 0.143,
+      "faster": 34
+    },
+    "pro": {
+      "wins": 6,
+      "fromLoss": 0,
+      "fromWin": 1,
+      "saved": 0.353,
+      "marginDelta": 0.066,
+      "faster": 40
+    },
+    "proFixed": {
+      "wins": 8,
+      "fromLoss": 1,
+      "fromWin": 0,
+      "saved": 0.345,
+      "marginDelta": 0.345,
+      "faster": 37
+    }
+  },
+  "club": {
+    "n": 32,
+    "actual": {
+      "wins": 5,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0,
+      "marginDelta": 0,
+      "faster": 0
+    },
+    "sport": {
+      "wins": 5,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.267,
+      "marginDelta": 0.056,
+      "faster": 30
+    },
+    "sportFixed": {
+      "wins": 5,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.242,
+      "marginDelta": 0.233,
+      "faster": 27
+    },
+    "pro": {
+      "wins": 5,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.375,
+      "marginDelta": 0.088,
+      "faster": 30
+    },
+    "proFixed": {
+      "wins": 6,
+      "fromLoss": 1,
+      "fromWin": 0,
+      "saved": 0.371,
+      "marginDelta": 0.35,
+      "faster": 29
+    }
+  },
+  "expert": {
+    "n": 32,
+    "actual": {
+      "wins": 6,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0,
+      "marginDelta": 0,
+      "faster": 0
+    },
+    "sport": {
+      "wins": 7,
+      "fromLoss": 1,
+      "fromWin": 0,
+      "saved": 0.175,
+      "marginDelta": 0.078,
+      "faster": 31
+    },
+    "sportFixed": {
+      "wins": 7,
+      "fromLoss": 2,
+      "fromWin": 1,
+      "saved": 0.132,
+      "marginDelta": 0.183,
+      "faster": 30
+    },
+    "pro": {
+      "wins": 5,
+      "fromLoss": 0,
+      "fromWin": 1,
+      "saved": 0.218,
+      "marginDelta": 0.01,
+      "faster": 28
+    },
+    "proFixed": {
+      "wins": 8,
+      "fromLoss": 2,
+      "fromWin": 0,
+      "saved": 0.242,
+      "marginDelta": 0.258,
+      "faster": 29
+    }
+  },
+  "novice": {
+    "n": 32,
+    "actual": {
+      "wins": 2,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0,
+      "marginDelta": 0,
+      "faster": 0
+    },
+    "sport": {
+      "wins": 2,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.167,
+      "marginDelta": -0.047,
+      "faster": 20
+    },
+    "sportFixed": {
+      "wins": 2,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.012,
+      "marginDelta": 0.016,
+      "faster": 17
+    },
+    "pro": {
+      "wins": 2,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.221,
+      "marginDelta": -0.098,
+      "faster": 20
+    },
+    "proFixed": {
+      "wins": 2,
+      "fromLoss": 0,
+      "fromWin": 0,
+      "saved": 0.095,
+      "marginDelta": 0.122,
+      "faster": 20
+    }
+  }
+}

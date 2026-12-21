@@ -1,0 +1,114 @@
+{
+  "id": "stratos",
+  "carId": "stratos",
+  "name": "Orbite HF",
+  "chassis": "stratos",
+  "skin": null,
+  "paint": "#ffe8c9",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.48089122936683915,
+      "bytes": 14446
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5145509977827051,
+      "bytes": 15546
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.39463229859571325,
+      "bytes": 11764
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.5406042128603105,
+      "bytes": 15668
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        25,
+        7,
+        302,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5230506282335551,
+      "bytes": 17272
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        21,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.5147665681202267,
+      "bytes": 15924
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.5387564671101256,
+      "bytes": 16908
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.654779502340478,
+      "bytes": 11106
+    }
+  ]
+}

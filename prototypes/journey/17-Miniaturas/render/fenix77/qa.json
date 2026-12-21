@@ -1,0 +1,114 @@
+{
+  "id": "fenix77",
+  "carId": "fenix77",
+  "name": "Fénix 77",
+  "chassis": "fenix77",
+  "skin": null,
+  "paint": "#161522",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        159
+      ],
+      "border": 7,
+      "coverage": 0.3983739837398374,
+      "bytes": 12702
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        48,
+        320,
+        161
+      ],
+      "border": 3,
+      "coverage": 0.447370041882237,
+      "bytes": 13456
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        58,
+        320,
+        147
+      ],
+      "border": 7,
+      "coverage": 0.32451034737620105,
+      "bytes": 9372
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        43,
+        320,
+        166
+      ],
+      "border": 4,
+      "coverage": 0.4596883468834688,
+      "bytes": 12922
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        7,
+        8,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5426059374230106,
+      "bytes": 18042
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.40896772604089676,
+      "bytes": 14138
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        41,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.44495257452574527,
+      "bytes": 14172
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.609879280610988,
+      "bytes": 11034
+    }
+  ]
+}

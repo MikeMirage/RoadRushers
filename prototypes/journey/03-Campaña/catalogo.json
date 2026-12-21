@@ -1,0 +1,1217 @@
+{
+  "temas": [
+    {
+      "id": "club",
+      "name": "Club",
+      "tracks": [
+        "world-sahara",
+        "world-norway",
+        "sahara-palmeral"
+      ],
+      "fee": 100,
+      "tier": 0,
+      "category": "p1",
+      "cap": 2
+    },
+    {
+      "id": "forest",
+      "name": "Bosque",
+      "tracks": [
+        "sweden-mill",
+        "fuji-train",
+        "brasil-lama"
+      ],
+      "fee": 200,
+      "tier": 0,
+      "category": "p1",
+      "cap": 2
+    },
+    {
+      "id": "mediterranean",
+      "name": "Lagos",
+      "tracks": [
+        "fuji-lake",
+        "norway-eight"
+      ],
+      "fee": 400,
+      "tier": 1,
+      "category": "p2",
+      "cap": 3
+    },
+    {
+      "id": "desert",
+      "name": "Desierto",
+      "tracks": [
+        "world-sahara",
+        "sahara-palmeral",
+        "sahara-macizo",
+        "sahara-cumbre"
+      ],
+      "fee": 700,
+      "tier": 1,
+      "category": "p2",
+      "cap": 3
+    },
+    {
+      "id": "winter",
+      "name": "Invierno",
+      "tracks": [
+        "world-norway",
+        "norway-eight",
+        "norway-cascade"
+      ],
+      "fee": 1000,
+      "tier": 1,
+      "category": "p2",
+      "cap": 3
+    },
+    {
+      "id": "pyrenees",
+      "name": "Montaña",
+      "tracks": [
+        "fuji-pass",
+        "sahara-cumbre",
+        "norway-sunrise"
+      ],
+      "fee": 1500,
+      "tier": 1,
+      "category": "p2",
+      "cap": 4
+    },
+    {
+      "id": "reunion",
+      "name": "Brasil",
+      "tracks": [
+        "brasil-lama",
+        "brasil-quedas",
+        "brasil-costa"
+      ],
+      "fee": 2200,
+      "tier": 2,
+      "category": "p3",
+      "cap": 4
+    },
+    {
+      "id": "tokyo",
+      "name": "Japón",
+      "tracks": [
+        "fuji-train",
+        "fuji-lake",
+        "fuji-pass"
+      ],
+      "fee": 3200,
+      "tier": 2,
+      "category": "p3",
+      "cap": 5
+    },
+    {
+      "id": "bund",
+      "name": "Mundial",
+      "tracks": [
+        "sweden-skog",
+        "sahara-cumbre",
+        "brasil-costa",
+        "fuji-pass",
+        "norway-sunrise"
+      ],
+      "fee": 4500,
+      "tier": 2,
+      "category": "p3",
+      "cap": 5
+    }
+  ],
+  "torneos": [
+    {
+      "id": "club-open",
+      "name": "Club Open",
+      "category": "p1",
+      "fee": 300,
+      "prizes": [
+        1000,
+        450,
+        150,
+        0
+      ],
+      "tier": 0,
+      "cap": 2,
+      "tracks": [
+        "world-sahara",
+        "fuji-train",
+        "sahara-macizo"
+      ],
+      "qualifiers": [
+        "world-sahara",
+        "world-norway"
+      ],
+      "targets": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "sport-open",
+      "name": "Rally Internacional",
+      "category": "p2",
+      "fee": 1200,
+      "prizes": [
+        4000,
+        1800,
+        600,
+        0
+      ],
+      "tier": 1,
+      "cap": 3,
+      "tracks": [
+        "norway-eight",
+        "brasil-quedas",
+        "fuji-pass"
+      ],
+      "qualifiers": [
+        "sahara-palmeral",
+        "sahara-macizo"
+      ],
+      "targets": [
+        52,
+        80
+      ]
+    },
+    {
+      "id": "masters-open",
+      "name": "Rally Mundial",
+      "category": "p3",
+      "fee": 3000,
+      "prizes": [
+        10000,
+        4500,
+        1500,
+        0
+      ],
+      "tier": 2,
+      "cap": 5,
+      "tracks": [
+        "brasil-costa",
+        "fuji-pass",
+        "norway-sunrise"
+      ],
+      "qualifiers": [
+        "sahara-macizo",
+        "norway-eight"
+      ],
+      "targets": [
+        72,
+        98
+      ]
+    }
+  ],
+  "rallies": {
+    "world-sahara": "Vuelta al oasis",
+    "sahara-palmeral": "Sáhara · El Palmeral",
+    "sahara-macizo": "Sáhara · Gran Macizo",
+    "sahara-cumbre": "Sáhara · Paso del Atlas",
+    "world-norway": "Fiordo de invierno",
+    "norway-cascade": "Noruega · Paso de la Cascada",
+    "norway-eight": "Noruega · Ocho boreal",
+    "norway-sunrise": "Noruega · Primer sol",
+    "sweden-skog": "Suecia · Bosque de Värmland",
+    "sweden-mill": "Suecia · Lazos del Aserradero ×2",
+    "fuji-lake": "Japón · Lago espejo",
+    "fuji-pass": "Japón · Paso del arce",
+    "fuji-train": "Japón · Último tren",
+    "brasil-costa": "Brasil · De la selva al mar",
+    "brasil-quedas": "Brasil · Velo de agua",
+    "brasil-lama": "Brasil · Río de barro",
+    "iceland-arenas": "Islandia · Arenas negras",
+    "iceland-valle": "Islandia · Valle geotérmico",
+    "iceland-lava": "Islandia · Campos de lava",
+    "iceland-aurora": "Islandia · Aurora boreal",
+    "mallorca-palma": "Mallorca · Palma",
+    "mallorca-tramuntana": "Mallorca · Serra de Tramuntana",
+    "mallorca-formentor": "Mallorca · Cap de Formentor"
+  },
+  "modelos": {
+    "coda": {
+      "name": "Badlands R",
+      "model": "raptor",
+      "score": 256,
+      "cards": 10,
+      "league": "club"
+    },
+    "apex": {
+      "name": "Evo Rally",
+      "model": "apex",
+      "score": 290,
+      "cards": 20,
+      "league": "forest"
+    },
+    "velo": {
+      "name": "Kobra 427",
+      "model": "velo",
+      "score": 276,
+      "cards": 40,
+      "league": "mediterranean"
+    },
+    "c7-sport": {
+      "name": "Stingrai GT",
+      "model": "c7-sport",
+      "score": 361,
+      "cards": 20,
+      "league": "mediterranean"
+    },
+    "bambino": {
+      "name": "Júlia QV",
+      "model": "julia",
+      "score": 306,
+      "cards": 10,
+      "league": "club"
+    },
+    "borough": {
+      "name": "Borough K",
+      "model": "borough",
+      "score": 248,
+      "cards": 10,
+      "league": "club"
+    },
+    "kafer": {
+      "name": "Käffa 63",
+      "model": "kafer",
+      "score": 207,
+      "cards": 10,
+      "league": "club"
+    },
+    "sovereign": {
+      "name": "Fiera 220",
+      "model": "jag",
+      "score": 371,
+      "cards": 20,
+      "league": "mediterranean"
+    },
+    "gullwing": {
+      "name": "Vier M4",
+      "model": "vier",
+      "score": 353,
+      "cards": 40,
+      "league": "mediterranean"
+    },
+    "deuce": {
+      "name": "Truck Classic",
+      "model": "classic",
+      "score": 246,
+      "cards": 10,
+      "league": "desert"
+    },
+    "mustang": {
+      "name": "Stallion 67",
+      "model": "mustang",
+      "score": 308,
+      "cards": 10,
+      "league": "desert"
+    },
+    "charger": {
+      "name": "Outlaw 69",
+      "model": "charger",
+      "score": 306,
+      "cards": 10,
+      "league": "desert"
+    },
+    "viper": {
+      "name": "Venom 92",
+      "model": "viper",
+      "score": 398,
+      "cards": 20,
+      "league": "reunion"
+    },
+    "hakone": {
+      "name": "Hakone R34",
+      "model": "hakone",
+      "score": 345,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "aichi": {
+      "name": "Aichi A80",
+      "model": "aichi",
+      "score": 331,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "rotor": {
+      "name": "Rotor FD",
+      "model": "rotor",
+      "score": 340,
+      "cards": 10,
+      "league": "tokyo"
+    },
+    "midori": {
+      "name": "Midori NA1",
+      "model": "midori",
+      "score": 348,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "hachiro": {
+      "name": "Hachiro 86",
+      "model": "hachiro",
+      "score": 264,
+      "cards": 10,
+      "league": "winter"
+    },
+    "fairwind": {
+      "name": "Silver S15",
+      "model": "s15",
+      "score": 286,
+      "cards": 10,
+      "league": "winter"
+    },
+    "boxer": {
+      "name": "Stern GTR",
+      "model": "stern",
+      "score": 402,
+      "cards": 20,
+      "league": "winter"
+    },
+    "delta": {
+      "name": "Valle HF",
+      "model": "delta",
+      "score": 332,
+      "cards": 20,
+      "league": "winter"
+    },
+    "stratos": {
+      "name": "Orbite HF",
+      "model": "stratos",
+      "score": 336,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "turbine": {
+      "name": "Turbine 205",
+      "model": "turbine",
+      "score": 365,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "neun": {
+      "name": "Karrera 992",
+      "model": "c992",
+      "score": 376,
+      "cards": 10,
+      "league": "reunion"
+    },
+    "rosso": {
+      "name": "Rosso 40",
+      "model": "rosso",
+      "score": 429,
+      "cards": 40,
+      "league": "tokyo"
+    },
+    "cuneo": {
+      "name": "Cuneo 84",
+      "model": "cuneo",
+      "score": 388,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "miura": {
+      "name": "Míura SV",
+      "model": "miura",
+      "score": 334,
+      "cards": 10,
+      "league": "reunion"
+    },
+    "testa": {
+      "name": "Testa 84",
+      "model": "testa",
+      "score": 390,
+      "cards": 20,
+      "league": "bund"
+    },
+    "woking": {
+      "name": "Woking F1",
+      "model": "woking",
+      "score": 472,
+      "cards": 40,
+      "league": "bund"
+    },
+    "molsheim": {
+      "name": "Vektor W8",
+      "model": "vector",
+      "score": 410,
+      "cards": 40,
+      "league": "bund"
+    },
+    "modena": {
+      "name": "Nord GT1",
+      "model": "nord",
+      "score": 456,
+      "cards": 40,
+      "league": "bund"
+    },
+    "enduro": {
+      "name": "Enduro 40",
+      "model": "enduro",
+      "score": 419,
+      "cards": 20,
+      "league": "bund"
+    },
+    "volt": {
+      "name": "Volt N",
+      "model": "volt",
+      "score": 505,
+      "cards": 40,
+      "league": "bund"
+    },
+    "willy": {
+      "name": "Marea Baja",
+      "model": "buggy",
+      "score": 241,
+      "cards": 10,
+      "league": "forest"
+    },
+    "trailmaster": {
+      "name": "Trailmaster 40",
+      "model": "trailmaster",
+      "score": 245,
+      "cards": 10,
+      "league": "winter"
+    },
+    "gelande": {
+      "name": "Titán T4",
+      "model": "titan",
+      "score": 277,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "dune": {
+      "name": "Dune 959",
+      "model": "dune",
+      "score": 414,
+      "cards": 40,
+      "league": "pyrenees"
+    },
+    "superbird": {
+      "name": "Supraero 70",
+      "model": "superbird",
+      "score": 320,
+      "cards": 10,
+      "league": "reunion"
+    },
+    "tridente": {
+      "name": "Furia V12",
+      "model": "tridente",
+      "score": 482,
+      "cards": 40,
+      "league": "bund"
+    },
+    "p1": {
+      "name": "Woking P-One",
+      "model": "p1",
+      "score": 487,
+      "cards": 40,
+      "league": "bund"
+    },
+    "spyder": {
+      "name": "Silber 18",
+      "model": "spyder",
+      "score": 485,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "zen": {
+      "name": "Mirai X",
+      "model": "zen",
+      "score": 463,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "alsace16": {
+      "name": "Molsheim 16",
+      "model": "alsace16",
+      "score": 488,
+      "cards": 40,
+      "league": "bund"
+    },
+    "zeta-c": {
+      "name": "Modena Z",
+      "model": "zeta-c",
+      "score": 466,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "iska": {
+      "name": "Iska RS",
+      "model": "iska",
+      "score": 488,
+      "cards": 40,
+      "league": "bund"
+    },
+    "serpe": {
+      "name": "Serpe 12",
+      "model": "serpe",
+      "score": 480,
+      "cards": 40,
+      "league": "tokyo"
+    },
+    "stern-a": {
+      "name": "Stern A45",
+      "model": "stern-a",
+      "score": 372,
+      "cards": 20,
+      "league": "winter"
+    },
+    "gulf-gt": {
+      "name": "Gulf GT",
+      "model": "gulf-gt",
+      "score": 282,
+      "cards": 10,
+      "league": "forest"
+    },
+    "b95": {
+      "name": "Bambino 95",
+      "model": "b95",
+      "score": 275,
+      "cards": 10,
+      "league": "forest"
+    },
+    "suzuka": {
+      "name": "Suzuka R",
+      "model": "suzuka",
+      "score": 365,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "ingol": {
+      "name": "Ingol TT",
+      "model": "ingol",
+      "score": 378,
+      "cards": 20,
+      "league": "winter"
+    },
+    "fuji": {
+      "name": "Fuji 86",
+      "model": "fuji",
+      "score": 263,
+      "cards": 10,
+      "league": "tokyo"
+    },
+    "azur": {
+      "name": "Azur 110",
+      "model": "azur",
+      "score": 371,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "vantor": {
+      "name": "Vantor V8",
+      "model": "vantor",
+      "score": 391,
+      "cards": 20,
+      "league": "reunion"
+    },
+    "munich": {
+      "name": "München M5",
+      "model": "munich",
+      "score": 346,
+      "cards": 20,
+      "league": "winter"
+    },
+    "crown": {
+      "name": "Crowne V",
+      "model": "crown",
+      "score": 386,
+      "cards": 20,
+      "league": "desert"
+    },
+    "boxer-s": {
+      "name": "Boxer STI",
+      "model": "boxer-s",
+      "score": 353,
+      "cards": 20,
+      "league": "forest"
+    },
+    "fiera": {
+      "name": "Fiera SV",
+      "model": "fiera",
+      "score": 400,
+      "cards": 20,
+      "league": "reunion"
+    },
+    "stelva": {
+      "name": "Stelva QV",
+      "model": "stelva",
+      "score": 373,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "ursa-sv": {
+      "name": "Ursa SV",
+      "model": "ursa-sv",
+      "score": 392,
+      "cards": 40,
+      "league": "bund"
+    },
+    "cayen": {
+      "name": "Cayen GT",
+      "model": "cayen",
+      "score": 400,
+      "cards": 20,
+      "league": "winter"
+    },
+    "ranger-sv": {
+      "name": "Ranger SV",
+      "model": "ranger-sv",
+      "score": 361,
+      "cards": 20,
+      "league": "desert"
+    },
+    "silber-300": {
+      "name": "Silber 300",
+      "model": "silber-300",
+      "score": 312,
+      "cards": 40,
+      "league": "winter"
+    },
+    "sovereign-e": {
+      "name": "Sovereign E",
+      "model": "sovereign-e",
+      "score": 325,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "speed56": {
+      "name": "Speedwell 56",
+      "model": "speed56",
+      "score": 219,
+      "cards": 10,
+      "league": "forest"
+    },
+    "belle-57": {
+      "name": "Belle 57",
+      "model": "belle-57",
+      "score": 257,
+      "cards": 20,
+      "league": "desert"
+    },
+    "siete": {
+      "name": "Suya S7 Ultra",
+      "model": "siete",
+      "score": 489,
+      "cards": 20,
+      "league": "bund"
+    },
+    "yang": {
+      "name": "Yun U9",
+      "model": "yang",
+      "score": 495,
+      "cards": 40,
+      "league": "bund"
+    },
+    "neyo": {
+      "name": "Neyo E9",
+      "model": "neyo",
+      "score": 492,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "cyber": {
+      "name": "Cíber S",
+      "model": "cyber",
+      "score": 379,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "paris-2": {
+      "name": "Parisienne 2",
+      "model": "paris-2",
+      "score": 217,
+      "cards": 10,
+      "league": "forest"
+    },
+    "burbuja": {
+      "name": "Bubble 57",
+      "model": "burbuja",
+      "score": 202,
+      "cards": 10,
+      "league": "forest"
+    },
+    "montane-110": {
+      "name": "Montane 110",
+      "model": "montane-110",
+      "score": 298,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "d21": {
+      "name": "Déesse 21",
+      "model": "d21",
+      "score": 254,
+      "cards": 20,
+      "league": "winter"
+    },
+    "rocoso": {
+      "name": "Rocoso SS",
+      "model": "rocoso",
+      "score": 316,
+      "cards": 20,
+      "league": "winter"
+    },
+    "fenix77": {
+      "name": "Fénix 77",
+      "model": "fenix77",
+      "score": 305,
+      "cards": 20,
+      "league": "desert"
+    },
+    "stinger63": {
+      "name": "Stinger 63",
+      "model": "stinger63",
+      "score": 326,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "tempesta": {
+      "name": "Tempesta 65",
+      "model": "tempesta",
+      "score": 309,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "boreal22": {
+      "name": "Boreal 22",
+      "model": "boreal22",
+      "score": 350,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "selene4": {
+      "name": "Sélène GT4",
+      "model": "selene4",
+      "score": 332,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "ingol-s": {
+      "name": "Ingol S",
+      "model": "ingol-s",
+      "score": 349,
+      "cards": 20,
+      "league": "winter"
+    },
+    "lago37": {
+      "name": "Lago 37",
+      "model": "lago37",
+      "score": 331,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "kaze240": {
+      "name": "Kaze 240",
+      "model": "kaze240",
+      "score": 274,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "sakura-na": {
+      "name": "Sakura NA",
+      "model": "sakura-na",
+      "score": 247,
+      "cards": 10,
+      "league": "forest"
+    },
+    "hako71": {
+      "name": "Hako 71",
+      "model": "hako71",
+      "score": 274,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "sen-2": {
+      "name": "Sen 2K",
+      "model": "sen-2",
+      "score": 345,
+      "cards": 20,
+      "league": "tokyo"
+    },
+    "ingol-q": {
+      "name": "Ingol Q6e",
+      "model": "ingol-q",
+      "score": 346,
+      "cards": 20,
+      "league": "winter"
+    },
+    "sangue": {
+      "name": "Puro V12",
+      "model": "sangue",
+      "score": 453,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "stern-63": {
+      "name": "Stern GL 63",
+      "model": "stern-63",
+      "score": 380,
+      "cards": 20,
+      "league": "desert"
+    },
+    "levanto": {
+      "name": "Levanto T",
+      "model": "levanto",
+      "score": 375,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "jade-y": {
+      "name": "Jade Y7 Max",
+      "model": "jade-y",
+      "score": 453,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "zeta-7x": {
+      "name": "Zeta 7X",
+      "model": "zeta-7x",
+      "score": 381,
+      "cards": 20,
+      "league": "desert"
+    },
+    "neyo-el": {
+      "name": "Neyo EL8",
+      "model": "neyo-el",
+      "score": 368,
+      "cards": 20,
+      "league": "winter"
+    },
+    "avatar-11": {
+      "name": "Avara 11",
+      "model": "avatar-11",
+      "score": 366,
+      "cards": 20,
+      "league": "pyrenees"
+    },
+    "flecha88": {
+      "name": "Flecha 88",
+      "model": "flecha88",
+      "score": 480,
+      "cards": 40,
+      "league": "bund"
+    },
+    "corsa04": {
+      "name": "Corsa 04",
+      "model": "corsa04",
+      "score": 496,
+      "cards": 40,
+      "league": "reunion"
+    },
+    "kurz17": {
+      "name": "Kurz 17",
+      "model": "kurz17",
+      "score": 456,
+      "cards": 40,
+      "league": "tokyo"
+    },
+    "marano49": {
+      "name": "Marano 49H",
+      "model": "marano49",
+      "score": 484,
+      "cards": 40,
+      "league": "bund"
+    },
+    "prisma74": {
+      "name": "Prisma 74",
+      "model": "prisma74",
+      "score": 428,
+      "cards": 40,
+      "league": "tokyo"
+    },
+    "onix-h": {
+      "name": "Ónix H8",
+      "model": "onix-h",
+      "score": 480,
+      "cards": 40,
+      "league": "reunion"
+    }
+  },
+  "niveles": [
+    0,
+    100,
+    240,
+    400,
+    600,
+    850,
+    1100,
+    1350,
+    1600,
+    1850,
+    2150,
+    2450,
+    2750,
+    3050,
+    3350,
+    3700,
+    4050,
+    4400,
+    4800,
+    5200,
+    5600,
+    6050,
+    6500,
+    6950,
+    7450,
+    7950,
+    8450,
+    9050,
+    9650,
+    10250,
+    11000,
+    11750,
+    12600,
+    13600,
+    15000
+  ],
+  "rangos": [
+    {
+      "title": "Aficionado 1",
+      "tint": "#b8cee5",
+      "xp": 0,
+      "level": 1,
+      "file": "01-aficionado-1.webp"
+    },
+    {
+      "title": "Aficionado 2",
+      "tint": "#b8cee5",
+      "xp": 100,
+      "level": 2,
+      "file": "02-aficionado-2.webp"
+    },
+    {
+      "title": "Aficionado 3",
+      "tint": "#b8cee5",
+      "xp": 240,
+      "level": 3,
+      "file": "03-aficionado-3.webp"
+    },
+    {
+      "title": "Aficionado 4",
+      "tint": "#b8cee5",
+      "xp": 400,
+      "level": 4,
+      "file": "04-aficionado-4.webp"
+    },
+    {
+      "title": "Aficionado 5",
+      "tint": "#b8cee5",
+      "xp": 600,
+      "level": 5,
+      "file": "05-aficionado-5.webp"
+    },
+    {
+      "title": "Principiante 1",
+      "tint": "#97f983",
+      "xp": 850,
+      "level": 6,
+      "file": "06-principiante-1.webp"
+    },
+    {
+      "title": "Principiante 2",
+      "tint": "#97f983",
+      "xp": 1100,
+      "level": 7,
+      "file": "07-principiante-2.webp"
+    },
+    {
+      "title": "Principiante 3",
+      "tint": "#97f983",
+      "xp": 1350,
+      "level": 8,
+      "file": "08-principiante-3.webp"
+    },
+    {
+      "title": "Principiante 4",
+      "tint": "#97f983",
+      "xp": 1600,
+      "level": 9,
+      "file": "09-principiante-4.webp"
+    },
+    {
+      "title": "Principiante 5",
+      "tint": "#97f983",
+      "xp": 1850,
+      "level": 10,
+      "file": "10-principiante-5.webp"
+    },
+    {
+      "title": "Amateur 1",
+      "tint": "#8adfff",
+      "xp": 2150,
+      "level": 11,
+      "file": "11-amateur-1.webp"
+    },
+    {
+      "title": "Amateur 2",
+      "tint": "#8adfff",
+      "xp": 2450,
+      "level": 12,
+      "file": "12-amateur-2.webp"
+    },
+    {
+      "title": "Amateur 3",
+      "tint": "#8adfff",
+      "xp": 2750,
+      "level": 13,
+      "file": "13-amateur-3.webp"
+    },
+    {
+      "title": "Amateur 4",
+      "tint": "#8adfff",
+      "xp": 3050,
+      "level": 14,
+      "file": "14-amateur-4.webp"
+    },
+    {
+      "title": "Amateur 5",
+      "tint": "#8adfff",
+      "xp": 3350,
+      "level": 15,
+      "file": "15-amateur-5.webp"
+    },
+    {
+      "title": "Bronce 1",
+      "tint": "#ffab74",
+      "xp": 3700,
+      "level": 16,
+      "file": "16-bronce-1.webp"
+    },
+    {
+      "title": "Bronce 2",
+      "tint": "#ffab74",
+      "xp": 4050,
+      "level": 17,
+      "file": "17-bronce-2.webp"
+    },
+    {
+      "title": "Bronce 3",
+      "tint": "#ffab74",
+      "xp": 4400,
+      "level": 18,
+      "file": "18-bronce-3.webp"
+    },
+    {
+      "title": "Plata 1",
+      "tint": "#deebff",
+      "xp": 4800,
+      "level": 19,
+      "file": "19-plata-1.webp"
+    },
+    {
+      "title": "Plata 2",
+      "tint": "#deebff",
+      "xp": 5200,
+      "level": 20,
+      "file": "20-plata-2.webp"
+    },
+    {
+      "title": "Plata 3",
+      "tint": "#deebff",
+      "xp": 5600,
+      "level": 21,
+      "file": "21-plata-3.webp"
+    },
+    {
+      "title": "Oro 1",
+      "tint": "#ffcf53",
+      "xp": 6050,
+      "level": 22,
+      "file": "22-oro-1.webp"
+    },
+    {
+      "title": "Oro 2",
+      "tint": "#ffcf53",
+      "xp": 6500,
+      "level": 23,
+      "file": "23-oro-2.webp"
+    },
+    {
+      "title": "Oro 3",
+      "tint": "#ffcf53",
+      "xp": 6950,
+      "level": 24,
+      "file": "24-oro-3.webp"
+    },
+    {
+      "title": "Platino 1",
+      "tint": "#68f6ef",
+      "xp": 7450,
+      "level": 25,
+      "file": "25-platino-1.webp"
+    },
+    {
+      "title": "Platino 2",
+      "tint": "#68f6ef",
+      "xp": 7950,
+      "level": 26,
+      "file": "26-platino-2.webp"
+    },
+    {
+      "title": "Platino 3",
+      "tint": "#68f6ef",
+      "xp": 8450,
+      "level": 27,
+      "file": "27-platino-3.webp"
+    },
+    {
+      "title": "Profesional 1",
+      "tint": "#ff5559",
+      "xp": 9050,
+      "level": 28,
+      "file": "28-profesional-1.webp"
+    },
+    {
+      "title": "Profesional 2",
+      "tint": "#ff5559",
+      "xp": 9650,
+      "level": 29,
+      "file": "29-profesional-2.webp"
+    },
+    {
+      "title": "Profesional 3",
+      "tint": "#ff5559",
+      "xp": 10250,
+      "level": 30,
+      "file": "30-profesional-3.webp"
+    },
+    {
+      "title": "Leyenda 1",
+      "tint": "#d2a6ff",
+      "xp": 11000,
+      "level": 31,
+      "file": "31-leyenda-1.webp"
+    },
+    {
+      "title": "Leyenda 2",
+      "tint": "#d2a6ff",
+      "xp": 11750,
+      "level": 32,
+      "file": "32-leyenda-2.webp"
+    },
+    {
+      "title": "Divinidad",
+      "tint": "#efffff",
+      "xp": 12600,
+      "level": 33,
+      "file": "33-divinidad.webp"
+    },
+    {
+      "title": "Insuperable",
+      "tint": "#ffdb90",
+      "xp": 13600,
+      "level": 34,
+      "file": "34-insuperable.webp"
+    },
+    {
+      "title": "PHANTOM",
+      "tint": "#71faff",
+      "xp": 15000,
+      "level": 35,
+      "file": "35-phantom.webp"
+    }
+  ]
+}

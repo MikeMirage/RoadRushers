@@ -1,0 +1,114 @@
+{
+  "id": "sen-2",
+  "carId": "sen-2",
+  "name": "Sen 2K",
+  "chassis": "sen-2",
+  "skin": null,
+  "paint": "#ffbe16",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.4598423256959842,
+      "bytes": 14340
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        35,
+        320,
+        174
+      ],
+      "border": 3,
+      "coverage": 0.5173380142892338,
+      "bytes": 16272
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        50,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.35145663956639567,
+      "bytes": 10838
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.5065902931756591,
+      "bytes": 16018
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        12,
+        7,
+        315,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5725856122197586,
+      "bytes": 17722
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.4620288248337029,
+      "bytes": 15602
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.493409706824341,
+      "bytes": 16938
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.6750123183050012,
+      "bytes": 13894
+    }
+  ]
+}

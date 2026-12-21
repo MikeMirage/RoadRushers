@@ -1,0 +1,114 @@
+{
+  "id": "rocoso",
+  "carId": "rocoso",
+  "name": "Rocoso SS",
+  "chassis": "rocoso",
+  "skin": null,
+  "paint": "#f95a1b",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        320,
+        161
+      ],
+      "border": 7,
+      "coverage": 0.4158351810790835,
+      "bytes": 13752
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        45,
+        320,
+        163
+      ],
+      "border": 3,
+      "coverage": 0.4664942103966494,
+      "bytes": 14234
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        150
+      ],
+      "border": 7,
+      "coverage": 0.3445121951219512,
+      "bytes": 9792
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        42,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.46355321507760533,
+      "bytes": 14594
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        7,
+        10,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5540619610741562,
+      "bytes": 19046
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.42017738359201773,
+      "bytes": 15572
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.459950110864745,
+      "bytes": 15840
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.6355321507760532,
+      "bytes": 11266
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "kaze240",
+  "carId": "kaze240",
+  "name": "Kaze 240",
+  "chassis": "kaze240",
+  "skin": null,
+  "paint": "#f07622",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        168
+      ],
+      "border": 7,
+      "coverage": 0.46182865237743287,
+      "bytes": 15312
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.5218187977334319,
+      "bytes": 16908
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        50,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.3802352796255235,
+      "bytes": 11538
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.5342294900221729,
+      "bytes": 16770
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        8,
+        7,
+        319,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5693982508006898,
+      "bytes": 18688
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.46147450110864746,
+      "bytes": 16404
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5011548410938654,
+      "bytes": 16662
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.6973546440009855,
+      "bytes": 16008
+    }
+  ]
+}

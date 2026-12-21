@@ -1,0 +1,114 @@
+{
+  "id": "fairwind",
+  "carId": "fairwind",
+  "name": "Silver S15",
+  "chassis": "s15",
+  "skin": null,
+  "paint": "#f0f8ff",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 88,
+      "box": [
+        19,
+        100,
+        882,
+        477
+      ],
+      "border": 19,
+      "coverage": 0.5021338920645253,
+      "bytes": 58448
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 88,
+      "box": [
+        9,
+        94,
+        882,
+        483
+      ],
+      "border": 9,
+      "coverage": 0.5329014015744828,
+      "bytes": 63094
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 88,
+      "box": [
+        19,
+        127,
+        882,
+        442
+      ],
+      "border": 19,
+      "coverage": 0.42103175410402977,
+      "bytes": 46250
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 88,
+      "box": [
+        9,
+        81,
+        882,
+        498
+      ],
+      "border": 9,
+      "coverage": 0.5786081897516223,
+      "bytes": 63880
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 53,
+      "box": [
+        70,
+        19,
+        831,
+        533
+      ],
+      "border": 11,
+      "coverage": 0.5335299741654631,
+      "bytes": 60898
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 88,
+      "box": [
+        19,
+        56,
+        882,
+        509
+      ],
+      "border": 19,
+      "coverage": 0.522846274334303,
+      "bytes": 65052
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 88,
+      "box": [
+        19,
+        73,
+        882,
+        507
+      ],
+      "border": 19,
+      "coverage": 0.5477735511300067,
+      "bytes": 65692
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 88,
+      "box": [
+        19,
+        74,
+        882,
+        503
+      ],
+      "border": 19,
+      "coverage": 0.6566467991619032,
+      "bytes": 49758
+    }
+  ]
+}

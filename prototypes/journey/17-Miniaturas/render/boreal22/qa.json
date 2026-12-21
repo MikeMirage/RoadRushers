@@ -1,0 +1,114 @@
+{
+  "id": "boreal22",
+  "carId": "boreal22",
+  "name": "Boreal 22",
+  "chassis": "boreal22",
+  "skin": null,
+  "paint": "#1054cb",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        38,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.48934466617393446,
+      "bytes": 16042
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        174
+      ],
+      "border": 3,
+      "coverage": 0.5469635378171963,
+      "bytes": 16430
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        48,
+        320,
+        157
+      ],
+      "border": 7,
+      "coverage": 0.41101564424735154,
+      "bytes": 11540
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        31,
+        320,
+        178
+      ],
+      "border": 4,
+      "coverage": 0.571969696969697,
+      "bytes": 16660
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        22,
+        7,
+        305,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5208487312145849,
+      "bytes": 18864
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        183
+      ],
+      "border": 7,
+      "coverage": 0.4978750923872875,
+      "bytes": 17662
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.5308419561468342,
+      "bytes": 16906
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        187
+      ],
+      "border": 7,
+      "coverage": 0.7030210643015521,
+      "bytes": 15458
+    }
+  ]
+}

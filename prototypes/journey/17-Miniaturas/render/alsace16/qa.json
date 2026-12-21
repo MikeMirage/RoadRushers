@@ -1,0 +1,114 @@
+{
+  "id": "alsace16",
+  "carId": "alsace16",
+  "name": "Molsheim 16",
+  "chassis": "alsace16",
+  "skin": null,
+  "paint": "#166edb",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        47,
+        323,
+        161
+      ],
+      "border": 4,
+      "coverage": 0.4431818181818182,
+      "bytes": 14778
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        44,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.4772419315102242,
+      "bytes": 15566
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        149
+      ],
+      "border": 7,
+      "coverage": 0.37158167036215817,
+      "bytes": 11382
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        41,
+        320,
+        168
+      ],
+      "border": 3,
+      "coverage": 0.5039264597191426,
+      "bytes": 14912
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        12,
+        7,
+        318,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5803923380142892,
+      "bytes": 18412
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        29,
+        320,
+        174
+      ],
+      "border": 5,
+      "coverage": 0.46216740576496673,
+      "bytes": 15996
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        173
+      ],
+      "border": 7,
+      "coverage": 0.4961813254496181,
+      "bytes": 16432
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.6216894555309189,
+      "bytes": 14272
+    }
+  ]
+}

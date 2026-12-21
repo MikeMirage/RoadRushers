@@ -1,0 +1,114 @@
+{
+  "id": "burbuja",
+  "carId": "burbuja",
+  "name": "Bubble 57",
+  "chassis": "burbuja",
+  "skin": null,
+  "paint": "#87cbd2",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 26,
+      "box": [
+        24,
+        7,
+        303,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6156534860803153,
+      "bytes": 15866
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 26,
+      "box": [
+        36,
+        7,
+        291,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5900006159152501,
+      "bytes": 16038
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 29,
+      "box": [
+        7,
+        10,
+        320,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.6920115792067012,
+      "bytes": 14362
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 26,
+      "box": [
+        20,
+        7,
+        300,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.62479982754373,
+      "bytes": 15868
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        48,
+        7,
+        279,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.45814855875831484,
+      "bytes": 14114
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        34,
+        7,
+        294,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5244364375461936,
+      "bytes": 14870
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 27,
+      "box": [
+        21,
+        7,
+        306,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.6256775067750677,
+      "bytes": 15568
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 26,
+      "box": [
+        40,
+        7,
+        289,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6169931017491993,
+      "bytes": 13060
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "boxer",
+  "carId": "boxer",
+  "name": "Stern GTR",
+  "chassis": "stern",
+  "skin": null,
+  "paint": "#bec4cd",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.4097530179847253,
+      "bytes": 13682
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        42,
+        320,
+        167
+      ],
+      "border": 4,
+      "coverage": 0.44452143385070214,
+      "bytes": 14692
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        150
+      ],
+      "border": 7,
+      "coverage": 0.3351040896772604,
+      "bytes": 10076
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        41,
+        320,
+        167
+      ],
+      "border": 3,
+      "coverage": 0.46520078837152007,
+      "bytes": 14964
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        20,
+        7,
+        307,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5003233555062824,
+      "bytes": 16382
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.4294315102241931,
+      "bytes": 15150
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        168
+      ],
+      "border": 7,
+      "coverage": 0.45640859817689083,
+      "bytes": 14866
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        176
+      ],
+      "border": 7,
+      "coverage": 0.591509608277901,
+      "bytes": 13748
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "testa",
+  "carId": "testa",
+  "name": "Testa 84",
+  "chassis": "testa",
+  "skin": null,
+  "paint": "#ee261f",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        50,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.4009762256713476,
+      "bytes": 14444
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        47,
+        320,
+        162
+      ],
+      "border": 3,
+      "coverage": 0.43857785168760777,
+      "bytes": 15566
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        57,
+        320,
+        148
+      ],
+      "border": 7,
+      "coverage": 0.34321877309682186,
+      "bytes": 11300
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        45,
+        320,
+        164
+      ],
+      "border": 4,
+      "coverage": 0.45303646218280363,
+      "bytes": 15250
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 27,
+      "box": [
+        7,
+        7,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5696446169007144,
+      "bytes": 19770
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.4155118255728012,
+      "bytes": 16508
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.4654779502340478,
+      "bytes": 17046
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        33,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.611249692042375,
+      "bytes": 13204
+    }
+  ]
+}

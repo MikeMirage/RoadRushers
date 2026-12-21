@@ -1,0 +1,114 @@
+{
+  "id": "zen",
+  "carId": "zen",
+  "name": "Mirai X",
+  "chassis": "zen",
+  "skin": null,
+  "paint": "#1259bc",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        46,
+        320,
+        162
+      ],
+      "border": 7,
+      "coverage": 0.433450357230845,
+      "bytes": 15938
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        43,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.47850455777285045,
+      "bytes": 16656
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        55,
+        320,
+        151
+      ],
+      "border": 7,
+      "coverage": 0.3673164572554816,
+      "bytes": 12452
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        41,
+        320,
+        168
+      ],
+      "border": 4,
+      "coverage": 0.4840169992609017,
+      "bytes": 16802
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        11,
+        7,
+        316,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5733863020448386,
+      "bytes": 19986
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.44824772111357475,
+      "bytes": 16750
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.4895140428677014,
+      "bytes": 17836
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.5978073417097808,
+      "bytes": 15042
+    }
+  ]
+}

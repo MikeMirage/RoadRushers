@@ -1,0 +1,114 @@
+{
+  "id": "prisma74",
+  "carId": "prisma74",
+  "name": "Prisma 74",
+  "chassis": "prisma74",
+  "skin": null,
+  "paint": "#b0b6bf",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        48,
+        320,
+        160
+      ],
+      "border": 7,
+      "coverage": 0.42304138950480413,
+      "bytes": 12762
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        44,
+        320,
+        165
+      ],
+      "border": 3,
+      "coverage": 0.4649236265089924,
+      "bytes": 14266
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        149
+      ],
+      "border": 7,
+      "coverage": 0.3551521310667652,
+      "bytes": 9904
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        43,
+        320,
+        166
+      ],
+      "border": 3,
+      "coverage": 0.4783967726040897,
+      "bytes": 14474
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        13,
+        7,
+        314,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5337213599408721,
+      "bytes": 16864
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        173
+      ],
+      "border": 7,
+      "coverage": 0.43937854151268785,
+      "bytes": 15198
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.4640151515151515,
+      "bytes": 14798
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.6359170978073417,
+      "bytes": 11154
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "stern-63",
+  "carId": "stern-63",
+  "name": "Stern GL 63",
+  "chassis": "stern-63",
+  "skin": null,
+  "paint": "#a2acb7",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.544130327666913,
+      "bytes": 15442
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        26,
+        320,
+        183
+      ],
+      "border": 3,
+      "coverage": 0.6044438285291944,
+      "bytes": 17648
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        320,
+        162
+      ],
+      "border": 7,
+      "coverage": 0.45163525498891355,
+      "bytes": 11008
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        24,
+        320,
+        185
+      ],
+      "border": 3,
+      "coverage": 0.6189948263118995,
+      "bytes": 15862
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        18,
+        7,
+        309,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5728781719635379,
+      "bytes": 16392
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        20,
+        320,
+        189
+      ],
+      "border": 7,
+      "coverage": 0.5394185760039418,
+      "bytes": 15976
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.5711228135008622,
+      "bytes": 15852
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        11,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7916974624291697,
+      "bytes": 17640
+    }
+  ]
+}

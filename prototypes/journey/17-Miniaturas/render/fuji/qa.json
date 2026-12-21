@@ -1,0 +1,114 @@
+{
+  "id": "fuji",
+  "carId": "fuji",
+  "name": "Fuji 86",
+  "chassis": "fuji",
+  "skin": null,
+  "paint": "#ea481c",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        323,
+        172
+      ],
+      "border": 4,
+      "coverage": 0.4989375461936438,
+      "bytes": 16886
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        33,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.550689825080069,
+      "bytes": 17816
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        157
+      ],
+      "border": 7,
+      "coverage": 0.40353227395910324,
+      "bytes": 12316
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        31,
+        320,
+        178
+      ],
+      "border": 3,
+      "coverage": 0.5563870411431387,
+      "bytes": 17958
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        20,
+        7,
+        308,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5569567627494457,
+      "bytes": 19136
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        24,
+        320,
+        184
+      ],
+      "border": 5,
+      "coverage": 0.5093157181571816,
+      "bytes": 17910
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        182
+      ],
+      "border": 7,
+      "coverage": 0.5386640798226164,
+      "bytes": 18088
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        186
+      ],
+      "border": 7,
+      "coverage": 0.7050227888642523,
+      "bytes": 15184
+    }
+  ]
+}

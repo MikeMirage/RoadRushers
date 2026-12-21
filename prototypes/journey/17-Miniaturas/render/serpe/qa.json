@@ -1,0 +1,114 @@
+{
+  "id": "serpe",
+  "carId": "serpe",
+  "name": "Serpe 12",
+  "chassis": "serpe",
+  "skin": null,
+  "paint": "#12bcb1",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        55,
+        320,
+        153
+      ],
+      "border": 7,
+      "coverage": 0.37244395171224437,
+      "bytes": 13320
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        50,
+        320,
+        159
+      ],
+      "border": 3,
+      "coverage": 0.4026853904902685,
+      "bytes": 14194
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        62,
+        320,
+        143
+      ],
+      "border": 7,
+      "coverage": 0.31487127371273715,
+      "bytes": 11152
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        160
+      ],
+      "border": 7,
+      "coverage": 0.44111850209411185,
+      "bytes": 15212
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        13,
+        7,
+        314,
+        188
+      ],
+      "border": 7,
+      "coverage": 0.5211566888396156,
+      "bytes": 18450
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.40222345405272236,
+      "bytes": 15528
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.44173441734417346,
+      "bytes": 16528
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        168
+      ],
+      "border": 7,
+      "coverage": 0.5436683912293668,
+      "bytes": 13288
+    }
+  ]
+}

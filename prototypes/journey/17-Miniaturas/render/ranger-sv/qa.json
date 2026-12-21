@@ -1,0 +1,114 @@
+{
+  "id": "ranger-sv",
+  "carId": "ranger-sv",
+  "name": "Ranger SV",
+  "chassis": "ranger-sv",
+  "skin": null,
+  "paint": "#225cbe",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.5713845774821384,
+      "bytes": 16898
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        22,
+        320,
+        188
+      ],
+      "border": 3,
+      "coverage": 0.6411523774328652,
+      "bytes": 18682
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        165
+      ],
+      "border": 7,
+      "coverage": 0.4854028085735403,
+      "bytes": 12522
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        16,
+        320,
+        192
+      ],
+      "border": 3,
+      "coverage": 0.6786462182803646,
+      "bytes": 18372
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        33,
+        7,
+        294,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.49203929539295393,
+      "bytes": 16414
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        12,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5725086228135009,
+      "bytes": 18762
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        22,
+        320,
+        188
+      ],
+      "border": 7,
+      "coverage": 0.6077389751170239,
+      "bytes": 17622
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        7,
+        320,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.7997813500862281,
+      "bytes": 15106
+    }
+  ]
+}

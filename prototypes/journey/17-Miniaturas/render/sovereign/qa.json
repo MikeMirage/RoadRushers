@@ -1,0 +1,114 @@
+{
+  "id": "sovereign",
+  "carId": "sovereign",
+  "name": "Fiera 220",
+  "chassis": "jag",
+  "skin": null,
+  "paint": "#075343",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        50,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.4015459472776546,
+      "bytes": 13804
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        47,
+        320,
+        162
+      ],
+      "border": 4,
+      "coverage": 0.4410107169253511,
+      "bytes": 15108
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        61,
+        320,
+        145
+      ],
+      "border": 7,
+      "coverage": 0.31054446908105443,
+      "bytes": 10408
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        46,
+        320,
+        162
+      ],
+      "border": 3,
+      "coverage": 0.4462767923133777,
+      "bytes": 13968
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        12,
+        7,
+        315,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5514443212613944,
+      "bytes": 19070
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        168
+      ],
+      "border": 7,
+      "coverage": 0.40240822862774084,
+      "bytes": 15380
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        167
+      ],
+      "border": 7,
+      "coverage": 0.4406873614190687,
+      "bytes": 15172
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.5631467110125646,
+      "bytes": 13882
+    }
+  ]
+}

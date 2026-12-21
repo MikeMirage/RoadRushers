@@ -1,0 +1,114 @@
+{
+  "id": "kafer",
+  "carId": "kafer",
+  "name": "Käffa 63",
+  "chassis": "kafer",
+  "skin": null,
+  "paint": "#34cbb5",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        28,
+        324,
+        180
+      ],
+      "border": 3,
+      "coverage": 0.5506590293175659,
+      "bytes": 16818
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        24,
+        320,
+        185
+      ],
+      "border": 3,
+      "coverage": 0.6003171963537817,
+      "bytes": 17698
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.429169746242917,
+      "bytes": 13008
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        22,
+        320,
+        188
+      ],
+      "border": 3,
+      "coverage": 0.6106337767923133,
+      "bytes": 17720
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        19,
+        7,
+        314,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5883530426213353,
+      "bytes": 18398
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        18,
+        320,
+        191
+      ],
+      "border": 4,
+      "coverage": 0.5591432618871643,
+      "bytes": 18210
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        20,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5792528948016753,
+      "bytes": 18828
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        16,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.7644740083764474,
+      "bytes": 14760
+    }
+  ]
+}

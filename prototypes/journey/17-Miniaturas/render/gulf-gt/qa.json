@@ -1,0 +1,114 @@
+{
+  "id": "gulf-gt",
+  "carId": "gulf-gt",
+  "name": "Gulf GT",
+  "chassis": "gulf-gt",
+  "skin": null,
+  "paint": "#df1929",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        324,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.529579329884208,
+      "bytes": 16308
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        29,
+        320,
+        180
+      ],
+      "border": 3,
+      "coverage": 0.5816395663956639,
+      "bytes": 17708
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        320,
+        160
+      ],
+      "border": 7,
+      "coverage": 0.45346760285784676,
+      "bytes": 12730
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        23,
+        320,
+        186
+      ],
+      "border": 3,
+      "coverage": 0.6325757575757576,
+      "bytes": 18540
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        28,
+        7,
+        303,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5112712490761271,
+      "bytes": 18384
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        16,
+        320,
+        188
+      ],
+      "border": 3,
+      "coverage": 0.5381251539788126,
+      "bytes": 18848
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        26,
+        320,
+        184
+      ],
+      "border": 7,
+      "coverage": 0.5792220990391722,
+      "bytes": 18362
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.7425628233555063,
+      "bytes": 14738
+    }
+  ]
+}

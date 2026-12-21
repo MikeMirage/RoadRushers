@@ -1,0 +1,114 @@
+{
+  "id": "sakura-na",
+  "carId": "sakura-na",
+  "name": "Sakura NA",
+  "chassis": "sakura-na",
+  "skin": null,
+  "paint": "#eb3234",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.46871150529687117,
+      "bytes": 16062
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.5422209903917221,
+      "bytes": 16800
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        50,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.3487928061098793,
+      "bytes": 11364
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        176
+      ],
+      "border": 3,
+      "coverage": 0.5153054939640306,
+      "bytes": 16152
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        9,
+        7,
+        318,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.591509608277901,
+      "bytes": 19738
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.46278332101502834,
+      "bytes": 16874
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.5076681448632668,
+      "bytes": 18354
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.7294130327666913,
+      "bytes": 14426
+    }
+  ]
+}

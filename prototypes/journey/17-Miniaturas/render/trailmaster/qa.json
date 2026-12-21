@@ -1,0 +1,114 @@
+{
+  "id": "trailmaster",
+  "carId": "trailmaster",
+  "name": "Trailmaster 40",
+  "chassis": "trailmaster",
+  "skin": null,
+  "paint": "#e57b18",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        19,
+        7,
+        309,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6050443458980045,
+      "bytes": 19650
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        25,
+        7,
+        297,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5520448386302045,
+      "bytes": 19720
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        16,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.5788371520078838,
+      "bytes": 16032
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 26,
+      "box": [
+        28,
+        7,
+        299,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.6322062084257206,
+      "bytes": 19298
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        51,
+        7,
+        280,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.4472468588322247,
+      "bytes": 17324
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 26,
+      "box": [
+        29,
+        7,
+        298,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5416050751416605,
+      "bytes": 19324
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 26,
+      "box": [
+        26,
+        7,
+        301,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5773743532889875,
+      "bytes": 18732
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 26,
+      "box": [
+        46,
+        7,
+        281,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5287016506528701,
+      "bytes": 13812
+    }
+  ]
+}

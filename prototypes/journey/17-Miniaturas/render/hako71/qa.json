@@ -1,0 +1,114 @@
+{
+  "id": "hako71",
+  "carId": "hako71",
+  "name": "Hako 71",
+  "chassis": "hako71",
+  "skin": null,
+  "paint": "#b3b8be",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.4691888396156689,
+      "bytes": 14030
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5220343680709535,
+      "bytes": 14956
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        156
+      ],
+      "border": 7,
+      "coverage": 0.39424735156442475,
+      "bytes": 10056
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        177
+      ],
+      "border": 3,
+      "coverage": 0.540650406504065,
+      "bytes": 14330
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        14,
+        7,
+        313,
+        193
+      ],
+      "border": 4,
+      "coverage": 0.5470251293422025,
+      "bytes": 15822
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        26,
+        320,
+        181
+      ],
+      "border": 7,
+      "coverage": 0.4755943582163094,
+      "bytes": 15082
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        178
+      ],
+      "border": 7,
+      "coverage": 0.5133653609263366,
+      "bytes": 15330
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        17,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.7234078590785907,
+      "bytes": 13458
+    }
+  ]
+}

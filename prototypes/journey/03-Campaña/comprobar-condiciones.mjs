@@ -1,0 +1,48 @@
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import data from './condiciones.json' with {type:'json'};
+const root=process.argv[2];
+if(!root)throw Error('Indica la carpeta del juego de referencia.');
+const src=name=>import(pathToFileURL(resolve(root,'src',name+'.js')).href);
+const {playerCourses}=await src('course-roster');
+const {Circuit}=await src('circuit');
+const {environmentForTrack}=await src('environment-config');
+const {forestWeather}=await src('sweden-stage');
+const {brasilWeather}=await src('brasil-stage');
+const {icelandWeather}=await src('iceland-stage');
+const {mallorcaWeather}=await src('mallorca-stage');
+const {springSnow,winterSites}=await src('winter-pass');
+const tracks=playerCourses();
+assert.equal(tracks.length,Object.keys(data).length);
+for(const t of tracks){
+  const d=data[t.id];
+  assert.equal(d.route,t.pointToPoint?'Tramo':'Circuito',t.id);
+  assert.equal(d.meters,Math.round(new Circuit(t).length),t.id);
+  if(!['Tormenta','Variable'].includes(d.weather))
+    assert.equal(d.weather,({clear:'Despejado',rain:'Lluvia',snow:'Nieve',fog:'Niebla'})[t.weather],t.id);
+  if(t.environmentTheme==='sahara')assert.equal(environmentForTrack(t).hour,16);
+}
+const nord=tracks.find(t=>t.id==='norway-sunrise'),sites=winterSites(new Circuit(nord));
+assert.ok(nord.spring&&springSnow(sites,sites.esqui)===1);
+assert.ok(tracks.find(t=>t.id==='norway-cascade').nord);
+assert.equal(forestWeather(60).rain,0);
+assert.equal(forestWeather(78).rain,1);
+assert.ok(forestWeather(0,'pass').rain>0&&forestWeather(60,'pass').rain===1);
+for(const id of ['lake','train'])assert.equal(forestWeather(90,id).rain,0);
+assert.ok(brasilWeather('costa',30,.22).rain>0&&brasilWeather('costa',90,.57).rain===0);
+assert.equal(brasilWeather('costa',130,.7).water,0);
+assert.equal(brasilWeather('lama',35,.5).rain,0);
+assert.ok(brasilWeather('quedas',35,.5).rain>0);
+assert.equal(icelandWeather('aurora',99).rain,0);
+assert.ok(icelandWeather('arenas',99).rain>0);
+assert.ok(mallorcaWeather('palma',65).rain>0);
+assert.equal(mallorcaWeather('palma',130).rain,0);
+assert.ok(mallorcaWeather('palma',130).water>0);
+assert.equal(mallorcaWeather('tramuntana',80,1).night,0);
+assert.ok(mallorcaWeather('tramuntana',80,1).sunset>0);
+assert.equal(mallorcaWeather('formentor',20,.02).night,0);
+assert.equal(mallorcaWeather('formentor',82,.5).sunset,1);
+assert.equal(mallorcaWeather('formentor',151,.99).night,1);
+assert.ok(mallorcaWeather('formentor',151,.99).rain>0);
+console.log('23 geometrías, recorridos y condiciones contrastados con las funciones de escenario.');

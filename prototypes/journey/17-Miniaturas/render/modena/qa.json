@@ -1,0 +1,114 @@
+{
+  "id": "modena",
+  "carId": "modena",
+  "name": "Nord GT1",
+  "chassis": "nord",
+  "skin": null,
+  "paint": "#fff3dc",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        45,
+        320,
+        162
+      ],
+      "border": 7,
+      "coverage": 0.41455715693520573,
+      "bytes": 14058
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        6,
+        40,
+        320,
+        169
+      ],
+      "border": 6,
+      "coverage": 0.45411431387041146,
+      "bytes": 15008
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        150
+      ],
+      "border": 7,
+      "coverage": 0.3383068489775807,
+      "bytes": 11356
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        41,
+        320,
+        168
+      ],
+      "border": 5,
+      "coverage": 0.475440379403794,
+      "bytes": 14842
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        26,
+        7,
+        301,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.475440379403794,
+      "bytes": 16730
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        23,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.4341586597684159,
+      "bytes": 15888
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        36,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.4762410692288741,
+      "bytes": 15910
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        177
+      ],
+      "border": 7,
+      "coverage": 0.5792836905641784,
+      "bytes": 13650
+    }
+  ]
+}

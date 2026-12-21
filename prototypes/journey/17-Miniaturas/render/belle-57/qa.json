@@ -1,0 +1,114 @@
+{
+  "id": "belle-57",
+  "carId": "belle-57",
+  "name": "Belle 57",
+  "chassis": "belle-57",
+  "skin": null,
+  "paint": "#41bfbb",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        43,
+        320,
+        164
+      ],
+      "border": 7,
+      "coverage": 0.4375307957625031,
+      "bytes": 14294
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.5000769894062577,
+      "bytes": 15448
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        54,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.35736942596698695,
+      "bytes": 10078
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        39,
+        320,
+        170
+      ],
+      "border": 3,
+      "coverage": 0.4846945060359695,
+      "bytes": 15130
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        11,
+        7,
+        316,
+        194
+      ],
+      "border": 3,
+      "coverage": 0.5193089430894309,
+      "bytes": 17512
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.4275529687115053,
+      "bytes": 15602
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        38,
+        320,
+        171
+      ],
+      "border": 7,
+      "coverage": 0.46797240699679726,
+      "bytes": 14908
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        20,
+        320,
+        190
+      ],
+      "border": 7,
+      "coverage": 0.7306448632668144,
+      "bytes": 14022
+    }
+  ]
+}

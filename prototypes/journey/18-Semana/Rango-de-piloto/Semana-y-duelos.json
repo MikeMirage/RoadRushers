@@ -1,0 +1,2170 @@
+{
+  "commit": "0850a2bdd96f82b512a9ed52c8b57dbe35d847d9",
+  "control": "a91dca915da35155211dbef84f142069661a306c",
+  "strict": true,
+  "release": "https://mikemirage.github.io/RoadRushers/?v=0850a2bd",
+  "type": "Perfiles sintéticos, D0 a D7. Los retornos están programados. Sin compras ni publicidad.",
+  "all": {
+    "pilots": 20,
+    "visits": 125,
+    "starts": 672,
+    "fin": 628,
+    "reached": 18,
+    "first": 3,
+    "races": 11,
+    "withXp": 7,
+    "minutes": 11.966666666666667,
+    "medCr": 940,
+    "afford": 13,
+    "bought": 4,
+    "duels": 217,
+    "won": 92,
+    "cupStarts": 50,
+    "standardOpens": 0,
+    "final": 16,
+    "gold": 11
+  },
+  "levels": [
+    {
+      "group": "club",
+      "starts": 78,
+      "won": 25,
+      "pilots": 15,
+      "stake": -2800
+    },
+    {
+      "group": "forest",
+      "starts": 71,
+      "won": 57,
+      "pilots": 14,
+      "stake": 8600
+    },
+    {
+      "group": "mediterranean",
+      "starts": 57,
+      "won": 8,
+      "pilots": 8,
+      "stake": -16400
+    },
+    {
+      "group": "desert",
+      "starts": 11,
+      "won": 2,
+      "pilots": 1,
+      "stake": -4900
+    }
+  ],
+  "tough": [
+    {
+      "group": "club.expert",
+      "starts": 21,
+      "won": 7,
+      "pilots": 4,
+      "stake": -700
+    },
+    {
+      "group": "forest.expert",
+      "starts": 23,
+      "won": 19,
+      "pilots": 4,
+      "stake": 3000
+    },
+    {
+      "group": "mediterranean.expert",
+      "starts": 35,
+      "won": 8,
+      "pilots": 4,
+      "stake": -7600
+    },
+    {
+      "group": "club.club",
+      "starts": 33,
+      "won": 13,
+      "pilots": 7,
+      "stake": -700
+    },
+    {
+      "group": "forest.club",
+      "starts": 34,
+      "won": 29,
+      "pilots": 6,
+      "stake": 4800
+    },
+    {
+      "group": "mediterranean.club",
+      "starts": 20,
+      "won": 0,
+      "pilots": 3,
+      "stake": -8000
+    },
+    {
+      "group": "club.novice",
+      "starts": 24,
+      "won": 5,
+      "pilots": 4,
+      "stake": -1400
+    },
+    {
+      "group": "forest.novice",
+      "starts": 14,
+      "won": 9,
+      "pilots": 4,
+      "stake": 800
+    },
+    {
+      "group": "desert.expert",
+      "starts": 11,
+      "won": 2,
+      "pilots": 1,
+      "stake": -4900
+    },
+    {
+      "group": "mediterranean.novice",
+      "starts": 2,
+      "won": 0,
+      "pilots": 1,
+      "stake": -800
+    }
+  ],
+  "tracks": [
+    {
+      "group": "club.world-norway",
+      "starts": 34,
+      "won": 4,
+      "pilots": 14,
+      "stake": -2600
+    },
+    {
+      "group": "club.sahara-palmeral",
+      "starts": 31,
+      "won": 13,
+      "pilots": 14,
+      "stake": -500
+    },
+    {
+      "group": "forest.brasil-lama",
+      "starts": 21,
+      "won": 19,
+      "pilots": 12,
+      "stake": 3400
+    },
+    {
+      "group": "forest.sweden-mill",
+      "starts": 23,
+      "won": 22,
+      "pilots": 13,
+      "stake": 4200
+    },
+    {
+      "group": "forest.fuji-train",
+      "starts": 27,
+      "won": 16,
+      "pilots": 13,
+      "stake": 1000
+    },
+    {
+      "group": "mediterranean.norway-eight",
+      "starts": 27,
+      "won": 6,
+      "pilots": 8,
+      "stake": -6000
+    },
+    {
+      "group": "mediterranean.fuji-lake",
+      "starts": 30,
+      "won": 2,
+      "pilots": 8,
+      "stake": -10400
+    },
+    {
+      "group": "club.world-sahara",
+      "starts": 13,
+      "won": 8,
+      "pilots": 11,
+      "stake": 300
+    },
+    {
+      "group": "desert.sahara-palmeral",
+      "starts": 4,
+      "won": 1,
+      "pilots": 1,
+      "stake": -1400
+    },
+    {
+      "group": "desert.sahara-macizo",
+      "starts": 3,
+      "won": 0,
+      "pilots": 1,
+      "stake": -2100
+    },
+    {
+      "group": "desert.sahara-cumbre",
+      "starts": 1,
+      "won": 1,
+      "pilots": 1,
+      "stake": 700
+    },
+    {
+      "group": "desert.world-sahara",
+      "starts": 3,
+      "won": 0,
+      "pilots": 1,
+      "stake": -2100
+    }
+  ],
+  "variants": [
+    {
+      "key": "base",
+      "won": 0,
+      "duelNet": -3600
+    },
+    {
+      "key": "novice",
+      "won": 6,
+      "duelNet": 1200
+    },
+    {
+      "key": "mirror",
+      "won": 0,
+      "duelNet": -3600
+    },
+    {
+      "key": "mirrorNovice",
+      "won": 8,
+      "duelNet": 2800
+    },
+    {
+      "key": "pole",
+      "won": 0,
+      "duelNet": -3600
+    },
+    {
+      "key": "mid",
+      "won": 0,
+      "duelNet": -3600
+    },
+    {
+      "key": "driverExpert",
+      "won": 2,
+      "duelNet": -2000
+    }
+  ],
+  "experiments": [
+    {
+      "n": 1,
+      "track": "norway-eight",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 1309757276,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 86.7,
+      "novice": 2,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 1
+    },
+    {
+      "n": 2,
+      "track": "fuji-lake",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 3964193037,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 94.8,
+      "novice": 1,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    },
+    {
+      "n": 3,
+      "track": "norway-eight",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 2323661502,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 85.1,
+      "novice": 2,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    },
+    {
+      "n": 4,
+      "track": "fuji-lake",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 683129967,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 94.2,
+      "novice": 1,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    },
+    {
+      "n": 5,
+      "track": "norway-eight",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 3337565728,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 86.4,
+      "novice": 2,
+      "mirror": 2,
+      "mirrorNovice": 2,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 1
+    },
+    {
+      "n": 6,
+      "track": "fuji-lake",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 2710938419,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 94.7,
+      "novice": 1,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    },
+    {
+      "n": 7,
+      "track": "fuji-lake",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 443779575,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 94.2,
+      "novice": 1,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    },
+    {
+      "n": 8,
+      "track": "fuji-lake",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 2471588027,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 94.2,
+      "novice": 1,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    },
+    {
+      "n": 9,
+      "track": "fuji-lake",
+      "pilot": "fairwind",
+      "level": 2,
+      "rival": "club",
+      "seed": 204429183,
+      "fee": 400,
+      "category": "p2",
+      "base": 2,
+      "time": 94.9,
+      "novice": 1,
+      "mirror": 2,
+      "mirrorNovice": 1,
+      "components": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "pole": 2,
+      "mid": 2,
+      "driverExpert": 2
+    }
+  ],
+  "people": [
+    {
+      "id": 0,
+      "name": "Pausas de dos minutos",
+      "visits": 8,
+      "day": 7,
+      "starts": 12,
+      "fin": 9,
+      "lastCr": 1390,
+      "league": "Club",
+      "fee": 100,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 2,
+      "duels": 0,
+      "won": 0,
+      "cupStarts": 0,
+      "standardOpens": 0,
+      "xp": 180,
+      "reach": {
+        "id": 0,
+        "day": null,
+        "races": 8,
+        "valid": 4,
+        "paidxp": 4,
+        "sec": 836,
+        "xp": 180,
+        "end": 180,
+        "rank": "Aficionado 2",
+        "league": "club",
+        "licence": 0,
+        "cars": 2,
+        "sessionLength": 836
+      },
+      "startCr": 1390,
+      "prevXP": 180,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 0,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 1,
+          "credits": 350,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 2,
+          "credits": 700,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 3,
+          "credits": 760,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 4,
+          "credits": 840,
+          "league": "club",
+          "cars": 1,
+          "xp": 40
+        },
+        {
+          "day": 5,
+          "credits": 1040,
+          "league": "club",
+          "cars": 1,
+          "xp": 80
+        },
+        {
+          "day": 6,
+          "credits": 1130,
+          "league": "club",
+          "cars": 2,
+          "xp": 140
+        },
+        {
+          "day": 7,
+          "credits": 1390,
+          "league": "club",
+          "cars": 2,
+          "xp": 180
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Tres trayectos",
+      "visits": 3,
+      "day": 7,
+      "starts": 12,
+      "fin": 12,
+      "lastCr": 910,
+      "league": "Club",
+      "fee": 100,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 2,
+      "won": 1,
+      "cupStarts": 0,
+      "standardOpens": 0,
+      "xp": 460,
+      "reach": {
+        "id": 1,
+        "day": 7,
+        "races": 10,
+        "valid": 6,
+        "paidxp": 6,
+        "sec": 625,
+        "xp": 420,
+        "end": 460,
+        "rank": "Aficionado 4",
+        "league": "club",
+        "licence": 0,
+        "cars": 2,
+        "sessionLength": 672
+      },
+      "startCr": 910,
+      "prevXP": 460,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 700,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 3,
+          "credits": 610,
+          "league": "club",
+          "cars": 1,
+          "xp": 240
+        },
+        {
+          "day": 7,
+          "credits": 910,
+          "league": "club",
+          "cars": 2,
+          "xp": 460
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Aprende a su ritmo",
+      "visits": 8,
+      "day": 7,
+      "starts": 26,
+      "fin": 21,
+      "lastCr": 1360,
+      "league": "Bosque",
+      "fee": 200,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 6,
+      "won": 2,
+      "cupStarts": 1,
+      "standardOpens": 0,
+      "attempt": 6,
+      "xp": 800,
+      "reach": {
+        "id": 2,
+        "day": 3,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 869,
+        "xp": 420,
+        "end": 800,
+        "rank": "Aficionado 5",
+        "league": "forest",
+        "licence": 0,
+        "cars": 2,
+        "sessionLength": 1684
+      },
+      "startCr": 1360,
+      "prevXP": 800,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 700,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 1,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 100
+        },
+        {
+          "day": 2,
+          "credits": 460,
+          "league": "club",
+          "cars": 1,
+          "xp": 240
+        },
+        {
+          "day": 3,
+          "credits": 530,
+          "league": "club",
+          "cars": 2,
+          "xp": 420
+        },
+        {
+          "day": 4,
+          "credits": 840,
+          "league": "club",
+          "cars": 2,
+          "xp": 480
+        },
+        {
+          "day": 5,
+          "credits": 1000,
+          "league": "club",
+          "cars": 2,
+          "xp": 560
+        },
+        {
+          "day": 6,
+          "credits": 1280,
+          "league": "club",
+          "cars": 2,
+          "xp": 660
+        },
+        {
+          "day": 7,
+          "credits": 1360,
+          "league": "forest",
+          "cars": 2,
+          "xp": 800
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Regresa el domingo",
+      "visits": 2,
+      "day": 7,
+      "starts": 16,
+      "fin": 15,
+      "lastCr": 1750,
+      "league": "Club",
+      "fee": 100,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 0,
+      "won": 0,
+      "cupStarts": 0,
+      "standardOpens": 0,
+      "xp": 500,
+      "reach": {
+        "id": 3,
+        "day": 7,
+        "races": 12,
+        "valid": 8,
+        "paidxp": 8,
+        "sec": 780,
+        "xp": 400,
+        "end": 500,
+        "rank": "Aficionado 4",
+        "league": "club",
+        "licence": 0,
+        "cars": 2,
+        "sessionLength": 981
+      },
+      "startCr": 1750,
+      "prevXP": 500,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 760,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 7,
+          "credits": 1750,
+          "league": "club",
+          "cars": 2,
+          "xp": 500
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Turnos alternos",
+      "visits": 4,
+      "day": 6,
+      "starts": 29,
+      "fin": 27,
+      "lastCr": 1210,
+      "league": "Bosque",
+      "fee": 200,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "paid": 2,
+      "duels": 9,
+      "won": 6,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 6,
+      "gold": 6,
+      "xp": 1300,
+      "reach": {
+        "id": 4,
+        "day": 2,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 730,
+        "xp": 420,
+        "end": 1300,
+        "rank": "Principiante 2",
+        "league": "forest",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 1771
+      },
+      "startCr": 1210,
+      "prevXP": 1300,
+      "pendingPaid": true,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 100
+        },
+        {
+          "day": 2,
+          "credits": 510,
+          "league": "club",
+          "cars": 2,
+          "xp": 580
+        },
+        {
+          "day": 4,
+          "credits": 470,
+          "league": "forest",
+          "cars": 2,
+          "xp": 900
+        },
+        {
+          "day": 6,
+          "credits": 1210,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1300
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Un rally al día",
+      "visits": 8,
+      "day": 7,
+      "starts": 10,
+      "fin": 6,
+      "lastCr": 400,
+      "league": "Club",
+      "fee": 100,
+      "canAfford": true,
+      "cars": 1,
+      "engine": 3,
+      "duels": 0,
+      "won": 0,
+      "cupStarts": 0,
+      "standardOpens": 0,
+      "xp": 60,
+      "reach": {
+        "id": 5,
+        "day": null,
+        "races": 5,
+        "valid": 1,
+        "paidxp": 1,
+        "sec": 541,
+        "xp": 60,
+        "end": 60,
+        "rank": "Aficionado 1",
+        "league": "club",
+        "licence": 0,
+        "cars": 1,
+        "sessionLength": 542
+      },
+      "startCr": 400,
+      "prevXP": 60,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 0,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 1,
+          "credits": 350,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 2,
+          "credits": 350,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 3,
+          "credits": 700,
+          "league": "club",
+          "cars": 1,
+          "xp": 0
+        },
+        {
+          "day": 4,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        },
+        {
+          "day": 5,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        },
+        {
+          "day": 6,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        },
+        {
+          "day": 7,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Presupuesto ajustado",
+      "visits": 8,
+      "day": 7,
+      "starts": 30,
+      "fin": 28,
+      "lastCr": 3500,
+      "league": "Club",
+      "fee": 100,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 0,
+      "won": 0,
+      "cupStarts": 0,
+      "standardOpens": 0,
+      "attempt": 6,
+      "xp": 920,
+      "reach": {
+        "id": 6,
+        "day": 3,
+        "races": 14,
+        "valid": 10,
+        "paidxp": 10,
+        "sec": 931,
+        "xp": 400,
+        "end": 920,
+        "rank": "Principiante 1",
+        "league": "club",
+        "licence": 0,
+        "cars": 2,
+        "sessionLength": 2094
+      },
+      "startCr": 3500,
+      "prevXP": 920,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 940,
+          "league": "club",
+          "cars": 1,
+          "xp": 40
+        },
+        {
+          "day": 1,
+          "credits": 1360,
+          "league": "club",
+          "cars": 2,
+          "xp": 200
+        },
+        {
+          "day": 2,
+          "credits": 1720,
+          "league": "club",
+          "cars": 2,
+          "xp": 320
+        },
+        {
+          "day": 3,
+          "credits": 1880,
+          "league": "club",
+          "cars": 2,
+          "xp": 400
+        },
+        {
+          "day": 4,
+          "credits": 2330,
+          "league": "club",
+          "cars": 2,
+          "xp": 500
+        },
+        {
+          "day": 5,
+          "credits": 2590,
+          "league": "club",
+          "cars": 2,
+          "xp": 580
+        },
+        {
+          "day": 6,
+          "credits": 2860,
+          "league": "club",
+          "cars": 2,
+          "xp": 680
+        },
+        {
+          "day": 7,
+          "credits": 3500,
+          "league": "club",
+          "cars": 2,
+          "xp": 920
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Taller en ratos libres",
+      "visits": 8,
+      "day": 7,
+      "starts": 33,
+      "fin": 30,
+      "lastCr": 1350,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "paid": 2,
+      "duels": 12,
+      "won": 6,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 6,
+      "gold": 6,
+      "xp": 1440,
+      "reach": {
+        "id": 7,
+        "day": 2,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 706,
+        "xp": 420,
+        "end": 1440,
+        "rank": "Principiante 3",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2087
+      },
+      "startCr": 1350,
+      "prevXP": 1440,
+      "pendingPaid": true,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        },
+        {
+          "day": 1,
+          "credits": 410,
+          "league": "club",
+          "cars": 2,
+          "xp": 320
+        },
+        {
+          "day": 2,
+          "credits": 380,
+          "league": "club",
+          "cars": 2,
+          "xp": 560
+        },
+        {
+          "day": 3,
+          "credits": 180,
+          "league": "forest",
+          "cars": 2,
+          "xp": 720
+        },
+        {
+          "day": 4,
+          "credits": 570,
+          "league": "forest",
+          "cars": 2,
+          "xp": 900
+        },
+        {
+          "day": 5,
+          "credits": 1170,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1180
+        },
+        {
+          "day": 6,
+          "credits": 950,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1260
+        },
+        {
+          "day": 7,
+          "credits": 1350,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1440
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Debut en competición",
+      "visits": 8,
+      "day": 7,
+      "starts": 32,
+      "fin": 28,
+      "lastCr": 970,
+      "league": "Bosque",
+      "fee": 200,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 8,
+      "won": 2,
+      "cupStarts": 10,
+      "standardOpens": 0,
+      "attempt": 6,
+      "xp": 1220,
+      "reach": {
+        "id": 8,
+        "day": 2,
+        "races": 12,
+        "valid": 8,
+        "paidxp": 8,
+        "sec": 794,
+        "xp": 420,
+        "end": 1220,
+        "rank": "Principiante 2",
+        "league": "forest",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2184
+      },
+      "startCr": 970,
+      "prevXP": 1420,
+      "pendingPaid": true,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 40
+        },
+        {
+          "day": 1,
+          "credits": 260,
+          "league": "club",
+          "cars": 2,
+          "xp": 300
+        },
+        {
+          "day": 2,
+          "credits": 140,
+          "league": "forest",
+          "cars": 2,
+          "xp": 520
+        },
+        {
+          "day": 3,
+          "credits": 240,
+          "league": "forest",
+          "cars": 2,
+          "xp": 600
+        },
+        {
+          "day": 4,
+          "credits": 430,
+          "league": "forest",
+          "cars": 2,
+          "xp": 700
+        },
+        {
+          "day": 5,
+          "credits": 710,
+          "league": "forest",
+          "cars": 2,
+          "xp": 920
+        },
+        {
+          "day": 6,
+          "credits": 810,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1060
+        },
+        {
+          "day": 7,
+          "credits": 970,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1220
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Sigue las sugerencias",
+      "visits": 8,
+      "day": 7,
+      "starts": 33,
+      "fin": 30,
+      "lastCr": 2050,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 12,
+      "won": 6,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 6,
+      "gold": 6,
+      "xp": 1440,
+      "reach": {
+        "id": 9,
+        "day": 2,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 706,
+        "xp": 420,
+        "end": 1440,
+        "rank": "Principiante 3",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2089
+      },
+      "startCr": 2050,
+      "prevXP": 1440,
+      "pendingPaid": true,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        },
+        {
+          "day": 1,
+          "credits": 410,
+          "league": "club",
+          "cars": 2,
+          "xp": 320
+        },
+        {
+          "day": 2,
+          "credits": 580,
+          "league": "club",
+          "cars": 2,
+          "xp": 560
+        },
+        {
+          "day": 3,
+          "credits": 880,
+          "league": "forest",
+          "cars": 2,
+          "xp": 720
+        },
+        {
+          "day": 4,
+          "credits": 1270,
+          "league": "forest",
+          "cars": 2,
+          "xp": 900
+        },
+        {
+          "day": 5,
+          "credits": 1870,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1180
+        },
+        {
+          "day": 6,
+          "credits": 1650,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1260
+        },
+        {
+          "day": 7,
+          "credits": 2050,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1440
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Colección sin riesgo",
+      "visits": 8,
+      "day": 7,
+      "starts": 48,
+      "fin": 47,
+      "lastCr": 5950,
+      "league": "Club",
+      "fee": 100,
+      "canAfford": true,
+      "cars": 3,
+      "engine": 0,
+      "duels": 0,
+      "won": 0,
+      "cupStarts": 0,
+      "standardOpens": 0,
+      "attempt": 4,
+      "gold": 4,
+      "xp": 2220,
+      "reach": {
+        "id": 10,
+        "day": 2,
+        "races": 13,
+        "valid": 9,
+        "paidxp": 9,
+        "sec": 780,
+        "xp": 420,
+        "end": 2220,
+        "rank": "Amateur 1",
+        "league": "club",
+        "licence": 0,
+        "cars": 3,
+        "sessionLength": 2795
+      },
+      "startCr": 5950,
+      "prevXP": 2220,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 1160,
+          "league": "club",
+          "cars": 1,
+          "xp": 140
+        },
+        {
+          "day": 1,
+          "credits": 1730,
+          "league": "club",
+          "cars": 2,
+          "xp": 380
+        },
+        {
+          "day": 2,
+          "credits": 2380,
+          "league": "club",
+          "cars": 2,
+          "xp": 640
+        },
+        {
+          "day": 3,
+          "credits": 2930,
+          "league": "club",
+          "cars": 2,
+          "xp": 940
+        },
+        {
+          "day": 4,
+          "credits": 3580,
+          "league": "club",
+          "cars": 2,
+          "xp": 1160
+        },
+        {
+          "day": 5,
+          "credits": 4270,
+          "league": "club",
+          "cars": 2,
+          "xp": 1480
+        },
+        {
+          "day": 6,
+          "credits": 4950,
+          "league": "club",
+          "cars": 2,
+          "xp": 1820
+        },
+        {
+          "day": 7,
+          "credits": 5950,
+          "league": "club",
+          "cars": 3,
+          "xp": 2220
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Dos días de ausencia",
+      "visits": 6,
+      "day": 7,
+      "starts": 34,
+      "fin": 33,
+      "lastCr": 1690,
+      "league": "Bosque",
+      "fee": 200,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "paid": 4,
+      "duels": 11,
+      "won": 5,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 6,
+      "xp": 1480,
+      "reach": {
+        "id": 11,
+        "day": 4,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 924,
+        "xp": 420,
+        "end": 1480,
+        "rank": "Principiante 3",
+        "league": "forest",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2399
+      },
+      "startCr": 1690,
+      "prevXP": 1480,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 60
+        },
+        {
+          "day": 1,
+          "credits": 340,
+          "league": "club",
+          "cars": 2,
+          "xp": 360
+        },
+        {
+          "day": 4,
+          "credits": 390,
+          "league": "club",
+          "cars": 2,
+          "xp": 640
+        },
+        {
+          "day": 5,
+          "credits": 530,
+          "league": "forest",
+          "cars": 2,
+          "xp": 900
+        },
+        {
+          "day": 6,
+          "credits": 930,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1220
+        },
+        {
+          "day": 7,
+          "credits": 1690,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1480
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Superdeportivo prestado",
+      "visits": 8,
+      "day": 7,
+      "starts": 41,
+      "fin": 38,
+      "lastCr": 230,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": false,
+      "cars": 2,
+      "engine": 0,
+      "duels": 17,
+      "won": 8,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 4,
+      "gold": 4,
+      "xp": 1800,
+      "reach": {
+        "id": 12,
+        "day": 1,
+        "races": 12,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 760,
+        "xp": 440,
+        "end": 1800,
+        "rank": "Principiante 4",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2872
+      },
+      "startCr": 230,
+      "prevXP": 1800,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 100
+        },
+        {
+          "day": 1,
+          "credits": 640,
+          "league": "club",
+          "cars": 2,
+          "xp": 440
+        },
+        {
+          "day": 2,
+          "credits": 1210,
+          "league": "forest",
+          "cars": 2,
+          "xp": 780
+        },
+        {
+          "day": 3,
+          "credits": 1720,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1100
+        },
+        {
+          "day": 4,
+          "credits": 2110,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1280
+        },
+        {
+          "day": 5,
+          "credits": 1490,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1420
+        },
+        {
+          "day": 6,
+          "credits": 290,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1540
+        },
+        {
+          "day": 7,
+          "credits": 230,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1800
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Copa del fin de semana",
+      "visits": 3,
+      "day": 6,
+      "starts": 33,
+      "fin": 33,
+      "lastCr": 60,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": false,
+      "cars": 2,
+      "engine": 0,
+      "duels": 17,
+      "won": 7,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 6,
+      "gold": 6,
+      "xp": 1560,
+      "reach": {
+        "id": 13,
+        "day": 5,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 603,
+        "xp": 400,
+        "end": 1560,
+        "rank": "Principiante 3",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2292
+      },
+      "startCr": 60,
+      "prevXP": 1560,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 360,
+          "league": "club",
+          "cars": 2,
+          "xp": 360
+        },
+        {
+          "day": 5,
+          "credits": 1170,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1160
+        },
+        {
+          "day": 6,
+          "credits": 60,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1560
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Foco en ligas",
+      "visits": 8,
+      "day": 7,
+      "starts": 48,
+      "fin": 47,
+      "lastCr": 50,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": false,
+      "cars": 3,
+      "engine": 0,
+      "duels": 20,
+      "won": 8,
+      "cupStarts": 6,
+      "standardOpens": 0,
+      "attempt": 3,
+      "gold": 3,
+      "xp": 2360,
+      "reach": {
+        "id": 14,
+        "day": 1,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 627,
+        "xp": 420,
+        "end": 2360,
+        "rank": "Amateur 1",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 3,
+        "sessionLength": 3255
+      },
+      "startCr": 50,
+      "prevXP": 2460,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 260,
+          "league": "club",
+          "cars": 1,
+          "xp": 260
+        },
+        {
+          "day": 1,
+          "credits": 440,
+          "league": "forest",
+          "cars": 2,
+          "xp": 600
+        },
+        {
+          "day": 2,
+          "credits": 880,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1000
+        },
+        {
+          "day": 3,
+          "credits": 1870,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1300
+        },
+        {
+          "day": 4,
+          "credits": 1050,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1480
+        },
+        {
+          "day": 5,
+          "credits": 70,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1720
+        },
+        {
+          "day": 6,
+          "credits": 210,
+          "league": "mediterranean",
+          "cars": 3,
+          "xp": 2040
+        },
+        {
+          "day": 7,
+          "credits": 50,
+          "league": "mediterranean",
+          "cars": 3,
+          "xp": 2360
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Personalización",
+      "visits": 8,
+      "day": 7,
+      "starts": 56,
+      "fin": 54,
+      "lastCr": 423,
+      "league": "Desierto",
+      "fee": 700,
+      "canAfford": false,
+      "cars": 3,
+      "engine": 0,
+      "paid": 1,
+      "duels": 23,
+      "won": 8,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 3,
+      "gold": 3,
+      "xp": 2640,
+      "reach": {
+        "id": 15,
+        "day": 1,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 685,
+        "xp": 420,
+        "end": 2640,
+        "rank": "Amateur 2",
+        "league": "desert",
+        "licence": 1,
+        "cars": 3,
+        "sessionLength": 3803
+      },
+      "startCr": 423,
+      "prevXP": 2640,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 410,
+          "league": "club",
+          "cars": 2,
+          "xp": 320
+        },
+        {
+          "day": 1,
+          "credits": 470,
+          "league": "forest",
+          "cars": 2,
+          "xp": 700
+        },
+        {
+          "day": 2,
+          "credits": 1100,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1220
+        },
+        {
+          "day": 3,
+          "credits": 890,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1480
+        },
+        {
+          "day": 4,
+          "credits": 480,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1680
+        },
+        {
+          "day": 5,
+          "credits": 70,
+          "league": "mediterranean",
+          "cars": 3,
+          "xp": 1980
+        },
+        {
+          "day": 6,
+          "credits": 170,
+          "league": "mediterranean",
+          "cars": 3,
+          "xp": 2320
+        },
+        {
+          "day": 7,
+          "credits": 423,
+          "league": "desert",
+          "cars": 3,
+          "xp": 2640
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Sesión larga y vuelta",
+      "visits": 2,
+      "day": 7,
+      "starts": 31,
+      "fin": 30,
+      "lastCr": 130,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": false,
+      "cars": 2,
+      "engine": 0,
+      "duels": 15,
+      "won": 7,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 7,
+      "gold": 7,
+      "xp": 1400,
+      "reach": {
+        "id": 16,
+        "day": 0,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 661,
+        "xp": 420,
+        "end": 1400,
+        "rank": "Principiante 3",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2038
+      },
+      "startCr": 130,
+      "prevXP": 1400,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 940,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1000
+        },
+        {
+          "day": 7,
+          "credits": 130,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1400
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Sin reclamar regalos",
+      "visits": 8,
+      "day": 7,
+      "starts": 40,
+      "fin": 35,
+      "lastCr": 310,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": false,
+      "cars": 2,
+      "engine": 0,
+      "duels": 15,
+      "won": 5,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 5,
+      "xp": 1560,
+      "reach": {
+        "id": 17,
+        "day": 1,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 821,
+        "xp": 400,
+        "end": 1560,
+        "rank": "Principiante 3",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2969
+      },
+      "startCr": 310,
+      "prevXP": 1560,
+      "pendingPaid": true,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 400,
+          "league": "club",
+          "cars": 1,
+          "xp": 100
+        },
+        {
+          "day": 1,
+          "credits": 180,
+          "league": "club",
+          "cars": 2,
+          "xp": 400
+        },
+        {
+          "day": 2,
+          "credits": 320,
+          "league": "club",
+          "cars": 2,
+          "xp": 600
+        },
+        {
+          "day": 3,
+          "credits": 380,
+          "league": "forest",
+          "cars": 2,
+          "xp": 820
+        },
+        {
+          "day": 4,
+          "credits": 730,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1160
+        },
+        {
+          "day": 5,
+          "credits": 1110,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1320
+        },
+        {
+          "day": 6,
+          "credits": 1110,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1480
+        },
+        {
+          "day": 7,
+          "credits": 310,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1560
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Contrincante experto",
+      "visits": 8,
+      "day": 7,
+      "starts": 74,
+      "fin": 71,
+      "lastCr": 159,
+      "league": "Desierto",
+      "fee": 700,
+      "canAfford": false,
+      "cars": 3,
+      "engine": 0,
+      "duels": 32,
+      "won": 13,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 2,
+      "gold": 2,
+      "xp": 3520,
+      "reach": {
+        "id": 18,
+        "day": 0,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 569,
+        "xp": 440,
+        "end": 3520,
+        "rank": "Amateur 5",
+        "league": "desert",
+        "licence": 1,
+        "cars": 3,
+        "sessionLength": 4819
+      },
+      "startCr": 159,
+      "prevXP": 3520,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 950,
+          "league": "forest",
+          "cars": 2,
+          "xp": 560
+        },
+        {
+          "day": 1,
+          "credits": 1430,
+          "league": "forest",
+          "cars": 2,
+          "xp": 1040
+        },
+        {
+          "day": 2,
+          "credits": 1350,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1340
+        },
+        {
+          "day": 3,
+          "credits": 550,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1580
+        },
+        {
+          "day": 4,
+          "credits": 1504,
+          "league": "desert",
+          "cars": 3,
+          "xp": 2100
+        },
+        {
+          "day": 5,
+          "credits": 577,
+          "league": "desert",
+          "cars": 3,
+          "xp": 2420
+        },
+        {
+          "day": 6,
+          "credits": 609,
+          "league": "desert",
+          "cars": 3,
+          "xp": 2920
+        },
+        {
+          "day": 7,
+          "credits": 159,
+          "league": "desert",
+          "cars": 3,
+          "xp": 3520
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Maratón inicial",
+      "visits": 1,
+      "day": 0,
+      "starts": 34,
+      "fin": 34,
+      "lastCr": 770,
+      "league": "Lagos",
+      "fee": 400,
+      "canAfford": true,
+      "cars": 2,
+      "engine": 0,
+      "duels": 18,
+      "won": 8,
+      "cupStarts": 3,
+      "standardOpens": 0,
+      "attempt": 0,
+      "gold": 0,
+      "xp": 1600,
+      "reach": {
+        "id": 19,
+        "day": 0,
+        "races": 11,
+        "valid": 7,
+        "paidxp": 7,
+        "sec": 685,
+        "xp": 420,
+        "end": 1600,
+        "rank": "Principiante 4",
+        "league": "mediterranean",
+        "licence": 1,
+        "cars": 2,
+        "sessionLength": 2379
+      },
+      "startCr": 770,
+      "prevXP": 1600,
+      "pendingPaid": false,
+      "visitsByDay": [
+        {
+          "day": 0,
+          "credits": 770,
+          "league": "mediterranean",
+          "cars": 2,
+          "xp": 1600
+        }
+      ]
+    }
+  ],
+  "codes": {
+    "base": "IA Club y categoría P2",
+    "novice": "IA Novato",
+    "mirror": "Mismo modelo",
+    "mirrorNovice": "Mismo modelo con IA Novato",
+    "pole": "Salida desde el primer puesto",
+    "mid": "Parámetros numéricos del rival a medio camino entre IA Novato y Club",
+    "driverExpert": "Piloto automático Experto en lugar de Club"
+  },
+  "mobileBuild": "main-Bj6uJv8k.js",
+  "mobileRelease": "https://mikemirage.github.io/RoadRushers/?v=46ab841d",
+  "mobileCommit": "46ab841d5fcdbac278603ba0216eca1722b2efd6"
+}

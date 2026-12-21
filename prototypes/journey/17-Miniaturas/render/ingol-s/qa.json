@@ -1,0 +1,114 @@
+{
+  "id": "ingol-s",
+  "carId": "ingol-s",
+  "name": "Ingol S",
+  "chassis": "ingol-s",
+  "skin": null,
+  "paint": "#d82e29",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        39,
+        320,
+        170
+      ],
+      "border": 7,
+      "coverage": 0.49223946784922396,
+      "bytes": 16000
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        34,
+        320,
+        174
+      ],
+      "border": 5,
+      "coverage": 0.5514135254988913,
+      "bytes": 16990
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        48,
+        320,
+        158
+      ],
+      "border": 7,
+      "coverage": 0.4182372505543237,
+      "bytes": 12836
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        33,
+        320,
+        176
+      ],
+      "border": 5,
+      "coverage": 0.5574648928307465,
+      "bytes": 17100
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        17,
+        7,
+        310,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5523527962552353,
+      "bytes": 19174
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        26,
+        320,
+        180
+      ],
+      "border": 7,
+      "coverage": 0.49939948263118994,
+      "bytes": 18058
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        30,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.5300258684405026,
+      "bytes": 17722
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        24,
+        320,
+        185
+      ],
+      "border": 7,
+      "coverage": 0.7081947524020695,
+      "bytes": 12602
+    }
+  ]
+}

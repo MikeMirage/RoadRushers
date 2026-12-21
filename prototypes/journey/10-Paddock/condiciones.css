@@ -1,0 +1,27 @@
+.prl-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:8px 0;background:#0e1f37;border:1px solid #3a5375;border-radius:8px;width:100%;color:#9ce5ff}
+.prl-meta>span{display:grid;grid-template-rows:26px auto;align-items:center;justify-items:center;gap:4px;min-width:0}
+.prl-meta>span+span{border-left:1px solid #35506d}
+.prl-meta b{font-size:clamp(10.5px,3vw,12px);line-height:1.2;color:#ecf5ff;text-align:center}
+.prl-meta>span:last-child{color:#ffce7b}
+.prl-meta>span:nth-child(3){color:#dbecff}
+.prl-meta.compact{display:flex;justify-content:center;gap:clamp(5px,1.7vw,10px);border:0;background:transparent;padding:0;width:auto}
+.prl-meta.compact>span{height:28px;display:inline-flex;align-items:center;border:none}
+.prl-meta.compact>span:first-child svg{width:clamp(24px,7.4vw,32px);height:auto}
+.prl-meta.compact>span:not(:first-child) svg{width:clamp(16px,4.5vw,20px);height:auto;stroke-width:2.1px}
+.day-place small{max-width:100%}
+.track-numbers{display:flex;gap:8px;align-items:center;color:#d7ecff;justify-content:space-between;margin-top:-6px;font-size:13px}.forecast-note{margin:-5px 0 0;color:#b9cde6}
+.stage-summary .stage-sheet-location h3{font-size:22px}
+.sheet .stage-stats{justify-content:flex-start}.sheet .stage-stats span:first-child{flex:1}
+.prl-manufacturer{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:white;flex:none}.prl-manufacturer svg{filter:drop-shadow(0 2px 1px #050f25a8)}.prl-manufacturer b{font:italic 800 21px/1 Barlow;letter-spacing:.05em}
+.brand-fleet{width:100%;display:flex;align-items:center;justify-content:center;gap:3px;min-width:0}.brand-fleet .mini-field{min-width:0;width:auto;flex:1}.brand-fleet .mini-entrant{max-width:50px}
+.brand-fleet:has(.cars-1),.brand-fleet:has(.cars-2){padding-inline:4%}.brand-fleet:has(.cars-1) .mini-field,.brand-fleet:has(.cars-2) .mini-field{flex:1 1 100%;width:100%}
+.daily .row .brand-fleet:has(.cars-1) .mini-field{max-width:55px}.brand-fleet:has(.cars-2) .mini-field{max-width:98px}
+.model-line{display:flex;gap:12px;align-items:center;justify-content:space-between;line-height:1.15}.model-line>span:last-child{text-align:right;display:grid;gap:2px}.model-line small{font-size:11px;color:var(--sky)}
+.sheet:has(.model-line){gap:10px}.sheet:has(.model-line) .preview-img,.sheet:has(.result-picks) .preview-img{height:clamp(92px,18vh,170px);object-fit:cover}
+@media(max-width:355px),(max-height:640px){
+ .prl-meta.compact{gap:4px}.prl-meta.compact>span:not(:first-child) svg{width:15px}.prl-meta.compact>span:first-child svg{width:23px}
+ .prl-meta:not(.compact){padding:5px 0}.prl-meta>span{grid-template-rows:22px auto;gap:3px}.prl-meta b{font-size:10px}.prl-meta:not(.compact) svg{height:20px;width:20px}.prl-meta:not(.compact) .prl-destino{width:24px;height:24px}
+ .brand-fleet .prl-manufacturer svg{width:19px;height:19px}.model-line .prl-manufacturer b{font-size:17px}
+ .sheet:has(.model-line),.sheet:has(.result-picks){gap:7px}.sheet:has(.model-line) .preview-img,.sheet:has(.result-picks) .preview-img{height:82px}
+ .track-numbers{margin-top:-2px;font-size:12px}.forecast-note{font-size:11px}
+}

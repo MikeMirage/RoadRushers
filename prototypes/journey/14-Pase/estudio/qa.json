@@ -1,0 +1,450 @@
+[
+  {
+    "id": "neun",
+    "carId": "neun",
+    "name": "Karrera 992",
+    "chassis": "c992",
+    "skin": null,
+    "paint": "#1065df",
+    "box": [
+      52,
+      119,
+      1047,
+      491
+    ],
+    "contacts": [
+      [
+        682,
+        412
+      ],
+      [
+        245,
+        451
+      ],
+      [
+        954,
+        435
+      ],
+      [
+        521,
+        490
+      ]
+    ]
+  },
+  {
+    "id": "gold992",
+    "carId": "neun",
+    "name": "Karrera 992",
+    "chassis": "c992",
+    "skin": "c992-racing-vektor",
+    "paint": "#d72d44",
+    "box": [
+      52,
+      121,
+      1047,
+      489
+    ],
+    "contacts": [
+      [
+        686,
+        412
+      ],
+      [
+        255,
+        450
+      ],
+      [
+        955,
+        434
+      ],
+      [
+        529,
+        488
+      ]
+    ]
+  },
+  {
+    "id": "borough",
+    "carId": "borough",
+    "name": "Borough K",
+    "chassis": "borough",
+    "skin": null,
+    "paint": "#df3223",
+    "box": [
+      91,
+      75,
+      1009,
+      536
+    ],
+    "contacts": [
+      [
+        654,
+        444
+      ],
+      [
+        252,
+        487
+      ],
+      [
+        935,
+        472
+      ],
+      [
+        533,
+        534
+      ]
+    ]
+  },
+  {
+    "id": "kaze240",
+    "carId": "kaze240",
+    "name": "Kaze 240",
+    "chassis": "kaze240",
+    "skin": null,
+    "paint": "#f07622",
+    "box": [
+      52,
+      121,
+      1047,
+      490
+    ],
+    "contacts": [
+      [
+        676,
+        415
+      ],
+      [
+        254,
+        453
+      ],
+      [
+        926,
+        436
+      ],
+      [
+        501,
+        489
+      ]
+    ]
+  },
+  {
+    "id": "apex",
+    "carId": "apex",
+    "name": "Evo Rally",
+    "chassis": "apex",
+    "skin": null,
+    "paint": "#235bc4",
+    "box": [
+      52,
+      78,
+      1047,
+      532
+    ],
+    "contacts": [
+      [
+        661,
+        435
+      ],
+      [
+        233,
+        481
+      ],
+      [
+        956,
+        465
+      ],
+      [
+        527,
+        530
+      ]
+    ]
+  },
+  {
+    "id": "sovereign",
+    "carId": "sovereign",
+    "name": "Fiera 220",
+    "chassis": "jag",
+    "skin": null,
+    "paint": "#075343",
+    "box": [
+      52,
+      153,
+      1047,
+      457
+    ],
+    "contacts": [
+      [
+        667,
+        395
+      ],
+      [
+        248,
+        426
+      ],
+      [
+        928,
+        413
+      ],
+      [
+        504,
+        456
+      ]
+    ]
+  },
+  {
+    "id": "mustang",
+    "carId": "mustang",
+    "name": "Stallion 67",
+    "chassis": "mustang",
+    "skin": null,
+    "paint": "#13523d",
+    "box": [
+      52,
+      127,
+      1047,
+      483
+    ],
+    "contacts": [
+      [
+        670,
+        408
+      ],
+      [
+        235,
+        445
+      ],
+      [
+        937,
+        430
+      ],
+      [
+        499,
+        482
+      ]
+    ]
+  },
+  {
+    "id": "delta",
+    "carId": "delta",
+    "name": "Valle HF",
+    "chassis": "delta",
+    "skin": null,
+    "paint": "#f9ecda",
+    "box": [
+      52,
+      79,
+      1047,
+      531
+    ],
+    "contacts": [
+      [
+        657,
+        433
+      ],
+      [
+        235,
+        479
+      ],
+      [
+        954,
+        464
+      ],
+      [
+        531,
+        529
+      ]
+    ]
+  },
+  {
+    "id": "stratos",
+    "carId": "stratos",
+    "name": "Orbite HF",
+    "chassis": "stratos",
+    "skin": null,
+    "paint": "#ffe8c9",
+    "box": [
+      52,
+      116,
+      1047,
+      494
+    ],
+    "contacts": [
+      [
+        640,
+        412
+      ],
+      [
+        226,
+        450
+      ],
+      [
+        939,
+        438
+      ],
+      [
+        524,
+        493
+      ]
+    ]
+  },
+  {
+    "id": "viper",
+    "carId": "viper",
+    "name": "Venom 92",
+    "chassis": "viper",
+    "skin": null,
+    "paint": "#bd0c28",
+    "box": [
+      52,
+      135,
+      1047,
+      476
+    ],
+    "contacts": [
+      [
+        656,
+        401
+      ],
+      [
+        222,
+        436
+      ],
+      [
+        947,
+        424
+      ],
+      [
+        511,
+        474
+      ]
+    ]
+  },
+  {
+    "id": "hakone",
+    "carId": "hakone",
+    "name": "Hakone R34",
+    "chassis": "hakone",
+    "skin": null,
+    "paint": "#1959cf",
+    "box": [
+      52,
+      127,
+      1047,
+      484
+    ],
+    "contacts": [
+      [
+        669,
+        411
+      ],
+      [
+        247,
+        447
+      ],
+      [
+        936,
+        432
+      ],
+      [
+        513,
+        483
+      ]
+    ]
+  },
+  {
+    "id": "woking",
+    "carId": "woking",
+    "name": "Woking F1",
+    "chassis": "woking",
+    "skin": null,
+    "paint": "#ff790b",
+    "box": [
+      52,
+      134,
+      1047,
+      476
+    ],
+    "contacts": [
+      [
+        704,
+        403
+      ],
+      [
+        250,
+        441
+      ],
+      [
+        972,
+        423
+      ],
+      [
+        523,
+        475
+      ]
+    ]
+  },
+  {
+    "id": "coda",
+    "carId": "coda",
+    "name": "Badlands R",
+    "chassis": "raptor",
+    "skin": null,
+    "paint": "#ff7523",
+    "box": [
+      72,
+      75,
+      1028,
+      536
+    ],
+    "contacts": [
+      [
+        650,
+        443
+      ],
+      [
+        250,
+        486
+      ],
+      [
+        920,
+        471
+      ],
+      [
+        518,
+        531
+      ]
+    ]
+  },
+  {
+    "id": "fairwind",
+    "carId": "fairwind",
+    "name": "Silver S15",
+    "chassis": "s15",
+    "skin": null,
+    "paint": "#f0f8ff",
+    "box": [
+      52,
+      107,
+      1047,
+      503
+    ],
+    "contacts": [
+      [
+        654,
+        419
+      ],
+      [
+        230,
+        458
+      ],
+      [
+        945,
+        444
+      ],
+      [
+        520,
+        501
+      ]
+    ]
+  }
+]

@@ -1,0 +1,114 @@
+{
+  "id": "silber-300",
+  "carId": "silber-300",
+  "name": "Silber 300",
+  "chassis": "silber-300",
+  "skin": null,
+  "paint": "#d4d9df",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        43,
+        320,
+        164
+      ],
+      "border": 7,
+      "coverage": 0.4331270017245627,
+      "bytes": 12846
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        41,
+        320,
+        168
+      ],
+      "border": 3,
+      "coverage": 0.49384084749938406,
+      "bytes": 13870
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.3457440256220744,
+      "bytes": 9258
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        5,
+        37,
+        320,
+        172
+      ],
+      "border": 5,
+      "coverage": 0.49011456023651145,
+      "bytes": 13510
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        7,
+        9,
+        320,
+        191
+      ],
+      "border": 6,
+      "coverage": 0.5620688593249569,
+      "bytes": 17078
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.4345436067997044,
+      "bytes": 13862
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        37,
+        320,
+        172
+      ],
+      "border": 7,
+      "coverage": 0.46677137225917714,
+      "bytes": 14126
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        29,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.6543021680216802,
+      "bytes": 13616
+    }
+  ]
+}

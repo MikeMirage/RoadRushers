@@ -1,0 +1,114 @@
+{
+  "id": "gold992",
+  "carId": "neun",
+  "name": "Karrera 992",
+  "chassis": "c992",
+  "skin": "c992-racing-vektor",
+  "paint": "#d72d44",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        40,
+        322,
+        169
+      ],
+      "border": 5,
+      "coverage": 0.4726379650160138,
+      "bytes": 17338
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        36,
+        320,
+        173
+      ],
+      "border": 3,
+      "coverage": 0.5252987188962799,
+      "bytes": 18944
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        53,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.3638211382113821,
+      "bytes": 12986
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        34,
+        320,
+        175
+      ],
+      "border": 3,
+      "coverage": 0.5387410692288741,
+      "bytes": 17814
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        15,
+        7,
+        313,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.58009977827051,
+      "bytes": 22238
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        27,
+        320,
+        175
+      ],
+      "border": 7,
+      "coverage": 0.46626324217787635,
+      "bytes": 18916
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        32,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.5212952697708795,
+      "bytes": 18678
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        25,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.6618933234786893,
+      "bytes": 17882
+    }
+  ]
+}

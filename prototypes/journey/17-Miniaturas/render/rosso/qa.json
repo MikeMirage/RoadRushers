@@ -1,0 +1,114 @@
+{
+  "id": "rosso",
+  "carId": "rosso",
+  "name": "Rosso 40",
+  "chassis": "rosso",
+  "skin": null,
+  "paint": "#ea2220",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        320,
+        163
+      ],
+      "border": 7,
+      "coverage": 0.43851626016260165,
+      "bytes": 15390
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        44,
+        320,
+        165
+      ],
+      "border": 4,
+      "coverage": 0.4644770879526977,
+      "bytes": 16894
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        157
+      ],
+      "border": 7,
+      "coverage": 0.379850332594235,
+      "bytes": 12638
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        3,
+        32,
+        320,
+        178
+      ],
+      "border": 3,
+      "coverage": 0.5169376693766937,
+      "bytes": 16354
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        33,
+        7,
+        294,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.4471852673072185,
+      "bytes": 17782
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        15,
+        320,
+        187
+      ],
+      "border": 7,
+      "coverage": 0.47587152007883715,
+      "bytes": 18164
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        31,
+        320,
+        179
+      ],
+      "border": 7,
+      "coverage": 0.508130081300813,
+      "bytes": 17868
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        34,
+        320,
+        174
+      ],
+      "border": 7,
+      "coverage": 0.6168237250554324,
+      "bytes": 13436
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+[
+  {
+    "id": "fairwind",
+    "mark": "start",
+    "day": 20808,
+    "credits": 560,
+    "stage": 3,
+    "losses": 0,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "loss1",
+    "day": 20808,
+    "credits": 460,
+    "stage": 3,
+    "losses": 1,
+    "kind": "duel",
+    "ref": "duel-club",
+    "fee": 100,
+    "options": [
+      "sprint",
+      "chrono"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "loss2",
+    "day": 20808,
+    "credits": 360,
+    "stage": 3,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "loss3",
+    "day": 20808,
+    "credits": 260,
+    "stage": 4,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "loss4",
+    "day": 20808,
+    "credits": 160,
+    "stage": 4,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "loss5",
+    "day": 20808,
+    "credits": 60,
+    "stage": 4,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "chrono"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "recover",
+    "day": 20808,
+    "credits": 140,
+    "stage": 4,
+    "losses": 0,
+    "kind": "duel",
+    "ref": "duel-club",
+    "fee": 100,
+    "options": [
+      "sprint",
+      "chrono"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "fairwind",
+    "mark": "return",
+    "day": 20809,
+    "credits": 140,
+    "stage": 4,
+    "losses": 0,
+    "kind": "week",
+    "ref": "today",
+    "fee": 0,
+    "options": [
+      "sprint",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "start",
+    "day": 20808,
+    "credits": 560,
+    "stage": 3,
+    "losses": 0,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "loss1",
+    "day": 20808,
+    "credits": 460,
+    "stage": 3,
+    "losses": 1,
+    "kind": "duel",
+    "ref": "duel-club",
+    "fee": 100,
+    "options": [
+      "sprint",
+      "chrono"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "loss2",
+    "day": 20808,
+    "credits": 360,
+    "stage": 3,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "loss3",
+    "day": 20808,
+    "credits": 260,
+    "stage": 4,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "loss4",
+    "day": 20808,
+    "credits": 160,
+    "stage": 4,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "league"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "loss5",
+    "day": 20808,
+    "credits": 60,
+    "stage": 4,
+    "losses": 2,
+    "kind": "week",
+    "ref": "sprint",
+    "fee": 0,
+    "options": [
+      "today",
+      "chrono"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "recover",
+    "day": 20808,
+    "credits": 140,
+    "stage": 4,
+    "losses": 0,
+    "kind": "duel",
+    "ref": "duel-club",
+    "fee": 100,
+    "options": [
+      "sprint",
+      "chrono"
+    ],
+    "bonusClaimed": false
+  },
+  {
+    "id": "borough",
+    "mark": "return",
+    "day": 20809,
+    "credits": 140,
+    "stage": 4,
+    "losses": 0,
+    "kind": "week",
+    "ref": "today",
+    "fee": 0,
+    "options": [
+      "sprint",
+      "league"
+    ],
+    "bonusClaimed": false
+  }
+]

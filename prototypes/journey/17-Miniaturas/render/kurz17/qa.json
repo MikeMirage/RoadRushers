@@ -1,0 +1,114 @@
+{
+  "id": "kurz17",
+  "carId": "kurz17",
+  "name": "Kurz 17",
+  "chassis": "kurz17",
+  "skin": null,
+  "paint": "#f3eaca",
+  "frames": [
+    {
+      "pose": "portada",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        56,
+        320,
+        152
+      ],
+      "border": 7,
+      "coverage": 0.3588938162108894,
+      "bytes": 11798
+    },
+    {
+      "pose": "ataque",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        49,
+        320,
+        159
+      ],
+      "border": 7,
+      "coverage": 0.39711135747721116,
+      "bytes": 13040
+    },
+    {
+      "pose": "recta",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        63,
+        320,
+        143
+      ],
+      "border": 7,
+      "coverage": 0.31644185760039417,
+      "bytes": 8602
+    },
+    {
+      "pose": "fuga",
+      "sourceBorder": 44,
+      "box": [
+        4,
+        53,
+        320,
+        155
+      ],
+      "border": 4,
+      "coverage": 0.3854089677260409,
+      "bytes": 11832
+    },
+    {
+      "pose": "vertice",
+      "sourceBorder": 26,
+      "box": [
+        9,
+        7,
+        318,
+        192
+      ],
+      "border": 5,
+      "coverage": 0.5284860803153486,
+      "bytes": 16740
+    },
+    {
+      "pose": "horquilla",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        35,
+        320,
+        169
+      ],
+      "border": 7,
+      "coverage": 0.3864406257698941,
+      "bytes": 13202
+    },
+    {
+      "pose": "salida",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        44,
+        320,
+        164
+      ],
+      "border": 7,
+      "coverage": 0.42436560729243655,
+      "bytes": 14100
+    },
+    {
+      "pose": "pole",
+      "sourceBorder": 44,
+      "box": [
+        7,
+        42,
+        320,
+        166
+      ],
+      "border": 7,
+      "coverage": 0.49111542251786156,
+      "bytes": 11750
+    }
+  ]
+}
