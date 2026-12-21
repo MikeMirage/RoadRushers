@@ -213,6 +213,10 @@ function finishes(model,car,colors,basePaint) {
   model.setCustomization=patch=>{
     const {texture,...values}=patch;
     Object.assign(cfg,values);
+    if(car.art){
+      Object.assign(model.group.userData.customization,cfg);
+      return;
+    }
     const paint=m.paint;
     paint.color.set(cfg.color);m.secondary.color.set(cfg.secondary);
     m.rims.color.set(cfg.rimColor);m.glass.color.set(cfg.glass);
@@ -335,6 +339,13 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       for(const m of new Set(Object.values(materials)))m.dispose();
     }
   };
+  if(car.art){
+    model.brakeRearZ=car.stops[0][2]*size;
+    for(const [i,key] of ['exhaust-left','exhaust-right'].entries()){
+      const outlet=car.power.outlets[i]??car.power.outlets[0];
+      model.sockets[key].position.copy(outlet.position).multiplyScalar(size);
+    }
+  }
   finishes(model,car,colors,{onBeforeCompile,customProgramCacheKey});
   root.updateMatrixWorld(true);
   return model;

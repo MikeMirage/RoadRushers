@@ -44,7 +44,7 @@ function performanceNote(key,index){
   if(!index)return '';
   return '<div class="bay-effects">'+Object.entries(chosen).map(([k,n])=>effect(k,n)).join('')+'</div>';
 }
-const sections={rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
+const sections={bodykit:['Kits','PRL-ART'],rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
 const grid=cards=>`<div class="bay-grid">${cards.join('')}</div>`;
 const costText=(price,currency)=>price+(currency==='gems'?' gemas':' CR');
 const installCost=(cards,price,currency='credits')=>(cards?cards+' cartas + ':'')+costText(price,currency);
@@ -461,7 +461,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(mode==='categories')menuScroll=find('.bay-grid').scrollTop;
     if(mode==='upgrade')upgradeScroll=find('.bay-grid').scrollTop;
     discard();mode='custom';category=key;tray.dataset.catalog='parts';
-    family=families.find(([primary,,,,other])=>key===primary||key===other);
+    family=families.find(([primary,,,,other])=>key===primary||key===other||(key==='art'&&primary==='bodykit'));
+    if(vehicle.model==='s15'&&family[0]==='bodykit'&&!flat)family=[...family.slice(0,4),'art'];
     const [primary,title,,tone,other]=family;
     frame(key);
     const {model}=catalogSlot(id);
@@ -477,11 +478,12 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       choices=[...new Set([current,...values].filter(v=>v!=null))].map(value=>({
         value,name:key==='glassOpacity'?Math.round(value*100)+' %':finishNames[finishes.indexOf(value)]||'Original'
       }));
-    }else choices=(options[key]||[]).map((name,value)=>({name,value}));
+    }else if(key==='art')choices=['Mi Silver','SUPABULLISH','Killa33'].map((name,value)=>({name,value}));
+    else choices=(options[key]||[]).map((name,value)=>({name,value}));
     const cards=choices.map(({value,name,src,skin},i)=>{
       const q=quote(value);
       const factory=!value&&['turbo','wing','bodykit','engine'].includes(key);
-      const visual=factory?'<img alt="" src="'+workshopLiveryThumb(model,0,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
+      const visual=key==='art'&&value?'<strong style="font:italic 900 1.15rem sans-serif;color:'+(value===1?'#ff5252':'#00e7fa')+'">PRL-ART 00'+(value+1)+'</strong>':factory||key==='art'?'<img alt="" src="'+workshopLiveryThumb(model,0,'meta')+'">':src&&!skin?`<img src="${src}" alt="">`:cardArt(key,value,skin);
       return `<button type="button" data-option="${i}" aria-pressed="${q.applied}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${esc(name)}</span>
         <small>${q.applied?partState('installed'):q.included?'Incluido':!q.price?partState('owned'):q.currency==='gems'?' <i class="lilac-gem"></i>'+q.price+'<span class="sr-only"> gemas</span>':credits(q.price,q.cards)}</small></button>`;
@@ -512,7 +514,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const prints=category==='bodykit'&&vehicle.model==='s15'&&value===3&&!flat?
       '<div class="bay-toggle silver-prints" role="group" aria-label="Skins incluidas">'+silverPrints.map((title,i)=>
         '<button type="button" data-print="'+i+'" aria-pressed="'+(currentKit.aeroPrint===i)+'">'+title+'</button>').join('')+'</div>':'';
-    const effects=prints+performanceNote(category,value);
+    const effects=category==='art'||currentKit.art?
+      '<div class="bay-note">PRL-ART · Tus mejoras siguen activas. Elige Mi Silver para ver tus piezas.</div>':prints+performanceNote(category,value);
     const info=developer?'Solo en Developer':cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'';
     const blocked=goal.blocked&&!!performanceParts[category];
     const label=developer?(selected||!choices.length?'Equipar gratis':'Instalado'):
@@ -599,7 +602,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       else{
         // The receipt only identifies newly acquired hardware. Re-equipping
         // an owned part and buying paint also send the crew to the car.
-        const job=piece??(q.key==='glass'||q.key==='glassOpacity'?null:q.key);
+        const job=q.key==='art'?null:piece??(q.key==='glass'||q.key==='glassOpacity'?null:q.key);
         garage.installPreview(q.base,q.kit,job,()=>{
           if(!abort.signal.aborted&&cameraPart){
             if(sectionKey)inspect();

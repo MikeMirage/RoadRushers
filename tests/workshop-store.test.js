@@ -257,3 +257,18 @@ test('Silver S15 wide kit includes both prints, preserves the saved skin and cha
   assert.equal(league.state.credits,original-140);
   assert.equal(league.state.cards[id],30-kit.cards);
 });
+
+test('Silver PRL-ART switches and restores the original setup without charging',async t=>{
+  const {league,storage,quote}=profile(t),id='fairwind';
+  league.transaction(s=>{s.owned.push(id);s.cards[id]=30;});
+  storage.setItem(keyFor(id),JSON.stringify({model:'s15',skin:'s15-golden-buddha',turbo:2,engine:1,bodykit:3,aeroPrint:2}));
+  const base=resolveWorkshopKit(id),credits=league.state.credits;
+  for(const art of [1,2,0]){
+    const q=quote('art',art,id);
+    assert.equal(q.price+q.cards,0);
+    await installPart(league,q);
+    assert.deepEqual(resolveWorkshopKit(id),{...base,art});
+    assert.equal(league.state.credits,credits);
+  }
+  assert.throws(()=>quote('art',1,'coda'));
+});

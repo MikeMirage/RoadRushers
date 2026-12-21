@@ -1,3 +1,4 @@
+import {mountArt,compactArt,sharkSheet} from './silver-art.js'
 import {workshopStorage} from '../../src/test-profile.js';
 import * as T from 'three'
 import {buildCar,studioCatalog as catalog} from './cars.js'
@@ -21,6 +22,7 @@ export function validateKit(id,values,slot=id){
     const v=values?.[key]??(id==='s15'&&key==='plateStyle'?3:0)
     result[key]=allowsPart(id,key,slot)&&Number.isInteger(v)&&v>0&&v<list.length?v:0
   }
+  if(id==='s15')result.art=[1,2].includes(values?.art)?values.art:0
   if(id==='s15')result.aeroPrint=result.bodykit===3&&[1,2].includes(values?.aeroPrint)?values.aeroPrint:0
   return result
 }
@@ -119,7 +121,11 @@ function clearVinyl(car){
 
 export function customCar(id,kit,{service=true}={}){
   if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
-  return buildCar(id,{service,bodykit:kit.bodykit,solar:!!kit.visorMode,prepare(car){
+  const art=id==='s15'&&[1,2].includes(kit.art)?kit.art:0
+  const savedKit=kit
+  const fitted=art?{...validateKit(id,{}),bodykit:0,rims:art===1?2:1,tires:2,wing:art===2?2:0,flame:kit.flame}:kit
+  const model=buildCar(id,{service,bodykit:art?3:kit.bodykit,solar:!art&&!!kit.visorMode,prepare(car){
+    const kit=fitted
     const skin=findSkin(id,kit)
     if(skin)clearVinyl(car)
     car.skin=id==='s15'&&kit.bodykit===3&&[1,2].includes(kit.aeroPrint)?
@@ -139,12 +145,19 @@ export function customCar(id,kit,{service=true}={}){
         w.spin.add(hub);anchors.push(hub)
       }
     }
+    if(art)mountArt(car,art)
     fitVisor(car)
     fitLettering(car)
     fitPlate(car)
+    if(art===1){
+      car.wingMount=null
+      car.plateMount.face.position.x=car.body.getObjectByName('Portamatrícula').position.x=.515
+    }
     car.power=installPower(car,kit)
     return [...anchors,...car.power.anchors]
   }})
+  if(art){compactArt(model);model.kit=savedKit}
+  return model
 }
 
 // Optional prints travel with the wide kit. The normal livery stays saved
@@ -252,7 +265,8 @@ function wrapTexture(skin,face,scale,engine){
   const c=document.createElement('canvas')
   c.width=(face==='top'?1024:2048)*scale
   c.height=(face==='top'?2048:512)*scale
-  if(skin.aeroPrint)silverSheet(c.getContext('2d'),skin.aeroPrint,face,engine)
+  if(skin.shark)sharkSheet(c.getContext('2d'),face)
+  else if(skin.aeroPrint)silverSheet(c.getContext('2d'),skin.aeroPrint,face,engine)
   else drawLivery(c.getContext('2d'),skin,face,engine)
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
@@ -274,7 +288,7 @@ export function wrapCar(car,scale=1){
   const [front,rear,width,belly,belt]={
     apex:[2.04,2,.96,.14,1.015],velo:[1.946,1.895,.98,.175,.815],
     stratos:[2.05,2,.98,.14,.91],raptor:[2.29,2.305,1.04,.36,1.112],
-    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928],c992:[2.2595,2.2595,.926,.137,.884]
+    'c7-sport':[2.04,2,1,.14,.887],s15:skin.shark?[1.72,1.68,1.22,.143,.928]:[2.04,2,.955,.143,.928],c992:[2.2595,2.2595,.926,.137,.884]
   }[opt.id]??opt.wrap
   const top=wrapTexture(skin,'top',scale,car.kit.engine),side=wrapTexture(skin,'side',scale)
   body.updateWorldMatrix(true,true)
@@ -294,7 +308,7 @@ export function wrapCar(car,scale=1){
       // Clip the design at the beltline and the end caps.
       const up=T.MathUtils.smoothstep(n.y,.32,.72)
       // Keep ink around the wide arch returns, including near-vertical ends.
-      const wall=skin.aeroPrint&&Math.abs(p.x)>.79?1:T.MathUtils.smoothstep(Math.abs(n.x),.43,.78)
+      const wall=(skin.shark||skin.aeroPrint)&&Math.abs(p.x)>.79?1:T.MathUtils.smoothstep(Math.abs(n.x),.43,.78)
       weight.setX(i,p.y>belt+.045?up:up-(1-up)*wall)
     }
     o.geometry.setAttribute('wrapUV',uv)

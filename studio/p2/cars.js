@@ -1445,8 +1445,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
 
   // Before batching, accessories can replace individual factory parts.
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
+  if(sil)car.silverDeck=deckPt
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
   const anchors=prepare?.(car)||[]
+  if(sil)delete car.silverDeck
   installOptics(car)
 
   // Portable studio bounce, baked into glass vertices. Side panes catch the
