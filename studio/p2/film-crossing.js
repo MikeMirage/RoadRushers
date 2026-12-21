@@ -205,8 +205,9 @@ export function crossing(coast){
   })
   const start=pair.userData.lemonVertexCount
   return time=>{
-    pair.geometry.setDrawRange(time>=52?start:0,Infinity)
     scene.visible=time>=52
+    pair.geometry.setDrawRange(scene.visible?start:0,Infinity)
+    pair.userData.lemonContact(!scene.visible)
     if(!scene.visible)return
     paint.color.setScalar(time>=63&&time<67?.045:1)
     boat.material.color.copy(paint.color)

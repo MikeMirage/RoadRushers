@@ -16,7 +16,7 @@ const mint=0x168d92,cream=0xfff3d5,wood=0x805239,coral=0xe54f36,ink=0x213d4f;
 // furniture remains when the distant shadow map is disabled in Cine.
 function impressions(){
   const w=320,h=1920,scale=h/162,bytes=new Uint8Array(w*h).fill(145);
-  function dab(x,z,a,r,angle,shade){
+  function dab(x,z,a,r,angle,shade,under){
     const x0=(edge-x)*scale,z0=(z-43)*scale,m=Math.ceil(scale*Math.max(a,r));
     const c=cos(angle),s=sin(angle);
     for(let j=Math.max(0,Math.floor(z0-m));j<=Math.min(h-1,z0+m);j++){
@@ -25,6 +25,7 @@ function impressions(){
         const d=((c*dx-s*dz)/a)**2+((s*dx+c*dz)/r)**2;
         if(d>1)continue;
         const k=j*w+i;
+        if(under&&!under.has(k))under.set(k,bytes[k]);
         bytes[k]=T.MathUtils.clamp(bytes[k]+shade*(1-d)**1.34,29,234);
       }
     }
@@ -45,7 +46,23 @@ function impressions(){
   const map=new T.DataTexture(bytes,w,h,T.RedFormat);
   map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;
   map.generateMipmaps=true;map.needsUpdate=true;
-  return {dab,footsteps,map};
+  // Stamp the movable contact last. Keep just the touched texels so
+  // lifting the hull reveals its keel track and rewinding is lossless.
+  function removable(draw){
+    const under=new Map();
+    draw((...args)=>dab(...args,under));
+    const index=Uint32Array.from(under.keys());
+    const bare=Uint8Array.from(under.values()),covered=Uint8Array.from(index,k=>bytes[k]);
+    let present=true;
+    return visible=>{
+      if(present===visible)return;
+      present=visible;
+      const src=visible?covered:bare;
+      for(let j=0;j<index.length;j++)bytes[index[j]]=src[j];
+      map.needsUpdate=true;
+    };
+  }
+  return {dab,footsteps,map,removable};
 }
 
 // UV x follows the surveyed waterline in metres. The sand and the
