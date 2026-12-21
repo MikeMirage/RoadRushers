@@ -13,7 +13,7 @@ import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
 import { workshopThumb, workshopLiveryThumb } from './workshop-thumbs.js';
 import { EVENTS, eventById, duelTrack, standaloneClock, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
-import { usefulCardsLeft, upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes, garageProgress, garageHint } from './economy-config.js';
+import { usefulCardsLeft, upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes, collectionTarget } from './economy-config.js';
 import { vehiclePowerClass,eligibleScore,garageScore,rangeLabel as labelClass } from './vehicle-regulations.js';
 import { clubIcon } from './club-ui.js';
 import { renderJourneyNavigation } from './time-attack-journey-ui.js';
@@ -43,16 +43,16 @@ const stageName = (event,run) => {
 
 export function carGoal(league,id) {
   const s=league.state, owned=league.owns(id), n=league.level(id), a=acquisition(id);
-  const need=owned ? upgradeCardsFor(s,id)[n-1] || 0 : a.cards;
+  const target=collectionTarget(s,id);
+  const need=target?.need ?? (upgradeCardsFor(s,id)[n-1] || 0);
   const complimentary=starterMotor(s,id);
   const price=owned&&!complimentary ? UPGRADE_COSTS[vehiclePowerClass(byId(id))][n-1] || 0 : 0;
-  const cards=s.cards[id]||0, missing=complimentary?0:Math.max(0,need-cards);
+  const cards=s.cards[id]||0, missing=target?.missing ?? (complimentary?0:Math.max(0,need-cards));
   const blocked=owned && activeEntries(league).some(run=>run.vehicleId===id);
-  const gate=owned?null:garageProgress(s);
-  const actionable=need>0 && !missing && s.credits>=price && !blocked && !gate?.remaining;
+  const actionable=owned ? need>0 && !missing && s.credits>=price && !blocked : !missing;
   const part=owned&&parts[n-1],name=part?part.name+' '+part.names[1]:'';
   const quote=complimentary?'Gratis':need+' cartas + '+cr(price)+' CR';
-  return {owned,n,name,quote,need,price,cards,missing,blocked,actionable,gate,source:LEAGUES.find(l=>l.id===a.league)};
+  return {owned,n,name,quote,need,price,cards,missing,blocked,actionable,source:LEAGUES.find(l=>l.id===a.league)};
 }
 
 // The garage meter is per model. The grid preview is the total across all models.
@@ -71,9 +71,8 @@ export function clubOverview(league) {
 function focusCard(league) {
   const s=league.state, id=s.focus, g=carGoal(league,id);
   const hint = !g.need ? g.cards+' cartas para el taller'
-    : g.actionable ? (g.owned ? g.name+' · '+g.quote : 'Desbloquear gratis')
+    : g.actionable ? (g.owned ? g.name+' · '+g.quote : 'Desbloquear · '+modelCards(g.need))
     : g.blocked && !g.missing ? 'Termina la competición'
-    : g.gate?.remaining&&!g.missing ? garageHint(g.gate)
     : !g.missing ? shortCredits(g.price-s.credits)
     : id==='borough'&&!s.claims.firstContract ? 'Primera carrera gratis · +6 cartas' : '+2 cartas por carrera gratis terminada';
   return `<button type="button" class="pit-target" data-league-car="${id}">
@@ -282,7 +281,6 @@ function vehicleCard(v,league,index,level) {
   const actionCost=g.owned?g.quote:modelCards(g.need);
   const state=g.actionable ? install+' · '+actionCost
     : !league.available(v.id)?'Liga '+g.source.name
-    : g.gate?.remaining&&!g.missing?garageHint(g.gate)
     : !g.need?'Taller'
     : !g.missing&&g.blocked?'En competición'
     : !g.missing&&g.price>league.state.credits?shortCredits(g.price-league.state.credits)
@@ -369,16 +367,13 @@ function carDetail(v,league) {
   const has=league.available(id), focused=id===s.focus;
   let prompt='',action='';
   const workshop=btn(owned?'Taller':'Exposición',`data-league-inspect="${id}" aria-label="${owned?'Personalizar en garaje':'Ver en exposición'}"`,false,'wrench');
-  if(actionable)action=owned?btn(`Ver ${g.name} · ${g.quote}`,`data-economy-upgrade="${id}"`,true):btn('Desbloquear coche · Gratis',`data-economy-unlock="${id}"`,true);
+  if(actionable)action=owned?btn(`Ver ${g.name} · ${g.quote}`,`data-economy-upgrade="${id}"`,true):btn('Desbloquear · '+modelCards(need),`data-economy-unlock="${id}"`,true);
   else if(owned&&n===5){
     prompt='Has abierto las cuatro familias. Tienes '+cards+' cartas de este modelo para el taller.';
     action=btn('Carrera gratis con este coche',`data-league-quick data-pit-drive="${id}"`,true);
   }else if(!has){
     prompt=`Abre la liga ${esc(source.name)} para ganar sus cartas.`;
     action=btn('Ver requisitos de liga',`data-league-page="profile" data-pit-league="${source.id}"`,true);
-  }else if(g.gate?.remaining&&!missing){
-    prompt='Cartas completas. '+garageHint(g.gate)+' con premio para el siguiente coche.';
-    action=btn('Seguir compitiendo','data-league-page="home"',true);
   }else if(missing){
     const bonus=focused&&id==='borough'&&!s.claims.firstContract;
     const hint='Gana '+(bonus?6:2)+' en la próxima carrera gratis.';
@@ -394,15 +389,14 @@ function carDetail(v,league) {
   return `<div class="pit-split">
     <section class="pit-car-view"${owned?'':' data-locked'}>
       ${workshop}
-      ${tag(scoreLabel(garageScore(s,v))+' · '+(owned?'En tu garaje':'Liga '+source.name))}${image(id)}
+      ${tag(scoreLabel(garageScore(s,v))+' · '+(owned?'En tu garaje':actionable?'Cartas completas':'Liga '+source.name))}${image(id)}
       <h1>${esc(carName(v.id))}</h1>
     </section>
     <section class="pit-block">
-      ${heading(owned?(need?g.name:'Piezas de rendimiento'):'Desbloqueo gratis','')}
+      ${heading(owned?(need?g.name:'Piezas de rendimiento'):'Desbloqueo por cartas','')}
       ${owned&&need?`<p>${['Motor · Aceleración +1,5 %','Transmisión · Fuerza de motor +0,5 %','Diferencial · Agarre +1,5 %','Suspensión · Respuesta +1,5 %'][n-1]}</p>`:''}
       ${need?`<div class="pit-between"><span>Cartas</span><b>${Math.min(cards,need)} / ${need}</b></div>${bar('Cartas para '+esc(carName(v.id)),cards,need)}`:''}
       ${need&&cards>need?`<p>Conservas ${cards-need} cartas para mejoras.</p>`:''}
-      ${g.gate?.remaining?`<div class="pit-between"><span>Carreras con premio</span><b>${g.gate.count} / ${g.gate.goal}</b></div>${bar('Carreras',g.gate.count,g.gate.goal)}`:''}
       ${price?`<div class="pit-stakes">${pair(g.name,g.quote)}${pair('Saldo después',s.credits>=price?cr(s.credits-price)+' CR':'Saldo insuficiente')}</div>`:''}
       ${prompt?`<p role="status">${prompt}</p>`:''}
       ${action}
@@ -600,9 +594,8 @@ export function finishPrize(league,r,shop=null) {
   const ordered=preview?[preview,...targets.filter(g=>g!==preview)]:targets;
   const progress=ordered.map(g=>{
     if(g===preview)return workshopAward(g,shop);
-    const how=g.actionable?(g.owned?g.name+' · '+g.quote:'Desbloqueo gratis')
-      :g.missing?('Faltan '+g.missing+(g.missing===1?' carta':' cartas'))
-      :g.gate?.remaining?garageHint(g.gate)
+    const how=g.actionable?(g.owned?g.name+' · '+g.quote:'Listo para desbloquear')
+      :g.missing?((g.missing===1?'Falta ':'Faltan ')+modelCards(g.missing))
       :g.blocked?'En competición':!g.need?'Cartas para el taller':shortCredits(g.price-s.credits);
     return `<section class="pit-award">
       <img class="prize-model" src="${esc(factoryImage(g.id))}" alt="">

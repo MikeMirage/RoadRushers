@@ -35,7 +35,7 @@ test('merged awards prioritise the matching preview and preserve the other car a
   assert.equal(next,offer.car);
   assert.equal(body.match(/data-week-shop=/g)?.length,1);
   assert.equal(body.match(/class="pit-award"/g)?.length,2);
-  assert.match(body,/Silver S15[^]*\+2 cartas[^]*<\/button>[^]*Borough K[^]*\+4 cartas[^]*Desbloqueo gratis[^]*\+2 cartas en reserva/);
+  assert.match(body,/Silver S15[^]*\+2 cartas[^]*<\/button>[^]*Borough K[^]*\+4 cartas[^]*Listo para desbloquear[^]*\+2 cartas en reserva/);
 });
 
 test('no valid matching offer leaves the ordinary reward cards untouched',()=>{

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY,LEAGUES} from '../src/league.js';
-import {garageProgress} from '../src/economy-config.js';
-import {nextDrive,freeGrid} from '../src/driver-journey.js';
+import {acquisition} from '../src/economy-config.js';
+import {openCardPack} from '../src/season.js';
+import {nextDrive} from '../src/driver-journey.js';
 import {carGoal,renderLeague,finishPrize} from '../src/league-ui.js';
 import {renderDriverHome} from '../src/driver-home.js';
 import {availableEligibleVehicles} from '../src/vehicle-regulations.js';
@@ -36,35 +37,70 @@ function sport(l){
     s.xp=900;s.cups.club={podium:true};});
 }
 
-test('a full deck is retained until the next garage milestone and one arrival consumes one slot',()=>{
+test('multiple full sets can be redeemed immediately with no credits, races or unlocked source league',()=>{
   const {l,load}=fixture();
-  l.transaction(s=>{s.cards.coda=10;s.cards.kafer=10;});
-  assert.equal(garageProgress(l.state).count,9);
-  assert.equal(garageProgress(l.state).remaining,29);
-  assert.equal(carGoal(l,'coda').actionable,false);
-  assert.throws(()=>l.unlock('coda'),/29 carreras/);
-  assert.equal(l.state.cards.coda,10);
-  assert.match(renderLeague({league:l,selection:'car:coda'}),/29 carreras/);
-  assert.match(renderDriverHome(l,{}),/Carreras con premio/);
-  assert.doesNotMatch(renderLeague({league:l,selection:'car:coda'}),/data-economy-unlock/);
-  for(const mode of ['practice','race']){
-    const a=l.begin('quick','fairwind',{...freeGrid('fairwind'),mode,laps:2});
-    settle(l,a);
+  l.transaction(s=>{
+    s.validFinishes=0;s.stats.races=0;s.credits=0;s.xp=0;
+    s.cards.coda=13;s.cards.kafer=10;s.cards.woking=40;s.focus='coda';
+  });
+  assert.equal(l.available('woking'),false);
+  assert.equal(nextDrive(l).ref,'coda');
+  assert.match(renderDriverHome(l,{}),/data-mission="unlock"/);
+  const collection=renderLeague({league:l,page:'collection'});
+  for(const id of ['coda','kafer','woking']){
+    assert.ok(collection.includes('data-economy-unlock="'+id+'"'));
+    const detail=renderLeague({league:l,selection:'car:'+id});
+    assert.ok(detail.includes('data-economy-unlock="'+id+'"'));
+    assert.doesNotMatch(detail,/Carreras con premio|para el siguiente coche|Ver requisitos de liga/);
+    assert.ok(carGoal(l,id).actionable);
+    const prize=finishPrize(l,{cards:[{id,count:2}],credits:0,position:1});
+    assert.equal(prize.next,id);
+    assert.equal(l.unlock(id).gift,id);
+    assert.throws(()=>l.unlock(id),/ya desbloqueado/);
   }
-  assert.equal(garageProgress(l.state).count,9);
-  for(let i=0;i<28;i++)settle(l,l.begin('quick','fairwind',freeGrid('fairwind')));
-  assert.throws(()=>l.unlock('coda'),/1 carrera/);
-  const a=l.begin('quick','fairwind',freeGrid('fairwind'));
-  settle(l,a);
-  assert.equal(l.settle(a.id,{complete:true,lapTimes:[28]}),null);
   const again=load();
-  assert.equal(carGoal(again,'coda').actionable,true);
-  assert.equal(nextDrive(again).kind,'unlock');
-  const before=again.state.credits;
-  again.unlock('coda');
-  assert.equal(again.state.credits,before);
-  assert.equal(garageProgress(again.state).remaining,55);
-  assert.throws(()=>again.unlock('kafer'),/55 carreras/);
+  assert.equal(again.state.cards.coda,3);
+  assert.equal(again.state.cards.kafer,0);
+  assert.equal(again.state.cards.woking,0);
+  assert.equal(again.state.owned.length,5);
+  assert.equal(again.state.credits,0);
+  assert.equal(again.state.validFinishes,0);
+  assert.deepEqual(again.state.opened,['club']);
+  assert.doesNotMatch(renderDriverHome(again,{}),/Carreras con premio|Carreras completadas/);
+});
+test('one card short blocks a redemption even with many races, and the last pack enables it immediately',()=>{
+  const {l,load}=fixture();
+  l.transaction(s=>{s.cards.coda=9;s.focus='coda';s.credits=150;s.validFinishes=9999;});
+  assert.equal(carGoal(l,'coda').actionable,false);
+  assert.match(renderDriverHome(l,{}),/Falta 1 carta/);
+  assert.throws(()=>l.unlock('coda'),/Faltan cartas/);
+  assert.equal(l.state.cards.coda,9);
+  l.transaction(s=>{
+    s.validFinishes=0;
+    for(const v of VEHICLES)if(v.id!=='coda'&&l.available(v.id))s.cards[v.id]=500;
+  });
+  const pack=openCardPack(l,'small',l.state.revision);
+  assert.deepEqual(pack.cards,[{id:'coda',count:4}]);
+  assert.equal(nextDrive(l).ref,'coda');
+  l.unlock('coda');
+  assert.equal(load().state.cards.coda,3);
+  assert.equal(load().state.credits,0);
+});
+test('all catalogue models redeem at their own card threshold regardless of garage size and rank',()=>{
+  const {l}=fixture();
+  const remaining=VEHICLES.filter(c=>!l.owns(c.id));
+  l.transaction(s=>{
+    s.validFinishes=0;s.xp=0;s.credits=0;
+    for(const {id} of remaining)s.cards[id]=acquisition(id).cards;
+  });
+  for(const {id} of remaining){
+    assert.equal(carGoal(l,id).actionable,true,id);
+    l.unlock(id);
+    assert.equal(l.state.cards[id],0);
+    assert.equal(l.level(id),1);
+  }
+  assert.equal(l.state.owned.length,VEHICLES.length);
+  assert.equal(l.state.validFinishes,0);
 });
 test('calendar, trophies and full cup contracts pay cards without granting extra cars',()=>{
   const {l,advance}=fixture();
@@ -80,9 +116,11 @@ test('calendar, trophies and full cup contracts pay cards without granting extra
   assert.throws(()=>l.claimTrophy('club'));
   for(let i=0;i<3;i++)settle(l,l.begin('club','fairwind'));
   assert.ok(l.state.cards.apex>=20);
-  assert.throws(()=>l.unlock('apex'),/carreras/);
   assert.equal(l.state.owned.length,2);
-  assert.equal(garageProgress(l.state).count,14);
+  const excess=l.state.cards.apex-acquisition('apex').cards;
+  l.unlock('apex');
+  assert.equal(l.state.cards.apex,excess);
+  assert.equal(l.state.owned.length,3);
   assert.doesNotMatch(finishPrize(l,{cards:[{id:'coda',count:2}],credits:0,position:1}).body,/Faltan -/);
 });
 test('new surplus cards stay in their rarity, preserving existing cards and total award',()=>{
@@ -104,7 +142,7 @@ test('new surplus cards stay in their rarity, preserving existing cards and tota
 test('legacy rally saves keep completed decks and migration does not repeat on reload',()=>{
   const {l,db,load}=fixture();
   const old=structuredClone(l.state);
-  delete old.collectionCredit;
+  delete old.collectionCredit;delete old.earnedTrophyCars;
   old.cards.coda=10;
   old.cards.bambino=10;
   db.setItem(LEAGUE_KEY,JSON.stringify(old));
@@ -114,13 +152,26 @@ test('legacy rally saves keep completed decks and migration does not repeat on r
   load().unlock('bambino');
   const again=load();
   assert.equal(again.state.owned.length,4);
-  assert.equal(garageProgress(again.state).count,9);
-  assert.equal(garageProgress(again.state).remaining,73);
+  assert.equal(again.state.collectionCredit,undefined);
+  assert.equal(again.state.cards.bambino,0);
+});
+test('saves with an old race credit keep their card trophy and skip the obsolete race counter',()=>{
+  const {l,db,load}=fixture();
+  const old=structuredClone(l.state);
+  old.collectionCredit=0;delete old.earnedTrophyCars;
+  old.mastery.club=40;old.cards.coda=10;
+  db.setItem(LEAGUE_KEY,JSON.stringify(old));
+  const migrated=load();
+  assert.ok(migrated.unlock('coda').gift);
+  const after=load();
+  assert.equal(after.state.collectionCredit,undefined);
+  assert.equal(after.claimTrophy('club').cards[0].count,10);
+  assert.throws(()=>load().claimTrophy('club'));
 });
 test('an outstanding trophy from a pre-curve save keeps its original car once',()=>{
   const {l,db,load}=fixture();
   const old=structuredClone(l.state);
-  delete old.collectionCredit;
+  delete old.collectionCredit;delete old.earnedTrophyCars;
   old.mastery.club=40;
   db.setItem(LEAGUE_KEY,JSON.stringify(old));
   const migrated=load();

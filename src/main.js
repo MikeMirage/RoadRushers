@@ -607,7 +607,6 @@ async function runRecommended(){
   if(m.kind==='trials'){navigateJourney('trials');return;}
   if(m.kind==='trophy'){await economyAction(()=>league.claimTrophy(m.ref));return;}
   if(m.second){await economyAction(()=>league.unlock(m.ref));return;}
-  if(m.kind==='target'&&m.garage){await economyAction(()=>league.setFocus(m.ref));return;}
   if(m.kind==='unlock'||m.kind==='target'){
     leagueOrigin=leaguePage='collection';leagueReturn=null;
     leagueSelection=null;showHub();await openGarage(m.ref,'hub',true);return;

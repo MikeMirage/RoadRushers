@@ -16,7 +16,7 @@ export const schedules=[
 ];
 const checkpoints=[1,7,30,90,180,365];
 
-// Evaluate the approved reference independently of the game implementation.
+// Historical planning curve for comparison only. The game uses model cards.
 export function collectionPlan(schedule){
   const activeDaily=8,second=9,tenth=activeDaily*90,year=activeDaily*365;
   const yearCars=22;
@@ -50,7 +50,7 @@ export async function simulateJourney({schedule=schedules[1],starter='fairwind',
     {today:()=>24000+day,welcome:true});
   welcomeAction(league,starter);
   const report={schedule:schedule.name,starter,daily,duels,openPlace,recoveryPlace,
-    garage:[],leagues:[],checkpoints:[],end:null,proposal:collectionPlan(schedule)};
+    garage:[],leagues:[],checkpoints:[],end:null,formerRaceTargets:collectionPlan(schedule)};
   const totals={paid:0,recovery:0,loans:0,licenseHeats:0,visits:0,dailyCars:0,trophyCars:0,cardCars:0};
   const status=()=>{
     const s=league.state;
@@ -86,6 +86,9 @@ export async function simulateJourney({schedule=schedules[1],starter='fairwind',
       if(m.kind==='unlock'){league.unlock(m.ref);totals.cardCars++;continue;}
       if(m.kind==='target'){league.setFocus(m.ref);continue;}
       if(m.kind==='trophy'){if(league.claimTrophy(m.ref).gift)totals.trophyCars++;continue;}
+      // This simulated collector chooses the closest available model after
+      // redeeming a set. The actual player can keep collecting upgrade cards.
+      if(m.suggestion&&!league.state.run){league.setFocus(m.suggestion.id);continue;}
       return m;
     }
     throw Error('Recommendation loop');

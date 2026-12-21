@@ -464,7 +464,8 @@ test('seven distinct driving days can reach the final without gifting a single g
   assert.deepEqual(again.state.opened,['club']);
   again.unlock('fairwind');
   assert.equal(driverPlan(again).ref,'final');
-  assert.equal(driverPlan(again).garage.remaining,28);
+  assert.ok(driverPlan(again).suggestion.missing>0);
+  assert.equal(driverPlan(again).garage,undefined);
 });
 
 test('a player returning on D7 after a long first session still has a featured drive',()=>{

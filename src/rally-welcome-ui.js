@@ -175,7 +175,8 @@ export function renderRallyWelcome(vm){
       details=fact('flag-checkered',score)+balance;
       progress=openBalance(vm,entry)+rivalProgress(vm);
       primary=main('play','Seguir en Club');
-      if(!vm.rivalOwned&&vm.target?.finishes&&vm.targetFocused)summary='En '+vm.target.finishes+(vm.target.finishes===1?' carrera más':' carreras más')+' puedes completar sus cartas.';
+      if(!vm.rivalOwned&&vm.target?.missing&&vm.targetFocused)
+        summary=vm.target.missing===1?'Te falta 1 carta.':'Te faltan '+vm.target.missing+' cartas.';
       if(challengeDone===false)options+=challenge();
       break;
     default:throw new RangeError('Paso de bienvenida desconocido');

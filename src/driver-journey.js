@@ -3,9 +3,8 @@ import { LEAGUES, licenseTier, LICENSES } from './league.js';
 import { trophyPrize,calendarFor } from './club-calendar.js';
 import { parts,partOffer } from './car-progression.js';
 import { routeStage,weekRace,lapLabel,shortTracks } from './first-week.js';
-import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
+import { acquisition, collectionTarget, leagueById, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
 import { vehiclePowerClass,eligibleScore } from './vehicle-regulations.js';
-import {garageProgress,leagueById} from './economy-config.js';
 import {rivalPilots} from './rival-identity.js';
 
 const model=id=>VEHICLES.find(c=>c.id===id);
@@ -45,10 +44,20 @@ export function starterMotor(league){
   return {kind,cards,need,cost};
 }
 
-function unlockCandidates(league){
+function garageOptions(league){
   const s=league.state;
-  return VEHICLES.filter(v=>!league.owns(v.id)&&s.cards[v.id]>=acquisition(v.id).cards)
-    .sort((a,b)=>Number(b.id===s.focus)-Number(a.id===s.focus));
+  const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
+  let ready=null,suggestion=null;
+  for(const {id} of VEHICLES){
+    const goal=collectionTarget(s,id);
+    if(!goal)continue;
+    if(!goal.missing){
+      if(!ready||id===s.focus)ready=goal;
+    }else if(s.welcome&&!target&&league.available(id)&&(!suggestion||goal.missing<suggestion.missing)){
+      suggestion=goal;
+    }
+  }
+  return {target,ready,suggestion};
 }
 export function trophyDue(s){
   return LEAGUES.find(l=>{const p=trophyPrize(s,l);return p.earned&&!p.claimed;});
@@ -60,9 +69,8 @@ export function nextDrive(league,journey={}) {
   const s=league.state,level=currentLevel(s),next=LEAGUES[level.index+1];
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
   const destination=next?'Liga '+next.name:'Trofeo Mundial';
-  const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
-  const garage=s.owned.length<VEHICLES.length?garageProgress(s):null;
-  const board={level,next,points,trophy,destination,target,garage};
+  const {target,ready,suggestion}=garageOptions(league);
+  const board={level,next,points,trophy,destination,target,suggestion};
   const prices=freeRacePrizes(s);
   const quick=(why,label='Gana créditos')=>({...board,kind:'quick',title:label,why,
     reward:prices[3]+'–'+prices[0]+' CR por carrera',action:'Correr gratis',badge:'Recuperación · 1 vuelta'});
@@ -83,12 +91,11 @@ export function nextDrive(league,journey={}) {
     return {...board,kind:'trophy',title:'Trofeo de '+due.name,ref:due.id,car:p.gift,
       badge:'Dominio completo',why:'Has dominado la liga. Tu premio está listo.',reward:awardName(p),action:p.gift?'Recoger coche':'Recoger premio'};
   }
-  const ready=!garage?.remaining&&unlockCandidates(league)[0];
   if(ready){
     const second=!!target&&s.owned.length===1&&ready.id===target.id;
     return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,second,
       badge:'Todas las cartas',why:'Has reunido sus cartas. Añádelo al garaje para poder conducirlo.',
-      reward:'Desbloqueo gratis',action:second?'Desbloquear coche':'Ver desbloqueo'};
+      count:ready.count,need:ready.need,reward:ready.need+' cartas · 0 CR',action:second?'Desbloquear coche':'Ver desbloqueo'};
   }
   if(!journey.completedCount&&!s.stats.races&&!s.xp&&s.owned.length===2){
     return {...board,kind:'school',title:'Tu primera vuelta',ref:journey.recommendedEventId,
@@ -116,27 +123,16 @@ export function nextDrive(league,journey={}) {
     if(id&&(!s.welcome||s.focus!==id)){
       const need=acquisition(id).cards, count=s.cards[id]||0;
       const welcome=id==='borough'&&!s.claims.firstContract?4:0;
-      const steps=Math.ceil(Math.max(1,need-count-welcome)/FINISH_CARDS);
       const select=s.focus!==id;
       return {...board,kind:select?'target':'collect',ref:id,car:id,title:modelName(id),
         badge:firstCar?'Gana tu primer coche':'Colección · '+s.owned.length+' / '+next.owned,
         why:select?'Elige este coche como objetivo para conseguir sus cartas al competir.':
-          'Termina '+steps+(steps===1?' carrera gratis':' carreras gratis')+' para completar sus cartas. Basta con llegar a meta.',
+          'Reúne las '+need+' cartas de este modelo para desbloquearlo.',
         count,need,reward:'+'+(FINISH_CARDS+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',
         then:firstCar?'Tu primer duelo en Club':'Rumbo a '+destination};
     }
   }
-  if(garage&&!garage.remaining&&!target){
-    const options=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
-      .map(v=>collectionTarget(s,v.id)).sort((a,b)=>a.missing-b.missing);
-    if(options.length){
-      const {id,need,count,missing}=options[0];
-      return {...board,kind:'target',car:id,ref:id,title:modelName(id),count,need,
-        badge:'Siguiente coche',why:'Ya has completado las carreras. Faltan '+missing+' cartas de este modelo.',
-        reward:'+'+FINISH_CARDS+' cartas al terminar',action:'Elegir como objetivo'};
-    }
-  }
-  if(!next&&points>=level.masteryCap&&!garage){
+  if(!next&&points>=level.masteryCap&&(!s.welcome||s.owned.length===VEHICLES.length)){
     return {...board,kind:'trials',title:'Supera tu marca',badge:'9 ligas dominadas',why:'Vuelve a tus pistas. Persigue el oro o mejora tu récord.',
       reward:'Contrarreloj · Coche de serie',action:'Ir al contrarreloj'};
   }

@@ -179,7 +179,7 @@ test('car decision offers the next attainable action without granting resources'
  league.setFocus('borough');
  const before=JSON.stringify(league.state),missing=renderLeague(args);
  assert(missing.includes('Te faltan 10 cartas'));assert(missing.includes('Correr para conseguir cartas'));assert(!missing.includes('data-economy-unlock='));assert.equal(JSON.stringify(league.state),before);
- league.transaction(s=>{s.cards.borough=10;});const ready=renderLeague(args);assert(ready.includes('Desbloquear coche · Gratis'));assert(ready.includes('data-economy-unlock="borough"'));
+ league.transaction(s=>{s.cards.borough=10;});const ready=renderLeague(args);assert(ready.includes('Desbloquear · 10 cartas'));assert(ready.includes('data-economy-unlock="borough"'));
  league.unlock('borough');league.transaction(s=>{s.cards.borough=8;s.credits=0;});const poor=renderLeague(args);assert(poor.includes('Saldo insuficiente'));assert(poor.includes('Carrera gratis · ganar CR'));assert(!poor.includes('data-economy-upgrade='));
 });
 

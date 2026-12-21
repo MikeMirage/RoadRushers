@@ -14,7 +14,7 @@ import {scoreLabel} from './car-progression.js';
 import {trophyPrize} from './club-calendar.js';
 import {VEHICLES} from './game-catalog.js';
 import {playerCourses} from './course-roster.js';
-import {FINISH_CARDS,DUEL_MASTERY,usefulCardsLeft} from './economy-config.js';
+import {DUEL_MASTERY,usefulCardsLeft} from './economy-config.js';
 
 const base=import.meta.env?.BASE_URL??'/';
 const art=file=>base+'assets/prl/'+file;
@@ -57,28 +57,22 @@ export function motorCard(league,{primary=false,showMeter=true}={}){
 
 function milestone(league,m){
   const {trophy,level,next}=m;
-  if(m.garage&&['duel','quick','event','week'].includes(m.kind)){
-    const {number,count,goal,remaining}=m.garage;
-    const hint=m.target?modelName(m.target.id)+' · '+(m.target.missing?m.target.count+' / '+m.target.need+' cartas':'Cartas completas'):
-      'Ver modelos y cartas';
-    return `<button type="button" data-league-page="collection" class="pilot-next pilot-target">${emblem('garage',46)}<div>
-      ${badge('Coche '+number+' · Garaje')}
-      ${meter('Carreras con premio',Math.min(count,goal),goal)}
-      <small>${esc(remaining?hint:'Carreras completadas · '+hint)}</small>
+  const goal=m.target||m.suggestion;
+  if(goal&&['duel','quick','event','week'].includes(m.kind)){
+    const {id,count,need,missing}=goal;
+    const hint=!missing?'Listo para desbloquear':missing===1?'Falta 1 carta':'Faltan '+missing+' cartas';
+    return `<button type="button" data-league-car="${id}" class="pilot-next pilot-target">${car(id)}<div>
+      ${badge(league.state.owned.length===1?'Tu segundo coche':m.target?'Objetivo de garaje':'Siguiente coche')}
+      ${meter(modelName(id),count,need)}
+      <small>${hint}</small>
     </div></button>`;
   }
-  if(m.target&&['duel','quick','week'].includes(m.kind)){
-    const {id,count,need,finishes}=m.target;
-    return `<div class="pilot-next pilot-target">${car(id)}<div>
-      ${badge(league.state.owned.length===1?'Tu segundo coche':'Objetivo de garaje')}
-      ${meter(modelName(id),count,need)}
-      <small>+${FINISH_CARDS} cartas · ${finishes===1?'Última carrera':finishes+' carreras o menos'}</small>
-    </div></div>`;
-  }
   if(m.second)return `<div class="pilot-next">${leagueCrest(level)}<div>${badge('Colección')}<strong>Tu segundo coche</strong><small>Se usarán ${m.target.need} cartas de ${esc(m.title)}. Conservas tus CR.</small></div></div>`;
-  if(m.kind==='school')return `<div class="pilot-next">${car('borough')}<div>${badge('Primer objetivo')}<strong>Gana el ${esc(modelName('borough'))}</strong><small>Termina 3 carreras en cualquier puesto.</small></div></div>`;
+  if(m.kind==='school')return `<div class="pilot-next">${car('borough')}<div>${badge('Primer objetivo')}<strong>Gana el ${esc(modelName('borough'))}</strong><small>Reúne sus cartas para desbloquearlo.</small></div></div>`;
   if(m.kind==='collect')return `<div class="pilot-next">${emblem('cup',52)}<div>${badge('A continuación')}<strong>${esc(m.then)}</strong><small>${m.level.index?'Suma coches para ascender.':'Compite contra un rival y gana dominio.'}</small></div></div>`;
-  if(m.kind==='unlock'||m.kind==='target')return `<div class="pilot-next">${car(m.car)}<div>${badge(m.then||'En tu garaje')}<strong>${m.kind==='unlock'?'Listo para conducir':m.kind==='target'?'Consigue sus cartas':modelName(m.car)}</strong><small>${'Recoge tus premios en el garaje.'}</small></div></div>`;
+  if(m.kind==='unlock'||m.kind==='target')return `<div class="pilot-next">${car(m.car)}<div>${badge(m.then||'Colección')}
+    ${meter(modelName(m.car),m.count,m.need)}
+    <small>${m.kind==='unlock'?'Listo para desbloquear':'Consigue sus cartas'}</small></div></div>`;
   if(m.kind==='duel'&&!trophy.claimed)return `<div class="pilot-next">${trophy.gift?car(trophy.gift):emblem('cup',56)}<div>${badge(m.then)}<strong>${awardName(trophy)}</strong><small>Premio de la liga ${level.name}</small></div></div>`;
   return `<div class="pilot-next">${emblem('cup',54)}<div>${badge(next?'Próxima liga':'Tu trayectoria')}<strong>${m.destination}</strong><small>${routeSummary(league,m)}</small></div></div>`;
 }
@@ -293,7 +287,7 @@ export function earnedUpgrade(league,m,r){
 export function prizeActions(league,m,r,shop=earnedUpgrade(league,m,r)){
   if(m.second)return launch('Desbloquear '+m.title,'data-collect-car="'+esc(m.ref)+'"');
   if(m.kind==='unlock'&&m.ref==='borough')
-    return launch('Desbloquear gratis','data-collect-car="borough"');
+    return launch('Desbloquear · '+m.need+' cartas','data-collect-car="borough"');
   const motor=starterMotor(league);
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const training=club&&r.eventId==='quick'&&motor&&motor.kind!=='target';

@@ -143,13 +143,14 @@ test('every paid Club Open heat can pause with a single secondary action and no 
 });
 
 test('owning the other starter retires unlock hints even with a stale target',()=>{
-  const rival={rivalName:'Borough K',target:{id:'borough',need:10,count:8,finishes:1},targetFocused:true};
+  const rival={rivalName:'Borough K',target:{id:'borough',need:10,count:8,missing:2},targetFocused:true};
   assert.match(render('invite',rival),/cartas de Borough K por manga/);
   assert.match(render('open2',rival),/Cartas de Borough K/);
-  assert.match(render('done',rival),/puedes completar sus cartas/);
+  assert.match(render('done',rival),/Te faltan 2 cartas/);
+  assert.doesNotMatch(render('done',rival),/carreras? más/);
   for(const step of ['invite','open1','open2','open3','done']){
     const html=render(step,{...rival,rivalOwned:true,paid:step!=='invite',canLeave:true});
-    assert.doesNotMatch(html,/rw-target|rw-per-heat|<progress|puedes completar sus cartas|desbloquear/i);
+    assert.doesNotMatch(html,/rw-target|rw-per-heat|<progress|Te faltan 2 cartas|desbloquear/i);
     if(step.startsWith('open'))assert.deepEqual(actions(html),['play','home']);
   }
 });

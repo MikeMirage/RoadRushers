@@ -123,7 +123,7 @@ test('the Open funds the other model after taking '+choice+' through the free cu
   const career=fresh(db);
   assert.equal(nextDrive(career).ref,'duel-club');
   assert.equal(nextDrive(career).target.id,other);
-  assert.equal(nextDrive(career).target.finishes,2);
+  assert.equal(nextDrive(career).target.missing,4);
   assert.equal(carGoal(career,other).missing,4);
   assert.ok(career.available(other));assert.deepEqual(career.state.opened,['club']);
   for(let i=0;i<2;i++){
