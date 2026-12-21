@@ -6,7 +6,9 @@ import {forestSites,forkOffset} from './sweden-stage.js';
 import {clubEntryStep,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
-import {scoreLabel,carLevel} from './car-progression.js';
+import {scoreLabel} from './car-progression.js';
+import {gridPilots,rivalLevel} from './race-grid.js';
+import {gridBanners} from './grid-banners.js';
 import {holdFoilRenderer} from './pack-3d.js';
 import {gameAudioScene} from './music-library.js';
 import '@fontsource/barlow-condensed/500.css';
@@ -80,9 +82,9 @@ import './economy.css';
 import {upgradedVehicle,playerVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 import {EconomyCelebration} from './economy-celebration.js';
 import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
-import {League,eventById,LEAGUES,duelTrack} from './league.js';
+import {League,eventById,LEAGUES,duelTrack,raceSeed} from './league.js';
 import {renderLeague,renderReward,progressPrompt,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
-import {eligibleScore,garageScore,fitsRange} from './vehicle-regulations.js';
+import {eligibleScore,garageScore} from './vehicle-regulations.js';
 import {TestPilot,testPilotEnabled,testSessionStorage} from './test-pilot.js';
 import { PerformanceStats, AdaptiveResolution } from './performance.js';
 import { FixedStepClock, FIXED_STEP } from './timing.js';
@@ -152,9 +154,10 @@ let testPilot=null;
 import {selectProfile,beginTest,endTest,useWorkshopStorage} from './test-profile.js';
 import {applyCheat,renderCheats} from './cheats.js';
 import {LEAGUE_KEY as driverSaveKey} from './league.js';
-import {qualifyingTargets,inWelcome,welcomeAction,welcomeView,welcomeCars,welcomeRounds,prepareWelcome,presentWelcomeGift} from './rally-welcome.js';
+import {qualifyingTargets,inWelcome,welcomeAction,welcomeView,welcomeField,welcomeCars,welcomeRounds,prepareWelcome,presentWelcomeGift} from './rally-welcome.js';
 import {renderRallyWelcome} from './rally-welcome-ui.js';
 import './rally-welcome.css';
+import './grid-banners.css';
 let storage,testSession;
 try { storage=localStorage; } catch { storage=null; }
 try {
@@ -379,6 +382,11 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     back.textContent=confirm?'Cancelar':'Volver';
     back.removeAttribute('aria-label');
     d.querySelector('.reset-actions').prepend(back);
+  }else if(kind==='grid'){
+    d.classList.add('grid-dialog');
+    back.removeAttribute('aria-label');
+    back.textContent='Volver';
+    d.querySelector('.grid-title').prepend(back);
   }else mountMetaBars(d,before,kind==='pass'?'leagues':undefined);
   const primary=d.querySelector('.pilot-launch');
   if(kind==='race'&&primary){
@@ -460,6 +468,30 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
     }).catch(()=>{ /* Keep the existing fallback. */ });
   }
   return d;
+}
+function inspectGrid(key){
+  if(state!=='hub'||raceLaunching||economyBusy||setupOpen||pilotDialog)return;
+  try{
+    const s=league.state;
+    let prepared,rules;
+    if(showingWelcome()){
+      if(key!==welcomeView(league,true).gridKey)return;
+      rules=welcomeField(league,key);
+      prepared=prepareWelcome(rules,playgroundOptions.camera);
+    }else{
+      const event=weekRace(s,key,league.calendar().invitation);
+      if(!event){refreshPlayground();return;}
+      const final=key==='final';
+      rules={seed:final?38171:raceSeed(s),final};
+      prepared=prepareWeekRace({...event,category:event.carCategory,weekRace:key},playgroundOptions.camera);
+    }
+    const pilots=gridPilots(prepared,s,rules);
+    if(pilots.length<2)return;
+    const versus=pilots.length===2;
+    openPilot(`<header class="grid-title"><h2 id="pilot-title">Parrilla</h2></header>
+      <div class="preview-grid pilot-grid${versus?' flag-duel':''}">${gridBanners(pilots,{many:false,versus,animated:false})}</div>`,
+      {kind:'grid'});
+  }catch(error){toast(error.message);}
 }
 function openToday(){
   const d=openPilot(dailyContents(league));
@@ -1418,9 +1450,11 @@ function showSetup(step='circuit',focus=true){
   if(!testSetup&&setupStep==='car'){
     const event=eventPreparation&&league.event(eventPreparation.id);
     const progress=event?entryProgress(league,event):'';
-    const seed=(event&&entryFor(league,event.id)?.seed)||league.state.stats.races+1;
+    const entered=event&&entryFor(league,event.id);
+    const seed=raceSeed(league.state,event,entered);
     const allowKit=!event||(!event.loaner&&playgroundOptions.mode==='race');
-    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit,gridState());
+    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit,gridState(),
+      {cap:event?.cap,level:entered?.level,loaner:event?.loaner,stock:event?.stock});
   }
   if(!testSetup){
     const previous=!eventPreparation&&!quickBriefing&&setupStep!=='circuit';
@@ -1637,13 +1671,8 @@ async function launchPlayground(startNow=true,trial=null){
     Object.assign(settings,prepared.settings);
     const effective=workshopLoaner?1:leagueAttempt?.level||1,cap=leagueAttempt?.cap||5;
     settings.vehicle=playerVehicle(settings.vehicle,workshopLoaner||testSetup?null:leagueAttempt,resolveWorkshopKit);
-    const vehiclePool=settings.raceRules.vehiclePool.map(v=>{
-      // The stock field already meets the window. Only mirror upgrades
-      // if the opponent still meets the upper limit after fitting them.
-      const level=weekly==='final'?1:Math.min(effective,cap);
-      const points=carLevel({levels:{[v.id]:level}},v);
-      return upgradedVehicle(v,fitsRange(settings.raceRules.carCategory,points)?level:1,cap);
-    });
+    const vehiclePool=settings.raceRules.vehiclePool.map(v=>
+      upgradedVehicle(v,rivalLevel(v,settings.raceRules.carCategory,effective,cap,weekly==='final'),cap));
     settings.raceRules={...settings.raceRules,count:leagueAttempt?.count||settings.raceRules.count,seed:leagueAttempt?.seed??38171,vehiclePool};
     raceLaunching=false;competitionRun=null;closeSetup(false);closeGarage();makeSession(true);if(startNow&&foregroundLaunch.mayStart(launchTicket))start();
   }catch(error){if(trial)showHub();console.error(error);toast(error.message||'No se ha podido preparar la salida. Vuelve a intentarlo.');}
@@ -2456,6 +2485,8 @@ function setupInput(){
     changePreferences(next);
   });
   $('playground-hub').addEventListener('click',async e=>{
+    const gridButton=e.target.closest('[data-open-grid]');
+    if(gridButton){inspectGrid(gridButton.dataset.openGrid);return;}
     const welcomeButton=e.target.closest('[data-welcome]');
     if(welcomeButton){await handleWelcome(welcomeButton.dataset.welcome);return;}
     const toggle=e.target.closest('#dev-profiler');

@@ -104,11 +104,14 @@ export const carBand=score=>performanceBands.find(b=>score>=b.min);
 export const carTone=score=>carBand(score).color;
 export const scoreLabel=score=>carBand(score).name+' '+score;
 export const scoreMax=600;
-export function carLevel(state,v,kit,grades){
+export function raceGrade(i,level,cap,components){
+ return Math.min(level,cap,5)<i+2?0:Math.min(components?.[i]??1,cap>=5?3:cap-i-1);
+}
+export function carLevel(state,v,kit,grades,cap=5){
  const [speed,control]=v.stats;
  const stock=Math.round(29*speed+13*control+45*v.acceleration+60*v.speed+55*v.grip+23*v.response-115);
  const build=grades??loadout(state,v.id).map(slot=>slot.grade);
  const mechanical=build.reduce((sum,g,i)=>sum+(i===1?g:3*g),0);
- const {force,speed:top,steer,grip,braking}=kitPerformance(kit);
+ const {force,speed:top,steer,grip,braking}=kitPerformance(kit,cap);
  return stock+mechanical+Math.round(2*(force+top+steer+grip)+braking);
 }

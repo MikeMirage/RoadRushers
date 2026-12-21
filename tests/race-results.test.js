@@ -59,6 +59,18 @@ test('the replay compares all laps to the pre-race records, even if the live tim
   assert.doesNotMatch(rallySummary(next),/Nuevo · −/);
 });
 
+test('the first results screen identifies the actual opponent and avoids claiming a win after a tie or withdrawal',()=>{
+  const {context}=setup();
+  const player={name:'Tú',isPlayer:true,finishTime:25};
+  const rival={name:'<Nova>',finishTime:null};
+  const report=new RaceRecords(memory()).report({context,racers:[player,rival],totalTime:25,lapTimes:[25],position:1});
+  assert.match(renderSessionResult(report),/Ganas a &lt;Nova&gt;/);
+  assert.match(renderSessionResult({...report,complete:false}),/Carrera interrumpida/);
+  assert.match(renderSessionResult({...report,racers:[player,{...rival,finishTime:25}]}),/Empate con &lt;Nova&gt;/);
+  assert.match(renderSessionResult({...report,position:2,racers:[{...rival,finishTime:24},player]}),/Gana &lt;Nova&gt;/);
+  assert.match(renderSessionResult({...report,position:3,racers:[{name:'Mika',finishTime:22},rival,player]}),/Gana Mika/);
+});
+
 test('a rally win keeps the finish immediate, then clocks the actual AI crossing in the same duel',async()=>{
   const {settings,circuit,context}=setup();
   const pilot=new TestPilot(circuit),race=new RaceSession(circuit,settings.vehicle,settings.raceRules);

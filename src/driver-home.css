@@ -22,6 +22,8 @@
 .pilot-scene>.pilot-mini{position:absolute;inset:6% 3% 12%;width:94%;height:82%;z-index:-1}
 .pilot-tag,.pilot-kicker,.pilot-dialog>header>span{font:800 11px/1.2 'DM Sans',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#93e9ff}
 .pilot-tag{background:#061630e8;border:1px solid #cbecff52;padding:5px 10px 5px 7px;border-radius:10px;color:white}
+#playground-hub .pilot-scene button.pilot-tag[data-open-grid]{min-height:44px;cursor:pointer;border-radius:6px;gap:6px;touch-action:manipulation}
+#playground-hub .pilot-scene button.pilot-tag[data-open-grid] .club-icon{width:16px;height:16px}
 .pilot-scene h1,.pilot-dialog h2,.pilot-dialog h3{font:italic 800 clamp(35px,10.7vw,54px)/.98 "Barlow Condensed",sans-serif!important;letter-spacing:-.012em;text-transform:uppercase;text-align:left;margin:0;text-wrap:balance;max-width:100%;text-shadow:0 2px 8px #06132988}
 .pilot-brief{padding:13px 18px 20px;gap:12px;background:linear-gradient(125deg,#10263f,#0f2138);text-align:left}
 .pilot-brief p{font:500 15px/1.42 'DM Sans',sans-serif;color:#dbeaf9;text-wrap:pretty}

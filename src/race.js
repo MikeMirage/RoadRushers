@@ -4,12 +4,11 @@ import {edgeRadius} from './edge-contact.js';
 import { createDrive,scoringProgress } from './rally-drive.js';
 import { Circuit } from './circuit.js';
 import { RivalDriver,RaceGuide,aiLevel,gridLevels } from './race-driver.js';
+import {rivalPilots} from './rival-identity.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const progressDelta=(a,b)=>{let d=a-b;if(d<-.5)d++;if(d>.5)d--;return d;};
-const NAMES=['NOVA.7','Mika','HACHI','Río','VOLT','Luna','ApexKid','KAI_88','Cobalt','Sora','DRIFTY','Frost','LYNX.19','Ida','Nord_6','Falk'];
-const COLORS=['#327d9c','#c44a32','#61913b','#67579c','#ba8127','#ad446d','#357c68','#4166a6','#557482','#a97038','#b53d31','#1dbdda','#d2427f','#f18622','#5951c6','#008b63'];
 // Only the local Developer picker exposes extended grids. Other modes keep
 // their own rules and saved player counts.
 export const trialFields=Object.freeze([3,7,11,15]);
@@ -149,8 +148,9 @@ export class RaceSession {
     const grid=raceGridVehicles(vehicle,{count:this.count,seed,vehiclePool});
     this.racers=Array.from({length:this.count},(_,index)=>{
       const isPlayer=index===this.count-1,controller=isPlayer?null:new RivalDriver(random,index,levels[index],guide);
-      const identity=leagueDuel&&this.count===2?1+((seed>>>0)%(NAMES.length-1)):index;
-      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':NAMES[identity],color:isPlayer?vehicle.color:COLORS[identity],drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
+      const identity=leagueDuel&&this.count===2?1+((seed>>>0)%(rivalPilots.length-1)):index;
+      const pilot=rivalPilots[identity];
+      return {id:isPlayer?'player':`rival-${index}`,slot:index,isPlayer,name:isPlayer?'TÚ':pilot.name,color:isPlayer?vehicle.color:pilot.color,drive:createDrive(circuit,grid[index]),controller,level:isPlayer?null:levels[index]};
     });
     this.player=this.racers.at(-1);this.rivals=this.racers.slice(0,-1);
     if(!this.qualifying&&Number.isInteger(startPosition)&&startPosition>0&&startPosition<this.count){

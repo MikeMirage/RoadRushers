@@ -1,0 +1,147 @@
+/* The whole list scrolls with the briefing. No nested carousel. */
+#club-setup .preview-grid.pilot-grid{display:block;padding:7px 14px;overflow:visible;scroll-snap-type:none;min-width:0}
+.preview-grid.pilot-grid{container-type:inline-size;min-width:0}
+.grid-banners{
+  display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;gap:5px;
+  font:600 13px/1.15 'DM Sans',sans-serif;text-align:left;color:white}
+.grid-count{
+  display:flex;align-items:center;gap:5px;grid-column:1/-1;font:italic 800 17px/1.1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;color:#cdeaff}
+.grid-count i{font:inherit}
+.grid-count b{margin-left:auto;font:inherit;color:#81ebff}
+.grid-banners:has(>:nth-child(6)) .grid-count::after{content:'↓';font:800 15px/1 'DM Sans',sans-serif}
+.grid-banners>:is(.grid-opponent,button.chosen-racer){
+  display:grid;width:100%;align-items:center;align-content:center;min-width:0;padding:3px 7px 3px 4px;
+  grid-template-columns:25px 34px minmax(0,1fr) clamp(66px,21vw,126px) 52px;
+  grid-template-areas:'pos emblem name car points' 'pos emblem team car points' 'pos emblem model car change';
+  column-gap:6px;min-height:52px;border-radius:7px;border:1px solid #3c4961;
+  color:#f9fbff;background:linear-gradient(107deg,color-mix(in srgb,var(--uniform) 31%,#121b30),#151c2d 55%,#202838);
+  font:inherit;text-transform:none;text-align:left;white-space:normal;letter-spacing:normal;opacity:1}
+.grid-banners>button.chosen-racer{border-color:#68dfff;box-shadow:inset 3px 0 #68dfff}
+.grid-banners>button.chosen-racer:disabled{cursor:default}
+.grid-banners>.chosen-racer:enabled{cursor:pointer;touch-action:manipulation}
+.grid-banners>.chosen-racer:focus-visible{outline:3px solid white;outline-offset:1px}
+.grid-banners>.chosen-racer:enabled:active{background:#164986}
+:is(#club-setup,body) .grid-banners span:not(.prl-team){
+  width:auto;background:transparent;overflow:visible;white-space:normal;overflow-wrap:anywhere;text-align:inherit;font:inherit}
+:is(#club-setup,body) .grid-banners span.prl-team{
+  width:100%;background:linear-gradient(0deg,#0007,transparent 55%),var(--livery);color:white}
+.grid-banners .grid-slot{grid-area:pos;display:grid;justify-items:center;gap:2px}
+.grid-banners .grid-slot b{font:italic 800 18px/1 'Barlow Condensed',sans-serif}
+.grid-banners .grid-slot small{font:800 10px/1 'DM Sans',sans-serif;color:#c3d2e8}
+.grid-banners .chosen-racer .grid-slot small,.grid-banners .grid-change{color:#81ebff}
+.grid-banners .player-banner{display:contents}
+.grid-banners .player-banner i{position:relative;grid-area:emblem;width:100%;aspect-ratio:1}
+.grid-banners .player-banner img.prl-rank-icon{
+  position:absolute;right:0;bottom:-3px;width:52%;height:auto;filter:drop-shadow(0 1px 2px #061121)}
+:is(#club-setup,body) .grid-banners .player-banner strong{
+  grid-area:name;align-self:end;font:italic 800 clamp(18px,5vw,22px)/1.05 'Barlow Condensed',sans-serif;
+  color:white;text-transform:none;overflow-wrap:anywhere}
+.grid-banners .player-banner small{grid-area:team;font-size:11px;color:#a9c3e2}
+:is(#club-setup,body) .grid-banners span.grid-model{
+  grid-area:model;align-self:start;color:#d6e6f7;font:650 12px/1.22 'DM Sans',sans-serif}
+.grid-banners .grid-car{grid-area:car;position:relative;isolation:isolate;display:grid;place-items:center;height:clamp(44px,7dvh,76px)}
+.grid-banners .grid-car>img{
+  width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 3px #050911b0)}
+.grid-banners .grid-opponent .grid-car{container-type:size}
+:is(.grid-banners,.rw-rival) .grid-paint{
+  display:block;position:relative;width:min(100%,166.4cqh);aspect-ratio:416/250;filter:drop-shadow(0 3px 3px #050911b0)}
+.grid-banners.grid-match .grid-paint{position:absolute;bottom:0;width:min(100%,128cqh)}
+:is(#club-setup,body) :is(.grid-banners,.rw-rival) .grid-paint>img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:none}
+:is(.grid-banners,.rw-rival) .grid-paint::after{
+  content:'';position:absolute;inset:0;background:var(--body-colour);opacity:.87;
+  mask:var(--body-mask) 0 0 / 146.15385% 153.6% no-repeat}
+.grid-banners b.car-rating{
+  grid-area:points;justify-self:end;white-space:nowrap;padding:3px 5px 4px 9px;
+  font:italic 800 17px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;
+  background:linear-gradient(105deg,var(--band) 0 10%,#080d20 11%);border-radius:3px;
+  box-shadow:inset 0 -2px var(--band);transform:skewX(-5deg)}
+.grid-banners>:not(:has(.grid-change))>.car-rating{grid-row:1/4}
+.grid-banners .grid-change{grid-area:change;justify-self:end;font:750 11px/1.15 'DM Sans',sans-serif}
+
+.grid-banners.grid-match{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid-banners.grid-match>:is(.chosen-racer,.grid-opponent){
+  grid-template-columns:33px minmax(0,1fr) 52px;
+  grid-template-areas:'pos pos change' 'emblem name name' 'emblem team team' 'car car car' 'model model points';
+  grid-template-rows:auto auto auto 1fr auto;padding:6px 8px;column-gap:5px;align-content:start;
+  background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--uniform) 71%,#142640),transparent 76%),#151c2d}
+.grid-match .grid-slot{display:flex;gap:5px;align-items:center;margin-bottom:4px}
+.grid-match .grid-slot b{font-size:16px}
+.grid-match .grid-change{align-self:start}
+.grid-banners.grid-match b.car-rating{grid-row:5}
+:is(#club-setup,body) .grid-banners.grid-match span.grid-model{align-self:center}
+.grid-match .grid-car{height:clamp(84px,16dvh,166px)}
+body #club-setup .flag-duel .grid-match prl-showcase,.grid-match prl-showcase{
+  position:absolute;inset:0 auto auto;width:auto;max-width:100%;height:82%;aspect-ratio:4/3;z-index:-1}
+.grid-match .grid-car>img{position:absolute;bottom:0;height:72%}
+@container (min-width:690px){
+  .grid-banners:not(.grid-match){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:portrait){
+  body #club-setup.has-collection:not(.choosing-car) .setup-cars:has(.pilot-grid:not(.flag-duel)) .race-photo{
+    min-height:105px;flex:1 0 clamp(105px,18dvh,220px)}
+}
+@media(max-width:360px),(max-height:650px){
+  #club-setup .preview-grid.pilot-grid{padding:5px 9px}
+  .grid-banners{gap:4px}
+  .grid-banners>:is(.grid-opponent,button.chosen-racer){
+    grid-template-columns:24px 29px minmax(0,1fr) clamp(60px,20vw,86px) 48px;
+    column-gap:5px;padding:1px 6px 1px 4px;min-height:46px}
+  :is(#club-setup,body) .grid-banners:not(.grid-match) .player-banner strong{font-size:17px}
+  .grid-banners:not(.grid-match) .grid-car{height:42px}
+  .grid-banners .player-banner small{font-size:10px}
+  .grid-banners b.car-rating{font-size:16px}
+  .grid-banners.grid-match>:is(.chosen-racer,.grid-opponent){padding:5px 6px;grid-template-columns:27px minmax(0,1fr) 46px}
+  .grid-match .grid-car{height:clamp(70px,13dvh,88px)}
+}
+@media(orientation:portrait) and (max-height:650px){
+  #club-setup .setup-cars:has(.entry-progress) .grid-count::after{content:'↓';font:800 15px/1 'DM Sans',sans-serif}
+  body #club-setup.has-collection:not(.choosing-car) .setup-cars:has(.pilot-grid:not(.flag-duel)) .race-photo{
+    min-height:86px;flex-basis:86px;grid-template-columns:58% 42%;grid-template-rows:1fr auto}
+  body #club-setup .setup-cars:has(.pilot-grid:not(.flag-duel)) .race-photo h2{font-size:19px;margin:4px 0 4px 7px}
+  #club-setup .setup-cars:has(.pilot-grid:not(.flag-duel)) .grid-tyres{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body #club-setup.has-collection:not(.choosing-car) .setup-cars:has(.pilot-grid){
+    grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto minmax(72px,1fr);overflow-y:auto}
+  body #club-setup.has-collection:not(.choosing-car) .setup-cars:has(.pilot-grid) .race-photo{
+    min-height:0;grid-row:2;grid-column:1;width:calc(100% - 8px);margin-left:8px}
+  #club-setup .setup-cars:has(.pilot-grid) .entry-progress{grid-column:1;grid-row:1;margin:1px 8px 5px}
+  body #club-setup .preview-grid.pilot-grid{grid-row:1/3;padding-block:2px;overflow-y:auto;overscroll-behavior:contain}
+  .grid-match .grid-car{height:clamp(40px,100dvh - 280px,92px)}
+  .grid-count::after{content:'↓';font:800 15px/1 'DM Sans',sans-serif}
+}
+@media(orientation:landscape) and (max-height:360px){
+  .grid-banners.grid-match>:is(.chosen-racer,.grid-opponent){padding-block:2px}
+  .grid-match .grid-slot{margin:0}
+  .grid-match .grid-slot b{font-size:14px}
+  :is(#club-setup,body) .grid-banners.grid-match .player-banner strong{font-size:17px}
+  .grid-match .grid-car>img{height:90%}
+  body #club-setup .setup-cars:has(.pilot-grid) .race-photo{grid-template-rows:1fr auto;grid-template-columns:58% 42%}
+  body #club-setup .setup-cars:has(.pilot-grid) .race-photo h2{font-size:17px;margin:3px 0 3px 5px}
+  #club-setup .setup-cars:has(.pilot-grid) .grid-tyres{grid-column:1/-1;font-size:12px}
+  #club-setup .setup-cars:has(.pilot-grid) .entry-progress>span{font-size:17px}
+}
+
+/* Read-only preview for direct starts. Keep the return control in view. */
+body dialog.pilot-dialog.grid-dialog[open]{
+  width:min(100% - 16px,480px);max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+  background:#0a101e;border:1px solid #435470;border-radius:10px}
+body dialog.pilot-dialog.grid-dialog>.pilot-scroll{width:100%;padding:0;scroll-padding-top:57px}
+.grid-dialog .grid-title{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;z-index:2;
+  padding:5px 8px;background:#171f30;border-bottom:1px solid #394762}
+.grid-dialog .grid-title::after{content:'';justify-self:end;width:38px;height:5px;background:var(--prl-band)}
+.grid-dialog .grid-title h2{font-size:27px!important;margin:0}
+.grid-dialog .grid-title button[data-pilot-close]{
+  display:flex;align-items:center;gap:6px;justify-self:start;width:auto;min-height:44px;padding:0 11px;
+  background:#233753;color:white;font:700 14px/1 'DM Sans',sans-serif;border:1px solid #567391;border-radius:6px}
+.grid-dialog .grid-title button::before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.grid-dialog .preview-grid.pilot-grid{padding:8px}
+.grid-dialog .grid-count i{display:none}
+.grid-dialog .grid-banners .grid-count::after{content:none}
+.grid-dialog .grid-match .grid-car{height:min(42cqi,clamp(104px,24dvh,180px))}
+@media(orientation:landscape){
+  body dialog.pilot-dialog.grid-dialog[open]{width:min(100% - 24px,780px)}
+}
