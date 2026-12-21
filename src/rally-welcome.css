@@ -139,8 +139,8 @@ body #playground-hub:has(>.rally-welcome){
   mask-image:linear-gradient(#000 0 35%,transparent 40%)
 }
 .rally-welcome .rw-rival{
-  position:absolute;left:2%;bottom:42%;width:46%;height:46%;object-fit:contain;object-position:50% bottom;
-  filter:drop-shadow(0 6px 7px #0008)
+  position:absolute;left:2%;bottom:42%;width:46%;height:46%;
+  display:grid;container-type:size;place-items:end center
 }
 .rally-welcome.rw-duel .rw-car{width:80%;height:72%;inset:auto 1% 1% auto;object-position:center bottom}
 .rally-welcome.rw-duel .rw-facts{padding:0;border:0}
@@ -178,6 +178,23 @@ body #playground-hub:has(>.rally-welcome){
   font:700 14px/1 "DM Sans",sans-serif;touch-action:manipulation;cursor:pointer
 }
 .rally-welcome .rw-profile .club-icon{width:20px;height:20px}
+.rally-welcome .rw-podium .rw-field{
+  position:absolute;bottom:0;left:var(--gutter);display:flex;align-items:center;gap:7px;min-height:44px;
+  color:#fff;background:#091524ed;border:1px solid #607693;border-radius:8px;padding:6px 10px;
+  font:700 14px/1.15 'DM Sans',sans-serif;text-align:left;cursor:pointer;touch-action:manipulation
+}
+.rally-welcome .rw-field .club-icon{width:17px;height:17px}
+.rally-welcome .rw-field .prl-team{width:30px;height:30px}
+.rally-welcome .rw-field strong{display:block;font:italic 800 18px/1 'Barlow Condensed',sans-serif}
+.rally-welcome .rw-field small{font-size:12px;color:#bae8ff}
+.rally-welcome.rw-duel .rw-podium .rw-field{
+  left:auto;right:var(--gutter);bottom:64%;border-left:3px solid #f72b43;gap:4px;padding:5px 6px
+}
+@media(max-width:365px),(max-width:676px) and (orientation:landscape){
+  .rally-welcome.rw-duel .rw-field small{font-size:11px}
+  .rally-welcome.rw-duel .rw-field .prl-team{width:24px;height:24px}
+  .rally-welcome.rw-duel .rw-field .club-icon{width:14px;height:14px}
+}
 .rally-welcome .rw-podium:has(.rw-profile) .rw-model{right:calc(var(--gutter) + 90px);min-height:44px;flex-wrap:wrap;gap:2px 8px}
 @media(max-width:360px){
   .rally-welcome .rw-podium button.rw-profile{padding-inline:8px}

@@ -128,9 +128,10 @@ test('race preview shows the selected vehicle and seeded grid, practice has no f
   const options={...DEFAULT_PLAYGROUND,trackId:'puerto',mode:'race',vehicleId:'bambino',count:2};
   const {circuit,settings}=resolvePlayground(options,tracks);
   const race=new RaceSession(circuit,settings.vehicle,{...settings.raceRules,seed:9});
-  const player={id:'bambino',name:'TÚ',isPlayer:true};
-  assert.deepEqual(previewRacers(options,tracks,9),[player,...race.rivals.map(r=>({id:r.drive.vehicle.id,name:r.name,isPlayer:false}))]);
-  assert.deepEqual(previewRacers({...options,mode:'practice'},tracks,9),[player]);
+  const player={id:'bambino',name:'Piloto',isPlayer:true};
+  const identity=({id,name,isPlayer})=>({id,name,isPlayer});
+  assert.deepEqual(previewRacers(options,tracks,9).map(identity),[player,...race.rivals.map(r=>({id:r.drive.vehicle.id,name:r.name,isPlayer:false}))]);
+  assert.deepEqual(previewRacers({...options,mode:'practice'},tracks,9).map(identity),[player]);
 });
 
 test('pilot name is editable above the rank and team without opening reward settings',()=>{

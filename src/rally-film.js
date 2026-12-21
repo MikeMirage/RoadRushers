@@ -10,6 +10,29 @@ import {smoothStep} from './rally-stage.js';
 const mix=(a,b,t)=>a+(b-a)*t;
 const label=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 
+// Anchor the two pre-start shots to the field, not whichever lane the
+// player was awarded. Keep the front camera inside the gantry opening.
+export function frameRallyGrid(racers,shot,aspect,zoom,pos,look){
+  const lead=racers.find(r=>r.slot===0).drive,other=racers.find(r=>r.slot===1).drive;
+  const f=Math.sin(lead.heading),g=Math.cos(lead.heading);
+  if(shot===3){
+    const x=(lead.x+other.x)/2,z=(lead.z+other.z)/2;
+    const span=Math.max(11,8.3/Math.max(.34,aspect));
+    pos.set(x+span*f,lead.y+3.15,z+span*g);
+    look.set(x,lead.y+2.18,z);
+    return mix(62,54,zoom);
+  }
+  // A higher rear shot lets a player starting mid-pack see both rows.
+  look.set(0,0,0);
+  for(const {drive} of racers)look.add(drive);
+  look.multiplyScalar(1/racers.length);
+  const rows=racers.length/2;
+  const distance=Math.max(9,7.9/Math.max(.34,aspect))+(rows-1)*1.9;
+  pos.set(look.x-distance*f,look.y+(rows===1?3.4:6+rows*2.5),look.z-distance*g);
+  look.y+=rows===1?1.9:.7;
+  return mix(59,52,zoom);
+}
+
 export class RallyFilm{
   constructor(world,circuit,race,onFlare){
     this.onFlare=onFlare;this.volley=0;
@@ -161,7 +184,9 @@ export class RallyFilm{
       // push-ins so there is no orbit or interpolation across an edit.
       const shot=Math.ceil(this.grid);
       const u=shot-this.grid,zoom=.64*u+.36*smoothStep(0,1,u);
-      if(shot===3){
+      if(shot>=2&&this.race?.racers?.length>=2&&!this.race.qualifying){
+        fov=frameRallyGrid(this.race.racers,shot,aspect,zoom,pos,look);
+      }else if(shot===3){
         move(pos,4.7*portrait,3.32,17.4*portrait);
         move(look,0,2.32,1.9);
         fov=mix(61,51,zoom);

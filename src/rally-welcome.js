@@ -72,6 +72,8 @@ export function welcomeView(league,ready,message=''){
     upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos'
   };
   return {step,carId:car,carName:carName(car),rivalId:rival,trackId,trackName:course.name,
+    gridKey:(welcomeRounds[step]||step==='invite')?key:null,
+    rivalScore:step==='duel'?carLevel({},VEHICLES.find(v=>v.id===rival)):null,
     debut:s.firstWeek?.debut,comparison:againstDebut(s.firstWeek?.debut,w.time),
     choices:welcomeCars,poleTime:qualifyingTargets(car)[0],
     credits:s.credits,cards:s.cards[car]||0,rating:carLevel(s,VEHICLES.find(v=>v.id===car)),place:w.place,
@@ -124,6 +126,20 @@ export function welcomeAction(league,action){
 
 // This is the same pending-attempt lifecycle as a League race. The entry
 // belongs to the championship and survives abandoning or reloading a heat.
+// A driver can inspect this exact field before accepting a loan or paying.
+// The live attempt adds its id, receipt and entry state only after confirmation.
+export function welcomeField(league,key){
+  const s=league.state,w=s.welcome,round=welcomeRounds[key];
+  if(!round)return null;
+  const car=key==='challenge'?'woking':w.starter;
+  return {welcome:key,eventId:round.cup||'welcome-'+key,vehicleId:car,
+    trackId:round.trackId,count:round.count,laps:1,mode:key==='qualify'?'practice':'race',
+    category:key==='duel'?'p1':'same-model',rivalId:key==='duel'?otherCar(car):undefined,
+    loan:!!round.loan,difficulty:round.cup==='club-open'?'club':'novice',seed:38171,level:round.loan?1:league.level(car),cap:2,
+    components:round.loan?undefined:loadout(s,car).map(part=>part.grade),
+    startPosition:welcomeGrid(w,key)};
+}
+
 export function beginWelcome(league,action,uid){
   const state=league.state,w=state.welcome;
   if(!inWelcome(state)||state.run)throw Error('No puedes iniciar esta prueba.');
@@ -136,7 +152,8 @@ export function beginWelcome(league,action,uid){
   const round=welcomeRounds[key];
   if(!round)throw Error('La prueba ya no está disponible.');
   welcomeCourse(round.trackId);
-  const open=round.cup==='club-open',car=key==='challenge'?'woking':w.starter;
+  const field=welcomeField(league,key);
+  const open=round.cup==='club-open',car=field.vehicleId;
   if(!round.loan&&!league.owns(car))throw Error('Falta el coche de la copa.');
   const fee=open&&!w.paid?league.event('club-open').fee:0;
   if(state.credits<fee)throw Error('No tienes créditos suficientes para la inscripción.');
@@ -146,12 +163,7 @@ export function beginWelcome(league,action,uid){
       Object.assign(s.welcome,{paid:true,step:'open1',scores:{},place:null,rank:null,entry:fee});
       league.receipt(s,{type:'entry_paid',id:uid(),eventId:'club-open',credits:-fee,balanceAfter:s.credits});
     }
-    const attempt={id:uid(),welcome:key,welcomeStep:s.welcome.step,eventId:round.cup||'welcome-'+key,vehicleId:car,
-      trackId:round.trackId,count:round.count,laps:1,mode:key==='qualify'?'practice':'race',
-      category:key==='duel'?'p1':'same-model',rivalId:key==='duel'?otherCar(car):undefined,
-      loan:!!round.loan,difficulty:open?'club':'novice',seed:38171,level:round.loan?1:league.level(car),cap:2,
-      components:round.loan?undefined:loadout(s,car).map(part=>part.grade),
-      startPosition:welcomeGrid(s.welcome,key),entryPaid:open?s.welcome.entry:0};
+    const attempt={...field,id:uid(),welcomeStep:s.welcome.step,entryPaid:open?s.welcome.entry:0};
     noteWeekRace(s,league.today(),attempt);
     s.pending=attempt;
     return {...attempt};

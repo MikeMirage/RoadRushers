@@ -34,7 +34,8 @@ test('the duel previews both models and carries the choice through the gift, cup
   ]){
     const loan={carId,carName,rivalId};
     const duel=render('duel',loan);
-    assert.match(duel,new RegExp('rw-rival" src="[^"]*/'+rival+'-0-meta.webp'));
+    assert.match(duel,new RegExp('rw-rival"[^]*?--body-mask:url\\([^)]*/'+rival+'-\\d+-mask.webp'));
+    assert.match(duel,new RegExp('grid-paint"[^]*?<img src="[^"]*/'+rival+'-\\d+.webp'));
     assert.match(duel,new RegExp('rw-car" src="[^"]*/'+model+'-0-meta.webp'));
     assert.ok(duel.includes('data-welcome="'+carId+'" aria-pressed="true"'));
     assert.ok(duel.includes('data-welcome="'+rivalId+'" aria-pressed="false"'));

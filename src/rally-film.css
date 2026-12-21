@@ -2,11 +2,22 @@
    the real LED countdown lies outside the current player's view. */
 body[data-rally-grid="led"] #countdown:not(.hidden){opacity:0!important}
 body[data-rally-grid] #touch-steering{opacity:.15}
-body[data-rally-grid] #camera-btn{visibility:hidden}
+body[data-rally-grid] #camera-btn,
+body[data-state=countdown]:has(.rival-name-tag) #camera-btn{visibility:hidden}
+/* On the overhead start the lower rows sit where the camera control
+   normally pushes the steering reminder. Keep it next to the count. */
+body[data-state=countdown]:not([data-rally-grid]):has(.rival-name-tag) #touch-guide{
+  inset:calc(11% + env(safe-area-inset-top) + clamp(56px,10vh,94px) + 5px) 0 auto
+}
+@media(max-height:450px){
+  body[data-state=countdown]:has(.rival-name-tag) #touch-guide{display:none!important}
+}
 /* Vehicle previews and replays render directly into the game canvas. */
 body[data-rally-film] :is(#result-overlay,.rival-name-layer,#game-input-prompts,#race-hud,#toast),
-body[data-rally-grid] :is(.rival-name-layer,.mobile-touch-guide,.timing,.minimap-wrap,.speedometer,#race-hud,#game-input-prompts){display:none!important}
-body[data-rally-grid] #countdown:not(.hidden){
+body[data-state=countdown]:has(.rival-name-tag) :is(.timing,.minimap-wrap,.speedometer,#race-hud),
+body[data-rally-grid] :is(.mobile-touch-guide,.timing,.minimap-wrap,.speedometer,#race-hud,#game-input-prompts){display:none!important}
+body[data-rally-grid] #countdown:not(.hidden),
+body[data-state=countdown]:has(.rival-name-tag) #countdown:not(.hidden){
   inset:calc(11% + env(safe-area-inset-top)) 0 auto;line-height:1;font:italic 800 clamp(56px,10vh,94px)/1 'Barlow Condensed',sans-serif;
   color:white;text-shadow:0 4px 0 #e6213c,0 6px 24px #000a;pointer-events:none
 }

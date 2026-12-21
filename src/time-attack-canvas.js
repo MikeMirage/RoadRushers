@@ -1,4 +1,5 @@
 import { Color } from 'three';
+import {RivalNameTags} from './race-identifiers.js';
 import { CURB } from './road-geometry.js';
 import { SURFACES } from './config.js';
 import { loadCustomization } from './vehicle-customization.js';
@@ -435,7 +436,7 @@ function drawCar(ctx,pose,car,ghost=false,marker=null,color=null){
       ctx.fillRect(-x-6,y-97,12,4);ctx.fillRect(x-6,y-97,12,4);
     }
   }
-  // Distinguish same-model opponents without overwriting the livery.
+  // A roof marker stays visible even on cars with little paintable area.
   if(marker){
     ctx.fillStyle=marker;ctx.strokeStyle='#071224';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(0,-91,7,0,tau);ctx.fill();ctx.stroke();
@@ -454,6 +455,7 @@ export class CanvasTimeTrial {
     this.ctx=canvas.getContext('2d',{alpha:false});
     if(!this.ctx)throw new Error('No hay un lienzo de dibujo disponible.');
     container.append(canvas);
+    if(container.ownerDocument)this.rivalNames=new RivalNameTags(container);
     let ratio=1;
     this.renderer={domElement:canvas,capabilities:{maxSamples:0},info:{render:{calls:0,triangles:0}},shadowMap:{},
       getPixelRatio:()=>ratio,setPixelRatio:r=>{ratio=r;}};
@@ -479,11 +481,11 @@ export class CanvasTimeTrial {
   }
   setRivals(race){
     this.race=race;
+    this.rivalNames?.setSession(race);
     this.rivalSprites=new Map();
-    for(const rival of race?.rivals||[]){
-      const id=rival.drive.vehicle.id;
-      if(!this.rivalSprites.has(id))this.rivalSprites.set(id,sprite(id));
-    }
+    // Each sprite caches one painted canvas. Sharing it by model repaints
+    // every frame when several drivers take the same car to the grid.
+    for(const rival of race?.rivals||[])this.rivalSprites.set(rival,sprite(rival.drive.vehicle.id));
   }
   setGhost(enabled){if(!enabled)this.pace=null;}
   resetDrivingEffects(recovery=false){this.pace=null;if(!recovery)this.spray.reset();}
@@ -521,11 +523,12 @@ export class CanvasTimeTrial {
     }else this.spray.reset();
     if(this.race){
       const viewRange=Math.hypot(w,h)/scale;
+      if(this.rivalNames)this.rivalNames.updateCanvas(ctx.getTransform(),ratio,w/ratio,h/ratio,alpha);
       for(const rival of this.race.rivals){
         const pose=rival.livePose??rival.drive.interpolated(alpha);
         if(pose.offStage)continue;
         if(Math.abs(pose.x-drive.x)>viewRange||Math.abs(pose.z-drive.z)>viewRange)continue;
-        drawCar(ctx,pose,this.rivalSprites.get(rival.drive.vehicle.id),this.race.interaction==='ghost',rival.color);
+        drawCar(ctx,pose,this.rivalSprites.get(rival),this.race.interaction==='ghost',rival.color,rival.color);
       }
       // The pointer stays aligned to the player even among identical cars.
       ctx.save();ctx.translate(drive.x,drive.z);ctx.rotate(-drive.heading);
