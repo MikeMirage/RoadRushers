@@ -1,10 +1,12 @@
+import './ar-capture.css';
+import {captureTools} from './ar-capture.js';
 import * as T from 'three';
 import {tableHit,trackTable} from './table-tracking.js';
 
 const clamp=T.MathUtils.clamp;
 const stop=stream=>stream?.getTracks().forEach(track=>track.stop());
 
-export function chooseAR(garage,signal,notify){
+export function chooseAR(garage,signal,notify,audio){
   const dialog=document.createElement('dialog');
   dialog.className='bay-ar-menu';
   dialog.setAttribute('aria-labelledby','ar-heading');
@@ -52,7 +54,7 @@ export function chooseAR(garage,signal,notify){
       await video.play();
       await permission;
       if(!valid()||document.hidden){stop(stream);close();return;}
-      garage.live=liveCamera(garage,video,signal,notify);
+      garage.live=liveCamera(garage,video,signal,notify,audio);
       // The running session now owns the stream, independently of the menu.
       stream=null;
       close();
@@ -65,7 +67,7 @@ export function chooseAR(garage,signal,notify){
   };
 }
 
-function liveCamera(garage,video,signal,notify){
+function liveCamera(garage,video,signal,notify,audio){
   const host=garage.host,stream=video.srcObject;
   const events=new AbortController(),on=(node,event,fn)=>node.addEventListener(event,fn,{signal:events.signal});
   const panel=document.createElement('div');
@@ -77,6 +79,7 @@ function liveCamera(garage,video,signal,notify){
   host.prepend(video);
   host.append(surface,panel);
   host.closest('#garage-content').classList.add('live-bay');
+  const captures=captureTools(garage,panel,surface,audio,notify);
   const previous=garage.scene.background;
   const texture=new T.VideoTexture(video);
   texture.colorSpace=T.SRGBColorSpace;
@@ -179,6 +182,7 @@ function liveCamera(garage,video,signal,notify){
     closed=true;
     events.abort();signal.removeEventListener('abort',close);
     stop(stream);video.srcObject=null;video.remove();
+    captures.dispose();
     garage.scene.background=previous;
     texture.dispose();
     garage.live=null;
@@ -189,5 +193,5 @@ function liveCamera(garage,video,signal,notify){
   on(window,'pagehide',close);
   on(document,'visibilitychange',()=>{if(document.hidden)close();});
   on(stream.getVideoTracks()[0],'ended',()=>{close();notify('La cámara se ha desconectado.');});
-  return {update,close};
+  return {update,close,frame:captures.frame,serviceStarted:captures.serviceStarted,get bare(){return captures.bare;}};
 }
