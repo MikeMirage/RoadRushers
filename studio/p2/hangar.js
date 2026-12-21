@@ -596,6 +596,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
       const a=createCharacter(profile)
       a.root.scale.multiplyScalar(1.03)
       a.root.position.set(x,0,z);a.root.rotation.y=yaw
+      a.root.traverse(o=>{o.userData.onTable=true})
       stage.add(a.root);crew.push(a)
     }
   }
@@ -608,11 +609,36 @@ export function createHangar(scene,renderer,{contact=false}={}){
   }
   const soles=new T.Mesh(mergeGeometries(serviceShadows),shade)
   stage.add(soles);serviceShadows.forEach(g=>g.dispose())
+  // Only the service floor, its two tool islands and the crew belong on
+  // the physical table. Other views retain the whole valley and hangar.
+  let plinth
+  function tableFloor(table){
+    if(table&&!plinth){
+      plinth=new T.Group()
+      const deck=floor.clone()
+      deck.geometry=new T.PlaneGeometry(13.2,13.2)
+      const uv=deck.geometry.attributes.uv
+      for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*13.2/20.14,.5+(uv.getY(i)-.5)*13.2/20.14)
+      const edge=new T.Mesh(new RoundedBoxGeometry(13.26,.29,13.26,1,.055),new T.MeshStandardMaterial({color:teal}))
+      edge.position.y=-.18
+      deck.userData.onTable=edge.userData.onTable=true
+      plinth.add(deck,edge)
+      stage.add(plinth)
+    }
+    if(plinth)plinth.visible=table
+  }
+  soles.userData.onTable=true
+  for(const {node} of islands)node.traverse(o=>{o.userData.onTable=true})
   const dir=new T.Vector3()
   let previous=-10,circuit,port
   return {
     suit,
-    update(camera,enabled,assist,t,night=false,car=null,settings,motion){
+    update(camera,enabled,assist,t,night=false,car=null,settings,motion,table=false){
+      if(!!stage.userData.table!==table){
+        tableFloor(table)
+        stage.userData.table=table
+        revision++
+      }
       const onTrack=!!motion
       if(dirt.update(enabled&&!onTrack?car:null,(settings?.dust??0)*.01,night))revision++
       const drift=motion?motion.distance/32:settings?.sweep?t*.16:0
@@ -663,7 +689,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
         crew.forEach((a,j)=>a.pose(j===0?'lights':j===1?'idle':'tool',t*.456+j*.74,.46))
         previous=t;revision++
       }
-      view.update(camera,night,car,revision,assist,settings?.tilt)
+      view.update(camera,night,car,revision,assist,table?0:settings?.tilt)
     },
     dispose(){
       dirt.dispose();release();circuit?.dispose();port?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()

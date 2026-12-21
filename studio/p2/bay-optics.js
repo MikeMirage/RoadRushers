@@ -20,7 +20,7 @@ export function bayFocus(scene,renderer,stage,contact=false){
   let previousNight,previousPose,previousAssist,buffer
   const lastView=new T.Matrix4(),viewNow=new T.Matrix4(),reproject=new T.Matrix4()
   let lastFilm
-  const uniforms={oldClip:{value:reproject},shutter:{value:0},frame:{value:null},depthMap:{value:null},clipToWorld:{value:inverse},size:{value:size},
+  const uniforms={table:{value:false},oldClip:{value:reproject},shutter:{value:0},frame:{value:null},depthMap:{value:null},clipToWorld:{value:inverse},size:{value:size},
     amount:{value:0},centre:{value:origin},
     bodySpace:{value:new T.Matrix4()},axles:{value:new T.Vector3()}}
   const plane=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -30,6 +30,7 @@ export function bayFocus(scene,renderer,stage,contact=false){
       varying vec2 v;
       uniform sampler2D frame,depthMap;
       uniform mat4 clipToWorld,oldClip;
+      uniform bool table;
       uniform float shutter;
       uniform vec2 size;
       uniform float amount;
@@ -43,6 +44,7 @@ export function bayFocus(scene,renderer,stage,contact=false){
         gl_FragDepth=depth;
         vec4 p=clipToWorld*vec4(vec3(v,depth)*2.-1.,1.);
         vec3 point=p.xyz/p.w-centre;
+        if(table&&depth>=1.)discard;
         // A tilted focus region over the service pad, in world units.
         // The first rolloff is for the floor and tools, the second for the vista.
         float distanceToCar=length(point*vec3(1.,.79,1.));
@@ -158,12 +160,20 @@ export function bayFocus(scene,renderer,stage,contact=false){
     skylight.color.set(night?'#ee72ad':'#afdcff')
     task.intensity=night?3.6:.43
     const current=renderer.getRenderTarget(),auto=renderer.shadowMap.autoUpdate
+    const hidden=[]
+    uniforms.table.value=!!stage.userData.table
     try{
+      if(uniforms.table.value)stage.traverse(o=>{
+        if(o.visible&&!o.userData.onTable&&(o.isMesh||o.isSprite||o.isPoints||o.isLine)){
+          hidden.push(o);o.visible=false
+        }
+      })
       renderer.shadowMap.autoUpdate=false
       renderer.setRenderTarget(buffer)
       renderer.render(room,camera)
       previousNight=night;previousPose=pose;previousAssist=assist;last.copy(inverse)
     }finally{
+      for(const o of hidden)o.visible=true
       renderer.setRenderTarget(current)
       renderer.shadowMap.autoUpdate=auto
     }
