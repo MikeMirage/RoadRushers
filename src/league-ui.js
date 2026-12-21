@@ -288,8 +288,7 @@ function vehicleCard(v,league,index,level) {
     : !g.missing&&g.price>league.state.credits?shortCredits(g.price-league.state.credits)
     : '';
   const locked=!g.owned&&!g.actionable;
-  const surface=!locked
-    ?`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`:'';
+  const surface=`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`;
   return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${band.color};--car-ink:url(#garage-ink-${band.min})" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
     <span class="pit-car-art"${!locked?'':' data-locked'}>${surface}${foilMark('class',band.name)}${foilMark('rating',level)}${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',locked)}</span>
     <strong>${esc(carName(v.id))}</strong>

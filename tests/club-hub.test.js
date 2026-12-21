@@ -133,7 +133,7 @@ test('garage reveals earned cards without granting workshop ownership before unl
   assert.match(thumb('coda'),/<prl-car-foil /);
   assert.match(thumb('coda'),/class="car-class"[^>]*><text[^>]*>C<\/text><\/svg><svg class="car-rating"[^>]*><text[^>]*>256<\/text>/);
   assert.match(thumb('coda'),/class="card-progress"><svg[\s\S]*data-card-count>0\/8</);
-  assert.doesNotMatch(thumb('borough'),/prl-car-foil/);
+  assert.match(thumb('borough'),/data-locked><prl-car-foil /);
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);
   assert.match(thumb('borough'),/Bloqueado[\s\S]*class="card-progress">.*garage-icon-lock/);
   assert.doesNotMatch(thumb('coda'),/garage-icon-lock/);

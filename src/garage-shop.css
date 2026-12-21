@@ -259,6 +259,14 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 prl-car-foil,prl-car-foil canvas{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 }
+.pit-car-art[data-locked] prl-car-foil canvas{opacity:.43}
+/* Place the halo above the lacquer but below the unfiltered illustration. */
+prl-car-foil::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 54% 46% at 52% 48%,
+    color-mix(in srgb,var(--car-tone),white 62%),transparent 98%);
+  opacity:.56
+}
 .awaiting-drop:has([data-economy-unlock]) prl-car-foil{display:none}
 #playground-hub .pit-hub .pit-car-art [data-league-thumbnail]{top:10%;height:86%}
 prl-foil-light>svg{position:absolute;pointer-events:none}
