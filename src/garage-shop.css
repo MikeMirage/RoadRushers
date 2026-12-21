@@ -282,11 +282,11 @@ prl-foil-light:not(:has(button)){position:absolute}
   filter:drop-shadow(0 1px 1px #031426e6) drop-shadow(0 0 3px #06163280)
 }
 #playground-hub .pit-hub .pit-car-art svg.car-class{
-  left:45px;top:2px;font-size:clamp(32px,24cqi,46px);
+  left:49px;top:5px;font-size:clamp(32px,24cqi,46px);
   fill-opacity:1
 }
 #playground-hub .pit-hub .pit-car-art svg.car-rating{
-  bottom:5px;right:8px;font-size:clamp(22px,16cqi,32px)
+  bottom:8px;right:13px;font-size:clamp(22px,16cqi,32px)
 }
 #playground-hub .pit-hub .pit-car-art em{right:auto;left:5px}
 /* Owned cards carry the class colour through the name and progress tray. */
@@ -634,15 +634,15 @@ dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
   position:relative;isolation:isolate;--tilt-x:0;--tilt-y:0
 }
 .pit-car[data-foil] prl-car-foil{
-  inset:-5%;width:110%;height:110%;
-  translate:calc(-4% * var(--tilt-x)) calc(-4% * var(--tilt-y))
+  inset:-15%;width:130%;height:130%;
+  translate:calc(-11% * var(--tilt-x)) calc(-11% * var(--tilt-y))
 }
 .pit-car[data-foil] .pit-car-art [data-league-thumbnail]{
-  translate:calc(1.35% * var(--tilt-x)) calc(1.35% * var(--tilt-y))
+  translate:calc(3.2% * var(--tilt-x)) calc(3.2% * var(--tilt-y))
 }
 .pit-car[data-foil] :is(.car-class,.car-rating),
 .pit-car[data-foil]>strong,.pit-car[data-foil]>small:has([data-card-count]){
-  translate:calc(4px * var(--tilt-x)) calc(2.5px * var(--tilt-y))
+  translate:calc(10px * var(--tilt-x)) calc(5px * var(--tilt-y))
 }
 /* Thin nacre on the rim, independent of the gold ready-to-collect sweep. */
 @supports (mask-composite:exclude) or (-webkit-mask-composite:xor){
