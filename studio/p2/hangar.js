@@ -643,11 +643,63 @@ export function createHangar(scene,renderer,{contact=false}={}){
   }
   soles.userData.onTable=true
   for(const {node} of islands)node.traverse(o=>{o.userData.onTable=true})
+  // The transparent shadow receiver lives in the car scene. Bring the
+  // tools and resting team into that same light pass for an open table.
+  let tabletop
+  function openTable(on,service){
+    if(!on&&!tabletop)return
+    if(!tabletop){
+      const root=new T.Group()
+      root.name='AR · Herramientas'
+      scene.add(root)
+      const benches=islands.map(({node})=>{
+        const pivot=group(root,node.parent.rotation.y)
+        const copy=node.clone()
+        copy.visible=true
+        copy.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true})
+        pivot.add(copy)
+        return pivot
+      })
+      // Contact patches soften the projected shadow at the tyres and boots.
+      // They remain available when the device has disabled shadow maps.
+      const patch=new T.PlaneGeometry(1,1).rotateX(-pi/2)
+      const ink=new T.MeshBasicMaterial({color:0x091122,transparent:true,opacity:.54,
+        depthWrite:false,map:radial})
+      const spots=Array.from({length:5},(_,i)=>{
+        const o=new T.Mesh(patch,ink)
+        o.scale.set(i ? .98 : 3.4,1,i ? .83 : 5.1)
+        o.position.y=-.009
+        root.add(o)
+        return o
+      })
+      tabletop={root,benches,spots,patch,ink}
+    }
+    const {root,benches,spots}=tabletop
+    root.visible=on
+    const parent=on?root:stage
+    for(const a of crew)if(a.root.parent!==parent)parent.add(a.root)
+    if(!on)return
+    benches.forEach((o,i)=>{o.visible=islands[i].node.visible})
+    let i=1
+    function contactAt(o){
+      if(!o.visible||i>=spots.length)return
+      const patch=spots[i++]
+      o.getWorldPosition(patch.position)
+      patch.position.y=-.009
+      patch.visible=true
+    }
+    if(service)for(const o of service.children){
+      if(o.name==='PRL_Crew')contactAt(o)
+    }
+    else for(const a of crew)contactAt(a.root)
+    while(i<spots.length)spots[i++].visible=false
+  }
   const dir=new T.Vector3()
   let previous=-10,circuit,port
   return {
     suit,
-    update(camera,enabled,assist,t,night=false,car=null,settings,motion,table=false){
+    update(camera,enabled,assist,t,night=false,car=null,settings,motion,table=false,bare=false,service=null){
+      if(!bare)openTable(false)
       if(!!stage.userData.table!==table){
         tableFloor(table)
         stage.userData.table=table
@@ -712,9 +764,16 @@ export function createHangar(scene,renderer,{contact=false}={}){
         crew.forEach((a,j)=>a.pose(j===0?'lights':j===1?'idle':'tool',t*.456+j*.74,.46))
         previous=t;revision++
       }
+      if(bare){
+        openTable(true,service)
+        view.hide()
+        return
+      }
       view.update(camera,night,car,revision,assist,table?0:settings?.tilt)
     },
     dispose(){
+      tabletop?.root.removeFromParent()
+      tabletop?.patch.dispose();tabletop?.ink.dispose()
       dirt.dispose();release();circuit?.dispose();port?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()
       stage.traverse(o=>{if(o.isMesh)o.geometry.dispose()})
       if(afterHours){

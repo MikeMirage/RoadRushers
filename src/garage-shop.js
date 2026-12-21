@@ -224,7 +224,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       ar.disabled=true;
       try{
         const {chooseAR}=await import('./live-garage.js');
-        if(ar.isConnected&&!busy&&owned())chooseAR(garage,abort.signal,notify);
+        if(ar.isConnected&&!busy&&owned())chooseAR(garage,abort.signal,notify,audio);
       }catch{notify('No se pudo abrir AR. Comprueba la conexión.');}
       finally{ar.disabled=false;}
     };
