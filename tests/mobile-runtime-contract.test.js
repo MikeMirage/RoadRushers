@@ -32,7 +32,9 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 472);
+  assert.equal(checked.checkedFiles, 477);
+  assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/eventos/vuelta-oasis.json']);
+  for(const name of ['ghost-challenge.js','ghost-grid.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+name],name);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/driving-map.js']);
   for(const file of ['phantom.svg','showroom-marques.js','live-garage.js','ar-capture.js','ar-capture.css','table-tracking.js','garage-ar.js','garage-ar.css','pollenca-table.js'])
     assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+file],file);
@@ -43,7 +45,7 @@ test('reviewed runtime and build configuration match the static pins', async () 
   for(const name of ['first-week.js','week-route-ui.js','week-route.css'])assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+name],name);
   for(const file of ['mallorca-route','mallorca-stage','mallorca-scene','mallorca-audio','mallorca-bays',
     'mallorca-wind','mallorca-paving','mallorca-coast','mallorca-palma','mallorca-tramuntana','mallorca-formentor',
-    'palma-art','tramuntana-art','formentor-art'])
+    'palma-art','tramuntana-art','formentor-art','formentor-colomer','formentor-nau'])
     assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+file+'.js'],file);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/collection-expansion.js']);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/america.js']);

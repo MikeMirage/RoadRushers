@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {nauRelief,nauFooting} from './formentor-nau.js';
 import {SEA} from './rally-water.js';
 import {formentorSection} from './mallorca-formentor.js';
 
@@ -42,39 +43,11 @@ const stacks=[
   [324,1495,10,12,8,.19,1],[377,1377,13,9,12,.35,1],
   [337,1461,4,6,4,.38,1],[322,1502,4,5,3,.7,1]
 ];
-const coast=[
-  [490,1195,88,73,48,.17],[515,1339,77,46,58,.26],
-  [431,1301,69,49,52,.5],[421,1321,45,37,37,.08],
-  [379,1287,41,26,36,.41],[348,1291,40,41,31,.84],
-  [352,1237,66,66,28,-.53],[312,1241,62,63,29,.13],
-  [308,1292,24,32,20,-.53],[327,1316,18,25,17,-.13],
-  [440,1186,28,26,39,-.1],[429,1176,18,11,29,.16,1],
-  [401,1182,14,13,21,.15,1],[378,1185,13,18,15,-.1,1],
-  [373,1191,8,18,9,-.44,1],[362,1181,7,5,8,-.4,1]
-];
-const cape=[
-  [1072,1510,184,156,158,.74],[1112,1685,133,116,202,.49],
-  [1008,1715,134,95,218,.41],[991,1774,75,57,247,-.41],
-  [894,1634,78,82,186,-.12],[833,1635,55,71,152,.12],
-  [933,1756,52,48,218,-.15],[939,1822,49,53,169,-.13],
-  [901,1803,64,68,155,.47],[879,1830,42,44,126,.36],
-  [849,1878,54,48,44,.19],[842,1903,38,35,63,-.53,1],
-  [798,1931,14,23,13,.31,1],[810,1909,15,21,24,-.44,1]
-];
 const far=[
-  [1968,2215,544,331,205,.45],[1920,2405,252,279,181,-.72],
-  [1818,2563,231,193,144,-.31],[1770,2618,144,175,138,.04],
-  [1678,2682,168,138,127,.73],[1600,2711,88,64,74,.79],
+  [1389,2286,375,331,79,.45],[1610,2405,252,279,86,-.72],
+  [1634,2563,231,193,85,-.31],[1615,2618,144,175,76,.04],
+  [1578,2682,168,138,90,.73],[1600,2711,88,64,74,.79],
   [1444,2761,49,48,43,.27,1],[1428,2767,29,42,25,-.84,1]
-];
-const col=[
-  [411,872,48,35,77,.14],[379,894,44,21,69,.44],
-  [348,902,24,18,60,.13],[336,903,17,13,54,.43],
-  [323,916,19,12,38,.36],[308,915,12,12,32,.29,1],
-  [289,915,7,7,11,.76,1],[278,921,8,6,7,.17,1],
-  [302,991,19,12,23,.46,1],[285,993,15,11,39,-.47,1],
-  [276,1000,16,15,27,.67,1],[280,979,8,6,8,.43,1],
-  [317,1004,8,8,9,.33,1],[300,1009,7,7,12,.44,1]
 ];
 const west=[
   [-737,734,108,111,154,-.3],[-651,712,82,74,162,.66],
@@ -482,7 +455,16 @@ function limestone(u){
         growth=max(growth,.79*smoothstep(.57,.98,plane.y+.89*grit+.74*chips-.23));
         chalk=mix(chalk,cap,max(grain.z*smoothstep(.67,.92,plane.y),growth));
         chalk*=mix(1.,strata,near);
-        if(grain.z>2.5){
+        if(grain.z>3.5){
+          // Exposed limestone and scrub on the shoulders of the peninsula.
+          float bedrock=smoothstep(-.39,.93,rim+.69*grit+.55*chips+.16*bed);
+          float cleft=smoothstep(.64,1.,grain.x+.08*grit);
+          vec3 rock=mix(vec3(.063,.078,.099),vec3(.652,.522,.363),bedrock);
+          float ledge=smoothstep(.31,.87,plane.y+.97*grit+.88*chips+.13*bed);
+          vec3 pine=mix(vec3(.019,.032,.016),vec3(.106,.133,.043),bedrock);
+          chalk=mix(rock,pine,ledge*smoothstep(1.,9.,p.y));
+          chalk*=strata*mix(.65,1.,cleft)*grain.x*(1.-near*.37*min(1.,line));
+        }else if(grain.z>2.5){
           float sun=smoothstep(-.31,.93,.69*plane.y+.31*rim+.46*grain.y);
           chalk=mix(vec3(.026,.047,.034),vec3(.152,.17,.064),sun)*grain.x;
         }else if(grain.z>1.7){
@@ -501,6 +483,11 @@ function limestone(u){
         chalk*=.52+.48*smoothstep(.12,3.8,p.y);
         vec3 mist=mix(vec3(.332,.486,.646),vec3(.205,.343,.544),sunset);
         float aerial=.58*smoothstep(230.,1380.,d);
+        if(grain.z>3.5){
+          aerial*=.58;
+          float foam=(1.-smoothstep(.1,1.31,abs(p.y+.51)+grit+chips))*smoothstep(644.,834.,d);
+          chalk=mix(chalk,vec3(.23,.44,.53),foam);
+        }
         chalk=mix(chalk,mist,aerial);
         float depth=smoothstep(1520.,2730.,d);
         vec3 haze=mix(horizon,vec3(.60,.552,.707),.28*sunset);
@@ -617,18 +604,29 @@ function relief(kit,xyz,paint,material,name,reach,cull,index){
 export function capeCliffs(kit,u,ranges,sites){
   const lime=limestone(u),shore=[];
   foothills(kit,lime,shore);
+  const ridge=(name,xyz,paint,index,reach)=>relief(kit,xyz,paint,lime,name,reach,reach<700,index);
+  nauRelief(ridge,shore);
+  nauFooting(kit,sites,ridge,shore,outcrop);
   let seed=12397;
-  for(const [name,group] of Object.entries({inland,inlet,stacks,coast,cape,far,col,west,...ranges,turnout,...spurs})){
+  for(const [name,group] of Object.entries({inland,inlet,stacks,far,west,...ranges,turnout,...spurs})){
+    // The bay replaces the two capes (14 each) and a 16-rock shelf.
+    // Keep all the other outcrops on their original procedural seeds.
+    if(group===far)seed+=30*593;
+    if(group===west)seed+=14*593;
+    if(name==='colomer'||name==='punta-499'||name==='punta-511'){
+      seed+=group.length*593;
+      continue;
+    }
     if(!group.length)continue;
     const remote=name.startsWith('punta');
     const bayFace=remote&&group[0][1]<680;
     const xyz=[],paint=[],index=[];
     for(const data of group){
       const edge=outcrop(data,seed+=593,xyz,paint,index,remote,!!spurs[name]||group===turnout,bayFace);
-      if(group!==far&&group!==cape)shore.push(edge);
+      if(group!==far)shore.push(edge);
     }
-    const cull=!!spurs[name]||remote||group===inland||group===inlet||group===col||group===west||group===turnout;
-    const sight=spurs[name]?371:group===far?3300:group===cape?1920:group===coast||group===stacks?1380:710;
+    const cull=!!spurs[name]||remote||group===inland||group===inlet||group===west||group===turnout;
+    const sight=spurs[name]?371:group===far?3300:group===stacks?1380:710;
     relief(kit,xyz,paint,lime,name,sight,cull,index);
   }
   scarps(kit,sites,lime,shore);

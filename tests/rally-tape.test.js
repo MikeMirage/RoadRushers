@@ -17,7 +17,11 @@ test('each countdown beat cuts to a separate lens, ending exactly at gameplay fr
     const a=shot(beat),b=shot(beat-.5),c=shot(beat-.999);
     assert.deepEqual(a.position,c.position);
     assert.deepEqual(a.look,c.look);
-    assert.ok(beat===1?a.fov<b.fov&&b.fov<c.fov:a.fov>b.fov&&b.fov>c.fov);
+    if(beat===1){
+      assert.ok(a.fov<shot(.82).fov&&shot(.82).fov<b.fov);
+      assert.deepEqual(shot(.64),shot(0));
+      assert.deepEqual(b,c);
+    }else assert.ok(a.fov>b.fov&&b.fov>c.fov);
     if(beat>1)assert.ok(c.position.distanceTo(shot(beat-1).position)>6);
   }
   assert.deepEqual(shot(.001),shot(0));

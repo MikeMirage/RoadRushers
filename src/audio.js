@@ -256,6 +256,24 @@ export class EngineAudio {
       tone.onended=()=>{tone.disconnect();envelope.disconnect();};tone.start(t);tone.stop(t+.15);
     });
   }
+  ghostPulse(step){
+    if(!this.context||!this.enabled||this.hidden||screening||!this.options.masterVolume||!this.options.effectsVolume)return;
+    const c=this.context,t=c.currentTime;
+    // Tiny ascending pairs as the shell locks, routed through the normal FX bus.
+    const note=[196,293.66,392,493.88,587.33,783.99,987.77,1174.66][step];
+    if(!note)return;
+    for(const ratio of [1,2.01]){
+      const osc=c.createOscillator(),gain=c.createGain(),start=t+(ratio>1?.041:0);
+      osc.frequency.setValueAtTime(note*ratio*.83,start);
+      osc.frequency.exponentialRampToValueAtTime(note*ratio,start+.044);
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(.052/ratio,start+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+.28);
+      osc.connect(gain);gain.connect(this.fxBus);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();};
+      osc.start(start);osc.stop(start+.31);
+    }
+  }
   countdown(step){
     if(!this.context||!this.enabled||this.hidden||screening||!this.options.masterVolume||![0,1,2,3].includes(step))return;
     if(step===3)this.radio.reset();

@@ -82,7 +82,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i].drive,b=racers[j].drive;
     if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4)continue;
-    if(circuit.config?.pointToPoint&&(racers[i].finishTime!=null||racers[j].finishTime!=null))continue;
+    if(racers[i].finishTime!=null||racers[j].finishTime!=null)continue;
     if(a.rally?.penaltyLeft||b.rally?.penaltyLeft||a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll||a.rally?.respawn||b.rally?.respawn)continue;
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
@@ -136,6 +136,28 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
   return contacts;
 }
 
+// Once timed, a rival leaves the simulation. Keep its actual crossing pose
+// for playback and coast down the road outside the scoring/contact field.
+function clearFinish(r,circuit,elapsed){
+  if(r.livePose?.offStage)return;
+  const p=r.livePose??={...r.drive.interpolated(1)};
+  const start=r.runout??={x:p.x,y:p.y,z:p.z,heading:p.heading,
+    lane:r.drive.road.offset||0,end:circuit.at(1,r.drive.road.offset||0),speed:clamp(p.speed,9,65)};
+  const t=Math.max(0,elapsed-r.finishTime);
+  const d=start.speed*(.68*t+.48*(1-Math.exp(-t/1.5)));
+  if(d>65||t>5){p.offStage=true;return;}
+  const end=start.end,u=circuit.closed?d/circuit.length:1;
+  const a=circuit.closed?circuit.at(u,start.lane):end;
+  const k=Math.min(1,d/9),straight=circuit.closed?0:d;
+  p.x=a.x+Math.sin(a.heading)*straight+(start.x-end.x)*(1-k);
+  p.z=a.z+Math.cos(a.heading)*straight+(start.z-end.z)*(1-k);
+  p.y=p.groundY=a.y+(start.y-end.y)*(1-k);
+  p.heading=start.heading+wrap(a.heading-start.heading)*k;
+  p.progress=u;p.speed=start.speed*(.68+.32*Math.exp(-t/1.5));
+  p.vx=Math.sin(p.heading)*p.speed;p.vz=Math.cos(p.heading)*p.speed;
+  p.slip=p.steeringAngle=p.brake=0;p.braking=false;
+}
+
 export class RaceSession {
   constructor(circuit,vehicle,{count=12,interaction='ghost',laps=3,seed=38171,difficulty='club',fieldLevels='mixed',qualifying=false,vehiclePool=[vehicle],startPosition,leagueDuel=false}={}){
     if(!circuit.closed&&!circuit.config.pointToPoint)throw new Error('La carrera requiere un circuito cerrado.');
@@ -162,7 +184,7 @@ export class RaceSession {
   reset(){
     this.elapsed=0;this.finishers=[];this.contacts=0;this.finished=false;
     for(const racer of this.racers){
-      delete racer.livePose;
+      delete racer.livePose;delete racer.runout;delete racer.replayPose;
       const slot=racer.slot;
       const behind=this.qualifying?0:this.circuit.config.pointToPoint?
         -(Math.floor((this.count-1-slot)/2)*5.1+((this.count-1-slot)%2)*.5):
@@ -177,14 +199,16 @@ export class RaceSession {
   step(dt,input,surface='track',weather='clear',pace='normal'){
     if(this.finished)return false;this.elapsed+=dt;
     if(this.qualifying)return stepInterval(this,dt,input,surface,weather,pace);
-    this.advanceGrid(this.racers,dt,this.elapsed,input,surface,weather,pace);
+    // After the first finisher, leave only active competitors in AI planning.
+    const field=this.finishers.length?this.racers.filter(r=>r.finishTime==null):this.racers;
+    this.advanceGrid(field,dt,this.elapsed,input,surface,weather,pace);
+    for(const r of this.finishers)if(!r.isPlayer)clearFinish(r,this.circuit,this.elapsed);
     if(this.player.finishTime!=null){this.finished=true;return true;}
     return false;
   }
   advanceGrid(field,dt,elapsed,input,surface,weather,pace){
     const decisions=field.map(r=>r.isPlayer?input:r.controller.decide(dt,r,field,this.circuit,this.interaction,surface,weather,pace));
     field.forEach((r,i)=>{
-      if(this.circuit.config.pointToPoint&&r.finishTime!=null)return;
       r.drive.step(dt,decisions[i].steer,surface,weather,pace,decisions[i].brake,decisions[i].throttle??1);
     });
     if(this.interaction==='contact')this.contacts+=resolveCarContacts(field,this.circuit);

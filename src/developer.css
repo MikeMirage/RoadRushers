@@ -156,3 +156,6 @@ body[data-state=ready] #intro #start-btn::after{
   clip-path:polygon(0 0,28% 0,55% 50%,28% 100%,0 100%,27% 50%,0 0,45% 0,73% 0,100% 50%,73% 100%,45% 100%,72% 50%,45% 0);
 }
 body[data-state=ready] #intro #start-btn:focus-visible{outline:2px solid #caff38;outline-offset:-3px}
+#playground-hub .dev-menu .dev-grid [data-dev-ghost]{
+  background:linear-gradient(112deg,#123b64,#072138 75%);border:1px solid #3096ca;color:#76edff;font-weight:800;
+}

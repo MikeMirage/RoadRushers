@@ -17,6 +17,7 @@ import {carLevel,carTone,scoreLabel} from './car-progression.js';
 
 import {VEHICLES} from './game-catalog.js';
 import {trialFields} from './race.js';
+import {GHOST_LAPS} from './ghost-challenge.js';
 import {START_INTERVAL} from './rally-qualifying.js';
 
 const base=import.meta.env?.BASE_URL??'/';
@@ -67,14 +68,15 @@ export function developerPractice(trackId,sector,vehicleId,options={}){
   const prepared=resolvePlayground({trackId,mode:'practice',vehicleId,carCategory:'any',
     camera:'chase-high',weather:'track',surface:'track',width:'original',pace:'normal',laps:1},[route.track]);
   if(prepared.error||prepared.settings.vehicle.id!==vehicleId)return null;
-  return {settings:prepared.settings,title:route.title??route.track.name,sector,look:route.look};
+  const ghost=options.ghostMode&&!sector&&!route.track.pointToPoint&&!route.track.singleLap;
+  return {settings:prepared.settings,title:route.title??route.track.name,sector,look:route.look,...(ghost?{ghostMode:true}:{})};
 }
 
 // Keep this local field out of league entries, prizes and saved presets.
 // Four distinct rally bodies let the renderer batch by model on mobile.
 export function developerRace(trackId,vehicleId,rivals=15,qualifying=false,options={}){
   if(!trialFields.includes(rivals))return null;
-  const trial=developerPractice(trackId,null,vehicleId,options);
+  const trial=developerPractice(trackId,null,vehicleId,{...options,ghostMode:false});
   if(!trial)return null;
   trial.settings.mode='race';
   Object.assign(trial.settings.raceRules,{count:rivals+1,qualifying,laps:qualifying||trial.settings.track.pointToPoint||trial.settings.track.singleLap?1:3,interaction:qualifying?'ghost':'contact',
@@ -138,7 +140,8 @@ export function developerCollection(league,favorites,selected){
 
 export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={}){
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':r.track.singleLap?'1 vuelta':'3 vueltas'} ${clubIcon('arrow-right')}</button>
-    <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button></div>`;
+    <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button>
+    ${r.track.pointToPoint||r.track.singleLap?'':`<button type="button" data-dev-ghost="${r.id}">${clubIcon('timer')} VS Fantasma · ${GHOST_LAPS} vueltas</button>`}</div>`;
   const [atlas,pass,loop,sol,skog,mill,lake,passJP,train,costa,quedas,lama,arenas,valle,lava,aurora,palma,tramuntana,formentor,...circuits]=developerCourses();
   return `<div class="dev-menu">
     <div class="dev-heading">

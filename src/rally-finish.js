@@ -112,12 +112,12 @@ function scoreAtlas(report){
       paintPRL(g,cx,134,324);
       g.fillStyle='#008dff';g.fillRect(423,253,345,7);
       g.fillStyle='#fe2447';g.fillRect(768,253,345,7);
-      graphic(formatTime(report.totalTime),390,189,638);
+      graphic(formatTime(report.ghostChallenge?.time??report.totalTime),390,189,638);
       const rank=report.position;
       const laps=report.lapTimes?.length||1;
       const detail=rank?'P'+rank+'  /  '+(report.racers?.length||rank):
         laps>1?laps+' VUELTAS':'TIEMPO FINAL';
-      graphic(detail,557,64,615,'#74eaff');
+      graphic(report.ghostChallenge?.title??detail,557,64,615,'#74eaff');
     }
     g.restore();
   }
