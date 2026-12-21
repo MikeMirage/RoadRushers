@@ -433,7 +433,7 @@ export class GarageView {
       host:this.host,model:()=>this.modelData.get(this.selectedId).serviceCar,light:()=>light.click(),draw:()=>this.resize(),
       open:()=>{
         if(this.mode!=='customize'||this.service||!this.visible||!this.modelData.get(this.selectedId)?.serviceCar)return false;
-        this.live?.close();this.previewAngle=null;
+        this.previewAngle=null;
         editor.classList.add('in-film');
       },
       close:()=>editor.classList.remove('in-film')
@@ -485,7 +485,6 @@ export class GarageView {
     this.service=serviceOnModel(model,job,donor,upgrade);
     this.serviceRate=upgrade?2:1;this.serviceTime=0;
     this.service.step(0);
-    this.live?.serviceStarted();
     if(job==='wash'&&!donor){this.focusPiece('wash');return;}
     const [yaw,pitch]=serviceCamera(job,model.serviceCar.opt,donor&&isCompleteKit(donor.kit,model.kit));
     this.focusPiece('hero');
@@ -629,7 +628,7 @@ export class GarageView {
   }
   async mount(host,selectedId,{presentation='garage',allowedIds=null}={}){
     if(JSON.stringify(this.allowedIds)!==JSON.stringify(allowedIds))this.page=null;this.allowedIds=allowedIds;
-    this.live?.close();this.finishService();this.cancelPreview();
+    this.finishService();this.cancelPreview();
     this.presentation=presentation;this.host=host;host.appendChild(this.renderer.domElement);
     this.renderer.domElement.setAttribute('aria-label',presentation==='home'?'Tu miniatura en 3D. Abrir garaje.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
     this.resizeObserver.disconnect();this.resizeObserver.observe(host);this.visible=true;
@@ -637,7 +636,7 @@ export class GarageView {
     await this.ensureModel(selectedId);if(this.host!==host||this.selectedId!==selectedId)return;
     this.positionLineup(true);this.resize();this.loadNeighbors();
   }
-  hide(){this.live?.close();this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.mirror?.getRenderTarget().dispose();this.wall?.release();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
+  hide(){this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.mirror?.getRenderTarget().dispose();this.wall?.release();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
   setGraphics(policy){this.renderer.shadowMap.enabled=policy.shadowSize>0;}
   resize(){
     if(!this.host||!this.visible)return;
@@ -674,7 +673,7 @@ export class GarageView {
     if(this.mirror)this.mirror.visible=showroom;
     this.controls.maxPolarAngle=showroom?1.52:Math.PI*.992;
     this.cinema?.stop();
-    if(mode!=='customize'){this.live?.close();this.finishService();this.cancelPreview();}
+    if(mode!=='customize'){this.finishService();this.cancelPreview();}
     this.previewAngle=null;this.pieceView=null;this.previewRev=0;
     this.mode=mode;this.positionLineup(mode==='customize');
     this.camera.fov=mode==='customize'?49:36;
@@ -798,9 +797,9 @@ export class GarageView {
       }
     }
     const car=this.service?.displayedCar??serviceCar;
-    const view=this.live?.update(this.camera.aspect)??(this.film.active&&car?this.film.update(car,this.camera.aspect):this.camera);
+    const view=this.film.active&&car?this.film.update(car,this.camera.aspect):this.camera;
     car?.suspension?.update();
-    if(this.section&&!this.service&&!this.film.active&&!this.live&&this.mode==='customize'){
+    if(this.section&&!this.service&&!this.film.active&&this.mode==='customize'){
       this.renderer.render(this.section.scene,view);
       return;
     }
@@ -819,7 +818,7 @@ export class GarageView {
       this.illuminate(dark,enabled,245,lap?.state);
       const selected=this.presentation==='garage'&&enabled&&!this.film.active&&car===serviceCar;
       const bay=selected?{dust:100*(this.wash?.floor??this.readDust(this.selectedId))}:this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined;
-      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state,!!this.live,this.live?.bare,this.service?.root);
+      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state);
     }
     try{
       if(this.showroom){
@@ -834,7 +833,6 @@ export class GarageView {
         this.renderer.render(this.scene,view);
       }else{
         this.drawCar(animeDefaults,car,view);
-        this.live?.frame();
       }
       this.cinema?.afterFrame();
     }finally{lap?.restore();}
