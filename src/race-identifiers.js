@@ -29,7 +29,7 @@ export function canvasLabelPlacement(pose,transform,ratio,width,height,grid=fals
   const scale=Math.hypot(a,b)/ratio;
   const y=grid?center+10:center-scale*2.4-3;
   if(x<8||x>width-8||y<30||center>height-10)return null;
-  return {x,y,side:grid?(x<width*.45?-1:1):0,distance:Math.hypot(x-width/2,center-height/2)/scale};
+  return {x,y,center,scale,side:grid?(x<width*.45?-1:1):0,distance:Math.hypot(x-width/2,center-height/2)/scale};
 }
 
 const overlaps=(a,b)=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3;
@@ -41,7 +41,9 @@ export function tagPosition({x,y,side},half,width,grid,occupied){
   for(let offset=0;offset<=(grid?2:0);offset++){
     const anchor=y-offset*(size+4);
     const rect={left:middle-half,right:middle+half,top:anchor-size,bottom:anchor+3};
-    if(rect.top<3)return null;
+    // The clock and position return at GO. Keep their band clear on both
+    // renderers even when the field stretches toward the top of the road.
+    if(rect.top<(grid?3:96))return null;
     if(occupied.some(o=>overlaps(o,rect)))continue;
     return {x:middle,y:anchor,rect};
   }
@@ -75,11 +77,20 @@ export class RivalNameTags{
       front&&slot>1?null:rivalLabelPlacement(pose,vehicle,camera,width,height,grid));
   }
   updateCanvas(transform,ratio,width,height,alpha){
+    if(!this.labels.length)return;
     const grid=document.body.dataset.state==='countdown';
+    const occupied=[];
+    if(!grid){
+      const me=canvasLabelPlacement(this.session.player.drive,transform,ratio,width,height);
+      if(me){
+        const radius=me.scale*2.6;
+        occupied.push({left:me.x-radius,right:me.x+radius,top:me.center-radius,bottom:me.center+radius});
+      }
+    }
     this.position(width,height,alpha,grid,
-      pose=>canvasLabelPlacement(pose,transform,ratio,width,height,grid&&this.labels.length>1));
+      pose=>canvasLabelPlacement(pose,transform,ratio,width,height,grid&&this.labels.length>1),occupied);
   }
-  position(width,height,alpha,grid,project){
+  position(width,height,alpha,grid,project,occupied=[]){
     const candidates=[];
     for(const label of this.labels){
       const pose=label.racer.livePose??label.racer.drive.interpolated(alpha);
@@ -88,7 +99,7 @@ export class RivalNameTags{
       const p=project(pose,label.racer.drive.vehicle,label.racer.slot);
       if(p)candidates.push(Object.assign(label,p));
     }
-    candidates.sort((a,b)=>a.distance-b.distance);const occupied=[];
+    candidates.sort((a,b)=>a.distance-b.distance);
     if(grid&&document.body.dataset.rallyGrid!=='led'){
       const center=height*.17;
       occupied.push({left:width/2-36,right:width/2+36,top:center-46,bottom:center+46});

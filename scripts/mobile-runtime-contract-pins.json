@@ -207,7 +207,7 @@
     "src/race-driver.js": "4d7a83d578b3a29580d18d1b8dc67b6db23eeec973d6190a0f03401a6a0327c2",
     "src/race-grid.js": "2bb9635976266dfd2a4d3e5b2f8f1504e4e469c36c3a29463e026b9061b5996b",
     "src/race-identifiers.css": "790c999454b79033c0b35c16e5aa2663630055663536c04e5538a0e5f0ee6d44",
-    "src/race-identifiers.js": "df599a3551c7905bb95e169d4d7dba74bdb4cf4504b132aab9772381f75fa3df",
+    "src/race-identifiers.js": "27e0c20af2e3bda924dec581406ba97e0102f570515b42db0289d7ec605ece1f",
     "src/race-results.js": "dae1736a80301b0df12155e0268df2088b5c1b3e2148a3b3edb7efa05b6e0e2b",
     "src/race-setup-ui.js": "908314bfedef6f8aebc4e0ad240aa910b83d40828bfda0bb33163e86c905cf9e",
     "src/race-ui.js": "d175481fa8216fe7d49bf3e6c57338fd618e5d2236c95e4416a322a6b8b3a40c",

@@ -47,3 +47,12 @@ test('canvas names follow device scale and camera rotation and avoid already occ
   assert.ok(next.rect.bottom<first.rect.top);
   assert.equal(canvasLabelPlacement({x:0,z:90},transform,2,320,568,true),null);
 });
+
+test('racing names clear the lap timer and the player after the count',()=>{
+  const nearTimer={x:165,y:75,side:0};
+  assert.ok(tagPosition(nearTimer,32,320,true,[]));
+  assert.equal(tagPosition(nearTimer,23,320,false,[]),null);
+  const car={left:130,right:190,top:254,bottom:314};
+  assert.equal(tagPosition({x:166,y:298},24,320,false,[car]),null);
+  assert.ok(tagPosition({x:166,y:216},24,320,false,[car]));
+});
