@@ -234,3 +234,26 @@ test('optional hardware, packs and alternative tyres have explicit prices',async
   assert.equal(league.state.credits,600);
   assert.equal(quote('wing',2).cards,4);
 });
+
+test('Silver S15 wide kit includes both prints, preserves the saved skin and charges once',async t=>{
+  const {league,storage}=profile(t),id='fairwind';
+  league.transaction(s=>{s.owned.push(id);s.cards[id]=30;});
+  storage.setItem(keyFor(id),JSON.stringify({model:'s15',skin:'s15-golden-buddha'}));
+  const select=(grade,print)=>quotePart(league,id,resolveWorkshopKit(id),{},'bodykit',grade,print);
+  const original=league.state.credits,kit=select(3,1);
+  assert.equal(kit.price,140);
+  assert.equal(resolveWorkshopKit(id).aeroPrint,0);
+  await installPart(league,kit);
+  assert.equal(resolveWorkshopKit(id).aeroPrint,1);
+  for(const print of [2,0,1]){
+    const next=select(3,print);
+    assert.equal(next.price+next.cards,0);
+    await installPart(league,next);
+    assert.equal(resolveWorkshopKit(id).aeroPrint,print);
+  }
+  await installPart(league,select(0,2));
+  assert.equal(resolveWorkshopKit(id).aeroPrint,0);
+  assert.equal(resolveWorkshopKit(id).skin,'s15-golden-buddha');
+  assert.equal(league.state.credits,original-140);
+  assert.equal(league.state.cards[id],30-kit.cards);
+});

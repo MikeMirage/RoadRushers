@@ -3,7 +3,7 @@ import {serviceDuration} from './team-service.js';
 import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,scoreLabel,scoreMax,aura,cosmetics,auraFamily,performanceParts,tyreCompounds} from './car-progression.js';
-import {options} from '../studio/p2/fitment.js';
+import {options,silverPrints} from '../studio/p2/fitment.js';
 import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
 import {inscription} from '../studio/p2/sidewall.js';
@@ -176,7 +176,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   const observer=new ResizeObserver(fitStage);
   observer.observe(stage);
-  const quote=value=>quotePart(league,id,base,tint,category,value);
+  const quote=(value,print)=>quotePart(league,id,base,tint,category,value,print);
   function focusCurrent(){
     (tray.querySelector('[aria-pressed=true]')||tray.querySelector('button'))?.focus({preventScroll:true});
   }
@@ -508,7 +508,11 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const projected=selected?{carStyle:{[id]:previewStyle(league.state,order).active}}:league.state;
     previewScore(selected?carLevel(league.state,vehicle,order.kit):null);
     const value=(order?.kit||base)[category];
-    const effects=performanceNote(category,value);
+    const currentKit=order?.kit||base;
+    const prints=category==='bodykit'&&vehicle.model==='s15'&&value===3&&!flat?
+      '<div class="bay-toggle silver-prints" role="group" aria-label="Skins incluidas">'+silverPrints.map((title,i)=>
+        '<button type="button" data-print="'+i+'" aria-pressed="'+(currentKit.aeroPrint===i)+'">'+title+'</button>').join('')+'</div>':'';
+    const effects=prints+performanceNote(category,value);
     const info=developer?'Solo en Developer':cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'';
     const blocked=goal.blocked&&!!performanceParts[category];
     const label=developer?(selected||!choices.length?'Equipar gratis':'Instalado'):
@@ -519,10 +523,10 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     find('.bay-confirm').innerHTML=effects+summary+footer(label,!selected||!goal.owned||price>balance||blocked||missing,cards,price,currency)+
       (missing&&!blocked?earnCards():'');
   }
-  function preview(value){
+  function preview(value,print){
     if(!owned()||mode!=='custom')return;
     discard(category==='turbo');
-    const q=quote(value);
+    const q=quote(value,print);
     try{
       showTrial(q);
     }catch{
@@ -627,6 +631,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const d=b.dataset;
     if(d.bayCar)return select(d.bayCar);
     if(d.bayKey)return customize(d.bayKey);
+    if(d.print!=null&&mode==='custom'&&category==='bodykit')return preview(3,Number(d.print));
     if(d.option!=null&&mode==='custom')return preview(choices[d.option].value);
     if(d.component&&mode==='upgrade')return components(parts.findIndex(p=>p.key===d.component));
     if(d.grade!=null&&mode==='component')return components(step,Number(d.grade));

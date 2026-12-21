@@ -89,14 +89,15 @@ function patch(p,name,m,uCount,vCount,point,hint){
 function fitWheel(car,w,kit,moving){
   const {spin,pivot,s,front}=w,{opt,materials:m}=car
   const {tires,rims,brakes}=kit
+  const lightMesh=opt.wideKit&&!car.serviceable
   const truck=opt.id==='raptor'||opt.raid,road=opt.id==='velo'
   const r=w.radius,width=w.width,f=width/2,R=w.rimRadius??r*(truck?.546:road?.654:.692)
   const rubber=m.Caucho,dark=m.Interior,silver=m.Aluminio,alloy=m.Llantas
   const shaft=(name,mat,x0,x1,rad,n=28,tip=rad)=>
-    tube(spin,name,mat,[s*f*x0,0,0],[s*f*x1,0,0],rad*R,n,tip*R)
+    tube(spin,name,mat,[s*f*x0,0,0],[s*f*x1,0,0],rad*R,lightMesh?min(n,16):n,tip*R)
   const turn=(name,mat,profile,scale=R,n=32)=>{
     const points=profile.map(([radius,x])=>new T.Vector2(radius*scale,x*f))
-    const g=new T.LatheGeometry(points,n)
+    const g=new T.LatheGeometry(points,lightMesh?min(n,20):n)
     // Rotate the whole solid for the left side, keeping normals outside.
     return mesh(spin,name,mat,g.rotateZ(-s*PI/2))
   }
@@ -126,6 +127,7 @@ function fitWheel(car,w,kit,moving){
     }
   }
   if(rims){
+    if(opt.wideKit)unmount(spin,['Aro pulido','Tapón','Centro de bronce'])
     if(opt.shell||opt.id==='c992')unmount(spin,['Labio diamantado','Tapón','Centro de llanta'])
     unmount(spin,['Garganta','Radio','Acero prensado','Aligerado','Buje','Mariposa','Tuerca',
       'Plato de acero','Tapacubos','Palomilla','Radio cruzado','Copa de buje'])
@@ -139,8 +141,8 @@ function fitWheel(car,w,kit,moving){
         const tangent=R*(u*2-1)*lerp(width0,width1,v)
         return [s*f*(.786+.217*v*v+.052*sin(PI*u)-depth),rad*cos(a)-tangent*sin(a),rad*sin(a)+tangent*cos(a)]
       }
-      patch(spin,'Radio forjado',alloy,2,3,path,[s,0,0])
-      for(const side of sides)patch(spin,'Canto de radio',rims===3?m.Grafito:alloy,1,3,(u,v)=>path(side>0?1:0,v,u*.105),
+      patch(spin,'Radio forjado',alloy,2,lightMesh?2:3,path,[s,0,0])
+      for(const side of sides)patch(spin,'Canto de radio',rims===3?m.Grafito:alloy,1,lightMesh?2:3,(u,v)=>path(side>0?1:0,v,u*.105),
         [0,-side*sin(angle),side*cos(angle)])
     }
     if(rims===1){
@@ -274,13 +276,14 @@ function fitWing(car,level){
   const node=detachable(car,twin?'Doble plano':'Puente GT',0,height,zCenter)
   const span=opt.formula?(twin?.6:.558):small?Math.max(...opt.hull.map(r=>r[1]))*(twin?.996:.924):fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)
   const rake=twin?.054:.034
+  const simpleWing=opt.wideKit&&!car.serviceable
   function plane(z,y,chord,depth,mat){
     const section=(u,v,t)=>{
       const x=2*u-1
       const camber=.034*sin(PI*v)
       return [x*span,y+.041*x*x+camber-rake*v-t*depth*(.6+.4*sin(PI*v)),z+chord*(v-.5)+.067*x*x]
     }
-    for(const k of [0,1])patch(node,'Ala',k?ink:mat,24,7,(u,v)=>section(u,v,k),[0,k?-1:1,0])
+    for(const k of [0,1])patch(node,'Ala',k?ink:mat,24,simpleWing?3:7,(u,v)=>section(u,v,k),[0,k?-1:1,0])
     for(const k of [0,1])patch(node,'Labio de ataque',k?ink:accent,24,1,(u,v)=>section(u,k,v),[0,0,k?1:-1])
   }
   plane(0,0,twin?.286:.321,.056,twin?ink:color)
@@ -363,7 +366,121 @@ function contourKit(car,aero){
   }
 }
 
+// Silver S15: the three existing purchases share the production shell,
+// headlamps, rear outlet locations and wheel pivots. Dimensions in metres.
+function silverAero(car,level){
+  const {body,materials:m,opt}=car
+  const race=level===3,stage=level===2
+  const paint=m.Esmalte,black=m.Grafito,trim=m.Cerco,line=stage?m.Bermellon:m.Franjas
+  const half=race?1.047:stage?.968:.988
+  const low=race?.079:stage?.116:.095
+  unmount(body,['Talonera','Perfil inferior','Labio delantero','Canto del splitter'])
+  // A continuous folded section, including the returns into the stock shell.
+  function fold(parent,name,n,rows,point,hint){
+    for(let i=1;i<rows.length;i++){
+      const [a,b]=[rows[i-1],rows[i]]
+      patch(parent,name,b[2],n,1,(u,v)=>point(u,v?b:a),hint)
+    }
+  }
+  const lip=detachable(car,race?'Divisor de competición':stage?'Protector de tramo':'Faldón deportivo',0,low,2.04)
+  const reach=race?.185:stage?.066:.105
+  fold(lip,'Perfil de morro',36,[
+    [-.25,.04],[reach,0,black],[reach,.027,race?line:black],
+    [reach-.012,.047,stage?m.Aluminio:trim],[.053,.052,race?black:paint],
+    [.031,stage?.079:.112,stage?trim:paint],[-.17,.094,stage?trim:paint]
+  ],(u,[z,y])=>{
+    const t=2*u-1
+    return [half*t,y+(.014+(stage?0:y*.59))*t**6,z-(race?.26:.216)*t**4]
+  },[0,0,1])
+  for(const s of sides){
+    plate(lip,'Retorno de morro',race?black:stage?trim:paint,s*(half-.066),.131,
+      [[.014,-.34],[.155,-.309],[.184,-.235],[.058,reach-.211],[.014,reach-.211]])
+    if(race){
+      plate(lip,'Deriva de morro',black,s*half,.022,
+        [[.008,-.36],[.21,-.317],[.22,-.267],[.061,-.081],[.008,-.076]])
+      tube(lip,'Tirante de splitter',m.Aluminio,[s*.487,.039,.149],[s*.531,.29,-.045],.009)
+    }
+    // Sweep the sill up into both arches. The graphite step is recessed
+    // under the door and has a painted kick-up ahead of the back wheel.
+    const x=race?1.099:stage?1.037:1.028
+    fold(body,'Talonera',26,[
+      [.86,.022],[x,0,black],[x,.026,race||stage?line:black],[x-.006,.048,black],
+      [x-.038,.054,trim],[x-.049,.108,stage?trim:paint],[.881,.133,stage?trim:paint]
+    ],(u,[w,y])=>{
+      const end=(1-u)**5,front=u**6
+      return [s*(w-.036*Math.sin(PI*u)),low+y+.012*front+end*(.023+y*.77),-.702+1.443*u+(opt.rearArch-opt.arch)*(1-u)]
+    },[s,0,0])
+    if(!stage){
+      plate(body,'Entrada de talonera',black,s*(x-.052),.027,
+        [[low+.066,-.556],[low+.164,-.556],[low+.154,-.495],[low+.068,-.301]])
+    }
+    // Spats join the rear bumper outside even the widest twin tips.
+    fold(body,'Esquina de paragolpes',16,[
+      [.804,.071],[.964,0,black],[.966,.028,race||stage?line:black],
+      [.958,.061,trim],[.94,.152,stage?trim:paint],[.846,.229,stage?trim:paint]
+    ],(u,[w,y])=>[s*(w+(.037+opt.rearAxle-.837)*u-.147*(1-u)**4),low+y+.042*u**4,
+      -1.975+(.334-opt.rearArch+opt.arch)*u+.052*y],[s,0,-.55])
+    if(race){
+      plate(body,'Deriva lateral',black,s*(x-.008),.024,
+        [[low+.013,-.592],[low+.241,-.59],[low+.232,-.55],[low+.015,-.366]])
+    }
+  }
+  if(stage){
+    box(body,'Protector de cárter',m.Aluminio,0,.127,1.924,1.19,.049,.424,.016)
+    box(body,'Protector trasero',trim,0,.146,-1.92,.792,.094,.224,.022)
+    for(let i=-2;i<=2;i++)box(body,'Nervio de protección',m.Aluminio,i*.134,.143,-2.032,.059,.054,.03,car.serviceable?.008:0)
+    return
+  }
+  // The competition bumper replaces the fog lamp buckets. Leave the
+  // production headlight, hood seam and the turbo kit's upper inlet free.
+  const replace=['Admisión central','Intercooler','Aleta de radiador']
+  if(race)replace.push('Toma lateral','Fondo de toma','Cerco antiniebla','Cristal antiniebla')
+  unmount(body,[...replace,...replace.map(n=>'Canto óptico · '+n)])
+  const face=(x,y,d)=>[x,y,2.04+d-.167*(abs(x)/.851)**3.6]
+  const grille=(u,v,d)=>{
+    const t=u*2-1
+    return face(t*((race?.537:.481)+.047*v-.022*(2*v-1)**6),
+      .19+v*(race?.282:.241)+.021*(1-2*v)*t**8,d)
+  }
+  patch(body,'Boca de refrigeración',black,28,5,(u,v)=>grille(u,v,.011),[0,0,1])
+  for(let i=0;i<8;i++)patch(body,'Núcleo de intercooler',race?m.Aluminio:trim,16,1,
+    (u,v)=>grille(.111+u*.778,.113+i*.096+.042*v,.021),[0,0,1])
+  for(const s of sides){
+    if(race){
+      const port=(u,v,d)=>face(s*(.611+.2*u+.037*v-.017*(2*u-1)*(2*v-1)**6),.224+.216*v+.029*u,d)
+      patch(body,'Conducto de freno',black,8,5,(u,v)=>port(u,v,.016),[0,0,1])
+      for(const h of [.31,.66]){
+        fold(body,'Canard',10,[[-.018,0],[.094,.019,black],[.093,.037,line],[-.018,.039,black]],
+          (u,[d,y])=>port(.05+1.17*u,h+y/.216+.22*u,d+.05*u),[0,1,1])
+      }
+    }else{
+      patch(body,'Bigote Sport',black,12,2,(u,v)=>face(s*(.513+.315*u),.192+.023*v+.045*u**4,.027),[0,0,1])
+    }
+  }
+  // Limit the diffuser to the central bay between exhausts.
+  box(body,'Difusor central',black,0,low+.068,-1.948,.719,.105,.232,.023)
+  for(const x of (race?[-.343,-.172,0,.172,.343]:[-.31,0,.31])){
+    plate(body,'Canal de extracción',trim,x,.022,
+      [[low,-1.743],[low,-2.082],[low+(race?.178:.119),-2.082],[low+.064,-1.743]])
+  }
+  if(!race)return
+  // The tub and flares share the new wheel opening. Place fixings directly on the flare.
+  for(const o of body.children){
+    if(o.name!=='Ensanche')continue
+    const p=o.geometry.attributes.position
+    const n=p.count/7 // six vertical subdivisions in the stock flare
+    for(const f of [.09,.2,.34,.5,.66,.8,.91]){
+      const i=3*n+Math.round(f*(n-1)),x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=Math.sign(x)
+      tube(body,'Fijación de aleta',trim,[x-.008*s,y,z],[x+.009*s,y,z],.013,8)
+    }
+  }
+}
+
 function fitBodykit(car,level){
+  if(car.opt.id==='s15'){
+    silverAero(car,level)
+    if(level!==2)return
+  }
   const {body,opt,materials:m,lights}=car
   const {front,rear,arch,axle,width,base}=opt
   const road=opt.id==='velo',truck=opt.id==='raptor',evo=opt.id==='apex'
@@ -380,6 +497,7 @@ function fitBodykit(car,level){
     const size=fit?.092*factor:truck?.131:road?.094:.109
     const cross=-size-.024
     const half=fit?.717*factor:.896
+    const segments=opt.wideKit&&!car.serviceable?12:20
     tube(pod,'Traviesa',ink,[-half,cross,0],[half,cross,0],.033,12)
     for(const s of sides){
       if(fit){
@@ -396,9 +514,9 @@ function fitBodykit(car,level){
       for(let i=0;i<2;i++){
         const x=s*((fit?.34*factor:.453)+size*(1.01+i*2.14)),z=-i*.031
         tube(pod,'Pie',ink,[x,cross,0],[x,-.06,z],.029)
-        tube(pod,'Cazoleta',ink,[x,0,z-.116],[x,0,z+.012],size*.7,20,size)
-        tube(pod,'Bisel',m.Aluminio,[x,0,z+.012],[x,0,z+.037],size,20,size*.915)
-        const lamp=tube(pod,'Luz de tramo',m.Faros,[x,0,z+.037],[x,0,z+.052],size*.83,20,size*.797)
+        tube(pod,'Cazoleta',ink,[x,0,z-.116],[x,0,z+.012],size*.7,segments,size)
+        tube(pod,'Bisel',m.Aluminio,[x,0,z+.012],[x,0,z+.037],size,segments,size*.915)
+        const lamp=tube(pod,'Luz de tramo',m.Faros,[x,0,z+.037],[x,0,z+.052],size*.83,segments,size*.797)
         lights.push({o:lamp,s,amplitude:.28})
       }
       for(const z of [rear,front]){
@@ -413,7 +531,7 @@ function fitBodykit(car,level){
     return
   }
   const aero=level===3
-  if(evo||opt.id==='c7-sport'||opt.id==='s15')unmount(body,['Labio delantero','Canto del splitter'])
+  if(evo||opt.id==='c7-sport')unmount(body,['Labio delantero','Canto del splitter'])
   if(truck)unmount(body,['Estribo'])
   const lipY=base-(aero?.06:.039)
   const half=(road?.913:truck?1.069:.981)+(aero?.093:0)

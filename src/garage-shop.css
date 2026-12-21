@@ -648,3 +648,9 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
 #garage-content .bay-section button[aria-pressed=true]{background:#a4ecff;color:#09213a}
 #garage-content .bay-section[hidden],#garage-content:is(.fitting,.in-film,.live-bay) .bay-section{display:none}
 @media(max-height:550px){#garage-content .bay-section{bottom:4px}#garage-content .bay-section button{min-height:32px;font-size:13px}}
+
+.silver-prints{justify-content:center;margin:0 auto 4px}
+#garage-content .silver-prints button{min-height:34px}
+.silver-prints button::before{content:"";display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:50%;vertical-align:-2px;background:linear-gradient(125deg,#fff 40%,#8796b7)}
+.silver-prints [data-print="1"]::before{background:linear-gradient(125deg,#ffad22,#ff2042 65%,#131930 66%)}
+.silver-prints [data-print="2"]::before{background:linear-gradient(125deg,#03ebef 44%,#3547da 45%,white)}

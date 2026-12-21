@@ -26,6 +26,7 @@ export function serviceFor(previous,next,piece){
   if(isCompleteKit(previous,next)||piece==='rimColor')return 'rims';
   if(piece==='color'||piece==='secondary')return 'paint';
   const changed=k=>previous?.[k]!==next?.[k];
+  if(!changed('bodykit')&&changed('aeroPrint')&&(piece==='bodykit'||piece==='skin'))return 'paint';
   if(piece==='bodykit'&&next.bodykit===2&&changed(piece))return 'lights';
   if(stations[piece]&&changed(piece))return stations[piece];
   return stations[Object.keys(stations).find(changed)]||'wash';

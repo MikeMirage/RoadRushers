@@ -15,12 +15,16 @@ export const prices={
 export const partCurrency=key=>key==='neon'||key==='flame'?'gems':'credits';
 export const paintKeys=['color','secondary','rimColor','glass','glassOpacity'];
 const same=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
-export function quotePart(league,id,base,tint,key,value){
+export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint){
   if(!Object.hasOwn(prices,key))throw Error('Pieza desconocida');
   const {model}=catalogSlot(id);
   const paint=paintKeys.includes(key);
   const draft={...base};
   if(!paint)draft[key]=value;
+  if(model==='s15'){
+    if(key==='bodykit')draft.aeroPrint=aeroPrint;
+    if(key==='skin')draft.aeroPrint=0;
+  }
   if(key==='label'&&value&&!base.lettering)draft.lettering=1;
   if(!allowsPart(model,key,id))throw Error('Componente de fábrica no modificable.');
   const kit=validateKit(model,draft,id);
@@ -79,7 +83,7 @@ export function installPart(league,order){
     if(!league.saved||!storage||league.readOnly)throw Error('No se puede guardar en este dispositivo.');
     if(revision!==prior.revision||JSON.parse(storage.getItem(LEAGUE_KEY))?.revision!==revision||
       !same(base,resolveWorkshopKit(id)))throw Error('El garaje ha cambiado. Vuelve a abrirlo.');
-    const next=quotePart(league,id,base,tint,key,value);
+    const next=quotePart(league,id,base,tint,key,value,order.kit?.aeroPrint);
     if(next.included!==order.included||next.currency!==order.currency||next.price!==order.price||next.cards!==order.cards||next.applied)throw Error('Selecciona la pieza de nuevo.');
     if(next.price>prior[next.currency])throw Error(next.currency==='gems'?'Gemas insuficientes.':'Créditos insuficientes.');
     if((prior.cards[id]||0)<next.cards)throw Error('Cartas del coche insuficientes.');
