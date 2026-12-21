@@ -1,5 +1,7 @@
 import * as T from 'three';
 import {paintModule} from './rally-camp.js';
+import {rivalTeam} from './rival-identity.js';
+import {teamBands,SYMBOLS} from './team-liveries.js';
 import {BAY_PITCH} from './pro-course.js';
 
 const film=new T.Color('#937052');
@@ -122,15 +124,29 @@ function pitBoards(scene,pit){
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
   const boards=new T.Mesh(g,new T.MeshBasicMaterial({map}));scene.add(boards);
-  return {mesh:boards,dispose:()=>map.dispose(),label(slot,racer,tint){
+  return {mesh:boards,dispose:()=>map.dispose(),label(slot,racer,tint,squad){
     const y=96*slot;
     ctx.fillStyle='#0e1a34';ctx.fillRect(0,y,512,96);
     ctx.fillStyle='#'+tint.getHexString();ctx.fillRect(0,y,122,96);
     ctx.fillStyle='#fffbe4';ctx.font='italic 900 71px Arial';ctx.textAlign='center';
     ctx.fillText(String(slot+1).padStart(2,'0'),58,y+73);
     ctx.font='italic 900 61px Arial';
-    ctx.fillText(racer?.name??'PRL',313,y+72,296);
-    for(let i=0;i<3;i++)ctx.fillRect(467+i*12,y+14,6,68);
+    ctx.fillText(racer?.name??'PRL',270,y+72,261);
+    if(squad){
+      // Use the grid's actual mark and diagonal bands on one shared atlas.
+      const flag=ctx.createLinearGradient(416,y+6,500,y+90);
+      for(const [at,c] of teamBands(squad))flag.addColorStop(at/100,c);
+      ctx.fillStyle=flag;ctx.fillRect(416,y+6,84,84);
+      ctx.save();ctx.translate(426,y+16);ctx.scale(2,2);
+      ctx.fillStyle='#fff';ctx.shadowBlur=4;ctx.shadowColor='#041226';
+      if(squad.letter){
+        ctx.font='900 30px Arial';ctx.fillText(squad.letter,16,27);
+      }else{
+        const mark=SYMBOLS.find(item=>item.name===squad.symbol);
+        if(mark)ctx.fill(new Path2D(mark.path),'evenodd');
+      }
+      ctx.restore();
+    }
     map.needsUpdate=true;
   }};
 }
@@ -148,7 +164,8 @@ function serviceMotion(pit,i){
   return {x,z,yaw,work:u>.91,moving:u>0&&u<=.91,wash:on&&elapsed<pit.duration*.55};
 }
 
-export function pocketPaddock(scene,pit,crew){
+export function pocketPaddock(scene,pit,crew,home){
+  const squads=[];
   const tint=teamPaint(),unit=new T.Object3D(),color=new T.Color();
   const batch=(name,geometry,mat,n)=>{
     const mesh=new T.InstancedMesh(geometry,mat,n);
@@ -180,10 +197,11 @@ export function pocketPaddock(scene,pit,crew){
     teamList=session?.racers??[{slot:0,isPlayer:true,name:'TÚ'}];
     for(let i=0;i<capacity;i++){
       const r=teamList.find(r=>r.slot===i);
-      color.set(r?.isPlayer?'#dc2938':r?.color??'#294982');
+      const squad=squads[i]=r?.isPlayer?home:r?rivalTeam(r.name):null;
+      color.set(squad?.primary??'#294982');
       unit.position.set(0,0,pit.box-BAY_PITCH*i);unit.rotation.set(0,0,0);unit.scale.setScalar(1);unit.updateMatrix();
       garageRow.setMatrixAt(i,unit.matrix);garageRow.setColorAt(i,color);
-      boards.label(i,r,color);
+      boards.label(i,r,color,squad);
     }
     garageRow.count=capacity;garageRow.instanceMatrix.needsUpdate=true;garageRow.instanceColor.needsUpdate=true;
   }
@@ -213,7 +231,7 @@ export function pocketPaddock(scene,pit,crew){
       if(r.isPlayer)for(const actor of crew)actor.root.visible=visible;
       if(!visible)continue;
       if(p.phase==='service'&&p.remaining/p.duration>.45&&p.duration-p.remaining>.57)wash(p);
-      if(!r.isPlayer)color.set(r.color).multiplyScalar(1.38);
+      if(!r.isPlayer)color.set(squads[r.slot].primary);
       for(let i=0;i<4;i++){
         const {x,z,yaw,work,moving,wash}=serviceMotion(p,i);
         unit.position.set(x,.052,z);unit.rotation.set(0,0,0);unit.scale.set(1,1,.78);

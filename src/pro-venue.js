@@ -1,4 +1,5 @@
 import {pocketGrandstand} from './pocket-grandstand.js';
+import {currentTeam} from './team-liveries.js';
 import {pocketPaddock} from './pocket-paddock.js';
 import {buildPocketScenery} from './pocket-scenery.js';
 import {gpHeight} from './pocket-gp.js';
@@ -204,11 +205,12 @@ export function buildProVenue(scene,circuit){
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
   mesh.computeBoundingSphere();cells.push(mesh);
  }
+ const home=backdrop?currentTeam():null;
  const crew=[-1,1,-1,1].map((side,i)=>{
-  const c=createCharacter({mechanic:true,simple:true,paint:'#cc202b',accent:'#ffcf25'});
+  const c=createCharacter({mechanic:true,simple:true,paint:home?.primary??'#cc202b',accent:home?.secondary??'#ffcf25'});
   actors.add(c.root);return {...c,side,z:i<2?-1.24:1.24};
  });
- const paddock=backdrop?pocketPaddock(scene,p,crew):null;
+ const paddock=backdrop?pocketPaddock(scene,p,crew,home):null;
  const debris=Array.from({length:5},()=>{const m=new T.Mesh(ring,new T.MeshStandardMaterial({color:black}));actors.add(m);m.visible=false;return m});
  let last,previous,damage,model,strike;
  return {
