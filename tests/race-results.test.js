@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {RaceRecords,continueRivalClocks} from '../src/race-results.js';
 import {ResultRecords,resultContext} from '../src/results.js';
 import {rallySummary,renderSessionResult} from '../src/results-ui.js';
+import {pilotLeague} from '../src/driver-journey.js';
 import {Circuit} from '../src/circuit.js';
 import {League} from '../src/league.js';
 import {prepareWelcome} from '../src/rally-welcome.js';
@@ -57,6 +58,18 @@ test('the replay compares all laps to the pre-race records, even if the live tim
   const next=records.report({context,lapTimes:[25,23.009,24],totalTime:72.009,position:2,racers});
   assert.match(rallySummary(next),/Igualado/);
   assert.doesNotMatch(rallySummary(next),/Nuevo · −/);
+});
+
+test('the results grid keeps the pilot’s league even when the AI is set to Club',()=>{
+  const {context}=setup(),state={opened:['club']};
+  const racers=[{name:'Mika',level:'club',finishTime:24},{name:'TÚ',isPlayer:true,finishTime:25}];
+  for(const p of racers)p.leagueName=pilotLeague(state,p).name;
+  const report=new RaceRecords(memory()).report({context,racers,totalTime:25,lapTimes:[25],position:2});
+  state.opened.push('forest');
+  const html=renderSessionResult({...report,tab:'field'});
+  assert.match(html,/>Mika<\/strong><small>IA · Liga Bosque<\/small>/);
+  assert.match(html,/>TÚ<\/strong><small>Liga Club<\/small>/);
+  assert.equal(pilotLeague(state,{name:'Anonymous'}),null);
 });
 
 test('the first results screen identifies the actual opponent and avoids claiming a win after a tie or withdrawal',()=>{

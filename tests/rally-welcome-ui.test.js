@@ -27,6 +27,25 @@ test('Welcome owns a single labelled surface and only declares the permitted act
   }
 });
 
+test('the invitation groups NOVA.7, home league and rival car in a single grid button above the chosen loan',()=>{
+  for(const [carId,carName,rivalId,rivalName,rivalScore,label] of [
+    ['fairwind','Silver S15','borough','Borough K',248,'C 248'],
+    ['borough','Borough K','fairwind','Silver S15',286,'B 286']
+  ]){
+    const vm={carId,carName,rivalId,rivalName,rivalScore,gridKey:'duel'};
+    const html=render('duel',vm);
+    assert.equal(html.match(/data-open-grid=/g)?.length,1);
+    const card=html.match(/<button [^>]*data-open-grid="duel"[^]*?<\/button>/)?.[0];
+    assert.match(card,/aria-haspopup="dialog"[^]*Ver parrilla[^]*prl-team[^]*>NOVA\.7<[^]*>Liga Club<[^]*rw-specs[^]*rw-rival[^]*grid-paint/);
+    assert.ok(card.includes('>'+rivalName+'<')&&card.includes('>'+label+'<'));
+    assert.doesNotMatch(card,/disabled|rw-car|prl-rank-icon/);
+    assert.ok(html.indexOf('class="rw-car"')>html.indexOf(card)+card.length);
+    assert.ok(html.includes('alt="'+carName+'"'));
+    assert.deepEqual(actions(html),['fairwind','borough','play']);
+    assert.match(render('duel',{...vm,ready:false}),/data-open-grid="duel"[^>]*disabled/);
+  }
+});
+
 test('the duel previews both models and carries the choice through the gift, cup and workshop',()=>{
   for(const [carId,carName,rivalId,model,rival] of [
     ['fairwind','Silver S15','borough','s15','borough'],

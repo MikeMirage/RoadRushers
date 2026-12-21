@@ -138,11 +138,11 @@ body #playground-hub:has(>.rally-welcome){
   height:123%;object-position:22% top;
   mask-image:linear-gradient(#000 0 35%,transparent 40%)
 }
-.rally-welcome .rw-rival{
-  position:absolute;left:2%;bottom:42%;width:46%;height:46%;
-  display:grid;container-type:size;place-items:end center
+.rally-welcome.rw-duel .rw-podium{
+  display:grid;container-type:inline-size;grid-template-rows:auto minmax(0,1fr);gap:6px;margin-top:clamp(9px,2dvh,20px)
 }
-.rally-welcome.rw-duel .rw-car{width:80%;height:72%;inset:auto 1% 1% auto;object-position:center bottom}
+.rally-welcome .rw-rival{display:grid;container-type:size;place-items:center;height:clamp(42px,7dvh,66px)}
+.rally-welcome.rw-duel .rw-car{grid-row:2;inset:0;width:100%;height:100%;object-position:center}
 .rally-welcome.rw-duel .rw-facts{padding:0;border:0}
 .rally-welcome .rw-pick{min-width:0;width:100%;border:0;margin:0;padding:0}
 .rally-welcome .rw-pick legend{padding:0;margin:0 0 8px;font-weight:700}
@@ -184,16 +184,29 @@ body #playground-hub:has(>.rally-welcome){
   font:700 14px/1.15 'DM Sans',sans-serif;text-align:left;cursor:pointer;touch-action:manipulation
 }
 .rally-welcome .rw-field .club-icon{width:17px;height:17px}
-.rally-welcome .rw-field .prl-team{width:30px;height:30px}
-.rally-welcome .rw-field strong{display:block;font:italic 800 18px/1 'Barlow Condensed',sans-serif}
-.rally-welcome .rw-field small{font-size:12px;color:#bae8ff}
 .rally-welcome.rw-duel .rw-podium .rw-field{
-  left:auto;right:var(--gutter);bottom:64%;border-left:3px solid #f72b43;gap:4px;padding:5px 6px
+  position:relative;inset:auto;margin-inline:var(--gutter);display:grid;align-items:center;
+  grid-template-columns:auto 1fr auto clamp(60px,21cqi,104px) auto;gap:clamp(5px,1.8cqi,10px);
+  padding:6px 7px 6px 10px;border-left:3px solid #f72b43;
+  background:linear-gradient(105deg,#35142af5,#0a1425f5 45%,#1b344cf5)
 }
-@media(max-width:365px),(max-width:676px) and (orientation:landscape){
-  .rally-welcome.rw-duel .rw-field small{font-size:11px}
-  .rally-welcome.rw-duel .rw-field .prl-team{width:24px;height:24px}
-  .rally-welcome.rw-duel .rw-field .club-icon{width:14px;height:14px}
+.rally-welcome .rw-field .prl-team{width:clamp(32px,10cqi,48px);height:auto;aspect-ratio:1}
+.rally-welcome .rw-field strong{display:block;font:italic 800 clamp(19px,5.5cqi,25px)/1 'Barlow Condensed',sans-serif}
+.rally-welcome .rw-field small{font-size:clamp(12px,3.2cqi,14px);color:#bae8ff}
+.rally-welcome .rw-specs{display:grid;justify-items:end;gap:2px}
+.rally-welcome .rw-specs strong{font:700 clamp(16px,4.5cqi,20px)/1 'Barlow Condensed',sans-serif}
+.rally-welcome .rw-specs .car-rating{
+  padding:3px 5px 4px 9px;font:italic 800 17px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;
+  background:linear-gradient(105deg,var(--band) 0 10%,#080d20 11%);border-radius:3px;
+  box-shadow:inset 0 -2px var(--band);transform:skewX(-5deg)
+}
+@media(min-aspect-ratio:6/5) and (min-width:560px) and (max-height:510px){
+  #playground-form.rally-welcome.rw-duel{
+    --gutter:14px;display:grid;width:100%;grid-template-columns:55% 45%
+  }
+  .rally-welcome.rw-duel .rw-panel{align-self:center}
+  .rally-welcome.rw-duel .rw-pick button{font-size:clamp(16px,2.8vw,22px);gap:5px}
+  .rally-welcome.rw-duel .rw-panel p{font-size:14px}
 }
 .rally-welcome .rw-podium:has(.rw-profile) .rw-model{right:calc(var(--gutter) + 90px);min-height:44px;flex-wrap:wrap;gap:2px 8px}
 @media(max-width:360px){

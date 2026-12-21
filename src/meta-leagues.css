@@ -178,13 +178,28 @@ body .pilot-dialog :is(.pit-prize-stats b,.pit-prize-stats strong){font:italic 8
 body .pilot-dialog .pit-prize-stats b{color:var(--prl-sky)}
 body .pilot-dialog .pit-prize-stats .celebration-net{color:#ffd260;border-right:1px solid #ffffff40;padding-right:14px}
 body .pilot-dialog .pilot-opening .pit-award{background:linear-gradient(115deg,#103c76,#17233c);border:1px solid #327bba77}
-body .pilot-dialog button:is(.pilot-alt,[data-prize-result],[data-prize-garage]){width:100%;color:#e4e9ff;background:transparent;border:0;box-shadow:none;font-size:14px}
+body .pilot-dialog button:is(.pilot-alt,[data-prize-garage]){width:100%;color:#e4e9ff;background:transparent;border:0;box-shadow:none;font-size:14px}
 body dialog.pilot-dialog[open]:not(.finish-beat){border:1px solid #394057;background:var(--prl-carbon)}
 body dialog.pilot-dialog[data-kind=race][open]:not(.finish-beat){
  background:radial-gradient(ellipse 77% 31% at 50% 35%,#079dff 0%,#0638a2aa 47%,transparent 100%),
  linear-gradient(#051661,#071239 32%,#090c15 56%)
 }
 body .pilot-dialog[data-kind=race] .pilot-opening h2{font-size:clamp(39px,12vw,58px)!important;color:white;text-shadow:0 3px 0 #00185f,0 5px 15px #003ec5}
+body .pilot-dialog[data-kind=race] .pilot-opening button[data-prize-result]{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ width:min(100%,305px);min-height:44px;padding:5px 10px;margin:0 auto 4px;
+ color:#93eaff;background:#081f4dde;border:1px solid #4e9bc9;border-radius:7px;
+ font:750 14px/1.1 'DM Sans',sans-serif;text-transform:none
+}
+.pilot-opening button[data-prize-result]>:is(strong,span){display:flex;align-items:center;gap:5px}
+.pilot-opening button[data-prize-result]>strong{font:italic 800 21px/1 'Barlow Condensed',sans-serif;color:white;font-variant-numeric:tabular-nums}
+.pilot-opening button[data-prize-result]>span:only-child{margin:auto}
+.pilot-opening button[data-prize-result] .club-icon{width:18px;height:18px}
+.pilot-opening button[data-prize-result]:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(orientation:landscape) and (max-height:500px){
+ body dialog.pilot-dialog[data-kind=race]>.pilot-scroll{padding-top:6px}
+ body .pilot-dialog[data-kind=race] .pilot-opening h2{font-size:clamp(22px,8dvh,34px)!important;margin-block:3px 6px}
+}
 body .pilot-dialog[data-kind=race] [data-prize-art]{height:clamp(100px,18dvh,166px);margin:0 auto 7px}
 body .pilot-dialog .club-banner{border-radius:0;margin:-4px -8px 12px;padding:18px 15px;min-height:120px}
 body .pilot-dialog .club-banner .pilot-kicker{color:white;font:italic 800 16px/1 'Barlow Condensed',sans-serif}

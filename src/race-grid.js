@@ -1,7 +1,6 @@
 import {carLevel,loadout,raceGrade} from './car-progression.js';
 import {playerIdentity} from './player-banner.js';
-import {currentLevel} from './driver-journey.js';
-import {leagueById} from './economy-config.js';
+import {pilotLeague} from './driver-journey.js';
 import {rivalPilot} from './rival-identity.js';
 import {RaceSession} from './race.js';
 import {fitsRange} from './vehicle-regulations.js';
@@ -29,7 +28,7 @@ export function gridPilots(prepared,state={},rules={}){
   const level=borrowed?1:(rules.level??state?.levels?.[id]??1);
   const grades=rules.components??loadout(state??{},id).map(part=>part.grade);
   const player={id,name:driver.pilot||'Piloto',isPlayer:true,borrowed,slot:1,
-    team:driver.team,rank:driver.rank,league:state?.opened?.length?currentLevel(state):null,
+    team:driver.team,rank:driver.rank,league:pilotLeague(state,{isPlayer:true}),
     score:gridScore(vehicle,level,cap,grades,
       !borrowed&&settings.mode==='race'?resolveWorkshopKit(id):null)};
   if(settings.mode!=='race')return [player];
@@ -39,7 +38,7 @@ export function gridPilots(prepared,state={},rules={}){
     const v=r.drive.vehicle,pilot=rivalPilot(r.name);
     const rank=rivalLevel(v,raceRules.carCategory,level,cap,rules.final);
     return {name:r.name,id:v.id,paint:r.color,isPlayer:false,borrowed:false,slot:r.slot+1,
-      team:pilot.team,rank:null,league:leagueById(pilot.leagueId),score:gridScore(v,rank,cap)};
+      team:pilot.team,rank:null,league:pilotLeague(state,r),score:gridScore(v,rank,cap)};
   });
   const grid=[player,...rivals];
   return grid.length>2?grid.sort((a,b)=>a.slot-b.slot):grid;

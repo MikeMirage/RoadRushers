@@ -3,6 +3,7 @@ import {teamMark} from './team-liveries.js';
 import {duelShot,leagueCrest} from './league-art.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {clubIcon} from './club-ui.js';
+import {formatTime} from './physics.js';
 import {garageIcon} from './garage-icons.js';
 import {emblem} from './club-motion.js';
 import {renderWeekRoute} from './week-route-ui.js';
@@ -262,6 +263,18 @@ export function clubPass(league){
       launch('Ver inscripción · '+cost+' CR','data-club-setup')}
     ${!due&&cost<=s.credits?secondary('Entrenar gratis',training):''}
   </div>`;
+}
+
+// The report is a separate action from accepting the next race. Keep it
+// with the finish time, above the variable number of reward cards.
+export function prizeHeading(receipt,title,report){
+  const label=receipt.eventBonus?'Evento completado':receipt.rank&&receipt.finished?'Clasificación final':'';
+  const time=report?.complete&&Number.isFinite(report.totalTime)?formatTime(report.totalTime):null;
+  return `${label?badge(label):''}<h2 id="pilot-title">${esc(title)}</h2>
+    ${report?`<button type="button" data-prize-result>
+      ${time?`<strong>${clubIcon('timer')}<span class="sr-only">Tiempo </span>${time}</strong>`:''}
+      <span>Ver resultados ${clubIcon('caret-right')}</span>
+    </button>`:''}`;
 }
 
 export function prizeActions(league,m,r){

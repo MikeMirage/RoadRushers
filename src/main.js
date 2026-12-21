@@ -110,9 +110,9 @@ import './club-hub.css';
 import './driver-home.css';
 import './club-motion.css';
 import {mountCarCollection,updateCarChoice} from './race-setup-ui.js';
-import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeActions} from './driver-home.js';
+import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeHeading,prizeActions} from './driver-home.js';
 import {weekRace,prepareWeekRace} from './first-week.js';
-import {modelName,nextDrive,driverPlan,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
+import {modelName,nextDrive,driverPlan,pilotLeague,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
 import {animateReward,animateCurrencies} from './club-motion.js';
 import './club-workshop.css';
 import './club-setup.css';
@@ -633,18 +633,14 @@ function showClubPrize(r){
   const title=reached?'¡Liga '+reached.name+' abierta!':p.title;
   const art=r.leagues?.length||r.rank===1||r.position===1||r.license;
   const d=openPilot(`<div class="pilot-opening">
-    <span class="pilot-kicker">${r.eventBonus?'Evento completado':r.rank&&r.finished?'Clasificación final':'Resultado'}</span>
-    <h2 id="pilot-title"></h2>
-    ${activeReport?.complete?`<strong>Tiempo · ${formatTime(activeReport.totalTime)}</strong>`:''}
+    ${prizeHeading(r,title,activeReport)}
     <div data-prize-art></div>
     <div data-prize-cards>${p.body}</div>
     ${r.eventBonus?'<p>Incluye +'+r.eventBonus+' CR de la invitación.</p>':''}
     ${r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes===1?'<p class="award-source">Incluye 4 cartas de bienvenida</p>':
       r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes%5===0?'<p class="award-source">Incluye 4 cartas de la caja de paddock</p>':''}
     ${prizeActions(league,m,r)}
-    <button type="button" data-prize-result>Ver resultados</button>
   </div>`,{kind:'race',before:r.balanceAfter-r.credits});
-  d.querySelector('h2').textContent=title;
   if(!art)d.querySelector('[data-prize-art]').style.height='68px';
   d.dataset.place=String(r.rank||r.position||'');
   presentPrize(d,r,reached?'league':art?'cup':'coin');
@@ -2184,6 +2180,8 @@ function calculateRanking(report){
 async function showTimingResults(complete){
   if(resultsSettling)return;resultsSettling=true;
   const totalTime=race?(race.player.finishTime??race.elapsed):laps.elapsed;if(totalTime<=0){resultsSettling=false;return;}
+  // A new league can open on this finish. Keep the identity from the start grid.
+  const startingProfile=leagueAttempt?league.state:null;
   const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
   const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
   const records=practiceSection||developerRun?new RaceRecords(null):resultRecords;
@@ -2201,6 +2199,7 @@ async function showTimingResults(complete){
       :run?.eventId===eventId?run?.scores:league.state.cups[eventId]?.scores;
     if(scores&&racers.every(p=>Number.isFinite(scores[p.id])))activeReport.scores={...scores};
   }
+  if(startingProfile)for(const p of activeReport.racers)p.leagueName=pilotLeague(startingProfile,p)?.name;
   resultsSettling=false;
   finishedTime=totalTime;best=activeReport.personalBest;$('best-time').textContent=formatTime(best);
   $('result-content').classList.remove('race-result-modal');$('result-content').classList.add('session-result-modal');
