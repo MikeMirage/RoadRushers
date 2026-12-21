@@ -11,8 +11,8 @@ export function chooseAR(garage,signal,notify,audio){
   dialog.className='bay-ar-menu';
   dialog.setAttribute('aria-labelledby','ar-heading');
   dialog.innerHTML=`<button class="ar-close" aria-label="Cerrar">×</button>
-    <small>REALIDAD AUMENTADA</small><h2 id="ar-heading">Tu taller en la mesa</h2>
-    <p>Toca la imagen para fijar el garaje en pantalla. Pellizca para ajustar el tamaño. Pulsa Seguir para moverte alrededor de una mesa con textura y buena luz.</p>
+    <small>REALIDAD AUMENTADA</small><h2 id="ar-heading">Tu coche en la mesa</h2>
+    <p>Toca la imagen para fijar el coche en pantalla. Pellizca para ajustar el tamaño. Pulsa Seguir para moverte alrededor de una mesa con textura y buena luz.</p>
     <button class="ar-live">Abrir cámara del taller</button>
     <p class="ar-help" role="status">Seguimiento experimental. La cámara y el movimiento se procesan en este dispositivo. Sin micrófono.</p>
     <button class="ar-port">Maqueta de Pollença · Stelva QV</button>`;
@@ -72,7 +72,7 @@ function liveCamera(garage,video,signal,notify,audio){
   const events=new AbortController(),on=(node,event,fn)=>node.addEventListener(event,fn,{signal:events.signal});
   const panel=document.createElement('div');
   panel.className='bay-tracking';
-  panel.innerHTML='<button aria-label="Recentrar el garaje">◎</button><button class="bay-pin">Seguir</button><span role="status"></span><button aria-label="Salir de AR">Salir AR</button>';
+  panel.innerHTML='<button aria-label="Recentrar el coche">◎</button><button class="bay-pin">Seguir</button><span role="status"></span><button aria-label="Salir de AR">Salir AR</button>';
   const output=panel.querySelector('span');
   const surface=document.createElement('div');
   surface.className='bay-surface';
@@ -232,5 +232,5 @@ function liveCamera(garage,video,signal,notify,audio){
   on(window,'pagehide',close);
   on(document,'visibilitychange',()=>{if(document.hidden)close();});
   on(stream.getVideoTracks()[0],'ended',()=>{close();notify('La cámara se ha desconectado.');});
-  return {update,close,frame:captures.frame,serviceStarted:captures.serviceStarted,get bare(){return captures.bare;}};
+  return {update,close,frame:captures.frame,serviceStarted:captures.serviceStarted};
 }

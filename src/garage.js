@@ -819,7 +819,7 @@ export class GarageView {
       this.illuminate(dark,enabled,245,lap?.state);
       const selected=this.presentation==='garage'&&enabled&&!this.film.active&&car===serviceCar;
       const bay=selected?{dust:100*(this.wash?.floor??this.readDust(this.selectedId))}:this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined;
-      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state,!!this.live,this.live?.bare,this.service?.root);
+      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state,!!this.live,this.service?.root);
     }
     try{
       if(this.showroom){

@@ -199,7 +199,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
   const dusk={value:0}
   let revision=0
   const group=(parent,angle=0)=>{const g=new T.Group();g.rotation.y=angle;parent.add(g);return g}
-  const crew=[],islands=[],walls=[],tableWalls=[]
+  const crew=[],islands=[]
   const lamp=new T.MeshBasicMaterial({color:'#ffecd0'}),lit=new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
   // Tinted, depth-tested glazing. The valley seen through it has its own
   // depth, so the mullions remain nearer the lens than the mountains.
@@ -493,7 +493,6 @@ export function createHangar(scene,renderer,{contact=false}={}){
       merged.receiveShadow=false;batch.add(merged)
       pieces.forEach(p=>p.dispose())
     }
-    walls.push(wall)
     props.length=0
   }
   // Small mirrored glints on the polished surface. Derive the front
@@ -597,7 +596,6 @@ export function createHangar(scene,renderer,{contact=false}={}){
       const a=createCharacter(profile)
       a.root.scale.multiplyScalar(1.03)
       a.root.position.set(x,0,z);a.root.rotation.y=yaw
-      a.root.traverse(o=>{o.userData.onTable=true})
       stage.add(a.root);crew.push(a)
     }
   }
@@ -610,39 +608,6 @@ export function createHangar(scene,renderer,{contact=false}={}){
   }
   const soles=new T.Mesh(mergeGeometries(serviceShadows),shade)
   stage.add(soles);serviceShadows.forEach(g=>g.dispose())
-  // The AR cutaway shares the wall batches and signs, but keeps the
-  // free-standing tools, mechanics and vehicle at their original scale.
-  let plinth
-  function tableFloor(table){
-    if(table&&!plinth){
-      plinth=new T.Group()
-      const deck=floor.clone()
-      deck.geometry=new T.PlaneGeometry(13.2,13.2)
-      const uv=deck.geometry.attributes.uv
-      for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*13.2/20.14,.5+(uv.getY(i)-.5)*13.2/20.14)
-      const edge=new T.Mesh(new RoundedBoxGeometry(13.26,.29,13.26,1,.055),new T.MeshStandardMaterial({color:teal}))
-      edge.position.y=-.18
-      deck.userData.onTable=edge.userData.onTable=true
-      plinth.add(deck,edge)
-      const glass=new T.MeshStandardMaterial({color:0x79a9bd,roughness:.29,metalness:.28})
-      for(const wall of walls){
-        const side=group(plinth,wall.rotation.y)
-        side.scale.setScalar(.655)
-        for(const part of wall.children){
-          if(!part.isMesh)continue
-          const copy=part.clone(false)
-          if(part.material===clerestory)copy.material=glass
-          copy.userData.onTable=true
-          side.add(copy)
-        }
-        tableWalls.push(side)
-      }
-      stage.add(plinth)
-    }
-    if(plinth)plinth.visible=table
-  }
-  soles.userData.onTable=true
-  for(const {node} of islands)node.traverse(o=>{o.userData.onTable=true})
   // The transparent shadow receiver lives in the car scene. Bring the
   // tools and resting team into that same light pass for an open table.
   let tabletop
@@ -652,34 +617,44 @@ export function createHangar(scene,renderer,{contact=false}={}){
       const root=new T.Group()
       root.name='AR · Herramientas'
       scene.add(root)
-      const benches=islands.map(({node})=>{
-        const pivot=group(root,node.parent.rotation.y)
-        const copy=node.clone()
-        copy.visible=true
-        copy.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true})
-        pivot.add(copy)
-        return pivot
+      // A single portable tool cart, independent of the workshop fixtures.
+      const kit=new T.Group()
+      cabinet(kit,0,0,'#e3a034')
+      for(let i=0;i<4;i++)tube(kit,alloy,-.3+i*.085,.92,-.13,.034,.067)
+      block(kit,steel,.11,.909,.04,.39,.042,.054,.012)
+      block(kit,red,.235,.909,.04,.177,.045,.068,.018)
+      tube(kit,alloy,-.105,.909,.04,.064,.045)
+      const parts=props.splice(0).map(o=>{
+        o.updateMatrix()
+        const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry
+        if(g!==o.geometry)o.geometry.dispose()
+        return g.applyMatrix4(o.matrix)
       })
+      const cart=new T.Mesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.65}))
+      parts.forEach(g=>g.dispose())
+      cart.position.set(-3.32,0,-.8)
+      cart.rotation.y=1.1
+      cart.castShadow=cart.receiveShadow=true
+      root.add(cart)
       // Contact patches soften the projected shadow at the tyres and boots.
       // They remain available when the device has disabled shadow maps.
       const patch=new T.PlaneGeometry(1,1).rotateX(-pi/2)
       const ink=new T.MeshBasicMaterial({color:0x091122,transparent:true,opacity:.54,
         depthWrite:false,map:radial})
-      const spots=Array.from({length:5},(_,i)=>{
+      const spots=Array.from({length:6},(_,i)=>{
         const o=new T.Mesh(patch,ink)
         o.scale.set(i ? .98 : 3.4,1,i ? .83 : 5.1)
         o.position.y=-.009
         root.add(o)
         return o
       })
-      tabletop={root,benches,spots,patch,ink}
+      tabletop={root,cart,spots,patch,ink}
     }
-    const {root,benches,spots}=tabletop
+    const {root,cart,spots}=tabletop
     root.visible=on
     const parent=on?root:stage
     for(const a of crew)if(a.root.parent!==parent)parent.add(a.root)
     if(!on)return
-    benches.forEach((o,i)=>{o.visible=islands[i].node.visible})
     let i=1
     function contactAt(o){
       if(!o.visible||i>=spots.length)return
@@ -688,6 +663,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
       patch.position.y=-.009
       patch.visible=true
     }
+    contactAt(cart)
     if(service)for(const o of service.children){
       if(o.name==='PRL_Crew')contactAt(o)
     }
@@ -698,15 +674,10 @@ export function createHangar(scene,renderer,{contact=false}={}){
   let previous=-10,circuit,port
   return {
     suit,
-    update(camera,enabled,assist,t,night=false,car=null,settings,motion,table=false,bare=false,service=null){
-      if(!bare)openTable(false)
-      if(!!stage.userData.table!==table){
-        tableFloor(table)
-        stage.userData.table=table
-        revision++
-      }
+    update(camera,enabled,assist,t,night=false,car=null,settings,motion,table=false,service=null){
+      if(!table||!enabled)openTable(false)
       const onTrack=!!motion
-      if(dirt.update(enabled&&!onTrack?car:null,(settings?.dust??0)*.01,night))revision++
+      if(dirt.update(enabled&&!onTrack&&!table?car:null,(settings?.dust??0)*.01,night))revision++
       const drift=motion?motion.distance/32:settings?.sweep?t*.16:0
       car?.reflection?.value.set(drift,Math.cos(motion?.yaw||0),night?1:0,Math.sqrt((settings?.gleam??23)/23))
       if(!enabled){
@@ -735,9 +706,11 @@ export function createHangar(scene,renderer,{contact=false}={}){
         const lamp=car.materials.Faros
         lamp.emissiveIntensity=Math.max(lamp.emissiveIntensity,1.25)
       }
-      if(night)afterHours.glints.project(car,settings?.glow,motion?.chill&&motion.shot===14)
+      if(table)afterHours?.glints.hide()
+      else if(night)afterHours.glints.project(car,settings?.glow,motion?.chill&&motion.shot===14)
       const glow=motion?.chill&&motion.shot===14?10:onTrack?(settings?.glow??58)*.68:settings?.glow
-      air.update(camera,car,t,night,glow,onTrack?0:settings?.motes,renderer.getPixelRatio())
+      if(table)air.hide()
+      else air.update(camera,car,t,night,glow,onTrack?0:settings?.motes,renderer.getPixelRatio())
       if(onTrack){
         view.update(camera,night,car,motion.chill?motion.time:motion.distance,false,motion.chill?10:settings?.tilt??43,{...motion,shot:motion.shot+(motion.chill?7:0),root:set.root})
         return
@@ -747,32 +720,24 @@ export function createHangar(scene,renderer,{contact=false}={}){
       rafters.visible=camera.position.y<7.21
       // Cull the near island before a low-angle orbit could put it
       // between the lens and the car. The distant architecture stays put.
-      if(table){
-        const distance=Math.hypot(camera.position.x,camera.position.z)
-        for(const side of tableWalls){
-          const a=side.rotation.y
-          const facing=camera.position.x*Math.sin(a)+camera.position.z*Math.cos(a)
-          // Hysteresis keeps a side wall from flickering as the phone jitters.
-          side.visible=facing>distance*(side.visible?.04:.12)
-        }
-      }
       const toward=dir.x+dir.z
       for(const {node,side} of islands)node.visible=toward*side>-.48||dir.y<-.82
-      soles.visible=crew.length>0&&!assist&&islands[0].node.visible
+      soles.visible=crew.length>0&&!assist&&(table||islands[0].node.visible)
       for(const a of crew)a.root.visible=soles.visible
       if(soles.visible&&(t-previous>1/15||t<previous)){
         crew.forEach((a,j)=>a.pose(j===0?'lights':j===1?'idle':'tool',t*.456+j*.74,.46))
         previous=t;revision++
       }
-      if(bare){
+      if(table){
         openTable(true,service)
         view.hide()
         return
       }
-      view.update(camera,night,car,revision,assist,table?0:settings?.tilt)
+      view.update(camera,night,car,revision,assist,settings?.tilt)
     },
     dispose(){
       tabletop?.root.removeFromParent()
+      tabletop?.cart.geometry.dispose();tabletop?.cart.material.dispose()
       tabletop?.patch.dispose();tabletop?.ink.dispose()
       dirt.dispose();release();circuit?.dispose();port?.dispose();air.dispose();view.dispose();outside.dispose();stage.removeFromParent()
       stage.traverse(o=>{if(o.isMesh)o.geometry.dispose()})

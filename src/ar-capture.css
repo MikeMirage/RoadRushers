@@ -22,7 +22,6 @@ body:has(#garage-content.ar-auto) dialog.fit-show::backdrop{background:none}
 }
 #garage-content .ar-camera button[hidden],.ar-take [hidden]{display:none!important}
 #garage-content .ar-camera button:disabled{opacity:.45}
-#garage-content .ar-camera button[aria-pressed=true]{color:#101928;background:#cefa54}
 .ar-top,.ar-crew,.ar-shutters{display:flex;align-items:center;justify-content:center;gap:8px}
 .ar-top{width:min(100%,460px);justify-content:space-between}
 .ar-bottom{display:grid;justify-items:center;gap:8px}

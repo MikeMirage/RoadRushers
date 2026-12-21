@@ -89,7 +89,6 @@ export function captureTools(garage,panel,surface,audio,notify){
   ui.innerHTML=`<div class="ar-top">
       <button data-ar="back" aria-label="Volver al garaje">‹ Garaje</button>
       <button data-ar="pin">Seguir</button>
-      <button data-ar="table" aria-pressed="false">Solo mesa</button>
       <button data-ar="hide">Ocultar</button>
     </div>
     <div class="ar-bottom">
@@ -112,7 +111,7 @@ export function captureTools(garage,panel,surface,audio,notify){
   panel.lastChild.before(open);
   const hint=ui.querySelector('.ar-hint'),timer=button('video').querySelector('span');
   const supported=!!movieFormat();
-  let active=false,bare=false,armed=false,auto=false,preview=null,clean=false;
+  let active=false,armed=false,auto=false,preview=null,clean=false;
   let pending=false,started=0,recording,photo=false,closing=false,finishing=false;
   function show(){
     clean=false;
@@ -137,11 +136,6 @@ export function captureTools(garage,panel,surface,audio,notify){
   button('hide').onclick=()=>{
     clean=true;
     ui.classList.add('ar-hidden');
-  };
-  button('table').onclick=()=>{
-    bare=!bare;
-    button('table').setAttribute('aria-pressed',String(bare));
-    button('table').textContent=bare?'Ver taller':'Solo mesa';
   };
   button('photo').onclick=()=>{photo=true;};
   button('arm').onclick=()=>{
@@ -226,7 +220,6 @@ export function captureTools(garage,panel,surface,audio,notify){
   window.addEventListener('keydown',escape,true);
   return {
     frame,
-    get bare(){return bare;},
     serviceStarted(){
       if(!armed)return;
       arm(false);
