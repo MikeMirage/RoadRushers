@@ -18,7 +18,7 @@ const mix=T.MathUtils.lerp
 // Start/end yaw, pitch, camera distance and frame width, then aim height.
 const coastShots=[
   [-74,-50,2,-2,6.1,7,10.1,8.1,1.62],
-  [49,67,33,3,15.6,5.7,16,5.4,.91],
+  [55,67,25.5,3,12.6,5.7,11.9,5.6,.91],
   [61,94,11,4,2.8,2.3,1.85,1.36,.42],
   [119,141,17,10,9.5,7,9.4,6.9,1.13],
   [-146,-171,10,5,9,7,9,7,.87],       // Ascent
@@ -102,13 +102,16 @@ export class CarFilm {
         pitch+=8*crane
         width+=9*crane
       }
+      // See the two kayaks between the lamps before dropping to wheel
+      // height. Leave enough room for the longer cars as the lens closes.
+      if(shot===1)width=mix(g,Math.max(i,2.54*length),t)
       if(shot===7)yaw=mix(a,b,p)
       if(shot===16)distance=mix(e,f,p)
       vertical=width*.56
       if(shot===2)target.set(o.axle+o.width*.44,o.radius+.035,o.front+mix(.115,-.16,t))
       else{
         target.set(0,y*T.MathUtils.clamp(h/1.25,.88,1.17),0)
-        if(shot===1)target.y+=1.4*(1-t)
+        if(shot===1)target.y+=.97*(1-t)
         if(shot===5)target.set(0,y,4)
         if(shot===6)target.set(mix(.26,1.4,t),mix(1.04,2.05,t),0)
         if(shot===7)target.set(7.4,y,0)

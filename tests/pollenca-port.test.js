@@ -11,7 +11,7 @@ import {portFront} from '../src/formentor-port.js';
 
 const c=new Circuit(formentorCourse()),root=new T.Group();
 const kit=tramuntanaKit(c,root,'formentor');
-const u={skogTime:{value:0},isWind:{value:new T.Vector2()}};
+const u={nightMix:{value:0},skogTime:{value:0},isWind:{value:new T.Vector2()}};
 portFront(kit,plants(kit,u),u);
 root.updateMatrixWorld();
 const house=root.getObjectByName('formentor-pollença-llotja');
@@ -34,6 +34,31 @@ test('the harbour house faces the boats and has three actual recessed arches and
   const openings=y=>Array.from({length:370},(_,i)=>!hit(32+i,y)).filter(Boolean).length;
   assert.ok(openings(255)>210);
   assert.ok(openings(237)<5);
+});
+
+test('the porch keeps the night glow in its glazing and shares one indexed draw',()=>{
+  const {material,geometry}=house;
+  assert.equal(house.count,1);
+  assert.ok(geometry.index.array instanceof Uint16Array);
+  const attrs=Object.values(geometry.attributes);
+  const bytes=attrs.reduce((n,a)=>n+a.array.byteLength,geometry.index.array.byteLength);
+  assert.ok(bytes<1_200_000,'stay below the original non-indexed buffer size');
+  const shader={...T.ShaderLib.lambert,uniforms:{}};
+  material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.nightMix,u.nightMix);
+  const {position,lamplight}=geometry.attributes;
+  assert.equal(position.count,lamplight.count);
+  const matrix=new T.Matrix4(),p=new T.Vector3();
+  house.getMatrixAt(0,matrix);
+  let lower=0,upper=0;
+  for(let i=0;i<position.count;i++){
+    if(lamplight.getX(i)<.4)continue;
+    p.fromBufferAttribute(position,i).applyMatrix4(matrix);
+    assert.ok(p.x>11&&Math.abs(p.z-portHouseMetres)<1,'bright panes stay in the two central openings');
+    if(p.y<6)lower++;
+    else upper++;
+  }
+  assert.ok(lower>0&&upper>0);
 });
 
 test('the jetty and beach entrances are open and the paired harbour lights have a breakwater below them',()=>{

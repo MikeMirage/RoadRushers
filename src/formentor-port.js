@@ -168,7 +168,7 @@ export function portFront(kit,plant,u){
   types.palm[0]=datePalm();
   const b=kit.batch('port',{reach:234});
   for(let i=0;i<8;i++)if(i!==2)villa(b,37+i*19.39,i);
-  portHouse(kit,b);
+  portHouse(kit,b,u.nightMix);
   const moorings=waterFront(kit,b);
   const bathingArea=pollencaBeach(kit,u);
   for(const side of [-1,1]){
