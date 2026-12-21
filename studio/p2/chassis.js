@@ -136,7 +136,8 @@ export function installChassis(car,back,nose,batch,roof){
     box('Subchasis',steel,0,y+.048,a,rearBeam(a)?.278:compact?.707:.974,.076,.163,.014)
     if(!full){
       const halfTrack=a===z?o.rearAxle??axle:axle
-      rod('Semiejes',steel,[-halfTrack+.09,r,a],[halfTrack-.09,r,a],.044)
+      const hubY=o.wideKit&&a===z?o.rearRadius:r
+      rod('Semiejes',steel,[-halfTrack+.09,hubY,a],[halfTrack-.09,hubY,a],.044)
     }
     box('Diferencial',steel,0,diffY,a,.318,.218,.297,.067)
     if(full){
@@ -277,10 +278,10 @@ export function installChassis(car,back,nose,batch,roof){
   const inv=new T.Matrix4(),baseMatrix=new T.Matrix4(),direction=new V()
   function update(){
     g.updateMatrix();body.updateMatrix()
-    // The 992 has less spare travel above the tyres. Its bump stops arrest
+    // Tight wheel openings need bump stops that arrest
     // the visible shell before the turned shoulder breaks through the wing.
     // Hub positions, ground contact and driving input are left intact.
-    if(o.id==='c992'||o.street==='paddock'&&!o.formula){
+    if(o.wideKit||o.id==='c992'||o.street==='paddock'&&!o.formula){
       inv.copy(body.matrix).invert()
       let excess=0
       for(const {pivot,front} of wheels){

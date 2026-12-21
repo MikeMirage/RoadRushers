@@ -15,7 +15,8 @@ export function bodyImpact(hit){
 const damageAt=strength=>clamp((strength-.29)/.71)**1.55;
 
 export function accumulateDamage(car,hit){
-  const amount=damageAt(hit.strength);
+  const scale=car.homologated?1:car.vehicle.damageScale??1;
+  const amount=damageAt(hit.strength)*scale;
   if(!(amount>0))return car.wear;
   const v=car.vehicle,dx=hit.x-car.x,dz=hit.z-car.z;
   const sn=Math.sin(car.heading),cs=Math.cos(car.heading);
@@ -34,7 +35,7 @@ export function accumulateDamage(car,hit){
     if(lateral>.55&&lateral>end*.93){
       add(wheelZones[(z<0?2:0)+(x>0?1:0)],amount);
     }else if(end>.24){
-      const leak=damageAt(bodyImpact(hit));
+      const leak=damageAt(bodyImpact(hit))*scale;
       // A substantial new hit can vent a saturated panel again. A scrape
       // or an impact on another panel must not restart the plume.
       const vent=(zone,value)=>{

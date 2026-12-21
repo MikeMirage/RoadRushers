@@ -428,3 +428,9 @@ test('upgrade shots use separate stations and restore ride height and wheels whe
     assert.ok(car.wheels.every(w=>w.pivot.visible));
   }
 });
+
+test('Switching only the Silver kit print calls the paint crew',()=>{
+  const current={bodykit:3,aeroPrint:1};
+  assert.equal(serviceFor(current,{...current,aeroPrint:2},'bodykit'),'paint');
+  assert.equal(serviceFor(current,{bodykit:2,aeroPrint:0},'bodykit'),'lights');
+});

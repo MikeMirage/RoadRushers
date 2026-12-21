@@ -132,13 +132,14 @@ diff --git a/src/economy-config.js b/src/economy-config.js
 index 7bd35df..d32df47 100644
 --- a/src/economy-config.js
 +++ b/src/economy-config.js
-@@ -64,4 +64,6 @@ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
+@@ -49,5 +49,7 @@ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
   const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed*(1+tune.speed/100),
    grip:vehicle.grip*(1+boost(2)+tune.grip/100),response:vehicle.response*steer};
 + // Keep the short-ratio torque separate from continuous engine power.
 + if(boost(1))v.launchBoost=boost(1);
-  if(tune.tyres&&kit.tires)v.tyres=tune.tyres;
-  if(tune.braking)v.brakePower=1+tune.braking/100;
+  if(tune.protection)v.damageScale=1-tune.protection/100;
+  if(tune.nitro&&allowsPart(vehicle.model,'nitro',vehicle.id)&&vehicle.powertrain?.engine!=='EV')v.nitro=tune.nitro/100;
+  if(tune.saving)v.acceleration/=1-tune.saving/100;
 diff --git a/src/main.js b/src/main.js
 index 6489410..2f43d63 100644
 --- a/src/main.js
@@ -665,7 +666,7 @@ index e4fbcba..06def9d 100644
 +    this.proEngine=proEngine(circuit,this.vehicle);
 +    this.transmission=new AutoBox(this.proEngine?.powertrain??this.vehicle.powertrain);
      this.stopHold=0;this.reversing=false;
-     this.contactPulse=null;this.pulseCooldown=0;this.contactSlip=0;
+     this.slideTime=this.burst=this.cooldown=0;
 @@ -194,4 +222,12 @@ class RaceDrive extends DriveModel {
    }
    stepVehicle(dt,input,surface,weather,pace,brake,throttle){

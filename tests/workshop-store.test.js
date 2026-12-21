@@ -234,3 +234,67 @@ test('optional hardware, packs and alternative tyres have explicit prices',async
   assert.equal(league.state.credits,600);
   assert.equal(quote('wing',2).cards,4);
 });
+
+test('Silver S15 wide kit includes both prints, preserves the saved skin and charges once',async t=>{
+  const {league,storage}=profile(t),id='fairwind';
+  league.transaction(s=>{s.owned.push(id);s.cards[id]=30;});
+  storage.setItem(keyFor(id),JSON.stringify({model:'s15',skin:'s15-golden-buddha'}));
+  const select=(grade,print)=>quotePart(league,id,resolveWorkshopKit(id),{},'bodykit',grade,print);
+  const original=league.state.credits,kit=select(3,1);
+  assert.equal(kit.price,140);
+  assert.equal(resolveWorkshopKit(id).aeroPrint,0);
+  await installPart(league,kit);
+  assert.equal(resolveWorkshopKit(id).aeroPrint,1);
+  for(const print of [2,0,1]){
+    const next=select(3,print);
+    assert.equal(next.price+next.cards,0);
+    await installPart(league,next);
+    assert.equal(resolveWorkshopKit(id).aeroPrint,print);
+  }
+  await installPart(league,select(0,2));
+  assert.equal(resolveWorkshopKit(id).aeroPrint,0);
+  assert.equal(resolveWorkshopKit(id).skin,'s15-golden-buddha');
+  assert.equal(league.state.credits,original-140);
+  assert.equal(league.state.cards[id],30-kit.cards);
+});
+
+test('Silver PRL-ART switches and restores the original setup without charging',async t=>{
+  const {league,storage,quote}=profile(t),id='fairwind';
+  league.transaction(s=>{s.owned.push(id);s.cards[id]=30;});
+  storage.setItem(keyFor(id),JSON.stringify({model:'s15',skin:'s15-golden-buddha',turbo:2,engine:1,bodykit:3,aeroPrint:2}));
+  const base=resolveWorkshopKit(id),credits=league.state.credits;
+  for(const art of [1,2,0]){
+    const q=quote('art',art,id);
+    assert.equal(q.price+q.cards,0);
+    await installPart(league,q);
+    assert.deepEqual(resolveWorkshopKit(id),{...base,art});
+    assert.equal(league.state.credits,credits);
+  }
+  assert.throws(()=>quote('art',1,'coda'));
+});
+
+test('personal windscreen is free and isolated from equipment, wallet and art',async t=>{
+  const {league,quote}=profile(t),id='fairwind';
+  league.transaction(s=>{s.owned.push(id);s.cards[id]=8;});
+  await installPart(league,quote('art',1,id));
+  const before=resolveWorkshopKit(id),credits=league.state.credits;
+  const settings={visorMode:1,visorPilot:'Miquel',visorBadge:'Toro',visorBand:'#101010',visorInk:'#eeeeee',visorAccent:'#ff9933'};
+  await installPart(league,quote('visor',{...settings,turbo:3,art:2},id));
+  assert.deepEqual(resolveWorkshopKit(id),{...before,...settings});
+  assert.equal(league.state.credits,credits);
+  assert.equal(league.state.cards[id],8);
+  assert.equal(quote('visor',settings,id).applied,true);
+});
+
+test('new workshop upgrades use credits and return to installed choices for free',async t=>{
+  const {league,quote}=profile(t);
+  league.transaction(s=>{s.credits=5000;});
+  for(const key of ['nitro','cage','lightening','lacquer','sticker','wheelArt','lensTint','stopLed']){
+    const q=quote(key,1);
+    assert.ok(q.price>0);
+    assert.equal(q.cards,0);
+    await installPart(league,q);
+    await installPart(league,quote(key,0));
+    assert.equal(quote(key,1).price,0);
+  }
+});

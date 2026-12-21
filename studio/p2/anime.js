@@ -195,6 +195,31 @@ function snowRunningGear(car){
   }
 }
 
+// Apply on the painted panels before dust, snow and foam. View-dependent
+// pigment follows the real surface normal. Stickers stay in local metres.
+function specialFinish(coat,sticker){
+  const pigment=[
+    '',
+    'float f=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight=mix(outgoingLight,outgoingLight*.38+vec3(.18,.28,.33)*(1.+cos(7.*f+vec3(.6,3.8,2.1))),.74);',
+    'vec2 weave=vec2(vCar.x+vCar.z,vCar.y+.46*vCar.z)*88.; float thread=mod(dot(floor(weave),vec2(1.)),2.); outgoingLight=outgoingLight*.19+vec3(.028+.042*thread*(1.-smoothstep(.2,1.,length(fwidth(weave)))));',
+    'float phase=dot(normal,normalize(vViewPosition))*13.+vCar.y*8.+vCar.z*4.; outgoingLight=outgoingLight*.58+vec3(.27)*(1.+cos(phase+vec3(0.,2.094,4.189)));',
+    ''
+  ][coat]||''
+  const mark=[
+    '',
+    'float d=p.x+1.24*p.y; mask=step(abs(d-.128*sign(p.y)),.13)*step(abs(p.y),.24);',
+    'float d=abs(p.x+.34*p.y); mask=step(.045,d)*step(d,.15)*step(abs(p.y),.31);',
+    'mask=step(abs(p.x),.405)*step(abs(p.y),.162)*mod(dot(floor(p/.081),vec2(1.)),2.);'
+  ][sticker]
+  return pigment+(mark?`
+    if(abs(vCar.x)>.53){
+      vec2 p=vec2(vCar.z*sign(vCar.x),vCar.y-uBodyH*.407);
+      float mask=0.;
+      ${mark}
+      outgoingLight=mix(outgoingLight,vec3(.91,.935,.96),.93*mask);
+    }`:'')
+}
+
 export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=true}={}){
   const cel=style.cel,rim=style.anime&&!garage
   if(!cel&&!rim)return
@@ -216,7 +241,11 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
     const before=mat.onBeforeCompile,cache=mat.customProgramCacheKey(),glass=mat===m.Cristal
     mat.userData.carAnime=true
     const frost=weathering&&!glass
-    mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')+(frost?'-winter':'')
+    const paint=mat===m.Esmalte&&!car.art
+    const coat=paint&&car.kit?.lacquer||0,sticker=paint&&car.kit?.sticker||0
+    if(coat===4){mat.roughness=.91;mat.metalness=.025;if(mat.isMeshPhysicalMaterial)mat.clearcoat=.025}
+    if(coat&&coat!==4){mat.roughness=.23;mat.metalness=.41}
+    mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')+(frost?'-winter':'')+'-paint-'+coat+'-'+sticker
     mat.onBeforeCompile=function(shader,renderer){
       before.call(this,shader,renderer)
       Object.assign(shader.uniforms,uniforms)
@@ -248,6 +277,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
           const float uCrack=0., uDamage=0.;
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
           ${cel?celLayer(glass):''}
+          ${specialFinish(coat,sticker)}
           ${glass?'':dustLayer}
           ${frost?`if(uSnow>0.){
             float h=vCar.y/max(uBodyH,.1);

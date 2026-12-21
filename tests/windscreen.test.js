@@ -92,3 +92,15 @@ test('every windshield reads left to right from the front and is visible above t
     car.root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
   }
 })
+
+test('badge alone works on both art cars and private designs never reach rivals',t=>{
+  memory(t)
+  assert.deepEqual(visorSettings({visorBadge:'<img>',visorInk:'red',visorBand:'#abcd',visorAccent:45}),visorSettings())
+  for(const art of [1,2])for(const quality of ['garage','race','rival']){
+    const model=buildVehicle({id:'s15',name:'Silver S15',color:'#fff'},{quality,previewKit:{art,visorBadge:'team',visorBand:'#101010'}})
+    try{
+      assert.equal(Boolean(model.materials.Parasol),quality!=='rival')
+      assert.equal(model.kit.visorBadge,quality==='rival'?'':'team')
+    }finally{model.dispose()}
+  }
+})

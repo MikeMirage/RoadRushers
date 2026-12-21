@@ -1,3 +1,4 @@
+import {visorSettings} from '../studio/p2/windscreen.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -213,6 +214,10 @@ function finishes(model,car,colors,basePaint) {
   model.setCustomization=patch=>{
     const {texture,...values}=patch;
     Object.assign(cfg,values);
+    if(car.art){
+      Object.assign(model.group.userData.customization,cfg);
+      return;
+    }
     const paint=m.paint;
     paint.color.set(cfg.color);m.secondary.color.set(cfg.secondary);
     m.rims.color.set(cfg.rimColor);m.glass.color.set(cfg.glass);
@@ -278,7 +283,7 @@ function refitWheels(model,car,kit) {
 export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,previewKit}={}) {
   const slot=catalogSlot(vehicle.id),kit=previewKit?validateKit(slot.model,previewKit,slot.id):resolveWorkshopKit(slot.id);
   // Rivals may share a local player's model, never their personal inscription.
-  if(quality==='rival')Object.assign(kit,{visorMode:0,visorPilot:'',visorTeam:''});
+  if(quality==='rival')Object.assign(kit,visorSettings());
   const colors=palette(slot.model,kit);
   const car=customCar(slot.model,kit,{service:quality==='garage'});
   const {root,body,opt,wheels}=car;
@@ -335,6 +340,13 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       for(const m of new Set(Object.values(materials)))m.dispose();
     }
   };
+  if(car.art){
+    model.brakeRearZ=car.stops[0][2]*size;
+    for(const [i,key] of ['exhaust-left','exhaust-right'].entries()){
+      const outlet=car.power.outlets[i]??car.power.outlets[0];
+      model.sockets[key].position.copy(outlet.position).multiplyScalar(size);
+    }
+  }
   finishes(model,car,colors,{onBeforeCompile,customProgramCacheKey});
   root.updateMatrixWorld(true);
   return model;

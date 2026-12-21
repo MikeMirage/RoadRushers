@@ -4,6 +4,20 @@ export const silvia={
   accent:'#aa713b',rim:'#c28a4b',radius:.373,width:.258,axle:.837,
   front:1.218,rear:-1.181,arch:.433,h:1.375,base:.143
 }
+// Per-build dimensions. Keep the stock catalog and longitudinal hardpoints
+// untouched, with the same physical contact height for every tyre option.
+export function silverStance(level){
+  const stance=[
+    null,
+    [.878,.282,.921,.335,.418],
+    [.897,.299,.952,.36,.437],
+    [.923,.317,1.005,.412,.472]
+  ][level]
+  if(!stance)return silvia
+  const [axle,width,rearAxle,rearWidth,rearRadius]=stance
+  return {...silvia,axle,width,rearAxle,rearWidth,rearRadius,rearArch:rearRadius+.054,
+    wideKit:level}
+}
 // The preview has a private id and a copy of the current FR settings.
 // It never enters the ordered race grid or the unlock table.
 export const silviaTrial=fr=>({...fr,id:silvia.id,model:silvia.id,name:silvia.name,
