@@ -96,6 +96,37 @@ test('the crane, orbit, night and both phone orientations preserve the workshop'
   assert.equal(room.children.length,0)
 })
 
+test('the reverse shot frames both kayaks before tracking even the longest car',()=>{
+  const set=createPollenca(new T.Group())
+  const pair=set.root.getObjectByName('pollenca-caiacs')
+  const pos=pair.geometry.attributes.position
+  const v=new T.Vector3()
+  try{
+    for(const id of ['p1','tempesta','raptor']){
+      const car=customCar(id,validateKit(id,{}))
+      const film=Object.assign(new CarFilm(),{active:true,paused:true,location:'pollenca'})
+      for(const t of [4.21,4.74,5.2,6.79]){
+        film.time=t
+        const lap=film.advance(car,0)
+        set.drive(lap.state)
+        set.root.updateMatrixWorld(true)
+        for(const aspect of [320/640,844/390,16/9]){
+          const camera=film.update(car,aspect)
+          if(t<5.3)for(let i=0;i<pos.count;i++){
+            v.fromBufferAttribute(pos,i).applyMatrix4(pair.matrixWorld).project(camera)
+            assert.ok(Math.abs(v.x)<.96&&v.y>0&&v.y<.94&&v.z<1,'both kayaks above the car')
+          }
+          for(const x of [-car.opt.axle,car.opt.axle])for(const z of [car.plateMount.z,-car.plateMount.z]){
+            v.set(x,.4,z).applyMatrix4(car.body.matrixWorld).project(camera)
+            assert.ok(Math.abs(v.x)<.95&&Math.abs(v.y)<.92&&v.z<1,'room for both bumpers')
+          }
+        }
+        lap.restore()
+      }
+    }
+  }finally{set.dispose()}
+})
+
 test('the driver waits before the stripes until both walkers clear the road',()=>{
   const stopped=journeyPose(stopAt)
   assert.ok(stopped.z-2.6>48+1.63)
