@@ -252,9 +252,7 @@ export class GarageView {
     this.controls.autoRotateSpeed=-1.65;
     this.controls.addEventListener('start',()=>{
       this.previewAngle=null;this.pieceView=null;
-      this.turnDelay=Infinity;
     });
-    this.controls.addEventListener('end',()=>{this.turnDelay=5;});
     this.controls.minPolarAngle=.01;this.controls.maxPolarAngle=Math.PI*.992;this.controls.enabled=false;
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();
     let start;
@@ -555,12 +553,11 @@ export class GarageView {
     const width=this.host.clientWidth,height=this.host.clientHeight;if(!width||!height)return;
     this.renderer.setSize(width,height);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();
     // Rotating the phone or opening a panel must preserve the chosen angle.
-    if(this.mode!=='customize'||!this.controls.enabled)this.setView(this.mode);
+    if(this.mode!=='customize')this.setView(this.mode);
   }
   setView(mode,rimColor=null,make=null){
     this.marque=make;
     const showroom=Boolean(rimColor);
-    this.turnDelay=0;
     this.controls.autoRotate=false;
     if(showroom){
       if(!this.showroomRim){
@@ -609,23 +606,23 @@ export class GarageView {
     this.camera.position.copy(frame.position);this.controls.target.copy(frame.target);this.camera.lookAt(frame.target);
     this.controls.minDistance=mode==='customize'?2.7:frame.distance*.65;
     this.controls.maxDistance=mode==='customize'?8.1:frame.distance*2;
-    this.controls.enabled=mode==='customize';this.controls.update();
+    // OrbitControls can advance its turntable with input listeners disabled.
+    this.controls.enabled=mode==='customize'&&!showroom;this.controls.update();
     if(showroom){
       this.camera.zoom=1;
       this.camera.updateProjectionMatrix();
       this.camera.updateMatrixWorld();
       this.showroomZoom=showroomFit(this.models.get(this.selectedId),this.camera,frame.target);
     }
-    if(this.presentation==='garage')this.renderer.domElement.setAttribute('aria-label',this.controls.enabled?
-      (showroom?'Exposición 3D':'Taller 3D')+'. Arrastra para girar y pellizca para acercarte.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
+    if(this.presentation==='garage')this.renderer.domElement.setAttribute('aria-label',
+      showroom?'Exposición 3D automática.':this.controls.enabled?'Taller 3D. Arrastra para girar y pellizca para acercarte.':
+        'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
     this.renderer.domElement.style.touchAction=mode==='customize'?'none':'pan-y';
     for(const [id,display]of this.displays)display.visible=mode==='customize'?id===this.selectedId:this.presentation==='garage'||id===this.selectedId;
   }
   async showView(mode){this.setView(mode);}
   orbit(x,y,dt){
-    if(!this.visible||this.mode!=='customize'||Math.abs(x)+Math.abs(y)<.01)return;
-    this.turnDelay=5;
-    this.controls.autoRotate=false;
+    if(!this.visible||!this.controls.enabled||Math.abs(x)+Math.abs(y)<.01)return;
     this.previewAngle=null;this.pieceView=null;
     const offset=this.camera.position.clone().sub(this.controls.target),spherical=new THREE.Spherical().setFromVector3(offset);
     spherical.theta-=x*dt*1.8;spherical.phi=THREE.MathUtils.clamp(spherical.phi+y*dt*1.3,this.controls.minPolarAngle,this.controls.maxPolarAngle);
@@ -700,9 +697,8 @@ export class GarageView {
       model.rotation.y+=(target-model.rotation.y)*(this.reducedMotion?1:1-Math.exp(-8*dt));
     }
     this.host?.setAttribute('aria-busy',String(this.lineup.position.distanceTo(this.slideTarget)>.005||this.mode!=='customize'&&[...this.models].some(([id,model])=>Math.abs(model.rotation.y-(id===this.selectedId?-.22:-.42))>.005)));
-    if(this.controls.enabled){
-      this.turnDelay=Math.max(0,this.turnDelay-dt);
-      this.controls.autoRotate=this.showroom&&!this.turnDelay&&!this.reducedMotion&&document.body.dataset.clubMotion!=='off';
+    if(this.mode==='customize'){
+      this.controls.autoRotate=this.showroom&&!this.reducedMotion&&document.body.dataset.clubMotion!=='off';
       this.controls.update(dt);
       if(this.showroom){
         // Keep the strip light just behind the silhouette throughout the orbit.

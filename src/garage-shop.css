@@ -496,6 +496,8 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
 #garage-content.live-bay.fitting .bay-tracking{display:none}
 
 /* A seamless sweep behind the transparent stage leaves the bodywork untouched. */
+#garage-content[data-showroom] #garage-stage{touch-action:none}
+#garage-content[data-showroom] #garage-stage canvas{pointer-events:none;cursor:default}
 .showroom-marque,.showroom-signature{display:none}
 #garage-content[data-showroom] .showroom-signature{
   display:block;position:absolute;top:6%;right:4%;z-index:1;
