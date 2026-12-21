@@ -67,7 +67,7 @@ const earnCards=()=>button('earn',garageIcon('race',19)+'Ganar cartas','bay-earn
 
 export function shopShell(){
   return `<div class="studio-body"><section class="studio-showroom">
-    <div class="showroom-marque"></div>
+    <div class="showroom-marque"></div><div class="showroom-signature" aria-hidden="true"></div>
     <div id="garage-stage" class="garage-stage"></div>
     <div class="bay-info"></div>${cardMetals}<div class="bay-tools"></div>
     <button type="button" class="bay-wash" hidden>
@@ -79,7 +79,7 @@ export function shopShell(){
   </section></div><div class="bay-tray"></div>`;
 }
 
-import {showroomBadge} from './showroom-marques.js';
+import {showroomBadge,showroomMake} from './showroom-marques.js';
 import {garageSections} from './garage-order.js';
 export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false,guided=false}){
   const abort=new AbortController();
@@ -609,9 +609,14 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   function enterBay(){
     const vehicle=garage.pageVehicles.find(v=>v.id===garage.selectedId);
     const showroom=!developer&&!league.owns(vehicle.id);
-    host.toggleAttribute('data-showroom',showroom);
+    const make=showroom&&showroomMake(vehicle.model);
+    if(make){
+      host.dataset.showroom=make.finish;
+      host.style.setProperty('--marque-tone',make.tone);
+    }else host.removeAttribute('data-showroom');
+    find('.showroom-signature').textContent=make?make.name:'';
     find('.showroom-marque').innerHTML=showroom?showroomBadge(vehicle.model):'';
-    garage.setView('customize',showroom);
+    garage.setView('customize',showroom?carTone(garageScore(league.state,vehicle)):null);
     fitStage();
   }
   enterBay();

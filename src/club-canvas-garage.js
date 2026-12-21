@@ -61,7 +61,7 @@ export class CanvasGarage {
     const i=this.pageVehicles.findIndex(v=>v.id===this.selectedId);
     return this.pageVehicles[Math.max(0,Math.min(this.pageVehicles.length-1,i+offset))]?.id;
   }
-  setView(mode,showroom=false){this.mode=mode;this.showroom=showroom;this.resize();}
+  setView(mode,rimColor=null){this.mode=mode;this.rimColor=rimColor;this.resize();}
   resize(){
     if(!this.visible||!this.host)return;
     const {clientWidth:w,clientHeight:h}=this.host;
@@ -74,14 +74,14 @@ export class CanvasGarage {
     if(!this.visible||!this.preview)return;
     const {width,height}=this.canvas,img=this.preview.image;
     if(!img.naturalWidth||!img.naturalHeight)return;
-    const scale=this.showroom?Math.min(width*.9/img.naturalWidth,height*.48/img.naturalHeight):
+    const scale=this.rimColor?Math.min(width*.9/img.naturalWidth,height*.48/img.naturalHeight):
       Math.min(width/img.naturalWidth,height/img.naturalHeight)*(this.mode==='customize'?.99:.93);
     const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
     this.ctx.clearRect(0,0,width,height);
     const {vehicle,customization}=this.modelData.get(this.selectedId);
     const tint=customization.color===vehicle.color?null:customization.color;
-    const art=this.preview.paint(tint),x=(width-w)/2,y=height*(this.showroom?.56:.5)-h/2;
-    if(this.showroom){
+    const art=this.preview.paint(tint),x=(width-w)/2,y=height*(this.rimColor?.56:.5)-h/2;
+    if(this.rimColor){
       const ctx=this.ctx;
       ctx.save();
       ctx.translate(0,y+h*1.41);ctx.scale(1,-.52);
@@ -92,7 +92,14 @@ export class CanvasGarage {
       ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle=fade;
       ctx.fillRect(0,0,width,height);ctx.restore();
     }
+    this.ctx.save();
+    if(this.rimColor){
+      this.ctx.shadowColor=this.rimColor;
+      this.ctx.shadowBlur=Math.max(2,h*.022);
+      this.ctx.shadowOffsetY=-h*.01;
+    }
     this.ctx.drawImage(art,x,y,w,h);
+    this.ctx.restore();
   }
   async thumbnail(id,view='garage'){
     if(!VEHICLES.some(v=>v.id===id))throw new Error('Modelo desconocido.');

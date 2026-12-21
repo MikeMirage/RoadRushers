@@ -40,24 +40,105 @@ function showroomFloor(){
   return mirror;
 }
 
-// Fit only the visible bodywork between the wall emblem and the stat strip.
-// Project once at entry, then reuse those limits when the phone rotates.
-export function showroomFit(group,camera){
-  const point=new THREE.Vector3(),matrix=new THREE.Matrix4();
-  const projection=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+// Three slow detail shots, separated by a short dip to black. Times are
+// positions in the existing CarFilm lamp, wheel and overhead shots.
+export function showroomCut(time){
+  const shot=Math.min(2,Math.floor(Math.max(0,time)/4.8));
+  const progress=THREE.MathUtils.clamp(time/4.8-shot,0,1);
+  const start=[4.2,6.8,15.95][shot];
+  const duration=[2.6,2.85,3.05][shot];
+  const fade=THREE.MathUtils.smoothstep(progress,0,shot===0?.18:.06)*
+    (1-THREE.MathUtils.smoothstep(progress,shot===2?.8:.94,1));
+  return {fade,lensTime:start+duration*progress,zoom:shot===2?2.55:1.12};
+}
+
+// Reuse the workshop's tracked lenses for a silent presentation. The screen
+// belongs only to the main camera, never to its own feed or the floor mirror.
+function presentationWall(scene,camera,mirror){
+  const film=new CarFilm();
+  const target=new THREE.WebGLRenderTarget(640,320);
+  const uniforms={feed:{value:target.texture},fade:{value:0}};
+  const screen=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,
+    vertexShader:`
+      varying vec2 v;
+      void main(){
+        v=uv;
+        gl_Position=vec4(position.x,uv.y*1.16-.16,.99999,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 v;
+      uniform sampler2D feed;
+      uniform float fade;
+      void main(){
+        vec4 frame=texture2D(feed,v);
+        float luma=dot(frame.rgb,vec3(.213,.715,.072));
+        vec3 film=mix(vec3(luma),frame.rgb,.25);
+        float edge=smoothstep(.0,.39,v.y)*(1.-.52*smoothstep(.67,1.,v.y));
+        float title=smoothstep(.12,.63,v.x+.52*(1.-v.y));
+        gl_FragColor=vec4(film,fade*frame.a*edge*(.16+.46*title));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }));
+  screen.renderOrder=-2;
+  screen.frustumCulled=false;
+  screen.layers.set(8);
+  mirror.getReflectionCamera(camera).layers.disable(8);
+  camera.layers.enable(8);
+  scene.add(screen);
+  let elapsed=0,last=-1;
+  function reset(){
+    elapsed=0;last=-1;screen.visible=false;
+  }
+  return {reset,release(){reset();target.dispose();},
+    update(renderer,car,dt,host){
+      elapsed=(elapsed+dt)%18;
+      const time=elapsed-2.4;
+      const {fade,lensTime,zoom}=showroomCut(time);
+      screen.visible=fade>0;
+      if(last<=elapsed&&elapsed-last<1/24)return;
+      host.parentElement.style.setProperty('--reel',(THREE.MathUtils.smoothstep(time,0,.8)*(1-THREE.MathUtils.smoothstep(time,13.5,14.4))).toFixed(3));
+      last=elapsed;
+      if(!screen.visible)return;
+      uniforms.fade.value=fade;
+      film.time=lensTime;
+      film.camera.zoom=zoom;
+      const lens=film.update(car,camera.aspect/.58);
+      const old=renderer.getRenderTarget(),shadows=renderer.shadowMap.autoUpdate;
+      try{
+        mirror.visible=false;
+        renderer.shadowMap.autoUpdate=false;
+        renderer.setRenderTarget(target);
+        renderer.render(scene,lens);
+      }finally{
+        renderer.setRenderTarget(old);
+        renderer.shadowMap.autoUpdate=shadows;
+        mirror.visible=true;
+      }
+    }};
+}
+
+// As the view turns, each vertex sweeps a circle. Fit its horizontal tangent
+// and both vertical extremes once, so the camera never pumps in and out.
+export function showroomFit(group,camera,target){
+  const point=new THREE.Vector3(),offset=camera.position.clone().sub(target);
+  const distance=offset.length(),sin=offset.y/distance,cos=Math.sqrt(1-sin*sin);
+  const focal=1/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   let width=0,above=0,below=0;
   group.traverseVisible(o=>{
     if(!o.isMesh||o.material.isShaderMaterial)return;
     const positions=o.geometry.attributes.position;
-    matrix.multiplyMatrices(projection,o.matrixWorld);
     for(let i=0;i<positions.count;i++){
-      point.fromBufferAttribute(positions,i).applyMatrix4(matrix);
-      width=Math.max(width,Math.abs(point.x)*camera.aspect);
-      above=Math.max(above,point.y);
-      below=Math.max(below,-point.y);
+      point.fromBufferAttribute(positions,i).applyMatrix4(o.matrixWorld).sub(target);
+      const radius=Math.hypot(point.x,point.z),depth=distance-point.y*sin;
+      const near=depth-radius*cos,far=depth+radius*cos;
+      width=Math.max(width,focal*radius/Math.sqrt(near*far));
+      above=Math.max(above,focal*(point.y*cos+radius*sin)/far);
+      below=Math.max(below,focal*(radius*sin-point.y*cos)/near);
     }
   });
-  return aspect=>Math.min(2.5,.86*aspect/width,.30/above,.57/below);
+  return aspect=>Math.min(2.5,.88*aspect/width,.31/above,.58/below);
 }
 
 // Neon spill and exhaust flames are camera-facing effects. Their bounds
@@ -137,7 +218,12 @@ export class GarageView {
     this.pendingModels=new Map();this.modelRequests=new Map();this.pageVersion=0;this.visible=false;this.page=null;this.mode='detail';this.presentation='garage';
     this.selectedId=VEHICLES[0].id;const motion=matchMedia('(prefers-reduced-motion: reduce)');this.reducedMotion=motion.matches;motion.addEventListener('change',e=>{this.reducedMotion=e.matches;});
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);this.controls.enableDamping=true;this.controls.enablePan=false;
-    this.controls.addEventListener('start',()=>{this.previewAngle=null;this.pieceView=null;});
+    this.controls.autoRotateSpeed=-1.65;
+    this.controls.addEventListener('start',()=>{
+      this.previewAngle=null;this.pieceView=null;
+      this.turnDelay=Infinity;
+    });
+    this.controls.addEventListener('end',()=>{this.turnDelay=5;});
     this.controls.minPolarAngle=.01;this.controls.maxPolarAngle=Math.PI*.992;this.controls.enabled=false;
     this.raycaster=new THREE.Raycaster();this.pointer=new THREE.Vector2();
     let start;
@@ -431,7 +517,7 @@ export class GarageView {
     await this.ensureModel(selectedId);if(this.host!==host||this.selectedId!==selectedId)return;
     this.positionLineup(true);this.resize();this.loadNeighbors();
   }
-  hide(){this.live?.close();this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.mirror?.getRenderTarget().dispose();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
+  hide(){this.live?.close();this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.mirror?.getRenderTarget().dispose();this.wall?.release();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
   setGraphics(policy){this.renderer.shadowMap.enabled=policy.shadowSize>0;}
   resize(){
     if(!this.host||!this.visible)return;
@@ -440,12 +526,27 @@ export class GarageView {
     // Rotating the phone or opening a panel must preserve the chosen angle.
     if(this.mode!=='customize'||!this.controls.enabled)this.setView(this.mode);
   }
-  setView(mode,showroom=false){
+  setView(mode,rimColor=null){
+    const showroom=Boolean(rimColor);
+    this.turnDelay=0;
+    this.controls.autoRotate=false;
+    if(showroom){
+      if(!this.showroomRim){
+        this.showroomRim=new THREE.DirectionalLight(rimColor,2.35);
+        this.scene.add(this.showroomRim);
+      }
+      this.showroomRim.color.set(rimColor).lerp(new THREE.Color(0xffffff),.18);
+    }
+    if(this.showroomRim)this.showroomRim.visible=showroom;
     this.showroom=showroom;
+    this.controls.enableDamping=!showroom;
     if(showroom&&!this.mirror){
       this.mirror=showroomFloor();
       this.scene.add(this.mirror);
+      this.wall=presentationWall(this.scene,this.camera,this.mirror);
     }
+    this.wall?.reset();
+    if(showroom)this.host.parentElement.style.removeProperty('--reel');
     if(this.mirror)this.mirror.visible=showroom;
     this.controls.maxPolarAngle=showroom?1.52:Math.PI*.992;
     this.cinema?.stop();
@@ -478,7 +579,7 @@ export class GarageView {
       this.camera.zoom=1;
       this.camera.updateProjectionMatrix();
       this.camera.updateMatrixWorld();
-      this.showroomZoom=showroomFit(this.models.get(this.selectedId),this.camera);
+      this.showroomZoom=showroomFit(this.models.get(this.selectedId),this.camera,frame.target);
     }
     if(this.presentation==='garage')this.renderer.domElement.setAttribute('aria-label',this.controls.enabled?
       (showroom?'Exposición 3D':'Taller 3D')+'. Arrastra para girar y pellizca para acercarte.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
@@ -488,6 +589,8 @@ export class GarageView {
   async showView(mode){this.setView(mode);}
   orbit(x,y,dt){
     if(!this.visible||this.mode!=='customize'||Math.abs(x)+Math.abs(y)<.01)return;
+    this.turnDelay=5;
+    this.controls.autoRotate=false;
     this.previewAngle=null;this.pieceView=null;
     const offset=this.camera.position.clone().sub(this.controls.target),spherical=new THREE.Spherical().setFromVector3(offset);
     spherical.theta-=x*dt*1.8;spherical.phi=THREE.MathUtils.clamp(spherical.phi+y*dt*1.3,this.controls.minPolarAngle,this.controls.maxPolarAngle);
@@ -562,7 +665,15 @@ export class GarageView {
       model.rotation.y+=(target-model.rotation.y)*(this.reducedMotion?1:1-Math.exp(-8*dt));
     }
     this.host?.setAttribute('aria-busy',String(this.lineup.position.distanceTo(this.slideTarget)>.005||this.mode!=='customize'&&[...this.models].some(([id,model])=>Math.abs(model.rotation.y-(id===this.selectedId?-.22:-.42))>.005)));
-    if(this.controls.enabled)this.controls.update();
+    if(this.controls.enabled){
+      this.turnDelay=Math.max(0,this.turnDelay-dt);
+      this.controls.autoRotate=this.showroom&&!this.turnDelay&&!this.reducedMotion&&document.body.dataset.clubMotion!=='off';
+      this.controls.update(dt);
+      if(this.showroom){
+        // Keep the strip light just behind the silhouette throughout the orbit.
+        this.showroomRim.position.set(.36,.5,-1).applyQuaternion(this.camera.quaternion);
+      }
+    }
     const car=this.service?.displayedCar??serviceCar;
     const view=this.live?.update(this.camera.aspect)??(this.film.active&&car?this.film.update(car,this.camera.aspect):this.camera);
     car?.suspension?.update();
@@ -584,7 +695,15 @@ export class GarageView {
       this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state,!!this.live);
     }
     try{
-      this.drawCar(animeDefaults,car,view);
+      if(this.showroom){
+        if(car&&!this.reducedMotion&&document.body.dataset.clubMotion!=='off'){
+          this.wall.update(this.renderer,car,dt,this.host);
+        }else{
+          this.wall.reset();
+          this.host.parentElement.style.removeProperty('--reel');
+        }
+        this.renderer.render(this.scene,view);
+      }else this.drawCar(animeDefaults,car,view);
       this.cinema?.afterFrame();
     }finally{lap?.restore();}
   }
