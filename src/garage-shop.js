@@ -77,6 +77,7 @@ export function shopShell(){
       </svg><span></span>
     </button>
     <div class="bay-stats"></div>
+    <div class="bay-section" hidden role="group" aria-label="Vista de la pieza"></div>
   </section></div><div class="bay-tray"></div>`;
 }
 
@@ -244,7 +245,40 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(next&&next!==displayed.level)gauge.querySelector('.car-meter').insertAdjacentHTML('beforebegin',
       `<em style="color:${carTone(next)}"> → ${scoreLabel(next)}</em>`);
   }
-  function discard(){
+  const section=find('.bay-section');
+  let sectionKey='',sectionMode=1;
+  function resetSection(){
+    sectionKey='';
+    if(section)section.hidden=true;
+    garage.clearSection?.();
+  }
+  function inspect(refocus=true){
+    if(!section||flat||!garage.inspectSection)return;
+    const mechanical=mode==='component';
+    const key=mechanical?parts[step].key:category;
+    if(!mechanical&&(mode!=='custom'||key!=='turbo'||vehicle.powertrain.engine==='EV'))return;
+    if(key!==sectionKey){
+      sectionKey=key;
+      sectionMode=1;
+    }
+    const value=mechanical?grade:(order?.kit??base)[key];
+    const grades=Object.fromEntries(loadout(league.state,id).map(({grade},i)=>[parts[i].key,grade]));
+    if(sectionMode)garage.inspectSection(key,value,grades,sectionMode===2);
+    else garage.clearSection();
+    section.hidden=guided||!!garage.service;
+    if(!section.childElementCount)section.innerHTML=['Exterior','Rayos X','Detalle'].map((name,i)=>
+      '<button type="button" data-section="'+i+'">'+name+'</button>').join('');
+    for(const b of section.children)b.setAttribute('aria-pressed',String(Number(b.dataset.section)===sectionMode));
+    if(refocus)frame(key);
+  }
+  section?.addEventListener('click',event=>{
+    const b=event.target.closest('[data-section]');
+    if(!b||busy||garage.service)return;
+    sectionMode=Number(b.dataset.section);
+    inspect();
+  },{signal:abort.signal});
+  function discard(keepView=false){
+    if(!keepView)resetSection();
     previewScore();
     garage.cancelPreview?.();
     find('.bay-flat')?.remove();
@@ -367,11 +401,12 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   function components(i,selection){
     if(!owned()||!parts[i])return;
-    if(mode!=='component'||step!==i)frame(parts[i].key==='differential'?'gears':parts[i].key);
+    const entering=mode!=='component'||step!==i;
     step=i;mode='component';washStatus();
     const slot=loadout(league.state,id)[i];
     const part=parts[i];
     grade=selection??Math.min(3,slot.owned+1);
+    inspect(entering||!garage.section);
     const q=offer(grade);
     const cards=part.names.map((name,g)=>{
       const item=offer(g);
@@ -457,6 +492,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       (cards.length?grid(cards):`<label class="bay-text">${title} · ${developer?'Gratis':prices[key]+' CR'}<input data-bay-input type="text" maxlength="${key==='plate'?6:12}" value="${esc(current)}"></label>`)+
       '<div class="bay-confirm" aria-live="polite"></div>';
     if(key==='skin')paintBadges(tray,choices);
+    inspect();
     confirm(message);
     const selected=find('[data-option][aria-pressed=true]');
     if(selected){
@@ -485,7 +521,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   function preview(value){
     if(!owned()||mode!=='custom')return;
-    discard();
+    discard(category==='turbo');
     const q=quote(value);
     try{
       showTrial(q);
@@ -497,6 +533,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     for(const card of tray.querySelectorAll('[data-option]')){
       card.setAttribute('aria-pressed',String(choices[card.dataset.option].value===value));
     }
+    inspect();
     confirm(q.applied?'Ya instalado':'');
   }
   function showTrial(q){
@@ -521,6 +558,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       if(guided&&(step!==0||grade!==1||q.cost!==0||!q.milestone))return;
       const from=loadout(league.state,id)[step].grade;
       const before=garageScore(league.state,vehicle);
+      resetSection();
       busy=true;
       find('[data-shop=install]').disabled=true;
       let installed=false;
@@ -537,12 +575,13 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
         notify(installed?'Pieza instalada':error.message);
       }finally{busy=false;}
       if(direct&&installed){done();return;}
-      identify();frame(parts[step].key==='differential'?'gears':parts[step].key);components(step,grade);
+      identify();components(step,grade);
       return;
     }
     if(!order||!goal.owned||mode!=='custom')return;
     busy=true;
     const q=order;
+    resetSection();
     find('[data-shop=install]').disabled=true;
     try{
       const piece=await installPart(league,q);
@@ -558,12 +597,15 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
         // an owned part and buying paint also send the crew to the car.
         const job=piece??(q.key==='glass'||q.key==='glassOpacity'?null:q.key);
         garage.installPreview(q.base,q.kit,job,()=>{
-          if(!abort.signal.aborted&&cameraPart)frame(cameraPart);
+          if(!abort.signal.aborted&&cameraPart){
+            if(sectionKey)inspect();
+            else frame(cameraPart);
+          }
         });
       }
       identify();customize(category);
     }catch(error){
-      if(order)confirm(error.message);
+      if(order){inspect();confirm(error.message);}
       else{busy=false;done();notify('Guardado. Vuelve a abrir el taller para ver el cambio.');}
     }
     finally{busy=false;}
