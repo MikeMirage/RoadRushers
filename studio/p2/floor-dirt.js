@@ -125,7 +125,6 @@ export function floorDirt(stage){
           '#include <map_fragment>','#include <map_fragment>'+runoff)
       }
       mesh=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),material)
-      mesh.userData.onTable=true
       mesh.name='Barro del coche en el suelo';mesh.renderOrder=-3;mesh.visible=false
       stage.add(mesh)
     }

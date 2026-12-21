@@ -219,21 +219,6 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     tools.innerHTML='<button type="button" class="garage-film"></button><button type="button" class="garage-light"></button>';
     garage.bindBayLight(tools.lastChild);
     garage.bindCinema?.(tools.firstChild,tools.lastChild);
-    const ar=document.createElement('button');
-    ar.type='button';
-    ar.className='garage-ar';
-    ar.textContent='AR';
-    ar.setAttribute('aria-label','AR · Taller en tu mesa');
-    ar.onclick=async()=>{
-      if(busy||!owned()||ar.disabled)return;
-      ar.disabled=true;
-      try{
-        const {chooseAR}=await import('./live-garage.js');
-        if(ar.isConnected&&!busy&&owned())chooseAR(garage,abort.signal,notify,audio);
-      }catch{notify('No se pudo abrir AR. Comprueba la conexión.');}
-      finally{ar.disabled=false;}
-    };
-    if(garage.renderer&&!globalThis.Capacitor?.isNativePlatform?.())tools.firstChild.after(ar);
     const film=tools.firstChild,start=film.onclick;
     film.onclick=()=>{if(!busy&&owned())start?.();};
   }
@@ -351,7 +336,6 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(busy||!next||next===id||mode)return;
     busy=true;
     clearTools();
-    if(!league.owns(next))garage.live?.close();
     host.toggleAttribute('data-locked',!league.owns(next));
     try{
       await garage.select(next);
