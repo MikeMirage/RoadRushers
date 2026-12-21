@@ -33,6 +33,23 @@ test('the four shelves contain all models once, favorites float to their own she
   assert.equal(groups()[0].name,'Standard');
 });
 
+test('favorite shortcuts preserve the original collection, ownership and section totals',()=>{
+  const db=memory(),league=new League(db),favorites=garageFavorites(db);
+  const view=()=>renderLeague({league,page:'collection',favorites:favorites.saved});
+  const original=view();
+  favorites.toggle('coda');favorites.toggle('borough');
+  const html=view(),shelf=html.split('id="garage-Favoritos"')[1].split('</section>')[0];
+  assert.match(shelf,/data-league-car="coda"[^>]*data-owned/);
+  assert.match(shelf,/data-league-car="borough"[^>]*>[\s\S]*?pit-car-art" data-locked/);
+  for(const id of ['coda','borough']){
+    assert.equal(html.split(`aria-pressed="true" data-pit-favorite="${id}"`).length-1,2);
+  }
+  const regular=markup=>markup.slice(markup.indexOf('data-pit-group="Mis coches"'));
+  assert.equal(regular(html).replaceAll('aria-pressed="true"','aria-pressed="false"'),regular(original));
+  favorites.toggle('coda');favorites.toggle('borough');
+  assert.equal(view(),original);
+});
+
 test('folding is independent of garage ownership and the temporary test profile',()=>{
   const db=memory(),league=new League(db);
   const before=JSON.stringify(league.state);

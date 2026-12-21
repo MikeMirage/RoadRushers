@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 383 39" role="img" aria-label="PHANTOM">
+  <defs>
+    <linearGradient id="titanium" x2="0" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".46" stop-color="#e9f2ff"/>
+      <stop offset=".49" stop-color="#bcc9f5"/>
+      <stop offset="1" stop-color="#fafaff"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#titanium)" fill-rule="evenodd">
+    <path d="M0 0H57L70 8 51 23H32L39 16H48L56 9H20Z M22 12H37L12 36H0Z"/>
+    <g transform="matrix(1 0 -.85 1 82 0)">
+      <path d="M0 0H12V13H31V0H43V36H31V22H12V36H0Z"/>
+      <path d="M45 36 58 0H84L96 36H83L81 29H61L58 36ZM64 21H78L74 9H68Z"/>
+      <path d="M99 36V0H112L132 21V0H143V36H130L110 15V36Z"/>
+      <path d="M147 0H193V9H176V36H164V9H147Z"/>
+      <path d="M196 7 203 0H236L242 6V29L235 36H202L196 30ZM208 11V27H228L230 25V9H210Z"/>
+      <path d="M247 36V0H261L273 16 285 0H299V36H287V15L275 30H271L259 15V36Z"/>
+    </g>
+  </g>
+</svg>

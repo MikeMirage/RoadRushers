@@ -1736,7 +1736,7 @@ async function openGarage(inspectId,context,upgrade=false) {
   try{
     await garage.mount(stage,selected,{presentation:'garage',allowedIds:VEHICLES.map(v=>v.id)});
     if(!stage.isConnected||!fullGarage())return;
-    applyGraphics();garage.setView('customize');
+    applyGraphics();
     shop=createShop(host,garage,developer?devWorkshop:league,{
       developer,guided:garageContext==='welcome',
       notify:toast,audio,favorites:favorites.saved,
@@ -2624,13 +2624,24 @@ function setupInput(){
     const star=e.target.closest('[data-pit-favorite]');
     if(star){
       const id=star.dataset.pitFavorite,hub=$('playground-hub');
-      const pos=hub.scrollTop;
+      const grid=star.closest('.pit-grid').id;
+      const top=star.getBoundingClientRect().top,pos=hub.scrollTop;
       const persisted=favorites.toggle(id);
       if(favorites.saved.has(id))garageView.set('Favoritos',false);
       refreshPlayground();
-      const next=hub.querySelector('[data-pit-favorite="'+id+'"]');
-      hub.scrollTop=pos;
-      if(e.detail===0){next?.focus({preventScroll:true});next?.scrollIntoView({block:'center'});}
+      // Updating a star is not a new page entrance.
+      hub.querySelector('.pit-garage').style.animation='none';
+      const selector='[data-pit-favorite="'+id+'"]';
+      const original=$(grid)?.querySelector(selector);
+      // The shortcut shelf can grow above the tapped card. Keep it under the finger.
+      if(original)hub.scrollTop+=original.getBoundingClientRect().top-top;
+      else hub.scrollTop=pos;
+      if(e.detail===0){
+        const next=original||hub.querySelector(selector);
+        const focus=next?.closest('[hidden]')?next.closest('.pit-group').querySelector('.pit-fold'):next;
+        focus?.focus({preventScroll:true});
+        focus?.scrollIntoView({block:'nearest'});
+      }
       toast((favorites.saved.has(id)?'Añadido a favoritos':'Quitado de favoritos')+(persisted?'':' · Solo esta sesión'),false);
       return;
     }

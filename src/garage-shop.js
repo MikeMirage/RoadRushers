@@ -67,6 +67,8 @@ const earnCards=()=>button('earn',garageIcon('race',19)+'Ganar cartas','bay-earn
 
 export function shopShell(){
   return `<div class="studio-body"><section class="studio-showroom">
+    <div class="showroom-campaign" aria-hidden="true"></div>
+    <div class="showroom-marque"></div><div class="showroom-signature" aria-hidden="true"></div>
     <div id="garage-stage" class="garage-stage"></div>
     <div class="bay-info"></div>${cardMetals}<div class="bay-tools"></div>
     <button type="button" class="bay-wash" hidden>
@@ -78,6 +80,7 @@ export function shopShell(){
   </section></div><div class="bay-tray"></div>`;
 }
 
+import {showroomBadge,showroomMake} from './showroom-marques.js';
 import {garageSections} from './garage-order.js';
 export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false,guided=false}){
   const abort=new AbortController();
@@ -162,14 +165,15 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     // Keep the crew visible until the installation finishes.
     if(!garage.service)garage.focusPiece?.(key);
   }
-  const observer=new ResizeObserver(()=>{
+  function fitStage(){
     if(flat||!stage.clientHeight||abort.signal.aborted)return;
     if(garage.service||host.classList.contains('fitting'))return;
     if(cameraPart&&garage.focusPiece)return garage.focusPiece(cameraPart);
     const ratio=stage.clientWidth/stage.clientHeight;
-    garage.camera.zoom=initialZoom*Math.min(1.55,Math.max(1,ratio*1.75));
+    garage.camera.zoom=garage.showroom?garage.showroomZoom(ratio):initialZoom*Math.min(1.55,Math.max(1,ratio*1.75));
     garage.camera.updateProjectionMatrix();
-  });
+  }
+  const observer=new ResizeObserver(fitStage);
   observer.observe(stage);
   const quote=value=>quotePart(league,id,base,tint,category,value);
   function focusCurrent(){
@@ -287,9 +291,9 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const cards=roster.map(v=>{
       const g=carGoal(league,v.id);
       const level=garageScore(league.state,v);
-      return `<button type="button" style="--car-tone:${g.owned?carTone(level):'#000'}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
+      return `<button type="button" style="--car-tone:${carTone(level)}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
         <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
-        <span>${esc(modelName(v.id))}</span>
+        <span>${g.owned?'':garageIcon('lock',12)+'<i class="sr-only">Bloqueado · </i>'}${esc(modelName(v.id))}</span>
         <small>${scoreLabel(level)+(developer?'':' · '+garageIcon('card',14)+g.cards+(g.need&&g.missing?' / '+g.need:'')+'<i class="sr-only"> cartas</i>')}</small>
       </button>`;
     });
@@ -318,7 +322,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     try{
       await garage.select(next);
       if(abort.signal.aborted)return;
-      garage.setView('customize');step=undefined;overview();
+      enterBay();step=undefined;overview();
     }catch{busy=false;notify('No se pudo cargar el coche.');done();}
     finally{busy=false;}
   }
@@ -603,6 +607,26 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(category==='plate'&&value.length!==6){discard();confirm('Escribe 6 letras o números');return;}
     preview(value);
   },{signal:abort.signal});
+  function enterBay(){
+    const vehicle=garage.pageVehicles.find(v=>v.id===garage.selectedId);
+    const showroom=!developer&&!league.owns(vehicle.id);
+    const make=showroom&&showroomMake(vehicle.model);
+    const campaign=find('.showroom-campaign');
+    campaign.replaceChildren();
+    if(make){
+      campaign.dataset.style=make.style;
+      campaign.style.setProperty('--grade',make.grade);
+      if(make.style!=='phantom')campaign.innerHTML=`<div><svg viewBox="0 0 88 42"><path fill="currentColor" fill-rule="evenodd" d="${make.path}"/></svg>
+        <span>${make.name}</span> <strong>${make.claim}</strong></div>`;
+      host.dataset.showroom=make.finish;
+      host.style.setProperty('--marque-tone',make.tone);
+    }else host.removeAttribute('data-showroom');
+    find('.showroom-signature').textContent=make?make.name:'';
+    find('.showroom-marque').innerHTML=showroom?showroomBadge(vehicle.model):'';
+    garage.setView('customize',showroom?carTone(garageScore(league.state,vehicle)):null,make);
+    fitStage();
+  }
+  enterBay();
   overview();
   if(guided){
     host.classList.add('guided-motor');
@@ -612,7 +636,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     dispose(){
       host.classList.remove('guided-motor');
       abort.abort();if(mode==='washing')garage.finishService();
-      observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');
+      observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');host.removeAttribute('data-showroom');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}
     }};
 }

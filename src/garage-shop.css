@@ -188,10 +188,6 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 .bay-unlock progress{min-width:0;flex:1;height:9px;accent-color:#31bcff}
 #garage-content[data-locked] .bay-actions strong{flex:1;text-align:center}
 #garage-content[data-locked] .bay-actions button[data-shop=unlock]{flex-grow:2}
-/* Dim the vehicle art only, never the progress readout or its controls. */
-#playground-hub .pit-hub [data-locked] [data-league-thumbnail],
-#garage-content [data-bay-car][data-locked] img{filter:var(--prl-shadow,drop-shadow(0 3px 4px #06091488)) brightness(.66) saturate(.62)}
-#garage-content[data-locked] #garage-stage{filter:brightness(.77) saturate(.7)}
 @media(max-width:370px){
   .bay-grid,.bay-heading{gap:5px;padding-inline:7px}
   #garage-content .bay-heading h3{font-size:19px}
@@ -235,71 +231,93 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
   }
 }
 
-/* The colour belongs to the installed build. Locked cars stay on black. */
+/* The colour belongs to the installed build. Locked cars retain a darker shade of their class. */
 #playground-hub .pit-hub .pit-car-art,#garage-content .bay-strip button[data-bay-car]{
   position:relative;background:linear-gradient(119deg,#ffffff10 12%,transparent 12% 85%,#ffffff0c 85%),
     radial-gradient(ellipse at 55% 79%,color-mix(in srgb,var(--car-tone),white 26%),var(--car-tone) 52%,#10142b 122%);
 }
-#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{background:#000}
-#playground-hub .pit-hub .pit-car:has([data-locked]){background:#0c0e14;border-color:#30343f}
+#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--car-tone) 52%,#313640),
+    color-mix(in srgb,var(--car-tone) 23%,#10121a) 80%)
+}
+#garage-content .bay-strip [data-bay-car] small:not(.club-icon){
+  color:color-mix(in srgb,var(--car-tone),white 42%)
+}
+#garage-content .bay-strip [data-locked] :is(span,small):not(.club-icon){background:#292b30}
+.bay-strip .garage-icon-lock{vertical-align:-.05em;margin-right:3px}
 .dev-card [data-dev-pick] b.car-rating,.race-car-card small b.car-rating,.bay-info b.car-rating{
   font:italic 900 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.015em;
   padding:4px 9px 5px 13px;color:white;white-space:nowrap;font-variant-numeric:tabular-nums;
   background:linear-gradient(105deg,var(--band) 0 10%,#080d20f5 11% 100%);
   box-shadow:inset 0 -2px var(--band);border-radius:3px;transform:skewX(-6deg)
 }
-/* Foil only sits underneath the thumbnail. Keep the locked silhouette
-   black until the last card lands. */
+/* Foil only sits underneath the thumbnail. */
 #playground-hub .pit-hub .pit-car-art{
   container-type:inline-size;aspect-ratio:1.22;margin-bottom:5px
 }
 prl-car-foil,prl-car-foil canvas{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 }
+.pit-car-art[data-locked] prl-car-foil canvas{opacity:.43}
+/* Place the halo above the lacquer but below the unfiltered illustration. */
+prl-car-foil::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 54% 46% at 52% 48%,
+    color-mix(in srgb,var(--car-tone),white 62%),transparent 98%);
+  opacity:.56
+}
 .awaiting-drop:has([data-economy-unlock]) prl-car-foil{display:none}
 #playground-hub .pit-hub .pit-car-art [data-league-thumbnail]{top:10%;height:86%}
-#playground-hub .pit-hub .pit-car-art b:is(.car-class,.car-rating){
-  position:absolute;margin:0;padding:0;background:none;color:white;
-  font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:-.025em;
-  font-variant-numeric:tabular-nums;
-  -webkit-text-stroke:1.5px #06122c82;paint-order:stroke fill;
-  text-shadow:0 .05em 0 #06132c9c,0 2px 7px #030d299e;pointer-events:none
+prl-foil-light>svg{position:absolute;pointer-events:none}
+prl-foil-light:not(:has(button)){position:absolute}
+#playground-hub .pit-hub prl-foil-light button{
+  min-height:32px;padding:5px 8px;font:700 13px 'Barlow Condensed',sans-serif;
+  color:#89f9eb;background:#112132;border:1px solid #386077;border-radius:5px
 }
-#playground-hub .pit-hub .pit-car-art b.car-class{
-  left:45px;top:0;line-height:42px;font-size:clamp(32px,24cqi,46px)
+#playground-hub .pit-hub .pit-car-art svg:is(.car-class,.car-rating){
+  position:absolute;z-index:1;width:2.4em;height:1em;overflow:visible;
+  font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:.005em;
+  font-variant-numeric:tabular-nums;pointer-events:none;
+  fill:var(--car-ink) var(--car-tone);fill-opacity:.9;
+  filter:drop-shadow(0 1px 1px #031426e6) drop-shadow(0 0 3px #06163280)
 }
-#playground-hub .pit-hub .pit-car-art b.car-rating{
+#playground-hub .pit-hub .pit-car-art svg.car-class{
+  left:45px;top:2px;font-size:clamp(32px,24cqi,46px);
+  fill-opacity:1
+}
+#playground-hub .pit-hub .pit-car-art svg.car-rating{
   bottom:5px;right:8px;font-size:clamp(22px,16cqi,32px)
 }
 #playground-hub .pit-hub .pit-car-art em{right:auto;left:5px}
-/* Brushed metal against the same coloured undercoat as the illustration. */
+/* Owned cards carry the class colour through the name and progress tray. */
+#garage-content .bay-info b.car-rating{color:color-mix(in srgb,var(--band),white 35%)}
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]{
-  --alloy:#f4faff;--shadow:#b3c6d4;--light:#fff;
-  background:
-    linear-gradient(115deg,transparent 35%,#fff7 45%,transparent 50% 55%,#fff5 56%,transparent 58%),
-    linear-gradient(165deg,transparent 64%,#fff4 74%,transparent 74.5%),
-    linear-gradient(to top,var(--shadow),var(--alloy) 28px,var(--light) 61px,var(--alloy) 105px),
-    var(--car-tone);
-  color:#0b1630;border-color:var(--shadow);box-shadow:inset 0 -2px #14234435,inset 0 0 0 1px #ffffff88
+  background:linear-gradient(to top,#121926,#233047 70px);
+  color:#edf3ff;box-shadow:inset 0 -2px #070c1633
 }
-#playground-hub .pit-hub .pit-entry .pit-car[data-foil=silver]{
-  --shadow:#788da7;--alloy:#c2d4e4;--light:#f7fbff
+#playground-hub .pit-hub .pit-entry .pit-car[data-owned]{
+  background:linear-gradient(to top,color-mix(in srgb,var(--car-tone) 32%,#101825),
+    color-mix(in srgb,var(--car-tone) 55%,#182236) 70px);
+  color:#f7fbff
 }
-#playground-hub .pit-hub .pit-entry .pit-car[data-foil=gold]{
-  --shadow:#c0780a;--alloy:#ffce51;--light:#fff4b5;color:#301b02
+#playground-hub .pit-hub .pit-entry .pit-car[data-owned] .car-meter{
+  background:color-mix(in srgb,var(--car-tone) 22%,#0d1525)
 }
-#playground-hub .pit-hub .pit-entry .pit-car[data-foil=pearl]{
-  --alloy:#f5fbffe8;--shadow:#c3d7e7d9
+#playground-hub .pit-hub .pit-entry .pit-car[data-foil]:has(.pit-car-art[data-locked]){
+  background:#292b30;color:#e1e3e7;border-color:#474a50
+}
+#playground-hub .pit-entry .pit-car[data-foil]:has([data-locked]) .car-meter{
+  background:#1a1c20;border-color:#151619
 }
 #playground-hub .pit-entry .pit-car[data-foil]>strong{
-  color:inherit;text-shadow:0 1px 0 #ffffffa6;letter-spacing:.005em
+  color:inherit;text-shadow:none;letter-spacing:.005em
 }
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]>small{
   justify-content:center;color:inherit
 }
 #playground-hub .pit-entry .pit-car[data-foil] .car-meter{
   height:27px;margin:6px -4px -3px;border:1px solid #0a152cc4;border-radius:5px;
-  background:linear-gradient(#132136,#293d58);box-shadow:inset 0 2px 4px #020a21aa,0 1px #fff9
+  background:linear-gradient(#132136,#293d58);box-shadow:inset 0 2px 4px #020a21aa,0 1px #ffffff1c
 }
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]>small.card-progress{
   position:relative;z-index:1;pointer-events:none;
@@ -476,3 +494,143 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
 .bay-tracking button{width:auto;background:#081932cb;padding:6px 11px;pointer-events:auto;font-size:13px}
 .bay-tracking button:last-child{color:#d6ff63}
 #garage-content.live-bay.fitting .bay-tracking{display:none}
+
+/* A seamless sweep behind the transparent stage leaves the bodywork untouched. */
+#garage-content[data-showroom] #garage-stage{touch-action:none}
+#garage-content[data-showroom] #garage-stage canvas{pointer-events:none;cursor:default}
+.showroom-marque,.showroom-signature{display:none}
+#garage-content[data-showroom] .showroom-signature{
+  display:block;position:absolute;top:6%;right:4%;z-index:1;
+  opacity:var(--reel);color:#e5e8ed;letter-spacing:.3em;text-transform:uppercase;
+  font:600 clamp(9px,2.6cqw,15px)/1 'DM Sans',sans-serif;
+  text-shadow:0 1px 5px #000;pointer-events:none
+}
+#garage-content[data-showroom] .studio-showroom{
+  container-type:size;
+  --reel:0;
+  --wash:color-mix(in srgb,var(--marque-tone) 26%,#08090e);
+  background:
+    radial-gradient(ellipse 62% 13% at 50% 68%,color-mix(in srgb,var(--marque-tone) 28%,transparent),transparent 95%),
+    radial-gradient(ellipse 70% 46% at 50% 44%,var(--wash),#11141b 62%,#06080d 100%)
+}
+#garage-content[data-showroom] .showroom-marque{
+  position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);
+  opacity:calc(1 - var(--reel));
+  display:grid;justify-items:center;gap:1.1cqh;pointer-events:none;
+  color:var(--marque-tone);text-shadow:0 1px 1px #000,0 3px 5px #020409;
+  font:700 min(4.2cqw,4cqh)/1 'DM Sans',sans-serif;letter-spacing:.42em;text-indent:.42em;text-transform:uppercase
+}
+.showroom-marque svg{width:min(24cqw,22cqh)}
+#garage-content[data-showroom] .studio-showroom:after{
+  background:linear-gradient(transparent 76%,#060912c9)
+}
+@container (max-height:390px) and (max-width:560px){
+  #garage-content[data-showroom] .showroom-marque{
+    left:auto;right:5%;top:6%;transform:none;font-size:min(3cqw,4cqh)
+  }
+  #garage-content[data-showroom] .showroom-marque svg{width:min(19cqw,19cqh)}
+}
+
+.showroom-marque svg{overflow:visible;filter:drop-shadow(0 1px 0 #38414c) drop-shadow(0 2px 0 #121721) drop-shadow(0 5px 4px #000a)}
+#garage-content[data-showroom] .studio-showroom:before{
+  content:'';position:absolute;inset:0 0 38%;pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 23% 70%,transparent)
+}
+#garage-content[data-showroom=silver] .studio-showroom:before{
+  background:linear-gradient(105deg,transparent 30%,#c4dbff0f 45%,transparent 66%),
+    repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 5px,#c2d7ff0a 5px 6px)
+}
+#garage-content[data-showroom=satin] .studio-showroom:before{
+  background:linear-gradient(114deg,transparent 22%,#eee9df0f 49%,transparent 75%)
+}
+#garage-content[data-showroom=satin] .showroom-marque span{
+  font-weight:500;letter-spacing:.46em;text-indent:.46em
+}
+#garage-content[data-showroom=led] .studio-showroom:before{
+  background:radial-gradient(circle,#d7e2ef17 .5px,transparent .9px) center/4px 4px
+}
+#garage-content[data-showroom]:not([data-showroom=silver]) .showroom-marque svg{filter:none}
+#garage-content[data-showroom=led] .showroom-marque span{
+  font-weight:600;letter-spacing:.52em;text-indent:.52em;text-shadow:none
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-club-motion=off]) #garage-content[data-showroom=led] .showroom-marque svg{
+    animation:marque-scan .85s cubic-bezier(.22,.7,.24,1) both
+  }
+  body:not([data-club-motion=off]) #garage-content[data-showroom=led] .showroom-marque span{
+    animation:marque-type .85s .22s ease-out both
+  }
+}
+@keyframes marque-scan{
+  from{clip-path:inset(0 50%);opacity:0}
+  to{clip-path:inset(0);opacity:1}
+}
+@keyframes marque-type{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:none}
+}
+
+/* Brand idents occupy the same wall as the footage, below the 3D canvas. */
+.showroom-campaign{display:none}
+#garage-content[data-showroom] .showroom-campaign{
+  display:grid;position:absolute;inset:0 0 51%;place-items:center;overflow:hidden;
+  color:var(--grade);opacity:var(--copy,0);pointer-events:none;
+  mask-image:linear-gradient(transparent,#000 14% 83%,transparent)
+}
+.showroom-campaign>div{
+  text-align:center;position:relative;top:5%;width:100%;
+  transform:scale(calc(.91 + var(--phase,0)*.13));
+}
+.showroom-campaign svg{display:block;margin:0 auto 1.4cqh;width:min(20cqw,19cqh)}
+.showroom-campaign span{font:700 min(2.8cqw,3cqh)/1 'DM Sans',sans-serif;letter-spacing:.48em;text-indent:.48em;text-transform:uppercase}
+.showroom-campaign strong{
+  display:block;margin-top:1.4cqh;color:#e5e8ef;
+  font:500 min(4.4cqw,4.4cqh)/1.1 'DM Sans',sans-serif;letter-spacing:.03em;
+  opacity:clamp(0,(var(--phase,0) - .12)*5,1)
+}
+.showroom-campaign:before,.showroom-campaign:after{content:'';position:absolute;inset:0}
+.showroom-campaign:after{
+  background:radial-gradient(circle,transparent 1px,#05081166 1.45px) center/3px 3px
+}
+.showroom-campaign[data-style=signature]:before{
+  background:linear-gradient(115deg,transparent 35%,#dae7f422 48%,transparent 61%) no-repeat;
+  background-size:200% 100%;background-position:calc(160% - var(--phase,0)*220%) 0
+}
+.showroom-campaign[data-style=signature] svg{
+  transform:translateY(calc(max(0,1 - var(--phase,0)*5)*2cqh));
+  clip-path:inset(0 max(0%,50% - var(--phase,0)*330%))
+}
+.showroom-campaign[data-style=pattern]:before{
+  inset:-60%;
+  background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 12px,#7bdfc766 13px,transparent 15px 20px);
+  transform:rotate(calc(var(--phase,0)*100deg)) scale(calc(.8 + var(--phase,0)*.35));
+  mask-image:radial-gradient(ellipse,transparent 10%,#000 38%)
+}
+.showroom-campaign:is([data-style=action],[data-style=motorsport]) strong{
+  font:italic 800 min(6cqw,5.4cqh)/1 'Barlow Condensed',sans-serif;text-transform:uppercase
+}
+#garage-content[data-showroom] .showroom-signature{opacity:calc(var(--reel) - var(--copy,0))}
+
+/* PHANTOM's full wordmark sits in the clear space above the rotating car. */
+#garage-content[data-showroom] .studio-showroom:has([data-style=phantom]){
+  background:radial-gradient(ellipse 63% 13% at 50% 69%,#40457966,transparent),
+    radial-gradient(ellipse at 50% 37%,#201748,#0b0b20 53%,#05060e)
+}
+#garage-content[data-showroom] .studio-showroom:has([data-style=phantom]):before,
+#garage-content .showroom-campaign[data-style=phantom]~.showroom-signature{display:none}
+#garage-content[data-showroom] .showroom-campaign[data-style=phantom]+.showroom-marque{
+  z-index:1;top:28%;left:50%;right:auto;transform:translate(-50%,-50%);
+  gap:1.6cqh;opacity:var(--phantom-title,1);color:#edeaff;
+  font:600 min(3cqw,3cqh)/1 'DM Sans',sans-serif;letter-spacing:.38em;
+  filter:drop-shadow(0 2px 5px #030018);white-space:nowrap
+}
+.showroom-marque img{width:min(68cqw,63cqh);height:auto}
+#garage-content[data-showroom] .studio-showroom:has(.showroom-campaign[data-style=phantom]) .bay-info h2{
+  font-size:min(5.9cqw,42px)
+}
+@container (max-height:385px){
+  #garage-content[data-showroom] .showroom-campaign[data-style=phantom]+.showroom-marque{
+    left:73%;top:21%;font-size:2.35cqh
+  }
+  .showroom-marque img{width:min(41cqw,59cqh)}
+}

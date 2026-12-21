@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES} from '../src/league.js';
 import {clubOverview,renderLeague,finishPrize,freeRaceCards} from '../src/league-ui.js';
+import {performanceBands,carBand} from '../src/car-progression.js';
 import {VEHICLES} from '../src/game-catalog.js';
 
 const fresh=()=>new League({getItem(){return null;},setItem(){}});
@@ -106,6 +107,23 @@ test('the grid previews the total including the welcome bonus or the fifth finis
   }
 });
 
+test('the garage shares a distinct ink palette per performance band, including locked cars',()=>{
+  const html=renderLeague({league:fresh(),page:'collection'});
+  const palettes=new Set();
+  for(const {min} of performanceBands){
+    const defs=html.split(`id="garage-ink-${min}"`)[1].split('</linearGradient>')[0];
+    palettes.add(defs.match(/stop-color="#[a-f0-9]{6}"/g).join());
+  }
+  assert.equal(palettes.size,performanceBands.length);
+  const cards=html.split('class="pit-entry"').slice(1);
+  assert.equal(cards.length,VEHICLES.length);
+  for(const card of cards){
+    const level=Number(card.match(/class="car-rating"[^>]*><text[^>]*>([0-9]+)/)[1]);
+    const band=carBand(level);
+    assert.ok(card.includes(`--car-tone:${band.color};--car-ink:url(#garage-ink-${band.min})`));
+  }
+});
+
 test('garage reveals earned cards without granting workshop ownership before unlock',()=>{
   const league=fresh();
   const view=selection=>renderLeague({league,page:'collection',selection});
@@ -113,14 +131,17 @@ test('garage reveals earned cards without granting workshop ownership before unl
   assert.doesNotMatch(thumb('coda'),/data-locked/);
   assert.match(thumb('coda'),/data-foil="pearl"/);
   assert.match(thumb('coda'),/<prl-car-foil /);
-  assert.match(thumb('coda'),/class="car-class">C<\/b><b class="car-rating">256<\/b>/);
+  assert.match(thumb('coda'),/class="car-class"[^>]*><text[^>]*>C<\/text><\/svg><svg class="car-rating"[^>]*><text[^>]*>256<\/text>/);
   assert.match(thumb('coda'),/class="card-progress"><svg[\s\S]*data-card-count>0\/8</);
-  assert.doesNotMatch(thumb('borough'),/prl-car-foil/);
+  assert.match(thumb('borough'),/data-locked><prl-car-foil /);
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);
+  assert.match(thumb('borough'),/Bloqueado[\s\S]*class="card-progress">.*garage-icon-lock/);
+  assert.doesNotMatch(thumb('coda'),/garage-icon-lock/);
   assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
   league.transaction(s=>{s.cards.borough=10;});
   assert.doesNotMatch(thumb('borough'),/data-locked/);
   assert.match(thumb('borough'),/<prl-car-foil /);
+  assert.doesNotMatch(thumb('borough'),/garage-icon-lock/);
   assert.match(view(),/data-economy-unlock="borough"/);
   assert.equal(league.owns('borough'),false);
   assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
