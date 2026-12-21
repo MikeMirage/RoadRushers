@@ -9,6 +9,21 @@ const time=value=>value==null?'—':formatTime(value);
 const seconds=n=>(Math.abs(n)/100).toFixed(2)+' s';
 const racerTime=(r,p)=>p.finishTime!=null?time(p.finishTime):r.clocksClosed?'Sin tiempo':'En pista';
 
+// In the overhead view there is no replay strip. Name the opponent on
+// the first screen, without waiting for a trailing rival to cross.
+function finishTitle(r){
+  if(r.context.mode!=='race')return 'Sesión finalizada.';
+  if(!r.complete)return 'Carrera interrumpida.';
+  const field=r.racers||[],me=field.find(p=>p.isPlayer),other=field.find(p=>!p.isPlayer);
+  if(r.qualifying||!me||!other?.name||!r.position)return 'Carrera completada.';
+  const name=esc(other.name);
+  if(field.length===2){
+    if(Number.isFinite(me.finishTime)&&me.finishTime===other.finishTime)return 'Empate con '+name;
+    return r.position===1?'Ganas a '+name:'Gana '+name;
+  }
+  return r.position===1?'Ganas la carrera':'Gana '+name;
+}
+
 function rivalClock(r){
   const me=r.racers.findIndex(p=>p.isPlayer);
   if(me>=0&&r.racers.length>2){
@@ -162,6 +177,6 @@ export function renderSessionResult(r,recorded=false){
     <div class="report-summary"><div><span role="img" aria-label="TIEMPO TOTAL">${clubIcon('timer')} Tiempo</span><strong>${time(r.totalTime)}</strong></div></div>
     <div class="report-body"></div>${reportActions(r.practiceSection?'Repetir sector':'Repetir tramo',r.developerCourse?'Salir a Developer':'Salir al menú')}`;
   const c=r.context,isRace=c.mode==='race',tabs=[['times','Tus tiempos'],['ranking','Top 50'],...(isRace?[['field','Parrilla']]:[])];
-  const title=isRace?(r.complete?'Carrera completada.':'Carrera interrumpida.'):'Sesión finalizada.';
+  const title=finishTitle(r);
   return `<div class="report-header">${back}<div><span class="eyebrow">${isRace?'CARRERA IA':'ENTRENAMIENTO'} · ${esc(c.track.name)}</span><h2 tabindex="-1">${title}</h2></div>${isRace?`<strong class="report-place">${r.complete?`${r.position}<small>/ ${c.count}</small>`:'<small>RETIRADA</small>'}</strong>`:''}<p>${esc(c.vehicle.name)} · ${esc(c.surface==='track'?'Sectores del circuito':SURFACES[c.surface]?.name)} · ${esc(WEATHER[c.weather]?.name)} · ${esc(PACES[c.pace]?.name)} · ${c.track.width} m${isRace?` · ${c.interaction==='contact'?'Contacto':'Ghosts'}`:''}</p></div><div class="report-summary"><div><span role="img" aria-label="TIEMPO TOTAL">${clubIcon('timer')} Total</span><strong>${time(r.totalTime)}</strong><small>${r.lapTimes.length} ${r.lapTimes.length===1?'vuelta completada':'vueltas completadas'}</small></div><div><span role="img" aria-label="MEJOR DE ESTA SESIÓN">${clubIcon('flag-checkered')} Mejor</span><strong>${time(r.bestLap)}</strong><small>${r.bestLap==null?'Sin vuelta completa':`Vuelta ${r.lapTimes.indexOf(r.bestLap)+1}`}</small></div><div class="personal-record"><span role="img" aria-label="TU RÉCORD DE VUELTA">${clubIcon('user-circle')} Récord</span><strong>${time(r.personalBest)}</strong><small>${r.newLapRecord?'✦ NUEVO RÉCORD':'Misma configuración'}</small></div></div><nav class="report-tabs" aria-label="Vistas del resultado">${tabs.map(([id,label])=>`<button data-results-tab="${id}" aria-pressed="${r.tab===id}">${label}${id==='ranking'?'<small>IA</small>':''}</button>`).join('')}</nav><div class="report-body" tabindex="0" aria-label="Detalle de los resultados">${r.tab==='ranking'?rankingPanel(r):r.tab==='field'?fieldPanel(r):timesPanel(r)}</div>${reportActions(isRace?'Revancha':'Volver a probar','Salir y cambiar configuración')}`;
 }
