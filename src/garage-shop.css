@@ -255,18 +255,24 @@ prl-car-foil,prl-car-foil canvas{
 }
 .awaiting-drop:has([data-economy-unlock]) prl-car-foil{display:none}
 #playground-hub .pit-hub .pit-car-art [data-league-thumbnail]{top:10%;height:86%}
-#playground-hub .pit-hub .pit-car-art b:is(.car-class,.car-rating){
-  position:absolute;margin:0;padding:0;background:none;color:transparent;
-  font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:.025em;
-  font-variant-numeric:tabular-nums;
-  -webkit-text-stroke:1px #f3f9ffe6;text-shadow:none;
-  filter:drop-shadow(0 1px 1px #020918cc);pointer-events:none
+prl-foil-light>svg{position:absolute;pointer-events:none}
+prl-foil-light:not(:has(button)){position:absolute}
+#playground-hub .pit-hub prl-foil-light button{
+  min-height:32px;padding:5px 8px;font:700 13px 'Barlow Condensed',sans-serif;
+  color:#89f9eb;background:#112132;border:1px solid #386077;border-radius:5px
 }
-#playground-hub .pit-hub .pit-car-art b.car-class{
-  color:#eff8ff30;-webkit-text-stroke-color:#edf7ffba;
-  left:45px;top:0;line-height:42px;font-size:clamp(32px,24cqi,46px)
+#playground-hub .pit-hub .pit-car-art svg:is(.car-class,.car-rating){
+  position:absolute;z-index:1;width:2.4em;height:1em;overflow:visible;
+  font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:.005em;
+  font-variant-numeric:tabular-nums;pointer-events:none;
+  fill:url(#garage-ink) #54e6cf;fill-opacity:.9;
+  filter:drop-shadow(0 1px 1px #031426e6) drop-shadow(0 0 3px #06163280)
 }
-#playground-hub .pit-hub .pit-car-art b.car-rating{
+#playground-hub .pit-hub .pit-car-art svg.car-class{
+  left:45px;top:2px;font-size:clamp(32px,24cqi,46px);
+  fill-opacity:1
+}
+#playground-hub .pit-hub .pit-car-art svg.car-rating{
   bottom:5px;right:8px;font-size:clamp(22px,16cqi,32px)
 }
 #playground-hub .pit-hub .pit-car-art em{right:auto;left:5px}

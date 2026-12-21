@@ -249,6 +249,11 @@ function eventDetail(e,league,tracks,ready) {
     </section></aside></div>`;
 }
 
+function foilMark(kind,value){
+  const right=kind==='rating';
+  return `<svg class="car-${kind}" aria-hidden="true"><text x="${right?'100%':'0'}" y=".84em" text-anchor="${right?'end':'start'}">${value}</text></svg>`;
+}
+
 function vehicleCard(v,league,index,level) {
   const band=carBand(level);
   const foil=({'S+':'gold',S:'silver',A:'silver'})[band.name]||'pearl';
@@ -270,7 +275,7 @@ function vehicleCard(v,league,index,level) {
   const surface=!locked
     ?`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`:'';
   return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${!locked?carTone(level):'#000'}" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
-    <span class="pit-car-art"${!locked?'':' data-locked'}>${surface}<b class="car-class">${band.name}</b><b class="car-rating">${level}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',locked)}</span>
+    <span class="pit-car-art"${!locked?'':' data-locked'}>${surface}${foilMark('class',band.name)}${foilMark('rating',level)}${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',locked)}</span>
     <strong>${esc(carName(v.id))}</strong>
     <small class="${g.missing?'card-progress':'pit-inventory'}">${locked?garageIcon('lock',16):''}${garageIcon('card',18)}<span data-card-count>${g.missing?g.cards+'/'+g.need:counter}</span></small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
@@ -325,7 +330,15 @@ function garage(league,favorites,folds) {
   const s=league.state;
   const pool=VEHICLES.filter(v=>league.available(v.id)), box=pool[s.boxIndex%pool.length];
   const extras=Object.keys(packExtras).filter(k=>s.packItems?.[k]===true);
-  return `<div class="pit-heading"><h1>Garaje</h1>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
+  return `<div class="pit-heading"><h1>Garaje</h1>
+    <prl-foil-light>
+      <svg width="0" height="0" aria-hidden="true"><defs>
+        <linearGradient id="garage-ink" x1="0" y1="0" x2="1" y2=".65" spreadMethod="reflect">
+          <stop stop-color="#39bbef"/><stop offset=".36" stop-color="#42e2db"/>
+          <stop offset=".55" stop-color="#92f9e6"/><stop offset="1" stop-color="#3be1a0"/>
+        </linearGradient>
+      </defs></svg>
+    </prl-foil-light>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
     ${extras.length?`<div class="garage-drops"><small>Disponibles en Customizar</small>
       ${extras.map(k=>`<span data-pack-part="${k}">${packExtras[k]}</span>`).join('')}</div>`:''}
     <div class="pit-garage">
