@@ -26,7 +26,7 @@ const visitors=[
 // the boardwalk, coastline and swimmers travel together in the Cine hangar.
 // Each arm turns about its own shoulder. A separate waterline weight keeps
 // the rings on the sea and the feet of people wading anchored on the bottom.
-export function pollencaBathers(kit,u){
+export function pollencaBathers(kit,u,contacts=[]){
   const pos=[],rgb=[],joints=[],motion=[],index=[],tint=new T.Color();
   let ox,oy,oz,c,s,phase,lift,origin,turn;
   const pass=new T.Vector3();
@@ -160,6 +160,7 @@ export function pollencaBathers(kit,u){
     const swim=kind==='swim',floating=kind==='float',afloat=swim||floating;
     const holding=kind==='throw',catching=kind==='catch';
     ox=place(visitors[i]).x;oz=z;
+    contacts.push({x:ox,z,r:floating?.615:swim?.42:.235});
     // The origin sits at shoulder height. Waders stand on the submerged
     // slope. Floating bathers settle much lower, independently of depth.
     oy=swim?SEA+.061:floating?SEA+.369:pollencaSand(ox,z)+1.315;

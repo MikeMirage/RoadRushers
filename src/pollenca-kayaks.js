@@ -40,6 +40,11 @@ function seaKayak(m,marks,contactZ,angle,amber){
       const rail=rim(t)-.24*Math.abs(w);
       const now=[p(t,r),p(t,r+.26*(rail-r),w*.63),p(t,rail-.061*k,w),
         deck(t,w*.98,-.018*k),deck(t,w*.9),deck(t,b),p(t,.101,b*.83)];
+      // Close the two tips on the centreline as well as along the
+      // rails. The low beach camera can see the ends of both shells.
+      if(t===0||t===1){
+        for(let j=1;j<5;j++)tri(now[0],now[j],now[j+1],chine,skin,paint);
+      }
       if(prev){
         for(let j=0;j<5;j++)quad(prev[j],now[j],now[j+1],prev[j+1],shades[j],shades[j+1]);
         if(o||prev.open){
@@ -58,15 +63,23 @@ function seaKayak(m,marks,contactZ,angle,amber){
     quad(back(i,.12),back(i,.302),back(i+1,.302),back(i+1,.12),black,graphite);
   }
   quad(p(.388,.126,-.145),p(.462,.146,-.13),p(.462,.146,.13),p(.388,.126,.145),graphite);
-  function hatch(t,len,wide){
-    const q=(a,h)=>deck(t+len/length*cos(a),wide*sin(a),h);
+  function hatch(t,len,wide,lateral=0){
+    const q=(a,h)=>deck(t+len/length*cos(a),lateral+wide*sin(a),h);
+    const inset=d=>deck(t+.87*len/length*cos(d),lateral+.87*wide*sin(d),.033);
     for(let i=0;i<12;i++){
       const a=i*tau/12,b=(i+1)*tau/12;
       quad(q(a,.003),q(b,.003),q(b,.027),q(a,.027),black,graphite);
-      tri(q(a,.027),q(b,.027),deck(t,0,.031),black,black,graphite);
+      tri(q(a,.027),q(b,.027),deck(t,lateral,.031),black,black,graphite);
+      // Raised rubber rim catches the light independently from the lid.
+      quad(q(a,.027),q(b,.027),inset(b),inset(a),0x39414b,0x1d2228);
+    }
+    for(const side of [-1,1]){
+      const tab=(u,w)=>deck(t+side*len/length*u,lateral+w,.036);
+      quad(tab(.61,-.021),tab(1.02,-.021),tab(1.02,.021),tab(.61,.021),0x62717a,graphite);
     }
   }
   hatch(.215,.17,.156);hatch(.804,.176,.15);
+  if(amber)hatch(.683,.189,.074,.146);
   for(const [a,b] of [[.016,.092],[.935,.99]])line(deck(a,0,.014),deck(b,0,.014),.015);
   for(const side of [-1,1]){
     for(const [a,b,l,r] of [[.127,.281,.154,.239],[.602,.731,.25,.195],[.731,.926,.195,.071]]){
@@ -86,6 +99,16 @@ function seaKayak(m,marks,contactZ,angle,amber){
     const r=.68-.402*t;
     marks.dab(x-c*length*t,z+s*length*t,.96,r,angle,-117*t);
   }
+  // From the sand contact towards the water, two shallow keel grooves
+  // with a lip of disturbed sand. The curved stem itself stays clear.
+  marks.dab(x-c*length*toe,z+s*length*toe,.47,.205,angle,-154);
+  const trail=amber?1.55:2.04;
+  for(let i=0;i<19;i++){
+    const t=i/18,k=1-t*t,d=length*toe+trail*t;
+    const a=x-c*d+.044*sin(t*4),b=z+s*d+.026*sin(t*3);
+    marks.dab(a,b-.104,.19,.117,angle,40*k);
+    marks.dab(a,b,.192,.089,angle,-72*k);
+  }
 
   if(amber){
     // Blue bilge pump, side outlet and red T handle under the bow rigging.
@@ -94,7 +117,10 @@ function seaKayak(m,marks,contactZ,angle,amber){
     line(pump(.576),pump(.607),.047,0x142943,8);
     line(pump(.589),deck(.589,-.075,.077),.037,0x152e52,7);
     line(pump(.574),pump(.584),.018,0xa01426);
-    line(deck(.574,-.034,.071),deck(.574,.156,.10),.019,0xff2244,7);
+    const handle=w=>deck(.574,w,.081+.24*Math.abs(w));
+    const cap=(u,dir)=>rod(handle(u),handle(u+dir*.009),.019,.011,0xf43443,7);
+    line(handle(-.039),handle(.163),.019,0xff2244,7);
+    cap(-.039,-1);cap(.163,1);
     line(pump(.781),pump(.794),.04,graphite,7);
     for(const t of [.636,.714]){
       line(deck(t,-.2,.013),pump(t).add(v(0,.047,0)),.009);
