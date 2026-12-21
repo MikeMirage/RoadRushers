@@ -1,7 +1,7 @@
 import {scoreLabel,carTone,tyreCompounds,tyreTerrain} from './car-progression.js';
 import {gridTyres} from './workshop-store.js';
 import {gridBanners} from './grid-banners.js';
-import {gridPilots} from './race-grid.js';
+import {gridPilots,playerGridSpec} from './race-grid.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import { modelName } from './driver-journey.js';
 import { stageType } from './rally-stage.js';
@@ -16,14 +16,14 @@ import { CIRCUIT_THEMES,resolvePlayground } from './playground.js';
 
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const SETUP_STEPS=['circuit','rules','car'];
-export function renderEligibleCards(options,state){
+export function renderEligibleCards(options,state,rules={}){
   const vehicles=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory,state);
   return vehicles.map(v=>{
-    const points=garageScore(state,v);
-    return `<button type="button" class="race-car-card" data-race-car="${v.id}" aria-pressed="${v.id===options.vehicleId}" aria-label="Elegir ${esc(modelName(v.id))}"><span class="race-card-art"><img data-race-thumbnail="${v.id}" alt="" width="384" height="220" hidden><span class="race-thumbnail-status">Preparando miniatura…</span></span><strong>${esc(modelName(v.id))}</strong><small title="${esc(ORIGINS[vehicleOrigin(v)]||'PRL')}">${countryFlag(vehicleOrigin(v))}<b class="car-rating" style="--band:${carTone(points)}">${scoreLabel(points)}</b></small>${v.id===options.vehicleId?`<span class="race-card-check">${clubIcon('check')}<span class="sr-only">Seleccionado</span></span>`:''}</button>`;
+    const {score:points,borrowed}=state?playerGridSpec(v,state,rules,options.mode):{score:garageScore(null,v)};
+    return `<button type="button" class="race-car-card" data-race-car="${v.id}" aria-pressed="${v.id===options.vehicleId}" aria-label="Elegir ${esc(modelName(v.id))}, ${scoreLabel(points)}${borrowed?', Préstamo de serie':''}"><span class="race-card-art"><img data-race-thumbnail="${v.id}" alt="" width="384" height="220" hidden><span class="race-thumbnail-status">Preparando miniatura…</span></span><strong>${esc(modelName(v.id))}</strong><small title="${esc(ORIGINS[vehicleOrigin(v)]||'PRL')}">${countryFlag(vehicleOrigin(v))}<b class="car-rating" style="--band:${carTone(points)}">${scoreLabel(points)}</b>${borrowed?'<span>Préstamo</span>':''}</small>${v.id===options.vehicleId?`<span class="race-card-check">${clubIcon('check')}<span class="sr-only">Seleccionado</span></span>`:''}</button>`;
   }).join('');
 }
-export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=false,state}={}){
+export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=false,state,rules}={}){
   const track=tracks.find(t=>t.id===options.trackId)||tracks[0],vehicle=VEHICLES.find(v=>v.id===options.vehicleId)||VEHICLES[0];
   const rally=stageType(track);
   const stepNames=[rally?'Tramo':'Circuito','Reglas','Coche'];
@@ -76,7 +76,7 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
       </section>
       <section class="setup-cars ${all||step==='car'?'':'hidden'}" data-setup-step="car" aria-label="Elegir coche">
         <p class="setup-recap setup-recap-icons"><span>${clubIcon('path')}${esc(track.name)}</span>${options.mode==='race'?`${track.pointToPoint?(track.mallorca||track.iceland||track.japan||track.brasil?'<span>Tramo lineal</span>':'<span>≈ 4 min</span>'):`<span title="Vueltas">${clubIcon('arrow-clockwise')}${options.laps}</span>`}<span title="Coches">${clubIcon('users-three')}${options.count}</span>`:clubIcon('timer')}</p><header class="race-cars-heading"><h2>${esc(category.name)}</h2><span title="Coches elegibles">${clubIcon('car-profile')}${eligible.length}</span></header>
-        <div id="race-car-grid" class="race-car-grid" data-nav-list aria-label="Coches elegibles">${renderEligibleCards(options,state)}</div>
+        <div id="race-car-grid" class="race-car-grid" data-nav-list aria-label="Coches elegibles">${renderEligibleCards(options,state,rules)}</div>
       </section>
       <footer class="race-setup-footer">${chosen.warnings.length?`<p class="setup-warning" role="status">Aviso: ${chosen.warnings.map(esc).join(' · ')}</p>`:''}${error?`<p role="alert" class="setup-error">${esc(error)}</p>`:''}${step==='car'?`<div class="race-car-summary"><div><strong id="race-car-selected-name">${esc(modelName(vehicle.id))}</strong></div><button type="button" data-race-facts aria-label="Ver ficha" title="Ver ficha">${clubIcon('info')}</button></div>`:''}<button type="button" class="primary-button" data-setup-next ${!ready||error?'disabled':''}>${step==='car'?'Salir a pista':'Continuar'} ${clubIcon(step==='car'?'flag-checkered':'caret-right')}</button></footer>
       <section id="race-car-facts" class="race-car-facts hidden" role="dialog" aria-modal="true" aria-label="Ficha del coche"></section>
@@ -91,18 +91,16 @@ export function previewRacers(options,tracks,seed,state,rules={}){
   return gridPilots(resolvePlayground(options,tracks,state),state,{...rules,seed});
 }
 
-const rating=(league,id)=>scoreLabel(garageScore(league.state,VEHICLES.find(v=>v.id===id)));
+export function selectedRaceSpec(setup,id){
+  const choice=briefs.get(setup)?.choice;
+  return choice?.id===id?choice:undefined;
+}
+
 // Use the already filtered race grid. Choosing a card never starts a race.
 export function mountCarCollection(setup,options,league,progress,open,tracks,seed,duel=false,allowKit=true,state=league.state,rules={}){
   const grid=setup.querySelector('#race-car-grid');
   const cards=grid.querySelectorAll('[data-race-car]');
   if(!cards.length)return;
-  for(const card of cards){
-    const id=card.dataset.raceCar;
-    const level=league.owns&&!league.owns(id)?'Préstamo de serie':rating(league,id);
-    card.setAttribute('aria-label',card.getAttribute('aria-label')+', '+level);
-    if(league.owns&&!league.owns(id))card.querySelector('small').insertAdjacentHTML('beforeend','<span>Préstamo</span>');
-  }
   setup.classList.add('has-collection');
   const many=cards.length>1;
   const cars=setup.querySelector('.setup-cars');
@@ -137,7 +135,7 @@ export function gridTyreHint(track,options){
 function showGridTyres(setup,brief,id,league){
   const photo=setup.querySelector('.race-photo');
   photo.querySelector('.grid-tyres')?.remove();
-  if(!brief.allowKit)return;
+  if(!brief.allowKit||brief.choice.borrowed)return;
   const choices=gridTyres(league,id);
   if(!choices.length)return;
   const {label,best,terrain}=gridTyreHint(brief.track,brief.options);
@@ -151,21 +149,21 @@ function showGridTyres(setup,brief,id,league){
   </label>`);
 }
 export function updateCarChoice(setup,id,league){
-  const label=modelName(id);
-  const brief=briefs.get(setup);
-  const borrowed=league.owns&&!league.owns(id);
-  setup.querySelector('#race-car-selected-name').textContent=label+(brief?borrowed?' · Préstamo de serie':' · '+rating(league,id):'');
+  const brief=briefs.get(setup),title=setup.querySelector('#race-car-selected-name');
+  title.textContent=modelName(id);
   if(!brief)return;
   const {options,tracks,seed,many}=brief;
+  const racers=previewRacers({...options,vehicleId:id},tracks,seed,brief.state,{...brief.rules,duel:brief.duel});
+  const {score,borrowed}=racers.find(r=>r.isPlayer)??playerGridSpec(VEHICLES.find(v=>v.id===id),brief.state,brief.rules,options.mode);
+  brief.choice={id,score,borrowed,cap:brief.rules.cap};
+  title.textContent+=' · '+scoreLabel(score)+(borrowed?' · Préstamo de serie':'');
   showGridTyres(setup,brief,id,league);
-  const racers=previewRacers({...options,vehicleId:id},tracks,seed,brief.state,
-    {...brief.rules,duel:brief.duel,loan:Boolean(borrowed||brief.rules.loaner||brief.rules.stock===id)});
   const row=setup.querySelector('.preview-grid');
   const versus=brief.duel&&racers.length===2;
   row.classList.toggle('flag-duel',versus);
   row.classList.toggle('pilot-grid',racers.length>1);
   row.innerHTML=racers.length>1?gridBanners(racers,{many,versus,animated:league.state.animations}):
-    `<button type="button" class="chosen-racer" data-change-car ${many?'':'disabled'}><strong>TÚ · ${rating(league,id)}${many?' · Cambiar':''}</strong>
+    `<button type="button" class="chosen-racer" data-change-car ${many?'':'disabled'}><strong>TÚ · ${scoreLabel(score)}${many?' · Cambiar':''}</strong>
       <img src="${esc(workshopThumb(id,'meta'))}" alt=""><span>${esc(modelName(id))}${borrowed?' · Prestado':''}</span></button>`;
   row.scrollLeft=0;
   setup.classList.remove('choosing-car');

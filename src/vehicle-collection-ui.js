@@ -113,14 +113,22 @@ export function bindStudioPalette(panel,garage,onSaved){
   });
 }
 
-function studioFacts(v){
+function studioFacts(v,grid){
   const character=v.character;
   const strengths=['Velocidad en recta','Control en curva','Derrape'];
   const strength=strengths[v.stats.indexOf(Math.max(...v.stats))];
+  const cap=grid?.cap;
+  const limit=Number.isInteger(cap)&&cap>=1&&cap<5?' · N'+cap+' máx.':'';
+  const rating=grid?'Salida · '+scoreLabel(grid.score)+limit:studioClass(v);
+  const stats=factoryStats.map((label,i)=>[label,formatValue(v.stats[i])+' / 10']);
+  if(grid&&Number.isFinite(v.powertrain?.top)){
+    stats[0]=['Velocidad',Math.round(v.powertrain.top)+' km/h'];
+    if(Number.isFinite(v.powertrain.zeroTo100))stats.splice(1,0,['0–100',formatValue(v.powertrain.zeroTo100)+' s']);
+  }
   return `<div class="studio-sheet">
-    <p class="studio-model-spec">${studioClass(v)}</p>
+    <p class="studio-model-spec">${rating}</p>
     <dl>
-      ${factoryStats.map((label,i)=>`<div><dt>${label} de serie</dt><dd>${formatValue(v.stats[i])} / 10</dd></div>`).join('')}
+      ${stats.map(([label,value])=>`<div><dt>${label} de serie</dt><dd>${value}</dd></div>`).join('')}
     </dl>
     <p>${v.description}</p>
     ${character?`<p class="studio-advice">${clubIcon('steering-wheel')}${character.technique}</p>`:''}
@@ -135,9 +143,10 @@ function studioFacts(v){
 export function renderStudioPanel(selectedId,mode,cfg){
   const v=VEHICLES.find(v=>v.id===selectedId)||VEHICLES[0];
   const customize=mode==='customize';
-  const content=customize?workshopPanel(v,cfg??loadCustomization(v),studioPalette):studioFacts(v);
+  const grid=mode==='facts'&&v.id===selectedId&&Number.isInteger(cfg?.score)&&cfg.score>=0?cfg:null;
+  const content=customize?workshopPanel(v,cfg??loadCustomization(v),studioPalette):studioFacts(v,grid);
   return `<header>
-    <div><small>${customize?v.name:'Ficha del coche'}</small><h2>${customize?'Personalizar':v.name}</h2></div>
+    <div><small>${customize?v.name:grid?.borrowed?'Préstamo de serie':'Ficha del coche'}</small><h2>${customize?'Personalizar':v.name}</h2></div>
     <button type="button" class="icon-button" data-studio-close-panel aria-label="Cerrar ${customize?'personalización':'ficha'}">${clubIcon('x')}</button>
   </header>
   <div class="studio-panel-body">${content}</div>

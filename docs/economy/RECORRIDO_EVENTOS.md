@@ -13,6 +13,8 @@ La invitación inicial al Club Open mantiene su clasificación opcional para ele
 
 En cada fila de la parrilla, la izquierda identifica al piloto por su posición, emblema, nombre y liga. La liga del jugador es la más alta que ha abierto. Cada piloto local marcado como IA conserva una liga fija en su ficha, aunque cambie de coche o de evento. Es un dato de personaje y no interviene en la dificultad ni en el emparejamiento. La derecha agrupa la imagen del coche con su modelo, clase y puntuación de salida.
 
+El garaje muestra el coche completo y determina si puede inscribirse. Al preparar una carrera, el selector, la parrilla y la ficha muestran la puntuación con los límites de esa prueba. La velocidad y el 0–100 de la ficha son las cifras de serie.
+
 ## Comprobaciones repetibles
 
 Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posiciones. Las de interfaz usan Chrome con dimensiones móviles y controles táctiles emulados.

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {VEHICLES} from '../src/game-catalog.js';
 import {carBand,carLevel,scoreLabel,scoreMax,performanceParts} from '../src/car-progression.js';
 import {eligibleScore,fitsRange,garageScore,rangeLabel} from '../src/vehicle-regulations.js';
-import {renderEligibleCards} from '../src/race-setup-ui.js';
+import {renderEligibleCards,previewRacers} from '../src/race-setup-ui.js';
+import {playerGridSpec,gridScore} from '../src/race-grid.js';
+import {entryProgress} from '../src/league-ui.js';
 import {resolvePlayground} from '../src/playground.js';
 import {League} from '../src/league.js';
 
@@ -49,4 +51,47 @@ test('a 300–350 grid includes the same upgraded car in the selector, at regist
   const {settings}=resolvePlayground(options,undefined,league.state);
   assert.equal(settings.vehicle.id,id);
   assert.ok(settings.raceRules.vehiclePool.every(other=>eligibleScore(null,other,'sprint')));
+});
+
+test('Lagos shows the effective Silver S15 rating from car choice to the actual paid race',()=>{
+  const db=new Map(),l=new League({getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)});
+  const id='fairwind',v=VEHICLES.find(v=>v.id===id);
+  l.transaction(s=>{
+    s.owned.push(id);s.levels[id]=4;s.opened.push('forest','mediterranean');
+    s.cups.club={podium:true,completions:1,bestRank:2};s.xp=900;s.credits=1760;
+  });
+  const e=l.event('duel-mediterranean'),before=structuredClone(l.state);
+  const options={mode:'race',count:2,trackId:e.tracks[0],carCategory:e.category,vehicleId:id,ownedVehicleIds:[id]};
+  const rules={cap:e.cap,duel:true};
+  assert.equal(garageScore(l.state,v),293);
+  assert.match(entryProgress(l,e),/N3 máx/);
+  assert.doesNotMatch(entryProgress(l,l.event('duel-tokyo')),/máx/);
+  const cards=renderEligibleCards(options,l.state,rules);
+  assert.match(cards,/aria-label="Elegir Silver S15, B 290"/);
+  assert.match(cards,/>B 290<\/b>/);
+  assert.doesNotMatch(cards,/B 293|B 286/);
+  const pilot=previewRacers(options,undefined,1,l.state,rules).find(p=>p.isPlayer);
+  assert.equal(pilot.score,290);
+  assert.deepEqual(l.state,before);
+  const started=l.begin(e.id,id);
+  assert.equal(started.debit,400);
+  assert.equal(l.state.credits,1360);
+  assert.equal(l.state.levels[id],4);
+  assert.equal(started.level,3);
+  assert.equal(pilot.score,gridScore(v,started.level,started.cap,started.components));
+});
+
+test('an entry can lock the level, loan a stock model or exclude personal parts during qualifying',()=>{
+  const id='fairwind',v=VEHICLES.find(v=>v.id===id);
+  const s={owned:[id],levels:{[id]:4},components:{[id]:{engine:{owned:3,grade:3}}}};
+  const opts={vehicleId:id,ownedVehicleIds:[id],mode:'race'};
+  assert.equal(playerGridSpec(v,s,{level:2,cap:3}).score,292);
+  assert.equal(playerGridSpec(v,s,{cap:3},'practice').score,290);
+  assert.equal(playerGridSpec(v,s,{cap:3,quick:true},'practice').score,293);
+  assert.equal(playerGridSpec(v,s).score,garageScore(s,v));
+  for(const rules of [{loaner:id},{stock:id},{loan:true}]){
+    assert.deepEqual(playerGridSpec(v,s,rules),{score:286,borrowed:true,level:1,cap:5});
+    assert.match(renderEligibleCards(opts,s,rules),/Elegir Silver S15, B 286, Préstamo de serie/);
+  }
+  assert.equal(renderEligibleCards({...opts,carCategory:'sprint'},s,{cap:3}),'');
 });

@@ -600,6 +600,7 @@ body #club-setup.choosing-car .race-setup-screen{display:flex;flex-direction:col
 #club-setup .collection-heading button{background:#202b3c;border:1px solid #495675;color:white;font-size:25px;border-radius:7px;width:44px;height:44px}
 #club-setup .collection-heading span{margin-left:auto;color:#a7deff;font:700 14px 'DM Sans',sans-serif}
 #club-setup .entry-progress{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:8px 14px 12px;gap:6px}
+#club-setup .entry-progress>span small{font:700 12px/1.2 'DM Sans',sans-serif;text-transform:none;white-space:nowrap;vertical-align:middle}
 #club-setup .entry-progress progress{grid-column:1/-1}
 #club-setup.choosing-car .race-car-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(151px,calc(50% - 6px)),1fr));gap:11px;align-content:start;padding:8px 14px 16px}
 body #club-setup.choosing-car .race-car-card{margin:0;padding:0 0 8px;max-width:none;width:100%;background:#1d2231;border:1px solid #43516a;border-radius:9px;overflow:hidden}
@@ -722,6 +723,7 @@ body #club-setup .preview-grid>.chosen-racer{border-color:#52d9ff}
 }
 @media(max-height:650px) and (orientation:portrait){
  #club-setup.has-collection .entry-progress{margin:4px 14px}
+ body #club-setup.choosing-car .race-card-art{max-height:90px}
  body #club-setup.has-collection:not(.choosing-car) .race-photo{min-height:135px;flex-basis:136px}
  #club-setup .preview-grid>:is(.chosen-racer,.grid-opponent){height:106px;grid-template-rows:21px minmax(0,1fr) 21px}
  #club-setup .preview-grid{padding-block:5px}

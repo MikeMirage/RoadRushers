@@ -18,19 +18,27 @@ export function gridScore(vehicle,level,cap,components,kit){
   return carLevel({},vehicle,kit,grades,cap);
 }
 
+// Entry eligibility uses the garage. Once eligible, show the build this race
+// will actually accept, including a locked entry or a forced stock loan.
+export function playerGridSpec(vehicle,state={},rules={},mode='race'){
+  const id=vehicle.id;
+  const borrowed=rules.loan??Boolean(rules.loaner||rules.stock===id||state?.owned&&!state.owned.includes(id));
+  const cap=rules.cap??5;
+  const level=borrowed?1:(rules.level??state?.levels?.[id]??1);
+  const personal=!borrowed&&(mode==='race'||rules.quick);
+  const grades=rules.components??(personal?loadout(state??{},id).map(part=>part.grade):undefined);
+  const kit=personal?resolveWorkshopKit(id):null;
+  return {borrowed,level,cap,score:gridScore(vehicle,level,cap,grades,kit)};
+}
+
 // A read-only preview never calls League.begin, writes a save, or charges a fee.
 export function gridPilots(prepared,state={},rules={}){
   const {circuit,settings,error}=prepared;
   if(error||!settings)return [];
   const {vehicle,raceRules}=settings,id=vehicle.id,driver=playerIdentity(state);
-  const borrowed=rules.loan??Boolean(state?.owned&&!state.owned.includes(id));
-  const cap=rules.cap??5;
-  const level=borrowed?1:(rules.level??state?.levels?.[id]??1);
-  const grades=rules.components??loadout(state??{},id).map(part=>part.grade);
+  const {borrowed,level,cap,score}=playerGridSpec(vehicle,state,rules,settings.mode);
   const player={id,name:driver.pilot||'Piloto',isPlayer:true,borrowed,slot:1,
-    team:driver.team,rank:driver.rank,league:pilotLeague(state,{isPlayer:true}),
-    score:gridScore(vehicle,level,cap,grades,
-      !borrowed&&settings.mode==='race'?resolveWorkshopKit(id):null)};
+    team:driver.team,rank:driver.rank,league:pilotLeague(state,{isPlayer:true}),score};
   if(settings.mode!=='race')return [player];
   const session=new RaceSession(circuit,vehicle,{...raceRules,seed:rules.seed,leagueDuel:rules.duel});
   player.slot=session.player.slot+1;

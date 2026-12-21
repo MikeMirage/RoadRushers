@@ -152,7 +152,8 @@ export function entryProgress(league,e){
   const total=level?level.masteryCap:(qualifying?e.qualifiers:e.tracks).length;
   const done=level?(league.state.mastery[level.id]||0):(run?.stage||0);
   const label=level?'Dominio':qualifying?'Clasificación':'Carreras completadas';
-  return `<div class="entry-progress"><span>${esc(level?'Liga '+level.name:e.name)}</span>
+  const limit=level&&e.cap<5?` <small>· N${e.cap} máx.</small>`:'';
+  return `<div class="entry-progress"><span>${esc(level?'Liga '+level.name:e.name)}${limit}</span>
     <small>${label} · ${done}/${total}</small>${bar(label,done,total)}</div>`;
 }
 
