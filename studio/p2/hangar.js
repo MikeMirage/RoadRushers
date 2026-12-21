@@ -199,7 +199,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
   const dusk={value:0}
   let revision=0
   const group=(parent,angle=0)=>{const g=new T.Group();g.rotation.y=angle;parent.add(g);return g}
-  const crew=[],islands=[]
+  const crew=[],islands=[],walls=[],tableWalls=[]
   const lamp=new T.MeshBasicMaterial({color:'#ffecd0'}),lit=new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
   // Tinted, depth-tested glazing. The valley seen through it has its own
   // depth, so the mullions remain nearer the lens than the mountains.
@@ -493,6 +493,7 @@ export function createHangar(scene,renderer,{contact=false}={}){
       merged.receiveShadow=false;batch.add(merged)
       pieces.forEach(p=>p.dispose())
     }
+    walls.push(wall)
     props.length=0
   }
   // Small mirrored glints on the polished surface. Derive the front
@@ -609,8 +610,8 @@ export function createHangar(scene,renderer,{contact=false}={}){
   }
   const soles=new T.Mesh(mergeGeometries(serviceShadows),shade)
   stage.add(soles);serviceShadows.forEach(g=>g.dispose())
-  // Only the service floor, its two tool islands and the crew belong on
-  // the physical table. Other views retain the whole valley and hangar.
+  // The AR cutaway shares the wall batches and signs, but keeps the
+  // free-standing tools, mechanics and vehicle at their original scale.
   let plinth
   function tableFloor(table){
     if(table&&!plinth){
@@ -623,6 +624,19 @@ export function createHangar(scene,renderer,{contact=false}={}){
       edge.position.y=-.18
       deck.userData.onTable=edge.userData.onTable=true
       plinth.add(deck,edge)
+      const glass=new T.MeshStandardMaterial({color:0x79a9bd,roughness:.29,metalness:.28})
+      for(const wall of walls){
+        const side=group(plinth,wall.rotation.y)
+        side.scale.setScalar(.655)
+        for(const part of wall.children){
+          if(!part.isMesh)continue
+          const copy=part.clone(false)
+          if(part.material===clerestory)copy.material=glass
+          copy.userData.onTable=true
+          side.add(copy)
+        }
+        tableWalls.push(side)
+      }
       stage.add(plinth)
     }
     if(plinth)plinth.visible=table
@@ -681,6 +695,15 @@ export function createHangar(scene,renderer,{contact=false}={}){
       rafters.visible=camera.position.y<7.21
       // Cull the near island before a low-angle orbit could put it
       // between the lens and the car. The distant architecture stays put.
+      if(table){
+        const distance=Math.hypot(camera.position.x,camera.position.z)
+        for(const side of tableWalls){
+          const a=side.rotation.y
+          const facing=camera.position.x*Math.sin(a)+camera.position.z*Math.cos(a)
+          // Hysteresis keeps a side wall from flickering as the phone jitters.
+          side.visible=facing>distance*(side.visible?.04:.12)
+        }
+      }
       const toward=dir.x+dir.z
       for(const {node,side} of islands)node.visible=toward*side>-.48||dir.y<-.82
       soles.visible=crew.length>0&&!assist&&islands[0].node.visible
