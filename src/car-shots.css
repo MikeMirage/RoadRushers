@@ -32,7 +32,7 @@
   margin-top:4px;text-wrap:balance;font:italic 800 clamp(21px,6.5cqw,32px)/.96 'Barlow Condensed',sans-serif;
   text-transform:uppercase;color:white
 }
-#playground-hub .pit-event:has(.event-art) small{font:600 clamp(11px,3.2cqw,13px)/1.12 'DM Sans',sans-serif;margin-top:6px}
+#playground-hub .pit-event:has(.event-art) small{font:600 clamp(11px,3.2cqw,13px)/1.12 'DM Sans',sans-serif;margin-top:6px;text-wrap:balance}
 #playground-hub .pit-event:has(.event-art)>img:last-child{
   position:absolute;right:7px;bottom:6px;width:14px;height:14px;filter:brightness(0) invert(1) drop-shadow(0 2px 2px #000a)
 }
@@ -106,3 +106,72 @@
 @container(min-width:430px){
   #playground-hub .pit-event:has(.event-art) strong{max-width:95%}
 }
+/* The field is a single stage. The lead car stays larger and lower than
+   the other drivers. Camera direction controls which side has free space. */
+#playground-hub .pit-events .pit-event:has(.event-field){
+  grid-template-columns:auto minmax(0,1fr) 44%;
+}
+#playground-hub .pit-events .pit-event:has(.event-field)>.pit-crest{
+  width:clamp(32px,11cqw,58px);margin:0 clamp(5px,1.7cqw,10px)
+}
+#playground-hub .pit-event:has(.event-field)>span{padding-right:4px}
+#playground-hub .pit-event:has(.event-field) .pit-tag{font-size:clamp(11.5px,3.5cqw,15px);letter-spacing:.01em}
+#playground-hub .pit-event:has(.event-field) strong{font-size:clamp(20px,6.25cqw,32px)}
+#playground-hub .event-art:has(.event-field){container-type:inline-size}
+#playground-hub .event-art:has(.event-field) .event-scenery{
+  object-position:center 16%;
+  mask-image:linear-gradient(112deg,transparent 13%,#000 54%);
+}
+#playground-hub .event-art:has(.event-field)::before{
+  background:
+    linear-gradient(112deg,transparent 28%,#ffffff50 28% 28.6%,transparent 28.7% 30%,var(--paint) 30% 32%,transparent 32%),
+    linear-gradient(112deg,#08112400 10%,#0b112594 23%,transparent 60%)
+}
+#playground-hub .event-art:has(.event-field)::after{
+  background:
+    linear-gradient(173deg,transparent 26%,#121d3399 46%,#192032 57%,#0a0e17 88%,var(--shade) 122%),
+    radial-gradient(ellipse at 69% 45%,var(--flash),transparent 58%);
+  mask-image:linear-gradient(112deg,transparent 12%,#000 38%)
+}
+#playground-hub .event-field{
+  position:absolute;display:block;inset:0 1% 0 auto;width:73%;z-index:2;
+  height:min(99%,41cqw);margin-block:auto;container-type:size;
+}
+#playground-hub .event-cover .event-field{width:65%;right:1%;height:min(100%,36cqw)}
+#playground-hub .event-field .event-rival{
+  position:absolute;display:block;z-index:1;
+  width:min(58%,88cqh);aspect-ratio:328/198;top:2%;right:0;
+  filter:drop-shadow(0 5px 3px #01041085) brightness(.92)
+}
+#playground-hub .event-field .event-rival img{display:block;width:100%;height:100%;max-width:none;object-fit:contain}
+#playground-hub .event-field .event-rival[style]::after{
+  content:'';position:absolute;inset:0;background:var(--team-paint);opacity:.87;
+  mask:var(--team-mask) center / 100% 100% no-repeat
+}
+#playground-hub .event-field .event-machine{
+  z-index:3;inset:auto auto 2% 0;width:81%;height:75%;
+  object-position:left bottom;filter:drop-shadow(0 5px 4px #000a)
+}
+#playground-hub .event-art:is([data-angle=horquilla],[data-angle=fuga]) .event-rival{
+  right:auto;left:2%;
+}
+#playground-hub .event-art[data-angle=horquilla] .event-rival{width:min(55%,83cqh);top:1%}
+#playground-hub .event-art[data-angle=horquilla] .event-machine{height:70%}
+#playground-hub .event-art[data-angle=portada] .event-rival{top:0}
+#playground-hub .event-art[data-angle=portada] .event-machine{width:76%}
+#playground-hub .event-art:is([data-angle=horquilla],[data-angle=fuga]) .event-field .event-machine{
+  left:auto;right:0;object-position:right bottom;
+}
+#playground-hub .event-art[data-cars="3"] .event-rival{width:min(49%,84cqh);top:10%}
+#playground-hub .event-art[data-cars="3"] .rival-0{left:1%;right:auto}
+#playground-hub .event-art[data-cars="3"] .rival-1{right:0;left:auto;top:4%}
+#playground-hub .event-art[data-cars="3"] .event-machine{
+  width:75%;height:67%;left:14%;object-position:center bottom;
+}
+#playground-hub .event-art[data-angle="ataque"] .rival-0{top:13%}
+#playground-hub .event-art[data-angle="ataque"] .event-machine{left:24%}
+#playground-hub .event-art[data-angle="salida"] .rival-1{top:11%}
+#playground-hub .event-art[data-angle="salida"] .event-machine{left:2%}
+#playground-hub .event-art[data-angle="pole"] .event-rival{top:13%}
+#playground-hub .event-art[data-angle="pole"] .event-machine{width:66%;left:17%}
+#playground-hub .pit-event:has(.event-field)>img:last-child{z-index:3;right:4px;bottom:4px;width:12px;height:12px}

@@ -5,7 +5,9 @@ import {VEHICLES} from '../src/game-catalog.js';
 import {useWorkshopStorage} from '../src/test-profile.js';
 import {workshopLiveryThumb} from '../src/workshop-thumbs.js';
 import {carPhoto,dailyAngle,eventAngle,factoryShot,gridMask,heroModels,poses} from '../src/car-shots.js';
-import {EVENTS,League} from '../src/league.js';
+import {EVENTS,League,raceSeed} from '../src/league.js';
+import {gridPilots} from '../src/race-grid.js';
+import {resolvePlayground} from '../src/playground.js';
 import {renderLeague} from '../src/league-ui.js';
 import {gridBanners} from '../src/grid-banners.js';
 
@@ -18,7 +20,7 @@ function checkPhoto(src,w=328,h=198){
   assert.equal(bytes.readUIntLE(27,3)+1,h,src);
 }
 
-test('each chassis has eight transparent shots, two matching paint masks and the required hero images',()=>{
+test('each chassis has eight transparent shots, six matching paint masks and the required hero images',()=>{
   assert.equal(Object.keys(poses).length,8);
   const photos=new Set();
   for(const {id,model} of VEHICLES){
@@ -30,6 +32,7 @@ test('each chassis has eight transparent shots, two matching paint masks and the
       if(heroModels.includes(id))checkPhoto(src.replace('.webp','-hd.webp'),902,545);
     }
     for(const angle of ['portada','ataque'])checkPhoto(gridMask(id,angle));
+    for(const angle of ['horquilla','fuga','salida','pole'])checkPhoto(gridMask(id,angle),164,99);
   }
   assert.equal(photos.size,VEHICLES.length*8);
   assert.equal(factoryShot('parisienne'),factoryShot('borough'));
@@ -47,6 +50,9 @@ test('events keep the angle on detail and use local scenery, including the share
     const angle=eventAngle(e);angles.add(angle);
     for(const view of [row,detail]){
       assert.match(view,new RegExp('data-angle="'+angle+'"'));
+      const expected=e.kind==='cup'?2:e.kind==='tournament'?3:1;
+      assert.ok(view.includes('data-cars="'+expected+'"'),e.id);
+      assert.equal((view.match(/class="event-rival /g)||[]).length,expected-1,e.id);
       const src=view.match(/class="event-machine" src="([^"]+)"/)?.[1];
       assert.ok(src?.endsWith('/'+angle+'.webp'),e.id);
       assert.ok(existsSync(file(src)));
@@ -68,6 +74,39 @@ test('a saved entry uses the actual car and stage for the row and the expanded b
     assert.ok(view.includes('/shots/borough/portada.webp'));
     assert.ok(view.includes('/courses/sweden-mill.webp'));
   }
+});
+
+test('cup companions use the actual grid chassis and driver colour without entering the race',()=>{
+  const league=new League({getItem:()=>null,setItem(){}});
+  const s=league.state,e=league.event('club');
+  for(const run of [null,{eventId:e.id,vehicleId:'coda',stage:1,seed:484,paid:true}]){
+    s.run=run;
+    const before=JSON.stringify(s);
+    const preview=renderLeague({league,page:'events',selection:e.id});
+    const prepared=resolvePlayground({mode:'race',vehicleId:'coda',trackId:e.tracks[run?.stage||0],carCategory:e.category,count:4},undefined,s);
+    const grid=gridPilots(prepared,s,{seed:raceSeed(s,e,run)});
+    const rival=grid.find(r=>!r.isPlayer&&r.id!=='coda')||grid.find(r=>!r.isPlayer);
+    assert.ok(preview.includes('--team-paint:'+rival.paint+";--team-mask:url('"+gridMask(rival.id,'portada')+"')"));
+    assert.ok(preview.includes(factoryShot(rival.id,'portada')));
+    assert.equal(JSON.stringify(s),before);
+  }
+});
+
+test('solo qualifying, a tournament grid and the parked one-make Open each show their own field',()=>{
+  const league=new League({getItem:()=>null,setItem(){}});
+  const s=league.state;
+  const show=()=>renderLeague({league,page:'events',selection:'club-open'});
+  s.run={eventId:'club-open',vehicleId:'coda',stage:0,qualifying:true,paid:true};
+  assert.match(show(),/data-cars="1"/);
+  assert.doesNotMatch(show(),/event-rival/);
+  s.run.qualifying=false;
+  assert.match(show(),/data-cars="3"/);
+  s.run=null;
+  s.welcome={paid:true,step:'open2',starter:'fairwind',parked:true};
+  const card=renderLeague({league,page:'events'}).split('class="event-art"')[1].split('</i>')[0];
+  assert.ok(card.includes('/courses/fuji-train.webp'));
+  assert.equal(card.split(factoryShot('fairwind','ataque')).length-1,3);
+  assert.equal(new Set(card.match(/--team-paint:#[a-f0-9]+/g)).size,2);
 });
 
 test('personal liveries remain a fallback, loans and opponents never inherit the save',t=>{

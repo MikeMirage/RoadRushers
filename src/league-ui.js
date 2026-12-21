@@ -1,5 +1,7 @@
 import {againstDebut,lapLabel} from './first-week.js';
-import {openInProgress} from './rally-welcome.js';
+import {openInProgress,welcomeRounds} from './rally-welcome.js';
+import {raceGridVehicles} from './race.js';
+import {rivalPilots} from './rival-identity.js';
 import {garageIcon} from './garage-icons.js';
 import {modelCards,partPrice} from './garage-price-ui.js';
 import {packExtras} from './season.js';
@@ -12,9 +14,9 @@ import { trophyDue,awardName,nextDrive,modelName } from './driver-journey.js';
 import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
 import {carPhoto,factoryShot,eventAngle,eventArt} from './car-shots.js';
-import { EVENTS, eventById, duelTrack, standaloneClock, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
+import { EVENTS, eventById, duelTrack, raceSeed, standaloneClock, LICENSES, licenseTier, LEAGUES, acquisition } from './league.js';
 import { usefulCardsLeft, upgradeCardsFor, UPGRADE_COSTS, freeRacePrizes, garageProgress, garageHint } from './economy-config.js';
-import { vehiclePowerClass,eligibleScore,garageScore,rangeLabel as labelClass } from './vehicle-regulations.js';
+import { vehiclePowerClass,eligibleScore,garageScore,opponentVehicles,rangeLabel as labelClass } from './vehicle-regulations.js';
 import { clubIcon } from './club-ui.js';
 import { renderJourneyNavigation } from './time-attack-journey-ui.js';
 
@@ -102,10 +104,33 @@ function eventCar(state,event){
   return event.loaner||state.owned.find(matches)||event.gift||VEHICLES.find(v=>matches(v.id))?.id;
 }
 
+// Read the same seeded field as the starting grid without building a circuit
+// or reserving an entry. The tournament cover advertises the final. An active
+// solo qualifying stage only shows the driver attempting the cut.
 function poster(s,e,run){
-  const id=run?.vehicleId||eventCar(s,e);
-  const track=run&&(run.qualifying?e.qualifiers:e.tracks)?.[run.stage];
-  return eventArt(e,id,{stock:!!e.loaner||!s.owned.includes(id),track:track||e.tracks[0]});
+  const welcome=e.id==='club-open'&&openInProgress(s.welcome);
+  const id=welcome?s.welcome.starter:run?.vehicleId||eventCar(s,e);
+  const track=welcome?welcomeRounds[s.welcome.step].trackId:run&&(run.qualifying?e.qualifiers:e.tracks)?.[run.stage];
+  const rivals=[];
+  if(id&&!run?.qualifying&&(e.kind==='cup'||e.kind==='tournament')){
+    const vehicle=byId(id),size=e.kind==='cup'?1:2;
+    const vehiclePool=opponentVehicles(VEHICLES,welcome?'same-model':e.category,vehicle);
+    const seed=welcome?38171:raceSeed(s,e,run);
+    const field=raceGridVehicles(vehicle,{count:4,seed,vehiclePool}).slice(0,-1);
+    const candidates=field.map((v,i)=>({id:v.id,paint:rivalPilots[i].color}));
+    // Prefer distinct silhouettes where possible. Repeat a chassis when
+    // the grid really is a one-make race, preserving each pilot's colour.
+    const used=new Set([id]);
+    for(const car of candidates){
+      if(!used.has(car.id)){rivals.push(car);used.add(car.id);}
+      if(rivals.length===size)break;
+    }
+    for(const car of candidates){
+      if(rivals.length===size)break;
+      if(!rivals.includes(car))rivals.push(car);
+    }
+  }
+  return eventArt(e,id,{stock:!!e.loaner||!!run?.loan||!s.owned.includes(id),track:track||e.tracks[0],rivals});
 }
 
 function duel(league,ready,tracks) {

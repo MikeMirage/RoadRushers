@@ -2,7 +2,7 @@ import * as T from 'three';
 import {VEHICLES} from './game-catalog.js';
 import {buildVehicle} from './vehicles.js';
 
-import {poses} from './car-shots.js';
+import {poses,paintedAngles} from './car-shots.js';
 // Offline photographs and personal garage finishes share the optical setup.
 // Created on demand, never at module import. Keep the race renderer untouched.
 export function createStudio({hd=false,live=false}={}){
@@ -109,7 +109,7 @@ export function createStudio({hd=false,live=false}={}){
    const qa=bounds(tile);
    if(qa.border<=1)throw Error('Silueta final recortada en '+pose);
    const url=tile.canvas.toDataURL('image/webp',hd?.945:.925);
-   if(!masks||!['portada','ataque'].includes(pose))return {pose,url};
+   if(!masks||!paintedAngles.includes(pose))return {pose,url};
    // Same lens, wheel angle, lighting and crop. Vary only the paint, so the
    // resulting mask leaves decals, reflections, glass and rims untouched.
    const paint=car.materials.paint,original=paint.color.clone();
@@ -129,7 +129,14 @@ export function createStudio({hd=false,live=false}={}){
    }
    if(total<255*100)throw Error('Empty paint mask for '+pose);
    tile.putImageData(light,0,0);
-   return {pose,url,mask:tile.canvas.toDataURL('image/webp',.9)};
+   // Supporting cars occupy less than half the field. A smaller mask is
+   // sufficient for these angles, without downsampling the actual car.
+   let mask=tile.canvas;
+   if(pose!=='portada'&&pose!=='ataque'){
+     mask=surface(w/2,h/2);
+     mask.getContext('2d').drawImage(tile.canvas,0,0,mask.width,mask.height);
+   }
+   return {pose,url,mask:mask.toDataURL('image/webp',.9)};
   }
   const scene=new T.Scene(),key=new T.DirectionalLight(0xfff8ef,2.24),rim=new T.DirectionalLight(0x9faeff,3.25),fill=new T.DirectionalLight(0xdee3ff,.67);
   scene.environmentIntensity=.88;

@@ -47,8 +47,10 @@ function asset(id,angle,mask=false){
   if(!catalog.has(slot.id)||!Object.hasOwn(poses,angle))return workshopLiveryThumb(slot.model,0,'meta');
   return base+'assets/prl/shots/'+slot.model+'/'+angle+(mask?'-mask':'')+'.webp';
 }
+// Timed events have no opposition. Their profile and overhead shots need no masks.
+export const paintedAngles=['portada','ataque','horquilla','salida','fuga','pole'];
 export function gridMask(id,angle){
-  if(angle!=='ataque'&&angle!=='portada')throw new RangeError('Missing paint mask');
+  if(!paintedAngles.includes(angle))throw new RangeError('Missing paint mask');
   return asset(id,angle,true);
 }
 // These starters use full-width art in the welcome tour and first week.
@@ -72,13 +74,22 @@ export function carPhoto(id,angle='portada',stock=false,hero=false){
 // A stage's artwork is taken from its actual location. Several desert layouts
 // share the same panorama. Unknown layouts keep the team colours.
 const scenery=new Set(['world-sahara','world-norway','norway-eight','norway-cascade','norway-sunrise','brasil-costa','brasil-lama','brasil-quedas','sweden-skog','sweden-mill','fuji-pass','fuji-lake','fuji-train']);
-export function eventArt(event,id,{stock=false,track=event.tracks?.[0]}={}){
+// Keep the hero and the field on one lens. Only secondary cars get an AI
+// colour, applied through the mask for this view, never the player's finish.
+function companion({id,paint},angle,index){
+  const tint=/^#[\da-f]{6}$/i.test(paint)&&paintedAngles.includes(angle)
+    ?` style="--team-paint:${paint};--team-mask:url('${gridMask(id,angle)}')"`:'';
+  return `<span class="event-rival rival-${index}"${tint}><img src="${factoryShot(id,angle)}" loading="lazy" decoding="async" alt=""></span>`;
+}
+export function eventArt(event,id,{stock=false,track=event.tracks?.[0],rivals=[]}={}){
   if(!id)return '';
   const angle=eventAngle(event);
   const scene=track?.startsWith('sahara-')?'world-sahara':track;
-  return `<i class="event-art" data-angle="${angle}" aria-hidden="true">
+  const field=rivals.slice(0,event.kind==='tournament'?2:event.kind==='cup'||event.kind==='duel'?1:0);
+  const hero=`<img class="event-machine" ${carPhoto(id,angle,stock)} loading="lazy" decoding="async" alt="">`;
+  return `<i class="event-art" data-angle="${angle}" data-cars="${1+field.length}" aria-hidden="true">
     ${scenery.has(scene)?`<img class="event-scenery" src="${base}assets/prl/courses/${scene}.webp" loading="lazy" alt="">`:''}
-    <img class="event-machine" ${carPhoto(id,angle,stock)} loading="lazy" decoding="async" alt="">
+    ${field.length?`<span class="event-field">${field.map((r,i)=>companion(r,angle,i)).join('')}${hero}</span>`:hero}
   </i>`;
 }
 

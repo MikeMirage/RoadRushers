@@ -37,3 +37,13 @@ dialog::backdrop{background:#01040fda;backdrop-filter:blur(9px)}
   #playground-hub .studio-body .pit-events{grid-template-columns:1fr;gap:11px}
   footer{font-size:10px}
 }
+.rivals{display:flex;align-items:center;gap:7px;margin-left:5px;font-size:14px;font-weight:700;min-height:44px;cursor:pointer}
+.rivals input{appearance:none;width:35px;height:21px;border-radius:13px;background:#323a4e;cursor:pointer;margin:0;padding:3px}
+.rivals input:before{content:'';display:block;width:15px;height:15px;border-radius:9px;background:#eaedf8}
+.rivals input:checked{background:#c3fa37}
+.rivals input:checked:before{margin-left:auto;background:#0e1420}
+#roster{font-size:14px;color:#cdd9eb;margin:8px 4px 0}
+#roster:empty{display:none}
+@media(max-width:910px){.heading h1 span{display:none}}
+@media(max-width:730px){.rivals{margin-left:auto}.heading{gap:10px}.studio-menu{padding-top:8px;gap:6px}}
+@media(min-width:410px) and (max-width:730px){.heading h1 span{display:inline}}
