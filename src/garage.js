@@ -483,6 +483,7 @@ export class GarageView {
     this.service=serviceOnModel(model,job,donor,upgrade);
     this.serviceRate=upgrade?2:1;this.serviceTime=0;
     this.service.step(0);
+    this.live?.serviceStarted();
     if(job==='wash'&&!donor){this.focusPiece('wash');return;}
     const [yaw,pitch]=serviceCamera(job,model.serviceCar.opt,donor&&isCompleteKit(donor.kit,model.kit));
     this.focusPiece('hero');
@@ -800,7 +801,7 @@ export class GarageView {
       this.illuminate(dark,enabled,245,lap?.state);
       const selected=this.presentation==='garage'&&enabled&&!this.film.active&&car===serviceCar;
       const bay=selected?{dust:100*(this.wash?.floor??this.readDust(this.selectedId))}:this.film.active&&this.film.shot===1?{glow:22,tilt:96}:undefined;
-      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state,!!this.live);
+      this.hangar.update(view,enabled,!!this.service,this.workshopTime,dark,car,bay,lap?.state,!!this.live,this.live?.bare,this.service?.root);
     }
     try{
       if(this.showroom){
@@ -813,7 +814,10 @@ export class GarageView {
           this.host.parentElement.style.removeProperty('--phantom-title');
         }
         this.renderer.render(this.scene,view);
-      }else this.drawCar(animeDefaults,car,view);
+      }else{
+        this.drawCar(animeDefaults,car,view);
+        this.live?.frame();
+      }
       this.cinema?.afterFrame();
     }finally{lap?.restore();}
   }
