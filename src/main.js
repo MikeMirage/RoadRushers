@@ -2,7 +2,7 @@ import {brasilPracticeSection,brasilWeather} from './brasil-stage.js';
 import {fujiPracticeSection} from './fuji-stage.js';
 import {mallorcaPracticeSection,mallorcaAmbience} from './mallorca-stage.js';
 import {icelandPracticeSection,icelandWeather} from './iceland-stage.js';
-import {forestSites,forkOffset} from './sweden-stage.js';
+import {previewRoute,paintDrivingMap} from './driving-map.js';
 import {clubEntryStep,inviteTeam} from './team-debut.js';
 import './driver-showcase.js';
 import './crest-3d.js';
@@ -42,7 +42,7 @@ import { mountBrandUI } from './prl-brand.js';
 import {loadPreferences,savePreferences,normalizePreferences,selectGraphicsPreset,graphicsPolicy} from './preferences.js';
 import {renderPreferences,renderThirdPartyNoticesBody} from './preferences-ui.js';
 import { resultContext } from './results.js';
-import { RaceRecords,continueRivalClocks,lapTarget } from './race-results.js';
+import { RaceRecords,continueRivalClocks,lapReadout } from './race-results.js';
 import { renderSessionResult, rallySummary, updateRivalClocks } from './results-ui.js';
 import { loadAILeaderboard } from './leaderboard.js';
 import { SURFACES, WEATHER, VEHICLES } from './game-catalog.js';
@@ -54,7 +54,7 @@ import { LapTracker } from './rally-drive.js';
 import { formatTime } from './physics.js';
 import { World } from './world.js';
 import { CanvasTimeTrial } from './time-attack-canvas.js';
-import { cameraView,nextCameraMode } from './camera-views.js';
+import { CAMERA_VIEWS,cameraView,nextCameraMode,loadCameraZoom,saveCameraZoom } from './camera-views.js';
 import { EngineAudio } from './audio.js';
 import { roadFrame } from './road-audio.js';
 import {menuCue} from './arcade-fx.js';
@@ -132,7 +132,7 @@ import {collect,buyPack,openCardPack} from './season.js';
 import { renderStudioPanel } from './vehicle-collection-ui.js';
 import { renderHomeCarLink } from './playground-ui.js';
 import { PLAYGROUND_KEY,loadPlayground,savePlayground,normalizePlayground,resolvePlayground,playgroundTracks } from './playground.js';
-import { carIllustration, preloadVehicles,vehicleAvailable } from './vehicles.js';
+import { preloadVehicles,vehicleAvailable } from './vehicles.js';
 import { renderRaceSetup,SETUP_STEPS } from './race-setup-ui.js';
 import { availableEligibleVehicles } from './vehicle-regulations.js';
 import { readDrivingInput,bindTouchSteering,bindMouseDriving } from './input.js';
@@ -751,9 +751,9 @@ if(!directPractice&&!linkedRace&&!playerCourses().some(t=>t.id===playgroundOptio
 }
 const initialPlayground=linkedRace||directPractice||resolvePlayground(playgroundOptions,playerCourses());
 const settings=(initialPlayground.error?resolvePlayground({},playerCourses()):initialPlayground).settings;
-if((directPractice||linkedRace)&&['chase-rally','helicopter'].includes(launchParams.get('camera')))settings.camera=launchParams.get('camera');
+if((directPractice||linkedRace)&&CAMERA_VIEWS.some(v=>v.id===launchParams.get('camera')))settings.camera=launchParams.get('camera');
 let world, circuit, drive, laps, best = null, state = 'loading', countdown = 0, toastTime = 0, finishedTime = null;
-let lastFrame = performance.now(), uiTimer = 0, mapProjection, mapBackground, mapPalette, modalFocus, garage;
+let lastFrame = performance.now(), uiTimer = 0, mapRoute, modalFocus, garage;
 let workbench,kitFocus,touchControls,mouseControls,rallyRescue,garageContext='session',garageSurface=null;
 let timingContext,previousPersonalLap=null,previousLaps=null,activeReport=null,leaderboardAbort;
 let garageLoading=false,kitLoading=false;
@@ -1864,8 +1864,8 @@ function updateOptions() {
     $('intro-title').textContent=(circuit.config.mallorca?'Mallorca · ':circuit.config.iceland?'Islandia · ':circuit.config.brasil?'Brasil · ':circuit.config.japan?'Japón · ':circuit.config.nord?'Noruega · ':'Atlas · ')+practiceSection.label;
     $('intro-targets').innerHTML='<span class="practice-note">Tomas el control en marcha. Reinicia para repetir esta salida.</span>';
   }
-  $('intro-car').innerHTML=`${carIllustration(displayedCar())}<span><strong>${displayedCar().name}</strong>${displayedCar().description}</span>`;
-  startButton.innerHTML=competing?'Tomar la salida <span>↗</span>':'Salir a pista <span>↗</span>';
+  startButton.textContent=matchMedia('(pointer:coarse)').matches?'Toca para empezar':'Empezar';
+  startButton.setAttribute('aria-describedby','intro-title');
   if(developerRun&&!practiceSection)$('intro-targets').innerHTML=competing?
     `<span class="practice-note">${race.rivals.length} rivales · Contacto físico · Sin premios ni récords</span>`:
     `<span class="practice-note">${ghostLap?'Tu fantasma · '+formatTime(ghostLap.duration):'Completa '+(linear?'el tramo':'una vuelta')+' para guardar tu primer fantasma.'}</span>`;
@@ -1948,6 +1948,7 @@ function leaveDrive(){
   navigateJourney(developerRun?'developer':timeAttackEventId?'home':'career');
 }
 function makeSession(rebuild,sector=null) {
+  settings.camera=cameraView(settings.camera).id;
   raceDust.flush();
   film?.dispose();
   film=world.rallyFilm=null;
@@ -1972,9 +1973,7 @@ function makeSession(rebuild,sector=null) {
       if(developerRun?.look)studyDirector(world,developerRun.look);
       else updateDrivingLine=buildTimeAttackVenue(world,circuit);
     }
-    const xs=circuit.samples.map(p=>p.x),zs=circuit.samples.map(p=>p.z),minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
-    const scale=Math.min(290/(maxX-minX),180/(maxZ-minZ));mapProjection={minX,minZ,scale,dx:(360-(maxX-minX)*scale)/2,dz:(250-(maxZ-minZ)*scale)/2};
-    cacheMap();
+    mapRoute=previewRoute(circuit);
   }else world.setConditions(settings.surface,settings.weather);
   sceneLook?.begin();
   race=settings.mode==='race'?new RaceSession(circuit,settings.vehicle,settings.raceRules):null;
@@ -2131,7 +2130,10 @@ function updateCameraUI(){
 }
 function toggleCamera(){
   if(!world||state==='loading')return;
-  settings.camera=nextCameraMode(settings.camera);
+  selectCamera(nextCameraMode(settings.camera));
+}
+function selectCamera(id){
+  settings.camera=id;
   if(developerRun){updateCameraUI();return;}
   cameraChosen=true;playgroundOptions.camera=settings.camera;
   savePlayground(storage,playgroundOptions);updateCameraUI();if(state==='hub')refreshPlayground();
@@ -2267,11 +2269,12 @@ function updateHUD(){
   hudText('lap-number',timeAttackEventId?'1/1':race?`${race.player.tracker.lapNumber(race.lapCount)}/${race.lapCount}`:String(laps.lap).padStart(2,'0'));
   const tracker=race?.player.tracker??laps;
   const total=finishedTime??(race?race.elapsed:laps.elapsed);
-  hudText('lap-time',formatTime(total));
-  const previous=tracker.lapTimes.at(-1);
-  hudText('lap-mark',previous?`V${tracker.lapTimes.length} · ${formatTime(previous)}`:'');
-  const target=lapTarget(total-tracker.lapStartedAt,clockTargets,previousLaps,tracker.lapTimes,comparison);
-  hudText('lap-goal',target?target.label+' '+formatTime(target.time):'');
+  const clock=lapReadout(total,tracker,clockTargets,previousLaps,comparison,finishedTime!=null);
+  hudText('lap-time',clock.total);
+  hudText('lap-goal',clock.goal);
+  hudText('lap-current',clock.current);
+  hudText('lap-mark',clock.last);
+  hudText('lap-older',clock.older);
   if(race){
     const board=renderRaceHUD(race);
     if(board!==lastRaceBoard){
@@ -2321,48 +2324,10 @@ function updateHUD(){
   const underpass=circuit.layout?.crossings.some(c=>drive.y<c.upperY-3&&Math.hypot(drive.x-c.x,drive.z-c.z)<circuit.config.width*.9);
   hudText('status-text',drive.reversing?'MARCHA ATRÁS':wrongWay?'SENTIDO CONTRARIO':!drive.grounded?'EN EL AIRE':drive.braking?'FRENANDO':drive.impact>.15?'ABRE LA TRAZADA':underpass?'PASO INFERIOR':drive.slip>.3?'DERRAPANDO':drive.y>4?'TRAMO ELEVADO':`${SURFACES[surface].name.toUpperCase()} · EN PISTA`);
 }
-function cacheMap(){
-  const theme=getComputedStyle(document.documentElement);
-  mapPalette={blue:theme.getPropertyValue('--prl-blue').trim(),pink:theme.getPropertyValue('--prl-pink').trim(),ink:theme.getPropertyValue('--ui-ink').trim()};
-  mapBackground=document.createElement('canvas');mapBackground.width=360;mapBackground.height=250;
-  const ctx=mapBackground.getContext('2d'),p=mapProjection,project=(x,z)=>[p.dx+(x-p.minX)*p.scale,p.dz+(z-p.minZ)*p.scale];
-  ctx.clearRect(0,0,360,250);ctx.beginPath();circuit.samples.forEach((v,i)=>{const[x,y]=project(v.x,v.z);if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);});if(circuit.closed)ctx.closePath();ctx.lineWidth=14;ctx.strokeStyle='#9bdaff20';ctx.stroke();ctx.lineWidth=4;ctx.strokeStyle=mapPalette.blue;ctx.stroke();
-  ctx.lineWidth=12;ctx.strokeStyle='#eef6ff';ctx.stroke();
-  if(circuit.config.sweden){
-    // Keep both alternatives legible within the compact HUD.
-    for(const fork of forestSites(circuit).forks){
-      ctx.beginPath();
-      for(let m=fork.from;m<=fork.to;m+=2){
-        const p=circuit.at(m/circuit.length,forkOffset(fork,m));
-        ctx.lineTo(...project(p.x,p.z));
-      }
-      ctx.lineWidth=4;ctx.strokeStyle='#ccff50';ctx.stroke();
-    }
-  }
-  for(const crossing of circuit.layout?.crossings||[]){const a=circuit.at(crossing.upperProgress-.015),b=circuit.at(crossing.upperProgress+.015);ctx.beginPath();ctx.moveTo(...project(a.x,a.z));ctx.lineTo(...project(b.x,b.z));ctx.lineWidth=11;ctx.strokeStyle='#242a32';ctx.stroke();ctx.lineWidth=5;ctx.strokeStyle=mapPalette.ink;ctx.stroke();}
-  if(circuit.config.pointToPoint){
-    const end=circuit.at(1),[x,z]=project(end.x,end.z);
-    ctx.fillStyle='#ff7048';ctx.strokeStyle='white';ctx.lineWidth=4;
-    ctx.beginPath();ctx.arc(x,z,10,0,Math.PI*2);ctx.fill();ctx.stroke();
-  }
-  const start=circuit.at(0),[sx,sy]=project(start.x,start.z);ctx.beginPath();ctx.moveTo(sx-start.normal.x*9,sy-start.normal.z*9);ctx.lineTo(sx+start.normal.x*9,sy+start.normal.z*9);ctx.strokeStyle=mapPalette.ink;ctx.lineWidth=4;ctx.stroke();
-}
-function drawMap(){
+function drawMap(pose=drive.interpolated(1)){
   if(!preferences.showMinimap)return;
-  const ctx=$('minimap').getContext('2d'),p=mapProjection,project=(x,z)=>[p.dx+(x-p.minX)*p.scale,p.dz+(z-p.minZ)*p.scale];
-  ctx.clearRect(0,0,360,250);ctx.drawImage(mapBackground,0,0);
   const ghost=!race&&['countdown','running','paused'].includes(state)&&sampleGhost(ghostLap,laps.time);
-  const dot=(point,radius,color)=>{
-    ctx.beginPath();ctx.arc(...project(point.x,point.z),radius,0,Math.PI*2);
-    ctx.fillStyle=color;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#071321';ctx.stroke();
-  };
-  dot(circuit.at(0),10,'#fff');
-  for(const rival of race?.rivals||[]){
-    const pose=rival.replayPose??rival.livePose??rival.drive;
-    if(!pose.offStage)dot(pose,12,'#ff9565');
-  }
-  if(ghost)dot(ghost,14,'#54efff');
-  dot(drive,19,'#cbff43');
+  paintDrivingMap($('minimap'),mapRoute,pose,world,race?.rivals,ghost);
 }
 
 function setupInput(){
@@ -2886,7 +2851,7 @@ function frame(now){
   }
   probe?.mark('Física e IA');
   if(toastTime>0){toastTime-=dt;if(toastTime<=0)$('toast').classList.add('hidden');}
-  uiTimer+=dt;if(uiTimer>1/20){if(['running','countdown'].includes(state)){updateHUD();drawMap();}updatePreferencesReadout();uiTimer=0;}
+  uiTimer+=dt;if(uiTimer>1/20){if(['running','countdown'].includes(state)){updateHUD();}updatePreferencesReadout();uiTimer=0;}
   probe?.mark('HUD y mapa');
   if(!film?.foreground)updateAudio(state==='running');
   probe?.mark('Audio');
@@ -2910,6 +2875,7 @@ function frame(now){
       sceneLook?.tick(rolling||environmentPanel?.open?film?.delta??dt:0,renderDrive);
     probe?.mark('Entorno y cámara');
     world.update(film?.delta??dt,renderDrive,settings.camera,rolling,state!=='paused',state==='running'||state==='paused'?simulationClock.alpha:1,probe);
+    if((state==='running'||state==='countdown')&&!film?.foreground)drawMap(rawPose);
   }
   if(probe){
     probe.endFrame(Math.round((drive.road?.progress??0)*circuit.length));
@@ -2932,7 +2898,15 @@ async function init(){
       if(linkedRace)await Promise.all([prepareRivalDetail(),...[...new Set(raceGridVehicles(settings.vehicle,settings.raceRules))].map(v=>preloadVehicles(v))]);
       await world.loadCar(settings.vehicle);
       sceneLook=new EnvironmentLook(world,storage);
-      environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast);
+      world.cameraZoom=loadCameraZoom(storage);
+      environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast,{
+        read:()=>({id:settings.camera,zoom:{...world.cameraZoom}}),
+        preview:({id,zoom})=>{settings.camera=id;world.cameraZoom=zoom;},
+        apply:({id,zoom})=>{
+          selectCamera(id);
+          if(!developerRun&&!saveCameraZoom(storage,zoom))toast('Zoom aplicado solo en esta sesión');
+        }
+      });
       $('environment-btn').hidden=false;
       $('environment-btn').onclick=()=>{if(state==='paused')environmentPanel.show();};
     }

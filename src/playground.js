@@ -26,7 +26,7 @@ function applyCircuitTheme(track,theme){
   track.circuitDressing=grassRecipes.get(key);
 }
 export const DEFAULT_PLAYGROUND={mode:'practice',vehicleId:VEHICLES[0].id,trackId:TRACKS[0].id,
-  surface:'track',weather:'clear',theme:'basic',pace:'normal',camera:'topdown',width:'original',
+  surface:'track',weather:'clear',theme:'basic',pace:'normal',camera:'chase-high',width:'original',
   count:12,laps:3,interaction:'contact',difficulty:'club',fieldLevels:'mixed',carCategory:'any'};
 export const playgroundTracks=(current=TRACKS[0],storage)=>{
   const saved=savedEditorTracks(storage),ids=new Set(saved.map(t=>t.id));

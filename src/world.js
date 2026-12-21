@@ -337,12 +337,17 @@ export class World {
     const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
     // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
     // same screen-space response at portrait zoom and in the chase cameras.
-    const shake=rig.position.distanceTo(rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;
+    const centered=cameraMode==='chase-center'&&rig===baseRig;
+    const shake=rig.position.distanceTo(centered?rig.elevatedAim:rig.look)*Math.tan(THREE.MathUtils.degToRad(rig.fov*.5))*.13;
     const offset=this.cameraRig.drivingOffset(drive,running&&!this.rallyFilm?.mode,rig.contactOffset);
     this.camera.position.copy(rig.position).addScaledVector(offset,shake);
-    this.camera.lookAt(rig.look.x+offset.x*shake,rig.look.y+offset.y*shake,rig.look.z+offset.z*shake);
+    if(centered)this.camera.lookAt(rig.look);
+    else this.camera.lookAt(rig.look.x+offset.x*shake,rig.look.y+offset.y*shake,rig.look.z+offset.z*shake);
     if(rig.bank)this.camera.rotateZ(rig.bank);
-    if(this.camera.fov!==rig.fov){this.camera.fov=rig.fov;this.camera.updateProjectionMatrix();}
+    const zoom=this.rallyFilm?.mode?1:(this.cameraZoom?.[cameraMode]??100)/100;
+    if(this.camera.fov!==rig.fov||this.camera.zoom!==zoom){
+      this.camera.fov=rig.fov;this.camera.zoom=zoom;this.camera.updateProjectionMatrix();
+    }
     this.cameraReady=true;
     this.camera.updateMatrixWorld();
     this.rallyFilm?.festival?.updateGrid(this.camera);
@@ -397,7 +402,7 @@ export class World {
       }
     }
     this.updateShadows(dt,drive,running);
-    const focus=this.renderPipeline.aperture&&this.effectsEnabled&&cameraMode==='chase-high'
+    const focus=this.renderPipeline.aperture&&this.effectsEnabled&&(cameraMode==='chase-high'||cameraMode==='chase-center')
       ? this.camera.position.distanceTo(this.car.position) : 0;
     probe?.mark('Sombra local');
     this.rallyFilm?.festival?.broadcast?.();

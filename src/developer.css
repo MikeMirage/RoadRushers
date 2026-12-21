@@ -120,3 +120,39 @@
 #playground-hub .dev-card [data-dev-shop]{width:100%;border-top:1px solid #35425a;color:#c2e7ff}
 #playground-hub .dev-card button:active{filter:brightness(1.35)}
 #playground-hub .dev-card button:focus-visible{outline:3px solid #7deaff;outline-offset:-3px}
+
+/* Ready is an audio unlock gesture over the live grid, including returns from pause. */
+body[data-state=ready] :is(.topbar,.bottom-bar,.session-info,.timing,.minimap-wrap,.speedometer,.controls-hint,.driving-actions,#race-hud,.vignette){display:none}
+body[data-state=ready] #intro:not(.hidden){
+  position:fixed;inset:0;transform:none;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  display:flex;align-items:center;justify-content:flex-end;flex-direction:column;overflow:hidden;
+  background:linear-gradient(transparent 62%,#02091c40 74%,#050a19ed);pointer-events:auto;
+}
+body[data-state=ready] #intro>:not(#intro-title,#start-btn){display:none}
+body[data-state=ready] #intro #intro-title{
+  pointer-events:none;position:absolute;inset:max(24px,env(safe-area-inset-top)) auto auto max(6vw,env(safe-area-inset-left));
+  padding:0 0 0 14px;margin:0;width:85%;max-width:620px;text-align:left;text-wrap:balance;
+  color:white;text-shadow:0 2px 6px #050c20b3,0 1px 2px #050c20;
+  font:italic 800 clamp(30px,min(10vw,8vh),56px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;letter-spacing:0;
+}
+body[data-state=ready] #intro-title::before{
+  content:'';position:absolute;inset:6% auto 5% 0;width:5px;transform:skewX(-11deg);
+  background:linear-gradient(#ff1839 0 52%,#fff 52% 64%,#21aeff 64%);
+}
+body[data-state=ready] #intro #start-btn{
+  position:static;transform:none;display:flex;justify-content:center;align-items:center;gap:12px;
+  margin:0 0 calc(6dvh + env(safe-area-inset-bottom));padding:0;width:100%;min-height:54px;
+  background:none;color:white;border:0;border-radius:0;box-shadow:none;clip-path:none;
+  text-shadow:0 2px 6px #030921;font:italic 800 clamp(23px,6.6vw,32px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;letter-spacing:.025em;touch-action:manipulation;
+}
+body[data-state=ready] #intro #start-btn::before{
+  content:'';position:absolute;inset:0;background:none;clip-path:none;pointer-events:auto;transform:none;
+}
+body[data-state=ready] #intro #start-btn::after{
+  content:'';position:static;width:.88em;height:.72em;opacity:1;background:#caff38;
+  clip-path:polygon(0 0,28% 0,55% 50%,28% 100%,0 100%,27% 50%,0 0,45% 0,73% 0,100% 50%,73% 100%,45% 100%,72% 50%,45% 0);
+}
+body[data-state=ready] #intro #start-btn:focus-visible{outline:2px solid #caff38;outline-offset:-3px}
