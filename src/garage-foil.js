@@ -4,7 +4,7 @@ import * as T from 'three';
 // the moving reflection visits the next one. No 3D scenes per thumbnail.
 const visible=new Set();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const uniforms={paint:{value:new T.Vector3()},sweep:{value:-1},tilt:{value:0}};
+const uniforms={paint:{value:new T.Vector3()},sweep:{value:-1},tilt:{value:new T.Vector2()}};
 const material=new T.ShaderMaterial({
   uniforms,depthTest:false,depthWrite:false,
   vertexShader:`varying vec2 st;
@@ -12,7 +12,14 @@ const material=new T.ShaderMaterial({
   fragmentShader:`
     varying vec2 st;
     uniform vec3 paint;
-    uniform float sweep,tilt;
+    uniform float sweep;
+    uniform vec2 tilt;
+    // Pearl gradient map: indigo shadows, cyan mids, lilac and warm highlights.
+    vec3 pearl(float t){
+      vec3 c=mix(vec3(.24,.26,.61),vec3(.39,.92,.99),smoothstep(.0,.37,t));
+      c=mix(c,vec3(.95,.62,.97),smoothstep(.37,.68,t));
+      return mix(c,vec3(1.,.96,.79),smoothstep(.68,1.,t));
+    }
     float beam(float x,float width){return exp(-x*x/(width*width));}
     void main(){
       vec2 p=st;
@@ -32,9 +39,15 @@ const material=new T.ShaderMaterial({
       ink+=paint*.38*beam(arc-.70,.05);
       float x=arc-sweep;
       float glint=.34*beam(x,.082)+.36*beam(x+.07,.008)+.12*beam(x-.13,.02);
-      vec3 iridescence=.75+.25*cos(vec3(1.,3.,5.)+x*23.+p.y*4.);
-      ink+=iridescence*glint*(.44+.56*p.y);
-      ink+=vec3(.10,.18,.16)*abs(tilt)*beam(arc-.28-.66*tilt,.16);
+      float luma=dot(ink,vec3(.2126,.7152,.0722));
+      vec2 view=vec2(tilt.x,-tilt.y);
+      float band=arc-.31-.55*view.x+.32*view.y;
+      float sheen=beam(band,.22)+.42*beam(band+.19,.035);
+      float phase=dot(view,vec2(.26,.31))+.14*cos(8.*arc+view.y*3.);
+      vec3 foil=pearl(clamp(luma+phase+.14,0.,1.));
+      float weight=smoothstep(.04,.62,luma);
+      ink=mix(ink,foil*luma,(.12+.37*sheen)*weight);
+      ink+=foil*(glint+.25*sheen*weight);
       ink+=.026*(grain-.5);
       gl_FragColor=vec4(ink,1.);
     }`
@@ -43,7 +56,7 @@ const plane=new T.Mesh(new T.PlaneGeometry(2,2),material);
 const camera=new T.Camera();
 let gpu,frame,timer,release,failed=false;
 function stop(){
-  cancelAnimationFrame(frame);clearTimeout(timer);
+  cancelAnimationFrame(frame);frame=undefined;clearTimeout(timer);
 }
 function dispose(){
   if(!gpu)return;
@@ -51,18 +64,26 @@ function dispose(){
   material.dispose();plane.geometry.dispose();
   old.dispose();old.forceContextLoss();
 }
+// Move only the visible layers. Keep the hit targets and meter track fixed.
+function project(card){
+  const style=card.closest('[data-foil]')?.style;
+  if(!style)return;
+  const {x,y}=uniforms.tilt.value;
+  style.setProperty('--tilt-x',x.toFixed(3));
+  style.setProperty('--tilt-y',y.toFixed(3));
+}
 function fallback(){
   failed=true;stop();dispose();
   for(const card of visible)card.clear();
-  visible.clear();observer.disconnect();
 }
 function wake(){
-  stop();clearTimeout(release);
+  clearTimeout(timer);clearTimeout(release);
   if(failed)return;
-  if(!visible.size||document.hidden){release=setTimeout(dispose,900);return;}
-  frame=requestAnimationFrame(paint);
+  if(!visible.size||document.hidden){stop();release=setTimeout(dispose,900);return;}
+  if(frame===undefined)frame=requestAnimationFrame(paint);
 }
 function paint(now){
+  frame=undefined;
   const still=reduced.matches||document.body.dataset.clubMotion==='off';
   let delay=Infinity;
   try{
@@ -96,14 +117,13 @@ function paint(now){
 }
 const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
-    if(isIntersecting&&target.isConnected)visible.add(target);
+    if(isIntersecting&&target.isConnected){visible.add(target);project(target);}
     else{visible.delete(target);target.clear();}
   }
   wake();
 });
 customElements.define('prl-car-foil',class extends HTMLElement{
   connectedCallback(){
-    if(failed)return;
     this.offset=(8-Number(this.dataset.order)%8)*1400;
     observer.observe(this);
   }
@@ -114,46 +134,73 @@ reduced.addEventListener('change',wake);
 document.addEventListener('visibilitychange',wake);
 
 // One shared light for all class and score fills, including locked cars.
-// Only physical tilt invalidates the cached backgrounds between automatic sweeps.
+// Only sensor and pointer changes invalidate the cached backgrounds between automatic sweeps.
 let permission;
 customElements.define('prl-foil-light',class extends HTMLElement{
   connectedCallback(){
     const inks=this.querySelectorAll('linearGradient');
     const sensor=window.DeviceOrientationEvent;
-    let button,interval,baseline,target=0,angle;
+    const target=new T.Vector2(),current=uniforms.tilt.value;
+    let button,interval,baseline,hover;
+    const clamp=v=>T.MathUtils.clamp(v,-1,1);
     const tilt=e=>{
       if(!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
-      const rotation=screen.orientation?.angle??window.orientation??0;
-      if(angle!==rotation){angle=rotation;baseline=e;}
+      const angle=screen.orientation?.angle??window.orientation??0;
+      if(baseline?.angle!==angle)baseline={angle,beta:e.beta,gamma:e.gamma};
       const a=angle*Math.PI/180;
-      const roll=e.gamma-baseline.gamma,pitch=e.beta-baseline.beta;
-      const x=roll*Math.cos(a)+pitch*Math.sin(a);
-      const y=pitch*Math.cos(a)-roll*Math.sin(a);
-      target=T.MathUtils.clamp((x+.45*y)/30,-1,1);
+      // DeviceOrientation folds gamma back at +/-90 and flips beta by 180.
+      let roll=e.gamma-baseline.gamma,pitch=e.beta-baseline.beta;
+      if(Math.abs(roll)>90){
+        roll-=180*Math.sign(roll);
+        pitch=180-e.beta-baseline.beta;
+      }
+      pitch=((pitch+900)%360)-180;
+      // 15 degrees end to end on each screen axis, independent of screen rotation.
+      target.set(clamp((roll*Math.cos(a)+pitch*Math.sin(a))/7.5),
+        clamp((pitch*Math.cos(a)-roll*Math.sin(a))/7.5));
     };
-    const update=value=>{
-      if(value===uniforms.tilt.value)return;
-      uniforms.tilt.value=value;
-      for(const card of visible)card.resting=false;
+    const reset=()=>{baseline=undefined;hover=null;target.set(0,0);};
+    const pointer=e=>{
+      if(e.pointerType!=='mouse'||baseline)return;
+      const card=e.target.closest?.('[data-foil]');
+      if(!card){if(hover)reset();return;}
+      hover=card;
+      const r=card.getBoundingClientRect();
+      target.set(clamp(2*(e.clientX-r.left)/r.width-1),clamp(2*(e.clientY-r.top)/r.height-1));
+    };
+    const leave=()=>{if(hover)reset();};
+    const update=()=>{
+      for(const card of visible){project(card);card.resting=false;}
       if(visible.size)wake();
     };
     const tick=()=>{
-      const prev=uniforms.tilt.value;
-      if(Math.abs(target-prev)>.018)update(prev+.28*(target-prev));
-      const shift=.36*Math.sin(performance.now()*.00085)+.62*uniforms.tilt.value;
-      for(const ink of inks)ink.setAttribute('gradientTransform',`translate(${shift.toFixed(3)} 0)`);
+      if(!visible.size)return;
+      const delta=current.distanceToSquared(target);
+      if(delta>.000025){
+        if(delta<.0004)current.copy(target);
+        else current.lerp(target,.36);
+        update();
+      }
+      const shift=.22*Math.sin(performance.now()*.00085)+.56*current.x;
+      for(const ink of inks)ink.setAttribute('gradientTransform',`translate(${shift.toFixed(3)} ${(.44*current.y).toFixed(3)})`);
     };
     const pause=()=>{
       clearInterval(interval);
       window.removeEventListener('deviceorientation',tilt);
-      angle=undefined;target=0;update(0);
+      window.removeEventListener('pointermove',pointer);
+      document.removeEventListener('pointerleave',leave);
+      window.removeEventListener('orientationchange',reset);
+      reset();current.set(0,0);update();
       for(const ink of inks)ink.removeAttribute('gradientTransform');
       button?.remove();
     };
     const sync=()=>{
       pause();
       if(document.hidden||reduced.matches||document.body.dataset.clubMotion==='off')return;
-      interval=setInterval(tick,50);
+      interval=setInterval(tick,1000/30);
+      window.addEventListener('pointermove',pointer,{passive:true});
+      document.addEventListener('pointerleave',leave);
+      window.addEventListener('orientationchange',reset);
       if(!navigator.maxTouchPoints||!sensor||!window.isSecureContext||permission==='denied')return;
       if(!sensor.requestPermission||permission==='granted'){
         window.addEventListener('deviceorientation',tilt);

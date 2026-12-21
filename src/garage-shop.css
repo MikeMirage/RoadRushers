@@ -628,3 +628,33 @@ dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
 #garage-content .bay-section button[aria-pressed=true]{background:#a4ecff;color:#09213a}
 #garage-content .bay-section[hidden],#garage-content:is(.fitting,.in-film) .bay-section{display:none}
 @media(max-height:550px){#garage-content .bay-section{bottom:4px}#garage-content .bay-section button{min-height:32px;font-size:13px}}
+
+/* The foil sheet extends beyond the crop so neither edge opens on a tilt. */
+#playground-hub .pit-hub .pit-car[data-foil]{
+  position:relative;isolation:isolate;--tilt-x:0;--tilt-y:0
+}
+.pit-car[data-foil] prl-car-foil{
+  inset:-5%;width:110%;height:110%;
+  translate:calc(-4% * var(--tilt-x)) calc(-4% * var(--tilt-y))
+}
+.pit-car[data-foil] .pit-car-art [data-league-thumbnail]{
+  translate:calc(1.35% * var(--tilt-x)) calc(1.35% * var(--tilt-y))
+}
+.pit-car[data-foil] :is(.car-class,.car-rating),
+.pit-car[data-foil]>strong,.pit-car[data-foil]>small:has([data-card-count]){
+  translate:calc(4px * var(--tilt-x)) calc(2.5px * var(--tilt-y))
+}
+/* Thin nacre on the rim, independent of the gold ready-to-collect sweep. */
+@supports (mask-composite:exclude) or (-webkit-mask-composite:xor){
+  .pit-car[data-foil]::before{
+    content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;
+    pointer-events:none;padding:2px;opacity:.78;
+    background:linear-gradient(calc(124deg + 32deg * var(--tilt-y)),
+      #84f5ed33,#b0e8ff,#f7cbff,#fff6ce,#a8d7fc55,#a9fff2,#ffd9fe,#fff9e2,#9cbfff55);
+    background-size:245% 230%;
+    background-position:calc(50% + 50% * var(--tilt-x)) calc(50% + 50% * var(--tilt-y));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude
+  }
+  .pit-car[data-foil]:has([data-locked])::before{opacity:.33}
+}
