@@ -1,5 +1,5 @@
 import {rallyIds} from './course-roster.js';
-import {gain,kitPerformance,remainingParts,upgradeCardsFor} from './car-progression.js';
+import {gain,kitPerformance,raceGrade,remainingParts,upgradeCardsFor} from './car-progression.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {catalogSlot} from './catalog-slot.js';
 export {UPGRADE_CARDS,upgradeCardsFor} from './car-progression.js';
@@ -58,7 +58,7 @@ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
  const n=Math.max(1,Math.min(5,level,cap));
  // A capped league admits only the grades covered by its regulation.
  // At the highest regulation every purchased grade must have a track effect.
- const boost=i=>n<i+2?0:gain(i,Math.min(components?.[i]??1,cap>=5?3:cap-i-1))/1000;
+ const boost=i=>gain(i,raceGrade(i,n,cap,components))/1000;
  const tune=kitPerformance(kit,cap);
  const force=1+boost(0)+boost(1)+tune.force/100,steer=1+boost(3)+tune.steer/100;
  const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed*(1+tune.speed/100),

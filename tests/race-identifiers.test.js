@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
-import {createPlayerMarker,rivalLabelPlacement} from '../src/race-identifiers.js';
+import {createPlayerMarker,rivalLabelPlacement,canvasLabelPlacement,tagPosition} from '../src/race-identifiers.js';
+import {frameRallyGrid} from '../src/rally-film.js';
 
 test('the player marker is a subtle road arc and is occluded by car geometry',()=>{
   const marker=createPlayerMarker();
@@ -17,4 +18,32 @@ test('rival names project above visible cars and disappear behind or far from th
   const ground=new Vector3().project(camera);assert.ok(point.y<(1-ground.y)*780/2);
   assert.equal(rivalLabelPlacement({x:0,y:0,z:100},vehicle,camera,390,780),null);
   assert.equal(rivalLabelPlacement({x:1000,y:0,z:0},vehicle,camera,390,780),null);
+});
+
+test('both duel shots keep the rival label in frame at either starting position',()=>{
+  const pair=[1,0].map(slot=>({slot,drive:{x:slot?2.4:-2.4,y:0,z:-slot*.5,heading:0}}));
+  for(const [width,height] of [[320,568],[390,844],[844,390]]){
+    const aspect=width/height;
+    for(const shot of [3,2])for(const zoom of [0,1]){
+      const pos=new Vector3(),look=new Vector3();
+      const camera=new PerspectiveCamera(frameRallyGrid(pair,shot,aspect,zoom,pos,look),aspect,.1,700);
+      camera.position.copy(pos);camera.lookAt(look);camera.updateMatrixWorld();
+      for(const {drive} of pair){
+        const projection=rivalLabelPlacement(drive,{},camera,width,height,true);
+        assert.ok(projection);
+        const {rect}=tagPosition(projection,43,width,true,[]);
+        assert.ok(rect.left>=0&&rect.right<=width&&rect.top>=0&&rect.bottom<=height);
+      }
+    }
+  }
+});
+
+test('canvas names follow device scale and camera rotation and avoid already occupied space',()=>{
+  const transform={a:0,b:24,c:-24,d:0,e:320,f:568};
+  const p=canvasLabelPlacement({x:1,z:4},transform,2,320,568,true);
+  assert.deepEqual([p.x,p.y,p.side],[112,306,-1]);
+  const first=tagPosition(p,42,320,true,[]);
+  const next=tagPosition(p,42,320,true,[first.rect]);
+  assert.ok(next.rect.bottom<first.rect.top);
+  assert.equal(canvasLabelPlacement({x:0,z:90},transform,2,320,568,true),null);
 });

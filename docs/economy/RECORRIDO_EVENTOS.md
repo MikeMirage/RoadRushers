@@ -18,6 +18,9 @@ Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posicio
 | Recorrido | Comprobación |
 |---|---|
 | Primer duelo | Interrumpir la guía, la cuenta atrás y después la carrera. Se conserva la selección. Sin llegada no hay coche ni cobro |
+| Parrilla de bienvenida | Cambiar de préstamo, abrir Parrilla, volver y correr. El rival, el modelo y la puntuación deben coincidir. Ganar da P3 y perder da P6 en la parrilla de ocho |
+| Parrilla de liga | Consultar el coche y el emblema de la IA antes de aceptar. Salir cuesta 0 CR. Al confirmar y al reanudar se mantienen piloto y modelo y solo se cobra una entrada |
+| Parrilla de la semana | Consultar y cerrar sin alterar la partida. En la salida 3D, el nombre sigue al coche al cambiar de plano. En la vista 2D respeta el giro de la cámara y el espacio de la cuenta atrás |
 | Primer duelo de Liga Club tras la bienvenida | Preparar duelo abre la selección de coche. La escudería se edita en Perfil. Salir desde el selector o la parrilla mantiene el saldo. Confirmar la salida descuenta 100 CR una sola vez |
 | Regreso después del oro | D7 ofrece el reto del oasis y D8 vuelve al objetivo deportivo. Con dos coches y sin duelos previos se puede preparar Club desde Competir o Modos sin abrir el editor ni otra invitación |
 | Motor Sport | Salir sin instalar, volver, instalar y aceptar. El perfil de prueba conserva sus 700 CR y las 12 cartas del primer coche |
@@ -28,7 +31,7 @@ Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posicio
 | Retirada | Cancelar el aviso conserva la entrada. Confirmar cancela solo esa inscripción, sin nuevo cargo ni devolución. Una confirmación de otra revisión se rechaza |
 | Copa de iniciación | Tres cuartos puestos dan 220 XP la primera vez y 120 al repetir. Se conservan CR, cartas y XP por posición. El extra de 100 XP es único por copa gratuita |
 
-Las rutas se cubren en `tests/league.test.js`, `tests/race-modes-ui.test.js`, `tests/rally-progression.test.js` y `tests/time-attack-journey-integration.test.js`. La verificación de interfaz complementa las pruebas de lógica a 320 × 568 y 390 × 844. Los escenarios programados no miden la retención real.
+Las rutas se cubren en `tests/league.test.js`, `tests/race-modes-ui.test.js`, `tests/rally-progression.test.js` y `tests/time-attack-journey-integration.test.js`. Las comprobaciones de pilotos, salida y puntuación están en `tests/race-grid.test.js`, `tests/grid-banners.test.js` y `tests/race-identifiers.test.js`. La verificación de interfaz complementa las pruebas de lógica a 320 × 568 y 390 × 844. Los escenarios programados no miden la retención real.
 
 ## Alcance
 

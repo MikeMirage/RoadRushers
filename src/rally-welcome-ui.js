@@ -6,6 +6,9 @@ import {mechanicalArt} from './garage-card-art.js';
 import {FINISH_CARDS} from './economy-config.js';
 import {lapLabel} from './first-week.js';
 import {gain,scoreLabel} from './car-progression.js';
+import {rivalPilots} from './rival-identity.js';
+import {gridThumbnail} from './grid-banners.js';
+import {teamMark} from './team-liveries.js';
 
 const cup=trophyDesign({id:'club',kind:'cup'}).key;
 const open=trophyDesign({id:'club-open',kind:'tournament'}).key;
@@ -61,7 +64,7 @@ export function renderRallyWelcome(vm){
   let tag,title,summary,details='',primary,options='',crest='',progress='',showTrack=false;
   switch(step){
     case 'duel':
-      tag='1 contra 1 · NOVA.7';
+      tag=vm.gridKey?'1 contra 1 · IA':'1 contra 1 · NOVA.7';
       title='Tu primer duelo';
       summary='En la segunda carrera sales en P3 si ganas y en P6 si pierdes. Termínala y el coche será tuyo.';
       details=`<fieldset class="rw-pick"><legend>Elige tu coche de préstamo</legend><div>
@@ -167,6 +170,11 @@ export function renderRallyWelcome(vm){
   const loan=step==='grid';
   const track=showTrack&&course&&vm.trackName?clubIcon('map-pin')+escape(vm.trackName):'';
   const celebration=step==='done'&&vm.rank<=3;
+  const rival=rivalPilots[0];
+  const roster=vm.gridKey?`<button type="button" class="rw-field" data-open-grid="${escape(vm.gridKey)}" aria-haspopup="dialog" ${ready?'':'disabled'}>
+    ${step==='duel'?`${teamMark(rival.team)}<span><strong>${escape(rival.name)}</strong><small>${escape(vm.rivalName)} · ${scoreLabel(vm.rivalScore)}</small></span><span class="sr-only">Ver parrilla</span>`:
+      `${clubIcon('users-three')}<span>Parrilla</span>`}
+    ${clubIcon('caret-right')}</button>`:'';
   return `<section id="playground-form" class="rally-welcome rw-${step}" aria-labelledby="rw-title">
     <div class="rw-stage">
       ${course?`<img class="rw-scenery${course==='world-sahara'?' rw-dunes':''}" src="${assets}courses/${course}.webp" alt="">`:''}
@@ -178,9 +186,9 @@ export function renderRallyWelcome(vm){
       </header>
       <div class="rw-podium">
         ${celebration?'<i class="rw-confetti" aria-hidden="true"></i>':''}
-        ${step==='duel'?`<img class="rw-rival" src="${renderCar(vm.rivalId)}" alt="Rival · ${escape(catalogSlot(vm.rivalId).name)}">`: ''}
-        <img class="rw-car" src="${renderCar(car)}" alt="" fetchpriority="high">
-        ${step==='duel'?'':`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
+        ${step==='duel'?`<span class="rw-rival" role="img" aria-label="Rival · ${escape(catalogSlot(vm.rivalId).name)}">${gridThumbnail({id:vm.rivalId,paint:rival.color})}</span>`: ''}
+        <img class="rw-car" src="${renderCar(car)}" alt="${roster?carName+(loan?' · Préstamo':''):''}" fetchpriority="high">
+        ${roster||(step==='duel'?'':`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`)}
         ${vm.showProfile&&step!=='upgrade'?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
       </div>
     </div>

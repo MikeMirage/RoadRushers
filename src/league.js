@@ -40,6 +40,12 @@ export const eventById=id=>EVENTS.find(e=>e.id===id);
 // A single timed lap has no standings or entry to reserve. Like a free
 // recovery race, it can use the pending attempt without taking over a cup.
 export const standaloneClock=e=>e?.kind==='challenge'&&!e.fee&&!e.qualifiers&&e.tracks.length===1;
+// Opening a grid must never reserve an entry or roll a second opponent.
+export function raceSeed(s,event,run){
+ if(run?.seed!=null)return run.seed;
+ const next=number(s.stats?.races)+1;
+ return event?.kind==='duel'?Math.imul(next,0x9e3779b1)>>>0:next;
+}
 export function duelTrack(s,e){
  const saved=s.run?.eventId===e.id?s.run.trackId:null;
  return e.tracks.includes(saved)?saved:e.tracks[(s.stats.races||0)%e.tracks.length];
@@ -347,11 +353,8 @@ export class League {
    const trackId=e?(qualifying?e.qualifiers[stage]:e.kind==='duel'?duelTrack(s,e):e.tracks[stage]):quick.trackId??FREE_TRACKS[0];
    if(!FREE_TRACKS.includes(trackId))throw Error('Elige un tramo de rally del calendario.');
    const eligibleFree=!e&&isFreeRaceEligible({...quick,trackId});
-   const attempt={id:uid(),eventId:id,vehicleId:v.id,stage,qualifying,trackId,laps:e?(qualifying||e.kind==='challenge'?1:e.laps):quick.laps||1,count:e?(e.kind==='duel'?2:4):quick.count||4,category:e?.category||quick.carCategory||'any',mode:qualifying||e?.kind==='challenge'||!e&&quick.mode==='practice'?'practice':'race',difficulty:['novice','club','expert'][e?.tier||0],level:run?.level||this.level(v.id),cap:e?.cap||5,focus:s.focus,debit,entryPaid:run?.entryPaid||0,eligible:Boolean(e)||eligibleFree,balanceBefore:s.credits,seed:run?.seed||number(s.stats.races)+1};
+   const attempt={id:uid(),eventId:id,vehicleId:v.id,stage,qualifying,trackId,laps:e?(qualifying||e.kind==='challenge'?1:e.laps):quick.laps||1,count:e?(e.kind==='duel'?2:4):quick.count||4,category:e?.category||quick.carCategory||'any',mode:qualifying||e?.kind==='challenge'||!e&&quick.mode==='practice'?'practice':'race',difficulty:['novice','club','expert'][e?.tier||0],level:run?.level||this.level(v.id),cap:e?.cap||5,focus:s.focus,debit,entryPaid:run?.entryPaid||0,eligible:Boolean(e)||eligibleFree,balanceBefore:s.credits,seed:raceSeed(s,e,run)};
    if(e?.kind==='duel'){
-    // Consecutive seeds used to give virtually identical first grid draws.
-    // Keep the entire paid match on reload, even after a free recovery race.
-    attempt.seed=run.seed??(Math.imul(attempt.seed,0x9e3779b1)>>>0);
     run.trackId=trackId;
    }
    if(loan){attempt.loan=true;attempt.level=1;}
