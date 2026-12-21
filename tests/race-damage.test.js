@@ -223,3 +223,33 @@ test('sunward neighbours shade dust without changing the source colour',()=>{
   fx.positions[3]=8;fx.plumeLight();
   assert.equal(fx.cover[0],0);
 });
+
+test('race upgrades respect caps, soften impacts and boost only after a slide',async()=>{
+  const {upgradedVehicle}=await import('../src/economy-config.js');
+  const v=VEHICLES.find(v=>v.model==='s15');
+  const kit={nitro:2,cage:2,lightening:2};
+  const full=upgradedVehicle(v,1,5,[],kit);
+  assert.equal(full.handling.mass,v.handling.mass*.96);
+  assert.equal(upgradedVehicle(v,1,2,[],kit).damageScale,.85);
+  assert.equal(upgradedVehicle(v,1,1,[],kit).nitro,undefined);
+  assert.equal(upgradedVehicle(VEHICLES.find(v=>v.model==='p1'),1,5,[],kit).nitro,undefined);
+  const c=createDrive(route,full);
+  hit(c,0,1);
+  assert.equal(c.wear.total,.7);
+  assert.equal(c.wear.engine,.7);
+  for(const hz of [30,120]){
+    c.reset(route);
+    Object.assign(c,{drift:.6,slip:.5,speed:14,grounded:true});
+    for(let i=0;i<hz/2;i++)c.stepNitro(1/hz,1,0);
+    assert.equal(c.burst,0);
+    c.drift=c.slip=0;
+    c.stepNitro(1/hz,1,0);
+    assert.equal(c.burst,1.2);
+    c.stepNitro(1/hz,1,1);
+    assert.equal(c.burst,0);
+    c.homologated=true;
+    c.stepNitro(1/hz,1,0);
+    assert.equal(c.burst,0);
+    c.homologated=false;
+  }
+});

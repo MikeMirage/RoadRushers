@@ -63,12 +63,18 @@ export function upgradedVehicle(vehicle,level=1,cap=5,components,kit){
  const force=1+boost(0)+boost(1)+tune.force/100,steer=1+boost(3)+tune.steer/100;
  const v={...vehicle,economyLevel:n,acceleration:vehicle.acceleration*force,speed:vehicle.speed*(1+tune.speed/100),
   grip:vehicle.grip*(1+boost(2)+tune.grip/100),response:vehicle.response*steer};
+ if(tune.protection)v.damageScale=1-tune.protection/100;
+ if(tune.nitro&&allowsPart(vehicle.model,'nitro',vehicle.id)&&vehicle.powertrain?.engine!=='EV')v.nitro=tune.nitro/100;
+ if(tune.saving)v.acceleration/=1-tune.saving/100;
  if(tune.tyres&&kit.tires)v.tyres=tune.tyres;
  if(tune.braking)v.brakePower=1+tune.braking/100;
  if(vehicle.handling){
   v.handling={...vehicle.handling,engineForce:vehicle.handling.engineForce*force,steeringRate:vehicle.handling.steeringRate*steer};
   // Result records are grouped by handling. Include the actual compound
   // so an old lap on a different setup is not used as a like-for-like ghost.
+  if(tune.saving)v.handling.mass*=1-tune.saving/100;
+  if(v.nitro)v.handling.nitro=v.nitro;
+  if(v.damageScale)v.handling.damageScale=v.damageScale;
   if(v.tyres)v.handling.tyres=v.tyres;
   if(v.brakePower)v.handling.brakeForce*=v.brakePower;
  }

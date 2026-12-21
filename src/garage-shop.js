@@ -28,11 +28,12 @@ const families=[
   ['tires','Neumáticos',3,'#b7491b'],['plateStyle','Matrícula',2,'#d77a14','plate'],
   ['wing','Alerón',3,'#713ecd'],['bodykit','Kit de carrocería',2,'#d53065'],
   ['brakes','Frenos',2,'#cd1d34'],['engine','Capó',3,'#255ec8'],
+  ['nitro','Nitro',2,'#046bb7'],['cage','Antivuelco',2,'#b43c28'],['lightening','Aligeramiento',2,'#416678'],
   ['turbo','Turbo',1,'#008eae'],['exhaust','Escape',2,'#7a52c2'],
   ['neon','Neón',1,'#0d52a2'],['flame','Llamarada',0,'#c32b30'],
   ['lettering','Rótulos',3,'#784ec6','label'],['secondary','Detalles','#ffca22','#f39c1b']
 ];
-const tuningKeys=['tires','turbo','exhaust','wing','bodykit','engine','brakes','rims'];
+const tuningKeys=['nitro','cage','lightening','tires','turbo','exhaust','wing','bodykit','engine','brakes','rims'];
 const statNames={force:'Aceleración',speed:'Punta',steer:'Respuesta',braking:'Frenada',grip:'Agarre',dry:'Seco',rain:'Lluvia',loose:'Nieve y arena'};
 const changeText=n=>(n>0?'+':'')+n.toLocaleString('es-ES')+' %';
 const effect=(kind,n)=>`<span title="${statNames[kind]}">${garageIcon(kind,18)}<span class="sr-only">${statNames[kind]} </span><b class="${n<0?'loss':n>0?'gain':''}">${changeText(n)}</b></span>`;
@@ -44,6 +45,9 @@ function performanceNote(key,index){
   const chosen=performanceParts[key]?.[index];
   if(!chosen)return '';
   if(!index)return '';
+  if(chosen.nitro)return '<div class="bay-note">+'+chosen.nitro+' % de aceleración durante 1,2 s al salir de un derrape.</div>';
+  if(chosen.protection)return '<div class="bay-note">−'+chosen.protection+' % de daño acumulado por impacto.</div>';
+  if(chosen.saving)return '<div class="bay-note">−'+chosen.saving+' % de masa. Acelera y frena antes.</div>';
   return '<div class="bay-effects">'+Object.entries(chosen).map(([k,n])=>effect(k,n)).join('')+'</div>';
 }
 const sections={bodykit:['Kits','PRL-ART'],rims:['Modelo','Color'],glass:['Color','Opacidad'],plateStyle:['Estilo','Texto'],lettering:['Estilo','Texto']};
@@ -258,7 +262,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(!section||flat||!garage.inspectSection)return;
     const mechanical=mode==='component';
     const key=mechanical?parts[step].key:category;
-    if(!mechanical&&(mode!=='custom'||key!=='turbo'||vehicle.powertrain.engine==='EV'))return;
+    if(!mechanical&&(mode!=='custom'||!['nitro','cage','lightening','turbo'].includes(key)||key==='turbo'&&vehicle.powertrain.engine==='EV'))return;
     if(key!==sectionKey){
       sectionKey=key;
       sectionMode=1;
@@ -549,7 +553,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const prints=category==='bodykit'&&vehicle.model==='s15'&&value===3&&!flat?
       '<div class="bay-toggle silver-prints" role="group" aria-label="Skins incluidas">'+silverPrints.map((title,i)=>
         '<button type="button" data-print="'+i+'" aria-pressed="'+(currentKit.aeroPrint===i)+'">'+title+'</button>').join('')+'</div>':'';
-    const effects=category==='visor'?'':category==='art'||currentKit.art?
+    const effects=category==='visor'?'':category==='art'||currentKit.art&&!['nitro','cage','lightening'].includes(category)?
       '<div class="bay-note">PRL-ART · Tus mejoras siguen activas. Elige Mi Silver para ver tus piezas.</div>':prints+performanceNote(category,value);
     const info=developer?'Solo en Developer':cosmetics.includes(auraFamily(category))?'Aura +'+aura(projected,id)+' % CR':'';
     const blocked=goal.blocked&&!!performanceParts[category];
@@ -563,7 +567,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   }
   function preview(value,print){
     if(!owned()||mode!=='custom')return;
-    discard(category==='turbo');
+    discard(sectionKey===category);
     const q=quote(value,print);
     try{
       showTrial(q);

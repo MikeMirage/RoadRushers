@@ -196,12 +196,31 @@ class RaceDrive extends DriveModel {
     this.wear=this.impaired=null;
     this.transmission=new AutoBox(this.vehicle.powertrain);
     this.stopHold=0;this.reversing=false;
+    this.slideTime=this.burst=this.cooldown=0;
     this.contactPulse=null;this.pulseCooldown=0;this.contactSlip=0;
   }
   // Render-only event. Do not retrigger damage or audio during sustained contact.
   contactKick(nx,nz,strength,trunk=false){
     if(!trunk&&this.pulseCooldown>0&&strength<=this.contactPulse.strength+.18)return;
     this.contactPulse={nx,nz,strength,trunk};this.pulseCooldown=.15;
+  }
+  // A controlled slide charges a single burst. Trigger on the exit and
+  // require another continuous drift after the cooldown. No render timers.
+  stepNitro(dt,throttle,brake){
+    if(this.homologated||!this.vehicle.nitro||this.reversing||!this.grounded||this.speed<6||this.impact>.1){
+      this.slideTime=this.burst=0;
+      return;
+    }
+    this.cooldown=Math.max(0,this.cooldown-dt);
+    this.burst=brake||throttle<.55?0:Math.max(0,this.burst-dt);
+    if(this.cooldown>0)return;
+    if(this.drift>.32&&this.slip>.075)this.slideTime+=dt;
+    else if(this.drift<.19||this.slip<.04){
+      if(this.slideTime>=.35&&throttle>=.55&&!brake){
+        this.burst=1.2;this.cooldown=4;
+      }
+      this.slideTime=0;
+    }
   }
   stepVehicle(dt,input,surface,weather,pace,brake,throttle){
     // Only a continued brake command at a complete stop selects reverse.
@@ -220,6 +239,19 @@ class RaceDrive extends DriveModel {
       this.vehicle=impaired;
     }
     if(this.rally?.snow&&!this.homologated&&this.road.edgeDistance<=.2&&(this.road.packed??1)>.5)this.vehicle=snowTyres(this.vehicle);
+    if(original.nitro){
+      this.stepNitro(dt,throttle??1,brake);
+      if(this.burst>0){
+        const source=this.vehicle;
+        if(this.burstSource!==source){
+          this.burstSource=source;
+          const factor=1+original.nitro;
+          this.burstVehicle={...source,acceleration:source.acceleration*factor,
+            handling:source.handling&&{...source.handling,engineForce:source.handling.engineForce*factor}};
+        }
+        this.vehicle=this.burstVehicle;
+      }
+    }
     try{super.step(dt,input,surface,weather,pace,brake,throttle);}
     finally{this.vehicle=original;}
     if(this.respawned){
@@ -250,6 +282,7 @@ class RaceDrive extends DriveModel {
     pose.damageTime=this.damageTime;
     pose.reversing=this.reversing;
     pose.transmission=this.transmission;
+    pose.nitro=this.burst>0;
     pose.throttle=this.transmission.pedal;
     return pose;
   }

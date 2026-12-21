@@ -298,6 +298,54 @@ export function sectionGeometry(car,spec,key,grade,kit={},grades={}){
   });
   if(!ev)part('turbo',g=>{block();induction(b,g,spec);});
   part('suspension',g=>suspension(b,car,g));
+  // A stock selection shows the mounting tray or the factory panels.
+  const floor=o.base+.16,span=o.front-o.rear,half=Math.min(.57,o.axle*.62);
+  const seat=o.rear+span*.32,roof=o.h-.094;
+  if(!ev&&(key==='nitro'||kit.nitro))part('nitro',g=>{
+    b.local(0,floor+.045,seat,Math.min(1,span/2.1));
+    b.box(iron,[0,0,0],.674,.04,.5,.015);
+    for(const s of sides)b.box(steel,[s*.29,.027,0],.035,.037,.45);
+    for(const x of g===2?[-.147,.147]:g?[0]:[]){
+      b.rod(0x196eff,[x,.14,-.207],[x,.14,.204],.109,.109,24);
+      b.rod(blue,[x,.14,.204],[x,.14,.254],.109,.048,24);
+      b.rod(iron,[x,.14,-.229],[x,.14,-.207],.085,.109,24);
+      for(const z of [-.135,.119])b.ring(steel,[x,.14,z],.11,.013);
+      b.rod(brass,[x,.14,.248],[x,.14,.32],.034);
+      b.rod(brass,[x,.14,.301],[x,.226,.301],.019);
+      b.ring(0xff3434,[x,.23,.301],.052,.011,'y');
+      b.rod(bright,[x,.2,.26],[x,.2,.238],.038);
+      b.rod(dark,[x,.2,.235],[x+.02,.221,.235],.004);
+      b.pipe(blue,.008,[x,.14,.32],[x+.058,.075,.36],[x+.077,.01,.5]);
+      for(let j=0;j<3;j++)b.box(bright,[x,.249,j*.038-.05],.082,.006,.02);
+    }
+  });
+  if(key==='cage'||kit.cage)part('cage',g=>{
+    const lead=seat+span*.326,c=g===2?0xff4433:brass;
+    for(const s of sides){
+      const x=s*half;
+      b.box(steel,[x,floor,seat],.15,.036,.16);
+      if(!g)continue;
+      b.pipe(c,.032,[x,floor,seat],[x,o.h*.65,seat],[x*.86,roof-.045,seat],[x*.67,roof,seat],[0,roof,seat]);
+      b.rod(c,[x*.87,roof-.07,seat],[x,floor,seat-.19*span],.028);
+      b.rod(c,[x,floor+.05,seat],[-x*.85,roof-.1,seat],.024);
+      if(g===2){
+        b.pipe(c,.031,[x*.77,roof,seat],[x*.76,roof,lead-.10*span],[x,o.h*.62,lead],[x,floor,lead]);
+        b.rod(c,[x,floor+.08,seat],[x,floor+.39,lead],.026);
+        b.rod(c,[x,floor+.39,seat],[x,floor+.08,lead],.026);
+        b.rod(c,[x*.76,roof,lead-.1*span],[0,roof,lead-.1*span],.025);
+      }
+    }
+  });
+  if(key==='lightening'||kit.lightening)part('lightening',g=>{
+    const color=[steel,blue,0x263957][g],length=span*.43;
+    for(const s of sides){
+      const x=s*half*1.14;
+      b.box(color,[x,floor+.26,0],g?.032:.09,.43,length,.014);
+      for(const t of [-1,0,1])b.rod(g===2?blue:iron,[x+s*.044,floor+.09,t*length*.28-.07],[x+s*.044,floor+.424,t*length*.28+.07],.016);
+      if(!g)b.box(iron,[x*.65,floor+.083,0],.35,.17,length,.035);
+      if(g===2)b.box(blue,[x*.5,floor+.044,0],half,.026,length);
+    }
+  });
   part('frame',()=>{
     for(const a of [o.front,o.rear]){
       const w=a<0?o.rearAxle??o.axle:o.axle;
@@ -318,6 +366,9 @@ function sectionView(o,spec,key,detail,geometry){
   const a=sign>0?34:146;
   const x=o.axle-o.width*.5;
   const views={
+    nitro:[138,34,1.52,[0,o.base+.34,o.rear+(o.front-o.rear)*.32]],
+    cage:[48,25,1.24,[0,o.h*.5,0]],
+    lightening:[64,27,1.29,[0,o.base+.36,0]],
     engine:[ev?144:a,33,1.4,[0,y+.147,ev?dz+.21:z]],
     turbo:[cross?69:sign>0?21:159,22,1.63,[0,y+.22,z]],
     suspension:[55,24,1.65,[x-.08,o.radius+.077,o.front]],
@@ -332,7 +383,7 @@ function sectionView(o,spec,key,detail,geometry){
     geometry.boundingBox.getCenter(new V()).toArray(target);
   }
   if(!detail)return [yaw,Math.max(25,pitch),Math.min(1.35,zoom),[target[0]*.5,target[1],target[2]*.48]];
-  const magnify={engine:2.22,gears:2.6,differential:2.83,suspension:2.56,turbo:1.77};
+  const magnify={nitro:2.33,cage:1.55,lightening:1.92,engine:2.22,gears:2.6,differential:2.83,suspension:2.56,turbo:1.77};
   return [yaw,pitch,zoom*magnify[key],target];
 }
 

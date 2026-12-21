@@ -15,9 +15,12 @@ const factoryEngines=new Set([
   'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>
-  (key!=='engine'&&key!=='turbo')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
+  (key!=='engine'&&key!=='turbo'&&key!=='nitro')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
 
 export const powerLabels={
+  nitro:['Sin nitro','Sprint','Doble carga'],
+  cage:['Sin jaula','Arco trasero','Jaula integral'],
+  lightening:['De serie','Paneles ligeros','Carbono'],
   engine:['De serie','Tomas gemelas','Ram Air','V8 expuesto'],
   turbo:['De serie','Turbo simple','Biturbo','Turbo de pista'],
   exhaust:['De serie','Titanio','Doble salida','Cuatro salidas'],
@@ -728,7 +731,7 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
     const detached=outlets.some(o=>o.mount&&(!o.mount.visible||o.mount.position.distanceToSquared(o.position)>.000001))
     // The garage keeps its held rev preview. At speed only short combustion
     // pulses light the nozzles and the matching patch of reflected light.
-    const heat=detached?0:box?cut*(.87+.13*pulse)*(exhaust?1:.83):
+    const heat=detached?0:state.nitro?.78+.18*pulse:box?cut*(.87+.13*pulse)*(exhaust?1:.83):
       clamp(cut+smoothstep(gas,.28,.92)*pulse*(.71+.19*boost),0,1)
     if(palette&&heat>.017&&!fire){
       fire=exhaustFlames(outlets,palette)

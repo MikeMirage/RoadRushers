@@ -88,3 +88,19 @@ test('orbiting the inspection model and cancelling releases only owned buffers',
   assert.equal(JSON.stringify(state),old);
   disposeVehicle(model);
 });
+
+test('nitro, cage and lightweight panels use separate geometry at each level',()=>{
+  const m=build('s15',{art:2,nitro:2,cage:2,lightening:2});
+  for(const key of ['nitro','cage','lightening']){
+    const versions=new Set();
+    for(let i=0;i<=2;i++){
+      const cut=createSection(m,key,i,{},true);
+      const g=cut.scene.getObjectByName(key).geometry;
+      assert.ok(g.attributes.position.array.every(Number.isFinite));
+      versions.add(signature(g));
+      cut.dispose();
+    }
+    assert.equal(versions.size,3);
+  }
+  disposeVehicle(m);
+});

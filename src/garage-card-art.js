@@ -109,6 +109,12 @@ const variants={
 };
 const categories={neon:24,flame:25,color:26,glass:27,skin:28,secondary:29,plateStyle:30,lettering:31};
 export function customArt(key,value,category=false){
+  const accent=['#8c9aaa','#26d4ef','#ffbd27'][value];
+  if(key==='nitro')return art((value===2?[-14,14]:[0]).map(x=>group('translate('+x+' 0) rotate(16)',
+    path('M-6 -30H6V-19H-6Z',metal)+path('M-12 -14Q-12 -22 0 -22T12 -14V22Q12 30 0 30T-12 22Z',accent)+
+    path('M-12 -10H12V15H-12Z',dark)+path('M0 -8L-7 4H-1L-4 12L8 0H2L6 -8Z','#fff'))).join(''));
+  if(key==='cage')return art('<path d="M-39 24L-30 -17L-8 -29H29L38 15L15 29L6 -17H-30L15 29M-39 24L6 -17L29 -29'+(value===2?'M-8 -29L-2 14L38 15L-8 -29':'')+'" fill="none" stroke="'+accent+'" stroke-width="5" stroke-linejoin="round"/>');
+  if(key==='lightening')return art(path('M-45 12L-17 -25H32L45 14L25 28H-27Z',metal)+path('M-39 10L-15 -20H29L40 10L21 23H-25Z',dark)+path('M-13 12L1 -10L16 12H7V19H-5V12Z',accent));
   const index=(category?categories[key]:null)??variants[key]?.[value];
   return index==null?'':`<span class="custom-part" aria-hidden="true" style="background-position:${index%6*20}% ${Math.floor(index/6)*20}%"></span>`;
 }

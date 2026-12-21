@@ -42,6 +42,9 @@ export const gain=(i,grade)=> (i===1?[0,5,8,10]:[0,15,20,25])[grade]||0;
 // Percent relative to factory trim. A part replaces the previous variant.
 // Both the garage quote and the car on the grid read this table.
 export const performanceParts={
+ nitro:[{}, {nitro:12}, {nitro:20}],
+ cage:[{}, {protection:15}, {protection:30}],
+ lightening:[{}, {saving:2}, {saving:4}],
  turbo:[{}, {force:2}, {force:3}, {force:4}],
  engine:[{}, {force:.5}, {force:1}, {force:1.5}],
  exhaust:[{}, {speed:.5}, {speed:1}, {speed:1.5}],
@@ -51,7 +54,7 @@ export const performanceParts={
  brakes:[{}, {braking:3}, {braking:5}, {braking:7}]
 };
 // These are fitment IDs, never grades. Even Club allows the full choice.
-export const equipmentCards=(key,value)=>performanceParts[key]?.[value]?equipment[value]:0;
+export const equipmentCards=(key,value)=>['nitro','cage','lightening'].includes(key)?0:performanceParts[key]?.[value]?equipment[value]:0;
 export function remainingParts(s,id,allowed){
  const grades=loadout(s,id).reduce((sum,slot)=>sum+refinement.slice(slot.owned+1).reduce((a,b)=>a+b,0),0);
  const bought=new Set(s.equipment?.[id]||[]);
@@ -79,7 +82,7 @@ export function kitPerformance(kit,cap=5){
   const index=kit[key];
   if(!Number.isInteger(index)||!variants[index])continue;
   const fitted=variants[Math.min(index,cap-1)];
-  for(const [stat,points] of Object.entries(fitted))result[stat]+=points;
+  for(const [stat,points] of Object.entries(fitted))result[stat]=(result[stat]??0)+points;
  }
  if(Number.isInteger(kit.tires)&&tyreCompounds[kit.tires])result.tyres=tyreCompounds[kit.tires];
  return result;
@@ -112,6 +115,6 @@ export function carLevel(state,v,kit,grades,cap=5){
  const stock=Math.round(29*speed+13*control+45*v.acceleration+60*v.speed+55*v.grip+23*v.response-115);
  const build=grades??loadout(state,v.id).map(slot=>slot.grade);
  const mechanical=build.reduce((sum,g,i)=>sum+(i===1?g:3*g),0);
- const {force,speed:top,steer,grip,braking}=kitPerformance(kit,cap);
- return stock+mechanical+Math.round(2*(force+top+steer+grip)+braking);
+ const {force,speed:top,steer,grip,braking,nitro=0,protection=0,saving=0}=kitPerformance(kit,cap);
+ return stock+mechanical+Math.round(2*(force+top+steer+grip)+braking+nitro/6+protection/10+saving*2);
 }
