@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gridBanners} from '../src/grid-banners.js';
+import {gridBanners,gridThumbnail} from '../src/grid-banners.js';
 import {driverRank} from '../src/driver-rank.js';
+import {leagueById} from '../src/economy-config.js';
 import {opponentTeam} from '../src/duel-flags.js';
 import {modelName} from '../src/driver-journey.js';
 import {teamMark} from '../src/team-liveries.js';
 import {workshopThumb} from '../src/workshop-thumbs.js';
 
 const player={isPlayer:true,id:'fairwind',slot:2,name:'Miquel',team:{name:'Foc & Llamp',symbol:'Lince'},
-  rank:driverRank(5000).rank,score:289};
-const rival={isPlayer:false,id:'borough',slot:1,name:'NOVA.7',team:opponentTeam(0),rank:null,score:248};
+  league:leagueById('club'),rank:driverRank(5000).rank,score:289};
+const rival={isPlayer:false,id:'borough',slot:1,name:'NOVA.7',team:opponentTeam(0),league:leagueById('forest'),score:248};
 
 test('duel cards identify each pilot, actual model and class, and offer a single change control',()=>{
   const html=gridBanners([player,rival],{many:true,versus:true,animated:false});
@@ -23,7 +24,9 @@ test('duel cards identify each pilot, actual model and class, and offer a single
     assert.ok(html.includes(modelName(pilot.id)));
   }
   assert.equal(html.match(/data-still/g)?.length,2);
-  assert.equal(html.match(/class="prl-rank-icon"/g)?.length,1);
+  assert.doesNotMatch(html,/prl-rank-icon|Plata 1|>Foc &amp; Llamp<|>Fénix</);
+  assert.match(html,/class="player-banner"[^]*?<strong>Miquel<\/strong><small class="grid-league">Liga Club<\/small>[^]*?class="grid-vehicle"[^]*?class="grid-model">Silver S15<\/span>[^]*?>B 289</);
+  assert.match(html,/class="player-banner"[^]*?<strong>NOVA\.7<\/strong><small class="grid-league">Liga Bosque<\/small>[^]*?class="grid-vehicle"[^]*?class="grid-model">Borough K<\/span>[^]*?>C 248</);
   assert.doesNotMatch(html.slice(html.indexOf('class="grid-opponent"')),/prl-rank-icon|data-national|countries\//);
 });
 
@@ -42,9 +45,17 @@ test('read-only grids preserve starting order and all opponents, even with repea
   }
 });
 
-test('driver and team names stay text, and an AI never gains a profile rank',()=>{
-  const html=gridBanners([{...player,name:'<b>Tu "nombre"',team:{name:'<i>Escudería'}},{...rival,rank:player.rank}]);
+test('names stay text and a missing league is never replaced by XP rank or team name',()=>{
+  const html=gridBanners([{...player,name:'<b>Tu "nombre"',team:{name:'<i>Escudería'},league:null},{...rival,rank:player.rank}]);
   assert.doesNotMatch(html,/<b>Tu|<i>Escudería|Tu "nombre"/);
   assert.match(html,/Tu &quot;nombre&quot;/);
-  assert.equal(html.match(/class="prl-rank-icon"/g)?.length,1);
+  assert.match(html,/<small class="grid-league">Sin liga<\/small>/);
+  assert.doesNotMatch(html,/prl-rank-icon|>Escudería<|Plata 1/);
+});
+
+test('the rival paint preview is shared by the welcome screen and the grid',()=>{
+  const painted={...rival,paint:'#f01234'};
+  const thumbnail=gridThumbnail(painted);
+  assert.match(thumbnail,/class="grid-paint" style="--body-colour:#f01234/);
+  assert.ok(gridBanners([player,painted]).includes(thumbnail));
 });

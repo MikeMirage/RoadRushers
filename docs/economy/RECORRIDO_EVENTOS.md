@@ -11,6 +11,8 @@ Desde **Competir → Modos** o **Inicio → Modos**, el piloto elige qué quiere
 
 La invitación inicial al Club Open mantiene su clasificación opcional para elegir la posición de salida. La competición ordinaria conserva sus propios cortes.
 
+En cada fila de la parrilla, la izquierda identifica al piloto por su posición, emblema, nombre y liga. La liga del jugador es la más alta que ha abierto. Cada piloto local marcado como IA conserva una liga fija en su ficha, aunque cambie de coche o de evento. Es un dato de personaje y no interviene en la dificultad ni en el emparejamiento. La derecha agrupa la imagen del coche con su modelo, clase y puntuación de salida.
+
 ## Comprobaciones repetibles
 
 Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posiciones. Las de interfaz usan Chrome con dimensiones móviles y controles táctiles emulados.
@@ -19,6 +21,7 @@ Usar perfiles de prueba independientes. Las pruebas de lógica fijan las posicio
 |---|---|
 | Primer duelo | Interrumpir la guía, la cuenta atrás y después la carrera. Se conserva la selección. Sin llegada no hay coche ni cobro |
 | Parrilla de bienvenida | Cambiar de préstamo, abrir Parrilla, volver y correr. El rival, el modelo y la puntuación deben coincidir. Ganar da P3 y perder da P6 en la parrilla de ocho |
+| Identidad de los pilotos | En duelo, parrilla de ocho, reto semanal y copa, comprobar a 320 y 390 px que cada liga queda junto al piloto y el modelo junto a su coche. Verificar con XP alto y solo Club abierto que sigue indicando Liga Club |
 | Parrilla de liga | Consultar el coche y el emblema de la IA antes de aceptar. Salir cuesta 0 CR. Al confirmar y al reanudar se mantienen piloto y modelo y solo se cobra una entrada |
 | Parrilla de la semana | Consultar y cerrar sin alterar la partida. En la salida 3D, el nombre sigue al coche al cambiar de plano. En la vista 2D respeta el giro de la cámara y el espacio de la cuenta atrás |
 | Meta del duelo | El resumen en 2D identifica al rival sin abrir la pestaña Parrilla. Una retirada y un empate no anuncian una victoria. En 3D la repetición muestra el tiempo del rival cuando cruza la línea |
