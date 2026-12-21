@@ -634,3 +634,17 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
   }
   .showroom-marque img{width:min(41cqw,59cqh)}
 }
+
+/* The section selector stays inside the viewport above the parts tray. */
+#garage-content .bay-section{
+  position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:3;
+  display:flex;padding:3px;gap:2px;border-radius:12px;
+  background:#080f1eea;border:1px solid #9edbff4a;box-shadow:0 4px 16px #02071159;
+}
+#garage-content .bay-section button{
+  margin:0;padding:0 14px;min-height:38px;white-space:nowrap;background:transparent;
+  font:700 15px/1 'DM Sans',sans-serif;color:#d4e4f7;border-radius:8px;
+}
+#garage-content .bay-section button[aria-pressed=true]{background:#a4ecff;color:#09213a}
+#garage-content .bay-section[hidden],#garage-content:is(.fitting,.in-film,.live-bay) .bay-section{display:none}
+@media(max-height:550px){#garage-content .bay-section{bottom:4px}#garage-content .bay-section button{min-height:32px;font-size:13px}}
