@@ -1,3 +1,4 @@
+import {formatTime} from './physics.js';
 import {ResultRecords,createReport,fingerprint,validTime,centiseconds} from './results.js';
 
 // The same route, physics, weather and contact rules, across grid sizes
@@ -76,4 +77,20 @@ export function lapTarget(elapsed,targets,records,completed,reference){
   consider('Rival',reference?.time);
   for(const lap of completed)consider('Vuelta',lap);
   return goal;
+}
+
+// The running lap and total coincide before the first crossing. The goal takes
+// the total's slot while attainable, so keep the running clock visible then.
+export function lapReadout(total,tracker,targets,records,reference,finished=false){
+  const laps=tracker.lapTimes,n=laps.length;
+  const elapsed=Math.max(0,total-tracker.lapStartedAt);
+  const target=finished||tracker.finishTime!=null?null:lapTarget(elapsed,targets,records,laps,reference);
+  const label=target?.label==='Pista'?'Récord':target?.label;
+  return {
+    total:formatTime(total),
+    goal:target?label+' '+formatTime(target.time):'',
+    current:!finished&&tracker.finishTime==null&&(target||n)?`V${n+1} · ${formatTime(elapsed)}`:'',
+    last:n?`V${n} · ${formatTime(laps[n-1])}`:'',
+    older:n>1?`V${n-1} · ${formatTime(laps[n-2])}`:''
+  };
 }

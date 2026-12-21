@@ -152,3 +152,22 @@ test('the red goal advances to the next attainable threshold and resets on the n
   assert.equal(lapTarget(0,[],track,[22]).time,18);
   assert.equal(lapTarget(0,[],{},[]),null);
 });
+
+test('race clocks use the next attainable medal, then the total without a duplicate first lap',async()=>{
+  const {lapReadout}=await import('../src/race-results.js');
+  const medals=[{label:'Oro',time:25,medal:true},{label:'Plata',time:28,medal:true}];
+  const clock=t=>lapReadout(t,{lapTimes:[],lapStartedAt:0},medals);
+  assert.equal(clock(24).goal,'Oro 0:25.00');
+  assert.equal(clock(24).current,'V1 · 0:24.00');
+  assert.equal(clock(26).goal,'Plata 0:28.00');
+  assert.deepEqual(clock(29),{total:'0:29.00',current:'',goal:'',last:'',older:''});
+});
+
+test('lap history follows crossings, preserves two previous times and stops at the finish',async()=>{
+  const {lapReadout}=await import('../src/race-results.js');
+  const tracker={lapTimes:[54,51,53],lapStartedAt:158};
+  const clock=lapReadout(168,tracker,[],{track:48});
+  assert.deepEqual(clock,{total:'2:48.00',goal:'Récord 0:48.00',current:'V4 · 0:10.00',last:'V3 · 0:53.00',older:'V2 · 0:51.00'});
+  const final=lapReadout(158,{...tracker,finishTime:158},[],{track:48});
+  assert.equal(final.current,'');assert.equal(final.goal,'');assert.equal(final.last,clock.last);
+});

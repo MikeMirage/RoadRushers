@@ -320,21 +320,21 @@ body[data-club-drive=true]:is([data-state=running],[data-state=countdown],[data-
 }
 /* Compact in-race instruments. Leave split times and the ghost to time trial. */
 body[data-club-drive=true]:is([data-state=running],[data-state=countdown],[data-state=paused]){
-  --podium:clamp(79px,20vw,94px);
+  --podium:clamp(78px,22vw,99px);--race-line:clamp(36px,10.45vw,46px);
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing{
   z-index:5;pointer-events:none;inset:var(--hud-top) auto auto calc(var(--hud-left) + var(--podium));
-  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;height:54px;width:104px;padding:0 0 0 12px;border:0;background:none;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:var(--race-line);width:auto;padding:0 0 0 clamp(8px,2.5vw,11px);border:0;background:none;
   border-radius:0;box-shadow:none;backdrop-filter:none;text-shadow:var(--hud-shadow);
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing::before{
-  content:'';position:absolute;inset:9px auto 9px 0;width:1px;background:#fff8;transform:skewX(-11deg);
+  content:'';position:absolute;inset:4px auto 4px 0;width:1px;background:#fff8;transform:skewX(-11deg);
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing .current-time{
-  display:flex;align-items:flex-start;
+  position:absolute;top:calc(100% + 4px);left:calc(4px - var(--podium));
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-time{
-  display:flex;align-items:center;gap:7px;margin:0;color:#62d8ff;font:italic 800 21px/1 'Barlow Condensed',sans-serif;
+  display:flex;align-items:center;gap:5px;margin:0;color:#69e4ff;font:italic 800 clamp(22px,6.14vw,27px)/1 'Barlow Condensed',sans-serif;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #ghost-status{
   display:none;
@@ -343,10 +343,10 @@ body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing .lap-counter{
   display:flex;align-items:center;gap:7px;margin:0;padding:0;border:0;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) #lap-number{
-  margin:0;color:white;font:italic 800 clamp(24px,6.7vw,30px)/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
+  margin:0;color:white;font:italic 800 clamp(27px,8.2vw,36px)/1 'Barlow Condensed',sans-serif;letter-spacing:.01em;
 }
 body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing :is(#lap-time,.lap-counter)::before{
-  content:'';width:16px;height:16px;background:white;
+  content:'';width:clamp(14px,4vw,18px);aspect-ratio:1;background:currentColor;
   mask:var(--glyph) center/contain no-repeat;
 }
 body[data-club-drive=true] #lap-time{
@@ -356,13 +356,13 @@ body[data-club-drive=true] .lap-counter{
   --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='skewX(-10) translate(4 0)' d='M0 2h2v21H0zM2 2h4v4H2zM10 2h4v4h-4zM6 6h4v4H6zM14 6h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 body[data-club-drive=true] #race-hud:not(.hidden){
-  position:fixed;inset:var(--hud-top) auto auto var(--hud-left);width:var(--podium);height:54px;
+  position:fixed;inset:var(--hud-top) auto auto var(--hud-left);width:var(--podium);height:var(--race-line);
   padding:0 0 0 10px;background:none;border:0;box-shadow:none;border-radius:0;backdrop-filter:none;
   display:flex;align-items:center;text-shadow:var(--hud-shadow);overflow:visible;pointer-events:none;
 }
 body[data-club-drive=true] #race-hud:not(.hidden)::before{
-  content:'';position:absolute;z-index:-1;inset:calc(-1 * var(--hud-top)) -128px -22px calc(-1 * var(--hud-left));
-  background:radial-gradient(ellipse 76% 99% at 23% 0%,#040a1dd9 0%,#0711289c 46%,transparent);
+  content:'';position:absolute;z-index:-1;inset:calc(-1 * var(--hud-top)) -160px -145px calc(-1 * var(--hud-left));
+  background:radial-gradient(ellipse 80% 82% at 17% 18%,#020b22dd 0%,#07142fa8 46%,transparent);
 }
 #race-hud .race-position{display:flex;align-items:center;transform:skewX(-2deg)}
 body[data-club-drive=true] #race-hud .race-position::before{
@@ -371,7 +371,7 @@ body[data-club-drive=true] #race-hud .race-position::before{
 }
 body[data-club-drive=true] #race-hud .race-position>strong{
   margin:0;display:flex;align-items:baseline;gap:2px;
-  font:italic 800 clamp(33px,9.4vw,43px)/1 'Barlow Condensed',sans-serif;color:white;
+  font:italic 800 var(--race-line)/1 'Barlow Condensed',sans-serif;color:white;white-space:nowrap;
 }
 body[data-club-drive=true] #race-hud .race-position small{font-size:clamp(17px,4.3vw,20px);color:#ccefff}
 body[data-club-drive=true] #race-hud .race-position>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

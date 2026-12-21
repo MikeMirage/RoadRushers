@@ -217,3 +217,22 @@ test('screen rotation and changes from chase to any overhead zoom preserve cente
     assert.ok(Math.abs(point.x)<=.160001&&Math.abs(point.y)<=.160001,`${mode} at ${aspect}: ${point.toArray()}`);
   }
 });
+
+test('centered chase projects the car onto the optical axis through turns and elevation changes',()=>{
+  const circuit={length:300,config:{},at:t=>({x:t*20,y:0,z:t*50,heading:t})};
+  for(const aspect of [440/956,320/694,16/9])for(const matches of [false,true]){
+    const rig=new CameraRig({reducedMotionQuery:{matches}});
+    const elevated=new CameraRig({reducedMotionQuery:{matches}});
+    rig.timeAttack=elevated.timeAttack=true;
+    for(let i=0;i<120;i++){
+      const a=i/30;
+      const pose={...drive,x:10*Math.cos(a),z:10*Math.sin(a),y:2*Math.sin(a),heading:a,progress:i/120};
+      const high=elevated.update(1/60,pose,'chase-high',i===0,aspect,circuit);
+      const frame=rig.update(1/60,pose,'chase-center',i===0,aspect,circuit);
+      assert.ok(high.position.distanceTo(frame.position)<1e-8,'same camera position');
+      assert.equal(high.fov,frame.fov);
+      const point=carOnScreen(frame,pose,aspect);
+      assert.ok(Math.hypot(point.x,point.y)<1e-6&&point.z<1&&point.z>0);
+    }
+  }
+});

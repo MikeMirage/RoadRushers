@@ -509,13 +509,14 @@ export class CanvasTimeTrial {
     this.cameraReady=true;
     const scale=aerial?Math.min(w,h)/(this.flight.halfSpan*2):Math.min(w/24,h/30)*(follow?(mode==='chase-rally'?1.42:mode==='chase'?1.18:1):cameraView(mode).zoom*.83);
     ctx.fillStyle=background;ctx.fillRect(0,0,w,h);ctx.save();
-    ctx.translate(w/2,h*(follow?.6:.5));ctx.scale(scale,scale);
-    if(follow)ctx.rotate(Math.PI+this.heading);
+    ctx.translate(w/2,h*(follow&&mode!=='chase-center' ? .6 : .5));ctx.scale(scale,scale);
+    this.mapRotation=follow?Math.PI+this.heading:0;
     if(aerial){
       const {position,look,bank}=this.flight;
-      ctx.rotate(Math.PI+Math.atan2(look.x-position.x,look.z-position.z)+bank);
+      this.mapRotation=Math.PI+Math.atan2(look.x-position.x,look.z-position.z)+bank;
+      ctx.rotate(this.mapRotation);
       ctx.translate(-look.x,-look.z);
-    }else ctx.translate(-drive.x,-drive.z);
+    }else {ctx.rotate(this.mapRotation);ctx.translate(-drive.x,-drive.z);}
     ctx.drawImage(image,center.x-span/2,center.z-span/2,span,span);
     if(!this.reduced.matches){
       const ground=running?looseGround(this.circuit.surfaceAt(drive.progress,this.surface),this.course):null;
