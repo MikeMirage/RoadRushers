@@ -635,16 +635,17 @@ function afloat(mat,clock){
 // The game's sea is a lit plane without projected shadows. One local batch
 // adds soft contact at the quay, beneath each hull and along the timber piles.
 // It only attenuates the underlying sea, so the same mask works after dark.
-function waterContact(kit,clock,moorings){
+function waterContact(kit,clock,moorings,bathingArea){
   const xyz=[],shape=[],axis=[],idx=[];
-  function patch(x,z,yaw,w,d,boat=0){
+  // -1 circular contact, 0 jetty, 1 moored boat, 2 distant hull, 3 with mast
+  function patch(x,z,yaw,w,d,kind=0){
     const c=cos(yaw),s=sin(yaw),i=xyz.length/3;
+    const pad=kind<0?.885:kind===3?4.2:kind?1.54:1.07;
     for(const [u,v] of [[-1,-1],[-1,1],[1,1],[1,-1]]){
-      const pad=boat===3?4.2:boat?1.54:1.07;
       const a=u*(w+pad),b=v*(d+pad);
       xyz.push(x+c*a+s*b,sea+.008,z+c*b-s*a);
       shape.push(a,b,w,d);
-      axis.push(c,s,boat);
+      axis.push(c,s,kind);
     }
     idx.push(i,i+1,i+2,i,i+2,i+3);
   }
@@ -656,6 +657,7 @@ function waterContact(kit,clock,moorings){
   patch(-13.655,jettyZ,0,1.234,2.422);
   patch(-24,canalZ,0,11.56,1.74);
   patch(-22.82,canalZ-12.21,0,10.44,1.25);
+  for(const {x,z,r} of bathingArea)patch(x,z,0,r,r,-1);
   for(const berth of moorings){
     const {x,z,angle,k,mast}=berth;
     patch(x,z,angle,1.14*k,3.73*k,mast?3:2);
@@ -703,6 +705,18 @@ function waterContact(kit,clock,moorings){
         float wave=.62*sin(dot(water,vec2(9.,-6.1))-t+fold)+.38*sin(water.y*14.3+t);
         vec2 p=vEdge.xy,size=vEdge.zw;
         vec2 view=normalize(vAxis.xy+vec2(.0001));
+        if(vAxis.z<-.5){
+          // Shared by buoy rings, waders and bathingArea. Soft underwater
+          // occlusion and a shorter broken reflection on the camera side.
+          float r=size.x;
+          float core=1.-smoothstep(.12*r,1.39*r+.29,length(p)+.04*wave);
+          vec2 offset=p-view*(.28+.067*wave);
+          float wake=1.-smoothstep(.03,r*.87+.21,length(offset)+.052*wave);
+          float band=sin(length(p)*31.-t*2.6+.47*wave);
+          float shade=.37*core+.23*wake+.055*band*core;
+          gl_FragColor=vec4(mix(vec3(1.),vec3(.029,.246,.305),shade),1.);
+          return;
+        }
         float edge=edgeAt(p,size);
         float shadow=edgeAt(p-vec2(.24,.06),size);
         float a=1.-smoothstep(-.08,.56,edge+.037*wave);
@@ -726,8 +740,8 @@ function waterContact(kit,clock,moorings){
   kit.distant(m,141);
 }
 
-export function marina(kit,u,moorings=[]){
-  waterContact(kit,u.skogTime,moorings);
+export function marina(kit,u,moorings=[],bathingArea=[]){
+  waterContact(kit,u.skogTime,moorings,bathingArea);
   const dock=yard(),boats=yard(true);
   jetty(dock);mole(dock);channel(dock);fishing(boats,dock);
   const fixed=new T.Mesh(dock.finish(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));

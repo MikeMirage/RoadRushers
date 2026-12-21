@@ -111,15 +111,20 @@ function swash(u){
         float along=sin(.57*z+2.03*swash+.81*t);
         float ripple=sin(z*1.51+swash*5.-1.84*t+.77*chop);
         float lace=smoothstep(.62,.98,ripple)*smoothstep(-.49,1.,chop);
-        float pulse=sin(3.29*swash+.38*z-1.67*t+.17*chop+.84*along);
-        float outer=smoothstep(.91,.994,pulse)*smoothstep(.17,.94,ripple+.31*along);
-        float glint=smoothstep(.93,.996,sin(11.*z+2.14*t+chop))*.29;
+        // Short ripples change direction as the wash retreats. Break up
+        // their crests before they reach the deeper parts of the cove.
+        float fold=sin(z*2.03+swash*3.9-.94*t+along)+.57*sin(z*.74-swash*7.87+.78*t);
+        float pulse=sin(3.29*swash+.38*z-1.67*t+.33*chop+.84*along+.58*fold);
+        float chopMask=smoothstep(-.25,.77,fold-.41*along);
+        float outer=smoothstep(.88,.997,pulse)*smoothstep(.1,.93,ripple+.31*along);
+        float glint=smoothstep(.907,.997,sin(11.*z+2.14*t+chop+.46*fold))*.19*chopMask;
         vec3 clear=vec3(.056,.514,.549);
         vec3 shallows=vec3(.386,.743,.627)+.06*ripple;
         vec3 water=mix(shallows,clear,smoothstep(.68,6.8,swash));
-        float foam=lip+lace*(1.-smoothstep(.24,1.57,swash))+.81*outer;
+        float turnover=1.-smoothstep(.4,2.3,swash);
+        float foam=lip*(.7+.4*chopMask)+lace*turnover+outer*mix(.21,.68,turnover)*(.45+.55*chopMask);
         vec3 color=mix(water,vec3(1.21,1.19,.99),clamp(foam,0.,1.))+glint;
-        float alpha=mix(.4,.77,smoothstep(.21,2.7,swash))+.52*foam;
+        float alpha=mix(.37,.67,smoothstep(.21,2.7,swash))+.51*foam;
         alpha*=smoothstep(-px,px,froth)*(1.-smoothstep(4.,10.,swash))*ends;
         gl_FragColor=vec4(color*(1.-.78*nightMix),min(.96,alpha));
         #include <tonemapping_fragment>
@@ -154,6 +159,7 @@ function shore(kit,u,map,water){
   if(!water)g.computeVertexNormals();
   const mesh=new T.Mesh(g,water?swash(u):fineSand(map,u));
   mesh.name=water?'pollenca-orilla':'pollenca-arena';
+  if(water)mesh.renderOrder=-2; // Tint the wash before the water contact pass.
   mesh.receiveShadow=!water;
   kit.distant(mesh,259);
 }
@@ -586,11 +592,12 @@ function seafront(m,marks){
 
 // The floating line is drawn as a single mesh. The shader uses the
 // recorded clock to keep the buoys together during a camera change.
-function swimmingLine(kit,u){
+function swimmingLine(kit,u,contacts){
   const m=model();
   for(const [start,count] of [[49.85,10],[131.2,14]])for(let i=0;i<count;i++){
     const z=start+4.95*i,x=start<100?-40.42-4.31*sin(PI*i/(count-1)):-42.6+2.81*sin(i*.41)-.64*cos(i*.89);
     const r=(i%4?1:1.32)*.31;
+    contacts.push({x,z,r:r*.83});
     const p=h=>v(x,SEA+h*r,z);
     m.rod(p(-.41),p(.68),.68*r,r,0xff9411,6);
     m.rod(p(.68),p(1.34),r,.76*r,0xffd62c,6);
@@ -644,12 +651,14 @@ export function pollencaBeach(kit,u){
   access(m,178.5,12.9,marks);
   seafront(m,marks);
   pollencaKayaks(kit,model(),marks,paint);
-  swimmingLine(kit,u);
-  pollencaBathers(kit,u);
+  const contacts=[];
+  swimmingLine(kit,u,contacts);
+  pollencaBathers(kit,u,contacts);
   const details=new T.Mesh(m.build(),paint);
   details.name='pollenca-espigo';details.receiveShadow=true;
   kit.distant(details,236);
   b.done();
   shore(kit,u,marks.map,false);
   shore(kit,u,marks.map,true);
+  return contacts;
 }

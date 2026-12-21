@@ -170,7 +170,7 @@ export function portFront(kit,plant,u){
   for(let i=0;i<8;i++)if(i!==2)villa(b,37+i*19.39,i);
   portHouse(kit,b);
   const moorings=waterFront(kit,b);
-  pollencaBeach(kit,u);
+  const bathingArea=pollencaBeach(kit,u);
   for(const side of [-1,1]){
     for(let i=0;i<12;i++){
       // Leave a clear sightline from the two kayaks to the three arches.
@@ -196,7 +196,7 @@ export function portFront(kit,plant,u){
       lamp.glow(-side*.55,4.44,0,.48,.032,.18,0xffecc0);
     }
   }
-  marina(kit,u,moorings);
+  marina(kit,u,moorings,bathingArea);
   b.done();
 }
 
