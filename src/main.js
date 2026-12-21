@@ -2143,6 +2143,14 @@ function resultDetails(open){
   paintResult(true);
   $('result-content').querySelector(open?'h2':'[data-result=details]')?.focus({preventScroll:true});
 }
+function showResultPanel(control){
+  paintResult(true);
+  const report=$('result-content'),tabs=report.querySelector('.report-tabs');
+  // Scroll only the report. The header and prize can use the entire phone
+  // viewport above the fixed actions, leaving no visible rows on a tab change.
+  if(tabs)report.scrollTop=tabs.getBoundingClientRect().top-report.getBoundingClientRect().top;
+  report.querySelector(control)?.focus({preventScroll:true});
+}
 function nextRaceAction(receipt){
   if(leagueAttempt?.welcome){
     if(!receipt)return 'Volver a la salida';
@@ -2782,9 +2790,9 @@ function setupInput(){
     }
     if(!activeReport)return;
     const tab=e.target.closest('[data-results-tab]')?.dataset.resultsTab,metric=e.target.closest('[data-results-metric]')?.dataset.resultsMetric;
-    if(['times','ranking','field'].includes(tab)){activeReport.tab=tab;paintResult(true);$('result-content').querySelector(`[data-results-tab="${tab}"]`).focus({preventScroll:true});}
-    if(['lap','total'].includes(metric)){activeReport.metric=metric;paintResult(true);$('result-content').querySelector(`[data-results-metric="${metric}"]`).focus({preventScroll:true});}
-    if(e.target.closest('[data-results-reload]')){calculateRanking(activeReport);paintResult(true);}
+    if(['times','ranking','field'].includes(tab)){activeReport.tab=tab;showResultPanel(`[data-results-tab="${tab}"]`);}
+    if(['lap','total'].includes(metric)){activeReport.metric=metric;showResultPanel(`[data-results-metric="${metric}"]`);}
+    if(e.target.closest('[data-results-reload]')){calculateRanking(activeReport);showResultPanel('[data-results-tab="ranking"]');}
     const action=e.target.closest('[data-result]')?.dataset.result;
     if(action==='details'||action==='summary'){resultDetails(action==='details');return;}
     if(action==='toggle'&&film?.mode==='backdrop'){

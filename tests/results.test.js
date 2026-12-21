@@ -89,6 +89,14 @@ test('results show every actual lap and clearly label fictional world rankings',
   html=renderSessionResult(r);assert.ok(html.includes('PROVISIONAL · ESTIMACIÓN IA'));assert.ok(html.includes('No hay resultados de jugadores reales'));assert.ok(html.includes('IA · FICTICIO'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));
 });
 
+test('the ranking names the race distance for both single-lap and multi-lap rallies',()=>{
+  for(const laps of [1,3]){
+    const r=createReport({context:ctx({laps}),lapTimes:Array(laps).fill(27),totalTime:laps*27,records:new ResultRecords(memory()),position:2});
+    r.tab='ranking';
+    assert.ok(renderSessionResult(r).includes(laps===1?'Carrera · 1 vuelta</button>':'Carrera · 3 vueltas</button>'));
+  }
+});
+
 test('every session report keeps one exit before retry and reserves back for recorded runs',()=>{
   const report=createReport({context:ctx(),lapTimes:[29,25,27],totalTime:81,records:new ResultRecords(memory()),position:2});
   for(const extra of [{},{developerCourse:'Atlas'},{practiceSection:'Recta final'},{context:{...report.context,mode:'practice'}}]){
