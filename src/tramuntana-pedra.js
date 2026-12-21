@@ -29,13 +29,15 @@ function fieldstones(n){
   return pixels;
 }
 
-export function dryStone(){
+export function dryStone({instanced=true}={}){
   const n=256;
   const map=new T.DataTexture(surface??=fieldstones(n),n,n);
   map.wrapS=map.wrapT=T.RepeatWrapping;
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
   map.anisotropy=4;map.generateMipmaps=true;map.needsUpdate=true;
   const mat=new T.MeshLambertMaterial({map});
+  mat.addEventListener('dispose',()=>map.dispose());
+  if(!instanced)return mat;
   mat.customProgramCacheKey=()=>'tramuntana-marges';
   mat.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
@@ -46,6 +48,5 @@ export function dryStone(){
       vMapUv=face/vec2(4.57,3.62)+instanceMatrix[3].xz*.17;
     `);
   };
-  mat.addEventListener('dispose',()=>map.dispose());
   return mat;
 }

@@ -314,7 +314,7 @@ export class World {
     if(sink)this.car.position.y-=sink.depth;
     this.car.visible=!sink||sink.depth<2.12;
     if (this.body) {
-      animateVehicle(this.vehicleModel,drive,dt,running);
+      animateVehicle(this.vehicleModel,drive,dt,running||drive.gridRoll===true);
       contact.fit(this.vehicleModel,drive);
       const active=this.vehicleModel.serviceCar;
       active?.suspension?.update();

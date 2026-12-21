@@ -205,6 +205,11 @@ function atmosphere(root,u,cape){
         float grain=abs(sin(az*78.+2.7*shale))*.005+abs(sin(az*147.-3.17*ledge))*.0029;
         float karst=abs(shale-.46)*.107+abs(ledge-.5)*.045+grain;
         float headland=max(0.,1.-notch);
+        ${cape?`
+        // Seaward of the Punta de la Nau the skyline is the actual 3D
+        // peninsula. Do not draw the distant mountain band across the strait.
+        float nau=smoothstep(429.,681.,cameraPosition.z)*(1.-smoothstep(941.,1190.,cameraPosition.z));
+        headland*=1.-nau*smoothstep(.57,.786,dot(heading,vec2(.975,.222)));`:''}
         float farH=(.055+.094*shale+.039*abs(sin(az*6.))+.037*ledge-.024*spine-karst)*headland*land;
         float nearH=(.033+.041*ledge+.045*abs(cos(az*9.))-.82*karst-.015*spine)*
           headland*smoothstep(.18,.78,abs(heading.x-.24*heading.y))*(1.-nightMix);

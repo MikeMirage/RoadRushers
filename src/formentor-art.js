@@ -5,6 +5,7 @@ import {plants,herds} from './formentor-fauna.js';
 import {serra} from './formentor-serra.js';
 import {promenade} from './mallorca-promenade.js';
 import {port} from './formentor-port.js';
+import {belvedere,inscription} from './formentor-colomer.js';
 import {lighthouse} from './formentor-far.js';
 
 const iron=0x34404a,cream=0xffe5b6,marble=0xc2a987,slate=0x786863;
@@ -74,25 +75,7 @@ export function watchtower(kit,s,rand){
 // the turnout, even where the lay-by slopes into the pass.
 function colomer(kit,s,plant){
   const b=kit.batch('colomer'),f=b.frame(s.colomer+63,0);
-  const {box,rod}=f;
-  box(13.07,-.49,0,11.12,1.04,6.96,marble);
-  for(let i=0;i<14;i++){
-    const y=i*.121;
-    box(8.14+i*.43,y*.5-.14,0,.45,y+.41,3.26,i%2?0xd1b590:0xebd7b2);
-    for(const sign of [-1,1])box(8.14+i*.43,y*.5+.17,sign*1.66,.46,y+1.02,.32,cream);
-  }
-  box(16.84,.52,0,5.92,2.51,7.23,marble);
-  box(16.84,1.81,0,6.07,.18,7.39,cream);
-  for(let i=-5;i<=5;i++)rod(19.7,2.34,i*.71,.089,.93,.089,iron);
-  for(const sign of [-1,1]){
-    for(let i=0;i<9;i++)rod(14.11+i*.69,2.34,sign*3.55,.089,.93,.089,iron);
-    for(const y of [2.34,2.79])box(16.9,y,sign*3.55,5.73,.073,.074,iron);
-  }
-  for(const y of [2.34,2.79])box(19.7,y,0,.076,.073,7.16,iron);
-  // Coin-operated telescope aimed out to sea.
-  rod(17.94,2.58,0,.19,1.39,.19,0x376377);
-  box(17.94,3.25,0,.94,.32,.46,iron,-.14);
-  for(const k of [-1,1])box(17.41,3.31,k*.117,.18,.15,.15,marble);
+  belvedere(kit,b,f);
   const {terrain}=kit;
   for(const side of [-1,1]){
     for(let j=0;j<17;j++){
@@ -163,7 +146,8 @@ function wayfinding(kit,s){
   ];
   const canvas=document.createElement('canvas');
   const w=512,h=136;
-  canvas.width=w;canvas.height=h*signs.length;
+  const tablet=334;
+  canvas.width=w;canvas.height=h*signs.length+tablet;
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
   const b=kit.batch('indicadors');
@@ -183,11 +167,28 @@ function wayfinding(kit,s){
     for(const v of [0,1])for(const a of [0,1]){
       const p=f.point((.5-a)*4.44,2.48+(v-.5)*1.15,-.078);
       xyz.push(p.x,p.y,p.z);
-      uv.push(a,1-(i+.994-.988*v)/signs.length);
+      uv.push(a,1-(i+.994-.988*v)*h/canvas.height);
     }
     const n=i*4;
     index.push(n,n+1,n+2,n+1,n+3,n+2);
   });
+  // The tablet shares the sign atlas so even a close pass needs no extra draw.
+  const start=xyz.length/3,plinth=b.frame(s.colomer+63);
+  ctx.save();ctx.translate(w/2,h*signs.length);
+  ctx.fillStyle='#ded1bb';ctx.fillRect(-w/2,0,w,tablet);
+  ctx.fillStyle='#59483a';ctx.textAlign='center';
+  ctx.font='bold 31px Georgia';ctx.fillText('FORMENTOR',0,77);
+  ctx.fillRect(-61,105,122,4);
+  ctx.font='bold 51px Georgia';ctx.fillText('A. PARIETTI',0,181);
+  ctx.font='bold 44px Georgia';ctx.fillText('COLL',0,234);
+  ctx.font='28px Georgia';ctx.fillText('ENGINYER',0,296);
+  ctx.restore();
+  for(const v of [0,1])for(const a of [0,1]){
+    const p=inscription(plinth,a,v);
+    xyz.push(p.x,p.y,p.z);
+    uv.push(.012+.976*a,(.015+.97*v)*tablet/canvas.height);
+  }
+  index.push(start,start+1,start+2,start+1,start+3,start+2);
   b.done();
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const g=new T.BufferGeometry();

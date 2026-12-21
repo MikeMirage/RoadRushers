@@ -3,6 +3,7 @@ import {AutoBox} from '../studio/p2/gearbox.js';
 import {FINISH_CROSS,FINISH_CUT,FINISH_DURATION,slideToBoard,finishCamera} from './rally-finish.js';
 import {HelicopterCamera} from './helicopter-camera.js';
 import {portHouseMetres} from './mallorca-formentor.js';
+import {GhostGrid} from './ghost-grid.js';
 import {RallyTape} from './rally-tape.js';
 import {flareBeats} from './rally-jets.js';
 import {rallyFestival} from './rally-festival.js';
@@ -34,6 +35,14 @@ export function frameRallyGrid(racers,shot,aspect,zoom,pos,look){
   return mix(59,52,zoom);
 }
 
+export function finishCelebration(first,elapsed,crossing){
+  if(!Number.isFinite(first))return crossing;
+  const age=elapsed-first;
+  // The main shot is unique. Late arrivals see the tail of the rolling
+  // confetti and spark waves rather than another winner's blast.
+  return age<0?-1:age<2.5?age:.76+(age-2.5)%1.74;
+}
+
 export class RallyFilm{
   constructor(world,circuit,race,onFlare){
     this.onFlare=onFlare;this.volley=0;
@@ -62,6 +71,10 @@ export class RallyFilm{
     this.world.resetDrivingEffects();this.world.cameraReady=false;
   }
   capture(t,drive,force=false){this.tape.record(t,drive,this.rivals,force);}
+  setChallenge(challenge){
+    this.challenge=challenge;
+    if(challenge&&this.world.ghost&&!this.ghostGrid)this.ghostGrid=new GhostGrid(this.world,this.circuit);
+  }
   start(drive){this.volley=0;this.tape.clear();this.capture(0,drive);}
   play(mode,onEnd,report){
     if(!this.tape.duration||mode==='arrival'&&this.reduced){onEnd?.();return;}
@@ -108,7 +121,7 @@ export class RallyFilm{
       done?.();
     }
   }
-  dispose(){this.stop(true);this.festival.dispose();this.panel.remove();delete document.body.dataset.rallyGrid;}
+  dispose(){this.stop(true);this.ghostGrid?.dispose();this.festival.dispose();this.panel.remove();delete document.body.dataset.rallyGrid;}
   frame(dt,normal,countdown,raceClock){
     const duration=this.tape.duration;
     this.grid=!this.reduced?countdown:0;
@@ -139,6 +152,9 @@ export class RallyFilm{
               this.slideBox=Object.assign(new AutoBox(),pose.transmission);
             }
             this.screenAge=t-FINISH_CUT;
+            // The hero shot is a separate take. A paused last tape sample must
+            // never park a competitor in the player's braking area.
+            for(const r of this.rivals??[])r.replayPose={offStage:true};
             pose=slideToBoard(this.end,pose,this.screenAge);
             pose.transmission=this.slideBox.step(this.delta,pose.speed,0,pose.braking);
           }else{
@@ -146,7 +162,7 @@ export class RallyFilm{
             this.delta*=.48;
             const coast=Math.max(0,motion-duration);
             for(const p of [pose,...this.rivals.map(r=>r.replayPose)]){
-              p.x+=p.vx*coast;p.z+=p.vz*coast;
+              if(p&&!p.offStage){p.x+=p.vx*coast;p.z+=p.vz*coast;}
             }
           }
         }else if(this.foreground){
@@ -165,7 +181,10 @@ export class RallyFilm{
     }
     this.opening=!this.mode&&!this.reduced&&(!pose.progress||pose.progress<.06||pose.progress>.91)
       ?countdown?1:elapsed>=0?1-smoothStep(.85,2.98,elapsed):0:0;
-    this.festival.update(pose,this.delta,fx,countdown,elapsed,this.reduced,this.screenAge,this.launchHeight);
+    // A group finish has one celebration clock. Intervals are timed separately.
+    const first=this.race&&!this.race.qualifying?this.race.finishers?.[0]?.finishTime:null;
+    const party=finishCelebration(first,this.arrival?duration+fx:elapsed,fx);
+    this.festival.update(pose,this.delta,fx,countdown,elapsed,this.reduced,this.screenAge,this.launchHeight,party);
     return pose;
   }
   camera(normal,p,aspect){
@@ -173,6 +192,7 @@ export class RallyFilm{
     if(!this.mode||this.time<.15)this.launchHeight=normal.position.y-p.y;
     // Keep the crowd and jets in frame for the first few metres only.
     const launchFov=normal.fov*(1+.35*(this.opening||0)*smoothStep(1.06,.44,aspect));
+    if(this.grid&&this.ghostGrid?.motion)return this.ghostGrid.camera({...normal,fov:launchFov},aspect,this.grid);
     if(!this.mode&&!this.grid)return launchFov===normal.fov?normal:{...normal,fov:launchFov};
     const pos=this.eye,look=this.target;
     const f=Math.sin(p.heading),g=Math.cos(p.heading);
@@ -200,7 +220,7 @@ export class RallyFilm{
         // framing and its derivative match the playing camera at GO.
         pos.copy(normal.position);
         look.copy(normal.look);
-        fov=mix(.73*normal.fov,launchFov,smoothStep(0,.99,u));
+        fov=mix(.84*normal.fov,launchFov,smoothStep(0,.36,u));
       }
     }else if(this.arrival){
       const t=this.time;

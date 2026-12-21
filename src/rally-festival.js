@@ -127,7 +127,7 @@ export function rallyFestival(world,circuit){
     showResult(-1);
     return showResult;
   }
-  function update(pose,dt,arrival,countdown=0,elapsed=-1,reduced=false,screenAge=-1,launchHeight=0){
+  function update(pose,dt,arrival,countdown=0,elapsed=-1,reduced=false,screenAge=-1,launchHeight=0,partyAge=arrival){
     if(showResult){
       showResult(screenAge);
       own.at(-1).gate.beam.parent.visible=screenAge<0;
@@ -140,10 +140,11 @@ export function rallyFestival(world,circuit){
       const atEnd=finish||circuit.closed;
       const fx=atEnd&&!reduced?arrival:-1;
       const grid=finish?0:countdown,run=finish?-1:elapsed;
-      gate.display(raceMessage(finish,grid,run,atEnd&&(arrival>=0||run>6&&pose.progress>.88)),clock.value);
+      const card=!finish&&arrival<0&&!world.rallyFilm?.mode&&world.rallyFilm?.challenge?.board(grid,run,pose.progress);
+      gate.display(raceMessage(finish,grid,run,atEnd&&(arrival>=0||run>6&&pose.progress>.88)),clock.value,card);
       local.x=x*p.normal.x+z*p.normal.z;local.z=x*p.tangent.x+z*p.tangent.z;
       const cheering=finish&&party&&!reduced&&local.z>=-41&&local.z<0&&arrival<0;
-      jets(reduced?0:grid,reduced||grid>0?-1:run,fx,launchHeight,cheering?half:0,clock.value);
+      jets(reduced?0:grid,reduced||grid>0?-1:run,atEnd&&!reduced?partyAge:-1,launchHeight,cheering?half:0,clock.value);
       local.vx=pose.vx*p.normal.x+pose.vz*p.normal.z;local.vz=pose.vx*p.tangent.x+pose.vz*p.tangent.z;
       local.y=pose.y-p.y;local.sink=pose.sink;local.recovering=pose.recovering;
       if(finish)party?.update(pose,local.z,fx,dt,reduced,screenAge);

@@ -8,6 +8,7 @@ const rand=i=>fract(Math.sin(i*158.339+7.59)*43117.3);
 export function eventJets(area,nozzles,glow,finishOnly=false){
   const ports=nozzles.filter(p=>p.i<3);
   const sparks=finishOnly?null:startFlares(area,nozzles);
+  const shower=startFlares(area,nozzles,true);
   const muzzle=finishOnly?[]:nozzles.map(p=>{
     const star=glow(area,0xff972b);
     star.position.set(p.x,p.y+.37,p.z);star.material.rotation=.2;
@@ -71,6 +72,7 @@ export function eventJets(area,nozzles,glow,finishOnly=false){
   function update(countdown,launch,finish,height=29,fanEdge=0,clock=0){
     const ending=finish>=0,age=ending?finish:launch;
     sparks?.(ending?-1:launch);
+    shower(finish);
     for(let j=0;j<muzzle.length;j++){
       const t=launch-flareBeats[nozzles[j].i],star=muzzle[j];
       star.visible=!ending&&t>=0&&t<.38;
@@ -166,7 +168,7 @@ export function eventJets(area,nozzles,glow,finishOnly=false){
 // Spawn high-speed flares in world space; the glowing tail lies along the
 // projected velocity, even when the replay is viewed from the side.
 export const flareBeats=[.085,.46,.835,1.21];
-export function startFlares(area,ports){
+export function startFlares(area,ports,finish=false){
   const count=ports.length*64;
   const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry());
   const launch=new T.InstancedBufferAttribute(new Float32Array(count*4),4);
@@ -174,9 +176,10 @@ export function startFlares(area,ports){
   for(let j=0;j<count;j++){
     const p=ports[j%ports.length],lead=j<ports.length,fan=j<ports.length*8;
     const spread=fan?3.65:7.2;
-    const start=flareBeats[p.i]+(lead?0:rand(j)*.26);
+    const start=flareBeats[p.i]+(lead?0:rand(j)*(finish?.59:.26));
     launch.setXYZW(j,p.x,p.y,p.z,start);
-    motion.setXYZW(j,-p.s*(3.6+(rand(j+8)-.48)*spread),lead?27:fan?20+rand(j*9)*6:9+rand(j*6)*13,
+    const lift=lead?27:fan?20+rand(j*9)*6:9+rand(j*6)*13;
+    motion.setXYZW(j,-p.s*((finish?1.85:3.6)+(rand(j+8)-.48)*spread),finish?lift*.75:lift,
       (rand(j+62)-.5)*spread,lead?1:fan?.58:rand(j+12)*.38+.05);
   }
   geo.instanceCount=count;geo.setAttribute('launch',launch);geo.setAttribute('motion',motion);
@@ -216,7 +219,7 @@ export function startFlares(area,ports){
         #include <colorspace_fragment>
       }`
   });
-  const sparks=new T.Mesh(geo,mat);sparks.name='Bengalas';sparks.frustumCulled=false;sparks.renderOrder=3;
+  const sparks=new T.Mesh(geo,mat);sparks.name=finish?'Lluvia de meta':'Bengalas';sparks.frustumCulled=false;sparks.renderOrder=3;
   area.add(sparks);
   return elapsed=>{
     clock.value=elapsed;
