@@ -31,3 +31,7 @@ body[data-environment=edit] #game{transform:translateY(-15dvh)}
   .env-sheet{border-radius:0;flex:1;min-height:0;padding:5px 10px 9px}
   .env-sheet nav button{font-size:12px}
 }
+.env-sheet nav{overflow-x:auto;flex-shrink:0}
+.env-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.env-views button{padding-inline:4px}
+.env-views button[aria-pressed=true]{background:linear-gradient(120deg,#ff2348,#be0026);border-color:#ff657e;color:white}

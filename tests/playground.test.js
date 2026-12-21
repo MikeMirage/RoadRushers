@@ -97,13 +97,23 @@ test('legacy visual themes fall back to basic while circuit theme choices remain
 
 test('all camera views survive saving, loading and launching a session',async()=>{
   const {CAMERA_VIEWS,nextCameraMode}=await import('../src/camera-views.js'),storage=memory(),tracks=playgroundTracks();
-  assert.deepEqual(CAMERA_VIEWS.map(v=>v.id),['topdown','topdown-1.2','topdown-1.4','chase','chase-high','chase-rally','helicopter']);
-  let mode='topdown';
+  assert.deepEqual(CAMERA_VIEWS.map(v=>v.id),['chase-high','chase-center','helicopter','chase-rally']);
+  let mode='chase-high';
   for(const view of CAMERA_VIEWS){
     assert.equal(mode,view.id);
     const options={...DEFAULT_PLAYGROUND,camera:mode};savePlayground(storage,options);
     assert.equal(loadPlayground(storage).camera,mode);assert.equal(resolvePlayground(options).settings.camera,mode);
     assert.ok(renderPlayground(options,tracks).includes(view.label));mode=nextCameraMode(mode);
   }
-  assert.equal(mode,'topdown');assert.equal(normalizePlayground({camera:'unknown'}).camera,'topdown');
+  assert.equal(mode,'chase-high');
+  for(const camera of ['topdown','topdown-1.2','topdown-1.4','chase','unknown'])
+    assert.equal(normalizePlayground({camera}).camera,'chase-high');
+});
+
+test('camera zoom is independent per view and tolerates broken preferences',async()=>{
+  const {loadCameraZoom,saveCameraZoom}=await import('../src/camera-views.js');
+  const storage=memory(),values=loadCameraZoom(null);
+  assert.equal(saveCameraZoom(storage,{...values,'chase-center':114,helicopter:0}),true);
+  assert.deepEqual(loadCameraZoom(storage),{...values,'chase-center':114});
+  assert.deepEqual(loadCameraZoom({getItem:()=>'{'}),values);
 });

@@ -4,10 +4,10 @@ body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=countdown
   --hud-right:max(10px,env(safe-area-inset-right,0px));
   --hud-top:calc(10px + env(safe-area-inset-top,0px));
   --hud-shadow:0 1px 2px #030920,0 2px 6px #030920aa;--ta-lime:#d2ff51;
-  --pause-size:45px;--camera-size:88px;
+  --action-size:56px;--action-gap:clamp(6px,3vw,16px);
   --speed-width:132px;--speed-center:50%;
-  --camera-bottom:calc(var(--ta-bottom) + 70px);
-  --ta-clock:clamp(146px,44vw,178px);--ta-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+  --speed-bottom:calc(var(--ta-bottom) + var(--action-size) + 4px);
+  --ta-clock:clamp(146px,44vw,178px);--ta-bottom:calc(14px + env(safe-area-inset-bottom,0px));
 }
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .timing{
   isolation:isolate;pointer-events:none;display:flex;align-items:center;
@@ -51,18 +51,17 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-split{
 #time-attack-split[data-state=behind] strong{color:#ff9b81}
 #time-attack-split[data-state=invalid] span{font-size:9px;color:#ffad89}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
-  top:calc(var(--hud-top) + var(--pause-size) + 6px);left:auto;right:var(--hud-right);width:clamp(193.5px,51.75vw,279px);padding:0;pointer-events:none;
-  background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 1px 4px #041122ab);
+  top:var(--hud-top);left:auto;right:var(--hud-right);width:clamp(122px,40vw,206px);padding:0;pointer-events:none;
+  background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;filter:drop-shadow(0 1px 2px #04112299);
 }
-/* Reserve the second row of times on narrow phones, even before lap one. */
-@media(max-width:389px){
-  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .minimap-wrap{
-    top:calc(var(--hud-top) + 96px);
-  }
+body:is([data-time-attack=true],[data-club-drive=true]) #minimap{
+  mask-image:linear-gradient(to right,transparent,#000 7% 93%,transparent),linear-gradient(to bottom,transparent,#000 8% 92%,transparent);
+  mask-composite:intersect;
 }
-@media(max-width:420px){
+@media(max-width:360px){
+  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .minimap-wrap,
   body[data-time-attack=true]:is([data-state=running],[data-state=countdown],[data-state=paused]) .minimap-wrap{
-    top:calc(var(--hud-top) + 114px);
+    top:calc(var(--hud-top) + 54px)
   }
 }
 body:is([data-time-attack=true],[data-club-drive=true])[data-minimap=false] .minimap-wrap{display:none!important}
@@ -78,28 +77,25 @@ body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{
 body:is([data-time-attack=true],[data-club-drive=true]) .bottom-bar{
   z-index:3;pointer-events:none;
 }
-/* Keep the camera outside the speed readout so it remains usable when speed is hidden. */
-body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions #camera-btn{
-  width:var(--camera-size);height:var(--camera-size);
-  position:fixed;inset:auto auto var(--camera-bottom) calc(var(--speed-center) - var(--camera-size) / 2);
+/* Both touch targets share the speedometer axis, even if the dial is hidden. */
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .bottom-bar .driving-actions{
+  position:fixed;inset:auto auto var(--ta-bottom) var(--speed-center);
+  transform:translateX(-50%);gap:var(--action-gap);pointer-events:none;
 }
-body:is([data-time-attack=true],[data-club-drive=true])[data-speed=false] .driving-actions #camera-btn{
-  bottom:var(--ta-bottom);
-}
-body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions #pause-btn{
-  width:var(--pause-size);height:var(--pause-size);font-size:0;
+body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .driving-actions :is(#camera-btn,#pause-btn){
+  width:var(--action-size);height:var(--action-size);font-size:0;pointer-events:auto;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) #pause-btn::before{
   content:'';flex:none;width:15px;height:48px;transform:scale(.7);
   border-inline:15px solid white;box-sizing:content-box;border-radius:3px;
 }
-body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{inset:var(--hud-top) calc(var(--hud-right) + var(--pause-size) + 8px) auto auto}
+body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart{inset:auto auto var(--ta-bottom) calc(var(--speed-center) - var(--action-size) - var(--action-gap) / 2 - 50px)}
 #time-attack-restart span{display:none}
 #time-attack-restart .club-icon{display:block;margin:auto;filter:brightness(0) invert(1)}
 body:is([data-time-attack=true],[data-club-drive=true]) #time-attack-restart:active{transform:scale(.92)}
 body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=running],[data-state=countdown],[data-state=paused]) .speedometer{
-  inset:auto auto var(--ta-bottom) var(--speed-center);width:var(--speed-width);min-width:0;transform:translateX(-50%);padding:26px 10px 0;
-  background:none;border:0;box-shadow:none;pointer-events:none;text-shadow:0 2px 3px #030b22,0 0 8px #030b22;
+  inset:auto auto var(--speed-bottom) var(--speed-center);width:var(--speed-width);min-width:0;transform:translateX(-50%);padding:26px 10px 0;
+  background:none;border:0;box-shadow:none;backdrop-filter:none;pointer-events:none;text-shadow:0 2px 3px #030b22,0 0 8px #030b22;
 }
 body:is([data-time-attack=true],[data-club-drive=true]) .speed-row{display:flex;justify-content:center;gap:6px;align-items:baseline}
 body:is([data-time-attack=true],[data-club-drive=true]) #speed{font:italic 800 36px/1.05 'Barlow Condensed',sans-serif;letter-spacing:0;color:white}
@@ -111,8 +107,7 @@ body:is([data-time-attack=true],[data-club-drive=true]) .speed-row span{font:700
 body:is([data-time-attack=true],[data-club-drive=true]) #drive-mode-label{color:var(--ta-lime)}
 body:is([data-club-drive=true],[data-time-attack=true]):not(:has(#driving-status.braking)) .speed-row :is(br,#drive-mode-label){display:none}
 body:is([data-time-attack=true],[data-club-drive=true]) #performance-stats{inset:calc(var(--hud-top) + 124px) auto auto var(--hud-left)}
-/* One unobtrusive line above the driving view. On phones leave a fixed
-   gutter so the pause target never moves between hints. */
+/* Reserve space above the instruments for driving hints. */
 @media(max-width:680px){
   body:is([data-time-attack=true],[data-club-drive=true]):is([data-state=countdown],[data-state=running],[data-state=paused]){
     --hud-top:calc(35px + env(safe-area-inset-top,0px));
@@ -210,7 +205,7 @@ body[data-touch-mode=buttons] #touch-steering button.pressed::after{opacity:.86;
   body[data-touch-mode=buttons] #touch-steering button,body[data-touch-mode=buttons] #touch-steering button::after,
   body[data-touch-mode=buttons] #touch-steering button::before{transition:none}
 }
-body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(var(--camera-size) + 2px + var(--camera-bottom));text-transform:none;letter-spacing:0}
+body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide{inset:auto 0 calc(var(--speed-bottom) + 74px);text-transform:none;letter-spacing:0}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide span{display:none}
 body:is([data-time-attack=true],[data-club-drive=true]) #touch-guide small{justify-self:center;font:600 12px/1.3 'DM Sans',sans-serif;background:none;padding:7px 12px;text-shadow:var(--hud-shadow);color:white}
 body:is([data-time-attack=true],[data-club-drive=true])[data-touch-mode=trackpad] #touch-guide span{display:block;font-size:11px}
@@ -269,25 +264,22 @@ body[data-touch-mode=buttons] #touch-steering button i{
 }
 @keyframes thumb-reminder{0%,100%{opacity:.55}45%,55%{opacity:1}}
 
-/* Last crossing holds until the next one. Keep the total and goal distinct. */
-.timing #lap-mark,.timing #lap-goal{
-  position:absolute;display:block;white-space:nowrap;
-  font:italic 800 clamp(16px,4.4vw,20px)/1.1 'Barlow Condensed',sans-serif;
-  font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #040a1d,0 1px 6px #020819;
+/* Goal or total, running lap, then the two most recent crossings. */
+body:is([data-time-attack=true],[data-club-drive=true]) .timing .current-time{
+  display:flex;flex-direction:column;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px #030921,0 0 4px #061530de;
 }
-.timing #lap-mark:empty,.timing #lap-goal:empty{display:none}
-.timing #lap-mark{left:11px;top:100%;color:white}
-.timing #lap-goal{left:11px;top:100%;color:#ff5365}
-.timing #lap-mark:not(:empty)+#lap-goal{top:calc(100% + 21px)}
-body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark{
-  top:6px;left:clamp(78px,20vw,92px);font-size:clamp(14px,4.1vw,18px)
+.timing :is(#lap-current,#lap-mark,#lap-older,#lap-goal){
+  font:italic 800 clamp(15px,3.9vw,17px)/1 'Barlow Condensed',sans-serif;
+  letter-spacing:.01em;color:#d4e2f2;
 }
-@media(max-width:389px){
-  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark{
-    left:11px;top:calc(100% + 2px);font-size:16px
-  }
-  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-mark:not(:empty)+#lap-goal{top:calc(100% + 22px)}
+.timing #lap-current{font-size:clamp(19px,5.25vw,23px);color:white}
+.timing #lap-goal{order:-1;color:#ff6574;font-size:clamp(21px,6.14vw,27px)}
+.timing :is(#lap-current,#lap-mark,#lap-older,#lap-goal):empty,
+body:is([data-time-attack=true],[data-club-drive=true]) .timing .current-time:has(#lap-goal:not(:empty)) #lap-time{display:none}
+body[data-time-attack=true] .timing:has(#lap-goal:not(:empty)) #ghost-status{display:none}
+body:is([data-club-drive=true],[data-time-attack=true]):has(#race-hud.hidden) .timing{align-items:flex-start}
+body[data-time-attack=true]:has(#lap-goal:not(:empty)) #time-attack-split{top:calc(var(--hud-top) + 63px)}
+@media(max-width:365px){
+  body[data-club-drive=true]:has(#race-hud:not(.hidden)) .minimap-wrap{top:calc(var(--hud-top) + 60px)}
 }
-body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-goal{top:calc(100% + 3px)}
-body[data-club-drive=true]:has(#race-hud:not(.hidden)) .timing #lap-time::before{background:currentColor}
-body[data-time-attack=true]:has(#lap-goal:not(:empty)) #time-attack-split{top:calc(var(--hud-top) + 79px)}

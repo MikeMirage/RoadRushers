@@ -34,13 +34,13 @@
 
       <section class="timing glass" aria-label="Tiempos de vuelta">
         <div class="lap-counter"><span class="tiny-label">VUELTA</span><strong id="lap-number">01</strong></div>
-        <div class="current-time"><span class="tiny-label">TIEMPO ACTUAL</span><strong id="lap-time" aria-label="Tiempo total">0:00.00</strong><span id="lap-mark" aria-label="Última vuelta"></span><span id="lap-goal" aria-label="Objetivo de vuelta"></span><span id="ghost-status" class="ghost-status"></span></div>
+        <div class="current-time"><span class="tiny-label">TIEMPO ACTUAL</span><strong id="lap-time" aria-label="Tiempo total">0:00.00</strong><span id="lap-current" aria-label="Vuelta actual"></span><span id="lap-mark" aria-label="Última vuelta"></span><span id="lap-goal" aria-label="Objetivo de vuelta"></span><span id="lap-older" aria-label="Vuelta anterior"></span><span id="ghost-status" class="ghost-status"></span></div>
         <div class="best-time"><span class="tiny-label">TU RÉCORD <span class="record-dot">●</span></span><strong id="best-time">—:—.——</strong><span id="last-time">Primera vuelta pendiente</span></div>
       </section>
 
       <aside class="minimap-wrap glass" aria-label="Mapa del circuito">
         <div class="map-heading"><span class="tiny-label">EL TRAZADO</span><span id="track-length">0,00 km</span></div>
-        <canvas id="minimap" width="360" height="250" aria-label="Mapa con la posición del coche"></canvas>
+        <canvas id="minimap" width="540" height="375" aria-label="Mapa con la posición del coche"></canvas>
         <div class="map-footer"><span id="difficulty">SUAVE</span><span><i></i> TÚ</span></div>
       </aside>
       <aside id="race-hud" class="race-hud glass hidden" aria-label="Clasificación de la carrera"></aside>
@@ -66,7 +66,7 @@
         <div class="pause-card">
           <header class="pause-header"><h2>Pausa</h2><p id="pause-session-summary"></p></header>
           <div class="pause-content">
-            <button type="button" id="environment-btn" class="pause-option" hidden><strong>Entorno</strong><span>Luz, sombras, atmósfera y cámara</span></button>
+            <button type="button" id="environment-btn" class="pause-option" hidden><strong>Cámara y entorno</strong><span>Vista, zoom, luz y atmósfera</span></button>
             <button type="button" id="pause-preferences-btn" class="pause-option"><strong>Opciones</strong><span>Sonido, controles y pantalla</span></button>
             <button type="button" id="restart-pause-btn" class="pause-option"><strong>Reiniciar sesión</strong><span>Volver a la salida y empezar de nuevo</span></button>
           </div>
@@ -77,7 +77,7 @@
       <footer class="bottom-bar">
         <div class="bottom-left"><span class="live-dot"></span><span id="footer-label">BUSCA TU PROPIA TRAZADA</span><button id="reset-btn" class="text-button" title="Reiniciar vuelta (R)"><span>↻</span> Reiniciar <kbd>R</kbd></button></div>
         <div class="controls-hint"><kbd>←</kbd><kbd>→</kbd><span>girar</span><i></i><kbd>← + →</kbd><span>frenar</span></div>
-        <div class="driving-actions" role="group" aria-label="Cámara y pausa"><button id="camera-btn" class="camera-hud-button" aria-label="Cámara: Cenital 1×. Cambiar a Cenital 1,2× (C)" title="Cambiar cámara (C)"><span id="camera-icon" aria-hidden="true"></span><span id="camera-label" aria-hidden="true">1×</span></button><button id="pause-btn" class="pause-button" aria-label="Pausar" title="Pausa (Espacio)">Ⅱ</button></div>
+        <div class="driving-actions" role="group" aria-label="Cámara y pausa"><button id="camera-btn" class="camera-hud-button" aria-label="Cámara: 3ª elevada. Cambiar a 3ª centrada (C)" title="Cambiar cámara (C)"><span id="camera-icon" aria-hidden="true"></span><span id="camera-label" aria-hidden="true">Alta</span></button><button id="pause-btn" class="pause-button" aria-label="Pausar" title="Pausa (Espacio)">Ⅱ</button></div>
         <section class="speedometer" aria-label="Velocidad"><div class="speed-row"><strong id="speed">000</strong><span>KM/H<br><em id="drive-mode-label">AUTO</em></span></div><svg class="rpm-arc" viewBox="0 0 128 66" aria-hidden="true">
           <defs>
             <clipPath id="rpm-taper"><path d="M3 64a61 61 0 0 1 122 0h-9a55.5 55.5 0 0 0-111 0Z"/></clipPath>

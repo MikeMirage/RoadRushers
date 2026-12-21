@@ -1,12 +1,12 @@
 import { Vector3, Matrix4, MathUtils } from 'three';
 import { HelicopterCamera } from './helicopter-camera.js';
-import { cameraView } from './camera-views.js';
 import {forestSites} from './sweden-stage.js';
 import {mallorcaSites} from './mallorca-stage.js';
 import {icelandSites} from './iceland-stage.js';
 import {brasilSites} from './brasil-stage.js';
 import {winterSites} from './winter-pass.js';
 
+const legacyZoom={'topdown-1.2':1.2,'topdown-1.4':1.4};
 const OVERHEAD_OFFSET=new Vector3(24,48,24),UP=new Vector3(0,1,0),ORIGIN=new Vector3();
 const CENTER_LIMIT=.16;
 const motionPreference=()=>typeof globalThis.matchMedia==='function'?globalThis.matchMedia('(prefers-reduced-motion: reduce)'):null;
@@ -20,6 +20,7 @@ export class CameraRig {
     this.focus = new Vector3();
     this.position = new Vector3();
     this.look = new Vector3();
+    this.elevatedAim = new Vector3();
     this.travelHeading = 0;
     this.fov = 45;
     this.initialized = false;
@@ -41,8 +42,14 @@ export class CameraRig {
       return this.flight.update(dt,drive,aspect,groundAt,!!this.reducedMotionQuery?.matches);
     }
     if(mode==='chase-rally')return this.updateRally(dt,drive,reset,aspect,circuit);
-    if(this.timeAttack && mode==='chase-high' && circuit && !this.reducedMotionQuery?.matches) {
-      return this.updateTimeAttack(dt,drive,reset,aspect,circuit);
+    if(mode==='chase-high'||mode==='chase-center'){
+      if(this.timeAttack&&circuit&&!this.reducedMotionQuery?.matches)this.updateTimeAttack(dt,drive,reset,aspect,circuit);
+      else this.updateOverhead(dt,drive,'chase-high',reset,aspect,circuit);
+      // Aiming at the car rotates the elevated camera in place. Keep its original
+      // aim for the next frame's suspension and for the shared impact response.
+      this.elevatedAim.copy(this.look);
+      if(mode==='chase-center')this.look.set(drive.x,(drive.y||0)+.5,drive.z);
+      return this;
     }
     if(mode!=='chase')return this.updateOverhead(dt,drive,mode,reset,aspect,circuit);
     const initialize = reset || !this.initialized;
@@ -326,9 +333,9 @@ export class CameraRig {
     }
     const zoom=Math.max(1,Math.sqrt(1/Math.max(.3,aspect)));
     if(raisedChase)this.offset.set(-Math.sin(this.travelHeading)*24,36,-Math.cos(this.travelHeading)*24).multiplyScalar(zoom);
-    else this.offset.copy(OVERHEAD_OFFSET).multiplyScalar(zoom/cameraView(mode).zoom);
+    else this.offset.copy(OVERHEAD_OFFSET).multiplyScalar(zoom/(legacyZoom[mode]||1));
     if(initialize)this.smoothedOffset.copy(this.offset);
-    else this.smoothedOffset.copy(this.position).sub(this.look).lerp(this.offset,1-Math.exp(-3.5*dt));
+    else this.smoothedOffset.copy(this.position).sub(this.mode==='chase-high'?this.elevatedAim:this.look).lerp(this.offset,1-Math.exp(-3.5*dt));
     const fov=raisedChase?48:45;
     this.fov=initialize?fov:MathUtils.damp(this.fov,fov,4,dt);
     // The three zooms share their target; the closest one sets the safe lead.
