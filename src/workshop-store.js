@@ -1,3 +1,4 @@
+import {visorSettings} from '../studio/p2/windscreen.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {cosmetics,auraFamily,performanceParts,tyreCompounds,equipmentCards} from './car-progression.js';
 // One selection per order. Factory exhausts support the flame effect too.
@@ -8,19 +9,26 @@ import {CUSTOMIZATION_KEY} from './vehicle-customization.js';
 import {LEAGUE_KEY} from './league.js';
 
 export const prices={
-  skin:120,bodykit:140,wing:90,rims:80,tires:60,brakes:70,neon:10,
+  lacquer:65,sticker:35,lensTint:45,stopLed:50,wheelArt:85,
+  nitro:140,cage:100,lightening:120,visor:0,art:0,skin:120,bodykit:140,wing:90,rims:80,tires:60,brakes:70,neon:10,
   engine:140,turbo:110,exhaust:90,flame:6,lettering:40,plateStyle:35,
   plate:30,label:30,color:50,secondary:35,rimColor:35,glass:30,glassOpacity:20
 };
 export const partCurrency=key=>key==='neon'||key==='flame'?'gems':'credits';
 export const paintKeys=['color','secondary','rimColor','glass','glassOpacity'];
 const same=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
-export function quotePart(league,id,base,tint,key,value){
+export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint){
   if(!Object.hasOwn(prices,key))throw Error('Pieza desconocida');
   const {model}=catalogSlot(id);
+  if(key==='art'&&model!=='s15')throw Error('Edición exclusiva del Silver.');
   const paint=paintKeys.includes(key);
   const draft={...base};
-  if(!paint)draft[key]=value;
+  if(key==='visor')Object.assign(draft,visorSettings(value));
+  else if(!paint)draft[key]=value;
+  if(model==='s15'){
+    if(key==='bodykit')draft.aeroPrint=aeroPrint;
+    if(key==='skin')draft.aeroPrint=0;
+  }
   if(key==='label'&&value&&!base.lettering)draft.lettering=1;
   if(!allowsPart(model,key,id))throw Error('Componente de fábrica no modificable.');
   const kit=validateKit(model,draft,id);
@@ -34,7 +42,7 @@ export function quotePart(league,id,base,tint,key,value){
   // A paid Semislick or Slick grade from the old card track also owns Slick.
   const inherited=key==='tires'&&value===2&&league.state.components?.[id]?.tires?.owned>=2;
   const included=!applied&&fresh&&!inherited&&league.state.packItems?.[key]===true;
-  const price=applied||!fresh||included||inherited||league.storage?.testMode&&league.state.testAccess?0:prices[key];
+  const price=applied||!fresh||included||inherited||league.storage?.testMode&&league.state.testAccess?0:prices[key]*(['nitro','cage','lightening'].includes(key)?value:1);
   const cards=price?equipmentCards(key,value):0;
   return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price,cards,revision:league.state.revision};
 }
@@ -79,7 +87,7 @@ export function installPart(league,order){
     if(!league.saved||!storage||league.readOnly)throw Error('No se puede guardar en este dispositivo.');
     if(revision!==prior.revision||JSON.parse(storage.getItem(LEAGUE_KEY))?.revision!==revision||
       !same(base,resolveWorkshopKit(id)))throw Error('El garaje ha cambiado. Vuelve a abrirlo.');
-    const next=quotePart(league,id,base,tint,key,value);
+    const next=quotePart(league,id,base,tint,key,value,order.kit?.aeroPrint);
     if(next.included!==order.included||next.currency!==order.currency||next.price!==order.price||next.cards!==order.cards||next.applied)throw Error('Selecciona la pieza de nuevo.');
     if(next.price>prior[next.currency])throw Error(next.currency==='gems'?'Gemas insuficientes.':'Créditos insuficientes.');
     if((prior.cards[id]||0)<next.cards)throw Error('Cartas del coche insuficientes.');

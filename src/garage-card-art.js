@@ -109,6 +109,19 @@ const variants={
 };
 const categories={neon:24,flame:25,color:26,glass:27,skin:28,secondary:29,plateStyle:30,lettering:31};
 export function customArt(key,value,category=false){
+  if(key==='lacquer'||key==='lensTint'){
+    const tone=key==='lacquer'?['#83929d','linear-gradient(125deg,#11ffff,#814aff,#f60085)','repeating-linear-gradient(45deg,#161821 0 3px,#474856 3px 6px)','linear-gradient(45deg,#ff7065,#f3ff7e,#2afbc9,#7a48ff,#ff36ae)','#474b5a'][value]:['#fff','#24cdff','#ff950a','#ff2a99','#9cff21'][value];
+    return '<i class="bay-finish" style="--finish:'+tone+'"></i>';
+  }
+  if(key==='wheelArt')return art(wheel(value)+disc(7,value===2?'#24faff':metal));
+  if(key==='stopLed')return art(path('M-42 -12H42V12H-42Z',dark)+Array.from({length:9},(_,j)=>disc(3.9,value?'#ff3321':'#844740',j*9-36)).join(''));
+  if(key==='sticker')return art(path(['M-20 1H20V6H-20Z','M-30 6L1 -29H22L4 -5H32L-12 30L-2 6Z','M-32 19L-11 -19H3L-18 19ZM-12 19L9 -19H23L2 19Z','M-28 -18H-10V0H-28ZM-10 0H8V18H-10ZM8 -18H26V0H8Z'][value],gold));
+  const accent=['#8c9aaa','#26d4ef','#ffbd27'][value];
+  if(key==='nitro')return art((value===2?[-14,14]:[0]).map(x=>group('translate('+x+' 0) rotate(16)',
+    path('M-6 -30H6V-19H-6Z',metal)+path('M-12 -14Q-12 -22 0 -22T12 -14V22Q12 30 0 30T-12 22Z',accent)+
+    path('M-12 -10H12V15H-12Z',dark)+path('M0 -8L-7 4H-1L-4 12L8 0H2L6 -8Z','#fff'))).join(''));
+  if(key==='cage')return art('<path d="M-39 24L-30 -17L-8 -29H29L38 15L15 29L6 -17H-30L15 29M-39 24L6 -17L29 -29'+(value===2?'M-8 -29L-2 14L38 15L-8 -29':'')+'" fill="none" stroke="'+accent+'" stroke-width="5" stroke-linejoin="round"/>');
+  if(key==='lightening')return art(path('M-45 12L-17 -25H32L45 14L25 28H-27Z',metal)+path('M-39 10L-15 -20H29L40 10L21 23H-25Z',dark)+path('M-13 12L1 -10L16 12H7V19H-5V12Z',accent));
   const index=(category?categories[key]:null)??variants[key]?.[value];
   return index==null?'':`<span class="custom-part" aria-hidden="true" style="background-position:${index%6*20}% ${Math.floor(index/6)*20}%"></span>`;
 }

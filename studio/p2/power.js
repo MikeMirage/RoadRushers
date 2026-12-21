@@ -15,9 +15,12 @@ const factoryEngines=new Set([
   'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>
-  (key!=='engine'&&key!=='turbo')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
+  (key!=='engine'&&key!=='turbo'&&key!=='nitro')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
 
 export const powerLabels={
+  nitro:['Sin nitro','Sprint','Doble carga'],
+  cage:['Sin jaula','Arco trasero','Jaula integral'],
+  lightening:['De serie','Paneles ligeros','Carbono'],
   engine:['De serie','Tomas gemelas','Ram Air','V8 expuesto'],
   turbo:['De serie','Turbo simple','Biturbo','Turbo de pista'],
   exhaust:['De serie','Titanio','Doble salida','Cuatro salidas'],
@@ -165,6 +168,7 @@ function withStopLamps(car,power){
 // paint, metal and stripe materials as the original body. Only mechanical
 // pivots survive the body batch. Translucent effects are attached afterwards.
 export function installPower(car,kit={}){
+  const lightMesh=car.opt.wideKit&&!car.serviceable
   const engine=allowsPart(car.opt.id,'engine')?level(kit,'engine'):0
   const turbo=allowsPart(car.opt.id,'turbo')?level(kit,'turbo'):0
   const exhaust=level(kit,'exhaust'),neon=level(kit,'neon'),flame=level(kit,'flame')
@@ -191,21 +195,21 @@ export function installPower(car,kit={}){
     p.add(obj);return obj
   }
   function box(p,name,m,x,y,z,w,h,d,r=0){
-    const g=r>0?new RoundedBoxGeometry(w,h,d,1,Math.min(.48*Math.min(w,h,d),r)):
+    const g=r>0&&(!lightMesh||r>.024)?new RoundedBoxGeometry(w,h,d,1,Math.min(.48*Math.min(w,h,d),r)):
       new T.BoxGeometry(w,h,d)
     return mesh(p,name,m,g,x,y,z)
   }
   function disc(p,name,m,x,y,z,r,d,n=24){
-    const g=new T.CylinderGeometry(r,r,d,n)
+    const g=new T.CylinderGeometry(r,r,d,lightMesh?Math.min(n,14):n)
     g.rotateX(PI/2)
     return mesh(p,name,m,g,x,y,z)
   }
   function ring(p,name,m,x,y,z,r,t,segments=28){
-    return mesh(p,name,m,new T.TorusGeometry(r,t,8,segments),x,y,z)
+    return mesh(p,name,m,new T.TorusGeometry(r,t,lightMesh?4:8,lightMesh?12:segments),x,y,z)
   }
   function tube(p,name,m,path,r){
     const curve=new T.CatmullRomCurve3(path.map(v=>new T.Vector3(...v)))
-    return mesh(p,name,m,new T.TubeGeometry(curve,Math.max(8,path.length*3),r,10,false))
+    return mesh(p,name,m,new T.TubeGeometry(curve,lightMesh?7:Math.max(8,path.length*3),r,lightMesh?6:10,false))
   }
   function remove(node){
     node.removeFromParent()
@@ -218,10 +222,13 @@ export function installPower(car,kit={}){
     mat.name=name;m[name]=mat
     return mat
   }
-  const pressure=turbo?led('Presión',0x38c9ff):null
+  // The Silver shows the compressor in the garage cutaway. The bumper
+  // already carries its own intercooler. Keep the actual grade for effects.
+  const exposedTurbo=turbo&&opt.id!=='s15'
+  const pressure=exposedTurbo?led('Presión',0x38c9ff):null
   const rails=neon?led('Neón',colors[neon]):null
   if(engine)bonnet()
-  if(turbo)compressors()
+  if(exposedTurbo)compressors()
   if(engine&&opt.id==='charger')for(const o of [...body.children]){
     if(['Compresor original','Admisión original','Boca original','Mariposa original'].includes(o.name))remove(o)
   }
@@ -462,10 +469,11 @@ export function installPower(car,kit={}){
     const y=opt.base-.017
     const side=car.panels?car.panels.width(0)-.042:truck?.917:road?.818:hf?.883:.93
     for(const s of sides){
-      const z=(s>0?front:rear)-s*(truck?.11:.103),length=(opt.front-opt.rear)-2*opt.arch-.098
-      box(body,'Perfil inferior',dark,s*(side-.022),y+.021,.012,.089,.036,length+.042,.011)
+      const setback=opt.wideKit?opt.rearArch-opt.arch:0
+      const z=(s>0?front:rear)-s*(truck?.11:.103),length=(opt.front-opt.rear)-2*opt.arch-.098-setback
+      box(body,'Perfil inferior',dark,s*(side-.022),y+.021,.012+setback/2,.089,.036,length+.042,.011)
       box(body,'Soporte transversal',dark,0,y+.021,z,1.242,.037,.076,.013)
-      box(body,'Tubo de neón',rails,s*side,y,.012,.031,.027,length,.011)
+      box(body,'Tubo de neón',rails,s*side,y,.012+setback/2,.031,.027,length,.011)
       box(body,'Neón transversal',rails,0,y,z,1.19,.024,.033,.01)
     }
   }
@@ -680,7 +688,7 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
   // two transient draws once, on the first live pulse.
   let floor=neon?floorProjection(opt,front,rear,outlets,neon,palette?.spill??new T.Color(0)):null
   let fire=null
-  const intake=turbo?inductionGlow(fans):null
+  const intake=fans.length?inductionGlow(fans):null
   if(intake)body.add(intake)
   if(floor)root.add(floor)
   let boost=0,wasGas=0,peak=0,cutAge=1,cutStrength=0,clock=0,disposed=false
@@ -723,7 +731,7 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
     const detached=outlets.some(o=>o.mount&&(!o.mount.visible||o.mount.position.distanceToSquared(o.position)>.000001))
     // The garage keeps its held rev preview. At speed only short combustion
     // pulses light the nozzles and the matching patch of reflected light.
-    const heat=detached?0:box?cut*(.87+.13*pulse)*(exhaust?1:.83):
+    const heat=detached?0:state.nitro?.78+.18*pulse:box?cut*(.87+.13*pulse)*(exhaust?1:.83):
       clamp(cut+smoothstep(gas,.28,.92)*pulse*(.71+.19*boost),0,1)
     if(palette&&heat>.017&&!fire){
       fire=exhaustFlames(outlets,palette)

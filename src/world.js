@@ -319,7 +319,7 @@ export class World {
       const active=this.vehicleModel.serviceCar;
       active?.suspension?.update();
       if(active?.reflection)active.reflection.value.z=this.weatherId==='night'?1:this.alpineDusk||0;
-      if(running)this.vehicleModel.power?.update({dt,speed:drive.speed*3.6,transmission:drive.transmission,
+      if(running)this.vehicleModel.power?.update({dt,speed:drive.speed*3.6,transmission:drive.transmission,nitro:drive.nitro,
         lightSpill:this.drivingLights.spill,
         throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }

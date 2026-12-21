@@ -1,3 +1,4 @@
+import {mountArt,compactArt,sharkSheet} from './silver-art.js'
 import {workshopStorage} from '../../src/test-profile.js';
 import * as T from 'three'
 import {buildCar,studioCatalog as catalog} from './cars.js'
@@ -6,7 +7,7 @@ import {partLabels,installParts} from './parts.js'
 import {powerLabels,installPower,allowsPart} from './power.js'
 
 import {fitPlate,mountPlate,plateStyles,registration} from './plate.js'
-import {fitVisor,mountVisor,visorSettings} from './windscreen.js'
+import {fitVisor,mountVisor,visorSettings,visorEnabled} from './windscreen.js'
 import {flanks,inscription,fitLettering,mountLettering} from './sidewall.js'
 
 export const options={...partLabels,plateStyle:plateStyles,lettering:flanks,...powerLabels}
@@ -21,6 +22,8 @@ export function validateKit(id,values,slot=id){
     const v=values?.[key]??(id==='s15'&&key==='plateStyle'?3:0)
     result[key]=allowsPart(id,key,slot)&&Number.isInteger(v)&&v>0&&v<list.length?v:0
   }
+  if(id==='s15')result.art=[1,2].includes(values?.art)?values.art:0
+  if(id==='s15')result.aeroPrint=result.bodykit===3&&[1,2].includes(values?.aeroPrint)?values.aeroPrint:0
   return result
 }
 // P2 selects a chassis, the game saves a progression slot. The first pickup
@@ -118,10 +121,15 @@ function clearVinyl(car){
 
 export function customCar(id,kit,{service=true}={}){
   if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
-  return buildCar(id,{service,solar:!!kit.visorMode,prepare(car){
+  const art=id==='s15'&&[1,2].includes(kit.art)?kit.art:0
+  const savedKit=kit
+  const fitted=art?{...validateKit(id,{}),...visorSettings(kit),bodykit:0,rims:art===1?2:1,tires:2,wing:art===2?2:0,flame:kit.flame}:kit
+  const model=buildCar(id,{service,bodykit:art?3:kit.bodykit,solar:visorEnabled(fitted),prepare(car){
+    const kit=fitted
     const skin=findSkin(id,kit)
     if(skin)clearVinyl(car)
-    car.skin=skin
+    car.skin=id==='s15'&&kit.bodykit===3&&[1,2].includes(kit.aeroPrint)?
+      {id:'s15-aero-'+kit.aeroPrint,name:silverPrints[kit.aeroPrint],paint:'#f0f8ff',accent:'#aa713b',aeroPrint:kit.aeroPrint}:skin
     car.kit=kit
     car.serviceable=service
     const anchors=installParts(car,kit)
@@ -137,19 +145,129 @@ export function customCar(id,kit,{service=true}={}){
         w.spin.add(hub);anchors.push(hub)
       }
     }
+    if(art)mountArt(car,art)
     fitVisor(car)
     fitLettering(car)
     fitPlate(car)
+    if(art===1){
+      car.wingMount=null
+      car.plateMount.face.position.x=car.body.getObjectByName('Portamatrícula').position.x=.515
+    }
     car.power=installPower(car,kit)
     return [...anchors,...car.power.anchors]
   }})
+  if(art){compactArt(model);model.kit=savedKit}
+  return model
+}
+
+// Optional prints travel with the wide kit. The normal livery stays saved
+// underneath. Reuse its projected UVs so dents and the wheel returns match.
+export const silverPrints=['Mi pintura','Sol rojo','Marea']
+function silverSheet(ctx,index,face,engine){
+  const sun=index===1,side=face==='side'
+  const w=side?400:100,h=side?100:200
+  ctx.setTransform(ctx.canvas.width/w,0,0,ctx.canvas.height/h,0,0)
+  const ink='#100d26',ice='#fff6df',red='#ff183b',gold='#ffbb32'
+  const blue='#2840db',foam='#8affff',aqua='#00d7f0',pink='#ff2181'
+  function path(color,d,stroke,width=1){
+    const p=new Path2D(d)
+    ctx.fillStyle=color;ctx.fill(p)
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p)}
+  }
+  function disc(color,x,y,r){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()
+  }
+  function mirror(draw){
+    for(const s of [-1,1]){ctx.save();ctx.scale(s,1);draw();ctx.restore()}
+  }
+  function at(x,y,size,draw){
+    ctx.save();ctx.translate(x,y);ctx.scale(size,size);draw();ctx.restore()
+  }
+  function fox(){
+    // A lacquered fox mask. Leave enough separation at the eyes for chase LOD.
+    disc(gold,0,0,37);disc(ink,0,0,34)
+    mirror(()=>{
+      path(ice,'M-1 -22 Q9 -22 14 -19 L31 -38 Q36 -14 28 -4 L35 0 L29 6 L34 8 L19 18 L7 31 L-1 33Z',ink,2.4)
+      path(red,'M17 -15 L29 -31 L25 -7 L21 -16Z M0 -22 L12 -20 L6 -15 L0 -3Z')
+      path(gold,'M0 -19 L4 -16 L0 -9Z')
+      path(ink,'M4 5 Q16 -8 26 -6 Q22 7 4 5 M10 -8 L15 -14 L19 -10Z')
+      path(gold,'M10 3 L21 -3 L17 2Z')
+      path(red,'M7 8 L29 1 L19 9 L11 10 L21 11 L9 17 L15 12Z M6 18 L17 14 L6 24Z')
+    })
+    path(ice,'M-3 -5 H3 V29 H-3Z')
+    path(ink,'M-7 17 Q0 14 7 17 L0 23Z M0 21 L7 26 L0 24 L-7 26Z')
+  }
+  function jaws(){
+    path(ink,'M0 -35 Q25 -32 42 -6 L33 -5 L38 6 L26 2 Q24 29 0 36 Q-24 29 -26 2 L-38 6 L-33 -5 L-42 -6 Q-25 -32 0 -35Z',foam,2)
+    mirror(()=>{
+      path(aqua,'M0 -33 Q19 -32 37 -9 L22 -15 L30 -3 L18 -6 L23 1 L0 -9Z')
+      path(blue,'M0 -30 L14 -24 L6 -23 L16 -16 L0 -20Z')
+      path(ink,'M2 -9 L24 -21 L19 -10 L9 -6Z')
+      path('#ffed42','M8 -10 L19 -16 L16 -11Z')
+    })
+    path(pink,'M-25 -1 Q0 -11 25 -1 Q20 25 0 32 Q-20 25 -25 -1')
+    path(ink,'M-22 0 Q0 -7 22 0 Q17 22 0 28 Q-17 22 -22 0')
+    for(let i=-3;i<=3;i++){
+      const x=i*6,y=i*i*.37-3,b=26-i*i*1.35
+      path(ice,`M${x-3} ${y}h6l-3 10Z M${x-2.7} ${b}l2.7 -8l2.7 8Z`)
+    }
+  }
+  ctx.fillStyle=sun?red:blue;ctx.fillRect(0,0,w,h)
+  if(side){
+    at(200,43,1,()=>{
+      mirror(()=>{
+        if(sun){
+          path(ink,'M0 -43 H212 V57 H0Z')
+          path(red,'M0 50 L0 -15 L130 -49 L84 -20 L196 -42 L138 -13 L213 -5 L213 17 L104 8 L74 22 L165 38 L70 34 L80 47Z')
+          path(gold,'M20 -21 L100 -43 L70 -27 L103 -32 L42 -15 L60 -28Z M13 32 L107 4 L66 24 L115 20 L47 36 L59 27Z')
+          path(ice,'M23 1 L109 -25 L89 -13 L168 -28 L49 3 L69 -9Z M36 9 L78 1 L47 12Z')
+          for(let i=0;i<9;i++)disc(gold,43+9*i,-37+(i*17)%27,1+i%3)
+          path(red,'M0 44 L64 38 L55 49 L145 22 L97 57 H0Z')
+        }else{
+          path(ink,'M0 -46 H210 V-9 Q121 -38 52 -7 L19 -2Z')
+          path(aqua,'M0 54 Q23 -7 110 -16 Q74 -10 78 8 Q112 -12 208 -3 V60Z')
+          path(foam,'M0 52 Q31 -22 83 -18 Q102 -16 97 -6 Q87 -13 79 -5 L87 -6 Q69 0 66 8 Q66 -3 73 -8 Q51 -5 33 32 Q55 12 97 14 Q69 18 42 57Z')
+          path(ink,'M0 55 Q25 25 66 22 L47 35 L130 9 L104 59Z')
+          path(pink,'M0 53 L48 35 L39 46 L103 17 L57 53Z M81 -28 L160 -43 L98 -26Z')
+          for(let i=0;i<22;i++)disc(foam,34+(i*23)%125,-36+(i*31)%35,.65+i%4*.52)
+        }
+      })
+      if(sun)fox()
+      else jaws()
+    })
+    return
+  }
+  // The bonnet is read from the front. Roof graphics face the chase camera.
+  at(50,0,1,()=>mirror(()=>{
+    path(ink,'M1 0 H52 V200 H23 L37 156 L15 89 L35 68Z')
+    path(sun?gold:aqua,'M7 0 H22 L35 53 L21 39 L45 99 L24 66 L48 178 L36 163 L43 200 H26 L11 110 L32 135 L10 50 L24 64Z')
+    path(sun?red:pink,'M26 0 H35 L48 67 L29 30 L43 40Z M14 151 L38 200 H22Z')
+    path('#f0f8ff','M34 0 L46 33 L37 26Z M29 95 L46 141 L33 124Z')
+  }))
+  at(50,31,-1,()=>{
+    if(sun){
+      disc(gold,0,0,22);disc(red,0,0,19)
+      path(ink,'M-43 28 L-15 9 L-11 13 L0 -6 L13 9 L17 6 L43 28Z')
+      path(ice,'M-9 10 L0 -6 L10 7 L3 4 L0 8 L-2 2Z')
+      for(let i=0;i<3;i++)path(gold,`M-28 ${14+i*4} h56 l-19 1.6Z`)
+    }else if(engine<2)at(0,0,.79,jaws)
+    else mirror(()=>path(ice,'M13 1 L40 -16 L31 2 L35 0 L23 10Z',ink,2))
+  })
+  at(50,107,.59,sun?fox:jaws)
+  at(50,180,1,()=>{
+    disc(ink,0,0,15);disc(sun?gold:foam,0,0,13);disc(ink,0,0,11)
+    ctx.scale(-1,1) // The chase camera looks down +Z, so screen right is -X.
+    ctx.fillStyle=ice;ctx.textAlign='center';ctx.font='italic 900 14px sans-serif';ctx.fillText('15',-.5,5)
+  })
 }
 
 function wrapTexture(skin,face,scale,engine){
   const c=document.createElement('canvas')
   c.width=(face==='top'?1024:2048)*scale
   c.height=(face==='top'?2048:512)*scale
-  drawLivery(c.getContext('2d'),skin,face,engine)
+  if(skin.shark)sharkSheet(c.getContext('2d'),face)
+  else if(skin.aeroPrint)silverSheet(c.getContext('2d'),skin.aeroPrint,face,engine)
+  else drawLivery(c.getContext('2d'),skin,face,engine)
   const map=new T.CanvasTexture(c)
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=4
@@ -170,7 +288,7 @@ export function wrapCar(car,scale=1){
   const [front,rear,width,belly,belt]={
     apex:[2.04,2,.96,.14,1.015],velo:[1.946,1.895,.98,.175,.815],
     stratos:[2.05,2,.98,.14,.91],raptor:[2.29,2.305,1.04,.36,1.112],
-    'c7-sport':[2.04,2,1,.14,.887],s15:[2.04,2,.955,.143,.928],c992:[2.2595,2.2595,.926,.137,.884]
+    'c7-sport':[2.04,2,1,.14,.887],s15:skin.shark?[1.72,1.68,1.22,.143,.928]:[2.04,2,.955,.143,.928],c992:[2.2595,2.2595,.926,.137,.884]
   }[opt.id]??opt.wrap
   const top=wrapTexture(skin,'top',scale,car.kit.engine),side=wrapTexture(skin,'side',scale)
   body.updateWorldMatrix(true,true)
@@ -189,14 +307,15 @@ export function wrapCar(car,scale=1){
       uv.setXYZW(i,.5+p.x/(2*width),along,p.x<0?1-along:along,sideY)
       // Clip the design at the beltline and the end caps.
       const up=T.MathUtils.smoothstep(n.y,.32,.72)
-      const wall=T.MathUtils.smoothstep(Math.abs(n.x),.43,.78)
+      // Keep ink around the wide arch returns, including near-vertical ends.
+      const wall=(skin.shark||skin.aeroPrint)&&Math.abs(p.x)>.79?1:T.MathUtils.smoothstep(Math.abs(n.x),.43,.78)
       weight.setX(i,p.y>belt+.045?up:up-(1-up)*wall)
     }
     o.geometry.setAttribute('wrapUV',uv)
     o.geometry.setAttribute('wrapBlend',weight)
   })
   const mat=m.Esmalte,compile=mat.onBeforeCompile,cache=mat.customProgramCacheKey()
-  mat.customProgramCacheKey=()=>cache+'-race-print'
+  mat.customProgramCacheKey=()=>cache+(skin.aeroPrint?'-silver-print':'-race-print')
   mat.onBeforeCompile=(shader,renderer)=>{
     compile.call(mat,shader,renderer)
     Object.assign(shader.uniforms,{
@@ -216,7 +335,7 @@ export function wrapCar(car,scale=1){
       vec3 ink=mix(sideInk,topInk,step(0.,vPlane));
       ink=mix(ink,trim,1.-smoothstep(.01,.085,distance(ink,factoryTrim)));
       ink=mix(ink,diffuseColor.rgb,1.-smoothstep(.01,.085,distance(ink,factoryBase)));
-      diffuseColor.rgb=mix(diffuseColor.rgb,ink,smoothstep(.04,.54,abs(vPlane)));`)
+      diffuseColor.rgb=mix(${skin.aeroPrint?'vec3(.006,.004,.019)':'diffuseColor.rgb'},ink,smoothstep(.04,.54,abs(vPlane)));`)
   }
   mat.needsUpdate=true
   return ()=>{top.dispose();side.dispose();releaseDetails()}
