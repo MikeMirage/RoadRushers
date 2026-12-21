@@ -96,6 +96,33 @@ test('the crane, orbit, night and both phone orientations preserve the workshop'
   assert.equal(room.children.length,0)
 })
 
+test('the carried kayak leaves a groove but no contact shadow, even after seeking',()=>{
+  const set=createPollenca(new T.Group())
+  const sand=set.root.getObjectByName('pollenca-arena')
+  const shader={...T.ShaderLib.lambert,uniforms:{}}
+  sand.material.onBeforeCompile(shader)
+  const map=shader.uniforms.marks.value
+  const {width,height,data}=map.image
+  const sample=(x,z)=>data[Math.round((z-43)*height/162)*width+Math.round((-11.3-x)*width/27)]
+  const visit=time=>set.drive({...journeyPose(time),time,scale:1,origin:new T.Vector3()})
+  visit(2.1)
+  const original=data.slice(),revision=map.version
+  const lemon=sample(-13.4,74.95),amber=sample(-13.4,76.49)
+  assert.ok(lemon<100&&amber<100)
+  visit(52)
+  assert.ok(sample(-13.4,74.95)>lemon+50)
+  assert.equal(sample(-13.4,76.49),amber)
+  assert.ok(sample(-15.3,74.73)<sample(-15.3,74.24),'the keel groove remains')
+  assert.equal(map.version,revision+1)
+  visit(65)
+  visit(54)
+  assert.equal(map.version,revision+1,'no per-frame upload')
+  visit(4.2)
+  assert.equal(map.version,revision+2)
+  assert.deepEqual(data,original)
+  set.dispose()
+})
+
 test('the reverse shot frames both kayaks before tracking even the longest car',()=>{
   const set=createPollenca(new T.Group())
   const pair=set.root.getObjectByName('pollenca-caiacs')

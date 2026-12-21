@@ -94,14 +94,16 @@ function seaKayak(m,marks,contactZ,angle,amber){
       line(deck(t,w*side),deck(t,w*side,.021),.023,graphite);
     }
   }
-  marks.dab(x-c*length*.49,z+s*length*.49,length*.58,.628,angle,-78);
-  for(const t of [.41,.56,.7,.81,.89]){
-    const r=.68-.402*t;
-    marks.dab(x-c*length*t,z+s*length*t,.96,r,angle,-117*t);
+  function contact(dab){
+    dab(x-c*length*.49,z+s*length*.49,length*.58,.628,angle,-78);
+    for(const t of [.41,.56,.7,.81,.89]){
+      const r=.68-.402*t;
+      dab(x-c*length*t,z+s*length*t,.96,r,angle,-117*t);
+    }
+    dab(x-c*length*toe,z+s*length*toe,.47,.205,angle,-154);
   }
   // From the sand contact towards the water, two shallow keel grooves
   // with a lip of disturbed sand. The curved stem itself stays clear.
-  marks.dab(x-c*length*toe,z+s*length*toe,.47,.205,angle,-154);
   const trail=amber?1.55:2.04;
   for(let i=0;i<19;i++){
     const t=i/18,k=1-t*t,d=length*toe+trail*t;
@@ -149,18 +151,21 @@ function seaKayak(m,marks,contactZ,angle,amber){
       line(shaft(d,0,.019),shaft(d,.14,-.079),.014);
     }
   }
+  return contact;
 }
 
 // The pair shares one near-field draw with no per-frame work. Only the
 // very ends of the stern overhang the beach, well clear of the footpath.
 export function pollencaKayaks(kit,geometry,marks,material){
-  seaKayak(geometry,marks,portHouseMetres-.58,-.114,false);
+  const lemonContact=seaKayak(geometry,marks,portHouseMetres-.58,-.114,false);
   const lemonVertexCount=geometry.vertexCount;
-  seaKayak(geometry,marks,portHouseMetres+.58,.067,true);
+  const amberContact=seaKayak(geometry,marks,portHouseMetres+.58,.067,true);
+  amberContact(marks.dab);
   const pair=new T.Mesh(geometry.build(),material);
   pair.name='pollenca-caiacs';
   // Cine can lift the yellow boat alone and leave the amber one in place.
   pair.userData.lemonVertexCount=lemonVertexCount;
+  pair.userData.lemonContact=marks.removable(lemonContact);
   pair.receiveShadow=pair.castShadow=true;
   kit.distant(pair,72);
 }
