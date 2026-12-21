@@ -151,17 +151,47 @@ function pitBoards(scene,pit){
   }};
 }
 
-function serviceMotion(pit,i){
-  const side=i%2?1:-1,end=i<2?-1:1;
+// Chassis are already compressed to road scale. Keep the crew the same
+// height across the grid, including when a microcar visits the next bay.
+export const PIT_CREW_SCALE=.70;
+
+export function serviceStations(model,vehicle=model?.vehicle){
+  const wheels=model?.vehicle?.model===vehicle?.model?model?.wheelSlots:null;
+  const half=(vehicle?.bodyWidth??1.6)*.5;
+  return Array.from({length:4},(_,i)=>{
+    const side=i%2?1:-1,front=i>=2;
+    const wheel=wheels?.find(w=>w.side===side&&w.front===front);
+    const z=wheel?.steer.position.z??(front?1:-1)*(vehicle?.bodyLength??3.6)*.30;
+    const radius=wheel?.radius??.29;
+    const tyre=wheel?Math.abs(wheel.steer.position.x)+wheel.width*.5:half;
+    // Keep the mechanic outside the fender, even on a narrow rear axle,
+    // and out of the neighbouring through lane on wide off-road bodies.
+    const offset=T.MathUtils.clamp(Math.max(tyre,half)+.49,1.17,1.5);
+    return {side,front,z,tyre,radius,offset};
+  });
+}
+
+// A longer lens reduces the size difference between the near and far crew.
+// Fit the full service area horizontally even on a tall, narrow screen.
+export function pocketServiceView(drive,aspect){
+  const look=new T.Vector3(drive.x,drive.y+.68,drive.z);
+  const position=new T.Vector3(drive.x+8.35,drive.y+5.25,drive.z+5.35);
+  const height=Math.max(4.25,5.28/aspect);
+  const fov=T.MathUtils.radToDeg(2*Math.atan(height/(2*position.distanceTo(look))));
+  return {look,position,bank:0,fov};
+}
+
+export function serviceMotion(pit,lane,station){
+  const {side,front,offset}=station;
   const on=pit.phase==='service',elapsed=pit.duration-pit.remaining;
   const u=on?smoothstep(Math.min(elapsed,pit.remaining),0,.61):0;
-  // Walk around the nose/tail rather than through a stopped car.
+  // Keep the outside pair beyond the bumpers until they clear the car.
   const outside=side>0;
-  const x=-14.82+(2.82+side*1.46)*u;
-  const start=outside?2.47:.87;
-  const z=pit.bay+end*(start+(1.23-start)*u+(outside?1.03*Math.sin(Math.PI*u):0));
-  const yaw=Math.PI/2-(outside?Math.PI*smoothstep(u,.54,.96):0);
-  return {x,z,yaw,work:u>.91,moving:u>0&&u<=.91,wash:on&&elapsed<pit.duration*.55};
+  const x=lane-2.82+(2.82+side*offset)*(outside?smoothstep(u,0,.8):u);
+  const start=(front?1:-1)*(outside?2.54:.87);
+  const z=pit.bay+start+(station.z-start)*(outside?smoothstep(u,.73,1):u);
+  const yaw=Math.PI/2-(outside?Math.PI*smoothstep(u,.57,.95):0);
+  return {x,z,yaw,work:u>.96,moving:u>0&&u<=.96,wash:on&&elapsed<pit.duration*.5};
 }
 
 export function pocketPaddock(scene,pit,crew,home){
@@ -190,13 +220,16 @@ export function pocketPaddock(scene,pit,crew,home){
   const shadow=batch('pocket-crew-shade',new T.CircleGeometry(.42,9).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({transparent:true,opacity:.34,color:0x00051b,depthWrite:false}),capacity*4);
   shadow.castShadow=shadow.receiveShadow=false;
-  const hand=new T.Vector3();
-  let teamList=null,assigned;
-  function assign(session){
+  const hand=new T.Vector3(),aim=new T.Vector3(),tip=new T.Vector3();
+  const stations=[];
+  let teamList=null,assigned,carModel;
+  function assign(session,model){
+    carModel=model;
     assigned=session;
     teamList=session?.racers??[{slot:0,isPlayer:true,name:'TÚ'}];
     for(let i=0;i<capacity;i++){
       const r=teamList.find(r=>r.slot===i);
+      if(r)stations[i]=serviceStations(model,r.drive?.vehicle);
       const squad=squads[i]=r?.isPlayer?home:r?rivalTeam(r.name):null;
       color.set(squad?.primary??'#294982');
       unit.position.set(0,0,pit.box-BAY_PITCH*i);unit.rotation.set(0,0,0);unit.scale.setScalar(1);unit.updateMatrix();
@@ -205,19 +238,22 @@ export function pocketPaddock(scene,pit,crew,home){
     }
     garageRow.count=capacity;garageRow.instanceMatrix.needsUpdate=true;garageRow.instanceColor.needsUpdate=true;
   }
-  function wash(p){
-    for(let i=0;i<72;i++){
-      const u=(p.time*2.87+i*.271)%1,side=i%2?1:-1;
+  function rinse(p,station,tip){
+    const {side,z,radius}=station;
+    for(let i=0;i<18;i++){
+      const u=(p.time*2.87+i*.271)%1;
       const jitter=Math.sin(i*17.43+p.time*11);
-      unit.position.set(-12+side*(.99-u*.81),.82+u*.24+Math.sin(Math.PI*u)*.67+.17*jitter*u,
-        p.bay+(i%4<2?-1:1)*(1.2-u*.86)+Math.cos(i*1.43)*u*.76);
+      const top=Math.max(.74,radius*2.8);
+      unit.position.set(pit.lane+side*.12,top+.12*jitter,p.bay+z*.59+Math.cos(i*1.43)*.46);
+      unit.position.lerpVectors(tip,unit.position,u);
+      unit.position.y+=Math.sin(Math.PI*u)*.39;
       unit.rotation.set(0,0,0);
-      unit.scale.setScalar(.024+u*.063);unit.updateMatrix();
+      unit.scale.setScalar(.013+u*.045);unit.updateMatrix();
       droplets.setMatrixAt(droplets.count++,unit.matrix);
     }
   }
-  return {dispose:boards.dispose,update(d,session){
-    if(!teamList||assigned!==session)assign(session);
+  return {dispose:boards.dispose,update(d,session,model){
+    if(!teamList||assigned!==session||carModel!==model)assign(session,model);
     const near=Math.abs(d.z+55)<220&&Math.abs(d.x+16)<148;
     garageRow.visible=boards.mesh.visible=near;
     standby.count=tools.count=droplets.count=shadow.count=nozzle.count=0;
@@ -230,30 +266,42 @@ export function pocketPaddock(scene,pit,crew,home){
       const visible=Math.hypot(d.x+12,d.z-p.bay)<97;
       if(r.isPlayer)for(const actor of crew)actor.root.visible=visible;
       if(!visible)continue;
-      if(p.phase==='service'&&p.remaining/p.duration>.45&&p.duration-p.remaining>.57)wash(p);
       if(!r.isPlayer)color.set(squads[r.slot].primary);
       for(let i=0;i<4;i++){
-        const {x,z,yaw,work,moving,wash}=serviceMotion(p,i);
-        unit.position.set(x,.052,z);unit.rotation.set(0,0,0);unit.scale.set(1,1,.78);
+        const station=stations[r.slot][i];
+        const {x,z,yaw,work,moving,wash}=serviceMotion(p,pit.lane,station);
+        unit.position.set(x,.052,z);unit.rotation.set(0,0,0);unit.scale.set(1,1,.78).multiplyScalar(PIT_CREW_SCALE);
         unit.updateMatrix();shadow.setMatrixAt(shadow.count++,unit.matrix);
         const t=p.time+i+.73*r.slot;
         if(r.isPlayer){
           const {root,pose,joints}=crew[i];
           root.position.set(x,.045,z);root.rotation.y=yaw;
-          root.scale.setScalar(1);
+          root.scale.setScalar(PIT_CREW_SCALE);
           pose(work?(wash?'wash':'tool'):moving?'run':'idle',t);
           if(work){
+            const {side,radius}=station;
+            const hub=pit.lane+side*station.tyre;
+            const targetZ=p.bay+station.z;
+            const wetHeight=Math.max(.74,radius*2.8);
+            if(!wash){
+              hand.set(hub+side*.24,.19+radius,targetZ);
+              crew[i].reach(hand,.85);
+            }
             joints.Grip_L.getWorldPosition(hand);
-            unit.position.copy(hand);unit.scale.setScalar(1);
-            unit.lookAt(pit.lane,wash?1.24:.24,z+(p.bay-z)*(wash?.6:0));
+            unit.position.copy(hand);unit.scale.setScalar(PIT_CREW_SCALE);
+            aim.set(wash?pit.lane:hub,wash?wetHeight:radius+.04,wash?p.bay+station.z*.59:targetZ);
+            unit.lookAt(aim);
+            if(!wash)unit.scale.z=Math.min(.96,hand.distanceTo(aim)/.407);
             unit.updateMatrix();nozzle.setMatrixAt(nozzle.count++,unit.matrix);
+            if(wash)rinse(p,station,tip.set(0,0,.407).applyMatrix4(unit.matrix));
           }
         }else{
           const mesh=work?tools:standby;
           const nod=work?.064*Math.sin(t*19):.026*Math.sin(t*2.78);
-          unit.position.set(x,.04,z);unit.scale.set(1,1+nod*.7,1);
+          unit.position.set(x,.04,z);unit.scale.set(1,1+nod*.7,1).multiplyScalar(PIT_CREW_SCALE);
           unit.rotation.set(nod,yaw+(work?0:.13*Math.sin(t*2.1)),0,'YXZ');unit.updateMatrix();
           mesh.setMatrixAt(mesh.count,unit.matrix);mesh.setColorAt(mesh.count++,color);
+          if(work&&wash)rinse(p,station,tip.set(.19,.58,.58).applyMatrix4(unit.matrix));
         }
       }
     }

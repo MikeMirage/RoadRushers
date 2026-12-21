@@ -791,7 +791,7 @@ index f56bea4..120effc 100644
 +    }
      for(const m of this.roadMaterials)updateRoadLight(m,weatherId);
      this.surfaceId=surfaceId;this.weatherId=weatherId;this.updateRoadGroups(surfaceId);
-@@ -335,5 +351,15 @@ export class World {
+@@ -335,5 +351,19 @@ export class World {
        &&!drive.hero&&!flip&&!sink&&!drive.respawned?drive.speed:0;
      const baseRig=this.cameraRig.update(dt,drive,cameraMode,!this.cameraReady,this.camera.aspect,this.circuit,this.rally?.at);
 -    const rig=this.rallyFilm?.camera(baseRig,drive,this.camera.aspect)??baseRig;
@@ -799,11 +799,15 @@ index f56bea4..120effc 100644
 +    if(this.proVenue){
 +      this.proVenue.update(drive,running?Math.min(dt,.05):0,this.vehicleModel,this.fleet?.session);
 +      if(drive.pit?.phase==='service'&&!this.cameraRig.reducedMotionQuery?.matches){
-+        const frame=this.circuit.at(drive.progress);
-+        const look=new THREE.Vector3(drive.x,drive.y+.8,drive.z);
-+        const position=look.clone().addScaledVector(frame.normal,4.2).addScaledVector(frame.tangent,5);
-+        position.y+=2.7;
-+        rig={...baseRig,position,look,bank:0,fov:this.camera.aspect<.8?83:52};
++        if(this.proVenue.serviceView){
++          rig={...baseRig,...this.proVenue.serviceView(drive,this.camera.aspect)};
++        }else{
++          const frame=this.circuit.at(drive.progress);
++          const look=new THREE.Vector3(drive.x,drive.y+.8,drive.z);
++          const position=look.clone().addScaledVector(frame.normal,4.2).addScaledVector(frame.tangent,5);
++          position.y+=2.7;
++          rig={...baseRig,position,look,bank:0,fov:this.camera.aspect<.8?83:52};
++        }
 +      }
 +    }
      // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
