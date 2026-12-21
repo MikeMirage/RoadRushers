@@ -266,14 +266,15 @@ function vehicleCard(v,league,index,level) {
     : !g.missing&&g.blocked?'En competición'
     : !g.missing&&g.price>league.state.credits?shortCredits(g.price-league.state.credits)
     : '';
-  const surface=g.owned||g.actionable
+  const locked=!g.owned&&!g.actionable;
+  const surface=!locked
     ?`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`:'';
-  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${g.owned||g.actionable?carTone(level):'#000'}" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${state?' · '+state:''}">
-    <span class="pit-car-art"${g.owned||g.actionable?'':' data-locked'}>${surface}<b class="car-class">${band.name}</b><b class="car-rating">${level}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',!g.owned&&!g.actionable)}</span>
+  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${!locked?carTone(level):'#000'}" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
+    <span class="pit-car-art"${!locked?'':' data-locked'}>${surface}<b class="car-class">${band.name}</b><b class="car-rating">${level}</b>${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',locked)}</span>
     <strong>${esc(carName(v.id))}</strong>
-    <small class="${g.missing?'card-progress':'pit-inventory'}">${garageIcon('card',18)}<span data-card-count>${g.missing?g.cards+'/'+g.need:counter}</span></small>
+    <small class="${g.missing?'card-progress':'pit-inventory'}">${locked?garageIcon('lock',16):''}${garageIcon('card',18)}<span data-card-count>${g.missing?g.cards+'/'+g.need:counter}</span></small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
-    ${state&&!g.actionable?`<small class="pit-card-reason">${!league.available(v.id)?garageIcon('lock',13):''}${state}</small>`:''}
+    ${state&&!g.actionable?`<small class="pit-card-reason">${state}</small>`:''}
     ${g.actionable?`<button type="button" class="pit-inspect" aria-label="Ver ${esc(carName(v.id))} en el taller · ${modelCards(g.cards)}"></button>
       <button type="button" class="pit-collect" aria-label="${install} · ${actionCost}" data-economy-${g.owned?'upgrade':'unlock'}="${v.id}">
       <span>${install}</span><em>${g.owned&&!g.price?'Gratis':partPrice(g.need,g.price,16)}</em></button>`:''}

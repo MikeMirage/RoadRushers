@@ -189,9 +189,6 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 #garage-content[data-locked] .bay-actions strong{flex:1;text-align:center}
 #garage-content[data-locked] .bay-actions button[data-shop=unlock]{flex-grow:2}
 /* Dim the vehicle art only, never the progress readout or its controls. */
-#playground-hub .pit-hub [data-locked] [data-league-thumbnail],
-#garage-content [data-bay-car][data-locked] img{filter:var(--prl-shadow,drop-shadow(0 3px 4px #06091488)) brightness(.66) saturate(.62)}
-#garage-content[data-locked] #garage-stage{filter:brightness(.77) saturate(.7)}
 @media(max-width:370px){
   .bay-grid,.bay-heading{gap:5px;padding-inline:7px}
   #garage-content .bay-heading h3{font-size:19px}
@@ -235,13 +232,14 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
   }
 }
 
-/* The colour belongs to the installed build. Locked cars stay on black. */
+/* The colour belongs to the installed build. Locked cars use a neutral backdrop. */
 #playground-hub .pit-hub .pit-car-art,#garage-content .bay-strip button[data-bay-car]{
   position:relative;background:linear-gradient(119deg,#ffffff10 12%,transparent 12% 85%,#ffffff0c 85%),
     radial-gradient(ellipse at 55% 79%,color-mix(in srgb,var(--car-tone),white 26%),var(--car-tone) 52%,#10142b 122%);
 }
-#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{background:#000}
-#playground-hub .pit-hub .pit-car:has([data-locked]){background:#0c0e14;border-color:#30343f}
+#playground-hub .pit-hub .pit-car-art[data-locked],#garage-content .bay-strip button[data-locked]{background:radial-gradient(ellipse at 50% 70%,#43464c,#1b1c20)}
+#garage-content .bay-strip [data-locked] :is(span,small):not(.club-icon){background:#292b30;color:#e1e3e7}
+.bay-strip .garage-icon-lock{vertical-align:-.05em;margin-right:3px}
 .dev-card [data-dev-pick] b.car-rating,.race-car-card small b.car-rating,.bay-info b.car-rating{
   font:italic 900 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.015em;
   padding:4px 9px 5px 13px;color:white;white-space:nowrap;font-variant-numeric:tabular-nums;
@@ -272,34 +270,26 @@ prl-car-foil,prl-car-foil canvas{
   bottom:5px;right:8px;font-size:clamp(22px,16cqi,32px)
 }
 #playground-hub .pit-hub .pit-car-art em{right:auto;left:5px}
-/* Brushed metal against the same coloured undercoat as the illustration. */
+/* Keep the class colour on the artwork and edge, with a quiet label below. */
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]{
-  --alloy:#f4faff;--shadow:#b3c6d4;--light:#fff;
-  background:
-    linear-gradient(115deg,transparent 35%,#fff7 45%,transparent 50% 55%,#fff5 56%,transparent 58%),
-    linear-gradient(165deg,transparent 64%,#fff4 74%,transparent 74.5%),
-    linear-gradient(to top,var(--shadow),var(--alloy) 28px,var(--light) 61px,var(--alloy) 105px),
-    var(--car-tone);
-  color:#0b1630;border-color:var(--shadow);box-shadow:inset 0 -2px #14234435,inset 0 0 0 1px #ffffff88
+  background:linear-gradient(to top,#121926,#233047 70px);
+  color:#edf3ff;box-shadow:inset 0 -2px #070c1633
 }
-#playground-hub .pit-hub .pit-entry .pit-car[data-foil=silver]{
-  --shadow:#788da7;--alloy:#c2d4e4;--light:#f7fbff
+#playground-hub .pit-hub .pit-entry .pit-car[data-foil]:has(.pit-car-art[data-locked]){
+  background:#292b30;color:#e1e3e7;border-color:#474a50
 }
-#playground-hub .pit-hub .pit-entry .pit-car[data-foil=gold]{
-  --shadow:#c0780a;--alloy:#ffce51;--light:#fff4b5;color:#301b02
-}
-#playground-hub .pit-hub .pit-entry .pit-car[data-foil=pearl]{
-  --alloy:#f5fbffe8;--shadow:#c3d7e7d9
+#playground-hub .pit-entry .pit-car[data-foil]:has([data-locked]) .car-meter{
+  background:#1a1c20;border-color:#151619
 }
 #playground-hub .pit-entry .pit-car[data-foil]>strong{
-  color:inherit;text-shadow:0 1px 0 #ffffffa6;letter-spacing:.005em
+  color:inherit;text-shadow:none;letter-spacing:.005em
 }
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]>small{
   justify-content:center;color:inherit
 }
 #playground-hub .pit-entry .pit-car[data-foil] .car-meter{
   height:27px;margin:6px -4px -3px;border:1px solid #0a152cc4;border-radius:5px;
-  background:linear-gradient(#132136,#293d58);box-shadow:inset 0 2px 4px #020a21aa,0 1px #fff9
+  background:linear-gradient(#132136,#293d58);box-shadow:inset 0 2px 4px #020a21aa,0 1px #ffffff1c
 }
 #playground-hub .pit-hub .pit-entry .pit-car[data-foil]>small.card-progress{
   position:relative;z-index:1;pointer-events:none;
