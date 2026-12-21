@@ -72,11 +72,58 @@ export function trackTable(prev,next){
         else if(score<second)second=score;
       }
       if(first>490||first>=second*.92)continue;
-      const refine=(l,r)=>(l-r)/(2*Math.max(1,l+r-2*first));
+      const refine=(l,r)=>first===0?0:(l-r)/(2*Math.max(1,l+r-2*first));
       const a=tableHit(x,y,prev);
       const b=tableHit(x+dx+refine(error(dx-1,dy),error(dx+1,dy)),y+dy+refine(error(dx,dy-1),error(dx,dy+1)),next);
       if(a&&b)matches.push([...a,...b]);
     }
   }
   return planeMotion(matches);
+}
+
+// Sample the part of the image used for patch matching, not the bright
+// background above the table. Count local edges rather than global contrast.
+export function tableQuality({w,h,data}){
+  let light=0,edges=0,n=0;
+  for(let y=Math.floor(h*.28);y<h-3;y+=3)for(let x=3;x<w-3;x+=3){
+    const i=y*w+x,p=data[i];
+    light+=p;
+    if(abs(p-data[i+2])+abs(p-data[i+w*2])>=20)edges++;
+    n++;
+  }
+  if(!n||light<42*n)return 'Poca luz';
+  return edges<.035*n?'Poca textura':'';
+}
+
+// Only commit orientation together with an accepted visual fit. After a
+// dropout, discard the gap and establish a fresh baseline before moving.
+export function tableFollower(){
+  let last,streak=0;
+  function reset(){last=null;streak=0;}
+  function step(frame,tilt,now){
+    const quality=tableQuality(frame);
+    if(quality){reset();return {quality};}
+    const previous=last;
+    if(!previous||now-previous.time>280||frame.w!==previous.w||frame.h!==previous.h){
+      streak=0;
+      last={...frame,...tilt,time:now};
+      return {quality:'Buscando'};
+    }
+    const gain=Math.min(1,Math.max(0,streak-2)/5);
+    const approach=d=>Math.max(-.045,Math.min(.045,d*.55))*gain;
+    const dr=frame.roll-tilt.roll;
+    const next={...frame,time:now,pitch:tilt.pitch+approach(frame.pitch-tilt.pitch),
+      roll:tilt.roll+approach(atan2(sin(dr),cos(dr)))};
+    const motion=trackTable(previous,next);
+    if(!motion||abs(motion.angle)>.13||abs(motion.scale-1)>.13){
+      last={...frame,...tilt,time:now};
+      streak=0;
+      return {quality:'Sin referencias'};
+    }
+    last=next;
+    streak++;
+    if(!gain)return {quality:'Buscando'};
+    return {motion,gain,tilt:{pitch:next.pitch,roll:next.roll},quality:''};
+  }
+  return {step,reset};
 }
