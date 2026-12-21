@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { SURFACES, VEHICLES } from './game-catalog.js';
 import { buildVehicle, preloadVehicles } from './vehicles.js';
-import { CameraRig } from './camera.js';
+import { CameraRig,applyCameraProfile } from './camera.js';
 import { DriftEffects } from './drift-effects.js';
 import { BrakeEffects } from './brake-effects.js';
 import { DrivingLights } from './drive-light.js';
@@ -343,11 +343,10 @@ export class World {
     this.camera.position.copy(rig.position).addScaledVector(offset,shake);
     if(centered)this.camera.lookAt(rig.look);
     else this.camera.lookAt(rig.look.x+offset.x*shake,rig.look.y+offset.y*shake,rig.look.z+offset.z*shake);
+    const driving=!this.rallyFilm?.mode&&!this.rallyFilm?.grid;
+    if(driving)this.automaticFov=rig.fov;
+    applyCameraProfile(this.camera,drive,rig.fov,driving?this.cameraProfiles?.[cameraMode]:null);
     if(rig.bank)this.camera.rotateZ(rig.bank);
-    const zoom=this.rallyFilm?.mode?1:(this.cameraZoom?.[cameraMode]??100)/100;
-    if(this.camera.fov!==rig.fov||this.camera.zoom!==zoom){
-      this.camera.fov=rig.fov;this.camera.zoom=zoom;this.camera.updateProjectionMatrix();
-    }
     this.cameraReady=true;
     this.camera.updateMatrixWorld();
     this.rallyFilm?.festival?.updateGrid(this.camera);

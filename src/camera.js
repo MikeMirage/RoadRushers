@@ -350,3 +350,25 @@ export class CameraRig {
     return this;
   }
 }
+
+// Work on the rendered camera only. Feeding adjustments back into the follow
+// rig would accumulate them and alter the next frame's suspension and aim.
+export function applyCameraProfile(camera,drive,autoFov,profile){
+  const fov=profile?.fov??autoFov,zoom=(profile?.zoom??100)/100;
+  if(camera.fov!==fov||camera.zoom!==zoom){
+    camera.fov=fov;camera.zoom=zoom;camera.updateProjectionMatrix();
+  }
+  if(!profile)return;
+  const {height,distance,tilt}=profile;
+  if(height!==100||distance!==100){
+    const eye=camera.position,y=drive.y||0;
+    const dx=eye.x-drive.x,dz=eye.z-drive.z,dy=eye.y-y;
+    const range=Math.hypot(dx,dz),scale=distance/100;
+    const raised=dy*height/100;
+    eye.set(drive.x+dx*scale,y+raised,drive.z+dz*scale);
+    // Keep the car at its original screen height until the player adds pitch.
+    const before=Math.atan2(dy-.5,range),after=Math.atan2(raised-.5,range*scale);
+    camera.rotateX(before-after);
+  }
+  if(tilt)camera.rotateX(-MathUtils.degToRad(tilt));
+}

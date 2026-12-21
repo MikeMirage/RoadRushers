@@ -110,10 +110,24 @@ test('all camera views survive saving, loading and launching a session',async()=
     assert.equal(normalizePlayground({camera}).camera,'chase-high');
 });
 
-test('camera zoom is independent per view and tolerates broken preferences',async()=>{
-  const {loadCameraZoom,saveCameraZoom}=await import('../src/camera-views.js');
-  const storage=memory(),values=loadCameraZoom(null);
-  assert.equal(saveCameraZoom(storage,{...values,'chase-center':114,helicopter:0}),true);
-  assert.deepEqual(loadCameraZoom(storage),{...values,'chase-center':114});
-  assert.deepEqual(loadCameraZoom({getItem:()=>'{'}),values);
+test('camera profiles migrate legacy zoom and persist independently',async()=>{
+  const {CAMERA_VIEWS,loadCameraProfiles,saveCameraProfiles}=await import('../src/camera-views.js');
+  const storage=memory();
+  storage.setItem('prl.camera.zoom.v1',JSON.stringify({'chase-center':114,helicopter:0}));
+  const values=loadCameraProfiles(storage);
+  assert.equal(values['chase-center'].zoom,114);
+  assert.equal(values.helicopter.zoom,100);
+  CAMERA_VIEWS.forEach(({id},i)=>Object.assign(values[id],{height:110+i,distance:85+i,tilt:i-1,fov:i?53+i:null}));
+  assert.equal(saveCameraProfiles(storage,values),true);
+  assert.deepEqual(loadCameraProfiles(storage),values);
+});
+
+test('bad camera data falls back per field and storage failures are recoverable',async()=>{
+  const {loadCameraProfiles,saveCameraProfiles}=await import('../src/camera-views.js');
+  const storage=memory(),defaults=loadCameraProfiles(null);
+  assert.equal(saveCameraProfiles(null,defaults),false);
+  assert.deepEqual(loadCameraProfiles({getItem:()=>'{'}),defaults);
+  saveCameraProfiles(storage,{helicopter:{height:-2,distance:125,zoom:'98',tilt:55,fov:200},other:{}});
+  defaults.helicopter.distance=125;
+  assert.deepEqual(loadCameraProfiles(storage),defaults);
 });

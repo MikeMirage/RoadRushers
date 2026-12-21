@@ -13,6 +13,13 @@ export function previewRoute(circuit){
     const a=samples[j],b=samples[j+1]??a;
     return {x:a.x+(b.x-a.x)*(u-j),z:a.z+(b.z-a.z)*(u-j)};
   });
+  // Cache the road's lateral half-vector in metres, including the wrap at the line.
+  for(let i=0;i<=count;i++){
+    const a=points[i-1]??points[closed?count-1:0],b=points[i+1]??points[closed?1:count];
+    const dx=b.x-a.x,dz=b.z-a.z,half=circuit.widthAt(i/count)*.5;
+    const k=half/(Math.hypot(dx,dz)||1);
+    points[i].nx=dz*k;points[i].nz=-dx*k;
+  }
   const turns=[];
   let sign=0,arc=0,end=0,heading;
   function finish(){
@@ -43,12 +50,13 @@ export function previewRoute(circuit){
   }
   const forks=circuit.config.sweden?forestSites(circuit).forks.map(fork=>{
     const path=[];
-    for(let m=fork.from;m<=fork.to;m+=2)path.push(circuit.at(m/length,forkOffset(fork,m)));
+    for(let m=fork.from;m<=fork.to;m+=2){
+      const p=circuit.at(m/length,forkOffset(fork,m));
+      path.push({x:p.x,z:p.z,nx:p.normal.x*fork.half,nz:p.normal.z*fork.half});
+    }
     return {...fork,path};
   }):[];
-  const bridges=(circuit.layout?.crossings??[]).map(({upperProgress})=>({
-    m:upperProgress*length,a:circuit.at(upperProgress-8/length),b:circuit.at(upperProgress+8/length)
-  }));
+  const bridges=(circuit.layout?.crossings??[]).map(({upperProgress})=>upperProgress*length);
   return {length,closed,points,step,count,range,forks,bridges};
 }
 
@@ -77,31 +85,52 @@ export function mapView(route,car,axes){
     const k=1/(1-.36*clamp(depth/range,-1,1));
     return [(rx*x+rz*z)*k,depth*.68*k];
   };
+  // Project both edges, not just the centre. This also foreshortens lateral roads.
+  function section(px,pz,nx,nz,d){
+    const [x,y]=project(px,pz);
+    const [ax,ay]=project(px-nx,pz-nz),[bx,by]=project(px+nx,pz+nz);
+    return {x,y,d,ax,ay,bx,by};
+  }
   const path=[];
   // Interpolate both ends continuously so fitting the visible geometry
   // doesn't move the player by a pixel each time a sample enters the map.
   function sample(d){
     const u=closed?wrap((m+d)/step,count):clamp((m+d)/step,0,count);
     const i=Math.min(count-1,Math.floor(u)),a=points[i],b=points[i+1];
-    const [x,y]=project(a.x+(b.x-a.x)*(u-i),a.z+(b.z-a.z)*(u-i));
-    left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
-    path.push({x,y,d});
+    const t=u-i;
+    const p=section(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t,a.nx+(b.nx-a.nx)*t,a.nz+(b.nz-a.nz)*t,d);
+    left=Math.min(left,p.ax,p.bx);right=Math.max(right,p.ax,p.bx);
+    top=Math.min(top,p.ay,p.by);bottom=Math.max(bottom,p.ay,p.by);
+    path.push(p);
   }
   for(let i=Math.ceil(behind/step);i>0;i--)sample(-Math.min(i*step,behind));
   sample(0);
   for(let i=1;i<=Math.ceil(ahead/step);i++)sample(Math.min(i*step,ahead));
   const scale=Math.min(1.6,150/Math.max(1,right-left),101/Math.max(1,bottom-top));
   const cx=90-(left+right)*scale/2,cy=62.5-(top+bottom)*scale/2;
+  // Preserve scale on wide sections. Compress widths below 6.5 px toward
+  // a readable minimum while keeping narrower roads visibly narrower.
+  function fitEdges(p){
+    const dx=(p.bx-p.ax)*scale,dy=(p.by-p.ay)*scale;
+    const width=Math.sqrt(dx*dx+dy*dy);
+    const readable=3.9+.4*width;
+    const extra=width>0?Math.max(0,(readable-width)/(2*width)):0;
+    p.ax=cx+p.ax*scale-dx*extra;p.ay=cy+p.ay*scale-dy*extra;
+    p.bx=cx+p.bx*scale+dx*extra;p.by=cy+p.by*scale+dy*extra;
+    return p;
+  }
+  for(const p of path)fitEdges(p);
+  const branch=p=>fitEdges(section(p.x,p.z,p.nx,p.nz,0));
   const screen=p=>{
     const [x,y]=project(p.x,p.z);
     return [cx+x*scale,cy+y*scale];
   };
-  return {path,m,ahead,behind,cx,cy,scale,screen,angle:Math.atan2(rx*Math.sin(car.heading)+rz*Math.cos(car.heading),rz*Math.sin(car.heading)-rx*Math.cos(car.heading))};
+  return {path,m,ahead,behind,cx,cy,scale,screen,branch,angle:Math.atan2(rx*Math.sin(car.heading)+rz*Math.cos(car.heading),rz*Math.sin(car.heading)-rx*Math.cos(car.heading))};
 }
 
 export function paintDrivingMap(canvas,route,car,world,rivals,ghost){
   const ctx=canvas.getContext('2d');
-  const {path,m,ahead,behind,cx,cy,scale,screen,angle}=mapView(route,car,mapAxes(world));
+  const {path,m,ahead,behind,cx,cy,scale,screen,branch,angle}=mapView(route,car,mapAxes(world));
   const {length,closed,points,forks}=route;
   ctx.save();
   ctx.setTransform(canvas.width/180,0,0,canvas.height/125,0,0);
@@ -110,11 +139,9 @@ export function paintDrivingMap(canvas,route,car,world,rivals,ghost){
   // Fade by travelled distance, not screen Y, so a hairpin returning toward
   // the bottom remains readable. Keep the end of a stage fully visible.
   const finish=!closed&&m+ahead>=length-.01;
-  const line=(from,to,fade=false)=>{
+  const line=(from,to,fade=false,road=path,color='#f5fbff')=>{
     if(to<=from)return;
-    const a=path[from],b=path[to];
-    ctx.beginPath();
-    for(let i=from;i<=to;i++)ctx.lineTo(cx+path[i].x*scale,cy+path[i].y*scale);
+    const a=road[from],b=road[to];
     function ink(color){
       if(!fade)return color;
       const gradient=ctx.createLinearGradient(cx+a.x*scale,cy+a.y*scale,cx+b.x*scale,cy+b.y*scale);
@@ -122,8 +149,15 @@ export function paintDrivingMap(canvas,route,car,world,rivals,ghost){
       gradient.addColorStop(from===0?1:0,color);
       return gradient;
     }
-    ctx.strokeStyle=ink('#07132aaf');ctx.lineWidth=5.3;ctx.stroke();
-    ctx.strokeStyle=ink('#f5fbff');ctx.lineWidth=3.3;ctx.stroke();
+    ctx.beginPath();
+    for(let i=from;i<=to;i++)ctx.lineTo(road[i].ax,road[i].ay);
+    ctx.moveTo(b.bx,b.by);
+    for(let i=to-1;i>=from;i--)ctx.lineTo(road[i].bx,road[i].by);
+    ctx.strokeStyle=ink('#07132acf');ctx.lineWidth=2.4;ctx.stroke();
+    ctx.beginPath();
+    for(let i=from;i<=to;i++)ctx.lineTo(road[i].ax,road[i].ay);
+    for(let i=to;i>=from;i--)ctx.lineTo(road[i].bx,road[i].by);
+    ctx.fillStyle=ink(color);ctx.fill();
   };
   const start=path.findIndex(p=>p.d>=0);
   const last=path.length-1,tail=finish?0:Math.min(12,Math.floor((last-start)*.14));
@@ -131,21 +165,23 @@ export function paintDrivingMap(canvas,route,car,world,rivals,ghost){
   line(start,last-tail);
   line(last-tail,last,true);
   for(const bridge of route.bridges){
-    const d=closed?wrap(bridge.m-m+behind,length)-behind:bridge.m-m;
+    const d=closed?wrap(bridge-m+behind,length)-behind:bridge-m;
     if(d < -behind || d > ahead)continue;
-    ctx.beginPath();ctx.moveTo(...screen(bridge.a));ctx.lineTo(...screen(bridge.b));
-    ctx.strokeStyle='#07132a';ctx.lineWidth=6;ctx.stroke();
-    ctx.strokeStyle='#fff';ctx.lineWidth=3.3;ctx.stroke();
+    const from=path.findIndex(p=>p.d>=d-8);
+    if(from<0)continue;
+    let to=from;
+    while(to+1<path.length&&path[to+1].d<=d+8)to++;
+    line(from,to);
   }
   for(const fork of forks){
     const offset=closed?Math.round((m-fork.from)/length)*length:0;
     if(fork.to+offset<m-behind||fork.from+offset>m+ahead)continue;
-    ctx.beginPath();
+    const split=[];
     for(let i=0;i<fork.path.length;i++){
       const d=fork.from+offset+2*i-m;
-      if(d>=-behind&&d<=ahead)ctx.lineTo(...screen(fork.path[i]));
+      if(d>=-behind&&d<=ahead)split.push(branch(fork.path[i]));
     }
-    ctx.strokeStyle='#cbff43';ctx.lineWidth=2;ctx.stroke();
+    line(0,split.length-1,false,split,'#cbff43');
   }
   function dot(point,r,color){
     const [x,y]=screen(point);

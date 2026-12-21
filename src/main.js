@@ -54,7 +54,7 @@ import { LapTracker } from './rally-drive.js';
 import { formatTime } from './physics.js';
 import { World } from './world.js';
 import { CanvasTimeTrial } from './time-attack-canvas.js';
-import { CAMERA_VIEWS,cameraView,nextCameraMode,loadCameraZoom,saveCameraZoom } from './camera-views.js';
+import { CAMERA_VIEWS,cameraView,nextCameraMode,loadCameraProfiles,saveCameraProfiles } from './camera-views.js';
 import { EngineAudio } from './audio.js';
 import { roadFrame } from './road-audio.js';
 import {menuCue} from './arcade-fx.js';
@@ -2963,13 +2963,13 @@ async function init(){
       if(linkedRace)await Promise.all([prepareRivalDetail(),...[...new Set(raceGridVehicles(settings.vehicle,settings.raceRules))].map(v=>preloadVehicles(v))]);
       await world.loadCar(settings.vehicle);
       sceneLook=new EnvironmentLook(world,storage);
-      world.cameraZoom=loadCameraZoom(storage);
+      world.cameraProfiles=loadCameraProfiles(storage);
       environmentPanel=mountEnvironmentPanel($('pause-overlay'),sceneLook,toast,{
-        read:()=>({id:settings.camera,zoom:{...world.cameraZoom}}),
-        preview:({id,zoom})=>{settings.camera=id;world.cameraZoom=zoom;},
-        apply:({id,zoom})=>{
+        read:()=>({id:settings.camera,profiles:world.cameraProfiles}),
+        preview:({id,profiles})=>{settings.camera=id;world.cameraProfiles=profiles;},
+        apply:({id,profiles})=>{
           selectCamera(id);
-          if(!developerRun&&!saveCameraZoom(storage,zoom))toast('Zoom aplicado solo en esta sesión');
+          if(!saveCameraProfiles(storage,profiles))toast('Ajustes de cámara aplicados solo en esta sesión');
         }
       });
       $('environment-btn').hidden=false;

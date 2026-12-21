@@ -1,4 +1,4 @@
-import {CAMERA_VIEWS} from './camera-views.js';
+import {cameraView,CAMERA_VIEWS,CAMERA_CONTROLS,cameraProfile} from './camera-views.js';
 import {controls,colors} from './environment-look.js';
 import './environment-panel.css';
 
@@ -23,29 +23,56 @@ export function mountEnvironmentPanel(host,look,notify,camera){
     </header>
     <section class="env-sheet">
       <nav aria-label="Ajustes del entorno"></nav>
-      <div class="env-values"></div>
+      <div class="env-scroll">
+        <div class="env-views" role="group" aria-label="Cámara de conducción"></div>
+        <div class="env-values"></div>
+      </div>
       <footer><button type="button" data-env="reset">Restablecer</button><button type="button" data-env="apply">Aplicar</button></footer>
     </section>`;
   host.append(root);
   const action=id=>root.querySelector('[data-env="'+id+'"]');
   const list=root.querySelector('.env-values'),nav=root.querySelector('nav'),compare=action('compare');
+  const views=root.querySelector('.env-views'),scroll=root.querySelector('.env-scroll');
   let draft,original=false,tab,savedView,view;
   function preview(before){
     original=before;
     compare.setAttribute('aria-pressed',String(original));
     compare.textContent=original?'Ver ajuste':'Ver original';
-    camera?.preview(original?savedView:view);
+    camera?.preview(original?{...savedView,id:view.id}:view);
     look.apply(original?(tab==='Cámara'?look.saved:look.original):draft);
   }
+  function autoFov(){return Math.round(look.world.automaticFov??look.world.camera.fov);}
+  let fovFrame;
+  function watchFov(){
+    cancelAnimationFrame(fovFrame);
+    if(root.hidden||tab!=='Cámara'||view.profiles[view.id].fov!==null)return;
+    const input=list.querySelector('#cam-fov'),value=autoFov();
+    if(input.nextElementSibling.textContent!==value+'°'){
+      input.value=value;
+      input.nextElementSibling.textContent=value+'°';
+    }
+    fovFrame=requestAnimationFrame(watchFov);
+  }
   function show(id){
+    if(original)preview(false);
     tab=id;
+    root.classList.toggle('editing-camera',id==='Cámara');
+    root.querySelector('header strong').textContent=id==='Cámara'?cameraView(view.id).label:'Cámara y entorno';
+    action('reset').textContent=id==='Cámara'?'Restablecer vista':'Restablecer';
     for(const button of nav.children)button.setAttribute('aria-pressed',String(button.textContent===id));
     if(tab==='Cámara'){
-      const zoom=view.zoom[view.id];
-      list.innerHTML=`<div class="env-views">${CAMERA_VIEWS.map(v=>
-        `<button type="button" data-view="${v.id}" aria-pressed="${v.id===view.id}">${v.label}</button>`).join('')}</div>
-        <label><span>Zoom</span><input type="range" min="85" max="125" step="1" data-zoom value="${zoom}" aria-label="Zoom de cámara"><output>${zoom}%</output></label>`;
-      list.scrollTop=0;
+      const profile=view.profiles[view.id];
+      views.innerHTML=CAMERA_VIEWS.map(v=>
+        `<button type="button" data-view="${v.id}" aria-pressed="${v.id===view.id}">${v.label}</button>`).join('');
+      list.innerHTML=Object.entries(CAMERA_CONTROLS).map(([key,{label,min,max,unit}])=>{
+          const v=profile[key]??autoFov();
+          const auto=key==='fov'?`<button type="button" data-auto aria-label="FOV automático" aria-pressed="${profile.fov===null}">Auto</button>`:'';
+          return `<div class="env-slider"><label for="cam-${key}">${label}</label>${auto}
+            <input id="cam-${key}" type="range" min="${min}" max="${max}" step="1" data-camera-setting="${key}" value="${v}">
+            <output for="cam-${key}">${v}${unit}</output></div>`;
+        }).join('');
+      watchFov();
+      scroll.scrollTop=list.scrollTop=0;
       return;
     }
     list.innerHTML=groups[tab].map(key=>{
@@ -62,12 +89,32 @@ export function mountEnvironmentPanel(host,look,notify,camera){
     if(tab==='Aire')list.insertAdjacentHTML('beforeend','<p>En vista cenital verás la sombra de las nubes sobre la pista.</p>');
     if(tab==='Lente'&&list.querySelector('[data-value="motionBlur"]'))
       list.insertAdjacentHTML('beforeend','<p>El efecto aumenta al acelerar. Ponlo al 0 % para desactivarlo en esta pista.</p>');
-    list.scrollTop=0;
+    scroll.scrollTop=list.scrollTop=0;
   }
+  // Mobile range thumbs don't reliably match :active during native drags.
+  let adjusting;
+  function endDrag(event){
+    if(event?.pointerId!=null&&event.pointerId!==adjusting?.id)return;
+    adjusting?.input.classList.remove('adjusting');
+    adjusting=null;
+    window.removeEventListener('pointerup',endDrag,true);
+    window.removeEventListener('pointercancel',endDrag,true);
+    window.removeEventListener('blur',endDrag);
+  }
+  list.addEventListener('pointerdown',event=>{
+    if(!event.target.matches('input[type=range]')||!event.isPrimary)return;
+    adjusting={id:event.pointerId,input:event.target};
+    event.target.classList.add('adjusting');
+    window.addEventListener('pointerup',endDrag,true);
+    window.addEventListener('pointercancel',endDrag,true);
+    window.addEventListener('blur',endDrag);
+  });
   function close(save=false){
     if(root.hidden)return;
+    endDrag();
     camera?.preview(save?view:savedView);
-    if(save&&camera&&(savedView.id!==view.id||CAMERA_VIEWS.some(v=>savedView.zoom[v.id]!==view.zoom[v.id])))camera.apply(view);
+    if(save&&camera&&(savedView.id!==view.id||CAMERA_VIEWS.some(v=>savedView.profiles[v.id]!==view.profiles[v.id])))camera.apply(view);
+    cancelAnimationFrame(fovFrame);
     if(!save)look.apply(look.saved);
     else if(!Object.keys(draft).some(key=>draft[key]!==look.saved[key]))look.apply(look.saved);
     else if(!look.save(draft))notify('Entorno aplicado solo en esta sesión');
@@ -76,17 +123,28 @@ export function mountEnvironmentPanel(host,look,notify,camera){
     host.classList.remove('editing-environment');
     document.getElementById('environment-btn').focus({preventScroll:true});
   }
-  list.addEventListener('click',event=>{
+  scroll.addEventListener('click',event=>{
+    if(event.target.hasAttribute('data-auto')){
+      const input=list.querySelector('#cam-fov');
+      const fov=view.profiles[view.id].fov===null?input.valueAsNumber:null;
+      if(fov!==null)input.nextElementSibling.textContent=fov+'°';
+      view.profiles[view.id]={...view.profiles[view.id],fov};
+      event.target.setAttribute('aria-pressed',String(fov===null));
+      preview(false);watchFov();
+      return;
+    }
     const id=event.target.dataset.view;
     if(!id)return;
     view.id=id;show(tab);preview(false);
-    list.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    views.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   });
   root.addEventListener('input',event=>{
     const target=event.target,key=target.dataset.value;
-    if(target.hasAttribute('data-zoom')){
-      view.zoom[view.id]=target.valueAsNumber;
-      target.parentElement.querySelector('output').textContent=target.value+'%';
+    const setting=target.dataset.cameraSetting;
+    if(setting){
+      view.profiles[view.id]={...view.profiles[view.id],[setting]:target.valueAsNumber};
+      if(setting==='fov')list.querySelector('[data-auto]').setAttribute('aria-pressed','false');
+      target.nextElementSibling.textContent=target.value+CAMERA_CONTROLS[setting].unit;
       preview(false);
       return;
     }
@@ -99,7 +157,7 @@ export function mountEnvironmentPanel(host,look,notify,camera){
   nav.onclick=event=>{if(event.target.tagName==='BUTTON')show(event.target.textContent);};
   action('back').onclick=()=>close();
   action('reset').onclick=()=>{
-    if(tab==='Cámara')view.zoom[view.id]=100;
+    if(tab==='Cámara')view.profiles[view.id]=cameraProfile();
     else draft={...look.original};
     show(tab);preview(false);
   };
@@ -109,7 +167,7 @@ export function mountEnvironmentPanel(host,look,notify,camera){
     get open(){return !root.hidden;},close,
     show(){
       savedView=camera?.read();
-      view=savedView&&{id:savedView.id,zoom:{...savedView.zoom}};
+      view=savedView&&{id:savedView.id,profiles:{...savedView.profiles}};
       draft={...look.saved};
       nav.innerHTML=Object.keys(groups).filter(key=>(key!=='Cámara'||camera)&&(key!=='Arena'||look.sandy)&&(key!=='Nieve'||look.snowy)).map(k=>`<button type="button">${k}</button>`).join('');
       root.hidden=false;
