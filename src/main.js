@@ -49,7 +49,7 @@ import { SURFACES, WEATHER, VEHICLES } from './game-catalog.js';
 import { Circuit } from './circuit.js';
 import { onCurb } from './road-geometry.js';
 import { createDrive, scoringProgress } from './rally-drive.js';
-import { bindRallyRescue, updateStageNotice } from './rally-stage.js';
+import { bindRallyRescue, updateStageNotice, rallyTimingRevision } from './rally-stage.js';
 import { LapTracker } from './rally-drive.js';
 import { formatTime } from './physics.js';
 import { World } from './world.js';
@@ -984,7 +984,8 @@ function changePreferences(next){
 
 function recordKey() {
   const key=`roadrushers.v3.${settings.track.id}.${settings.vehicle.id}.${settings.surface}.${settings.weather}.${settings.pace}`;
-  return drive.rally?.type==='snow'?key+'.snow'+timingContext.category.stageRevision:key;
+  if(drive.rally&&timingContext.category.stageRevision>1)return key+'.'+drive.rally.type+timingContext.category.stageRevision;
+  return key;
 }
 let clockTargets=[];
 function readBest() {
@@ -1942,7 +1943,7 @@ function makeSession(rebuild,sector=null) {
   haptics.reset({edgeHitId:drive.edgeHitId});
   timingContext=timeAttackEventId?timeAttackContext(timeAttackEventId,settings,circuit):resultContext(settings,circuit);
   if(drive.rally){
-    const revision=drive.rally.type==='snow'&&!timeAttackEventId?2:1;
+    const revision=rallyTimingRevision(circuit,drive.rally.type,settings.surface,!!timeAttackEventId);
     timingContext.key+='-rally-'+revision+'-'+drive.rally.type;
     timingContext.category={...timingContext.category,rally:drive.rally.type,stageRevision:revision};
   }

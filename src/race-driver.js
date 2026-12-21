@@ -1,5 +1,6 @@
 import {forestSites,forkOffset} from './sweden-stage.js';
 import { SURFACES, WEATHER, PACES } from './config.js';
+import { rallyDrivingSurface } from './rally-stage.js';
 import { steeringTurnRate } from './physics.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -134,7 +135,7 @@ export class RivalDriver {
     const peninsula=circuit.config.mallorca==='formentor';
     const horizon=Math.max(48,Math.min(220,v*v/(2*4)+v*(this.interval+.45)+p.brakeMargin));
     for(let d=0;d<=horizon;d+=4){
-      const q=this.guide.at(u+d/circuit.length),surfaceId=circuit.surfaceAt(u+d/circuit.length,surface),s=SURFACES[surfaceId];
+      const q=this.guide.at(u+d/circuit.length),surfaceId=rallyDrivingSurface(car.rally?.type,circuit.surfaceAt(u+d/circuit.length,surface)),s=SURFACES[surfaceId];
       const loose=['dirt','gravel'].includes(surfaceId)?car.vehicle.looseGrip:1;
       const grip=clamp(s.grip/9.5*car.vehicle.grip*loose,.18,1.2)*WEATHER[weather].grip;
       let cornerSpeed=Math.sqrt(cornering*this.confidence*grip/Math.max(.002,Math.abs(q.curvature)));
@@ -180,7 +181,7 @@ export class RivalDriver {
     this.speedTarget=speedLimit;
     const aim=this.guide.at(u+lead/circuit.length,lane);
     const angle=Math.atan2(aim.x-car.x,aim.z-car.z),error=wrap(angle-car.heading);
-    const trackSurface=car.road.forest?.branch?car.road.forest.surface:circuit.surfaceAt(u,surface);
+    const trackSurface=rallyDrivingSurface(car.rally?.type,car.road.forest?.branch?car.road.forest.surface:circuit.surfaceAt(u,surface));
     const s=SURFACES[trackSurface],loose=['dirt','gravel'].includes(trackSurface)?car.vehicle.looseGrip:1;
     const grip=Math.max(.65,s.grip*car.vehicle.grip*loose*(1-car.drift*car.vehicle.drift))*WEATHER[weather].grip;
     const curvature=(near.curvature+aim.curvature)*.5+branchCurve;

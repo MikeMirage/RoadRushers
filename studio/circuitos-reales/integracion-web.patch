@@ -241,7 +241,7 @@ index 5aeebf2..726cdae 100644
 +    timingContext.category={...timingContext.category,pro:settings.track.id,proRevision:2};
 +  }
    if(drive.rally){
-     const revision=drive.rally.type==='snow'&&!timeAttackEventId?2:1;
+     const revision=rallyTimingRevision(circuit,drive.rally.type,settings.surface,!!timeAttackEventId);
 @@ -2018,7 +2052,7 @@ function start(){
  function retryLeague(){
    if(leagueAttempt.welcome){showHub();return;}
@@ -411,7 +411,7 @@ index fbcbdcc..147cf41 100644
 +    const decel=pro?Math.min(10,car.vehicle.handling.brakeForce/car.vehicle.handling.mass*.67):7;
 +    const horizon=Math.max(48,Math.min(pro?Math.min(800,circuit.length*.5):220,v*v/(2*4)+v*(this.interval+.45)+p.brakeMargin));
      for(let d=0;d<=horizon;d+=4){
-       const q=this.guide.at(u+d/circuit.length),surfaceId=circuit.surfaceAt(u+d/circuit.length,surface),s=SURFACES[surfaceId];
+       const q=this.guide.at(u+d/circuit.length),surfaceId=rallyDrivingSurface(car.rally?.type,circuit.surfaceAt(u+d/circuit.length,surface)),s=SURFACES[surfaceId];
        const loose=['dirt','gravel'].includes(surfaceId)?car.vehicle.looseGrip:1;
        const grip=clamp(s.grip/9.5*car.vehicle.grip*loose,.18,1.2)*WEATHER[weather].grip;
 -      let cornerSpeed=Math.sqrt(cornering*this.confidence*grip/Math.max(.002,Math.abs(q.curvature)));
@@ -634,8 +634,8 @@ index e4fbcba..06def9d 100644
      let wet=weather===WEATHER.rain;
 +    const off=this.pit&&proContact(this);
 +    if(off)surface={...surface,grip:surface.grip*off.grip};
-     if(this.road.forest){
-       const {forest:g,sheltered,progress,edgeDistance:d}=this.road;
+     const terrain=this.road.forest?.branch?this.road.forest.surface:activeSurface;
+     if(this.drivingSurface(activeSurface)!==terrain){
 @@ -142,5 +158,7 @@ class RaceDrive extends DriveModel {
      if(this.vehicle.tyres){
        const ground=tyreTerrain(activeSurface,this.rally?.type,weather===WEATHER.snow?'snow':wet?'rain':'clear');
