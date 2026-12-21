@@ -1,3 +1,4 @@
+import {createSection} from './garage-cutaway.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import { FlyingLap } from '../studio/p2/film-lap.js';
 import { CarFilm, bindFilm } from '../studio/p2/cinema.js';
@@ -474,6 +475,7 @@ export class GarageView {
     return true;
   }
   startService(job,donor,upgrade=false){
+    this.clearSection();
     this.finishService();
     if(this.reducedMotion||this.trial||this.mode!=='customize'||!this.visible||document.body.dataset.clubMotion==='off')return;
     const model=this.modelData.get(this.selectedId);
@@ -504,6 +506,7 @@ export class GarageView {
   // A trial has no persistent side effects. Retain the old assembly until
   // the last removed wheel is out of view or the user cancels the fitting.
   cancelPreview(){
+    this.clearSection();
     if(!this.trial)return;
     const {id,base}=this.trial;
     this.trial=null;
@@ -552,14 +555,25 @@ export class GarageView {
       settled?.();
     }
   }
+  clearSection(){
+    this.section?.dispose();
+    this.section=null;
+  }
+  inspectSection(key,grade,grades,detail){
+    const model=this.modelData.get(this.selectedId);
+    this.clearSection();
+    if(!model?.serviceCar?.suspension||this.mode!=='customize'||this.service)return;
+    this.section=createSection(model,key,grade,grades,detail);
+  }
   // studio/p2/viewer.js focus(): keep the studio lens distance and convert
   // the original model coordinates to the fitted vehicle's world space.
   focusPiece(key){
     const model=this.modelData.get(this.selectedId),stage=this.host;
     const c=model?.serviceCar?.opt;
     if(!c||!stage||this.mode!=='customize')return;
-    const part=({rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'turbo'})[key]||key;
-    const view={
+    const part=({rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'gearbox'})[key]||key;
+    const view=this.section?.key===key?this.section.view:{
+      differential:[125,9,1.56,[0,c.radius,c.rear]],
       gearbox:[66,12,1.56,[c.axle,.43,.27]],
       wash:[35,28,.792,[0,c.h*.47,0]],
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
@@ -786,6 +800,10 @@ export class GarageView {
     const car=this.service?.displayedCar??serviceCar;
     const view=this.live?.update(this.camera.aspect)??(this.film.active&&car?this.film.update(car,this.camera.aspect):this.camera);
     car?.suspension?.update();
+    if(this.section&&!this.service&&!this.film.active&&!this.live&&this.mode==='customize'){
+      this.renderer.render(this.section.scene,view);
+      return;
+    }
     this.inspection.visible=this.mode==='customize'&&!this.film.active&&view.position.y<0;
     if(this.hangar){
       this.workshopTime=(this.workshopTime||0)+(this.reducedMotion?0:dt);
