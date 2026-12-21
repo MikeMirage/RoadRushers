@@ -246,8 +246,7 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
   background:linear-gradient(105deg,var(--band) 0 10%,#080d20f5 11% 100%);
   box-shadow:inset 0 -2px var(--band);border-radius:3px;transform:skewX(-6deg)
 }
-/* Foil only sits underneath the thumbnail. Keep the locked silhouette
-   black until the last card lands. */
+/* Foil only sits underneath the thumbnail. */
 #playground-hub .pit-hub .pit-car-art{
   container-type:inline-size;aspect-ratio:1.22;margin-bottom:5px
 }
@@ -257,13 +256,14 @@ prl-car-foil,prl-car-foil canvas{
 .awaiting-drop:has([data-economy-unlock]) prl-car-foil{display:none}
 #playground-hub .pit-hub .pit-car-art [data-league-thumbnail]{top:10%;height:86%}
 #playground-hub .pit-hub .pit-car-art b:is(.car-class,.car-rating){
-  position:absolute;margin:0;padding:0;background:none;color:white;
-  font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:-.025em;
+  position:absolute;margin:0;padding:0;background:none;color:transparent;
+  font:italic 900 34px/1 'Barlow Condensed',sans-serif;letter-spacing:.025em;
   font-variant-numeric:tabular-nums;
-  -webkit-text-stroke:1.5px #06122c82;paint-order:stroke fill;
-  text-shadow:0 .05em 0 #06132c9c,0 2px 7px #030d299e;pointer-events:none
+  -webkit-text-stroke:1px #f3f9ffe6;text-shadow:none;
+  filter:drop-shadow(0 1px 1px #020918cc);pointer-events:none
 }
 #playground-hub .pit-hub .pit-car-art b.car-class{
+  color:#eff8ff30;-webkit-text-stroke-color:#edf7ffba;
   left:45px;top:0;line-height:42px;font-size:clamp(32px,24cqi,46px)
 }
 #playground-hub .pit-hub .pit-car-art b.car-rating{
