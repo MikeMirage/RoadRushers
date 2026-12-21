@@ -1,6 +1,6 @@
 import {pocketGrandstand} from './pocket-grandstand.js';
 import {currentTeam} from './team-liveries.js';
-import {pocketPaddock} from './pocket-paddock.js';
+import {pocketPaddock,pocketServiceView} from './pocket-paddock.js';
 import {buildPocketScenery} from './pocket-scenery.js';
 import {gpHeight} from './pocket-gp.js';
 import * as T from 'three';
@@ -215,6 +215,7 @@ export function buildProVenue(scene,circuit){
  let last,previous,damage,model,strike;
  return {
  backdrop,
+ serviceView:backdrop?pocketServiceView:null,
  dispose(){
   paddock?.dispose();
   damage?.dispose();
@@ -254,7 +255,7 @@ export function buildProVenue(scene,circuit){
   }
   actors.visible=Math.abs(local(metres-p.box))<220||debris.some(m=>m.visible);
   const work=car.phase==='service';
-  if(paddock)paddock.update(drive,session);
+  if(paddock)paddock.update(drive,session,vehicle);
   else crew.forEach(({root,pose,side,z},i)=>{
    root.visible=Math.abs(local(metres-p.box))<165;
    if(!root.visible)return;

@@ -228,3 +228,55 @@ test('same damage costs the same time and a stop actually cleans both kinds of c
   }
   assert.equal(times[0],times[1]);
 });
+
+test('GP service keeps a road-scale crew, follows the axles and fits a phone screen',async()=>{
+  const T=await import('three');
+  const {buildVehicle}=await import('../src/vehicles.js');
+  const {VEHICLES}=await import('../src/game-catalog.js');
+  const {createCharacter}=await import('../src/team-character.js');
+  const {PIT_CREW_SCALE,serviceStations,serviceMotion,pocketServiceView}=await import('../src/pocket-paddock.js');
+  const actor=createCharacter({mechanic:true,simple:true});
+  actor.root.scale.setScalar(PIT_CREW_SCALE);
+  actor.pose('idle',1);
+  actor.root.updateMatrixWorld(true);
+  actor.skeleton.update();
+  const height=new T.Box3().setFromObject(actor.root,true).getSize(new T.Vector3()).y;
+  actor.dispose();
+  const {lane,box}=tracks[0].pro.pit;
+  const stop={phase:'service',duration:2.5,remaining:1,bay:box};
+  for(const id of ['julia','trailmaster','burbuja','flecha88']){
+    const model=buildVehicle(VEHICLES.find(v=>v.model===id));
+    try{
+      const stations=serviceStations(model);
+      const size=new T.Box3().setFromObject(model.group,true).getSize(new T.Vector3());
+      if(id==='julia'){
+        assert.ok(size.z>2.6*height&&size.z<3.1*height);
+        assert.ok(height>size.y&&height<1.25*size.y);
+      }
+      for(const station of stations){
+        const {side,front}=station;
+        const wheel=model.wheelSlots.find(w=>w.side===side&&w.front===front);
+        const {x,z,work}=serviceMotion(stop,lane,station);
+        assert.ok(work&&Math.abs((z-box)-wheel.steer.position.z)<1e-6);
+        assert.ok((x-lane)*side>Math.abs(wheel.steer.position.x)+wheel.width/2+.28);
+        // A mechanic on the far side must clear the bumpers on both trips.
+        for(let i=0;i<=100;i++){
+          const pose=serviceMotion({...stop,remaining:stop.duration*i/100},lane,station);
+          assert.ok(Math.abs(pose.x-lane)>size.x/2+.15||Math.abs(pose.z-box)>size.z/2+.15,id);
+        }
+      }
+      for(const aspect of [393/852,375/667,844/390]){
+        const {position,look,fov}=pocketServiceView({x:lane,y:0,z:box},aspect);
+        const camera=new T.PerspectiveCamera(fov,aspect,.1,100);
+        camera.position.copy(position);camera.lookAt(look);camera.updateMatrixWorld(true);
+        for(const station of stations){
+          const {x,z}=serviceMotion(stop,lane,station);
+          for(const y of [0,height]){
+            const pixel=new T.Vector3(x,y,z).project(camera);
+            assert.ok(Math.abs(pixel.x)<.91&&Math.abs(pixel.y)<.85&&pixel.z<1,id);
+          }
+        }
+      }
+    }finally{model.dispose();}
+  }
+});
