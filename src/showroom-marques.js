@@ -1,6 +1,7 @@
 // Creative direction follows the marque, never the saved slot or car class.
 // F = front lighting, W = wheel tracking, B = bodywork sweep.
 const campaigns={
+  PHANTOM: ['phantom','Alto rendimiento','UNVEIL YOUR TRUE POWER','#b6deff','BFWB'],
   Bramley:  ['signature','Oficio','Hecho con tiempo.','#d3e0e9',''],
   Werkhaus: ['precision','Ingeniería','Cada milímetro cuenta.','#aacfee','WFB'],
   Veloria:  ['grandtour','Elegancia','La forma del deseo.','#efded3','BF'],
@@ -15,7 +16,9 @@ const campaigns={
 };
 // Fictional marques are keyed by body, independent of legacy save slots.
 export const marques=[
-  ['Bramley','silver','#bfd2e6','borough woking p1 vantor fiera jag sovereign-e speed56 selene4',
+  ['PHANTOM','silver','#c6e3ff','p1',
+    'M9 4H66L79 12 60 27H41L48 20H57L65 13H29Z M31 16H46L21 40H9Z'],
+  ['Bramley','silver','#bfd2e6','borough woking vantor fiera jag sovereign-e speed56 selene4',
     'M0 10h36l8 8 8-8h36l-7 6H55L44 28 33 16H7zM10 19h21l6 6H18zM78 19H57l-6 6h19zM34 26l10 6 10-6-10 13z'],
   ['Werkhaus','silver','#a0d1f7','kafer cayen c992 dune spyder nord ingol ingol-s ingol-q kurz17',
     'M10 5h10l12 21 7-12 5 9-12 17zM34 5h10l12 21L68 5h10L56 40z'],

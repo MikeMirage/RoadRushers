@@ -69,3 +69,11 @@ test('graphic idents skip car footage while racing cuts faster than touring',()=
   }
   assert.ok(showroomMake('apex').shots.length>showroomMake('rosso').shots.length);
 });
+
+test('the P-One keeps its save slot and carries the PHANTOM signature',()=>{
+  const car=VEHICLES.find(v=>v.id==='p1');
+  assert.equal(car.name,'PHANTOM P-One');
+  const make=showroomMake(car.model);
+  assert.equal(make.name+': '+make.claim,'PHANTOM: UNVEIL YOUR TRUE POWER');
+  assert.equal(showroomMake('woking').name,'Bramley');
+});

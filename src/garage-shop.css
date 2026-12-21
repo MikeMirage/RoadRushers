@@ -608,3 +608,13 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
   font:italic 800 min(6cqw,5.4cqh)/1 'Barlow Condensed',sans-serif;text-transform:uppercase
 }
 #garage-content[data-showroom] .showroom-signature{opacity:calc(var(--reel) - var(--copy,0))}
+
+.showroom-campaign[data-style=phantom] strong{
+  font:600 min(3.45cqw,3.5cqh)/1.2 'DM Sans',sans-serif;letter-spacing:.16em
+}
+.showroom-campaign[data-style=phantom]:before{
+  background:radial-gradient(ellipse 44% 35% at 50% 48%,#6bacf130,transparent);
+}
+#garage-content .studio-showroom:has(.showroom-campaign[data-style=phantom]) .bay-info h2{
+  font-size:min(5.9cqw,42px)
+}
