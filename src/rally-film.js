@@ -223,10 +223,14 @@ export class RallyFilm{
           const narrow=smoothStep(1.48,.5,aspect);
           // The two boats frame the middle arch. Ease back onto the sand,
           // then pick up the car again as it exits past the first cafés.
-          const span=10.5+10.5*smoothStep(-7,-1,p.x);
-          const reveal=1-smoothStep(1,span,Math.abs(dz));
-          pos.set(-8.5-11.4*reveal,1.39+.27*narrow+.66*reveal,portHouseMetres-.72*dz*reveal);
-          look.set(p.x,p.y+1.06+.58*reveal,p.z+.23*(1-reveal));
+          const lane=smoothStep(-7,-1,p.x),span=9+12*lane;
+          const reveal=1-smoothStep(1+3.25*lane,span,Math.abs(dz));
+          // Let the car cross the central arch while the camera steadies
+          // for a beat. Resume following it before it reaches the edge.
+          const pan=1-(.68+.115*lane)*(1-smoothStep(2,5.95+3.6*lane,Math.abs(dz)));
+          const pullback=13.91-.97*narrow;
+          pos.set(-8.5-pullback*reveal,1.39+.43*narrow+.43*reveal,portHouseMetres-(.82-.43*lane)*dz*reveal*pan);
+          look.set(p.x,p.y+1.06+(.37+.21*narrow)*reveal,portHouseMetres+dz*pan+.23*(1-reveal));
           fov=32+19*reveal+(19-12*reveal)*narrow;
           return {position:pos,look,fov,contactOffset:normal.contactOffset};
         }

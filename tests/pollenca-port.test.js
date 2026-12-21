@@ -59,7 +59,7 @@ test('the waterfront replay keeps the player in shot in both lanes, and respects
   });
   const camera=new T.PerspectiveCamera(),normal={position:new T.Vector3(),look:new T.Vector3(),fov:47};
   const car={heading:0,x:0,y:0,z:portHouseMetres,progress:portHouseMetres/c.length};
-  for(const aspect of [320/694,440/956,1,16/9]){
+  for(const aspect of [320/694,440/956,1,16/9,844/390]){
     for(const x of [-7,-5,0,5,7]){
       const p={...car,x};
       for(let z=44;z<99;z+=.5){
@@ -73,6 +73,17 @@ test('the waterfront replay keeps the player in shot in both lanes, and respects
         camera.lookAt(look);camera.updateProjectionMatrix();camera.updateMatrixWorld();
         const point=new T.Vector3(x,.72,z).project(camera);
         assert.ok(Math.max(Math.abs(point.x),Math.abs(point.y))<.63&&point.z<1);
+        if(Math.abs(z-portHouseMetres)<.8){
+          const boats=root.getObjectByName('pollenca-caiacs').geometry.attributes.position;
+          const v=new T.Vector3();
+          for(let i=0;i<boats.count;i++){
+            v.fromBufferAttribute(boats,i).project(camera);
+            assert.ok(Math.abs(v.x)<.96&&v.z<1,'bow outside phone viewport');
+            assert.ok(.5-.5*v.y<(aspect>1.5?.79:.87),'bow behind replay controls');
+          }
+          const parapet=v.set(9.65,11.9,portHouseMetres).project(camera);
+          assert.ok(.5-.5*parapet.y>.1,'parapet hidden under the replay title');
+        }
         const ray=new T.Raycaster(position,new T.Vector3(x,.72,z).sub(position).normalize(),.01,position.distanceTo(new T.Vector3(x,.72,z)));
         assert.equal(ray.intersectObject(root.getObjectByName('formentor-port-palm'),false).length,0);
       }
@@ -108,6 +119,24 @@ test('outlying hulls intersect the bay at every scale with a contact patch in th
   }
   assert.equal(centres.length,48);
   assert.equal(hits,centres.length);
+});
+
+test('bathers and buoys share the harbour contact pass above the swash',()=>{
+  const water=root.getObjectByName('pollenca-contacte');
+  const swash=root.getObjectByName('pollenca-orilla');
+  assert.ok(water.renderOrder>swash.renderOrder);
+  assert.equal(water.material.uniforms.portClock,u.skogTime);
+  const {basis,position,edge}=water.geometry.attributes;
+  let contacts=0;
+  for(let i=0;i<position.count;i+=4){
+    if(basis.getZ(i)>=0)continue;
+    const z=(position.getZ(i)+position.getZ(i+2))*.5;
+    const x=(position.getX(i)+position.getX(i+2))*.5;
+    assert.ok(z>=49&&z<198&&x< -30);
+    assert.ok(edge.getZ(i)>.2&&edge.getZ(i)<.7);
+    contacts++;
+  }
+  assert.equal(contacts,11+24);
 });
 
 test('the port batches leave the climbing sector and restore their visibility on replay',()=>{
