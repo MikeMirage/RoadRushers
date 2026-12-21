@@ -56,6 +56,9 @@ test('the duel previews both models and carries the choice through the gift, cup
     assert.match(duel,new RegExp('rw-rival"[^]*?--body-mask:url\\([^)]*/'+rival+'-\\d+-mask.webp'));
     assert.match(duel,new RegExp('grid-paint"[^]*?<img src="[^"]*/'+rival+'-\\d+.webp'));
     assert.match(duel,new RegExp('rw-car" src="[^"]*/'+model+'-0-meta.webp'));
+    assert.match(duel,new RegExp('hidden alt="" src="[^"]*/'+rival+'-0-meta.webp" decoding="async" fetchpriority="low"'));
+    assert.equal(duel.match(/fetchpriority="high"/g)?.length,1);
+    assert.doesNotMatch(render('grid',loan),/fetchpriority="low"/);
     assert.ok(duel.includes('data-welcome="'+carId+'" aria-pressed="true"'));
     assert.ok(duel.includes('data-welcome="'+rivalId+'" aria-pressed="false"'));
     assert.ok(duel.includes('Correr con '+carName));

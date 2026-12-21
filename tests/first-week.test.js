@@ -10,7 +10,7 @@ import {League,LEAGUE_KEY} from '../src/league.js';
 import {welcomeAction,welcomeView} from '../src/rally-welcome.js';
 import {renderRallyWelcome} from '../src/rally-welcome-ui.js';
 import {driverPlan,freeGrid} from '../src/driver-journey.js';
-import {renderDriverHome,prizeHeading,prizeActions} from '../src/driver-home.js';
+import {renderDriverHome,prizeHeading,prizeActions,earnedUpgrade} from '../src/driver-home.js';
 import {finishPrize} from '../src/league-ui.js';
 import {routeStage,weekRace,prepareWeekRace} from '../src/first-week.js';
 import {collectionFinishes} from '../src/economy-config.js';
@@ -318,6 +318,56 @@ test('only an affordable upgrade is suggested and testing it costs nothing',()=>
   assert.equal(a.debit,0);assert.equal(a.vehicleId,'borough');
   finish(l,a);
   assert.equal(l.state.firstWeek.testCar,null);
+});
+
+test('the daily finish can fund a part using cards already earned, without a second purchase prompt',()=>{
+  for(const starter of ['fairwind','borough']){
+    const {league:l,advance}=profile(starter);
+    const car=starter==='fairwind'?'borough':'fairwind';
+    free(l,2);l.unlock(car);free(l,3);
+    l.transaction(s=>{s.focus=car;s.cards[car]=10;s.credits=60;s.firstWeek.losses=2;});
+    advance();
+    assert.equal(driverPlan(l).ref,'today');
+    const receipt=finish(l,beginWeek(l,'today'),4);
+    assert.equal(receipt.net,180);
+    assert.equal(receipt.balanceAfter,240);
+    assert.equal(l.state.cards[car],12);
+    const snapshot=structuredClone(l.state),m=driverPlan(l);
+    const offer=earnedUpgrade(l,m,receipt);
+    assert.equal(offer.car,car);
+    assert.equal(offer.cards,8);
+    assert.equal(offer.cost,200);
+    const panel=finishPrize(l,receipt,offer);
+    assert.equal(panel.shopInCard,true);
+    const controls=panel.body+prizeActions(l,m,receipt,panel.shopInCard?null:offer);
+    assert.equal(controls.match(/data-week-shop/g)?.length,1);
+    assert.ok(controls.includes('data-week-shop="'+car+'"'));
+    assert.match(controls,/data-week-home/);
+    assert.deepEqual(l.state,snapshot);
+    const repeat=finish(l,beginWeek(l,'sprint'),4);
+    assert.equal(earnedUpgrade(l,driverPlan(l),repeat),null);
+    assert.ok(driverPlan(l).week.options.some(o=>o.id==='shop'));
+  }
+});
+
+test('net prize counts once and an entry refund never looks like a new upgrade',()=>{
+  const {league:l}=profile();
+  free(l,2);l.unlock('borough');free(l,3);
+  l.transaction(s=>{s.credits=200;s.cards.borough=10;s.focus='borough';});
+  const race=l.begin('duel-club','borough'),tie=result(race,1);
+  tie.racers[1].finishTime=tie.racers[0].finishTime;
+  const r=l.settle(race.id,tie);
+  assert.equal(r.net,0);
+  assert.equal(r.balanceAfter,200);
+  assert.equal(earnedUpgrade(l,driverPlan(l),r),null);
+  l.transaction(s=>{s.credits=120;});
+  const exact=finish(l,beginWeek(l,'sprint'),4);
+  assert.equal(exact.balanceAfter,200);
+  const offer=earnedUpgrade(l,driverPlan(l),exact);
+  assert.equal(offer.car,'borough');
+  l.fitComponent('borough',0,1);
+  assert.equal(l.state.credits,0);
+  assert.equal(earnedUpgrade(l,driverPlan(l),exact),null);
 });
 
 test('D1–D7 invitation rotation, missed days, resets and return measurements',()=>{

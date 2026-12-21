@@ -361,6 +361,26 @@ body .pilot-dialog .pit-award .prize-model{position:absolute;left:1%;top:5%;widt
 body .pilot-dialog .pit-award>div:first-of-type{flex-wrap:wrap;gap:2px 8px}
 body .pilot-dialog .pit-award progress{height:10px;margin-block:6px}
 body .pilot-dialog .pit-award>div:last-child{font-size:12px}
+/* Keep the card balance distinct from the workshop quote. */
+body .pilot-dialog .pilot-opening .pit-award:has(>button[data-week-shop]){
+ display:grid;grid-template-columns:23% minmax(0,1fr);align-items:center;gap:3px 8px;
+ padding:7px 8px 8px;border-color:#489acd
+}
+body .pilot-dialog .pit-award:has(>button[data-week-shop]) .prize-model{
+ position:static;grid-row:span 2;width:100%;height:clamp(42px,6dvh,62px)
+}
+.pit-award .award-balance{font:650 13px/1.2 'DM Sans',sans-serif;color:#cee5ff;white-space:nowrap}
+.pit-award .award-balance .car-meter{flex:1;margin:0;height:12px}
+body .pilot-dialog .pit-award button[data-week-shop]{
+ grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center;
+ padding:4px 6px 4px 10px;min-height:44px;border:1px solid #66caff;border-radius:7px;
+ background:linear-gradient(105deg,#075990,#072246);color:white;
+ text-align:left;font:750 15px/1 'DM Sans',sans-serif
+}
+.pit-award button[data-week-shop] small{display:block;color:#b0f1ff;font:700 12px/1.1 'DM Sans',sans-serif}
+.pit-award button[data-week-shop] strong{font:italic 800 clamp(18px,5vw,22px)/1 'Barlow Condensed',sans-serif}
+.pit-award button[data-week-shop] .club-icon{width:17px;height:17px}
+.pit-award button[data-week-shop]:focus-visible{outline:2px solid white;outline-offset:2px}
 body .pilot-dialog .meta-actions{margin-top:10px}
 #club-setup.is-briefing .race-setup-header [data-play-action="close-setup"]{display:none}
 #playground-hub .pit-modes .pit-launch{

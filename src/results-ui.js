@@ -104,7 +104,8 @@ function timesPanel(r){
 }
 function rankingPanel(r){
   const totalAvailable=r.context.mode==='race'&&r.complete,metric=totalAvailable?r.metric:'lap';
-  const controls=`<div class="report-ranking-heading"><h3>Referencias de pilotos IA</h3><span>PROVISIONAL · ESTIMACIÓN IA</span></div><p class="report-note">50 referencias ficticias calculadas con pilotos IA en pista libre. No hay resultados de jugadores reales ni conexión a un ranking online.</p><div class="report-metrics" role="group" aria-label="Métrica del ranking"><button data-results-metric="lap" aria-pressed="${metric==='lap'}">Mejor vuelta</button><button data-results-metric="total" ${totalAvailable?'':'disabled'} aria-pressed="${metric==='total'}">Carrera · ${r.context.laps||r.lapTimes.length} vueltas</button></div>`;
+  const laps=r.context.laps||r.lapTimes.length;
+  const controls=`<div class="report-ranking-heading"><h3>Referencias de pilotos IA</h3><span>PROVISIONAL · ESTIMACIÓN IA</span></div><p class="report-note">50 referencias ficticias calculadas con pilotos IA en pista libre. No hay resultados de jugadores reales ni conexión a un ranking online.</p><div class="report-metrics" role="group" aria-label="Métrica del ranking"><button data-results-metric="lap" aria-pressed="${metric==='lap'}">Mejor vuelta</button><button data-results-metric="total" ${totalAvailable?'':'disabled'} aria-pressed="${metric==='total'}">Carrera · ${laps} ${laps===1?'vuelta':'vueltas'}</button></div>`;
   if(r.leaderboard.status==='loading')return `${controls}<p class="report-ranking-status" role="status">Calculando referencias con la IA del juego…</p>`;
   if(r.leaderboard.status==='error')return `${controls}<p class="report-note" role="status">${esc(r.leaderboard.error)}</p><button class="report-reload" data-results-reload>Volver a calcular</button>`;
   const score=metric==='total'?r.personalTotal:r.personalBest,ranking=estimatedStanding(r.leaderboard.entries,metric,score);

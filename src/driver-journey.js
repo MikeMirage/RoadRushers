@@ -169,7 +169,7 @@ function workshopChoice(league){
     if(index>=parts.length)continue;
     const offer=partOffer(s,id,index,1,UPGRADE_COSTS[vehiclePowerClass(model(id))]);
     if(offer.installed||offer.required||offer.cost>s.credits||offer.cards>(s.cards[id]||0))continue;
-    return {id:'shop',car:id,label:'Ver '+parts[index].name.toLowerCase(),icon:'upgrade',cards:offer.cards,
+    return {id:'shop',car:id,label:'Ver '+parts[index].name.toLowerCase(),icon:'upgrade',cards:offer.cards,cost:offer.cost,
       hint:offer.cards+' cartas · '+offer.cost+' CR'};
   }
 }

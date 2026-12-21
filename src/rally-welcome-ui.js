@@ -200,6 +200,7 @@ export function renderRallyWelcome(vm){
         ${celebration?'<i class="rw-confetti" aria-hidden="true"></i>':''}
         ${opponent?roster||opponent:''}
         <img class="rw-car" src="${renderCar(car)}" alt="${roster?carName+(loan?' · Préstamo':''):''}" fetchpriority="high">
+        ${step==='duel'&&vm.choices?.includes(vm.rivalId)?`<img hidden alt="" src="${renderCar(vm.rivalId)}" decoding="async" fetchpriority="low">`:''}
         ${opponent?'':roster||`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
         ${vm.showProfile&&step!=='upgrade'?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
       </div>

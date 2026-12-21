@@ -110,7 +110,7 @@ import './club-hub.css';
 import './driver-home.css';
 import './club-motion.css';
 import {mountCarCollection,updateCarChoice} from './race-setup-ui.js';
-import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeHeading,prizeActions} from './driver-home.js';
+import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeHeading,prizeActions,earnedUpgrade} from './driver-home.js';
 import {weekRace,prepareWeekRace} from './first-week.js';
 import {modelName,nextDrive,driverPlan,pilotLeague,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
 import {animateReward,animateCurrencies} from './club-motion.js';
@@ -450,10 +450,14 @@ function openPilot(content,{before=league.state.credits,kind='today'}={}){
       dismissPilot();prepareQuick(null,false,invitation);
     }
     if(b.hasAttribute('data-prize-result')){dismissPilot();return;}
-    if(b.matches('[data-week-home],[data-week-final],[data-week-shop]')){
+    if(b.hasAttribute('data-week-shop')){
+      const offer=earnedUpgrade(league,driverPlan(league,readJourney().journey),activeReport?.leagueReceipt);
+      if(state==='finished'&&offer&&offer.car===b.dataset.weekShop)await openGarage(offer.car,'prize','next');
+      return;
+    }
+    if(b.matches('[data-week-home],[data-week-final]')){
       dismissPilot();navigateJourney('career');
       if(b.hasAttribute('data-week-final'))await runWeekAction('final');
-      if(b.hasAttribute('data-week-shop'))await runWeekAction('shop');
       return;
     }
     if(b.hasAttribute('data-prize-next')){dismissPilot();navigateJourney('career');void runRecommended();}
@@ -534,8 +538,8 @@ function collectCurrency(root,source,receipt){
     sound:kind=>audio.ui(kind),reduced:!league.state.animations
   });
 }
-function presentPrize(d,r,kind){
-  const reduced=!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function presentPrize(d,r,kind,resume=false){
+  const reduced=resume||!league.state.animations||matchMedia('(prefers-reduced-motion: reduce)').matches;
   const credits=Math.max(0,r.credits||0),cards=(r.cards||[]).reduce((sum,c)=>sum+c.count,0);
   const first=league.state.validFinishes===1&&r.eventId==='quick';
   const tied=!!r.eventId&&league.event(r.eventId)?.kind==='duel'&&r.rank===null;
@@ -610,7 +614,7 @@ async function runRecommended(){
   if(m.kind==='event'||m.kind==='duel'){prepareLeague(m.ref);return;}
   prepareQuick();
 }
-function showClubPrize(r){
+function showClubPrize(r,resume=false){
   if(!r||r.qualifying||r.eligible===false&&!r.final)return;
   if(r.type==='vehicle_upgraded'&&r.vehicleId==='coda'&&r.level===2){
     const offer=nextDrive(league).ref==='duel-club'&&!league.state.run;
@@ -628,7 +632,8 @@ function showClubPrize(r){
     if(r.type==='vehicle_upgraded')displayUpgrade(celebration.dialog,r);
     return;
   }
-  const m=driverPlan(league,readJourney().journey),p=finishPrize(league,r);
+  const m=driverPlan(league,readJourney().journey),offer=earnedUpgrade(league,m,r);
+  const p=finishPrize(league,r,offer);
   const reached=LEAGUES.find(l=>r.leagues?.includes(l.id));
   const title=reached?'¡Liga '+reached.name+' abierta!':p.title;
   const art=r.leagues?.length||r.rank===1||r.position===1||r.license;
@@ -639,11 +644,12 @@ function showClubPrize(r){
     ${r.eventBonus?'<p>Incluye +'+r.eventBonus+' CR de la invitación.</p>':''}
     ${r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes===1?'<p class="award-source">Incluye 4 cartas de bienvenida</p>':
       r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes%5===0?'<p class="award-source">Incluye 4 cartas de la caja de paddock</p>':''}
-    ${prizeActions(league,m,r)}
-  </div>`,{kind:'race',before:r.balanceAfter-r.credits});
+    ${prizeActions(league,m,r,p.shopInCard?null:offer)}
+  </div>`,{kind:'race',before:resume?r.balanceAfter:r.balanceAfter-r.credits});
   if(!art)d.querySelector('[data-prize-art]').style.height='68px';
   d.dataset.place=String(r.rank||r.position||'');
-  presentPrize(d,r,reached?'league':art?'cup':'coin');
+  presentPrize(d,r,reached?'league':art?'cup':'coin',resume);
+  if(resume)d.querySelector('[data-week-shop]')?.focus();
 }
 // Cards, daily gifts and league trophies all deliver a car through the same
 // film. Keep the original receipt for the reward summary and the ledger.
@@ -1703,8 +1709,13 @@ async function mountHomeGarage(){
 async function openGarage(inspectId,context,upgrade=false) {
   if (!world || state === 'loading') return;
   if (fullGarage()||garageLoading) return;
+  const award=context==='prize'?pilotDialog:null;
   garageLoading=true;
   try{await getGarage();}catch{toast('No se ha podido abrir el garaje.');return;}finally{garageLoading=false;}
+  if(award){
+    if(pilotDialog!==award||!award.open||state!=='finished')return;
+    dismissPilot();
+  }
   garageContext=context||(state==='hub'?'hub':'session');shop=null;
   const developer=garageContext==='developer';
   if(developer)garage.page=null; // Rebuild cached models using the test fitment.
@@ -1732,6 +1743,11 @@ async function openGarage(inspectId,context,upgrade=false) {
           const id=garage.selectedId;
           closeGarage();
           closeDeveloperCollection(id);
+        }else if(award){
+          const installed=host.dataset.changed;
+          closeGarage();
+          if(installed)navigateJourney('career');
+          else showClubPrize(activeReport?.leagueReceipt,true);
         }else if(garageContext==='session'&&league.owns(garage.selectedId))selectVehicle(garage.selectedId);
         else closeGarage();
       },
@@ -1760,7 +1776,10 @@ async function openGarage(inspectId,context,upgrade=false) {
     if(upgrade==='skin')shop.skins();else if(upgrade==='next'||upgrade===true)shop.nextUpgrade();else if(upgrade)shop.upgrades();
     updateInputPrompts();syncNavigation();
   }catch(error){
-    if(stage.isConnected){console.error(error);toast('No se ha podido cargar el coche del garaje.');closeGarage();}
+    if(stage.isConnected){
+      console.error(error);toast('No se ha podido cargar el coche del garaje.');closeGarage();
+      if(award&&state==='finished')showClubPrize(activeReport?.leagueReceipt,true);
+    }
   }
 }
 
@@ -2123,6 +2142,14 @@ function resultDetails(open){
   activeReport.details=open;
   paintResult(true);
   $('result-content').querySelector(open?'h2':'[data-result=details]')?.focus({preventScroll:true});
+}
+function showResultPanel(control){
+  paintResult(true);
+  const report=$('result-content'),tabs=report.querySelector('.report-tabs');
+  // Scroll only the report. The header and prize can use the entire phone
+  // viewport above the fixed actions, leaving no visible rows on a tab change.
+  if(tabs)report.scrollTop=tabs.getBoundingClientRect().top-report.getBoundingClientRect().top;
+  report.querySelector(control)?.focus({preventScroll:true});
 }
 function nextRaceAction(receipt){
   if(leagueAttempt?.welcome){
@@ -2763,9 +2790,9 @@ function setupInput(){
     }
     if(!activeReport)return;
     const tab=e.target.closest('[data-results-tab]')?.dataset.resultsTab,metric=e.target.closest('[data-results-metric]')?.dataset.resultsMetric;
-    if(['times','ranking','field'].includes(tab)){activeReport.tab=tab;paintResult(true);$('result-content').querySelector(`[data-results-tab="${tab}"]`).focus({preventScroll:true});}
-    if(['lap','total'].includes(metric)){activeReport.metric=metric;paintResult(true);$('result-content').querySelector(`[data-results-metric="${metric}"]`).focus({preventScroll:true});}
-    if(e.target.closest('[data-results-reload]')){calculateRanking(activeReport);paintResult(true);}
+    if(['times','ranking','field'].includes(tab)){activeReport.tab=tab;showResultPanel(`[data-results-tab="${tab}"]`);}
+    if(['lap','total'].includes(metric)){activeReport.metric=metric;showResultPanel(`[data-results-metric="${metric}"]`);}
+    if(e.target.closest('[data-results-reload]')){calculateRanking(activeReport);showResultPanel('[data-results-tab="ranking"]');}
     const action=e.target.closest('[data-result]')?.dataset.result;
     if(action==='details'||action==='summary'){resultDetails(action==='details');return;}
     if(action==='toggle'&&film?.mode==='backdrop'){

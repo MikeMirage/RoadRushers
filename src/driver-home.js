@@ -277,7 +277,20 @@ export function prizeHeading(receipt,title,report){
     </button>`:''}`;
 }
 
-export function prizeActions(league,m,r){
+// The home screen lists affordable parts. At the finish only call attention
+// to a part that just became affordable, accounting for an entry refund.
+export function earnedUpgrade(league,m,r){
+  const shop=m.week?.options.find(o=>o.id==='shop');
+  if(!r||!shop||m.second||r.final||activeEntries(league).some(run=>run.vehicleId===shop.car))return null;
+  const {car,cards,cost}=shop,s=league.state;
+  if(!league.owns(car)||s.credits<cost||(s.cards[car]||0)<cards)return null;
+  const gained=(r.cards||[]).reduce((sum,c)=>c.id===car?sum+c.count:sum,0);
+  const newCards=s.cards[car]-gained<cards;
+  const newCredits=r.balanceAfter>=cost&&r.balanceAfter-r.net<cost;
+  return newCards||newCredits?shop:null;
+}
+
+export function prizeActions(league,m,r,shop=earnedUpgrade(league,m,r)){
   if(m.second)return launch('Desbloquear '+m.title,'data-collect-car="'+esc(m.ref)+'"');
   if(m.kind==='unlock'&&m.ref==='borough')
     return launch('Desbloquear gratis','data-collect-car="borough"');
@@ -288,10 +301,7 @@ export function prizeActions(league,m,r){
   const garage=motorCard(league,{primary:training,showMeter:!same});
   if(training)return garage+secondary('Ver Liga Club','data-club-pass');
   if(r.final)return launch('Ver mi ruta','data-week-home')+secondary('Repetir la final','data-week-final');
-  const shop=m.week?.options.find(o=>o.id==='shop');
-  const gained=shop&&r.cards?.filter(c=>c.id===shop.car).reduce((n,c)=>n+c.count,0);
-  const ready=shop&&gained&&league.state.cards[shop.car]-gained<shop.cards;
-  const detour=ready?secondary(esc(shop.label)+' · '+esc(shop.hint),'data-week-shop'):
+  const detour=shop?secondary(esc(shop.label)+' · '+esc(modelName(shop.car))+' · '+esc(shop.hint),'data-week-shop="'+esc(shop.car)+'"'):
     m.week?secondary('Ver mi ruta','data-week-home'):'';
   const tomorrow=r.eventBonus&&m.week?.tomorrow?'<p class="pilot-upnext">Mañana · '+esc(m.week.tomorrow)+'</p>':'';
   if(m.kind==='week')return '<p class="pilot-upnext">'+esc(m.title)+' · '+esc(m.reward)+'</p>'+
