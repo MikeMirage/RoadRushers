@@ -64,13 +64,15 @@ function dispose(){
   material.dispose();plane.geometry.dispose();
   old.dispose();old.forceContextLoss();
 }
+// More travel near neutral without reaching the stops before +/-7.5 degrees.
+const depth=v=>v*(1.4-.4*v*v);
 // Move only the visible layers. Keep the hit targets and meter track fixed.
 function project(card){
   const style=card.closest('[data-foil]')?.style;
   if(!style)return;
   const {x,y}=uniforms.tilt.value;
-  style.setProperty('--tilt-x',x.toFixed(3));
-  style.setProperty('--tilt-y',y.toFixed(3));
+  style.setProperty('--tilt-x',depth(x).toFixed(3));
+  style.setProperty('--tilt-y',depth(y).toFixed(3));
 }
 function fallback(){
   failed=true;stop();dispose();
