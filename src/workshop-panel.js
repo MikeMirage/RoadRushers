@@ -1,7 +1,7 @@
 import { options, palette, validateKit, installation } from '../studio/p2/fitment.js';
 import { allowsPart } from '../studio/p2/power.js';
 import { skins } from '../studio/p2/liveries.js';
-import { visorModes, visorText } from '../studio/p2/windscreen.js';
+import { visorModes, visorText, visorExtras } from '../studio/p2/windscreen.js';
 import { escapeTeamName } from './team-liveries.js';
 import { plateInput } from '../studio/p2/plate.js';
 import { catalogSlot } from './catalog-slot.js';
@@ -16,10 +16,11 @@ const groups=(model,id)=>[
     ['engine','Motor'],['turbo','Turbo'],['exhaust','Escape'],['flame','Llamarada']
   ].filter(([key])=>allowsPart(model,key,id))],
   ['Matrícula', [['plateStyle','Estilo'],['plate','Matrícula']]],
-  ['Parasol', [['visorMode','Mostrar'],['visorPilot','Piloto'],['visorTeam','Escudería']]]
+  ['Parasol', [['visorMode','Mostrar'],['visorPilot','Piloto'],['visorTeam','Escudería'],['visorExtras','']]]
 ];
 
 function partControl(kit,[key,name]){
+  if(key==='visorExtras')return visorExtras(kit,'data-kit');
   if(key==='visorPilot'||key==='visorTeam'){
     const flag=key==='visorPilot'?1:2;
     const fallback=visorText({visorMode:flag})[0];
@@ -218,7 +219,7 @@ export function bindWorkshop(panel,garage,onSaved){
   });
   editor.addEventListener('change',event=>{
     const field=event.target;
-    if(field.dataset.kit)preview(field.dataset.kit,field.tagName==='SELECT'?Number(field.value):field.value);
+    if(field.dataset.kit)preview(field.dataset.kit,field.tagName==='SELECT'&&field.dataset.kit!=='visorBadge'?Number(field.value):field.value);
   });
   editor.addEventListener('keydown',event=>{
     if(event.key==='Enter'&&event.target.type==='text'){event.preventDefault();event.target.blur();}

@@ -272,3 +272,16 @@ test('Silver PRL-ART switches and restores the original setup without charging',
   }
   assert.throws(()=>quote('art',1,'coda'));
 });
+
+test('personal windscreen is free and isolated from equipment, wallet and art',async t=>{
+  const {league,quote}=profile(t),id='fairwind';
+  league.transaction(s=>{s.owned.push(id);s.cards[id]=8;});
+  await installPart(league,quote('art',1,id));
+  const before=resolveWorkshopKit(id),credits=league.state.credits;
+  const settings={visorMode:1,visorPilot:'Miquel',visorBadge:'Toro',visorBand:'#101010',visorInk:'#eeeeee',visorAccent:'#ff9933'};
+  await installPart(league,quote('visor',{...settings,turbo:3,art:2},id));
+  assert.deepEqual(resolveWorkshopKit(id),{...before,...settings});
+  assert.equal(league.state.credits,credits);
+  assert.equal(league.state.cards[id],8);
+  assert.equal(quote('visor',settings,id).applied,true);
+});

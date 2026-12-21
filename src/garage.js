@@ -575,6 +575,7 @@ export class GarageView {
     const view=this.section?.key===key?this.section.view:{
       differential:[125,9,1.56,[0,c.radius,c.rear]],
       gearbox:[66,12,1.56,[c.axle,.43,.27]],
+      visor:[3,17,1.88,[0,c.h-.14,c.id==='titan'?1.49:.36]],
       wash:[35,28,.792,[0,c.h*.47,0]],
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
       plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],

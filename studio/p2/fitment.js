@@ -7,7 +7,7 @@ import {partLabels,installParts} from './parts.js'
 import {powerLabels,installPower,allowsPart} from './power.js'
 
 import {fitPlate,mountPlate,plateStyles,registration} from './plate.js'
-import {fitVisor,mountVisor,visorSettings} from './windscreen.js'
+import {fitVisor,mountVisor,visorSettings,visorEnabled} from './windscreen.js'
 import {flanks,inscription,fitLettering,mountLettering} from './sidewall.js'
 
 export const options={...partLabels,plateStyle:plateStyles,lettering:flanks,...powerLabels}
@@ -123,8 +123,8 @@ export function customCar(id,kit,{service=true}={}){
   if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
   const art=id==='s15'&&[1,2].includes(kit.art)?kit.art:0
   const savedKit=kit
-  const fitted=art?{...validateKit(id,{}),bodykit:0,rims:art===1?2:1,tires:2,wing:art===2?2:0,flame:kit.flame}:kit
-  const model=buildCar(id,{service,bodykit:art?3:kit.bodykit,solar:!art&&!!kit.visorMode,prepare(car){
+  const fitted=art?{...validateKit(id,{}),...visorSettings(kit),bodykit:0,rims:art===1?2:1,tires:2,wing:art===2?2:0,flame:kit.flame}:kit
+  const model=buildCar(id,{service,bodykit:art?3:kit.bodykit,solar:visorEnabled(fitted),prepare(car){
     const kit=fitted
     const skin=findSkin(id,kit)
     if(skin)clearVinyl(car)

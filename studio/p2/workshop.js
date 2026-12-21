@@ -2,7 +2,7 @@ import {skins,drawLivery} from './liveries.js'
 import {validateKit,options,findSkin,palette,installation,confirmInstallation,studioSlot,readKit} from './fitment.js'
 
 import {teamName} from '../../src/team-liveries.js'
-import {visorFields,visorModes,visorSettings,visorText} from './windscreen.js'
+import {visorFields,visorExtras,visorEnabled,visorModes,visorSettings,visorText} from './windscreen.js'
 import {inkColor,inscription} from './sidewall.js'
 import {plateInput,plateColors} from './plate.js'
 import {flameSwatches,allowsPart} from './power.js'
@@ -120,14 +120,22 @@ export function createShop({model,notify,edit,focus,rev,style,draw,team}){
         '<label class="customText">'+(plate?'Matrícula':'Flanco')+'<input id="markText" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="'+(plate?6:12)+'" placeholder="'+(plate?'ABC123':'De serie')+'"><output id="remaining"></output></label>':''
       const help=fire&&!kit.exhaust?'<p class="hint">Elige un color para montar el escape de titanio y probarlo.</p>':''
       const controls='<div class="rpm"><button id="rev">Dar gas</button><button data-build="stock">Quitar piezas</button></div>'
-      const names=visor&&tier?'<div class="visor-edit">'+
+      const names=visor?'<div class="visor-edit">'+
         [['visorPilot','Piloto',1],['visorTeam','Escudería',2]].filter(([,label,flag])=>tier&flag).map(([k,label])=>
           '<label class="customText">'+label+'<input data-visor="'+k+'" type="text" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>').join('')+
-        '<p>Deja el campo vacío para usar el nombre del perfil.</p></div>':''
+        visorExtras(kit,'data-visor-style')+'<p>Deja el campo vacío para usar el nombre del perfil.</p></div>':''
       rack.innerHTML='<div class="family">'+groupBar+'</div><div class="pieces'+(group==='Exterior'?' exterior':'')+'">'+choices+'</div>'+
         field+help+(fire?controls:'')+'<div class="variants'+(fire?' flames':visor?' visor-options':'')+'">'+list+'</div>'+
         names+(fire?'':controls)+'<small>KITS COMPLETOS</small><div class="bundles">'+presets+'</div><p>Las piezas cambian el aspecto. Todos compiten en igualdad de condiciones.</p>'
       if(names){
+        for(const field of rack.querySelectorAll('[data-visor-style]')){
+          field.oninput=()=>{
+            const next={...kit,[field.dataset.visorStyle]:field.value}
+            if(visorEnabled(next)!==visorEnabled(kit)){edit(next);return}
+            Object.assign(kit,visorSettings(next))
+            car.printVisor?.();updatePit();draw()
+          }
+        }
         const fromProfile=visorText({visorMode:3})
         for(const input of rack.querySelectorAll('[data-visor]')){
           const k=input.dataset.visor

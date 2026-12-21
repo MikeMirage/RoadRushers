@@ -1,3 +1,4 @@
+import {visorSettings} from '../studio/p2/windscreen.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -282,7 +283,7 @@ function refitWheels(model,car,kit) {
 export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,previewKit}={}) {
   const slot=catalogSlot(vehicle.id),kit=previewKit?validateKit(slot.model,previewKit,slot.id):resolveWorkshopKit(slot.id);
   // Rivals may share a local player's model, never their personal inscription.
-  if(quality==='rival')Object.assign(kit,{visorMode:0,visorPilot:'',visorTeam:''});
+  if(quality==='rival')Object.assign(kit,visorSettings());
   const colors=palette(slot.model,kit);
   const car=customCar(slot.model,kit,{service:quality==='garage'});
   const {root,body,opt,wheels}=car;
