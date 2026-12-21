@@ -289,7 +289,7 @@ function vehicleCard(v,league,index,level) {
     : '';
   const locked=!g.owned&&!g.actionable;
   const surface=`<prl-car-foil aria-hidden="true" data-tone="${band.color}" data-order="${index}"></prl-car-foil>`;
-  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${band.color};--car-ink:url(#garage-ink-${band.min})" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}" aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
+  return `<${tagName} ${g.actionable?'':'type="button"'} class="pit-car${g.actionable?' is-ready':''}" style="--shine-delay:${(index%8)*.45}s;--car-tone:${band.color};--car-ink:url(#garage-ink-${band.min})" data-league-car="${v.id}" ${g.actionable?'data-charge-full':''} data-foil="${foil}"${g.owned?' data-owned':''} aria-label="${esc(carName(v.id))} · ${scoreLabel(level)} · ${counter}${locked?' · Bloqueado':''}${state?' · '+state:''}">
     <span class="pit-car-art"${!locked?'':' data-locked'}>${surface}${foilMark('class',band.name)}${foilMark('rating',level)}${style?'<em>Aura +'+style+' %</em>':''}${image(v.id,'',locked)}</span>
     <strong>${esc(carName(v.id))}</strong>
     <small class="${g.missing?'card-progress':'pit-inventory'}">${locked?garageIcon('lock',16):''}${garageIcon('card',18)}<span data-card-count>${g.missing?g.cards+'/'+g.need:counter}</span></small>
@@ -353,7 +353,7 @@ function garage(league,favorites,folds) {
       ${extras.map(k=>`<span data-pack-part="${k}">${packExtras[k]}</span>`).join('')}</div>`:''}
     <div class="pit-garage">
     <section>
-      <div class="pit-groups">${garageSections(VEHICLES,league,favorites,{ownedFirst:true,score:v=>points.get(v)}).map(s=>garageGroup(s,league,favorites,folds,points)).join('')}</div>
+      <div class="pit-groups">${garageSections(VEHICLES,league,favorites,{ownedFirst:true,favoriteShortcuts:true,score:v=>points.get(v)}).map(s=>garageGroup(s,league,favorites,folds,points)).join('')}</div>
       <details class="pit-info pit-paddock"><summary>Caja de paddock · ${s.validFinishes%5} / 5</summary>
       <small>${!s.claims.firstContract?'Primera carrera gratis · +6 cartas':'Carrera gratis · +2 cartas'}</small>
       <div class="pit-box"><span class="pit-box-icon">${clubIcon('garage')}</span>

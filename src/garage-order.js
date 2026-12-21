@@ -30,12 +30,17 @@ export function garageFavorites(storage){
   };
 }
 
-export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=false,score=()=>0}={}){
+export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=false,favoriteShortcuts=false,score=()=>0}={}){
   const names=ownedFirst?['Favoritos','Mis coches',...garageClasses]:['Favoritos',...garageClasses];
   const sections=new Map(names.map(name=>[name,[]]));
   const priority=id=>league.owns(id)?0:league.available(id)?1:2;
   for(const v of vehicles){
-    const group=favorites.has(v.id)?'Favoritos':ownedFirst&&league.owns(v.id)?'Mis coches':garageClass(v);
+    if(favorites.has(v.id)){
+      sections.get('Favoritos').push(v);
+      // Flat workshop and developer pickers still need one entry per vehicle.
+      if(!favoriteShortcuts)continue;
+    }
+    const group=ownedFirst&&league.owns(v.id)?'Mis coches':garageClass(v);
     sections.get(group).push(v);
   }
   return [...sections].filter(([,list])=>list.length).map(([name,list])=>({
