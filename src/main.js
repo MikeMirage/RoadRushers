@@ -1736,7 +1736,7 @@ async function openGarage(inspectId,context,upgrade=false) {
   try{
     await garage.mount(stage,selected,{presentation:'garage',allowedIds:VEHICLES.map(v=>v.id)});
     if(!stage.isConnected||!fullGarage())return;
-    applyGraphics();garage.setView('customize');
+    applyGraphics();
     shop=createShop(host,garage,developer?devWorkshop:league,{
       developer,guided:garageContext==='welcome',
       notify:toast,audio,favorites:favorites.saved,

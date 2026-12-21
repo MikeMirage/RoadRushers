@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {bindGarageLight,createHangar,garageLighting,garageNight} from '../studio/p2/hangar.js';
 import {washCycle} from './wash-effects.js';
 import {serviceOnModel,serviceFor,serviceCamera,isCompleteKit} from './team-service.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { VEHICLES, collectionPage } from './game-catalog.js';
@@ -13,6 +14,51 @@ import { buildVehicle, preloadVehicles,vehicleAvailable } from './vehicles.js';
 import { vehiclesOnPage } from './vehicle-catalog.js';
 import { disposeVehicle } from './vehicle-modeler.js';
 import { updateCustomization, setCustomWrapping } from './vehicle-customization.js';
+
+// The mirror sees the same car and orbit camera as the main pass. A small
+// render target softens the reflection without a second full-resolution view.
+function showroomFloor(){
+  const shader={...Reflector.ReflectorShader,fragmentShader:`
+    varying vec4 vUv;
+    uniform sampler2D tDiffuse;
+    void main(){
+      vec2 uv=vUv.xy/vUv.w;
+      vec2 d=vec2(.002,.005)*(1.-smoothstep(.04,.44,uv.y));
+      vec4 c=texture2D(tDiffuse,uv)*.4;
+      c+=.15*(texture2D(tDiffuse,uv+d)+texture2D(tDiffuse,uv-d)
+        +texture2D(tDiffuse,uv+vec2(d.x,-d.y))+texture2D(tDiffuse,uv+vec2(-d.x,d.y)));
+      gl_FragColor=vec4(c.rgb,.62*c.a*smoothstep(.09,.40,uv.y));
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`};
+  const mirror=new Reflector(new THREE.PlaneGeometry(50,50),{shader,textureWidth:512,textureHeight:512,multisample:0});
+  mirror.rotation.x=-Math.PI/2;
+  mirror.position.y=-.018;
+  mirror.material.transparent=true;
+  mirror.material.depthWrite=false;
+  mirror.renderOrder=-1;
+  return mirror;
+}
+
+// Fit only the visible bodywork between the wall emblem and the stat strip.
+// Project once at entry, then reuse those limits when the phone rotates.
+export function showroomFit(group,camera){
+  const point=new THREE.Vector3(),matrix=new THREE.Matrix4();
+  const projection=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  let width=0,above=0,below=0;
+  group.traverseVisible(o=>{
+    if(!o.isMesh||o.material.isShaderMaterial)return;
+    const positions=o.geometry.attributes.position;
+    matrix.multiplyMatrices(projection,o.matrixWorld);
+    for(let i=0;i<positions.count;i++){
+      point.fromBufferAttribute(positions,i).applyMatrix4(matrix);
+      width=Math.max(width,Math.abs(point.x)*camera.aspect);
+      above=Math.max(above,point.y);
+      below=Math.max(below,-point.y);
+    }
+  });
+  return aspect=>Math.min(2.5,.86*aspect/width,.30/above,.57/below);
+}
 
 // Neon spill and exhaust flames are camera-facing effects. Their bounds
 // would shrink the car on the turntable when a player mounts a new exhaust.
@@ -385,7 +431,7 @@ export class GarageView {
     await this.ensureModel(selectedId);if(this.host!==host||this.selectedId!==selectedId)return;
     this.positionLineup(true);this.resize();this.loadNeighbors();
   }
-  hide(){this.live?.close();this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
+  hide(){this.live?.close();this.cinema?.stop();this.finishService();this.cancelPreview();this.drawCar.release();this.mirror?.getRenderTarget().dispose();this.visible=false;this.controls.enabled=false;this.resizeObserver.disconnect();}
   setGraphics(policy){this.renderer.shadowMap.enabled=policy.shadowSize>0;}
   resize(){
     if(!this.host||!this.visible)return;
@@ -394,7 +440,14 @@ export class GarageView {
     // Rotating the phone or opening a panel must preserve the chosen angle.
     if(this.mode!=='customize'||!this.controls.enabled)this.setView(this.mode);
   }
-  setView(mode){
+  setView(mode,showroom=false){
+    this.showroom=showroom;
+    if(showroom&&!this.mirror){
+      this.mirror=showroomFloor();
+      this.scene.add(this.mirror);
+    }
+    if(this.mirror)this.mirror.visible=showroom;
+    this.controls.maxPolarAngle=showroom?1.52:Math.PI*.992;
     this.cinema?.stop();
     if(mode!=='customize'){this.live?.close();this.finishService();this.cancelPreview();}
     this.previewAngle=null;this.pieceView=null;this.previewRev=0;
@@ -406,17 +459,29 @@ export class GarageView {
     if(mode==='customize'){
       const model=this.modelData.get(this.selectedId);
       if(model)model.group.rotation.y=0;
-      this.dressCrew(model);
+      if(!showroom)this.dressCrew(model);
       frame.distance=THREE.MathUtils.clamp(frame.distance*.782,4.31,7.3);
       frame.target.set(-.12,.8,.09);
-      frame.position.setFromSphericalCoords(frame.distance,1.27,.65).add(frame.target);
+      if(showroom){
+        model.group.updateWorldMatrix(true,true);
+        coachworkBounds(model.group).getCenter(frame.target);
+        frame.target.y+=.15;
+        frame.distance=6.2;
+      }
+      frame.position.setFromSphericalCoords(frame.distance,showroom?1.37:1.27,.65).add(frame.target);
     }
     this.camera.position.copy(frame.position);this.controls.target.copy(frame.target);this.camera.lookAt(frame.target);
     this.controls.minDistance=mode==='customize'?2.7:frame.distance*.65;
     this.controls.maxDistance=mode==='customize'?8.1:frame.distance*2;
     this.controls.enabled=mode==='customize';this.controls.update();
+    if(showroom){
+      this.camera.zoom=1;
+      this.camera.updateProjectionMatrix();
+      this.camera.updateMatrixWorld();
+      this.showroomZoom=showroomFit(this.models.get(this.selectedId),this.camera);
+    }
     if(this.presentation==='garage')this.renderer.domElement.setAttribute('aria-label',this.controls.enabled?
-      'Taller 3D. Arrastra para girar y pellizca para acercarte.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
+      (showroom?'Exposición 3D':'Taller 3D')+'. Arrastra para girar y pellizca para acercarte.':'Estudio 3D. Desliza a izquierda o derecha para cambiar de coche.');
     this.renderer.domElement.style.touchAction=mode==='customize'?'none':'pan-y';
     for(const [id,display]of this.displays)display.visible=mode==='customize'?id===this.selectedId:this.presentation==='garage'||id===this.selectedId;
   }
@@ -504,7 +569,7 @@ export class GarageView {
     this.inspection.visible=this.mode==='customize'&&!this.film.active&&view.position.y<0;
     if(this.hangar){
       this.workshopTime=(this.workshopTime||0)+(this.reducedMotion?0:dt);
-      const enabled=this.mode==='customize'&&!this.inspection.visible;
+      const enabled=this.mode==='customize'&&!this.showroom&&!this.inspection.visible;
       const dark=enabled&&this.film.dark(this.night);
       const tail=dark||lap?car?.materials.Pilotos:null;
       if(this.nightTail!==tail){

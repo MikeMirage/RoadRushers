@@ -295,7 +295,7 @@ function vehicleCard(v,league,index,level) {
     <small class="${g.missing?'card-progress':'pit-inventory'}">${locked?garageIcon('lock',16):''}${garageIcon('card',18)}<span data-card-count>${g.missing?g.cards+'/'+g.need:counter}</span></small>
     ${g.need?carMeter('Cartas '+carName(v.id),g.cards,g.need):''}
     ${state&&!g.actionable?`<small class="pit-card-reason">${state}</small>`:''}
-    ${g.actionable?`<button type="button" class="pit-inspect" aria-label="Ver ${esc(carName(v.id))} en el taller · ${modelCards(g.cards)}"></button>
+    ${g.actionable?`<button type="button" class="pit-inspect" aria-label="Ver ${esc(carName(v.id))} ${g.owned?'en el taller':'en exposición'} · ${modelCards(g.cards)}"></button>
       <button type="button" class="pit-collect" aria-label="${install} · ${actionCost}" data-economy-${g.owned?'upgrade':'unlock'}="${v.id}">
       <span>${install}</span><em>${g.owned&&!g.price?'Gratis':partPrice(g.need,g.price,16)}</em></button>`:''}
   </${tagName}>`;
@@ -368,7 +368,7 @@ function carDetail(v,league) {
   const {owned,n,need,price,cards,missing,blocked,actionable,source}=g;
   const has=league.available(id), focused=id===s.focus;
   let prompt='',action='';
-  const workshop=btn('Taller',`data-league-inspect="${id}" aria-label="${owned?'Personalizar en garaje':'Ver en taller'}"`,false,'wrench');
+  const workshop=btn(owned?'Taller':'Exposición',`data-league-inspect="${id}" aria-label="${owned?'Personalizar en garaje':'Ver en exposición'}"`,false,'wrench');
   if(actionable)action=owned?btn(`Ver ${g.name} · ${g.quote}`,`data-economy-upgrade="${id}"`,true):btn('Desbloquear coche · Gratis',`data-economy-unlock="${id}"`,true);
   else if(owned&&n===5){
     prompt='Has abierto las cuatro familias. Tienes '+cards+' cartas de este modelo para el taller.';

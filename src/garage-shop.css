@@ -188,7 +188,6 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 .bay-unlock progress{min-width:0;flex:1;height:9px;accent-color:#31bcff}
 #garage-content[data-locked] .bay-actions strong{flex:1;text-align:center}
 #garage-content[data-locked] .bay-actions button[data-shop=unlock]{flex-grow:2}
-/* Dim the vehicle art only, never the progress readout or its controls. */
 @media(max-width:370px){
   .bay-grid,.bay-heading{gap:5px;padding-inline:7px}
   #garage-content .bay-heading h3{font-size:19px}
@@ -495,3 +494,28 @@ dialog.bay-ar-menu{margin:auto;padding:23px;text-align:left;background:linear-gr
 .bay-tracking button{width:auto;background:#081932cb;padding:6px 11px;pointer-events:auto;font-size:13px}
 .bay-tracking button:last-child{color:#d6ff63}
 #garage-content.live-bay.fitting .bay-tracking{display:none}
+
+/* A seamless sweep behind the transparent stage leaves the bodywork untouched. */
+.showroom-marque{display:none}
+#garage-content[data-showroom] .studio-showroom{
+  container-type:size;
+  background:
+    radial-gradient(ellipse 62% 13% at 50% 68%,#8293a35c,transparent 95%),
+    radial-gradient(ellipse 70% 46% at 50% 44%,#394350,#141923 62%,#080a10 100%)
+}
+#garage-content[data-showroom] .showroom-marque{
+  position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);
+  display:grid;justify-items:center;gap:1.5cqh;pointer-events:none;
+  color:#c1ccd8;filter:drop-shadow(0 0 12px #b6d9ff38);
+  font:700 min(4.2cqw,4cqh)/1 'DM Sans',sans-serif;letter-spacing:.38em;text-indent:.38em;text-transform:uppercase
+}
+.showroom-marque svg{width:min(24cqw,22cqh)}
+#garage-content[data-showroom] .studio-showroom:after{
+  background:linear-gradient(transparent 76%,#060912c9)
+}
+@container (max-height:390px) and (max-width:560px){
+  #garage-content[data-showroom] .showroom-marque{
+    left:auto;right:5%;top:6%;transform:none;font-size:min(3cqw,4cqh)
+  }
+  #garage-content[data-showroom] .showroom-marque svg{width:min(19cqw,19cqh)}
+}
