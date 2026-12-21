@@ -4,6 +4,7 @@ import {League,duelTrack,raceSeed} from '../src/league.js';
 import {gridPilots,gridScore,rivalLevel} from '../src/race-grid.js';
 import {RaceSession} from '../src/race.js';
 import {rivalPilots} from '../src/rival-identity.js';
+import {leagueById} from '../src/economy-config.js';
 import {normalizeTeam} from '../src/team-liveries.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {resolvePlayground} from '../src/playground.js';
@@ -23,6 +24,8 @@ test('a paid duel keeps its actual rival, slot, colour and car from the free pre
   const roster=gridPilots(prepared,s,options),rival=roster.find(p=>!p.isPlayer);
   assert.deepEqual(league.state,before);
   assert.notEqual(rival.name,'NOVA.7');
+  assert.equal(roster.find(p=>p.isPlayer).league,leagueById('club'));
+  assert.equal(rival.league,leagueById(rivalPilots.find(p=>p.name===rival.name).leagueId));
   const attempt=league.begin(e.id,'coda');
   assert.equal(attempt.seed,options.seed);
   const {vehicle,raceRules}=prepared.settings;
@@ -74,10 +77,25 @@ test('the regulation, loan, fitted parts and stock rematch determine points on t
   assert.equal(rivalLevel(v,'same-model',5,5,true),1);
 });
 
-test('every local pilot has a distinct name and a supported emblem',()=>{
+test('a pilot brings their league to the grid independently of XP and the event',()=>{
+  const l=new League(store(),{welcome:true});
+  welcomeAction(l,'fairwind');
+  const round=welcomeField(l,'duel'),prepared=prepareWelcome(round);
+  const grid=patch=>gridPilots(prepared,{...l.state,...patch},round);
+  const [beginner,original]=grid({xp:100000});
+  assert.equal(beginner.league,leagueById('club'));
+  const [returning,rematch]=grid({xp:0,opened:['forest','mediterranean','club']});
+  assert.equal(returning.league,leagueById('mediterranean'));
+  assert.equal(original.league,leagueById('club'));
+  assert.deepEqual(rematch,original);
+  assert.equal(grid({opened:[]})[0].league,null);
+});
+
+test('every local pilot has a distinct name, a real league and a supported emblem',()=>{
   const names=new Set(),symbols=new Set();
   for(const pilot of rivalPilots){
     names.add(pilot.name);
+    assert.ok(leagueById(pilot.leagueId),pilot.name);
     const symbol=normalizeTeam(pilot.team).symbol;
     assert.equal(symbol,pilot.team.symbol);
     symbols.add(symbol);
