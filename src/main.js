@@ -109,7 +109,7 @@ import './time-attack-debrief.css';
 import './club-hub.css';
 import './driver-home.css';
 import './club-motion.css';
-import {mountCarCollection,updateCarChoice} from './race-setup-ui.js';
+import {mountCarCollection,updateCarChoice,selectedRaceSpec} from './race-setup-ui.js';
 import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeHeading,prizeActions,earnedUpgrade} from './driver-home.js';
 import {weekRace,prepareWeekRace} from './first-week.js';
 import {modelName,nextDrive,driverPlan,pilotLeague,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
@@ -1403,7 +1403,11 @@ function showSetup(step='circuit',focus=true){
   }
   playgroundOptions.ownedVehicleIds=raceSetupVehicles().map(v=>v.id);
   const sheet=$('club-setup');if(!sheet)return;
-  sheet.outerHTML=renderRaceSetup(playgroundOptions,choices,{step:setupStep,ready:state!=='loading',all:testSetup,state:gridState()});
+  const event=eventPreparation&&league.event(eventPreparation.id);
+  const entered=event&&entryFor(league,event.id);
+  const rules={cap:event?.cap,level:entered?.level,loaner:event?.loaner,stock:event?.stock,quick:!event};
+  const grid=gridState();
+  sheet.outerHTML=renderRaceSetup(playgroundOptions,choices,{step:setupStep,ready:state!=='loading',all:testSetup,state:grid,rules});
   const setup=$('club-setup');
   if(testSetup)setup.querySelector('#club-setup-title').textContent='Carrera personalizada';
   for(const option of setup.querySelectorAll('[data-playground=theme] option'))option.textContent=option.value==='grass'?'Hierba':'Clásico';
@@ -1421,7 +1425,7 @@ function showSetup(step='circuit',focus=true){
   }
   if(!wasOpen||previousStep!==setupStep){$('club-setup').classList.add('animate-step');$('club-setup').style.setProperty('--step-offset',!wasOpen||SETUP_STEPS.indexOf(setupStep)>=SETUP_STEPS.indexOf(previousStep)?'12px':'-12px');}
   if(eventPreparation){
-    const e=league.event(eventPreparation.id),registered=entryFor(league,e.id),{fee,balanceAfter}=league.quote(e.id,playgroundOptions.vehicleId);
+    const e=event,registered=entered,{fee,balanceAfter}=league.quote(e.id,playgroundOptions.vehicleId);
     eventPreparation.fee=fee;
     if(e.kind==='challenge')setup.querySelector('#club-setup-title').textContent='Crono';
     for(const control of $('club-setup').querySelectorAll('[data-playground]'))if(control.dataset.playground!=='camera')control.disabled=true;
@@ -1450,13 +1454,10 @@ function showSetup(step='circuit',focus=true){
     setup.querySelector('[data-setup-next]').textContent='Correr el evento gratis';
   }
   if(!testSetup&&setupStep==='car'){
-    const event=eventPreparation&&league.event(eventPreparation.id);
     const progress=event?entryProgress(league,event):'';
-    const entered=event&&entryFor(league,event.id);
     const seed=raceSeed(league.state,event,entered);
-    const allowKit=!event||(!event.loaner&&playgroundOptions.mode==='race');
-    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit,gridState(),
-      {cap:event?.cap,level:entered?.level,loaner:event?.loaner,stock:event?.stock});
+    const allowKit=!event||playgroundOptions.mode==='race';
+    mountCarCollection(setup,playgroundOptions,league,progress,!wasOpen||previousStep!=='car',choices,seed,event?.kind==='duel',allowKit,grid,rules);
   }
   if(!testSetup){
     const previous=!eventPreparation&&!quickBriefing&&setupStep!=='circuit';
@@ -1524,7 +1525,8 @@ function chooseRaceCar(id){
   if(!testSetup)$('club-setup').querySelector('[data-setup-next]')?.focus({preventScroll:true});
 }
 function showRaceFacts(){
-  const panel=$('race-car-facts');panel.innerHTML=renderStudioPanel(playgroundOptions.vehicleId,'facts');panel.classList.remove('hidden');
+  const id=playgroundOptions.vehicleId,panel=$('race-car-facts');
+  panel.innerHTML=renderStudioPanel(id,'facts',selectedRaceSpec($('club-setup'),id));panel.classList.remove('hidden');
   panel.querySelectorAll('[data-studio-close-panel]').forEach(button=>button.dataset.raceCloseFacts='');
   for(const node of $('club-setup').querySelectorAll('.race-setup-header,.race-setup-progress,.setup-cars,.race-setup-footer'))node.inert=true;
   panel.querySelector('button').focus();
