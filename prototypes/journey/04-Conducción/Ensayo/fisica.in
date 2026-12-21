@@ -1,0 +1,80 @@
+<style>
+#bench{--warm:#ff977c;--line:#253b58}
+#bench[hidden],.old[hidden],[hidden]{display:none!important}
+#bench .sub{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 12px}
+#bench .sub button{flex-grow:1;font-size:14px;padding:8px 10px}
+#bench .sub button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+#bench .sub button:focus-visible, #car:focus-visible{outline:2px solid white;outline-offset:3px}
+#bench h2{margin:0}#bench .line{margin:20px 0 10px}#bench .line select{width:auto;font-size:13px;margin:0}
+#bench .brow{display:grid;grid-template-columns: minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:22px;border-top:1px solid var(--line);align-items:center;padding:11px 8px}
+#bench .brow small{font-size:12px;line-height:1.35;display:block;margin-top:3px;color:var(--mute)}
+#bench .brow strong{font-weight:500;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}
+#bench .brow.ref{background:#153455;border-top-color:#547391}
+#bench .brow.head{padding-top:12px;padding-bottom:8px;align-items:end;color:var(--blue);font-size:13px;border:0}
+#bench .brow>div+div,#bench .brow>span+span{text-align:right}
+#bench .brow.head span+span{font-size:14px}
+#bench .brow em{color:var(--mute);font:inherit;font-size:12px;margin-left:9px;white-space:nowrap;display:inline-block}
+#bench .brow .good{color:var(--lime)}#bench .brow .bad{color:var(--warm)}
+#bench .brow i{height:5px;margin:6px 0 1px;background:#1a2c46;display:block;position:relative;transform:skew(-14deg)}
+#bench .brow i::before{content:"";position:absolute;inset:0 auto 0 0;background:var(--fill,#7d9bbd);width:var(--w)}
+#bench .brow i::after{content:"";position:absolute;left:var(--ref);background:#fff;top:-2px;bottom:-2px;width:1px}
+#bench .reading{border-left:3px solid var(--blue);padding:10px 15px 11px;margin:12px 0 6px;background:#12243a;line-height:1.45;font-size:14px}
+#bench .reading strong{color:var(--lime)}
+#bench .label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13px}
+#bench .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);padding:1px}
+#bench .metrics div{background:#111e33;padding:12px 14px;font-size:13px;color:var(--mute)}
+#bench .metrics b{display:block;color:white;font-size:20px;font-weight:500;margin-top:4px;line-height:1.25}
+#bench .metrics b small{font-size:12px}
+#bench details{border-top:1px solid #334964;margin-top:20px;padding:13px 0;line-height:1.5;color:var(--mute);font-size:14px}
+#bench summary{cursor:pointer;color:var(--blue);font-size:15px}
+#bench a.play{color:var(--lime);font-size:13px;border-bottom:1px solid #92be49;display:inline-block;margin-top:4px}
+#bench .brow button{background:none;border:0;padding:0;text-align:left;color:var(--blue);font-size:inherit}
+#bench .tray{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+#bench .tray a{display:inline-block;padding:6px 0}
+#bench .tray a:last-child{margin-left:auto}
+#bench .note{margin:8px 0}
+.modeLink{display:block;font-size:13px;margin:10px 0}
+#bench details p{max-width:84ch}
+@media(max-width:670px){
+#bench .sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:13px}
+#bench .sub button{padding:9px 3px;font-size:12px}
+#bench .brow{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 4px}
+#bench .brow small{font-size:11px}
+#bench .brow em{display:block;font-size:11px;margin:2px 0 0}
+#bench .brow.head span+span{font-size:12px}#bench .brow.head{font-size:12px}
+#bench .metrics{grid-template-columns:1fr 1fr}
+#bench .metrics div{padding:8px 9px;font-size:12px}#bench .metrics b{font-size:17px}
+#bench .line select{order:initial;max-width:100%;font-size:12px;padding:8px 6px}#bench .line{margin-top:16px}
+#bench .reading{font-size:13px;padding:9px 10px}
+#bench h2{font-size:27px}
+#bench .label{font-size:12px}
+#bench .tray{gap:4px 14px}#bench .tray a:last-child{margin-left:0}
+#bench .brow a.play{font-size:12px}
+}
+</style>
+<section id="bench" hidden>
+<nav id="areas" class="sub" aria-label="Comparativas de física"></nav>
+<div class="line"><h2 id="focusTitle"></h2>
+<select id="ground" aria-label="Tipo de superficie" hidden></select>
+<select id="pair" aria-label="Medidas de aceleración y frenada" hidden>
+<option value="a50,b80">0–50 s · 80–0 m</option>
+<option value="a100,b100">0–100 s · 100–0 m</option>
+<option value="a80,s80">0–80 s · 80–0 s</option>
+<option value="a50,b50">0–50 s · 50–0 m</option>
+<option value="back,edge">35–80 s · 80–35 s</option>
+</select></div>
+<p class="note" id="basis"></p>
+<div id="measures" aria-live="polite"></div>
+<div class="reading" id="finding"></div>
+<div id="shortcuts" class="tray"></div>
+<div class="line"><h2>Ficha de serie</h2></div>
+<div id="specs" class="metrics"></div>
+<details><summary>Cómo se calcula cada resultado</summary>
+<p>Las velocidades están en km/h. El motor de rally avanza a 120 Hz en una recta sin tráfico. El acelerador va a fondo desde el reposo. En una segunda prueba, el coche entra a la velocidad indicada, sin giro y con la carga estabilizada. El freno recibe la orden completa, con la presión inicial a cero. La distancia sale del desplazamiento horizontal hasta parar. Las pruebas de pedal indican cada excepción.</p>
+<p>Para la recuperación se frena de 80 hasta el primer paso a 35 km/h o menos y se vuelve a acelerar hasta 80. La velocidad exacta de transición figura en el CSV. Las diferencias de unas milésimas pueden deberse al instante en que se suelta el freno.</p>
+<p>Brasil compara la salida de cada trazado real. Las piezas, los neumáticos y el resto de factores se aíslan en recta con el mismo motor. El color muestra la diferencia respecto a la fila azul en cada columna. La marca blanca representa la referencia. Las escalas son independientes y parten de cero.</p>
+<p>Son simulaciones del juego en la revisión 1664cda. Las mediciones no describen coches reales ni predicen por sí solas el tiempo de una vuelta.</p>
+<div class="tray"><a href="physics-v0.1-alpha/Brasil.csv" download>Brasil · 500 pruebas</a><a href="physics-v0.1-alpha/Banco.csv" download>Recta · 5.926 pruebas</a><a href="physics-v0.1-alpha/README.md">Método y reglas</a></div>
+</details>
+<footer class="tray"><a href="Comparar.html" id="oldView">Antes y después del Sáhara</a><a href="https://github.com/MikeMirage/RoadRushers/tree/benchmark/physics-v0.1-alpha">physics v0.1 alpha · 1664cda</a></footer>
+</section>

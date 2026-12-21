@@ -27,10 +27,12 @@ p.note,footer{color:var(--mute);line-height:1.55;font-size:13px}a{color:var(--bl
 <h1>El Sáhara como referencia</h1>
 <div class="hero"><img id="image" alt=""><div><label for="car">Coche de serie</label><strong id="model" class="name"></strong><p id="result"></p></div></div>
 <div class="rail" id="picks"><button data-id="fairwind">Silver S15</button><button data-id="borough">Borough K</button><button data-id="apex">Evo Rally</button><select id="car"></select></div>
+__PANEL__
+<section class="old"><a id="openBench" class="modeLink" href="?view=fisica">Ver aceleración y frenada · physics v0.1 alpha →</a>
 <div class="line"><h2>Comparar tramos</h2><div class="tabs" id="tabs"><button value="3">A los 3 s</button><button value="5">0–50</button><button value="9">Punta</button><button value="11">Tiempo</button></div></div>
 <div class="legend"><span>Anterior</span><span>Actual</span><b id="unit"></b></div>
 <div id="rows" aria-live="polite"></div><p class="note" id="note"></p>
-<footer>800 salidas a fondo · 24 pasadas del piloto Club · 120 Hz · Cielo despejado, sin tráfico. Las tres salidas de Brasil igualan la del oasis en los 100 modelos con la precisión registrada. Cada tiempo de vuelta se compara únicamente con el anterior del mismo tramo.<p><a href="Reglas.md">Reglas externas</a>　<a href="Comparativa.csv">Datos CSV</a>　<a href="Rendimiento.html">Panel anterior</a></p></footer>
+<footer>800 salidas a fondo · 24 pasadas del piloto Club · 120 Hz · Cielo despejado, sin tráfico. Las tres salidas de Brasil igualan la del oasis en los 100 modelos con la precisión registrada. Cada tiempo de vuelta se compara únicamente con el anterior del mismo tramo.<p><a href="Reglas.md">Reglas externas</a>　<a href="Comparativa.csv">Datos CSV</a>　<a href="Rendimiento.html">Panel anterior</a></p></footer></section>
 </main>
 <script>
 const data=__ROWS__;
@@ -39,6 +41,7 @@ const tracks={'world-sahara':['Vuelta al oasis','Sáhara · Referencia'],'world-
 const car=el('car'),n=v=>v===''?null:Number(v.replace(',','.')),fmt=(v,places=2)=>v==null?'—':v.toFixed(places).replace('.',',');
 for(const [id,name] of [...new Map(data.map(r=>[r[1],r[0]]))].sort((a,b)=>a[1].localeCompare(b[1],'es')))car.add(new Option(name,id));
 car.value='fairwind';let metric=3;
+__BENCH__
 function paint(){
  const selected=data.filter(r=>r[1]===car.value),rio=selected[2],full=rio[10]!=='';
  if(!full&&metric>5)metric=3;
@@ -46,6 +49,8 @@ function paint(){
  el('result').textContent='Río de barro a los 3 s · '+fmt(n(rio[3]))+' → '+fmt(n(rio[4]))+' km/h';
  for(const b of document.querySelectorAll('#picks button'))b.setAttribute('aria-pressed',String(b.dataset.id===car.value));
  for(const b of document.querySelectorAll('#tabs button')){b.disabled=Number(b.value)>5&&!full;b.setAttribute('aria-pressed',String(+b.value===metric));}
+ if(physics){benchPaint();return}
+ el('openBench').href='?view=fisica&coche='+car.value;
  const t=metric===5||metric===11;
  el('unit').textContent=t?'Segundos · Menos es mejor':'km/h · Más es mejor';
  el('note').textContent=full?'La punta es la velocidad máxima observada en la pasada. Las diferencias entre trazados reflejan también curvas, desniveles y frenadas.':'Hay datos de salida para los 100 modelos. Para comparar puntas y tiempos de vuelta, selecciona el Silver S15, el Borough K o el Evo Rally.';

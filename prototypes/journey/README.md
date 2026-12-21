@@ -2,7 +2,7 @@
 
 **Prioridad 1 · Igualar la respuesta al acelerar con el Sáhara.** La referencia secundaria es la nieve. Los pilotos tienen que reconocer su coche y notar las mejoras en cada tramo. La calibración de tiempos, rivales, progresión y premios depende de que la conducción sea estable.
 
-[Panel de conducción](04-Conducción/Comparar.html) · [Mediciones](04-Conducción/Referencia.md) · [Inventario de reglas externas](04-Conducción/Reglas.md) · [Plan de las 31 entregas](Plan.md) · [Balance de la primera semana](18-Semana/Cierre-semana.md)
+[physics v0.1 alpha · Aceleración y frenada](04-Conducción/physics-v0.1-alpha/README.md) · [Panel de conducción](04-Conducción/Comparar.html) · [Mediciones](04-Conducción/Referencia.md) · [Inventario de reglas externas](04-Conducción/Reglas.md) · [Plan de las 31 entregas](Plan.md) · [Balance de la primera semana](18-Semana/Cierre-semana.md)
 
 ## Qué hay disponible
 

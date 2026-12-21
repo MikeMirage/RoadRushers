@@ -4,4 +4,8 @@ const data=read(file('Comparativa.csv'),'utf8').trim().split(/\r?\n/).slice(1).m
 const css=read(file('Ensayo/comparar.in'),'utf8');
 if(data.length!==800||data.some(row=>row.length!==14))throw Error('Comprueba Comparativa.csv');
 const text=css.replace('__ROWS__',()=>JSON.stringify(data).replaceAll('<','\\u003c'));
-write(file('Comparar.html'),text);
+const ref=JSON.parse(read(file('physics-v0.1-alpha/referencia.json'),'utf8'));
+if(ref.cars.length!==100||ref.field.length!==500)throw Error('Comprueba physics v0.1 alpha');
+const panel=read(file('Ensayo/fisica.in'),'utf8');
+const script=read(file('Ensayo/fisica.js'),'utf8').replace('__FISICA__',()=>JSON.stringify(ref).replaceAll('<','\\u003c'));
+write(file('Comparar.html'),text.replace('__PANEL__',()=>panel).replace('__BENCH__',()=>script));
