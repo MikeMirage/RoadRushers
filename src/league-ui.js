@@ -540,23 +540,41 @@ function awardTotals(cards=[]) {
   return [...totals.values()];
 }
 
-export function finishPrize(league,r) {
+function workshopAward(g,shop){
+  const model=esc(carName(g.id));
+  const balance=g.cards+(g.cards===1?' acumulada':' acumuladas');
+  return `<section class="pit-award">
+    <img class="prize-model" src="${esc(factoryImage(g.id))}" alt="">
+    <div><b>${model}</b><strong class="celebration-card-count">+${modelCards(g.count)}</strong></div>
+    <div class="award-balance">${carMeter('Cartas de '+carName(g.id),g.cards,g.need,g.cards-g.count)}<span>${balance}</span></div>
+    <button type="button" data-week-shop="${esc(g.id)}" aria-label="${esc(shop.label)} · Vista previa de ${esc(g.name)} para ${model} · Instalar cuesta ${esc(g.quote)}">
+      <span><small>Vista previa</small><strong>${esc(g.name)}</strong></span>
+      ${partPrice(g.need,g.price)}${clubIcon('caret-right')}
+    </button>
+  </section>`;
+}
+
+export function finishPrize(league,r,shop=null) {
   if(r.final){
     const {won,best,debut,time,previous}=r.final;
     const diff=againstDebut(debut,time);
     const title=won?'¡Oro en el oasis!':previous?'Revancha completada':'¡Plata en el oasis!';
     const body='<strong>Mejor vuelta · '+lapLabel(best)+'</strong>'+(diff?'<p>'+diff+'</p>':'')+
       '<p>'+(won?'Has vencido a NOVA.7.':r.final.gold?'Conservas el oro.':'Vence a NOVA.7 para ganar el oro.')+'</p>';
-    return {title,body,next:null,action:'Ver mi ruta'};
+    return {title,body,next:null,action:'Ver mi ruta',shopInCard:false};
   }
   const e=league.event(r.eventId), s=league.state;
   const cards=awardTotals(r.cards);
   const targets=cards.filter(c=>c.id&&byId(c.id)).map(c=>({...c,...carGoal(league,c.id)}));
-  const pick=targets.find(g=>g.actionable&&!g.owned)||targets.find(g=>g.actionable)||targets[0];
+  const preview=shop&&targets.find(g=>g.id===shop.car&&g.count>0&&g.owned&&g.actionable&&
+    g.price===shop.cost&&g.need===shop.cards);
+  const pick=preview||targets.find(g=>g.actionable&&!g.owned)||targets.find(g=>g.actionable)||targets[0];
   const tie=e?.kind==='duel'&&r.finished&&r.rank===null;
   const title=r.license?'Licencia '+r.license:tie?'Empate':e?.kind==='challenge'?(r.medal?'Reto superado':'Inténtalo de nuevo')
     :r.rank===1?'¡Victoria!':r.rank?'Puesto '+r.rank+'.º':r.position===1?'¡Victoria!':'Puesto '+r.position+'.º';
-  const progress=targets.map(g=>{
+  const ordered=preview?[preview,...targets.filter(g=>g!==preview)]:targets;
+  const progress=ordered.map(g=>{
+    if(g===preview)return workshopAward(g,shop);
     const how=g.actionable?(g.owned?g.name+' · '+g.quote:'Desbloqueo gratis')
       :g.missing?('Faltan '+g.missing+(g.missing===1?' carta':' cartas'))
       :g.gate?.remaining?garageHint(g.gate)
@@ -586,5 +604,5 @@ export function finishPrize(league,r) {
   const action=next?(pick.owned?'Ver '+pick.name:'Ver desbloqueo')
     :!e?'Otra carrera gratis':s.run?.eventId===e.id?'Siguiente manga'
     :fee?(fee>s.credits?'Ver ligas':'Ver salida · '+cost(fee)):'Volver a competir';
-  return {title,body,next,action};
+  return {title,body,next,action,shopInCard:!!preview};
 }

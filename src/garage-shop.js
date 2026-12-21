@@ -377,10 +377,11 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       installButton.focus({preventScroll:true});
       return;
     }
-    tray.innerHTML=header(part.name,direct?'exit':'upgrade',direct?'Volver a la colección':'Volver a mejoras',cardBalance())+grid(cards)+
+    tray.innerHTML=header(part.name,direct?'exit':'upgrade',direct?'Volver sin instalar':'Volver a mejoras',cardBalance())+grid(cards)+
       `<div class="bay-confirm" aria-live="polite"><div class="bay-note">${comparison}${summary}</div>`+
       footer(q.installed?'Instalado':q.cost?'Instalar':'Equipar gratis',q.installed||!!q.required||missing||short>0||goal.blocked,q.cards,q.cost)+
       (missing?earnCards():'')+'</div>';
+    if(direct)find('[data-shop=back]').setAttribute('aria-label','Volver sin instalar');
     focusCurrent();
   }
   function openCategories(restore=false){
