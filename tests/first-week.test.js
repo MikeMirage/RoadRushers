@@ -210,6 +210,28 @@ for(const starter of ['fairwind','borough']){
   });
 }
 
+test('after gold, D7 offers the daily rally and D8 prepares the first Club duel at its stated cost',()=>{
+  const {league:l,advance,load}=profile();
+  free(l,2);l.unlock('borough');free(l,15);
+  assert.equal(routeStage(l.state).step,7);
+  finish(l,beginWeek(l,'final'),1,24.54);
+  const {credits,revision}=l.state;
+  advance(7);
+  const returnDay=load();
+  assert.equal(driverPlan(returnDay).ref,'today');
+  assert.match(renderDriverHome(returnDay,{}),/El regreso al oasis/);
+  advance();
+  const club=load(),html=renderDriverHome(club,{});
+  assert.equal(driverPlan(club).ref,'duel-club');
+  assert.match(html,/Tu liga · 1 contra 1 · IA/);
+  assert.match(html,/Preparar duelo · 100 CR/);
+  assert.doesNotMatch(html,/Invitación · 1 carrera/);
+  assert.equal(club.state.credits,credits);
+  assert.equal(club.state.revision,revision);
+  assert.equal(club.state.firstWeek.best,24.54);
+  assert.equal(club.state.firstWeek.gold,true);
+});
+
 test('a shorter race can be launched beside the main rally without hiding league or daily choices',()=>{
   const {league:l,advance,load}=profile();
   free(l,2);l.unlock('borough');
