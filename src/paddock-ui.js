@@ -5,14 +5,15 @@ import {driverHeader} from './driver-home.js';
 import {season,rewards,pack,cardPacks,packQuote} from './season.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {modelName} from './driver-journey.js';
-import {workshopThumb} from './workshop-thumbs.js';
+import {carPhoto,dailyAngle,factoryShot} from './car-shots.js';
 
 const base=import.meta.env?.BASE_URL??'/';
-function news(league){
+function news(league,vehicleId){
   const {invitation:e}=league.calendar();
   return `<div class="pad-title"><h1>Eventos</h1><button data-journey-nav="modes">Modos ${clubIcon('caret-right')}</button></div>
-    <button class="pad-race" data-daily-race="${e.day}">
-      <img src="${base}assets/prl/courses/${e.trackId}.webp" alt="">
+    <button class="pad-race" data-angle="${dailyAngle(e.trackId)}" data-daily-race="${e.day}">
+      <img src="${base}assets/prl/${e.art}" alt="">
+      ${vehicleId?`<img class="daily-machine" ${carPhoto(vehicleId,dailyAngle(e.trackId))} alt="">`:''}
       <span>${e.completed?'Completado':'Solo hoy · +'+e.bonus+' CR'}</span>
       <strong>${e.title}</strong><small>${e.track} · 1 vuelta</small>
       <b>${e.completed?'Repetir gratis':'Correr gratis'} »</b>
@@ -78,21 +79,21 @@ function store(league,vehicleId){
   return `<div class="pad-title"><h1>Tienda</h1></div>
     <div data-pack-panel>${packSelection(league)}</div>
     <h2>Oferta diaria</h2>
-    <div class="store-pack"><img src="${workshopThumb('coda','meta')}" alt="">
+    <div class="store-pack"><img src="${factoryShot('coda','ataque')}" alt="">
       <small>Pack diario · Badlands R</small><strong>+${pack.cards} cartas</strong>
       <button data-pack="${day}" ${full||sold||s.credits<pack.cost?'disabled':''}>${full?'Taller completo':sold?'Comprado':s.credits<pack.cost?'Faltan '+(pack.cost-s.credits)+' CR':'Comprar · '+pack.cost+' CR'}</button>
     </div>
     <h2>${modelName(vehicleId)}</h2><p class="gem-hint"><i class="lilac-gem"></i> Gana gemas en el Pass gratis para neones y llamaradas.</p>
     <div class="store-grid">
       <button data-shop-link="parts"><span class="parts-preview">${['engine','gears','tires','suspension'].map((key,i)=>mechanicalArt(key,i)).join('')}</span><strong>Piezas</strong><small>Ver mejoras</small></button>
-      <button data-shop-link="skin"><img src="${workshopThumb(vehicleId,'meta')}" alt=""><strong>Skins</strong><small>Probar vinilos</small></button>
+      <button data-shop-link="skin"><img ${carPhoto(vehicleId,'fuga')} alt=""><strong>Skins</strong><small>Probar vinilos</small></button>
     </div>
     <h2>Próximamente</h2>
     <div class="store-grid paid"><div>${emblem('coin',48)}<strong>Créditos</strong><small>Pack de CR</small></div>
     <div>${emblem('bolt',48)}<strong>Turbo Pass</strong><small>Premios extra</small></div></div>`;
 }
 export function paddock(league,view,vehicleId=league.state.owned[0]){
-  const body=view==='pass'?pass(league):view==='store'?store(league,vehicleId):news(league);
+  const body=view==='pass'?pass(league):view==='store'?store(league,vehicleId):news(league,vehicleId);
   return `<section id="playground-form" class="journey-home" data-journey-content data-journey-view="${view}">
     ${driverHeader(league)}<div class="paddock">${body}</div></section>`;
 }

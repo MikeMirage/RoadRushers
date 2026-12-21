@@ -53,10 +53,10 @@ test('the duel previews both models and carries the choice through the gift, cup
   ]){
     const loan={carId,carName,rivalId};
     const duel=render('duel',loan);
-    assert.match(duel,new RegExp('rw-rival"[^]*?--body-mask:url\\([^)]*/'+rival+'-\\d+-mask.webp'));
-    assert.match(duel,new RegExp('grid-paint"[^]*?<img src="[^"]*/'+rival+'-\\d+.webp'));
-    assert.match(duel,new RegExp('rw-car" src="[^"]*/'+model+'-0-meta.webp'));
-    assert.match(duel,new RegExp('hidden alt="" src="[^"]*/'+rival+'-0-meta.webp" decoding="async" fetchpriority="low"'));
+    assert.match(duel,new RegExp('rw-rival"[^]*?--body-mask:url\\([^)]*/'+rival+'/ataque-mask.webp'));
+    assert.match(duel,new RegExp('grid-paint"[^]*?<img src="[^"]*/'+rival+'/ataque.webp'));
+    assert.match(duel,new RegExp('rw-car" src="[^"]*/'+model+'/ataque-hd.webp'));
+    assert.match(duel,new RegExp('hidden alt="" src="[^"]*/'+rival+'/ataque-hd.webp" decoding="async" fetchpriority="low"'));
     assert.equal(duel.match(/fetchpriority="high"/g)?.length,1);
     assert.doesNotMatch(render('grid',loan),/fetchpriority="low"/);
     assert.ok(duel.includes('data-welcome="'+carId+'" aria-pressed="true"'));
@@ -69,9 +69,10 @@ test('the duel previews both models and carries the choice through the gift, cup
       assert.ok(html.includes('Sales en P'+grid));assert.match(html,/8 coches/);
       assert.ok(html.includes('cualquier posición para llevarte el '+carName));
     }
-    for(const step of ['cup1','cup2','upgrade','invite','open1','open2','open3','done']){
+    for(const [step,angle] of Object.entries({cup1:'portada',cup2:'horquilla',upgrade:'recta',invite:'fuga',
+      open1:'ataque',open2:'vertice',open3:'pole',done:'portada'})){
       const html=render(step,loan);
-      assert.ok(html.includes(model+'-0-meta.webp')&&html.includes(carName),step);
+      assert.ok(html.includes(model+'/'+angle+'-hd.webp')&&html.includes(carName),step);
       assert.doesNotMatch(html,/kafer|Käffa/);
     }
     assert.doesNotMatch(render('gift',loan),/rw-confetti|rw-car|¡Coche desbloqueado!/);
@@ -105,7 +106,7 @@ test('Club Open has a single entry cost, optional events retire independently an
   assert.match(invite,/3 mangas.*4 coches/);
   assert.match(invite,/Inscribirme · 300 CR/);
   assert.match(invite,/tournament-mediterranean.webp/);
-  assert.match(invite,/woking-0-meta.webp/);
+  assert.match(invite,/woking\/pole\.webp/);
   assert.ok(enabled(invite,'enter'));
   assert.ok(!enabled(render('invite',{credits:299}),'enter'));
   assert.deepEqual(actions(render('invite',{qualified:true})),['enter','challenge']);

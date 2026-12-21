@@ -1,7 +1,7 @@
 import {driverRank,rankIcon} from './driver-rank.js';
 import {teamMark} from './team-liveries.js';
 import {duelShot,leagueCrest} from './league-art.js';
-import {workshopThumb} from './workshop-thumbs.js';
+import {carPhoto,homeAngle} from './car-shots.js';
 import {clubIcon} from './club-ui.js';
 import {formatTime} from './physics.js';
 import {garageIcon} from './garage-icons.js';
@@ -19,7 +19,7 @@ import {FINISH_CARDS,DUEL_MASTERY,usefulCardsLeft} from './economy-config.js';
 const base=import.meta.env?.BASE_URL??'/';
 const art=file=>base+'assets/prl/'+file;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const car=id=>`<span class="pilot-mini"><img data-league-thumbnail="${esc(id)}" src="${esc(workshopThumb(id,'meta'))}" alt=""><span hidden>${emblem('garage',42)}</span></span>`;
+const car=(id,angle='vertice',stock=false,hero=false)=>`<span class="pilot-mini"><img data-league-thumbnail="${esc(id)}" ${carPhoto(id,angle,stock,hero)} alt=""><span hidden>${emblem('garage',42)}</span></span>`;
 const line=(title,value,total)=>`<progress aria-label="${esc(title)}" value="${Math.min(value,total)}" max="${total}"></progress>`;
 const meter=(title,value,total)=>`<div class="pilot-progress"><div><b>${esc(title)}</b><span>${value} / ${total}</span></div>${line(title,value,total)}</div>`;
 const rewardIcon=p=>p.gift?'garage':p.cards?'card':'coin';
@@ -131,7 +131,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     ${driverHeader(league)}
     ${quiet}<div class="pilot-body">
     <section class="pilot-mission" data-mission="${m.kind}">
-      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):heroCar?car(heroCar):''}
+      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):heroCar?car(heroCar,homeAngle(m,m.ref==='today'?league.calendar().invitation.trackId:null),!!m.loaner||!s.owned.includes(heroCar),true):''}
         ${m.kind==='week'?`<button type="button" data-open-grid="${esc(m.ref)}" class="pilot-tag" aria-label="Ver parrilla · ${esc(m.badge)}" aria-haspopup="dialog" ${ready?'':'disabled'}>${clubIcon('users-three')} ${esc(m.badge.split(' · ')[0])} · Parrilla ${clubIcon('caret-right')}</button>`:
           `<div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>`}
         <button type="button" class="pilot-modes" data-journey-nav="modes" aria-label="Ver todos los modos de carrera">Modos ${clubIcon('caret-right')}</button>
@@ -188,7 +188,7 @@ export function giftContents(league,r,m){
   return `<div class="pilot-opening">
     ${badge(r.type==='daily'?'Día '+(r.index+1)+' de 7':r.gift?'Premio de colección':'Dominio completo')}
     ${newLevel||level?leagueCrest(newLevel||level):''}
-    <h2 id="pilot-title">${esc(title)}</h2><div data-prize-art class="${featureCar?'pilot-car-art':''}">${featureCar?car(r.gift):''}</div>
+    <h2 id="pilot-title">${esc(title)}</h2><div data-prize-art class="${featureCar?'pilot-car-art':''}">${featureCar?car(r.gift,'portada',true):''}</div>
     ${r.gift?`<div class="pilot-award-car">${featureCar?'':car(r.gift)}<div><b>${esc(modelName(r.gift))}</b><p>Ya está en tu garaje</p></div></div>`:''}
     ${cars?`<strong data-prize-cards>${esc(cars)}</strong>`:''}
     ${r.credits?`<strong>+${r.credits} CR</strong>`:''}
@@ -205,9 +205,9 @@ function delivery(league,id){
   const total=league.state.owned.length;
   return `<div class="pilot-opening new-arrival">
     ${badge('Colección · '+scoreLabel(garageScore(league.state,VEHICLES.find(v=>v.id===id))))}<h2 id="pilot-title">${esc(modelName(id))}</h2>
-    <div data-prize-art class="pilot-car-art">${car(id)}</div>
-    <div class="lineup">${others.map(v=>`<span class="bay" aria-label="${esc(modelName(v))}"><img hidden data-bay="${v}" alt="${esc(modelName(v))}"></span>`).join('')}
-      <span class="bay latest"><img hidden data-bay="${id}" alt="${esc(modelName(id))}"><b>Nuevo</b></span></div>
+    <div data-prize-art class="pilot-car-art">${car(id,'portada',true)}</div>
+    <div class="lineup">${others.map(v=>`<span class="bay" aria-label="${esc(modelName(v))}"><img data-bay="${v}" ${carPhoto(v,'recta')} alt="${esc(modelName(v))}"></span>`).join('')}
+      <span class="bay latest"><img data-bay="${id}" ${carPhoto(id,'recta',true)} alt="${esc(modelName(id))}"><b>Nuevo</b></span></div>
     <strong class="added">En tu garaje · ${total-1} → ${total} coches</strong>
     <div class="club-ticket">${leagueCrest(LEAGUES[0])}<div>${badge('Invitación de piloto')}<b>Te espera Liga Club</b></div></div>
     ${launch('Ver Liga Club y premios','data-club-pass')}

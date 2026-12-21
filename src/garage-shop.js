@@ -9,7 +9,8 @@ import {plateInput} from '../studio/p2/plate.js';
 import {inscription} from '../studio/p2/sidewall.js';
 import {catalogSlot} from './catalog-slot.js';
 import {resolveWorkshopKit} from './workshop-vehicle.js';
-import {workshopThumb,workshopLiveryThumb} from './workshop-thumbs.js';
+import {carPhoto} from './car-shots.js';
+import {workshopLiveryThumb} from './workshop-thumbs.js';
 import {previewStyle,quotePart,installPart,partCurrency,paintKeys,prices} from './workshop-store.js';
 import {modelName} from './driver-journey.js';
 import {carGoal,esc,carMeter} from './league-ui.js';
@@ -288,7 +289,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       const g=carGoal(league,v.id);
       const level=garageScore(league.state,v);
       return `<button type="button" style="--car-tone:${g.owned?carTone(level):'#000'}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
-        <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
+        <img ${carPhoto(v.id,'recta',!g.owned)} alt="" loading="lazy">
         <span>${esc(modelName(v.id))}</span>
         <small>${scoreLabel(level)+(developer?'':' · '+garageIcon('card',14)+g.cards+(g.need&&g.missing?' / '+g.need:'')+'<i class="sr-only"> cartas</i>')}</small>
       </button>`;

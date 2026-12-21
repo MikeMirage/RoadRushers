@@ -2,15 +2,15 @@ import {carTone,scoreLabel} from './car-progression.js';
 import {modelName} from './driver-journey.js';
 import {duelFlag} from './duel-flags.js';
 import {escapeTeamName,normalizeTeam,teamMark} from './team-liveries.js';
-import {workshopThumb} from './workshop-thumbs.js';
+import {carPhoto,gridMask} from './car-shots.js';
 
-// Same paint mask as the overhead renderer. It fits the garage artwork
-// only. The second view in the mask atlas is the top of the car.
-export function gridThumbnail(r){
+// Painted opponents use the matching mask at the very same camera angle.
+export function gridThumbnail(r,angle='portada'){
+  const photo=carPhoto(r.id,angle,!r.isPlayer||r.borrowed);
   if(!r.isPlayer&&/^#[0-9a-f]{6}$/i.test(r.paint)){
-    return `<i class="grid-paint" style="--body-colour:${r.paint};--body-mask:url('${workshopThumb(r.id,'mask')}')"><img src="${workshopThumb(r.id)}" alt=""></i>`;
+    return `<i class="grid-paint" style="--body-colour:${r.paint};--body-mask:url('${gridMask(r.id,angle)}')"><img ${photo} alt=""></i>`;
   }
-  return `<img src="${workshopThumb(r.id,'meta')}" alt="">`;
+  return `<img ${photo} alt="">`;
 }
 
 export function gridBanners(racers,{many,versus,animated=true}={}){
@@ -31,7 +31,7 @@ export function gridBanners(racers,{many,versus,animated=true}={}){
         ${teamMark(team)}<strong>${name}</strong><small class="grid-league">${league}</small>
       </span>
       <span class="grid-vehicle">
-        <span class="grid-car">${match?duelFlag(r,animated):''}${gridThumbnail(r)}</span>
+        <span class="grid-car">${match?duelFlag(r,animated):''}${gridThumbnail(r,match?'ataque':'portada')}</span>
         <span class="grid-specs">
           <span class="grid-model">${model}</span>
           <b class="car-rating" style="--band:${carTone(r.score)}">${points}</b>

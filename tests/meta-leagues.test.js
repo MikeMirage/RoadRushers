@@ -52,13 +52,13 @@ test('cars use the dedicated studio view without a photograph or poster behind t
   const league=fresh();
   const home=renderDriverHome(league,{});
   const scene=home.split('class="pilot-scene">')[1].split('class="pilot-tag"')[0];
-  assert.match(scene,/raptor-0-meta\.webp/);
+  assert.match(scene,/raptor\/ataque-hd\.webp/);
   assert.doesNotMatch(scene,/league-art|paddock|backdrop|suzuka|placeholder_/);
   const duel=renderLeague({league,page:'home'}).split('class="pit-photo">')[1].split('<div>')[0];
   assert.ok(duel.includes(duelShot(LEAGUES[0])));
   assert.doesNotMatch(duel,/-meta\.webp|league-art|paddock|backdrop|suzuka/);
   const garage=renderLeague({league,page:'collection'});
-  assert.match(garage,/julia-0-meta\.webp/);
+  assert.match(garage,/julia\/portada\.webp/);
   assert.doesNotMatch(garage,/placeholder_/);
 });
 

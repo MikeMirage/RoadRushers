@@ -6,7 +6,7 @@ import {leagueById} from '../src/economy-config.js';
 import {opponentTeam} from '../src/duel-flags.js';
 import {modelName} from '../src/driver-journey.js';
 import {teamMark} from '../src/team-liveries.js';
-import {workshopThumb} from '../src/workshop-thumbs.js';
+import {factoryShot} from '../src/car-shots.js';
 
 const player={isPlayer:true,id:'fairwind',slot:2,name:'Miquel',team:{name:'Foc & Llamp',symbol:'Lince'},
   league:leagueById('club'),rank:driverRank(5000).rank,score:289};
@@ -20,7 +20,7 @@ test('duel cards identify each pilot, actual model and class, and offer a single
   assert.match(html,/>B 289<[^]*>C 248</);
   for(const pilot of [player,rival]){
     assert.ok(html.includes(teamMark(pilot.team)));
-    assert.ok(html.includes(workshopThumb(pilot.id,'meta')));
+    assert.ok(html.includes(factoryShot(pilot.id,'ataque')));
     assert.ok(html.includes(modelName(pilot.id)));
   }
   assert.equal(html.match(/data-still/g)?.length,2);

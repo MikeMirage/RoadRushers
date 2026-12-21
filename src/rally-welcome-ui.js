@@ -1,5 +1,5 @@
 import {catalogSlot} from './catalog-slot.js';
-import {workshopLiveryThumb} from './workshop-thumbs.js';
+import {factoryShot,carPhoto,welcomeAngle} from './car-shots.js';
 import {trophyDesign} from './league-art.js';
 import {clubIcon} from './club-ui.js';
 import {mechanicalArt} from './garage-card-art.js';
@@ -18,11 +18,10 @@ const courses=new Set(['fuji-lake','fuji-pass','fuji-train','sweden-skog','swede
 const desert=new Set(['sahara-cumbre','sahara-palmeral','sahara-macizo']);
 const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const count=value=>Number.isFinite(value)?Math.max(0,Math.floor(value)):0;
-const renderCar=(id,index=0)=>workshopLiveryThumb(catalogSlot(id).model,index,'meta');
 function duelRival(vm){
   const rival=rivalPilots[0];
   const model=escape(vm.rivalName||catalogSlot(vm.rivalId).name);
-  const thumbnail=gridThumbnail({id:vm.rivalId,paint:rival.color});
+  const thumbnail=gridThumbnail({id:vm.rivalId,paint:rival.color},'ataque');
   if(!vm.gridKey)return `<span class="rw-rival" role="img" aria-label="Rival · ${model}">${thumbnail}</span>`;
   const league=leagueById(rival.leagueId);
   return `<span class="sr-only">Ver parrilla</span>${teamMark(rival.team)}
@@ -51,7 +50,7 @@ function rivalProgress(vm){
   const name=escape(vm.rivalName);
   const hint=cards>=need?'Listo para desbloquear':vm.step!=='done'?'+'+FINISH_CARDS+' cartas por manga':
     vm.targetFocused?'+'+FINISH_CARDS+' cartas por duelo en Club':'Faltan '+(need-cards)+' cartas';
-  return `<div class="rw-target"><img src="${renderCar(goal.id)}" alt="">
+  return `<div class="rw-target"><img src="${factoryShot(goal.id,'vertice')}" alt="">
     <div><strong>${name} <span>${cards} / ${need}</span></strong>
     <progress value="${Math.min(cards,need)}" max="${need}" aria-label="Cartas de ${name}"></progress>
     <small>${hint}</small></div>
@@ -62,7 +61,7 @@ function rivalProgress(vm){
 export function renderRallyWelcome(vm){
   const {step,trackId,ready,canLeave,paid,qualified,challengeDone}=vm;
   const credits=count(vm.credits),cards=count(vm.cards),place=count(vm.place),entry=count(vm.entry??300);
-  const challenge=()=>action('challenge',`<img src="${renderCar('woking')}" alt="">Duelo · Woking F1 prestado`);
+  const challenge=()=>action('challenge',`<img src="${factoryShot('woking','pole')}" alt="">Duelo · Woking F1 prestado`);
   const grid=count(vm.grid),points=count(vm.points);
   const course=desert.has(trackId)?'world-sahara':courses.has(trackId)?trackId:null;
   const car=vm.carId||'fairwind';
@@ -199,8 +198,8 @@ export function renderRallyWelcome(vm){
       <div class="rw-podium">
         ${celebration?'<i class="rw-confetti" aria-hidden="true"></i>':''}
         ${opponent?roster||opponent:''}
-        <img class="rw-car" src="${renderCar(car)}" alt="${roster?carName+(loan?' · Préstamo':''):''}" fetchpriority="high">
-        ${step==='duel'&&vm.choices?.includes(vm.rivalId)?`<img hidden alt="" src="${renderCar(vm.rivalId)}" decoding="async" fetchpriority="low">`:''}
+        <img class="rw-car" ${carPhoto(car,welcomeAngle(step),loan||step==='duel',true)} alt="${roster?carName+(loan?' · Préstamo':''):''}" fetchpriority="high">
+        ${step==='duel'&&vm.choices?.includes(vm.rivalId)?`<img hidden alt="" ${carPhoto(vm.rivalId,welcomeAngle(step),true,true)} decoding="async" fetchpriority="low">`:''}
         ${opponent?'':roster||`<div class="rw-model">${carName}${loan?'<small>Préstamo</small>':''}</div>`}
         ${vm.showProfile&&step!=='upgrade'?`<button type="button" class="rw-profile" data-open-driver aria-label="Perfil de piloto" aria-haspopup="dialog"${ready?'':' disabled'}>${clubIcon('user-circle')}Perfil</button>`:''}
       </div>

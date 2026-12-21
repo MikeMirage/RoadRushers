@@ -25,8 +25,8 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
  assert.equal((home.match(/data-pilot-go/g)||[]).length,1);
  assert.doesNotMatch(home,/data-league-launch|<details|data-pit-filter/);
  assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Borough K'));
- assert.match(home,/data-league-thumbnail="coda"[^>]*raptor-0-meta\.webp/);
- assert.match(home,/data-league-thumbnail="borough"[^>]*borough-0-meta\.webp/);
+ assert.match(home,/data-league-thumbnail="coda"[^>]*raptor\/ataque-hd\.webp/);
+ assert.match(home,/data-league-thumbnail="borough"[^>]*borough\/vertice\.webp/);
  assert.match(dailyContents(l),/Recoger 60 CR/);
  assert.equal(before,JSON.stringify(l.state));
 });

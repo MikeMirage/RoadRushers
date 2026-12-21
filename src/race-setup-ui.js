@@ -2,7 +2,7 @@ import {scoreLabel,carTone,tyreCompounds,tyreTerrain} from './car-progression.js
 import {gridTyres} from './workshop-store.js';
 import {gridBanners} from './grid-banners.js';
 import {gridPilots,playerGridSpec} from './race-grid.js';
-import {workshopThumb} from './workshop-thumbs.js';
+import {carPhoto} from './car-shots.js';
 import { modelName } from './driver-journey.js';
 import { stageType } from './rally-stage.js';
 import { VEHICLES,SURFACES,WEATHER,PACES } from './game-catalog.js';
@@ -20,7 +20,7 @@ export function renderEligibleCards(options,state,rules={}){
   const vehicles=availableEligibleVehicles(VEHICLES.filter(v=>!options.ownedVehicleIds||options.ownedVehicleIds.includes(v.id)),options.carCategory,state);
   return vehicles.map(v=>{
     const {score:points,borrowed}=state?playerGridSpec(v,state,rules,options.mode):{score:garageScore(null,v)};
-    return `<button type="button" class="race-car-card" data-race-car="${v.id}" aria-pressed="${v.id===options.vehicleId}" aria-label="Elegir ${esc(modelName(v.id))}, ${scoreLabel(points)}${borrowed?', Préstamo de serie':''}"><span class="race-card-art"><img data-race-thumbnail="${v.id}" alt="" width="384" height="220" hidden><span class="race-thumbnail-status">Preparando miniatura…</span></span><strong>${esc(modelName(v.id))}</strong><small title="${esc(ORIGINS[vehicleOrigin(v)]||'PRL')}">${countryFlag(vehicleOrigin(v))}<b class="car-rating" style="--band:${carTone(points)}">${scoreLabel(points)}</b>${borrowed?'<span>Préstamo</span>':''}</small>${v.id===options.vehicleId?`<span class="race-card-check">${clubIcon('check')}<span class="sr-only">Seleccionado</span></span>`:''}</button>`;
+    return `<button type="button" class="race-car-card" data-race-car="${v.id}" aria-pressed="${v.id===options.vehicleId}" aria-label="Elegir ${esc(modelName(v.id))}, ${scoreLabel(points)}${borrowed?', Préstamo de serie':''}"><span class="race-card-art"><img data-race-thumbnail="${v.id}" ${carPhoto(v.id,'portada',borrowed)} alt="" width="328" height="198" loading="lazy"></span><strong>${esc(modelName(v.id))}</strong><small title="${esc(ORIGINS[vehicleOrigin(v)]||'PRL')}">${countryFlag(vehicleOrigin(v))}<b class="car-rating" style="--band:${carTone(points)}">${scoreLabel(points)}</b>${borrowed?'<span>Préstamo</span>':''}</small>${v.id===options.vehicleId?`<span class="race-card-check">${clubIcon('check')}<span class="sr-only">Seleccionado</span></span>`:''}</button>`;
   }).join('');
 }
 export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=false,state,rules}={}){
@@ -164,7 +164,7 @@ export function updateCarChoice(setup,id,league){
   row.classList.toggle('pilot-grid',racers.length>1);
   row.innerHTML=racers.length>1?gridBanners(racers,{many,versus,animated:league.state.animations}):
     `<button type="button" class="chosen-racer" data-change-car ${many?'':'disabled'}><strong>TÚ · ${scoreLabel(score)}${many?' · Cambiar':''}</strong>
-      <img src="${esc(workshopThumb(id,'meta'))}" alt=""><span>${esc(modelName(id))}${borrowed?' · Prestado':''}</span></button>`;
+      <img ${carPhoto(id,'recta',borrowed)} alt=""><span>${esc(modelName(id))}${borrowed?' · Prestado':''}</span></button>`;
   row.scrollLeft=0;
   setup.classList.remove('choosing-car');
   setup.querySelector('.setup-cars').scrollTop=0;

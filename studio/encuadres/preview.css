@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#070a12;color:#fff;font-family:'DM Sans',sans-serif}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 10% -18%,#242e43,transparent 55%),repeating-linear-gradient(-55deg,#fff0 0 5px,#fff01d03 5px 6px)}
+button,select{cursor:pointer;color:white;-webkit-tap-highlight-color:transparent}
+button{border:0}
+:focus-visible{outline:3px solid #97eeff;outline-offset:2px}
+#playground-hub{max-width:1080px;padding:clamp(12px,3vw,30px);margin:auto}
+.studio-menu,.heading,.controls,footer,.caption{display:flex;align-items:center}
+.studio-menu,footer,.caption{justify-content:space-between}
+.studio-menu{gap:12px;margin:0 0 20px;border-bottom:1px solid #ffffff21;padding-bottom:18px}
+.heading{gap:16px}
+h1,h2,.heading a{font:italic 800 clamp(26px,3.6vw,38px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0}
+.heading a{font-size:40px;letter-spacing:-.06em;color:#fff;text-decoration:none;padding:0 18px 0 3px;border-right:1px solid #ffffff30}
+.heading a span{color:#ff2141}
+.controls{gap:4px}
+.controls>*{height:45px;border:1px solid #414e65;background:#171f30;border-radius:7px}
+.controls button,.compose button{font:500 32px/1 'DM Sans',sans-serif;width:45px;flex-shrink:0;padding:0 0 5px}
+.controls select{padding:0 10px;font:700 15px 'DM Sans';min-width:215px}
+.controls button:hover{background:#2b394e}
+#playground-hub .studio-body .pit-hub{padding:0;margin:0;max-width:none}
+#playground-hub .studio-body .pit-events{margin:0;display:grid;gap:14px;align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr))}
+#playground-hub .studio-body .pit-event:hover .event-machine{transform:scale(1.04) translateX(-2%)}
+footer{margin-top:18px;font-size:12px;color:#a7b6cd}
+footer span:first-child{text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+dialog{width:min(640px,94vw);border:1px solid #43495e;border-radius:14px;padding:0;color:white;background:#0c1221;overflow:hidden}
+dialog::backdrop{background:#01040fda;backdrop-filter:blur(9px)}
+.compose{position:relative;isolation:isolate;padding:26px 18px 17px;background:linear-gradient(145deg,var(--paint),var(--shade) 32%,#0c1221 75%)}
+.compose button{position:absolute;right:5px;top:5px;z-index:2;background:#090e21bb;border-radius:50%;height:44px}
+#playground-hub .compose .event-cover{height:min(52vw,282px)}
+#playground-hub .compose .event-cover .pit-crest{width:26%;max-height:77%}
+.caption{gap:12px;padding:14px 4px 0}
+.caption span{font-weight:700;color:var(--flash);text-transform:uppercase;font-size:14px;letter-spacing:.08em}
+@media(max-width:730px){
+  .studio-menu{display:grid;grid-template-columns:1fr;position:sticky;top:0;z-index:5;background:#0b101bf2;margin:-12px -12px 15px;padding:16px 12px 12px;backdrop-filter:blur(14px)}
+  .heading a{font-size:30px}
+  .controls select{min-width:0;flex:1}
+  #playground-hub .studio-body .pit-events{grid-template-columns:1fr;gap:11px}
+  footer{font-size:10px}
+}

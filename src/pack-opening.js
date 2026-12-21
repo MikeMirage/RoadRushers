@@ -3,7 +3,7 @@ import {packEffects} from './pack-effects.js';
 import {packArt} from './paddock-ui.js';
 import {cardPacks,packExtras} from './season.js';
 import {modelName} from './driver-journey.js';
-import {workshopThumb} from './workshop-thumbs.js';
+import {factoryShot} from './car-shots.js';
 import {customArt} from './garage-card-art.js';
 import {emblem} from './club-motion.js';
 
@@ -11,7 +11,7 @@ import {emblem} from './club-motion.js';
 export function deliveries(receipt){
   const drops=receipt.cards.map(({id,count})=>({
     target:'[data-league-car="'+id+'"]',car:id,count,label:modelName(id),
-    art:'<img alt="" src="'+workshopThumb(id,'meta')+'">'
+    art:'<img alt="" src="'+factoryShot(id,'vertice')+'">'
   }));
   for(const key of receipt.extras||[]){
     drops.push({target:'[data-pack-part="'+key+'"]',label:packExtras[key],count:1,art:customArt(key,1,true)});

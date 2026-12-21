@@ -33,7 +33,9 @@ test('Every league and pack card points to one production body and its own thumb
       const suffix=view==='garage'?'':'-'+view;
       assert.ok(url.pathname.endsWith('/'+spec.id+'-0'+suffix+'.webp'),id);
       assert.ok(statSync(url).size>0,id);
-      if(view==='meta')assert.ok(drop.art.includes(url.href),id);
     }
+    const poster='assets/prl/shots/'+spec.id+'/vertice.webp';
+    assert.ok(drop.art.includes(poster),id);
+    assert.ok(statSync(new URL('../public/'+poster,import.meta.url)).size>0,id);
   }
 });
