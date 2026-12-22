@@ -433,7 +433,7 @@ test('Pages rejects a Pro race in player modes before charging or writing a resu
 test('a stock P3 loan survives a reload, a rally DNF and a retry without entering the garage',()=>{
   const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
   const league=new League(storage,{welcome:true});
-  league.transaction(s=>{s.xp=1100;s.cups.sport={podium:true};s.credits=10000;});
+  league.transaction(s=>{s.xp=2450;s.credits=10000;});
   const loaner=league.event('pro').loaner;
   assert.ok(loaner);
   finish(league,league.begin('pro',loaner));
@@ -452,6 +452,7 @@ test('a stock P3 loan survives a reload, a rally DNF and a retry without enterin
 for(const id of ['pro','masters-open']){
   test(id+' maps both old calendars to rally while preserving payment and completed heats',()=>{
     const {league,storage}=setup();
+    league.transaction(s=>{s.xp=5200;});
     for(const _ of league.event(id).qualifiers||[])assert.ok(finish(league,league.begin(id,'woking')).qualified);
     finish(league,league.begin(id,'woking'));
     const next=id==='pro'?'brasil-costa':'fuji-pass';
@@ -481,6 +482,7 @@ for(const id of ['pro','masters-open']){
     assert.equal(result.rank,1);
     assert.equal(current.state.run,null);
     const old=setup();
+    old.league.transaction(s=>{s.xp=5200;});
     for(const _ of old.league.event(id).qualifiers||[])finish(old.league,old.league.begin(id,'woking'));
     finish(old.league,old.league.begin(id,'woking'));
     old.league.transaction(s=>{delete s.run.proCalendar;});

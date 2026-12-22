@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Scene,Texture,Matrix4,Vector3 } from 'three';
 import { RaceSession,RaceProgress,makeRaceTrack,resolveCarContacts } from '../src/race.js';
 import { RivalFleet } from '../src/rival-fleet.js';
+import { createDrive } from '../src/rally-drive.js';
 import { DriveModel } from '../src/physics.js';
 import { Circuit } from '../src/circuit.js';
 import { TRACKS,VEHICLES } from '../src/config.js';
@@ -128,4 +129,20 @@ test('new collection cars keep their dimensions, brake lenses and instanced rend
   const scene=new Scene(),fleet=new RivalFleet(scene,r,new Texture());
   for(let i=0;i<120;i++)r.step(1/120,inputFor(r.player.drive,r.circuit));
   fleet.update(1/60,1,true);assert.ok(fleet.source.brakeMaterials.length>0);assert.equal(fleet.actors.length,11);assert.ok(r.racers.every(a=>Number.isFinite(a.drive.x)));fleet.dispose();
+});
+
+test('a hard strike separates both cars once, conserving momentum and keeping homologated response',()=>{
+  const c=new Circuit(kitConfig([{id:'straight-long',length:150}]));
+  for(const homologated of [true,false]){
+    const a=createDrive(c,VEHICLES[0]),b=createDrive(c,VEHICLES[0]);
+    a.reset(c,.3);b.reset(c,.3+2.8/c.length);
+    a.homologated=b.homologated=homologated;
+    a.vz=20;
+    assert.ok(resolveCarContacts([{drive:a},{drive:b}],c)>0);
+    assert.ok(Math.abs(a.vz+b.vz-20)<1e-6);
+    assert.ok(Math.abs(b.vz-a.vz-(homologated?0:1.35))<1e-6);
+    assert.ok(a.interpolated(1).bodyStrike&&b.interpolated(1).bodyStrike);
+    a.reset(c,.3);
+    assert.equal(a.interpolated(1).bodyStrike,null);
+  }
 });

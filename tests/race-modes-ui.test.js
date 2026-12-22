@@ -44,7 +44,7 @@ test('training, custom rules, editor and profile actions still have exactly one 
   assert.match(choice(html,'data-league-practice'),/Sin premios/);
   assert.match(choice(html,'data-custom-race'),/Premios según tus reglas/);
   assert.match(choice(html,'data-play-action="kit"'),/Editor de pistas/);
-  assert.match(choice(html,'data-league-page="profile"'),/licencias/);
+  assert.match(choice(html,'data-league-page="license"'),/Licencia/);
   assert.match(choice(html,'data-league-page="rankings"'),/Marcas/);
   assert.doesNotMatch(modes({},true),/data-play-action="kit"/);
 });

@@ -4,8 +4,6 @@ import {League,LEAGUES} from '../src/league.js';
 import {renderLeague} from '../src/league-ui.js';
 import {duelShot,leagueArt,leagueCrest,leagueLabel} from '../src/league-art.js';
 import {renderDriverHome,driverHeader,clubPass} from '../src/driver-home.js';
-import {trophyPrize} from '../src/club-calendar.js';
-import {awardName} from '../src/driver-journey.js';
 
 function fresh(){
   const store=new Map();
@@ -21,15 +19,13 @@ test('nine unique league illustrations and numbered badges have no asset or DOM 
   for(const l of LEAGUES)assert.ok(leagueCrest(l,true).includes('>'+String(l.index+1).padStart(2,'0')+'<'));
 });
 
-test('browsing a closed league explains its actual prize without spending, unlocking or changing the active destination',()=>{
+test('browsing territorial cups and duels does not spend, unlock or change the active destination',()=>{
   const league=fresh(),before=JSON.stringify(league.state);
+  const html=renderLeague({league,page:'license'});
   for(const l of LEAGUES){
-    const html=renderLeague({league,page:'profile',roadId:l.id});
-    assert.ok(html.includes(leagueArt(l))&&html.includes(leagueLabel(l)));
-    assert.ok(html.includes(awardName(trophyPrize(league.state,l))));
-    assert.ok(html.includes('Premio a los '+l.masteryCap+' puntos'));
-    assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
-    if(l.index>0)assert.ok(!html.includes('data-league-launch="duel-'+l.id+'"'));
+    assert.ok(html.includes('Copa '+l.name)&&html.includes('Duelo · '+l.name));
+    assert.ok(html.includes('crests/league-'+l.id+'.webp'));
+    if(l.index>0)assert.ok(!html.includes('data-league-event="duel-'+l.id+'"'));
   }
   assert.equal(JSON.stringify(league.state),before);
   assert.ok(clubPass(league).includes(duelShot(LEAGUES[0])));
