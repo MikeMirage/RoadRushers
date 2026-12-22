@@ -393,7 +393,7 @@
     "studio/p2/film-lap.js": "18389cb454cd984f1626b295f6dc57e099d04a1aca22a21397e89f560ccedaa2",
     "studio/p2/film-outro.js": "d9d11f47b68be24d47e0eccf2ba11a84c1f7e5d4bd43e3880d8ed3e3a0eee756",
     "studio/p2/film-stage.js": "e750b3f2dba5ca0cae41c498025ad518debbcb1cec749cf1f1b6695783ae37ef",
-    "studio/p2/fitment.js": "8e68a7e35de93e5a0c435bf842d3178368477119752532cd705e511606a058a6",
+    "studio/p2/fitment.js": "bc00ea7f25a113dc399561253309e3b2420f6b9efa6437ff7a2442a0464a5850",
     "studio/p2/floor-dirt.js": "4fe6c3a22d66a9ad2567581973e53ddeb21ca2087fb5061f87bcd532b11bd27d",
     "studio/p2/foothills.js": "1e2c2fc5478126b1b0641e4c19ec2f240367f215788565aae789b606418d0eed",
     "studio/p2/frentes-p10.js": "f85bc2d55bae7584159d929e0ffd9fe39b8f703d3a123ed4c2b07f0d244ed809",
@@ -488,7 +488,7 @@
     "studio/p2/silver-art.js": "92ad80f177835ec5748533dff4a0e26ea3ea882ef56a7381d972f054000d2172",
     "studio/p2/cockpit.js": "ae9ff6f152ba0516108d42890854841e07c0a2d8fee465e0e5194f9623d78a3e",
     "studio/p2/pilot-fit.js": "737a2b570e0f3c4251269c3a03a31a4b88f87a1dcc61193ea05533f4a75afdc8",
-    "studio/p2/pilot-study.js": "1346e44d2287b9522a361605751489b2d18acdfa86b2e65260fedac9b744e9d6",
+    "studio/p2/pilot-study.js": "c29040f1166b96afa1223005a1105d49357a9672f107ac865917ed8123daec52",
     "src/impact-marks.js": "ed881d6e4beb0bb69b628a5d9be29607341f89eb5e61487de042aa6e3af9a69e",
     "src/pilot-license.js": "2744a6a797f1846d13ac52dde6f3192f2f495155a6351cd1003e28b6be497019",
     "src/pilot-license.css": "f3c0bd5e0edcf9fbdb8e1055b89235c26f51bd822457890f4a3586e257022146"
