@@ -211,6 +211,8 @@ function finishes(model,car,colors,basePaint) {
   if(cfg.glass==='#567681')cfg.glass='#91a0b7';
   cfg.rim=['classic','sport','mesh','rally'][car.kit.rims];
   cfg.tire=['road','road','slick','all-terrain'][car.kit.tires];
+  const caliper=m.Pinzas,originalCaliper=caliper?.color.clone();
+  if(caliper)cfg.caliperColor??='auto';
   model.customization=cfg;
   const shader=m.paint.onBeforeCompile,cache=m.paint.customProgramCacheKey;
   let upload;
@@ -222,6 +224,7 @@ function finishes(model,car,colors,basePaint) {
       Object.assign(model.group.userData.customization,cfg);
       return;
     }
+    if(caliper)caliper.color.set(cfg.caliperColor==='auto'?originalCaliper:cfg.caliperColor);
     const paint=m.paint;
     paint.color.set(cfg.color);m.secondary.color.set(cfg.secondary);
     m.rims.color.set(cfg.rimColor);m.glass.color.set(cfg.glass);

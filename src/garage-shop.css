@@ -1,4 +1,4 @@
-/* Garage, its two trays and the persistent PRL frame. */
+/* Garage, workshop and persistent PRL frame. */
 body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
 #garage-overlay #garage-content.direct-shop:not(.in-film){
   grid-template: auto minmax(0,1fr) auto auto / minmax(0,1fr);
@@ -103,7 +103,6 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
   height:clamp(250px,44dvh,470px);gap:6px;padding:4px 0 9px;min-height:0;
   background:linear-gradient(#171d2b,#0c101c);border-top:2px solid #f41235;
 }
-#garage-content .bay-tray[data-catalog=categories]{grid-template-rows:auto minmax(0,1fr)}
 .bay-heading,.bay-toggle,.bay-unlock{display:flex;align-items:center;gap:9px}
 .bay-heading,.bay-grid,.bay-unlock{width:min(100%,660px);margin-inline:auto;min-width:0;padding-inline:10px}
 #garage-content .bay-heading h3{font:var(--bay-font);font-size:24px;color:white;text-transform:uppercase;letter-spacing:0;margin:0}
@@ -124,8 +123,7 @@ body #playground-hub .pit-garage{grid-template-columns:minmax(0,1fr)}
   border:1px solid #506080;border-radius:9px;box-shadow:0 2px 3px #0005;
 }
 #garage-content [data-catalog=categories] .bay-grid button{
-  grid-template-rows:minmax(0,1fr) 1.75em;height:clamp(82px,11.7dvh,124px);
-  border-color:color-mix(in srgb,var(--tone),white 32%);font-size:clamp(13px,3.85vw,18px);
+  border-color:color-mix(in srgb,var(--tone),white 32%);
 }
 .bay-art{
   position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;
@@ -670,3 +668,48 @@ dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
 .bay-visor :is(input,select){min-width:0;width:100%;height:38px;border-radius:7px;border:1px solid #566580;background:#172032;color:white;padding:4px;font:700 15px/1 'DM Sans',sans-serif}
 .bay-visor input[type=color]{cursor:pointer;padding:2px}
 @media(max-width:520px){#garage-content .bay-visor{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The four areas stay in reach while the list of compatible parts scrolls. */
+#garage-content .bay-tray[data-catalog=categories]{
+  grid-template-rows:auto auto minmax(0,1fr);
+}
+.bay-areas{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  width:min(100%,660px);padding:0 9px;margin-inline:auto;
+}
+#garage-content .bay-areas button{
+  min-width:0;min-height:42px;padding:0 2px;background:#1f293d;
+  border:1px solid #36445c;border-radius:7px;color:#cbd6e8;
+  font:italic 800 clamp(13px,3.8vw,18px)/1 'Barlow Condensed',sans-serif;
+  text-transform:uppercase;
+}
+#garage-content .bay-areas [aria-pressed=true]{
+  background:#ccfa38;border-color:#e4ff81;color:#10182b;
+}
+#garage-content .bay-tray[data-catalog=categories] .bay-grid{
+  grid-auto-rows:max(83px,calc((100% - 7px)/2));
+}
+#garage-content .bay-tray[data-catalog=categories] .bay-grid:is([data-count="3"],[data-count="5"],[data-count="6"]){
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#garage-content .bay-tray[data-catalog=categories] .bay-grid[data-count="3"]{
+  grid-auto-rows:clamp(115px,23dvh,182px);align-content:center;
+}
+#garage-content .bay-tray[data-catalog=categories] .bay-grid[data-count="4"]{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#garage-content .bay-tray[data-catalog=categories] .bay-grid button{
+  height:100%;min-width:0;grid-template-rows:minmax(0,1fr) 2em 1.15em;
+  font-size:clamp(13px,3.65vw,17px);
+}
+#garage-content .bay-tray[data-catalog=categories] .bay-grid small{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;
+  text-align:center;padding:0 2px;color:#b9dafb;font-size:clamp(10px,2.9vw,13px);
+}
+#garage-content .bay-heading:has(.bay-toggle){flex-wrap:wrap;row-gap:4px}
+#garage-content .bay-heading:has(.bay-toggle) h3{font-size:clamp(17px,4.7vw,22px)}
+#garage-content .bay-heading .bay-toggle button{padding-inline:clamp(5px,1.8vw,10px)}
+@media(max-width:385px){
+  #garage-content .bay-heading .bay-toggle:has(button:nth-child(3)){width:100%}
+  #garage-content .bay-heading .bay-toggle:has(button:nth-child(3)) button{flex:1}
+}

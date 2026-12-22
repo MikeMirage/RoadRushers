@@ -109,6 +109,13 @@ const variants={
 };
 const categories={neon:24,flame:25,color:26,glass:27,skin:28,secondary:29,plateStyle:30,lettering:31};
 export function customArt(key,value,category=false){
+  if(category&&key==='lensTint'){
+    const housing='M-42 -9Q-41 -22 -32 -23L35 -15Q46 -12 39 1L26 18Q22 23 10 23L-28 15Q-42 12 -42 -9Z';
+    return art(path(housing,metal)+group('scale(.94 .86)',path(housing,dark))+
+      [-22,7].map((x,i)=>disc(13,metal,x,i*3-3)+disc(11,'#1268a9',x,i*3-3)+
+        disc(8,'#78edff',x,i*3-3)+disc(5,'white',x-2,i*3-5)).join('')+
+      path('M-34 7L13 15L34 -6L21 16L14 18L-29 12Z','#c8ffff'));
+  }
   if(key==='lacquer'||key==='lensTint'){
     const tone=key==='lacquer'?['#83929d','linear-gradient(125deg,#11ffff,#814aff,#f60085)','repeating-linear-gradient(45deg,#161821 0 3px,#474856 3px 6px)','linear-gradient(45deg,#ff7065,#f3ff7e,#2afbc9,#7a48ff,#ff36ae)','#474b5a'][value]:['#fff','#24cdff','#ff950a','#ff2a99','#9cff21'][value];
     return '<i class="bay-finish" style="--finish:'+tone+'"></i>';
