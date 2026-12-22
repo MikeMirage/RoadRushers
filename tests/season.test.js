@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
-import {season,collect,buyPack,recordFinish,cardPacks,openCardPack,packPool,packQuote} from '../src/season.js';
+import {season,seasonProgress,collect,collectSeason,buyPack,recordFinish,cardPacks,openCardPack,packPool,packQuote} from '../src/season.js';
 import {paddock} from '../src/paddock-ui.js';
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};};
 const result={complete:true,position:1,lapTimes:[26]};
@@ -61,10 +61,12 @@ test('Daily pack debits only game credits, honours limits, and rejects stale off
 test('Turbo and paid credits have no purchase controls',()=>{
   const l=new League(storage());
   const pass=paddock(l,'pass'),store=paddock(l,'store');
-  assert.match(pass,/Turbo Pass<small>Próximamente/);
+  assert.match(pass,/Turbo Pass<\/strong>[^]*Próximamente/);
+  assert.match(pass,/data-pass-preview/);
+  assert.doesNotMatch(pass,/data-(?:buy|checkout|upgrade)/);
   assert.equal(pass.match(/data-pass-claim=/g).length,8);
   assert.doesNotMatch(store.split('Próximamente')[1],/<button|<a /);
-  assert.match(paddock(l,'home'),/data-daily-race/);
+  assert.match(paddock(l,'daily'),/data-daily-race/);
 });
 
 test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=>{
@@ -76,7 +78,8 @@ test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=
     const expected=[7,6,5,4,3,2,1,0].map(String);
     expected.splice([30,21,15,10,7,4,2,1].filter(r=>r>races).length,0,'here');
     assert.deepEqual(entries,expected);
-    assert.equal(html.match(/<small>Bloqueado<\/small>/g).length,8);
+    assert.equal(html.match(/class="pass-gift premium"/g).length,8);
+    assert.equal(html.match(/<b>Bloqueado<\/b>/g)?.length||0,expected.indexOf('here'));
   }
   const gems=l.state.gems;
   collect(l,2,100);
@@ -183,4 +186,30 @@ test('A full garage meter shines only when both card and credit costs can be pai
   assert.match(garage(),/data-league-car="coda" data-charge-full/);
   assert.match(html,/data-pack-part="neon"/);
   assert.doesNotMatch(html,/data-pack-part="flame"/);
+});
+
+test('Collect all is atomic and equivalent to the eight separate claims, keeping prior claims and balances',()=>{
+  const db=storage(),today=()=>2801,l=new League(db,{today}),other=new League(storage(),{today});
+  for(const account of [l,other]){
+    for(let i=0;i<30;i++)recordFinish(account.state,today());
+    collect(account,1,100);
+  }
+  const stale=new League(db,{today}),before=structuredClone(l.state);
+  const {due}=seasonProgress(before,today());
+  assert.deepEqual(due,[0,2,3,4,5,6,7]);
+  assert.throws(()=>collectSeason(l,99));
+  assert.throws(()=>collect(l,null,100));
+  const result=collectSeason(l,100);
+  for(const index of due)collect(other,index,100);
+  assert.equal(l.state.revision,before.revision+1);
+  assert.equal(result.credits,1150);assert.equal(result.gems,30);
+  assert.equal(result.cards.reduce((sum,c)=>sum+c.count,0),10);
+  for(const key of ['credits','gems','cards','ledger','season','reserve'])assert.deepEqual(l.state[key],other.state[key]);
+  assert.throws(()=>collectSeason(stale,100));
+  assert.throws(()=>collectSeason(l,100));
+  const saved=new League(db,{today});
+  assert.deepEqual(seasonProgress(saved.state,today()).due,[]);
+  assert.equal(saved.state.credits,l.state.credits);
+  assert.equal(saved.state.gems,l.state.gems);
+  assert.throws(()=>collect(saved,0,100));
 });

@@ -319,13 +319,13 @@ export class League {
  beginWelcome(action){return beginWelcome(this,action,uid);}
  begin(id,vehicleId,quick={}){
   if(id==='club-open'&&openInProgress(this.state.welcome))
-   throw Error('El Club Open ya está pagado. Retómalo desde Competir.');
+   throw Error('El Club Open ya está pagado. Retómalo desde Carrera.');
   if(this.state.run?.legacyRules&&id===this.state.run.eventId)return LegacyLeague.prototype.begin.call(this,id,vehicleId,quick);
   const weekId=quick.weekRace;
   if(weekId){
    const race=weekRace(this.state,weekId,this.calendar().invitation);
    if(!race||id!=='quick'||race.vehicleId!==vehicleId||race.invitationDay!==quick.invitationDay)
-    throw Error('El reto ha cambiado. Vuelve a Competir.');
+    throw Error('El reto ha cambiado. Vuelve a Carrera.');
    quick={...race,quoteRevision:quick.quoteRevision};
   }
   const e=id==='quick'?null:this.event(id);

@@ -13,7 +13,7 @@ import { AutoBox } from '../studio/p2/gearbox.js';
 import { rockFloor } from './rally-stone.js';
 import { resolveBoulders } from './rally-boulders.js';
 import { DriveModel, LapTracker as CircuitTimer } from './physics.js';
-import { crashRecovery, OFF_COURSE_LIMIT, RECOVERY_SECONDS, WATER_SECONDS, HOLD_SECONDS, bankHeight, smoothStep, stageType, rallyDrivingSurface } from './rally-stage.js';
+import { crashRecovery, OFF_COURSE_LIMIT, REVIVE_SECONDS, reviveHidden, WATER_SECONDS, HOLD_SECONDS, bankHeight, smoothStep, stageType, rallyDrivingSurface } from './rally-stage.js';
 
 // Project the previous momentum onto the new tangent. Drive and braking
 // impulses share the finite grip available on the slope. Gravity still
@@ -113,7 +113,12 @@ class RaceDrive extends DriveModel {
   damageTime=0;
   step(dt,input,surface,weather,pace,brake,throttle){
     this.damageTime+=dt;
-    return this.stepVehicle(dt,input,surface,weather,pace,brake,throttle);
+    const result=this.stepVehicle(dt,input,surface,weather,pace,brake,throttle);
+    // Contacts are solved after movement. Count a pair touching on the very
+    // last protected step, even if it wasn't touching on the preceding one.
+    this.reviveEndsNow=!this.respawned&&this.reviveLeft>0&&this.reviveLeft<=dt+1e-9;
+    this.reviveLeft=this.respawned?REVIVE_SECONDS:this.reviveLeft>dt+1e-9?this.reviveLeft-dt:0;
+    return result;
   }
   applyImpact(hit){
     const wear=accumulateDamage(this,hit);
@@ -198,6 +203,11 @@ class RaceDrive extends DriveModel {
     this.stopHold=0;this.reversing=false;
     this.slideTime=this.burst=this.cooldown=0;
     this.contactPulse=null;this.pulseCooldown=0;this.contactSlip=0;
+    this.reviveLeft=0;this.reviveEndsNow=false;
+    if(this.reviveOverlaps){
+      for(const other of this.reviveOverlaps)other.reviveOverlaps.delete(this);
+      this.reviveOverlaps.clear();
+    }
   }
   // Render-only event. Do not retrigger damage or audio during sustained contact.
   contactKick(nx,nz,strength,trunk=false){
@@ -276,6 +286,9 @@ class RaceDrive extends DriveModel {
     const pose=super.interpolated(alpha);
     // The hit ID is discrete. Sample its normal and strength from the same tick.
     pose.edgeImpact=this.edgeImpact;pose.edgeNormalX=this.edgeNormalX;pose.edgeNormalZ=this.edgeNormalZ;
+    pose.respawned=pose.recovering=this.respawned;
+    pose.reviveLeft=this.reviveLeft;
+    pose.reviveHidden=reviveHidden(this.reviveLeft);
     pose.contactPulse=this.contactPulse;
     pose.wear=this.wear;
     pose.damageTravel=this.distance;
@@ -296,15 +309,14 @@ export const scoringProgress=car=>car.rally?.progress??car.road.progress;
 
 const wheelFields=['wheelFL','wheelFR','wheelRL','wheelRR'];
 
-// Clock the whole excursion on fixed simulation ticks. The three-second
-// stop is served on track so the timer, rivals, ghost and results all agree.
+// Only the excursion is timed. The player can drive immediately after rescue.
 class RallyDrive extends RaceDrive {
   reset(circuit,progress=0,offset=0){
     const route=circuit.route||circuit,type=stageType(route.config);
     const support=this.circuit?.route===route?this.circuit:terrainSupport(route,type);
     super.reset(support,progress,offset);
     this.y=this.previousPose.y=this.renderPose.y=this.road.y;
-    this.rally={type,progress,offTime:0,drag:0,penaltyLeft:0,penaltyTotal:0,respawn:false};
+    this.rally={type,progress,offTime:0,drag:0,respawn:false};
     if(type==='forest')this.rally.forestTime=0;
     if(type==='snow')this.rally.snow={field:snowPatches(route)};
     if(type==='sand'){
@@ -324,11 +336,6 @@ class RallyDrive extends RaceDrive {
   stepRally(dt,input,surface,weather,pace,brake,throttle){
     const state=this.rally;
     this.respawned=state.respawn=false;
-    if(state.penaltyLeft>0){
-      state.penaltyLeft=Math.max(0,state.penaltyLeft-dt);
-      if(state.penaltyLeft<1e-9)state.penaltyLeft=0;
-      return this;
-    }
     if(state.sink){
       sinkTick(this,dt);
       return this.excursion(dt);
@@ -366,10 +373,7 @@ class RallyDrive extends RaceDrive {
     }
     state.vx=this.vx;state.vz=this.vz;state.skid=0;
     super.stepVehicle(dt,input,surface,weather,pace,brake,throttle);
-    if(this.respawned){ // Existing failed jump recovery on authored layouts.
-      this.rally.penaltyTotal=state.penaltyTotal;
-      return this;
-    }
+    if(this.respawned)return this; // Existing failed jump recovery on authored layouts.
     if(state.roll)return this.excursion(dt);
     this.slip=Math.max(this.slip,state.skid);
     if(!this.vehicle.handling)this.stepSuspension(dt);
@@ -397,9 +401,6 @@ class RallyDrive extends RaceDrive {
       ? !state.sink.falling&&state.sink.age>=WATER_SECONDS-1e-9
       : crashRecovery(this,dt)||(!state.crashTime&&overtime);
     if(forced||automatic){
-      // A water or hold rescue serves its delay before the reset. The driver
-      // can move immediately afterwards. Normal excursions still stop on track.
-      const served=forced?HOLD_SECONDS:state.sink?WATER_SECONDS:0;
       const count=this.recoveries+1,travel=this.distance;
       // Progress was frozen on departure. An excursion cannot collect
       // split gates or finish the lap, and returning never rewinds twice.
@@ -414,8 +415,6 @@ class RallyDrive extends RaceDrive {
       state.mesh=state.airborne=false;state.noseRate=state.bankRate=state.skid=0;
       state.offTime=0;state.drag=0;state.escapeLeft=0;state.strike=null;
       state.stillTime=state.crashTime=0;state.rockSupport=false;
-      state.penaltyLeft=!served&&overtime?RECOVERY_SECONDS:0;
-      state.penaltyTotal+=served+state.penaltyLeft;
     }
     return this;
   }
@@ -614,7 +613,6 @@ class RallyDrive extends RaceDrive {
     pose.offRoad=this.rally.offTime>0;
     pose.edgeDistance=this.road.edgeDistance;
     if(this.road.packed!=null){pose.packed=this.road.packed;pose.powder=this.road.powder;}
-    pose.recovering=this.rally.penaltyLeft>0;
     return pose;
   }
 }

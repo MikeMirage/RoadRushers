@@ -103,7 +103,7 @@ test('loading blocks the launch but leaves settings and navigation available', (
     assert.match(html, /<button[^>]*data-play-action="preferences" aria-label="Abrir ajustes">/);
     assert.match(html, /data-journey-content/);
   }
-  for (const active of ['home','career','garage','pass','store']) {
+  for (const active of ['profile','free','career','garage','store']) {
     const nav = renderJourneyNavigation({active});
     assert.equal((nav.match(/data-journey-nav=/g) || []).length, 5);
     assert.equal((nav.match(/aria-current="page"/g) || []).length, 1);

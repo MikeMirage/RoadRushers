@@ -12,14 +12,19 @@ test('race lamps anchor to the fitted lenses and follow both suspension and road
   scene.add(car);
   car.position.set(122,17,67);car.rotation.y=1.23;
   const pose={speed:19,pitch:.13,roll:.16,bodyPitch:.075,bodyRoll:-.07,heave:.045};
+  const wet=[new T.Vector4(),new T.Vector4()];
   for(const vehicle of VEHICLES){
     const model=buildVehicle(vehicle,{previewKit:{}});
     car.add(model.group);
     lights.bind(model);
     animateVehicle(model,pose);
-    lights.update(pose,1/60,1,'snow',true,0);
+    lights.update(pose,1/60,1,'snow',true,.7,0,wet);
     scene.updateMatrixWorld();
     for(const [i,light] of lights.front.entries()){
+      const stop=model.serviceCar?.stops?.find(q=>(i?1:-1)*q[0]>.16);
+      const tail=new T.Vector3().copy(wet[i]);
+      assert.ok(Number.isFinite(tail.length())&&wet[i].w>.5,vehicle.id);
+      if(stop)assert.ok(tail.distanceTo(model.bodyRig.localToWorld(new T.Vector3(...stop)))<1e-5,vehicle.id);
       const p=light.position;
       assert.ok(p.x*(i?1:-1)>.18&&p.y>.12&&p.y<1.12&&p.z>1,vehicle.id);
       const expect=p.clone().divide(model.bodyRig.getWorldScale(new T.Vector3()));
@@ -28,6 +33,9 @@ test('race lamps anchor to the fitted lenses and follow both suspension and road
       assert.ok(aim.y>.09&&aim.x>.8,vehicle.id);
       assert.ok(light.isSpotLight&&!light.castShadow&&light.intensity>1);
     }
+    const braking=wet[0].w;
+    lights.update(pose,1/60,1,'snow',true,0,0,wet);
+    assert.ok(wet.every(v=>v.w>0&&v.w<=.13&&v.w<braking/5),vehicle.id);
     assert.equal(scene.getObjectsByProperty('name','headlight-air').length,1);
     car.remove(model.group);model.dispose();
   }

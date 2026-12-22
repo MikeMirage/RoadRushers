@@ -6,7 +6,7 @@ import {serra} from './formentor-serra.js';
 import {promenade} from './mallorca-promenade.js';
 import {port} from './formentor-port.js';
 import {belvedere,inscription} from './formentor-colomer.js';
-import {lighthouse} from './formentor-far.js';
+import {keeperFrame,lighthouse} from './formentor-far.js';
 
 const iron=0x34404a,cream=0xffe5b6,marble=0xc2a987,slate=0x786863;
 
@@ -142,12 +142,13 @@ function wayfinding(kit,s){
   const signs=[
     [197,1,'Port de Pollença'],[s.colomer+43,1,'Mirador des Colomer'],
     [s.albercutx+69,1,'Talaia d’Albercutx'],[s.platja+4,-1,'Platja de Formentor'],
-    [s.fumat+41,-1,'Túnel del Fumat'],[s.meta+80,1,'Far de Formentor']
+    [s.fumat+41,-1,'Túnel del Fumat'],[s.meta+50,-1,'Far de Formentor']
   ];
   const canvas=document.createElement('canvas');
   const w=512,h=136;
   const tablet=334;
-  canvas.width=w;canvas.height=h*signs.length+tablet;
+  const boardsHeight=h*(signs.length+2);
+  canvas.width=w;canvas.height=boardsHeight+tablet;
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
   const b=kit.batch('indicadors');
@@ -174,7 +175,7 @@ function wayfinding(kit,s){
   });
   // The tablet shares the sign atlas so even a close pass needs no extra draw.
   const start=xyz.length/3,plinth=b.frame(s.colomer+63);
-  ctx.save();ctx.translate(w/2,h*signs.length);
+  ctx.save();ctx.translate(w/2,boardsHeight);
   ctx.fillStyle='#ded1bb';ctx.fillRect(-w/2,0,w,tablet);
   ctx.fillStyle='#59483a';ctx.textAlign='center';
   ctx.font='bold 31px Georgia';ctx.fillText('FORMENTOR',0,77);
@@ -189,6 +190,23 @@ function wayfinding(kit,s){
     uv.push(.012+.976*a,(.015+.97*v)*tablet/canvas.height);
   }
   index.push(start,start+1,start+2,start+1,start+3,start+2);
+  const house=keeperFrame(b,kit.c);
+  const plates=[
+    ['FAR DE FORMENTOR',-6.36,6.75,-9.54,1.93,.412,'#302e2e'],
+    ['‹  CAFETERIA',-4.83,2.07,-12.48,1.24,.317,'#213761']
+  ];
+  plates.forEach(([label,x,y,z,width,height,base],i)=>{
+    const row=signs.length+i,n=xyz.length/3;
+    ctx.fillStyle=base;ctx.fillRect(0,row*h,w,h);
+    ctx.font='bold 54px Arial, sans-serif';ctx.textAlign='center';
+    ctx.fillStyle='#ffe2a5';ctx.fillText(label,w/2,row*h+86,w-46);
+    for(const v of [0,1])for(const a of [0,1]){
+      const p=house.point(x+(.5-a)*width,y+(v-.5)*height,z);
+      xyz.push(p.x,p.y,p.z);
+      uv.push(a,1-(row+.983-.966*v)*h/canvas.height);
+    }
+    index.push(n,n+1,n+2,n+1,n+3,n+2);
+  });
   b.done();
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
   const g=new T.BufferGeometry();

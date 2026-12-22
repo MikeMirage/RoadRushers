@@ -146,7 +146,7 @@ test('time trial keeps exit next to the main action for both retry and continue'
     const actions=html.split('class="race-actions">')[1].split('</div>')[0];
     assert.deepEqual([...actions.matchAll(/data-time-attack-result="(\w+)"/g)].map(m=>m[1]),[exit,action]);
     assert.doesNotMatch(html,/mi primer coche/);
-    assert.equal(html.match(/data-time-attack-result="home" aria-label="Salir a Inicio"/g)?.length,1);
+    assert.equal(html.match(/data-time-attack-result="home" aria-label="Salir a Carrera"/g)?.length,1);
     assert.match(html,/data-time-attack-result="tracks"/);
   }
 });

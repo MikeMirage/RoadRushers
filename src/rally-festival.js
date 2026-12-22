@@ -112,7 +112,10 @@ export function rallyFestival(world,circuit){
     for(const tip of ports)solids.push({...tip,radius:.36});
     fans.reserve(solids);
     const jets=eventJets(area,ports,glow,finish);
-    own.push({finish,area,gate,fans,jets,cams,balloons,p,half});
+    // At Formentor the last straight is exposed for 160 m. Bring the gate
+    // and both stands into view while the saddle still hides the finish.
+    const reach=finish&&circuit.config.mallorca==='formentor'?192:94;
+    own.push({finish,area,gate,fans,jets,cams,balloons,p,half,reach});
   }
   site(circuit.at(0),false);
   if(!circuit.closed)site(circuit.at(1),true);
@@ -133,9 +136,9 @@ export function rallyFestival(world,circuit){
       own.at(-1).gate.beam.parent.visible=screenAge<0;
     }
     if(!reduced)clock.value+=dt;
-    for(const {finish,area,gate,fans,jets,cams,balloons,p,half} of own){
+    for(const {finish,area,gate,fans,jets,cams,balloons,p,half,reach} of own){
       const x=pose.x-p.x,z=pose.z-p.z;
-      area.visible=x*x+z*z<94*94;
+      area.visible=x*x+z*z<reach*reach;
       if(!area.visible)continue;
       const atEnd=finish||circuit.closed;
       const fx=atEnd&&!reduced?arrival:-1;

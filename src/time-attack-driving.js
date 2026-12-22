@@ -84,7 +84,7 @@ export function mountTimeAttackHUD(panel) {
   function guide({drive,circuit,laps,trackpad,playing,valid=true,first=false,gate=-1}) {
     let label='',side='',turn='';
     // Let the rescue clock own the single top-centre slot during an incident.
-    if(playing&&!drive.rally?.offTime&&!drive.rally?.penaltyLeft){
+    if(playing&&!drive.rally?.offTime){
       const recovery=wallHint(drive,circuit);
       if(recovery){
         side=recovery;

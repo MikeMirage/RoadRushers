@@ -29,7 +29,7 @@ export function slideToBoard(end,recorded,age){
     slip:Math.min(1,load*1.7)*smoothStep(0,2,speed),impact:0,
     braking:u<.93,brake:load,throttle:0,reversing:false,
     grounded:true,roadSupported:true,landing:0,offRoad:false,meshSupport:false,
-    airTime:0,rockStrike:null,rollover:null,sink:null,recovering:false,inWater:false};
+    airTime:0,rockStrike:null,rollover:null,sink:null,recovering:false,reviveHidden:false,reviveLeft:0,respawned:false,inWater:false};
 }
 
 export function finishCamera(end,t,aspect,eye,look){

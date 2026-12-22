@@ -195,7 +195,7 @@ index 6489410..2f43d63 100644
 @@ -1672,4 +1689,9 @@ async function launchPlayground(startNow=true,trial=null){
        world.vehicleDirty=true;
        Object.assign(settings,trial.settings);
-+      if(settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
++      if(!trial.freePractice&&settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
 +        const id=settings.vehicle.id,profile=devWorkshop.state;
 +        const parts=loadout(profile,id).map(part=>part.grade);
 +        settings.vehicle=upgradedVehicle(settings.vehicle,profile.levels[id]??1,5,parts,resolveWorkshopKit(id));
@@ -259,7 +259,7 @@ index 6489410..2f43d63 100644
 +  if(drive.pit?.pocket&&raceDust.owned){drive.pit.dirt=raceDust.level;drive.pit.snow=raceDust.snow;}
    haptics.reset({edgeHitId:drive.edgeHitId});finishedTime=null;
    timeAttackAttempt?.reset();resetGhost();readBest();world.cameraReady=false;world.resetDrivingEffects();simulationClock.reset();setState('ready');updateHUD();drawMap();
-@@ -2245,11 +2280,13 @@ async function showTimingResults(complete){
+@@ -2245,12 +2280,14 @@ async function showTimingResults(complete){
    const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
    const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
 -  const records=practiceSection||developerRun?new RaceRecords(null):resultRecords;
@@ -268,7 +268,8 @@ index 6489410..2f43d63 100644
    activeReport=records.report({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,previousBestLap:previousPersonalLap,previousLaps});
 +  if(eliminated)activeReport.eliminated=true;
    if(practiceSection)activeReport.practiceSection=practiceSection.label;
-   if(developerRun)activeReport.developerCourse=developerRun.title;
+   if(developerRun?.freePractice)activeReport.freePractice=true;
+   else if(developerRun)activeReport.developerCourse=developerRun.title;
    if(ghostChallenge?.result)activeReport.ghostChallenge=ghostChallenge.result;
    if(race?.qualifying)activeReport.qualifying=true;
 -  if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}
@@ -481,8 +482,8 @@ index 69b4578..4dd3687 100644
 @@ -57,5 +59,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
        <section class="setup-circuit setup-body ${all||step==='circuit'?'':'hidden'}" data-setup-step="circuit" aria-label="Elegir circuito">
          <div class="setup-circuit-selector">${select('trackId',stepNames[0],tracks.map(t=>[t.id,`${t.name}${t.pointToPoint&&!t.mallorca&&!t.iceland&&!t.japan&&!t.brasil?' · 4 min':''}${t.editorError?' · Revisar en editor':''}`]))}
--        ${rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
-+        ${track.pro?`<p class="setup-rally-rule"><b>Boxes · B</b> ${track.pro.pocket&&options.mode==='race'&&options.laps>1?'Todos deben parar. Si no lo pides antes, entrarás en la vuelta '+(options.laps-1)+'. ':''}Con un 70 % de daño, solicita reparación antes de la próxima entrada o quedarás fuera de carrera.</p>`:rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, vuelve en 3 s o te devolveremos al tramo con 3 s de penalización.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
+-        ${rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, tienes 3 s para volver. Al reaparecer podrás conducir al instante.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
++        ${track.pro?`<p class="setup-rally-rule"><b>Boxes · B</b> ${track.pro.pocket&&options.mode==='race'&&options.laps>1?'Todos deben parar. Si no lo pides antes, entrarás en la vuelta '+(options.laps-1)+'. ':''}Con un 70 % de daño, solicita reparación antes de la próxima entrada o quedarás fuera de carrera.</p>`:rally?`<p class="setup-rally-rule"><b>Sigue las huellas.</b> Si sales, tienes 3 s para volver. Al reaparecer podrás conducir al instante.</p>`:`<div class="setup-circuit-theme">${select('theme','Theme',Object.entries(CIRCUIT_THEMES))}<p class="setup-help">${options.theme==='grass'?'Hierba y equipamiento de circuito generado.':'Pista sobre una base sencilla.'}</p></div>`}</div>
          <div class="setup-map-panel" role="img" aria-label="Trazado de ${esc(track.name)}"><div class="setup-map-svg">${map.svg}</div></div>
          <div class="setup-track-facts"><div class="setup-track-location" title="Ubicación">${clubIcon('map-pin')}<strong>${esc(location)}</strong></div><div title="Distancia">${clubIcon('ruler')}<strong>${preview.length} <span>km</span></strong></div><div title="${esc(forecast)}" aria-label="Previsión: ${esc(forecast)}">${clubIcon(forecastIcon)}<strong class="sr-only">${esc(forecast)}</strong></div></div>
 @@ -85,5 +87,5 @@ export function renderRaceSetup(options,tracks,{step='circuit',ready=true,all=fa
@@ -542,7 +543,7 @@ index 2e299dd..ce2f4dd 100644
    for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
      const a=racers[i].drive,b=racers[j].drive;
 +    if(a.pit&&(a.pit.phase!=='track'||b.pit.phase!=='track'))continue;
-     if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4)continue;
+     if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4){separatePair(a,b);continue;}
      if(racers[i].finishTime!=null||racers[j].finishTime!=null)continue;
 @@ -125,10 +127,12 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
      contacts++;

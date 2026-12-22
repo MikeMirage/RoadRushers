@@ -601,10 +601,57 @@ function relief(kit,xyz,paint,material,name,reach,cull,index){
   kit.distant(mesh,reach);
 }
 
+// The normal road skirt stops 58 m beyond the timing line. Wrap it in
+// one continuous limestone nose, traced in the frame of the last straight.
+// Stations are [cross-road, along-road, breadth of the rock shelf]. The
+// lower ledges dip away from the headland, never back towards the road.
+function lighthouseFooting(kit,ridge){
+  const f=kit.batch('punta').frame(kit.c.length);
+  const outline=[
+    [-14,-98,1.3],[-15,-75,4.7],[-15,-51,6.1],[-16,-30,3.8],
+    [-16,-10,7.6],[-16,19,6.3],[-15,33,8.4],[-14,52,10],
+    [-12,55,14],[-4,55,10],[3,55,13],[15,55,18],[22,55,13],[32,55,8],
+    [36,50,16],[36,38,13.5],[36,22,12.2],[37,4,11.6],[38,-42,3]
+  ];
+  const path=[];
+  for(let i=1;i<outline.length;i++){
+    const [x,z,r]=outline[i-1],[u,v,w]=outline[i];
+    const n=Math.ceil(Math.hypot(u-x,v-z)/2.41);
+    for(let j=0;j<n;j++)path.push([x+(u-x)*j/n,z+(v-z)*j/n,r+(w-r)*j/n]);
+  }
+  path.push(outline.at(-1));
+  const xyz=[],paint=[],index=[];
+  for(let i=0;i<path.length;i++){
+    const [x,z,r]=path[i],a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)];
+    const yaw=Math.atan2(a[1]-b[1],b[0]-a[0]);
+    const v=Math.sin(yaw),w=Math.cos(yaw);
+    const y=kit.c.at(1+Math.min(z,0)/kit.c.length).y;
+    const seam=.72*Math.sin(i*.72)+.51*Math.sin(2.19*i);
+    const drift=.85*Math.sin(i*.34)-.38*Math.cos(2.9*i);
+    const heel=SEA-3.1;
+    const profile=[
+      [0,-.8],[.27*r,.1+.68*seam],[.85*r+drift,-1.34+.87*seam],[r+drift,-3.3+seam],
+      [r+3.1+seam,-13+4*drift],[r+5.4+seam,-15.1+3.9*drift],[r+6.6+seam,-39+4*drift],
+      [r+10+2*seam,-44+4*drift],[r+16+4*seam,heel-y]
+    ];
+    const n=profile.length;
+    for(let j=0;j<n;j++){
+      const [width,h]=profile[j],k=xyz.length/3;
+      const p=f.point(x+v*width,y-f.p.y+h,z+w*width);
+      xyz.push(p.x,p.y,p.z);
+      // Share the scrub and weathered rock of the exposed peninsula.
+      paint.push(.98+.163*seam+.047*Math.sin(i*3+j),1-j/(n-1),4);
+      if(i&&j)index.push(k-n-1,k-n,k,k-n-1,k,k-1);
+    }
+  }
+  ridge('punta-far',xyz,paint,index,362);
+}
+
 export function capeCliffs(kit,u,ranges,sites){
   const lime=limestone(u),shore=[];
   foothills(kit,lime,shore);
   const ridge=(name,xyz,paint,index,reach)=>relief(kit,xyz,paint,lime,name,reach,reach<700,index);
+  lighthouseFooting(kit,ridge);
   nauRelief(ridge,shore);
   nauFooting(kit,sites,ridge,shore,outcrop);
   let seed=12397;

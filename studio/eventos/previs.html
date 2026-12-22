@@ -1,0 +1,6 @@
+<!DOCTYPE html><style>@font-face{font-family:Parrilla;src:url(../identity/tipos/titular.woff2);font-weight:800;font-style:italic}*{margin:0}canvas{width:100%;height:100vh}</style><link rel="icon" href="data:,"><style>@font-face{font-family:Piloto;src:url(../identity/tipos/lectura.woff2);font-weight:500}</style><canvas></canvas>
+<script type="module">
+import{estudio}from'./escena.js';import{buscar}from'./programas.js';await document.fonts.load('italic 800 32px Parrilla')
+await document.fonts.load('500 32px Piloto')
+const escena=estudio(document.querySelector('canvas'));window.pase=(id,t,final=false,otro=false,marca=2378,ajustes={})=>escena(buscar(id),t,{piloto:'MIQUEL',marca,final,otro,...ajustes});window.pase('fantasma',6.92)
+</script>

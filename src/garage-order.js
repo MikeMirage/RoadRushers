@@ -8,6 +8,8 @@ const models={
   Supersports:['jag','viper','stern','rosso','cuneo','miura','testa','woking','vector','nord','enduro','volt','tridente','p1','spyder','zen','alsace16','zeta-c','iska','serpe','yang','neyo','flecha88','corsa04','kurz17','marano49','prisma74','onix-h']
 };
 export const garageClasses=Object.keys(models);
+const labels={Standard:'Estándar',Sports:'Deportivos',Offroad:'Todoterreno',Supersports:'Superdeportivos'};
+export const garageClassLabel=name=>labels[name]||name;
 const classes=new Map(Object.entries(models).flatMap(([name,ids])=>ids.map(id=>[id,name])));
 export const garageClass=vehicle=>classes.get(vehicle.model)??'Standard';
 const key='prl.garage.favorites.v1';

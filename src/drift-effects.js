@@ -249,32 +249,39 @@ export class DriftEffects {
     this.trailGeometry = new THREE.BufferGeometry();
     this.trailGeometry.setAttribute('position', new THREE.BufferAttribute(this.trailPositions, 3).setUsage(THREE.DynamicDrawUsage));
     this.trailGeometry.setDrawRange(0, 0);
-    this.trails = new THREE.Mesh(this.trailGeometry, new THREE.MeshBasicMaterial({ color: '#1d2822', transparent: true, opacity: 0.38, side: THREE.DoubleSide, forceSinglePass:true, depthWrite: false }));
-    // A drift compresses loose sand into a wide, soft track. Keep the
-    // sharply cut tyre marks on hard surfaces.
+    this.trails = new THREE.Mesh(this.trailGeometry, new THREE.MeshBasicMaterial({
+      transparent:true,side:THREE.DoubleSide,forceSinglePass:true,depthWrite:false
+    }));
     this.powder={value:0};
     this.frost={value:0};
     this.snowTint={value:new THREE.Color()};
-    const prints=new THREE.BufferAttribute(new Float32Array(TRAIL_COUNT*6),1).setUsage(THREE.DynamicDrawUsage);
+    // A single draw can span dry pavement, a sandy verge and the next
+    // stretch of pavement. Archive the ink, shoulder and opacity per mark.
+    this.ink=0;this.inkAlpha=97;
+    const palette=[0x251e19,0xbf692e,0xd7eff0,0x6599c3].map(rgb=>new THREE.Color(rgb));
+    const prints=new THREE.BufferAttribute(new Uint8Array(TRAIL_COUNT*6*4),4).setUsage(THREE.DynamicDrawUsage);
     this.trailGeometry.setAttribute('aPrint',prints);
     this.trails.material.onBeforeCompile=shader=>{
-      shader.uniforms.powder=this.powder;
-      shader.uniforms.frost=this.frost;
+      shader.uniforms.tyreInk={value:palette};
       shader.uniforms.snowLightTint=this.snowTint;
-      shader.vertexShader='attribute float aPrint;varying float vPrint,vAcross;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-        vPrint=aPrint;int id=gl_VertexID%6;
-        vAcross=id==2||id==3||id==5?1.:-1.;`);
-      shader.fragmentShader='uniform float powder,frost; uniform vec3 snowLightTint; varying float vPrint,vAcross;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-        float x=abs(vAcross);
-        float loose=max(frost,max(powder,vPrint));
-        diffuseColor.a*=(1.-loose*smoothstep(.12,1.,x))*(1.+(.76+.54*powder)*vPrint);
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.085,.018),powder*vPrint);
-        // A fine raised lip and a soft compacted centre outside the line.
-        vec3 crest=mix(vec3(1.,.88,.64),vec3(1.,1.12,1.22),frost);
-        float lip=mix(vPrint*smoothstep(.52,.78,x)*.72,smoothstep(.36,.73,x)*.86,frost);
-        diffuseColor.rgb=mix(diffuseColor.rgb,crest,lip)*mix(vec3(1.),snowLightTint,frost);
-        outgoingLight=mix(outgoingLight,diffuseColor.rgb,frost);
-        #include <opaque_fragment>`);
+      const vary='varying vec4 vInk,vTrack;\n';
+      shader.vertexShader=vary+'attribute vec4 aPrint; uniform vec3 tyreInk[4];\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        int id=gl_VertexID%6;
+        float across=id==2||id==3||id==5?1.:-1.;
+        vInk=vec4(tyreInk[int(aPrint.x)],aPrint.z/255.);
+        vTrack=vec4(across,aPrint.y,float(aPrint.x==1.),aPrint.w);`);
+      shader.fragmentShader=vary+'uniform vec3 snowLightTint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float x=abs(vTrack.x),shoulder=vTrack.y,sand=vTrack.z,snow=vTrack.w;
+        float loose=max(snow,max(sand,shoulder));
+        diffuseColor*=vInk;
+        diffuseColor.a*=(1.-loose*smoothstep(.12,1.,x))*(1.+(.76+.54*sand)*shoulder);
+        // Keep the compacted bed dark. A narrow, softer lip catches light
+        // in loose material, without cutting the terrain or changing grip.
+        vec3 crest=mix(vec3(.82,.59,.31),vec3(1.,1.12,1.22),snow);
+        float lip=mix(sand*shoulder*smoothstep(.52,.78,x)*.24,smoothstep(.36,.73,x)*.86,snow);
+        diffuseColor.rgb=mix(diffuseColor.rgb,crest,lip)*mix(vec3(1.),snowLightTint,snow);
+      `);
     };
     this.trails.frustumCulled = false;
     scene.add(this.trails);
@@ -355,7 +362,7 @@ export class DriftEffects {
       const r=item.rival.replayPose??item.rival.livePose??item.rival.drive;
       if(r.offStage)continue;
       const distance=(drive.x-r.x)**2+(drive.z-r.z)**2;
-      if(distance>38*38||r.rally?.penaltyLeft||!r.wear&&(r.speed<3||!r.grounded||!this.forestProbe&&!loose&&r.slip<.21))continue;
+      if(distance>38*38||r.respawned||!r.wear&&(r.speed<3||!r.grounded||!this.forestProbe&&!loose&&r.slip<.21))continue;
       item.distance=distance;
       let j=near.length;
       while(j&&near[j-1].distance>distance)j--;
@@ -392,6 +399,7 @@ export class DriftEffects {
 
   reset() {
     this.forestProbe?.clearWater?.();
+    this.surface=null;
     this.waterReady=false;
     this.damage?.step.fill(0);
     for(const entry of this.followers??[]){entry.time=0;entry.damage.step.fill(0);}
@@ -486,9 +494,9 @@ export class DriftEffects {
     this.powder.value=sand?1:0;
     this.frost.value=snow?1:0;
     const beach=sand&&this.redClay;
-    this.trails.material.opacity=beach?.34:sand?.132:snow?.28:stage?.17:.38;
+    this.ink=surface==='ice'?(stage?3:2):sand?1:0;
+    this.inkAlpha=Math.round(255*(beach?.34:sand?.132:snow?.28:stage?.17:.38));
     if(surface!==this.surface){
-      this.trails.material.color.set(surface==='ice'?(stage?'#6599c3':'#d7eff0'):sand?'#bf692e':'#251e19');
       this.surface=surface;
       this.emitTime=0;
     }
@@ -511,7 +519,21 @@ export class DriftEffects {
       else if(sand&&sample&&!sample.wood&&Math.abs(sample.height-t.y)<.32)t.y=sample.height+.013;
     }
     const onLooseGround=stage&&drive.offRoad&&!drive.recovering;
-    const touching=running&&!this.onTimber?.(backX,backZ)&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
+    const touching=running&&!this.onTimber?.(backX,backZ)&&!drive.recovering&&!drive.sink&&
+      !drive.rollover&&!drive.offStage&&!drive.respawned&&drive.grounded!==false&&drive.roadSupported!==false;
+    // The spray and tyre ribbon share a contact history. Never interpolate
+    // it across a rescue, a scrub through a replay or a teleport at speed.
+    if(this.hasLastTires){
+      const step=Math.min(6,Math.abs(drive.speed)*dt*2+1);
+      for(let i=0;i<2;i++){
+        const a=tires[i],b=this.lastTires[i];
+        if(!touching||(a.x-b.x)**2+(a.z-b.z)**2+(a.y-b.y)**2>step*step){
+          this.hasLastTires=false;
+          this.waterReady=false;
+          break;
+        }
+      }
+    }
     if(this.forestProbe&&(!config.japan||config.japan==='pass'))this.splash(dt,drive,fx,fz,touching);
     else this.waterReady=false;
     const sliding=touching&&drive.speed>4&&drive.slip>.18&&(drive.impact||0)<.3;
@@ -603,14 +625,16 @@ export class DriftEffects {
       p.life = Math.max(0, p.life - elapsed);
       if (p.life > 0) this.activeCount++;
       const age = 1 - p.life / p.duration;
-      if(p.jet){
-        // Exact exponential drag. A high initial burst converges to a
-        // gentle breeze without travelling further on low frame rates.
-        const k=p.core?8.6:6.1,loss=-Math.expm1(-elapsed*k),travel=loss/k;
-        const wx=this.windX??.39,wz=this.windZ??-.18;
-        const x=p.vx-wx,y=p.vy-.11,z=p.vz-wz;
+      if(p.cloud){
+        // Suspended dust, powder and damage smoke drift in the same air.
+        // Use the time since birth even on a partial frame. Keep stones,
+        // sparks and water droplets on their separate ballistic paths.
+        const k=p.jet?(p.core?8.6:6.1):(p.core?2.3:1.66);
+        const loss=-Math.expm1(-elapsed*k),travel=loss/k;
+        const wx=this.windX??.39,wz=this.windZ??-.18,rise=p.jet?.11:.13;
+        const x=p.vx-wx,y=p.vy-rise,z=p.vz-wz;
         this.positions[i*3]+=wx*elapsed+x*travel;
-        this.positions[i*3+1]+=.11*elapsed+y*travel;
+        this.positions[i*3+1]+=rise*elapsed+y*travel;
         this.positions[i*3+2]+=wz*elapsed+z*travel;
         p.vx-=x*loss;p.vy-=y*loss;p.vz-=z*loss;
       }else{
@@ -629,11 +653,6 @@ export class DriftEffects {
           this.opacities[i]=p.opacity*(1-age*age);
           continue;
         }
-        // The dense core leaves fast. Settling grains hang in the air and
-        // drift with the same crosswind in world space after the car turns.
-        const drag=p.jet?0:1-Math.exp(-dt*(p.core?2.3:1.66));
-        p.vx+=(.93-p.vx)*drag;p.vz+=(-.41-p.vz)*drag;
-        p.vy+=(.13-p.vy)*drag;
         const grow=Math.sqrt(1-Math.exp(-seconds*2.1));
         this.sizes[i]=p.size*(p.jet?.16+1.43*grow+.5*age:.29+1.27*grow+.54*age);
         if(p.sand)this.sizes[i]*=1.13;
@@ -672,8 +691,8 @@ export class DriftEffects {
       a.x + nx, a.y, a.z + nz, b.x - nx, b.y, b.z - nz, b.x + nx, b.y, b.z + nz,
     ], offset);
     const prints=this.trailGeometry.attributes.aPrint;
-    prints.array.fill(offRoad?1:0,offset/3,offset/3+6);
-    prints.addUpdateRange(offset/3,6);prints.needsUpdate=true;
+    for(let i=0;i<6;i++)prints.setXYZW(offset/3+i,this.ink,offRoad?1:0,this.inkAlpha,this.frost.value);
+    prints.addUpdateRange(offset/3*4,24);prints.needsUpdate=true;
     // Conform both edges independently. The rear axle can span the bank
     // when the car returns at a shallow angle.
     if(terrainAt)for(let i=offset;i<offset+18;i+=3){

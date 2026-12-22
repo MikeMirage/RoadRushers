@@ -23,7 +23,7 @@ test('unmodified saves are clean, parked, jumping, sinking and recovering cars a
   const {league}=start();
   assert.equal(dustLevel(league.state,'coda'),0);
   const car={speed:21,grounded:true};
-  for(const state of [{speed:0},{grounded:false},{respawned:true},{rally:{roll:{}}},{rally:{sink:{}}},{rally:{penaltyLeft:.1}}])
+  for(const state of [{speed:0},{grounded:false},{respawned:true},{rally:{roll:{}}},{rally:{sink:{}}}])
     assert.equal(dustDose({...car,...state},1,'mud','rain'),0);
   const dose=(surface,weather='clear',slip=0)=>dustDose({...car,slip},1,surface,weather);
   assert.ok(dose('mud')>dose('sand')&&dose('sand')>dose('asphalt'));

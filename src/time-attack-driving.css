@@ -229,7 +229,6 @@ body:is([data-time-attack=true],[data-club-drive=true]) #test-pilot-status{displ
 }
 
 #rally-notice{--tone:#ffda77}
-#rally-notice[data-mode=penalty]{--tone:#ff997d}
 #rally-notice[data-mode=water]{--tone:#87e0ff}
 #rally-notice[data-mode=hold]{--tone:var(--ta-lime)}
 #rally-notice strong{font:inherit}

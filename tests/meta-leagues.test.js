@@ -48,11 +48,12 @@ test('profile, balance and daily reward use one header and escaped driver name o
   }
 });
 
-test('cars use the dedicated studio view without a photograph or poster behind them',()=>{
+test('Carrera uses the correct racing pose and course while the garage keeps its studio view',()=>{
   const league=fresh();
   const home=renderDriverHome(league,{});
   const scene=home.split('class="pilot-scene">')[1].split('class="pilot-tag"')[0];
-  assert.match(scene,/raptor-0-meta\.webp/);
+  assert.match(scene,/shots\/raptor\/ataque\.webp/);
+  assert.match(scene,/courses\/world-sahara\.webp/);
   assert.doesNotMatch(scene,/league-art|paddock|backdrop|suzuka|placeholder_/);
   const duel=renderLeague({league,page:'home'}).split('class="pit-photo">')[1].split('<div>')[0];
   assert.ok(duel.includes(duelShot(LEAGUES[0])));

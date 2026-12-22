@@ -13,9 +13,9 @@
 .pad-race:after{content:"";background:linear-gradient(0deg,#050917 0%,#050a1bbf 39%,transparent 85%);z-index:-1}
 .pad-race span,.store-pack>small{background:#d41130;color:white;padding:4px 9px;transform:skew(-6deg);font-size:12px}
 .pad-race strong{font-size:clamp(26px,8vw,44px)}
-.pad-race b,.store-pack button,.pass-road button:enabled b{background:linear-gradient(110deg,#edff4b,#83ed19);color:#0c1520;padding:11px 16px;font-size:20px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);margin-top:6px}
+.pad-race b,.store-pack button{background:linear-gradient(110deg,#edff4b,#83ed19);color:#0c1520;padding:11px 16px;font-size:20px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);margin-top:6px}
 .paddock .pad-sprint{width:100%;text-align:left;padding:16px;margin-top:10px;background:linear-gradient(110deg,#163f84,#11192e 75%,#173d68)}
-.pad-sprint strong,.store-grid strong,.pass-road strong,.pass-top strong{display:block;font-size:22px;margin-bottom:4px}
+.pad-sprint strong,.store-grid strong,.pass-top strong{display:block;font-size:22px;margin-bottom:4px}
 .paddock .practice{background:linear-gradient(110deg,#752138,#191927 75%,#482036)}
 /* A shared wallet also keeps the race credit animation target independent. */
 .pilot-balances{display:grid;justify-items:stretch;flex:none;gap:1px;line-height:1}
@@ -37,34 +37,130 @@ body #playground-hub #playground-form[data-journey-view=pass]{
   display:flex;flex-direction:column;position:fixed;inset:0 0 calc(65px + env(safe-area-inset-bottom,0px));overflow:hidden;padding-bottom:0
 }
 [data-journey-view=pass]>.paddock{display:flex;flex-direction:column;width:100%;flex:1;min-height:0;margin-top:0}
-[data-journey-view=pass] .pad-title{margin-bottom:8px}
-.paddock .pass-top{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;padding:10px 12px;gap:5px;background:linear-gradient(105deg,#104582,#111e35);border-color:#255282}
-.pass-top strong{font-size:20px;margin:0}
-.pass-top progress{width:100%;height:9px;grid-column:1/-1;accent-color:#0dd5ff}
-.pass-label{padding:10px 0;text-align:center;gap:48px;align-items:center}
-.pass-label strong{color:#caff42;font-size:20px}
-.pass-label strong+strong{color:#acb6c7}
-.pass-label svg{vertical-align:-2px;width:14px;height:16px}
-.pass-label small{display:block;font:700 12px 'DM Sans',sans-serif;text-transform:none;margin-top:2px;color:inherit}
-.pass-road{padding:0;margin:0;position:relative;list-style:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1;min-height:0}
-.pass-road li{display:grid;position:relative;grid-template-columns:1fr 48px 1fr;align-items:center;padding-block:5px}
-.pass-road li:before{content:"";position:absolute;background:#37435b;left:calc(50% - 2px);width:4px;top:0;bottom:0}
+.store-grid>*{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;background:linear-gradient(140deg,#203451,#111828);border:1px solid #364767;border-radius:10px;min-height:106px}
+.store-pack button:disabled{cursor:default}
+
+/* Two square reward columns flank one vertical, continuous strip. The
+   reversed DOM keeps the most advanced milestone physically at the top. */
+.pass-heading{display:flex;align-items:center;gap:12px;padding:0 0 8px}
+.pass-heading>button:first-child{width:44px;display:grid;place-items:center}
+.pass-heading h1{flex:1}
+.pass-heading h1 small,.pass-top small{display:block;font:700 12px/1.35 'DM Sans',sans-serif;text-transform:none;color:#bbcadc}
+.paddock .pass-top{padding:3px 8px;text-align:right;border:none;background:none}
+.pass-top strong{font-size:24px;margin:0;color:#cbff59;font-variant-numeric:tabular-nums}
+.pass-label{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;text-align:center;
+ background:#796c74;position:relative;box-shadow:0 5px 12px #08091577;z-index:1
+}
+.pass-label>div{
+ padding:6px 0 8px;border-top:2px solid #ac8aff;
+ background:radial-gradient(ellipse at 50% 62%,#7d66c4 0%,transparent 62%),linear-gradient(176deg,#291b4c,#1c1c38 68%,#0a0c17 72%)
+}
+.pass-label>div+div{border-color:#ffbf48;background:radial-gradient(ellipse at 50% 62%,#99541b,transparent 65%),linear-gradient(188deg,#472708,#34281f 68%,#120c09 72%)}
+.pass-label strong{font-size:clamp(18px,4.8vw,23px);color:#c6a9ff;letter-spacing:.07em;margin:0}
+.pass-label div+div strong{color:#ffd060}
+.pass-label img{display:block;width:100%;height:clamp(60px,10.5dvh,107px);object-fit:contain;mask-image:linear-gradient(to bottom,transparent 0%,black 18% 80%,transparent),linear-gradient(to right,transparent 4%,black 18% 82%,transparent 96%);mask-composite:intersect}
+.pass-label small{display:block;font-size:clamp(10px,2.7vw,12px);color:#fff;font-weight:800;line-height:1.15}
+.pass-road{
+ --tile:clamp(102px,min(36vw,18dvh),148px);--lane:clamp(54px,17vw,84px);
+ position:relative;list-style:none;padding:0;margin:0;flex:1;min-height:0;overflow:auto;
+ overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;
+ background:repeating-linear-gradient(28deg,transparent 0 44px,#fff1 45px,transparent 46px 90px),
+ repeating-linear-gradient(-28deg,transparent 0 44px,#fff1 45px,transparent 46px 90px),
+ linear-gradient(90deg,#211832,#111318 48%,#261e15);
+}
+.pass-road li{display:grid;position:relative;grid-template-columns:var(--tile) var(--lane) var(--tile);align-items:center;justify-content:center;padding-block:6px}
+.pass-road li:before{
+ content:"";position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:9px;
+ border-inline:1px solid #e8edff45;background:linear-gradient(90deg,#161725,#65637a 52%,#181927)
+}
+.pass-road li.reached:before,.pass-road li.pass-here:before{
+ background:linear-gradient(90deg,#ffa22f,#ffe9a4 28% 72%,#ffc568);box-shadow:0 0 10px #ffc55da8
+}
 .pass-road li:first-child:before{top:50%}
 .pass-road li:last-child:before{bottom:50%}
-.pass-road li.reached:before{background:#0dd5ff}
-.pass-road li.pass-here{display:flex;justify-content:center;padding:9px 0;background:linear-gradient(90deg,transparent,#008cff4a,transparent)}
-.pass-road .pass-here b{position:relative;color:#03132e;background:linear-gradient(110deg,#a0faff,#20d7ff);border-radius:20px;box-shadow:0 0 18px #08c6ff50;padding:6px 16px;font-weight:900;text-transform:uppercase}
-.pass-road li>span{justify-self:center;display:grid;place-items:center;border:2px solid #55617a;position:relative;border-radius:50%;background:#171e2d;width:34px;height:34px;font-weight:900}
-.pass-road .next>span{border-color:#3fdcff}
-.pass-road .reached>span{background:#007bed;border-color:#3fdcff}
-.pass-road li>div,.pass-road button,.store-grid>*{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;background:linear-gradient(140deg,#203451,#111828);border:1px solid #364767;border-radius:10px;min-height:106px}
-.pass-road li>div{background:repeating-linear-gradient(-45deg,#171b25 0 5px,#151923 5px 10px);border-color:#2c3342;color:#9ca8bb}
-.pass-road li>div small{color:inherit}
-.pass-road strong{margin:0;font-size:20px}
-.pass-road button:enabled{border-color:#aef624}
-.pass-road button:enabled b{padding:4px 14px;font-size:13px;margin:0}
-.pass-road button:disabled,.store-pack button:disabled{cursor:default}
-.pass-road button:disabled b{font-size:12px;color:#acc6dc}
+.pass-road .pass-level>span,.pass-here b{
+ display:grid;place-items:center;justify-self:center;position:relative;border-radius:50%;border:2px solid #aeb1b9;
+ width:32px;height:32px;font-size:14px;background:#1a2030;box-shadow:0 2px 6px #000a
+}
+.pass-level.next>span{border-color:#fff;box-shadow:0 0 12px #fff5}
+.pass-level.reached>span{background:#ffcf66;color:#221724;border-color:#fff1b1}
+.pass-road li.pass-here{
+ display:flex;justify-content:center;align-items:center;height:62px;padding:0;
+ background:linear-gradient(90deg,transparent,#ffdf8860 49%,transparent)
+}
+.pass-here img{position:relative;width:82px;height:82px;filter:drop-shadow(0 4px 5px #000b);z-index:1}
+.pass-here b{position:absolute;left:calc(50% + 33px);color:#ffebbe;border-radius:6px;width:auto;padding:2px 8px;height:24px;border:1px solid #ebcd89}
+.paddock .pass-gift{
+ width:100%;aspect-ratio:1;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;
+ align-items:center;justify-items:center;gap:2px;padding:4px 4px 7px;text-align:center;
+ background:radial-gradient(ellipse at 52% 38%,#9552dca6,transparent 60%),linear-gradient(145deg,#32245a,#161427 83%);
+ border:1px solid #7d68ad;border-radius:9px;overflow:hidden;color:#f4efff
+}
+.paddock .premium{
+ border-color:#ad723a;color:#ffe4b2;
+ background:radial-gradient(ellipse at 52% 38%,#dd812a94,transparent 60%),linear-gradient(145deg,#53351d,#24170f 83%)
+}
+.pass-gift img{display:block;height:100%;min-height:0;width:95%;object-fit:contain;filter:drop-shadow(0 3px 8px #0008)}
+.paddock .pass-gift strong{margin:0;font-size:clamp(16px,4.6vw,22px);line-height:1}
+.paddock .pass-gift :is(small,b){font-size:clamp(10px,2.6vw,12px);line-height:1.1;color:#e3ddfa}
+.paddock .pass-gift.premium small{color:#ffe5ba;display:flex;align-items:center;gap:5px}
+.paddock .pass-gift:enabled{border-color:#eee1ff;box-shadow:0 0 16px #ab75ef88,inset 0 0 11px #8e60da}
+.paddock .pass-gift:enabled b{padding:4px 12px;background:#e6dcff;color:#240d4c;border-radius:4px;font-weight:900}
+.paddock .pass-gift:disabled{cursor:default;opacity:1}
+.pass-gift.collected img{opacity:.64}
+.pass-gift.collected b{color:#c5f956}
+.pass-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:7px 0 4px;box-shadow:0 -8px 12px #08081866;z-index:1}
+.paddock .pass-actions button{
+ display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#aa86ff,#7242e3);
+ border:1px solid #c9abff;box-shadow:inset 0 -3px #340d6b40;font-weight:900;font-size:clamp(12px,3.8vw,16px);border-radius:6px;min-height:48px
+}
+.pass-actions button b{display:grid;place-content:center;color:#3d1788;background:#fff;border-radius:50%;width:20px;height:20px;font-size:12px}
+.paddock .pass-actions button:disabled{background:#252236;color:#b9aecb;border-color:#514461;cursor:default}
+.paddock .pass-actions button+button{
+ color:#361704;border-color:#ffeb95;background:linear-gradient(118deg,transparent 68%,#fff4 68% 71%,transparent 71% 75%,#fff4 75% 78%,transparent 78%),linear-gradient(168deg,#fff495,#ff9415);
+ font-style:italic;box-shadow:inset 0 -3px #80350042
+}
+.pass-actions .club-icon{width:16px;filter:brightness(.15)}
+.pass-preview{display:grid;gap:12px;justify-items:center;text-align:center;padding:20px 10px}
+.pass-preview img{max-width:95%;max-height:28dvh;mask-image:radial-gradient(ellipse 66% 56%,#000 60%,transparent)}
+.pass-preview strong{font-size:22px;color:#ffca60}
+body .pilot-dialog .pass-preview button[data-turbo-back]{
+ background:linear-gradient(168deg,#fff495,#ff9415);border:1px solid #ffeb95;color:#301906;
+ padding:12px 26px;border-radius:6px;font:850 16px/1.2 'DM Sans',sans-serif;min-height:48px
+}
+dialog.season-delivery{
+ max-width:90vw;max-height:85dvh;margin:auto;padding:0;border:1px solid #ba96ff;border-radius:12px;
+ box-shadow:0 12px 80px #9a5ef550;background:radial-gradient(ellipse at 50% 44%,#6e43b7,#251b40 63%,#141427);color:white
+}
+dialog.season-delivery::backdrop{background:#080b1ad6;backdrop-filter:blur(8px)}
+.pass-receipt{padding:26px 18px;font:700 15px/1.3 'DM Sans',sans-serif;text-align:center;width:min(370px,88vw)}
+.pass-receipt small{color:#ddc8ff;text-transform:uppercase;letter-spacing:.08em}
+.pass-receipt h2{margin:2px 0 8px;font:italic 900 29px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.pass-receipt div{display:flex;justify-content:center}
+.pass-receipt img{width:48%;max-width:155px;object-fit:contain;filter:drop-shadow(0 10px 10px #16042e99)}
+.pass-receipt strong{font-weight:900;color:#ffdf8c}
+.pass-receipt p{margin:8px 0 0;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ body[data-club-motion=on] .pass-receipt img{animation:deliver-pass .38s cubic-bezier(.15,.83,.4,1.3) both}
+ @keyframes deliver-pass{from{transform:translateY(25px) rotate(-17deg) scale(.5);opacity:0}}
+}
+@media(max-height:700px){
+ .pass-label img{height:52px}
+ .pass-label>div{padding-block:3px 5px}
+ .pass-heading{padding-bottom:4px;gap:6px}
+ .pass-heading h1{font-size:24px}
+ .pass-actions{padding:3px 0}
+ .paddock .pass-actions button{min-height:44px}
+}
+@media(max-height:510px){
+ .pass-label img,.pass-label small,.pass-heading h1 small{display:none}
+ .pass-heading{padding-bottom:0}
+ .pass-heading h1{font-size:20px}
+ .paddock .pass-top{display:flex;align-items:center;gap:8px}
+ .pass-road li.pass-here{height:42px}
+ .pass-here img{width:55px;height:55px}
+}
 .store-grid.paid strong{color:#ffce66}
 .store-grid.paid>div{background:linear-gradient(135deg,#553520,#241a24 70%);border-color:#71522e}
 [data-journey-view=store]{overflow-anchor:none}
@@ -114,7 +210,7 @@ body #playground-hub #playground-form[data-journey-view=pass]{
 .store-pack button:disabled{background:#262337;color:#efedff}
 .store-grid img,.store-grid button svg{width:100%;height:75px;object-fit:contain}
 .store-grid strong{margin-top:6px}
-@media(max-width:360px){.store-pack img{width:46%;top:18%}.pad-links{gap:4px}.pad-links button{font-size:12px}.pass-road strong{font-size:18px}}
+@media(max-width:360px){.store-pack img{width:46%;top:18%}.pad-links{gap:4px}.pad-links button{font-size:12px}}
 @media(max-width:760px) and (orientation:portrait){
   #playground-hub .pilot-mission[data-mission=school] .pilot-scene{height:clamp(156px,calc(100dvh - 490px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)),395px)}
 }
