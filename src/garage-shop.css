@@ -454,16 +454,19 @@ dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
   .fit-meter strong{font-size:16px}
 }
 /* Keep a clear touch target below the camera and bay lighting controls. */
-#garage-content .bay-wash{
+#garage-content :is(.bay-wash,.bay-repair){
   position:absolute;top:64px;right:3%;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;
   min-height:44px;min-width:94px;width:auto;margin:0;padding:5px 9px;border-radius:9px;
   background:#092944eb;color:#d6faff;border:1px solid #7be3ff;box-shadow:0 2px 8px #00122942;
   font:800 14px/1.05 'DM Sans',sans-serif;text-align:left;
 }
-#garage-content .bay-wash small{display:block;margin-top:3px;color:#ffdb75;font:800 12px/1 'DM Sans',sans-serif}
-#garage-content .bay-wash:disabled{background:#0b1224bb;color:#ceebf9;border-color:#c1dcff66;opacity:1;cursor:default}
-#garage-content .bay-wash[hidden],#garage-content.in-film .bay-wash{display:none}
-@media(max-height:520px){#garage-content .bay-wash{top:58px}}
+#garage-content :is(.bay-wash,.bay-repair) small{display:block;margin-top:3px;color:#ffdb75;font:800 12px/1 'DM Sans',sans-serif}
+#garage-content :is(.bay-wash,.bay-repair):disabled{background:#0b1224bb;color:#ceebf9;border-color:#c1dcff66;opacity:1;cursor:default}
+#garage-content :is(.bay-wash,.bay-repair)[hidden],#garage-content.in-film :is(.bay-wash,.bay-repair){display:none}
+@media(max-height:520px){#garage-content :is(.bay-wash,.bay-repair){top:58px}}
+#garage-content .bay-repair:not(:disabled){background:#392818ed;color:#fff4d8;border-color:#ffc65d}
+#garage-content .bay-repair{right:calc(3% + 101px)}
+
 
 #garage-content .bay-rinse{width:min(100%,660px);margin:auto;display:flex;align-items:center;gap:24px;padding:11px 18px}
 .bay-rinse-status{flex:1;min-width:0;display:grid;gap:5px;text-transform:uppercase}

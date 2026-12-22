@@ -351,7 +351,7 @@ export function createRallyDamage(scene,model,ground){
   const parts=model?.damageParts??[];
   const flying=[],lost=new Set(),shattered=new Set(),marks=impactMarks(scene,model??{});
   let shell=null,spray=null,bursting=false,disposed=false;
-  function hit(impact={}){
+  function hit(impact={},parked=false){
     const {x,z,panel,crush=0,drive={}}=impact;
     const force=clamp(finite(bodyImpact(impact)),0,1);
     if(disposed||!body||!car||!force||!Number.isFinite(x)||!Number.isFinite(z))return;
@@ -375,6 +375,13 @@ export function createRallyDamage(scene,model,ground){
       dir.set(point.x*.7,(point.y-opt.h*.43)*1.45,point.z*.55).normalize();
     }
     const inward=dir.negate();
+    if(parked){
+      shell??=shellDamage(body,model.materials,model);
+      shell.dent(point,inward,force*force,force>=.64);
+      marks.hit(point,inward,force,Math.abs(point.x)/width>Math.abs(point.z)/length,width,length,true);
+      return;
+    }
+    if(force>=.3&&model.onPanelHit)model.onPanelHit({x:point.x/width,y:(point.y-opt.base)/(opt.h-opt.base),z:point.z/length,force});
     const side=Math.sign(point.x)||1;
     shell??=shellDamage(body,model.materials,model);
 
@@ -460,7 +467,7 @@ export function createRallyDamage(scene,model,ground){
     reset();
     if(model?.rallyDamage===api)delete model.rallyDamage;
   }
-  const api={hit,update,reset,dispose};
+  const api={hit,update,reset,dispose,showPanel:panel=>hit({x:0,z:0,panel,strength:panel.force},true)};
   if(model){
     model.rallyDamage?.dispose();
     model.rallyDamage=api;

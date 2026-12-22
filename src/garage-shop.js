@@ -2,6 +2,7 @@ import {driverUniform,uniformOptions,uniformMode,setUniformMode} from './team-li
 import {visorModes,visorSettings,visorEnabled,visorText,visorExtras,paintVisor} from '../studio/p2/windscreen.js';
 import {showUpgrade,compareUpgrade} from './upgrade-show.js';
 import {serviceDuration} from './team-service.js';
+import {dents,repairCar,REPAIR_PRICE,showDents} from './garage-repair.js';
 import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,scoreLabel,scoreMax,aura,cosmetics,auraFamily,performanceParts,tyreCompounds} from './car-progression.js';
@@ -111,6 +112,11 @@ export function shopShell(){
         <path d="M10 3C8 7 3 12 3 16a7 7 0 0 0 14 0c0-2-1-4-2-5M7 16c0 1.5 1 2.7 2.5 3M19 2v6m-3-3h6"/>
       </svg><span></span>
     </button>
+    <button type="button" class="bay-repair" hidden>
+      <svg width="22" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 5.5a6 6 0 0 1-7.7 7.7L6 20.5a2.1 2.1 0 0 1-3-3l7.3-7.3A6 6 0 0 1 18 2.5L14 6.5 17 9.5Z"/>
+      </svg><span></span>
+    </button>
     <div class="bay-stats"></div>
     <div class="bay-section" hidden role="group" aria-label="Vista de la pieza"></div>
   </section></div><div class="bay-tray"></div>`;
@@ -125,10 +131,14 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   let area=0,menuScroll=0,returnCard;
   const flat=!garage.previewKit;
   const owned=()=>id===garage.selectedId&&league.owns(id);
-  const tools=find('.bay-tools'),wash=find('.bay-wash');
+  const tools=find('.bay-tools'),wash=find('.bay-wash'),repair=find('.bay-repair');
   function washStatus(){
     const dirt=dustLevel(league.state,id);
     wash.hidden=developer||!!mode||!owned();
+    repair.hidden=wash.hidden;
+    repair.disabled=!dents(league.state,id).length;
+    repair.querySelector('span').innerHTML=repair.disabled?'Intacto':'Reparar<small>'+REPAIR_PRICE+' CR</small>';
+    repair.setAttribute('aria-label',repair.disabled?'Sin daños':'Reparar por '+REPAIR_PRICE+' CR');
     wash.disabled=!dirt;
     wash.querySelector('span').innerHTML=dirt?'Lavar<small>'+WASH_PRICE+' CR</small>':'Limpio';
     wash.setAttribute('aria-label',dirt?'Lavar por '+WASH_PRICE+' CR. Suciedad '+Math.ceil(dirt*100)+' %':'Coche limpio');
@@ -155,6 +165,38 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     tray.querySelector('button').focus({preventScroll:true});
     return true;
   }
+  repair.addEventListener('click',async()=>{
+    if(busy||mode||developer||!owned()||repair.disabled)return;
+    const target=id;
+    busy=true;repair.disabled=true;
+    try{await repairCar(league,id,league.state.revision);}
+    catch(error){if(!abort.signal.aborted){washStatus();notify(error.message);}return;}
+    finally{busy=false;}
+    if(abort.signal.aborted||target!==id)return;
+    saved(id);refreshWallet();
+    const model=garage.modelData?.get(id);
+    const restore=()=>showDents(garage.scene,model,[]);
+    const finish=()=>{
+      restore();
+      if(abort.signal.aborted)return;
+      overview();notify('Coche reparado · −'+REPAIR_PRICE+' CR');
+    };
+    if(!model||flat)return finish();
+    mode='repairing';washStatus();
+    garage.startService('bodykit');
+    if(!garage.service)return finish();
+    cameraPart='wash';
+    tray.innerHTML='<div class="bay-rinse"><div class="bay-rinse-status"><span>Reparación</span><strong role="status">Preparando</strong><i></i></div>'+button('skip-wash','Omitir')+'</div>';
+    const label=tray.querySelector('strong'),bar=tray.querySelector('i');
+    garage.repairFrame=t=>{
+      const phase=t<.9?'Preparando':t<3.6?'Reparando chapa':'Revisando';
+      if(label.textContent!==phase)label.textContent=phase;
+      if(t>=3.6)restore();
+      bar.style.setProperty('--progress',Math.min(1,t/serviceDuration));
+    };
+    garage.onFitted=finish;
+    tray.querySelector('button').focus({preventScroll:true});
+  },{signal:abort.signal});
   async function payWash(){
     if(busy||mode||developer||!owned())return;
     const dirt=dustLevel(league.state,id);
@@ -171,7 +213,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       return;
     }finally{busy=false;}
     if(abort.signal.aborted||target!==id)return;
-    wash.hidden=true;
+    wash.hidden=repair.hidden=true;
     saved(target);
     refreshWallet();
     // Payment is final even if WebGL is unavailable or the user skips.
@@ -702,7 +744,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   function backToCars(){
     if(busy)return;
     if(guided)return done();
-    if(mode==='washing')return garage.finishService();
+    if(mode==='washing'||mode==='repairing')return garage.finishService();
     if(!mode)return done();
     if(mode==='component'&&direct)return done();
     if(mode==='component'||mode==='custom')return openCategories(area,true);
@@ -737,7 +779,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       case 'unlock':if(!goal.owned&&goal.actionable)progress(id);return;
       case 'upgrade':return upgrades();
       case 'earn':return earn(id,goal.owned);
-      case 'skip-wash':if(mode==='washing')garage.finishService();return;
+      case 'skip-wash':if(mode==='washing'||mode==='repairing')garage.finishService();return;
       case 'install':return install();
     }
   },{signal:abort.signal});
@@ -775,7 +817,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   return {guided,select,neighbor,back:backToCars,upgrades,nextUpgrade,skins(){openCategories(3);customize('skin');},get busy(){return busy;},get editing(){return !!mode;},
     dispose(){
       host.classList.remove('guided-motor');
-      abort.abort();if(mode==='washing')garage.finishService();
+      abort.abort();if(mode==='washing'||mode==='repairing')garage.finishService();
       observer.disconnect();discard();clearTools();host.removeAttribute('data-locked');host.removeAttribute('data-showroom');
       if(!flat){garage.pieceView=null;garage.camera.zoom=initialZoom;garage.camera.updateProjectionMatrix();}
     }};

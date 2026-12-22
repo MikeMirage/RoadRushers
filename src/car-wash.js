@@ -1,3 +1,4 @@
+import {dents,recordDent} from './garage-repair.js';
 import {brasilWeather} from './brasil-stage.js';
 
 // Cosmetic only. Dust is indexed by the owned vehicle slot, not the body,
@@ -32,11 +33,14 @@ export function dustDose(car,dt,surface,weather){
 export class RaceDust{
   constructor(league){this.league=league;}
   attach(id,model,persist=true){
+    if(this.model)delete this.model.onPanelHit;
     this.id=id;this.model=model;
     this.owned=persist&&this.league.owns(id);
     this.reload();
+    if(this.owned&&model)model.onPanelHit=d=>{this.panels=recordDent(this.panels,d);};
   }
   reload(){
+    this.initialPanels=this.panels=dents(this.league.state,this.id);
     this.start=this.level=this.owned?dustLevel(this.league.state,this.id):0;
     this.startSnow=this.snow=this.owned?snowLevel(this.league.state,this.id):0;
     this.startFine=this.fine=this.owned?fineLevel(this.league.state,this.id):0;
@@ -72,20 +76,24 @@ export class RaceDust{
     const value=Math.round(this.level*10000)/10000;
     const snow=Math.round(this.snow*10000)/10000;
     const fine=Math.min(value-snow,Math.round(this.fine*10000)/10000);
-    if(value===this.start&&snow===this.startSnow&&fine===this.startFine)return true;
+    if(this.initialPanels===this.panels&&value===this.start&&snow===this.startSnow&&fine===this.startFine)return true;
     const league=this.league;
     if(league.readOnly)return false;
     try{
       league.transaction(s=>{
         if(!s.owned.includes(this.id)||dustLevel(s,this.id)!==this.start||snowLevel(s,this.id)!==this.startSnow||fineLevel(s,this.id)!==this.startFine)
           throw Error('El estado del coche cambió.');
+        if(this.panels!==this.initialPanels){
+          if(JSON.stringify(dents(s,this.id))!==JSON.stringify(this.initialPanels))throw Error('Han cambiado los daños.');
+          s.carDents={...s.carDents,[this.id]:this.panels};
+        }
         s.carDust={...s.carDust,[this.id]:value};
         if(fine)s.carFineDust={...s.carFineDust,[this.id]:fine};
         else if(s.carFineDust)delete s.carFineDust[this.id];
         if(snow)s.carSnow={...s.carSnow,[this.id]:snow};
         else if(s.carSnow)delete s.carSnow[this.id];
       });
-      this.start=value;this.startSnow=snow;this.startFine=fine;
+      this.initialPanels=this.panels;this.start=value;this.startSnow=snow;this.startFine=fine;
       return league.saved;
     }catch{return false;}
   }
