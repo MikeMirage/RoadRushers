@@ -1,7 +1,7 @@
 // Isolated Silver S15 study, no changes to production batching or save data.
 import * as T from 'three'
 import {buildCar} from './cars.js'
-import {seatedPilot} from './pilot-fit.js'
+import {seatedPilot,pedalBox,seatInsert} from './pilot-fit.js'
 import {cockpitGeometry} from '../../src/garage-cutaway.js'
 
 function cut(mesh,polygons){
@@ -24,7 +24,7 @@ export function pilotStudy(){
   const car=buildCar('s15',{batch:false}),{body,cockpit:c}=car
   const pilot=seatedPilot(c)
   const cabin=new T.Group()
-  cabin.add(pilot.root,new T.Mesh(cockpitGeometry(c),new T.MeshStandardMaterial({vertexColors:true,roughness:.56})))
+  cabin.add(seatInsert(c),pedalBox(pilot,c),pilot.root,new T.Mesh(cockpitGeometry(c),new T.MeshStandardMaterial({vertexColors:true,roughness:.56})))
   const panes=[]
   const box=(l,r,b,t)=>[[l,b],[r,b],[r,t],[l,t]]
   const windows=[[[.154,.285],[.203,.542],[.27,.766],[.348,.858],[.371,.86],[.384,.216]],

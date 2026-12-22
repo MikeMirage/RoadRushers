@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3,Raycaster,DoubleSide} from 'three'
 import {buildCar} from '../studio/p2/cars.js'
-import {seatedPilot} from '../studio/p2/pilot-fit.js'
+import {seatedPilot,pedalBox} from '../studio/p2/pilot-fit.js'
 
 test('Silver study fits both grips, boot soles, knees and helmet to the actual cabin',()=>{
   const {root,body,cockpit:c}=buildCar('s15',{batch:false})
@@ -46,5 +46,33 @@ test('Silver study fits both grips, boot soles, knees and helmet to the actual c
   assert.ok(knees>.01&&Number.isFinite(knees))
   assert.ok(boots.every(h=>h>=0&&h<.003))
   pilot.dispose()
+  root.traverse(o=>o.geometry?.dispose())
+})
+
+test('Silver driver touches pedals and reaches the lever without moving the left grip or hips',()=>{
+  const {root,body,cockpit:c}=buildCar('s15',{batch:false,service:false})
+  const p=seatedPilot(c),pedals=pedalBox(p,c)
+  body.add(pedals,p.root)
+  body.rotation.y=.35
+  body.scale.setScalar(.85)
+  root.updateMatrixWorld(true)
+  const at=o=>body.worldToLocal(o.getWorldPosition(new Vector3()))
+  const joint=name=>at(p.joints[name])
+  for(const [side,label] of [['L','Embrague'],['R','Acelerador']]){
+    const sole=body.worldToLocal(p.joints['Foot_'+side].localToWorld(new Vector3(0,-.128,.13)))
+    assert.ok(sole.distanceTo(at(pedals.getObjectByName(label)))<.002)
+    assert.ok(sole.z>c.steeringWheel[2])
+  }
+  assert.ok(Math.abs(at(pedals.getObjectByName('Freno')).x-c.driverSeat[0])<.001)
+  const hips=joint('Hips'),left=joint('Grip_L'),right=joint('Grip_R')
+  assert.ok(hips.z-joint('Neck').z>.08)
+  for(const t of [0,.25,.5,.75,1,.75,.5,.25,0]){
+    p.shift(t)
+    assert.ok(joint('Hips').distanceTo(hips)<.001)
+    assert.ok(joint('Grip_L').distanceTo(left)<.001)
+    if(t===1)assert.ok(joint('Grip_R').distanceTo(new Vector3(...c.shifter))<.001)
+    if(t===0)assert.ok(joint('Grip_R').distanceTo(right)<.001)
+  }
+  p.dispose()
   root.traverse(o=>o.geometry?.dispose())
 })
