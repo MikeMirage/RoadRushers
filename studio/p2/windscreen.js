@@ -69,7 +69,7 @@ export function fitVisor(car,player=false){
           diffuseColor.rgb=printColor.rgb;
         #endif
         float edge=smoothstep(.0,.28,vBand);
-        float dye=edge*(.43+.43*smoothstep(.08,.98,vBand));
+        float dye=edge*(.43+.46*smoothstep(.08,.81,vBand));
         float density=${overGlass?'dye': 'mix(uPaneOpacity,1.,dye)'};
         diffuseColor.a=mix(density,1.,ink);
         diffuseColor.rgb=mix(uPaneTint,diffuseColor.rgb,max(ink,edge*.76+.22*dye));
@@ -111,7 +111,7 @@ export function paintVisor(c,aspect,lines,kit,laminated=false){
   }
   if(!lines.length)return
   c.save()
-  c.translate((w+badge)/2,h*.51)
+  c.translate((w+badge)/2,h*.46)
   // Normalise each model's rake. Leave headroom for accented capitals.
   const size=100
   c.font='italic 800 '+size+'px Display, "Barlow Condensed", "Arial Narrow", sans-serif'
@@ -124,7 +124,7 @@ export function paintVisor(c,aspect,lines,kit,laminated=false){
   const run=widths.reduce((a,b)=>a+b,0)+gap
   const sx=Math.min((w*.85-badge)/run,w/Math.max(4,aspect)*.0094)
   const sy=Math.min(h*.0094,h*.81/(ascent+descent),sx*h*aspect*1.45/w)
-  c.scale(sx,sy)
+  c.scale(sx*.84,sy*.84)
   let x=-run/2
   c.fillStyle=visorInk
   c.fillText(lines[0],x,baseline)
