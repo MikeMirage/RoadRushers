@@ -20,11 +20,16 @@ Para verificar la transición usar una partida de prueba tras el tutorial, abrir
 - **QR.** [Generador de carteles](../studio/qr/README.md) con 49 pistas, 87 sectores y 270 enlaces. Pages lo sirve en [Compartir](https://mikemirage.github.io/RoadRushers/compartir/). El tiempo escrito forma parte del cartel y del texto. No se transfieren partidas ni se conceden CR.
 - **Dirección de eventos.** Ejecuta `node studio/eventos/bundle.mjs` y abre `artifacts/direccion-eventos/PRL-Eventos.html`. La previsualización incluye salidas, finales, pantallas LED y podios. Es un laboratorio de dirección, separado de las secuencias ya implementadas en carrera. Prueba con `node --test studio/eventos/direccion.test.js`.
 
+### Pilotos en carrera y Cine
+
+El coche del jugador lleva piloto en los 100 modelos. La dirección, los pedales y el cambio siguen la conducción. Los coches abiertos conservan sus propios mandos. Cuando no hay palanca, ambas manos siguen al volante. Los rivales y el fantasma prescinden del esqueleto animado.
+
+Con Vite, abrir `studio/p2/pilot-study.html` para revisar el encaje o `studio/p2/?car=velo&vista=cine&ubicacion=dia` para ver el Kobra en Cine. En localhost, `/?track=world-sahara&play=practice&camera=chase-center&car=velo` permite probarlo en pista. Añadir `&piloto=0` permite comparar el rendimiento en carrera. Queda pendiente medir los FPS en un móvil físico. La [maqueta de cuatro áreas](../prototypes/taller-areas.html) se conserva aparte.
+
 ## Prototipos conservados en ramas propias
 
 | Rama | Qué contiene | Cómo retomarla |
 | --- | --- | --- |
-| [feat/ajuste-salpicaderos](https://github.com/MikeMirage/RoadRushers/tree/feat/ajuste-salpicaderos) · `52196bc` | Salpicaderos y prueba del piloto articulado en el Silver S15 con lunas regulables, pedalera y cambio. | Con Vite en esa rama, abrir `studio/p2/pilot-study.html`. La [maqueta de cuatro áreas](../prototypes/taller-areas.html) se conserva aparte. |
 | [docs/simulador-economia-prl](https://github.com/MikeMirage/RoadRushers/tree/docs/simulador-economia-prl/docs/economy/simulador) · `e6e15f6` | Estudio y simulador, 36 recorridos con seis cortes por recorrido. | En su propia rama, `node docs/economy/simulador/banco.mjs 1 figura doble`. Depende de las reglas históricas de `a7ceb78`. |
 | [feat/prototipos-arcade](https://github.com/MikeMirage/RoadRushers/tree/feat/prototipos-arcade) · `c6e7a71` | Lince 27 con V4, montaje independiente y pruebas en `lab/` | Desde esa rama, `npm ci` y `node studio/arcade/build.mjs`. Abre `output/arcade/index.html`. |
 | [feat/parrilla-especiales](https://github.com/MikeMirage/RoadRushers/tree/feat/parrilla-especiales) · `eb8d2ba` | Archivo de seis commits con Recreo 12, Sorbet Pop, Metro V8, Sabai 3, Landau 36, Axol Giro y Pipo 07 | Consultar los modelos y sus pruebas en esa rama histórica. La parrilla activa se mantiene en 100 coches. |

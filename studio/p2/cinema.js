@@ -67,11 +67,12 @@ export class CarFilm {
     this.time=durations.slice(0,end).reduce((a,b)=>a+b,0)+.00001
   }
   advance(car,dt){
+    car.driverRig?.show(this.active)
     if(!this.active)return
     if(this.recording?.video)this.time=this.recording.time()
     else if(!this.paused&&this.audio?.source&&this.audio.ready)this.time=this.audio.time()%this.period
     else if(!this.paused)this.time=(this.time+Math.min(.08,Math.max(0,dt)))%this.period
-    if(!this.onTrack){this.lap=null;return}
+    if(!this.onTrack){this.lap=null;car.driverRig?.update({},dt);return}
     this.lap??=new FlyingLap()
     const lap=this.lap.pose(car,this.time,this.period,this.paused?0:dt,this.chill)
     Object.assign(lap.state,{time:this.time,shot:this.shot,blur:this.blur})
@@ -245,6 +246,7 @@ export function bindFilm(film,button,{host,model,open,close,light,draw}){
   let release,frame,updateFlag
   function stop(){
     if(!film.active)return
+    model()?.driverRig?.show(false)
     film.active=false
     controller.abort()
     release();release=null

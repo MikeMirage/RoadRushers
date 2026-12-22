@@ -12,6 +12,8 @@ export class GhostView {
     this.group = new THREE.Group(); this.group.name = 'personal-best-ghost'; scene.add(this.group);
     this.body = model.group.clone(true); this.body.rotation.set(0, 0, 0); this.group.add(this.body);
     const sources = [], copies = []; model.group.traverse(node => sources.push(node)); this.body.traverse(node => copies.push(node));
+    // A skinned clone would share the live driver's skeleton and transform.
+    for(const node of copies)if(node.userData.driverInterior)node.removeFromParent();
     this.wheels = (model.wheels || []).map(node => copies[sources.indexOf(node)]);
     this.frontWheels = (model.frontWheels || []).map(node => copies[sources.indexOf(node)]);
     this.animation={group:this.body,bodyRig:model.bodyRig?copies[sources.indexOf(model.bodyRig)]:null,wheels:this.wheels,frontWheels:this.frontWheels,wheelRadius:model.wheelRadius,visualScale:model.visualScale,restBodyY:model.restBodyY,customization:{rideHeight:model.customization?.rideHeight||0}};

@@ -100,6 +100,11 @@ function cross(z,y){
 const lightTop=spline([[-1.198,.965],[-1.142,.998],[-.932,1.082],[-.645,1.16],
   [-.394,1.201],[-.159,1.21],[.013,1.19],[.17,1.14],[.37,1.046],[.55,.969],[.704,.902]])
 const lightBase=spline([[-1.198,.955],[-1.093,.93],[-.884,.909],[-.464,.887],[.224,.882],[.704,.89]])
+// Inverse of the continuous roof and side-frame parameterisations below.
+export function carreraWindowUV(x,y,z,side){
+  if(side)return [(z+1.198)/1.902,(y-lightBase(z))/Math.max(.012,lightTop(z)-lightBase(z))]
+  return [.5+.5*x/span(z),(z+1.893)/2.973]
+}
 export function carreraCabin({surface,paint,frame,glass,visor}){
   const up=[0,1,0]
   // Keep a nearly uniform spacing along the long section; evaluate the
@@ -137,7 +142,7 @@ export function carreraCabin({surface,paint,frame,glass,visor}){
     window(glass,-.427,.643,1,1.55,.012)
   }
   const z=-.256,t=cross(z,(lightBase(z)+lightTop(z))/2)
-  return {windows:{front:skinAt(.973,0),rear:skinAt(-1.636,0),left:skinAt(z,t),right:skinAt(z,-t)}}
+  return {sill:a=>skinAt(.973-.124*a*a-.186*a**8,.929*a),windows:{front:skinAt(.973,0),rear:skinAt(-1.636,0),left:skinAt(z,t),right:skinAt(z,-t)}}
 }
 
 const cx=.676,cz=1.81,rx=.143,rz=.195,skew=.044

@@ -176,10 +176,13 @@ index 6489410..2f43d63 100644
 +if(proSprint&&linkedRace)linkedRace.settings.raceRules.laps=1;
  if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
    camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
-@@ -750,5 +758,14 @@ const raceHUD=mountTimeAttackHUD(splitHUD);
+@@ -750,8 +758,14 @@ const raceHUD=mountTimeAttackHUD(splitHUD);
  const timeAttackRestart=document.createElement('button');timeAttackRestart.type='button';timeAttackRestart.id='time-attack-restart';timeAttackRestart.innerHTML=clubIcon('arrow-clockwise')+'<span>Reiniciar</span>';timeAttackRestart.title='Reiniciar (R)';timeAttackRestart.setAttribute('aria-label','Reiniciar intento de contrarreloj');timeAttackRestart.hidden=true;timeAttackRestart.addEventListener('click',()=>reset());document.body.append(timeAttackRestart);
  let ghostRecorder,ghostLap=null,ghostChallenge=null,ghostGuide=null;
--const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId,{...linkedStudy,ghostMode:linkedGhost});
+-// Local fitting links use the same car selector as the development practice.
+-const studyCar=linkedPractice&&!linkedGhost&&['localhost','127.0.0.1'].includes(location.hostname)
+-  ?VEHICLES.find(v=>v.model===launchParams.get('car')):null;
+-const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),studyCar?.id??playgroundOptions.vehicleId,{...linkedStudy,ghostMode:linkedGhost});
 +const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),trialCar,{...linkedStudy,ghostMode:linkedGhost});
 +if(linkedCourse?.pro?.pocket&&(directPractice||linkedRace)){
 + const trial=(directPractice||linkedRace).settings;

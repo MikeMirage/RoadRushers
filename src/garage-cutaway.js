@@ -27,7 +27,7 @@ export function sectionLayout(o,spec){
 
 // Bake each coloured assembly once. The meshes share no owned resources
 // with the production paint, wheels or articulated suspension.
-function builder(){
+function builder(simple=false){
   const pieces=[],color=new T.Color(),origin=new V(),rotation=new T.Quaternion();
   let scale=1;
   function local(x=0,y=0,z=0,k=1,angle=0){
@@ -46,18 +46,18 @@ function builder(){
     a.setAttribute('color',new T.BufferAttribute(rgb,3));
     pieces.push(a);
   }
-  const box=(c,p,w,h,d,r=0,tilt=0)=>add(r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),c,p,
+  const box=(c,p,w,h,d,r=0,tilt=0)=>add(r&&!simple?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),c,p,
     tilt?new T.Quaternion().setFromAxisAngle(new V(0,0,1),tilt):null);
   function rod(c,a,b,r,r2=r,n=12){
     const d=vec(b).sub(vec(a));
-    add(new T.CylinderGeometry(r2,r,d.length(),n),c,d.clone().multiplyScalar(.5).add(vec(a)).toArray(),
+    add(new T.CylinderGeometry(r2,r,d.length(),simple?6:n),c,d.clone().multiplyScalar(.5).add(vec(a)).toArray(),
       new T.Quaternion().setFromUnitVectors(up,d.normalize()));
   }
   function pipe(c,r,...path){
     add(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(vec)),Math.max(10,path.length*3),r,7),c);
   }
   function ring(c,p,r,t,axis='z'){
-    const g=new T.TorusGeometry(r,t,7,32);
+    const g=new T.TorusGeometry(r,t,simple?4:7,simple?16:32);
     if(axis==='x')g.rotateY(pi/2);
     if(axis==='y')g.rotateX(pi/2);
     add(g,c,p);
@@ -269,11 +269,41 @@ function suspension(b,car,grade){
   }
 }
 
+// Sweep a rounded fascia from the instrument plane to the actual sill.
+// The profile is symmetric, including the swept corners of the 992.
+export function dashShell({rim,halfWidth,dashboard,scale:k}){
+  const vertices=[],indices=[],n=rim.length-1;
+  for(let i=-n;i<=n;i++){
+    const [x,y,z]=rim[Math.abs(i)],t=i/n;
+    const edge=[Math.sign(i)*x,y-.018*k,z-.018*k];
+    const px=t*halfWidth,py=dashboard[1],pz=dashboard[2];
+    const profile=[
+      [px,py-.061*k,pz-.096*k],[px,py+.052*k,pz-.096*k],
+      [px,py+.078*k,pz-.078*k],[px,py+.089*k,pz-.043*k],
+      edge,[edge[0],edge[1]-.065*k,edge[2]],
+      [px,py-.089*k,pz-.066*k]
+    ];
+    const m=profile.length,start=vertices.length/3;
+    for(const point of profile)vertices.push(...point);
+    for(let j=0;j<m;j++){
+      const a=start+j,b=start+(j+1)%m;
+      if(i>-n)indices.push(a-m,b-m,a,a,b-m,b);
+      if(j>0&&j<m-1&&Math.abs(i)===n)
+        indices.push(start,...(i>0?[a,b]:[b,a]));
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
 // Built only for close-ups. The caller owns one merged vertex-colour geometry.
 // Mount in body-local space, never over a hand-built interior.
-export function cockpitGeometry(layout){
+export function cockpitGeometry(layout,moving=null){
   if(layout.bespoke)return null;
-  const b=builder(),k=layout.scale,trim=0x202637,fabric=0x465269,seam=0xf25737;
+  const b=builder(moving?.simple),k=layout.scale,trim=0x202637,fabric=0x465269,seam=0xf25737;
   for(const seat of [layout.driverSeat,layout.passengerSeat]){
     b.local(...seat,k);
     b.box(trim,[0,-.077,.06],.414,.108,.438,.044);
@@ -292,26 +322,43 @@ export function cockpitGeometry(layout){
   b.local(0,y,z,k);
   b.box(trim,[0,-.214,.157],layout.driverSeat[0]*2/k+.46,.043,.86,.018);
   for(const s of sides)b.box(iron,[s*layout.driverSeat[0]/k,-.159,.062],.27,.079,.35,.015);
+  b.local();
+  b.add(dashShell(layout),trim);
   b.local(...layout.dashboard,k);
-  b.box(trim,[0,0,0],layout.driverSeat[0]*2/k+.35,.178,.192,.041);
-  b.box(steel,[0,-.034,-.096],.99,.012,.008);
+  const half=layout.halfWidth/k;
+  for(const s of sides){
+    const vent=s*(half-.066);
+    b.box(dark,[vent,.009,-.097],.088,.052,.009,.004);
+    for(const y of [-.002,.013,.028])b.box(iron,[vent,y,-.103],.074,.005,.004);
+  }
+  b.box(dark,[layout.driverSeat[0]/k,.037,-.095],.23,.118,.043,.019);
+  b.box(steel,[0,-.034,-.096],2*half-.032,.012,.008);
   b.box(dark,[0,.018,-.101],.184,.101,.016,.007);
   b.box(blue,[0,.022,-.11],.139,.006,.003);
   b.local(...layout.steeringWheel,k);
-  b.rod(trim,[0,0,0],[0,-.042,.135],.036);
-  b.ring(trim,[0,0,0],.134,.016);
+  b.rod(trim,[0,0,0],[0,-.042,moving?.18:.135],.036);
+  if(moving)b.local(layout.steeringWheel[0],layout.steeringWheel[1],layout.dashboard[2]-.16*k,k);
   for(const x of [-.055,.055]){
     b.rod(dark,[x,.04,.063],[x,.04,.047],.048);
     b.ring(steel,[x,.04,.046],.045,.004);
     b.rod(seam,[x,.04,.043],[x+.017,.069,.043],.004);
   }
+  b.local(...layout.shifter,k);
+  b.box(trim,[0,-.19,0],.136,.14,.56,.026);
+  const fixed=moving?b.finish():null;
+  b.local(...layout.steeringWheel,k);
+  b.ring(trim,[0,0,0],.134,.016);
   for(const p of [[-.135,0,0],[.135,0,0],[0,-.134,0]])b.rod(iron,[0,0,0],p,.022,.012);
   b.rod(trim,[0,0,-.026],[0,0,.026],.043);
   b.box(seam,[0,.134,0],.029,.034,.034,.006);
+  if(moving)moving.wheel=b.finish().translate(...layout.steeringWheel.map(x=>-x));
   b.local(...layout.shifter,k);
-  b.box(trim,[0,-.19,0],.136,.14,.56,.026);
   b.rod(steel,[0,-.122,0],[0,0,0],.014);
   b.box(iron,[0,0,0],.056,.058,.056,.025);
+  if(moving){
+    moving.lever=b.finish().translate(...layout.shifter.map((x,i)=>-x+(i===1?.122*k:0)));
+    return fixed;
+  }
   return b.finish();
 }
 

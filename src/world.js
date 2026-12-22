@@ -106,7 +106,8 @@ export class World {
   setVehicle(vehicle) {
     if (this.vehicleId === vehicle.id && !vehicle.prototype && !this.vehicleDirty) return;
     this.vehicleDirty=false;
-    const model = buildVehicle(vehicle);
+    const showPilot=new URLSearchParams(globalThis.location?.search).get('piloto')!=='0';
+    const model = buildVehicle(vehicle,{showPilot});
     if(model.assetOwnership==='shared-cache'){
       if(!this.vehicleEnvironment){
         const studio=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);
@@ -127,7 +128,7 @@ export class World {
     this.vehicleModel = model;
     this.body = model.group; this.wheels = model.wheels; this.frontWheels = model.frontWheels;
     this.vehicleId = vehicle.id; this.car.add(this.body);
-    this.body.traverse(node=>{if(node.isMesh)node.castShadow=!(Array.isArray(node.material)?node.material:[node.material]).some(material=>material.transparent);});
+    this.body.traverse(node=>{if(node.isMesh)node.castShadow=!node.isSkinnedMesh&&!node.parent?.userData.driverInterior&&!(Array.isArray(node.material)?node.material:[node.material]).some(material=>material.transparent);});
     if(this.renderPipeline?.motion)maskVehicle(this.body,true);
     this.shadowReady=false;
     this.tyreContact?.atlas.bind(model,this.fleet);
@@ -314,6 +315,7 @@ export class World {
     if(sink)this.car.position.y-=sink.depth;
     this.car.visible=!drive.reviveHidden&&(!sink||sink.depth<2.12);
     if (this.body) {
+      this.vehicleModel.driverRig?.distance(this.camera.position.distanceTo(this.car.position));
       animateVehicle(this.vehicleModel,drive,dt,running||drive.gridRoll===true);
       contact.fit(this.vehicleModel,drive);
       const active=this.vehicleModel.serviceCar;

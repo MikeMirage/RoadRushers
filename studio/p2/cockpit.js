@@ -3,14 +3,20 @@ import {Box3,Vector3} from 'three'
 // Body-local metres, +Z forward. Seat points are hips, head is the helmet
 // centre. Keep plain coordinates so a future occupant can follow bodyRig
 // without keeping mesh references alive after batching.
-export function closedCockpit({front,rear,left,right},height){
+export function closedCockpit({front,rear,left,right},height,rim){
   const [,,nose]=front, width=Math.abs(left[0])
-  const z=(left[2]+right[2])/2
+  const mid=(left[2]+right[2])/2
   const x=width*.44
-  const k=Math.min(1.12,width/.7,(height-.44)/.73,(nose-z)/.64,(z-rear[2])/.32)
-  const y=height-.73*k, wheel=z+.395*k
+  const k=Math.min(1.12,width/.7,(height-.44)/.73,(nose-mid)/.64,(mid-rear[2])/.32)
+  // The side window midpoint includes rear seating in long cabins. Move
+  // the entire front row together and keep the wheel behind the swept corners.
+  const limit=Math.min(...rim.map(p=>p[2]))-.62*k
+  const z=Math.min(limit,Math.max(mid,nose-1.22*k))
+  const y=Math.min(height-.73*k,front[1]-.135*k), wheel=z+.395*k
+  const halfWidth=Math.min(x+.211*k,rim.at(-1)[0])
+
   return {
-    bespoke:false,scale:k,windows:{front,rear,left,right},
+    bespoke:false,rim,halfWidth,scale:k,windows:{front,rear,left,right},
     driverSeat:[x,y,z],passengerSeat:[-x,y,z],
     head:[x,y+.53*k,z-.065*k],eyes:[x,y+.55*k,z+.028*k],
     steeringWheel:[x,y+.272*k,wheel],dashboard:[0,y+.254*k,wheel+.16*k],
