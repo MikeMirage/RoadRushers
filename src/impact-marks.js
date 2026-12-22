@@ -125,7 +125,7 @@ export function impactMarks(scene,model){
  const zones=new Map()
  let atlas,age=1,force
  const origin=new T.Vector3(),normal=new T.Vector3()
- function hit(point,inward,power,side,width,length){
+ function hit(point,inward,power,side,width,length,parked=false){
    if(power<.3)return
    const zone=side?(point.x>0?'right':'left'):(point.z>0?'front':'rear')
    const prior=zones.get(zone)
@@ -167,6 +167,7 @@ export function impactMarks(scene,model){
        const cracks=project(body,windows,center,side,1.56,broken?atlas.broken:atlas.first,broken?'Luna rota':'Luna agrietada')
        if(cracks)entry.marks.push(cracks)
      }
+     if(parked)return
      origin.copy(point).applyMatrix4(body.matrixWorld)
      normal.copy(inward).transformDirection(body.matrixWorld)
      age=0;force=power

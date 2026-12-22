@@ -67,6 +67,7 @@ La parrilla alcanzó 100 coches jugables en #16. La dirección artística priori
 | PRL-ART | Prueba desactivada. El taller y las carreras utilizan el montaje normal del Silver incluso si una partida guardaba SUPABULLISH o Killa33. | `studio/p2/silver-art.js`, `src/workshop-store.js` |
 | Parabrisas | Banda opcional gratuita con piloto, escudería, ambos o sin texto. Permite personalizar emblema y colores. Los rótulos de Cine son independientes. | `studio/p2/windscreen.js`, `src/garage-shop.js` |
 | Acabados | Iridiscente, carbono, holográfico, mate, brillante y metálico sobre el color base. El reflejo superior combina cielo y horizonte en carrera. Pegatinas de rayo, doble banda y damero. Faros de color, LED de freno, llantas XL, aro LED y spinners. | `studio/p2/parts.js`, `anime.js`, `src/garage-card-art.js` |
+| Reparación | El garaje conserva el golpe más fuerte de cada cara del coche propio. Reparar cuesta 5 CR con un toque y mantiene la suciedad. Lavar conserva los golpes. Las prestaciones se recuperan al terminar la carrera. | `src/garage-repair.js`, `src/rally-car-damage.js` |
 | Lavado | Un toque cuesta 5 CR. La película de polvo del asfalto seco, el barro y la nieve comparten medidor por coche. El lavado recupera el acabado y da un destello breve a las pinturas brillantes. | `src/car-wash.js`, `src/wash-effects.js` |
 | Habitáculo | Puntos locales en metros, +Z hacia el morro. Asientos, volante, salpicadero, palanca, cabeza y ojos. Se conservan 10 interiores propios, incluidos los monoplazas. Para los otros 90 se genera una malla al inspeccionar la jaula. | `car.cockpit`, `studio/p2/cockpit.js`, `src/garage-cutaway.js` |
 
@@ -105,3 +106,7 @@ Si se modifica código del paquete móvil, revisar las diferencias y actualizar 
 ## Prioridad de beta con jugadores
 
 [PRL Accounts](PRL-ACCOUNTS.md) y [configuración de la beta](../server/cloud-beta/README.md). La compilación Pages incluye acceso por correo, invitado y sincronización. Libre separa tiempos de beta de las marcas verificadas. Comprobar la revisión de Pages y dos dispositivos físicos antes de ampliar el acceso.
+
+## Portada web de la beta
+
+La entrada de Pages para visitantes usa el vídeo local pursuit.mp4 con carreras de cuatro coches conducidos por IA y cámaras de juego. Con ahorro de datos o movimiento reducido se muestra una imagen hasta pulsar reproducir. El alta, la sesión y el guardado siguen en web/beta. Las plantillas de correo en [prl-mail](prl-mail/README.md) quedan pendientes de proveedor y validación de dominio.
