@@ -39,7 +39,9 @@ export class CameraRig {
       if(reset||this.mode!==mode)this.flight.reset();
       this.mode=mode;
       this.initialized=false;
-      return this.flight.update(dt,drive,aspect,groundAt,!!this.reducedMotionQuery?.matches);
+      const flight=this.flight.update(dt,drive,aspect,groundAt,!!this.reducedMotionQuery?.matches);
+      flight.contactOffset.copy(this.contactOffset).multiplyScalar(.85);
+      return flight;
     }
     if(mode==='chase-rally')return this.updateRally(dt,drive,reset,aspect,circuit);
     if(mode==='chase-high'||mode==='chase-center'){

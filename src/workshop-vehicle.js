@@ -321,7 +321,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   let disposed=false;
   const model={
     vehicle,quality,kit,skin:car.skin,slot,serviceCar:car,group:root,bodyRig:body,materials,power,
-    damageParts:damage?.parts,
+    damageParts:damage?.parts,driverGlass:glazing?.glass,
     setDust(value,snow=0){
       if(!dust||rival)return;
       const total=T.MathUtils.clamp(value,0,1);
