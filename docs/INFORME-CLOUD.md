@@ -1,6 +1,24 @@
 # Pocket Racing League · Informe de continuidad para Cloud
 
-Corte del 22 de diciembre de 2026. La integración reúne los cambios de taller desde la vista técnica de la PR #41 con el estado del juego hasta la PR #50. Este informe describe el código en este árbol. Para saber qué revisión está desplegada, comprobar el flujo de Pages del commit de main.
+Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
+
+## Entregas recuperadas del Mac
+
+- **Reaparición.** Se mantiene el tiempo previo de rescate, incluida la caída al agua y la pulsación manual. Una vez en pista hay control inmediato, sin los 3 s de parada. Durante 1 s el coche parpadea y atraviesa otros vehículos. Si dos carrocerías siguen solapadas se espera a la separación de esa pareja. El terreno continúa activo. Con movimiento reducido se conserva la protección sin destellos. Las reglas se comprueban en `tests/race-revival.test.js`.
+- **Pistas y entorno.** Aproximación y llegada al faro de Formentor, reflejo corto de los pilotos sobre mojado, huellas adaptadas al firme, humo con viento y chispas según el contacto de cada rueda. La pausa, cámara y opciones mantienen la imagen nítida. El [estudio de paletas](../studio/paletas-biomas.html) recoge referencias de color, incluidas propuestas de biomas.
+- **QR.** [Generador de carteles](../studio/qr/README.md) con 49 pistas, 87 sectores y 270 enlaces. Pages lo sirve en [Compartir](https://mikemirage.github.io/RoadRushers/compartir/). El tiempo escrito forma parte del cartel y del texto. No se transfieren partidas ni se conceden CR.
+- **Dirección de eventos.** Ejecuta `node studio/eventos/bundle.mjs` y abre `artifacts/direccion-eventos/PRL-Eventos.html`. La previsualización incluye salidas, finales, pantallas LED y podios. Es un laboratorio de dirección, separado de las secuencias ya implementadas en carrera. Prueba con `node --test studio/eventos/direccion.test.js`.
+
+## Prototipos conservados en ramas propias
+
+| Rama | Qué contiene | Cómo retomarla |
+| --- | --- | --- |
+| [feat/ajuste-salpicaderos](https://github.com/MikeMirage/RoadRushers/tree/feat/ajuste-salpicaderos) · `52196bc` | Salpicaderos y prueba del piloto articulado en el Silver S15 con lunas regulables, pedalera y cambio. | Con Vite en esa rama, abrir `studio/p2/pilot-study.html`. La [maqueta de cuatro áreas](../prototypes/taller-areas.html) se conserva aparte. |
+| [docs/simulador-economia-prl](https://github.com/MikeMirage/RoadRushers/tree/docs/simulador-economia-prl/docs/economy/simulador) · `e6e15f6` | Estudio y simulador, 36 recorridos con seis cortes por recorrido. | En su propia rama, `node docs/economy/simulador/banco.mjs 1 figura doble`. Depende de las reglas históricas de `a7ceb78`. |
+| [feat/prototipos-arcade](https://github.com/MikeMirage/RoadRushers/tree/feat/prototipos-arcade) · `c6e7a71` | Lince 27 con V4, montaje independiente y pruebas en `lab/` | Desde esa rama, `npm ci` y `node studio/arcade/build.mjs`. Abre `output/arcade/index.html`. |
+| [feat/parrilla-especiales](https://github.com/MikeMirage/RoadRushers/tree/feat/parrilla-especiales) · `eb8d2ba` | Archivo de seis commits con Recreo 12, Sorbet Pop, Metro V8, Sabai 3, Landau 36, Axol Giro y Pipo 07 | Consultar los modelos y sus pruebas en esa rama histórica. La parrilla activa se mantiene en 100 coches. |
+
+Para consultar una rama sin cambiar de proyecto ni tocar el trabajo en curso, por ejemplo, usa `git fetch origin feat/prototipos-arcade` y `git worktree add --detach ../prl-lince FETCH_HEAD`. Si retomas una idea de estos prototipos, transfiere los cambios concretos sobre el catálogo actual. Para la navegación de Carrera, consultar [Journey](https://github.com/MikeMirage/RoadRushers/tree/88dace4/prototypes/journey). La [rama de miniaturas de competición](https://github.com/MikeMirage/RoadRushers/tree/feat/miniaturas-de-competicion) conserva los encuadres de coches.
 
 ## Por dónde empezar
 
@@ -37,7 +55,7 @@ La parrilla alcanzó 100 coches jugables en #16. La dirección artística priori
 
 ## Qué queda abierto
 
-- Miquel quiere dejar preparada la posibilidad de ver al piloto del jugador en planos elegidos. Hay anclajes y geometría básica. Los coches cerrados aún tienen paneles opacos detrás de las lunas. Antes de activar la transparencia hay que abrir esos paneles, preservar marcos y banda, evitar duplicar pilotos y medir el coste móvil. Todavía no hay ventanillas animadas ni piloto nuevo en esas cabinas.
+- Miquel quiere dejar preparada la posibilidad de ver al piloto del jugador en planos elegidos. Hay anclajes y geometría básica. Los coches cerrados aún tienen paneles opacos detrás de las lunas. Antes de activar la transparencia hay que abrir esos paneles, preservar marcos y banda, evitar duplicar pilotos y medir el coste móvil. En main todavía no hay ventanillas animadas ni piloto nuevo en esas cabinas. El estudio del Silver en la rama indicada arriba permite evaluar el montaje.
 - Los kits exagerados y las ediciones PRL-ART se han desarrollado para el Silver. Extenderlos a otros modelos es trabajo futuro. Los vehículos exóticos y Running Hamster siguen siendo ideas. Confirmar prioridades con Miquel.
 - La revisión visual específica de esta entrega se centró en el Silver. Hay pruebas automáticas de anclajes para todo el catálogo. Falta revisión visual individual en todos los coches y en dispositivos físicos.
 

@@ -111,14 +111,6 @@ export function islandBed(id){
         outgoingLight=mix(outgoingLight,reflected,mirror);
         outgoingLight+=islandFlash()*mist*vec3(.27,.43,.75)*(.024+.12*curve)*gaps;
       }
-      vec2 carGap=vSkog.xz-skogCar;
-      float across=abs(dot(carGap,vec2(skHeading.y,-skHeading.x))+.14*mid.r)-.63;
-      float behind=-dot(carGap,skHeading);
-      float tail=smoothstep(1.48,2.19,behind)*(1.-smoothstep(2.25,6.8,behind));
-      float breakup=clamp(.69+.66*chip.r+.37*mid.z+.38*large.z+.54*bands.y,0.,1.);
-      float spread=across*across;
-      outgoingLight+=vec3(1.33,.024,.008)*mist*tail*breakup*
-        (.68*exp(-22.*spread)+.118*exp(-3.2*spread));
       `}
       ${city?`
       // Project a light at the height of the lantern, not a stripe glued

@@ -39,7 +39,7 @@ function canopy(c,root,u){
 
 const slots=20;
 export const poolUniforms=`
-  uniform vec4 skBounds,skWake[${slots}];
+  uniform vec4 skBounds,skWake[${slots}],skRear[2];
   uniform sampler2D skTrees;
   uniform float skMoving;
   uniform vec2 skogCar,skHeading;
@@ -114,19 +114,46 @@ export const poolLight=`
     vec3 open=overcast*(.52+.81*clouds.r+.24*clouds.g+.19*ray.y);
     open+=vec3(.13,.12,.085)*smoothstep(.58,.83,clouds.g+.085*mid.x);
     vec3 mirror=mix(open,vec3(.018,.042,.057)+.05*large.g,shade);
-    // Approximate the chassis occlusion and its two tail-lamp streaks.
+    // The puddle obscures the sky beneath the chassis. Both the wet film
+    // and standing water use the same pair of reflected lamps below.
     vec2 rel=point+.83*slope-skogCar;
     vec2 axis=vec2(dot(rel,vec2(skHeading.y,-skHeading.x)),dot(rel,skHeading));
     float body=length(axis*vec2(1.22,.58));
     mirror*=1.-.88*(1.-smoothstep(.73,1.22,body));
-    vec2 tail=vec2(abs(axis.x)-.51,axis.y+1.48);
-    mirror+=vec3(.72,.038,.016)*exp(-36.*tail.x*tail.x-3.6*tail.y*tail.y);
     mirror*=.65+.35*light;
     float depth=smoothstep(.0,.49,basinEdge);
     float lip=1.-smoothstep(.018,.097,abs(basinEdge));
     vec3 water=mix(outgoingLight*.72,mirror,min(.94,fresnel+.22*depth-.09*mud));
     water+=vec3(.64,.79,.91)*(.23*glimmer+min(.45,foam*.35)*(.85+chip.r)+lip*(.095+.17*mid.g));
     outgoingLight=mix(outgoingLight,water,pool);
+  }
+  // Project the two virtual images onto the local road plane. Clamp
+  // grazing views in metres so a crest cannot stretch them to infinity.
+  float skFilm=max(pool,mist*mist);
+  vec2 skGap=vSkog.xz-skRear[0].xz;
+  if(skRear[0].w>0. && skFilm>.001 && dot(skGap,skGap)<16.){
+    vec3 nRoad=inverseTransformDirection(normal,viewMatrix);
+    float elevation=dot(skEye,nRoad);
+    vec3 along=skEye-elevation*nRoad;
+    float grazing=length(along);
+    along/=max(.001,grazing);
+    vec3 across=cross(nRoad,along);
+    float facing=smoothstep(.04,.57,-dot(skHeading,along.xz));
+    float speckle=clamp(.65+.65*chip.r+.43*mid.b+.39*bands.y+.29*fine.g,.05,1.);
+    float shine=0.;
+    for(int i=0;i<2;i++){
+      vec3 delta=skRear[i].xyz-vSkog;
+      float height=dot(nRoad,delta);
+      float centre=clamp(height*grazing/max(.27,elevation),.08,.84);
+      float x=dot(delta,across)+.12*mid.r+.046*chip.b;
+      float z=dot(delta,along)+centre+.14*chip.g;
+      // The last glint dies before 1.6 m even at a very low camera angle.
+      float fade=1.-smoothstep(.9,2.56,dot(delta,delta));
+      float shape=exp(-x*x*mix(22.,44.,pool)-z*z*(3.3+2.4*elevation));
+      shine+=skRear[i].w*shape*fade*smoothstep(.04,.27,height);
+    }
+    outgoingLight+=vec3(1.,.026,.009)*shine*facing*skFilm*speckle*
+      smoothstep(.05,.4,grazing)*smoothstep(.0,.16,elevation);
   }
 `;
 
@@ -183,15 +210,19 @@ export function attachWater(c,root,u,material,map){
   u.skWake={value:wake};
   u.skMoving={value:0};
   u.skHeading={value:new T.Vector2(0,1)};
+  const lamps=[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)];
+  u.skRear={value:lamps};
   const {mesh,origins,kicks}=sheets(u,map);
   root.add(mesh);
   let index=0,clock=-10,latest=-10,enabled=false;
   function clear(){
+    for(const p of lamps)p.w=0;
     for(const p of wake)p.z=-10;
     kicks.array.fill(0);kicks.needsUpdate=true;
     latest=-10;mesh.visible=false;u.skMoving.value=0;
   }
   const at=root.userData.rallyAt;
+  at.wetLamps=lamps;
   at.clearWater=clear;
   at.waterFrame=(time,fx,heading=0)=>{
     u.skHeading.value.set(Math.sin(heading),Math.cos(heading));

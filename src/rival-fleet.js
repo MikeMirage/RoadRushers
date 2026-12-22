@@ -79,7 +79,7 @@ export class RivalFleet {
     let count=0,glows=0;
     for(let i=0;i<this.actors.length;i++){
       const actor=this.actors[i],rival=this.session.rivals[i],drive=rival.replayPose??rival.livePose??rival.drive.interpolated(alpha);
-      if(drive.offStage||!this.detail.includes(drive))continue;
+      if(drive.offStage||drive.reviveHidden||!this.detail.includes(drive))continue;
       // Compact the visible poses, never the race grid. Brakes, lights and
       // per-instance paint must follow the driver when the slot changes.
       const slot=count++;

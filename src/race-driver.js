@@ -62,12 +62,14 @@ export class RivalDriver {
   traffic(racer,field){
     const car=racer.drive;
     const nearby=[];
+    if(car.reviveLeft>0)return nearby;
     for(const other of field){
       const d=other.drive;
       if(other===racer||Math.abs(d.y-car.y)>=1.4)continue;
       let gap=d.road.progress-car.road.progress;
       if(this.guide.circuit.closed)gap-=Math.round(gap);
       else if(other.finishTime!=null)continue;
+      if(d.reviveLeft>0||car.reviveOverlaps?.has(d))continue;
       gap*=this.guide.length;
       if(gap<=-25||gap>=40)continue;
       nearby.push({racer:other,gap,offset:d.road.offset,speed:d.vx*d.road.tx+d.vz*d.road.tz,

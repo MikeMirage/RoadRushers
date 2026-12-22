@@ -76,7 +76,7 @@ for(const hz of [60,120])test('Sahara at '+hz+' Hz settles on the tyres, flank o
       assert.ok(Math.abs(Math.abs(spin.angle*180/Math.PI)-face)<17)
       assert.ok(down>=SETTLE_SECONDS-1/hz-1e-8)
       assert.equal(car.recoveries,1)
-      assert.equal(car.rally.penaltyTotal,0)
+      assert.equal(car.reviveLeft,1)
       assert.ok(!car.rally.roll)
     }
   }finally{fx.dispose();disposeSceneGroup(root)}

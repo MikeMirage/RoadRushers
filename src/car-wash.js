@@ -15,7 +15,7 @@ export const snowLevel=(profile,id)=>Math.min(dustLevel(profile,id),clamp(profil
 // drive is sampled after each fixed physics step, never during a replay.
 export function dustDose(car,dt,surface,weather){
   const r=car.rally;
-  if(!car.grounded||car.respawned||r?.roll||r?.sink||r?.penaltyLeft>0||
+  if(!car.grounded||car.respawned||r?.roll||r?.sink||
       car.road?.supported===false||!Number.isFinite(car.speed)||car.speed<.45)return 0;
   const material=car.road?.wood?'wood':surface;
   const spray=weather==='rain'?(material==='asphalt'?2.6:1.32):weather==='snow'?1.24:1;

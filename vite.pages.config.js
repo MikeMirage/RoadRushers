@@ -1,5 +1,6 @@
 // Keep preview-only entries out of the verified racing and mobile builds.
 import web from './vite.config.js';
+import {compartirHTML} from './studio/qr/generar.mjs';
 import {VEHICLES} from './src/game-catalog.js';
 import {normalizePath} from 'vite';
 import {fuentesWeb} from './studio/circuitos-reales/fuentes-web.mjs';
@@ -18,7 +19,13 @@ const circuitos=()=>({
 });
 export default {
   ...web,
-  plugins:[...web.plugins,circuitos()],
+  plugins:[...web.plugins,circuitos(),{
+    name:'prl-compartir-qr',
+    generateBundle(){
+      this.emitFile({type:'asset',fileName:'compartir/index.html',
+        source:compartirHTML().replace('<title>','<link rel="icon" href="../favicon.svg"><title>')});
+    }
+  }],
   worker:{plugins:()=>[circuitos()]},
   build: {...web.build, rollupOptions: {...rollup, input: [...rollup.input, 'test/index.html', 'test/gp/index.html', 'studio/p2/index.html']}}
 };

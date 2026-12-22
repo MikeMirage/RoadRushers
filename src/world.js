@@ -312,7 +312,7 @@ export class World {
       if(this.rally)this.rally.centre.y=drive.y+.72;
     }else this.car.rotation.set(sink?.pitch||0,drive.heading,sink?.roll||0,'YXZ');
     if(sink)this.car.position.y-=sink.depth;
-    this.car.visible=!sink||sink.depth<2.12;
+    this.car.visible=!drive.reviveHidden&&(!sink||sink.depth<2.12);
     if (this.body) {
       animateVehicle(this.vehicleModel,drive,dt,running||drive.gridRoll===true);
       contact.fit(this.vehicleModel,drive);
@@ -371,7 +371,7 @@ export class World {
     const braking=this.brakeEffects.update(drive,this.circuit,running,false);
     const darkness=this.weatherId==='night'?1:this.alpineDusk||0;
     this.drivingLights.update(drive,animateWeather&&!this.cameraRig.reducedMotionQuery?.matches?dt:0,
-      darkness,this.weatherId,this.effectsEnabled,braking,sink?.depth);
+      darkness,this.weatherId,this.effectsEnabled,braking,sink?.depth,this.rally?.at?.wetLamps);
     probe?.mark('VFX y luces');
     if(this.fleet){
       if(this.fleet.fleets)for(const f of this.fleet.fleets)f.group.visible=!drive.hero;

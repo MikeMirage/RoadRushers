@@ -156,6 +156,11 @@ export class DrivingLights {
     this.spill.heat=0;
     this.uniforms.travel.value=0;
     for(const {light} of this.tail)light.intensity=0;
+    this.clearReflections();
+  }
+  clearReflections(){
+    if(this.wetLamps)for(const p of this.wetLamps)p.w=0;
+    this.wetLamps=null;
   }
   bind(model){
     this.reset();
@@ -169,12 +174,17 @@ export class DrivingLights {
     }
     const rear=model.brakeRearZ??-1.65;
     const equipment=model.serviceCar?.power;
+    this.guides=model.serviceCar?.materials?.['Posición'];
     this.rails=equipment?.rails;
     this.neon.visible=!!this.rails;
     this.neon.position.set(0,.22,0);
     const halfTrack=(model.group.userData.track||1.44)*.42;
     for(const lamp of this.tail){
+      // The stop spill sits outside the bumper. The reflected image
+      // starts at the optical centre, in the scaled, sprung body frame.
       lamp.stop.set(lamp.side*halfTrack,.57,rear-.18);
+      const lens=model.serviceCar?.stops?.find(p=>lamp.side*p[0]>.16);
+      lamp.lens=lens?new T.Vector3().fromArray(lens):null;
       lamp.count=0;lamp.nozzle.setScalar(0);
     }
     // Cluster twin and quad outlets without losing the side pipes on the
@@ -193,7 +203,7 @@ export class DrivingLights {
     this.air.visible=false;
     this.rig.add(this.air);
   }
-  update(drive,dt,dark,weather,effects,brake,depth=0){
+  update(drive,dt,dark,weather,effects,brake,depth=0,wetLamps=null){
     this.body.updateWorldMatrix(true,false);
     this.body.matrixWorld.decompose(this.rig.position,this.rig.quaternion,this.scale);
     const h=this.uniforms.lens.value.y;
@@ -207,6 +217,26 @@ export class DrivingLights {
     for(const light of this.front){
       light.color.copy(tint);
       light.intensity=power*(1.35+dark*39+fog*12);
+    }
+    // Only the wet stage material consumes these two world-space lamps.
+    // Always write a fresh sample, including the first frame after a cut.
+    if(this.wetLamps!==wetLamps){
+      this.clearReflections();
+      this.wetLamps=wetLamps;
+    }
+    if(wetLamps){
+      const onRoad=effects&&!drive.sink&&!drive.rollover&&!drive.inWater&&!drive.recovering&&
+        !drive.respawned&&!drive.offStage&&drive.grounded!==false&&drive.roadSupported!==false;
+      const guide=T.MathUtils.clamp(this.guides?.emissiveIntensity??0,0,1);
+      // Keep the marker reflection when the pedal is released. The lens
+      // itself controls it, independently of the shared exhaust spill.
+      const level=onRoad?(1-submerged)*(.13*guide+.87*T.MathUtils.clamp(brake,0,1)):0;
+      for(let i=0;i<2;i++){
+        const {lens,stop}=this.tail[i],p=wetLamps[i];
+        if(lens)p.set(lens.x,lens.y,lens.z,1).applyMatrix4(this.body.matrixWorld);
+        else p.copy(this.nozzle.copy(stop).applyQuaternion(this.rig.quaternion).add(this.rig.position));
+        p.w=level;
+      }
     }
     const stop=brake*(1.3+dark*.85);
     for(const {light,stop:centre,nozzle,count} of this.tail){

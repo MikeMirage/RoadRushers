@@ -61,7 +61,7 @@ for(const [id,type] of surfaces){
       put(car,c,u+.006,sign*(half-1));
       stationary(car);
       assert.equal(car.rally.offTime,0);
-      assert.equal(car.rally.penaltyTotal,0);
+      assert.equal(car.reviveLeft,0);
       const saved=scoringProgress(car);
       put(car,c,u+.009,sign*(half+1));
       for(let i=0;i<360;i++)stationary(car);
@@ -72,18 +72,15 @@ for(const [id,type] of surfaces){
       assert.equal(car.recoveries,1);
       assert.ok(Math.abs(car.road.progress-saved)<.0001);
       assert.ok(car.road.distance<.01);
-      assert.equal(car.rally.penaltyLeft,3);
+      assert.equal(car.reviveLeft,1);
       assert.equal(car.interpolated(.5).y,car.road.y,'reset at bed height');
       assert.ok(car.road.y<c.at(saved).y-.07);
-      for(let i=0;i<360;i++)car.step(1/120,1,'track','clear','normal');
-      assert.equal(car.speed,0);
-      assert.equal(car.rally.penaltyLeft,0);
-      assert.equal(car.rally.penaltyTotal,3);
+      car.step(1/120,1,'track','clear','normal');
+      assert.ok(car.speed>0&&car.steer>0);
       assert.equal(car.rally.respawn,false);
-      car.step(1/120,0,'track','clear','normal');
-      assert.ok(car.speed>0);
+      assert.ok(car.reviveLeft>0&&car.reviveLeft<1);
       car.reset(c);
-      assert.equal(car.rally.penaltyTotal,0);
+      assert.equal(car.reviveLeft,0);
     }
   });
 }
@@ -104,25 +101,27 @@ test('a contact race keeps the clock running exactly once during recovery and le
   const car=race.player.drive;
   put(car,c,car.road.progress,8.25);
   for(let i=0;i<361;i++)race.step(1/120,{steer:0,brake:false,throttle:0},'track','clear','normal');
-  assert.equal(car.rally.penaltyLeft,3);
+  assert.equal(car.reviveLeft,1);
   const t=race.elapsed,d=race.rivals[0].drive.distance;
-  for(let i=0;i<360;i++)race.step(1/120,{steer:0,brake:false},'track','clear','normal');
-  assert.ok(Math.abs(race.elapsed-t-3)<1e-8);
+  assert.ok(Math.abs(t-361/120)<1e-8);
+  for(let i=0;i<120;i++)race.step(1/120,{steer:0,brake:false},'track','clear','normal');
+  assert.ok(Math.abs(race.elapsed-t-1)<1e-8);
+  assert.ok(car.speed>0);
   assert.ok(race.rivals[0].drive.distance>d);
-  assert.equal(car.rally.penaltyLeft,0);
+  assert.equal(car.reviveLeft,0);
   assert.equal(car.recoveries,1);
 });
 
-test('off-track notice clears on re-entry and pause, then switches to the penalty countdown',()=>{
+test('off-track notice clears on re-entry, pause and rescue',()=>{
   const elements={strong:{},small:{},b:{}};
   const node={hidden:true,dataset:{},style:{setProperty(){}},querySelector:key=>elements[key]};
-  const drive={rally:{offTime:1.2,penaltyLeft:0}};
+  const drive={rally:{offTime:1.2}};
   updateStageNotice(node,drive,true);
   assert.equal(node.hidden,false);assert.equal(elements.b.textContent,'1,8 s');
   updateStageNotice(node,drive,false);assert.equal(node.hidden,true);
   drive.rally.offTime=0;updateStageNotice(node,drive,true);assert.equal(node.hidden,true);
-  drive.rally.penaltyLeft=3;updateStageNotice(node,drive,true);
-  assert.match(elements.strong.textContent,/\+3 s/);
+  drive.rally.offTime=2.9;updateStageNotice(node,drive,true);assert.equal(node.hidden,false);
+  drive.rally.offTime=0;drive.reviveLeft=1;updateStageNotice(node,drive,true);assert.equal(node.hidden,true);
   updateStageNotice(node,{},true);assert.equal(node.hidden,true);
 });
 
@@ -186,7 +185,7 @@ test('touch-driven exits carry momentum through bumps, with no progress earned b
     assert.ok(heave>.01 && heave<.08 && pitch>.01 && roll>.01);
     assert.equal(car.recoveries,0);
     tick();
-    assert.equal(car.rally.penaltyLeft,3);
+    assert.equal(car.reviveLeft,1);
     assert.equal(car.heave,0);
     assert.equal(car.speed,0);
     assert.equal(scoringProgress(car),saved);
@@ -198,7 +197,7 @@ test('opposite touch can recover each stage without a penalty at both simulation
     const {car,tick}=leaveRoad(id,VEHICLES[0],dt);
     for(let i=1;i<3/dt&&car.rally.offTime;i++)tick(i*dt<.9?-1:0);
     assert.equal(car.rally.offTime,0,id+' at '+1/dt+' Hz');
-    assert.equal(car.rally.penaltyTotal,0);
+    assert.equal(car.reviveLeft,0);
     assert.equal(car.recoveries,0);
     assert.ok(car.speed>1);
   }

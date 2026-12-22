@@ -16,7 +16,7 @@ const beds={
 // interpolated numbers and their own bridge flag, independent of the live car.
 export function roadFrame(pose,stage,base,geometry,override=false,japan=pose.road?.forest?.japan){
   const r=pose.rally,wood=pose.road?.wood??pose.wood,sink=pose.sink??r?.sink;
-  const recovering=pose.recovering||pose.respawned||r?.penaltyLeft>0;
+  const recovering=pose.recovering||pose.respawned;
   if(stage==='forest')stage=pose.forestSurface||(pose.road?.edgeDistance>0?'gravel':pose.road?.forest?.surface)||base;
   const surface=wood?'wood':!override&&(pose.road?.packed??pose.packed)<.5?'asphalt':!override&&stage?stage:base;
   return {surface,...(stage&&Number.isFinite(pose.forestTime??r?.forestTime)?{wetness:japan?(japan==='pass'?1:0):unit(((pose.forestTime??r.forestTime)-60)/42)}:{}),grounded:pose.grounded!==false&&!sink&&!recovering&&!pose.rollover&&!r?.roll,

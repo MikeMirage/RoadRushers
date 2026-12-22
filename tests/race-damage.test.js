@@ -136,6 +136,7 @@ test('a local leak fades out in simulation time, even after a replay cut or a re
     d.rally.rescueHold={elapsed:2};
     d.excursion(1/120);
     assert.equal(sample(now()).length,0);
+    ticks(1); // The next simulation tick accepts fresh scenery damage.
     hit(d,.9,.2);
     hit(d,0,z,.38);
     assert.equal(sample(now()).length,0,'wheel hits and scrapes leave an old leak alone');
@@ -210,6 +211,18 @@ test('damage uses the fitted outlet and hot wheel, suppresses sparks on water or
   assert.ok(strike.dust[0]<-1.5&&strike.positions[0]>.4);
   d.inWater=true;assert.equal(cloud({wheelRR:1}).smokeIndex,0);
   d.inWater=false;d.speed=0;assert.equal(cloud({wheelRR:1}).smokeIndex,0);
+});
+
+test('a wet wheel sheds spray instead of sparks while the dry wheel keeps sparking',()=>{
+  const fx=new DriftEffects(new Scene(),new Texture()),emitter=damageEmitter();
+  const d={x:0,y:0,z:0,heading:0,speed:14,grounded:true,wear:{wheelRR:1,wheelRL:1}};
+  fx.forestProbe=x=>({pool:x>0,height:0});
+  emitDamage(fx,emitter,d,.15);
+  assert.ok(fx.smokeIndex>0);
+  for(let n=0;n<fx.smokeIndex;n++)assert.ok(fx.positions[n*3]<0);
+  const count=fx.smokeIndex;
+  emitDamage(fx,emitter,{...d,respawned:true},.15);
+  assert.equal(fx.smokeIndex,count);
 });
 
 test('sunward neighbours shade dust without changing the source colour',()=>{

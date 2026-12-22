@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PRL · Dirección de carrera</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./estudio.css">
+</head>
+<body class="retrato">
+<div class="layout">
+  <aside>
+    <header><canvas id="logo" width="320" height="96" aria-label="Pocket Racing League"></canvas> <span>Dirección de carrera</span></header>
+    <nav aria-label="Tipos de evento" id="menu"></nav>
+    <label id="compacto">Evento <select id="selector"></select></label>
+  </aside>
+  <main>
+    <section class="cabecera">
+      <div><h1 id="titulo">Fantasma</h1><p id="regla"></p></div>
+      <div class="opciones" role="group" aria-label="Secuencia">
+        <button id="entrada" aria-pressed="true">Salida</button>
+        <button id="meta" aria-pressed="false">Meta</button>
+      </div>
+    </section>
+    <div id="visor">
+      <div id="pantalla">
+        <canvas id="plano" role="img" aria-label="Plano de salida"></canvas>
+        <p id="cargando" role="status">Preparando la pista…</p>
+      </div>
+      <div class="mandos">
+        <button id="play" aria-label="Reproducir"></button>
+        <button id="reinicio" aria-label="Reproducir desde el principio" title="Volver al inicio">
+          <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>
+        </button>
+        <span id="tiempo"></span>
+        <input id="reloj" type="range" aria-label="Posición de la secuencia" min="0" step="0.01" value="0">
+        <span id="total"></span>
+        <button id="audio" aria-pressed="true" title="Sonido" aria-label="Sonido"></button>
+        <button id="led" aria-pressed="false" title="Primer plano de la pantalla LED">LED</button>
+        <button id="formato" aria-label="Cambiar a horizontal" title="Cambiar a horizontal" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg>
+        </button>
+        <button id="ampliar" title="Pantalla completa" aria-label="Pantalla completa">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="capitulos" role="group" aria-label="Ir a un plano"></div>
+    <div class="info">
+      <div>
+        <p id="accion" aria-live="polite"></p>
+        <p id="sonido"></p>
+      </div>
+      <div id="eleccion" hidden>
+        <label id="resultado">Resultado <select id="variante"></select></label>
+        <label id="proximidad">Llegada <select id="paso">
+          <option value="solo">En solitario</option><option value="cerca">A la par</option>
+        </select></label>
+        <label>Tras la línea <select id="maniobra">
+          <option value="">Según la prueba</option><option value="rodar">Seguir rodando</option>
+          <option value="freno">Derrapar y parar</option>
+        </select></label>
+      </div>
+      <div id="ajustes">
+        <label>Piloto <input id="nombre" maxlength="12" value="Miquel" autocomplete="off" spellcheck="false"></label>
+        <label>Marca de ejemplo <select id="marca">
+          <option value="2378">0:23.78</option><option value="3040">0:30.40</option><option value="8042">1:20.42</option><option value="0">Sin récord</option>
+        </select></label>
+      </div>
+    </div>
+    <details id="notas"><summary>Guion completo</summary>
+      <ol id="lista"></ol>
+      <h3>Después de la línea</h3><p id="cierre"></p>
+      <p id="extra"></p>
+    </details>
+    <footer><label><input id="rotulos" type="checkbox" checked> Mostrar pilotos y coches</label><span>Previsualización 3D · Datos de ejemplo</span></footer>
+  </main>
+</div>
+<script type="module" src="./visor.js"></script>
+</body>
+</html>

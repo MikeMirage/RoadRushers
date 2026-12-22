@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene,Texture} from 'three';
+import {Color,Scene,Texture} from 'three';
 import {Circuit} from '../src/circuit.js';
 import {DriftEffects} from '../src/drift-effects.js';
 import {buildVenueBackdrop} from '../src/time-attack-venue.js';
+import {DrivingLights} from '../src/drive-light.js';
+import {VEHICLES} from '../src/game-catalog.js';
+import {buildVehicle} from '../src/vehicles.js';
 import {millLoop,basin} from '../src/sweden-stage.js';
 
 const track=millLoop();
@@ -63,6 +66,47 @@ test('the wake is bounded and cleared on a seek or when effects are off',()=>{
   assert.ok(u.skWake.value.every(p=>p.z<0));
   at.waterFrame(22,false);hit();assert.equal(mesh.visible,false);
 });
+test('wet tail images follow the brake on the same frame and drop on recovery, reset or venue change',()=>{
+  const root=buildVenueBackdrop(new Circuit(track)),at=root.userData.rallyAt;
+  const rear=root.userData.forest.u.skRear.value;
+  const scene=new Scene(),lights=new DrivingLights(scene);
+  const model=buildVehicle(VEHICLES.find(v=>v.model==='apex')??VEHICLES[0],{previewKit:{}});
+  lights.bind(model);
+  const tick=(brake,pose={},fx=true,output=at.wetLamps)=>{
+    lights.update(pose,0,1,'rain',fx,brake,0,output);
+    return rear[0].w;
+  };
+  try{
+    assert.equal(at.wetLamps,rear);
+    assert.ok(rear.every(v=>v.w===0));
+    const dim=tick(0),hard=tick(1),soft=tick(.5);
+    assert.ok(dim>.02&&dim<=.13&&dim<soft&&soft<hard&&hard<=1);
+    assert.ok(hard>=dim*6);
+    const lens=model.serviceCar.materials['Posición'];
+    const saved=lens.emissiveIntensity;
+    lens.emissiveIntensity=0;
+    assert.equal(tick(0),0);
+    assert.ok(tick(1)>.8);
+    lens.emissiveIntensity=saved;
+    lights.spill.heat=1;lights.spill.color=new Color(0xff7700);
+    assert.equal(tick(0),dim,'exhaust flare is not a brake command');
+    lights.spill.heat=0;
+    for(const state of [{grounded:false},{roadSupported:false},{sink:{}},{inWater:true},{rollover:{}},
+      {respawned:true},{recovering:true},{offStage:true}]){
+      assert.equal(tick(1),hard);
+      tick(1,state);
+      assert.ok(rear.every(v=>v.w===0));
+    }
+    assert.equal(tick(1,{},false),0);
+    tick(1);at.clearWater();
+    assert.ok(rear.every(v=>v.w===0));
+    tick(1);lights.reset();
+    assert.ok(rear.every(v=>v.w===0));
+    tick(1);tick(1,{},true,null);
+    assert.ok(rear.every(v=>v.w===0));
+  }finally{model.dispose();}
+});
+
 test('wet footprints grow without losing water or clipping at the next catchment',()=>{
   for(const mud of [true,false]){
     for(let m=0;m<260;m+=.25){
