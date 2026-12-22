@@ -25,7 +25,7 @@ export function testStorage(source,session){
 }
 export function selectProfile(source,session){
   if(session?.getItem(flag)==='1')current=testStorage(source,session);
-  else current=undefined;
+  else current=source;
   return current??source;
 }
 export function beginTest(source,session,key,state){

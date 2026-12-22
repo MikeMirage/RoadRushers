@@ -100,3 +100,20 @@ test('the local CLI returns derived results and a nonzero exit code for rejected
     assert.equal(rejected.status, 1); assert.equal(JSON.parse(rejected.stderr).status, 'rejected');
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
+
+test('beta leaderboard RPC derives times, car and board solely from verified inputs', async()=>{
+  const {verifiedParameters}=await import('../server/cloud-beta/verified.mjs');
+  const boards=new Set();
+  for(const event of TIME_ATTACK_EVENTS){
+    const attempt=fixture(event.id);
+    const p=verifiedParameters('test-pilot',attempt.serialized);
+    assert.equal(p.micros,Math.round(attempt.expectedTime*1e6));
+    assert.equal(p.model,createTimeAttackSettings(event.id).vehicle.id);
+    assert.equal(p.trajectory,null);
+    assert.ok(Buffer.byteLength(p.context_id)<=2048,p.context_id.length.toString());
+    boards.add(p.context_id);
+  }
+  assert.equal(boards.size,TIME_ATTACK_EVENTS.length);
+  assert.throws(()=>verifiedParameters('test-pilot','{"time":0.1}'));
+  assert.equal(verifiedParameters('test-pilot',fixture().serialized,true).trajectory.duration,fixture().expectedTime);
+});
