@@ -117,9 +117,9 @@ test('modes links use existing handlers and keep IA progression separate', () =>
   const html = render({}, {view: 'modes'});
   assert.match(html,/data-journey-nav="trials"[^]*Crono/);
   assert.doesNotMatch(renderJourneyNavigation(),/Crono|Modos/);
-  for (const page of ['home', 'events', 'profile', 'rankings']) assert.match(html, new RegExp(`data-league-page="${page}"`));
+  for (const page of ['home', 'events', 'license', 'rankings']) assert.match(html, new RegExp(`data-league-page="${page}"`));
   for (const action of ['data-league-quick', 'data-league-practice', 'data-custom-race', 'data-play-action="kit"']) assert.ok(html.includes(action));
-  assert.match(html, /licencias IA/);
+  assert.match(html, /Licencia de piloto/);
   assert.match(html, /Rivales del juego/);
   assert.doesNotMatch(html, /data-test-quick|data-time-attack-launch|próximamente|ranking mundial/i);
 });

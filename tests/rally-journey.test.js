@@ -20,15 +20,15 @@ test('a rally profile can finish every league without visits, ads, purchases or 
   assert.deepEqual(garage.slice(0,2).map(c=>[c.model,c.races]),[['fairwind',2],['borough',9]]);
   assert.deepEqual(leagues.map(s=>s.league),LEAGUES.map(l=>l.id));
   assert.equal(leagues[1].cars,2);
-  assert.equal(leagues[2].cars,5);
-  assert.equal(garage[2].races,16);
-  assert.equal(garage[3].races,16);
+  assert.equal(leagues[2].cars,3);
+  assert.equal(garage[2].races,15);
+  assert.equal(garage[3].races,19);
   assert.equal(end.loans,0);
   assert.ok(end.recovery>0);
   assert.equal(end.visits,0);
   assert.equal(end.cars,1+end.trophyCars+end.cardCars);
   assert.equal(end.races,7+end.paid+end.recovery+end.licenseHeats);
-  assert.deepEqual(checkpoints.map(s=>s.cars),[1,13,41]);
+  assert.deepEqual(checkpoints.map(s=>s.cars),[1,12,40]);
   assert.equal(checkpoints.at(-1).races,8*30);
 });
 
@@ -37,7 +37,7 @@ test('racing continues after mastery and the calendar helps complete decks witho
   assert.equal(garage[0].model,'borough');
   assert.equal(garage[1].model,'fairwind');
   const day90=checkpoints.at(-1);
-  assert.deepEqual(checkpoints.map(s=>s.cars),[1,15,45,87]);
+  assert.deepEqual(checkpoints.map(s=>s.cars),[1,13,43,87]);
   assert.equal(day90.races,720);
   assert.equal(day90.dailyCars+day90.trophyCars,0);
   assert.equal(day90.cardCars,day90.cars-1);

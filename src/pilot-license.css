@@ -1,0 +1,70 @@
+#playground-hub .license-link {
+  display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 16px;
+  min-height:48px;color:white;background:linear-gradient(112deg,#18385e,#121a2a);border:1px solid #39608b;
+  border-radius:8px;font:italic 800 21px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;
+}
+#playground-hub .lic-view {
+  display:flex;flex-direction:column;max-width:530px;gap:0;
+  height:100dvh;padding:calc(8px + env(safe-area-inset-top)) 14px calc(74px + env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 60% 48%,#112747,transparent 58%),#090e19;
+}
+.lic-head,.lic-rank,.lic-bottom>div {display:flex;align-items:center;gap:10px}
+.lic-head {margin:4px 0}
+#playground-hub .lic-head button {width:44px;height:44px;background:transparent;display:grid;place-items:center}
+#playground-hub .lic-head h1 {font-size:clamp(21px,6.6vw,32px);white-space:nowrap}
+.lic-list {
+  overflow:auto;flex:1;min-height:140px;scrollbar-width:thin;scrollbar-color:#32527c transparent;
+  overscroll-behavior:contain;touch-action:pan-y;mask-image:linear-gradient(transparent,black 10px,black calc(100% - 6px),transparent);
+  padding-block:10px;
+}
+.lic-step {position:relative;padding-left:clamp(54px,16vw,68px);padding-bottom:6px}
+.lic-step::before {content:'';position:absolute;left:7%;top:0;bottom:0;width:4px;background:#354764}
+.lic-step:first-child::before {top:32px}
+.lic-step:last-child::before {height:32px}
+.lic-step[data-state=earned]::before {background:#0af}
+.lic-step[data-state=next]::before {background:linear-gradient(#354764,#64ebff,#0af)}
+.lic-rank {min-height:62px;justify-content:space-between;gap:4px}
+.lic-rank .prl-rank-icon {position:absolute;left:7%;transform:translateX(-46%);width:clamp(42px,13vw,56px);height:auto}
+.lic-step:is([aria-current],[data-state=next]) img.prl-rank-icon {filter:drop-shadow(0 0 7px #00aaff91)}
+#playground-hub .lic-rank small {display:block;text-transform:uppercase;font:800 11px/1.2 'DM Sans',sans-serif;letter-spacing:.07em;color:inherit}
+#playground-hub .lic-rank h2 {font-size:clamp(20px,6.6vw,27px);margin:0}
+.lic-rank b,.lic-bottom strong {font:italic 800 clamp(14px,4.2vw,20px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.lic-rank b {white-space:nowrap}
+.lic-step[data-state=future] .lic-rank {opacity:.76}
+.lic-step[data-state=next] .lic-rank,.lic-bottom strong {color:#81e7ff}
+.lic-step[aria-current] .lic-rank {color:#d1ff44}
+#playground-hub .lic-banner {
+  display:flex;align-items:center;position:relative;overflow:hidden;padding:7px;gap:6px;text-align:left;
+  width:100%;min-height:75px;border-radius:10px;color:white;border:1px solid #536c92;
+  background:linear-gradient(90deg,#08132a 0%,#101834e8 26%,#11162200 87%),var(--scene) center 62%/cover;
+  text-shadow:0 2px 6px #000;opacity:1;
+}
+.lic-banner+.lic-banner {margin-top:7px}
+#playground-hub .lic-banner:disabled {cursor:default;filter:saturate(.6);opacity:.84}
+#playground-hub .lic-banner img {width:17%;height:auto;filter:drop-shadow(0 2px 5px #000)}
+#playground-hub .lic-banner strong {display:block;text-transform:uppercase;font:italic 800 clamp(18px,5.3vw,23px)/1 'Barlow Condensed',sans-serif}
+#playground-hub .lic-banner small {display:block;color:#ceff5e;font-weight:700;margin-top:3px}
+#playground-hub .lic-banner:disabled small {color:white;font-size:clamp(11px,3vw,13px)}
+#playground-hub .lic-banner.lic-hero {
+  min-height:clamp(135px,20dvh,200px);align-items:end;padding-block:12px;filter:none;opacity:1;
+  background:linear-gradient(0deg,#020b20 0%,#041231dd 20%,transparent 68%),var(--scene) center/cover;
+  border:2px solid #63dfff;box-shadow:0 0 17px #09acff38;
+}
+#playground-hub .lic-hero strong {font-size:clamp(18px,5.25vw,25px)}
+#playground-hub .lic-hero img {width:21%}
+.lic-hero b {position:absolute;top:10px;left:0;background:#e80e3c;padding:5px 16px 5px 10px;clip-path:polygon(0 0,100% 0,93% 100%,0 100%);font:italic 800 16px 'Barlow Condensed',sans-serif}
+.lic-bottom {padding:12px 0 0;border-top:1px solid #354c6d}
+.lic-bottom>div {justify-content:space-between;font-size:12px;font-weight:700;gap:3px}
+#playground-hub .lic-bottom progress {width:100%;height:10px;margin:9px 0 12px;display:block;transform:skew(-12deg);accent-color:#00baff}
+#playground-hub .lic-bottom button {width:100%}
+@media(max-height:700px){
+  #playground-hub .lic-banner:not(.lic-hero) {min-height:54px}
+  .lic-head {margin:0}
+  .lic-bottom {padding-top:6px}
+  #playground-hub .lic-banner.lic-hero {min-height:100px}
+  #playground-hub .lic-rank h2 {font-size:18px}
+  .lic-rank img.prl-rank-icon {width:39px}
+  .lic-rank {min-height:46px}
+}
+.lic-bottom>div span {white-space:nowrap}
+#playground-hub .lic-banner img.club-icon {height:28px;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 2px 3px #000)}

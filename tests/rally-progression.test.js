@@ -14,7 +14,7 @@ function driver(){
  const db=new Map();
  const l=new League({getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)});
  l.transaction(s=>{
-  s.xp=1000;s.cups.sport={podium:true};s.credits=100000;
+  s.xp=10250;s.credits=100000;
   s.opened=LEAGUES.map(row=>row.id);s.owned=VEHICLES.map(v=>v.id);
  });
  return l;

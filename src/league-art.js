@@ -22,12 +22,13 @@ const competitionMarks={
 const eventColors={'club':'club','sport':'forest','pro':'desert','club-open':'mediterranean','sport-open':'pyrenees','masters-open':'bund','suzuka-record':'tokyo','roadster':'reunion','crono-oasis':'reunion','crono-fiordo':'tokyo','crono-macizo':'reunion'};
 export function trophyDesign(event){
   if(!event)return null;
-  const league=event.kind==='duel';
-  const id=league?event.league:eventColors[event.id];
+  const league=event.kind==='duel'||!!event.territoryId;
+  const id=league?(event.territoryId??event.league):eventColors[event.id];
   if(!Object.hasOwn(destinations,id)||(!league&&!Object.hasOwn(competitionMarks,event.kind)))return null;
   return {key:(league?'league':event.kind)+'-'+id,tier:[0,1,2].includes(event.tier)?event.tier:0};
 }
 export function competitionCrest(event){
+  if(event.territoryId)return shield(event.territoryId,'',false,'league');
   if(event.league)return '';
   const id=eventColors[event.id];
   if(!id||!competitionMarks[event.kind])return '';

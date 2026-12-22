@@ -2,6 +2,12 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Licencia de piloto y copas territoriales
+
+La licencia equivale al rango del piloto. Carrera y Perfil muestran los ascensos de abajo arriba. Los galones identifican al piloto y los escudos territoriales identifican las copas. El acceso a las 24 competiciones se calcula en `src/pilot-license.js` con los rangos de `src/driver-rank.js`. Se mantienen los derechos previos, las inscripciones y la invitación del tutorial. Coche, saldo y clasificación se comprueban al participar. El dominio se sigue registrando.
+
+Las nueve copas gratuitas se abren al acumular 600 XP (Club), 1600 (Bosque), 1850 (Lagos), 2750 (Desierto), 3350 (Invierno), 4050 (Montaña), 4800 (Brasil), 6950 (Japón) y 10250 (Mundial). Cada una tiene tres mangas para cuatro coches. Se conservan las cartas y XP por manga y se paga por clasificación final, sin bono adicional de primera copa. Ver `tests/pilot-license.test.js` para umbrales, recarga y liquidación.
+
 ## Navegación, Libre y pase de temporada
 
 La decisión de Miquel del 22 de diciembre sustituye la botonera del prototipo [Journey](https://github.com/MikeMirage/RoadRushers/tree/88dace4/prototypes/journey). Se mantienen cinco botones iguales, de izquierda a derecha **Perfil · Libre · Carrera · Garaje · Tienda**. El pase se abre desde Carrera. Las vistas secundarias conservan activa la sección de procedencia.
