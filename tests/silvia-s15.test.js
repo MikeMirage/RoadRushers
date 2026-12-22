@@ -196,7 +196,7 @@ test('Silver kits accept every pair of running gear and body options in race LOD
   }
 })
 
-test('PRL-ART keeps the mechanical Silver and replaces only the visible assembly',()=>{
+test('Legacy PRL-ART values cannot replace the production Silver',()=>{
   const vehicle=VEHICLES.find(v=>v.model===id)
   const base=validateKit(id,{engine:3,turbo:2,exhaust:3,bodykit:3,aeroPrint:2,wing:1,skin:skins.s15[2].id})
   for(const art of [1,2]){
@@ -204,14 +204,10 @@ test('PRL-ART keeps the mechanical Silver and replaces only the visible assembly
     try{
       const car=model.serviceCar
       assert.deepEqual(validateKit(id,{...model.kit,art:0}),base)
-      assert.equal(car.art,art)
-      assert.equal(car.power.outlets.length,art===1?2:1)
-      if(art===1)assert.ok(car.power.outlets.every(o=>o.direction.y>.98))
-      else assert.equal(car.skin.name,'Killa33')
+      assert.equal(model.kit.art,0)
+      assert.ok(!car.art)
+      assert.notEqual(car.skin?.name,'Killa33')
       assert.deepEqual(inspectVehicle(model).errors,[])
-      const paint=model.materials.paint.color.getHex()
-      model.setCustomization({color:'#fff000'})
-      assert.equal(model.materials.paint.color.getHex(),paint)
     }finally{model.dispose()}
   }
   assert.equal(validateKit(id,{art:9}).art,0)

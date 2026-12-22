@@ -5,7 +5,7 @@ import {serviceDuration} from './team-service.js';
 import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,scoreLabel,scoreMax,aura,cosmetics,auraFamily,performanceParts,tyreCompounds} from './car-progression.js';
-import {options,silverPrints,findSkin,palette} from '../studio/p2/fitment.js';
+import {silverArtEnabled,options,silverPrints,findSkin,palette} from '../studio/p2/fitment.js';
 import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
 import {inscription} from '../studio/p2/sidewall.js';
@@ -49,7 +49,7 @@ export const workshopAreas=[
     ['brakes','Frenos',2,'#cd1d34',{brakes:'Discos',caliperColor:'Pinzas'}]
   ]},
   {name:'Carrocería',families:[
-    ['bodykit','Kit de carrocería',2,'#d53065',{bodykit:'Kits',art:'PRL-ART'}],
+    ['bodykit','Kit de carrocería',2,'#d53065',silverArtEnabled?{bodykit:'Kits',art:'PRL-ART'}:{bodykit:'Kits'}],
     ['wing','Alerón',3,'#713ecd'],
     ['engine','Capó',3,'#255ec8'],
     ['glass','Cristales','#39dcff','#0089aa',{glass:'Tinte',glassOpacity:'Opacidad'}],

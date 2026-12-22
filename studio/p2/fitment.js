@@ -10,6 +10,8 @@ import {fitPlate,mountPlate,plateStyles,registration} from './plate.js'
 import {fitVisor,mountVisor,visorSettings,visorEnabled} from './windscreen.js'
 import {flanks,inscription,fitLettering,mountLettering} from './sidewall.js'
 
+// Keep experimental Silver bodies dormant, including old saves and direct studio previews.
+export const silverArtEnabled=false
 export const options={...partLabels,plateStyle:plateStyles,lettering:flanks,...powerLabels}
 export const keyFor=id=>'prl.p2.garage.1.'+id
 export function findSkin(id,kit){
@@ -22,7 +24,7 @@ export function validateKit(id,values,slot=id){
     const v=values?.[key]??(id==='s15'&&key==='plateStyle'?3:0)
     result[key]=allowsPart(id,key,slot)&&Number.isInteger(v)&&v>0&&v<list.length?v:0
   }
-  if(id==='s15')result.art=[1,2].includes(values?.art)?values.art:0
+  if(id==='s15')result.art=silverArtEnabled&&[1,2].includes(values?.art)?values.art:0
   if(id==='s15')result.aeroPrint=result.bodykit===3&&[1,2].includes(values?.aeroPrint)?values.aeroPrint:0
   return result
 }
@@ -121,6 +123,7 @@ function clearVinyl(car){
 
 export function customCar(id,kit,{service=true,prepareCabin}={}){
   if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
+  if(!silverArtEnabled&&kit.art)kit={...kit,art:0}
   const art=id==='s15'&&[1,2].includes(kit.art)?kit.art:0
   const savedKit=kit
   const fitted=art?{...validateKit(id,{}),...visorSettings(kit),bodykit:0,rims:art===1?2:1,tires:2,wing:art===2?2:0,flame:kit.flame}:kit
