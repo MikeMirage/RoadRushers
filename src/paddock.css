@@ -178,17 +178,17 @@ dialog.season-delivery::backdrop{background:#080b1ad6;backdrop-filter:blur(8px)}
 }
 .foil:has(canvas){background-image:none}
 .foil canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pack-list .foil{width:min(100%,229px);transform:scale(1.09);pointer-events:none}
+.pack-list .foil{width:min(95%,218px);transform:scale(1.04);pointer-events:none}
 .pack-list button b{font:italic 900 clamp(20px,5.5vw,26px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .pack-list button b{padding:0 0 7px;position:relative}
-.paddock .pack-list button:last-child{
+.paddock .pack-list button:only-child{
   grid-column:1/-1;display:grid;grid-template-columns:50% 50%;justify-items:center;align-content:center;
   background:radial-gradient(ellipse at 20% 55%,color-mix(in srgb,var(--foil) 45%,#090d1c),transparent 57%),linear-gradient(120deg,#252d44,#0c1020 65%);
   border-color:var(--foil)
 }
-.pack-list button:last-child .foil{grid-row:1/3;width:min(100%,240px)}
-.pack-list button:last-child b{align-self:end;font-size:clamp(22px,6vw,30px)}
-.pack-list button:last-child .pack-price{align-self:start;border-radius:8px 0 0 8px}
+.pack-list button:only-child .foil{grid-row:1/4;width:min(95%,225px)}
+.pack-list button:only-child b{align-self:end;font-size:clamp(22px,6vw,30px)}
+.pack-list button:only-child .pack-price{align-self:start;border-radius:8px 0 0 8px}
 .pack-list .pack-price{
   display:flex;align-items:center;justify-content:center;gap:6px;
   background:linear-gradient(160deg,#f3ff66,#acff00 63%,#7ce620);
@@ -487,3 +487,32 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
 .daily-row:disabled img{opacity:.42}
 .daily-row:disabled span{opacity:.74}
 .daily-board p{font-size:12px;color:#bacce0;text-align:center;margin:12px auto}
+
+.paddock .daily-market{display:grid;gap:8px}
+.paddock .daily-market button{
+ display:grid;grid-template-columns:24% 1fr auto;align-items:center;text-align:left;gap:8px;
+ border:1px solid #4076ab;border-radius:12px;padding:4px 12px 4px 4px;
+ background:radial-gradient(ellipse at 12% 65%,#17599c,transparent 55%),linear-gradient(112deg,#18334f,#0a1429);
+ color:white;font:italic 800 clamp(16px,4.8vw,22px)/1.05 'Barlow Condensed',sans-serif
+}
+.daily-market button img{width:100%;height:58px;object-fit:contain}
+.daily-market button strong{font:inherit;overflow-wrap:anywhere}
+.daily-market button span:last-child{white-space:nowrap}
+@media(max-width:360px){
+ body :is(#playground-hub,.meta-frame) header.driver-strip .pilot-balances :is(.pilot-wallet,.pilot-gems){font-size:13px;gap:2px}
+ body :is(#playground-hub,.meta-frame) .driver-strip button.driver-pass .prl-id b{font-size:14px}
+}
+.daily-market button small{display:block;color:#9be9ff;font:700 12px/1.2 'DM Sans',sans-serif;margin-top:3px}
+.daily-market button span:last-child{text-align:right;color:#c5ff48}
+.daily-market button:disabled span:last-child{color:#c4cfe4}
+.daily-market button:disabled small:last-child{color:#efc09d}
+.paddock .pack-list button small{position:relative;font-size:clamp(11px,3vw,14px);color:#d6e5ff;padding:0 2px 10px}
+.paddock .pack-list button b{padding-bottom:4px}
+.pack-loot em,.prize-brand em{color:#ccff46;font-weight:900;text-transform:uppercase}
+.pack-loot em{display:block;font-size:.85em}
+.pack-wins.many-drops .pack-deal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.pack-wins.many-drops .pack-loot{width:100%;min-height:0;padding:4px;gap:2px}
+.pack-wins.many-drops .pack-loot>span:first-child{height:min(7dvh,15vw);aspect-ratio:auto}
+.pack-wins.many-drops .pack-loot b{font-size:clamp(15px,3.8dvh,28px)}
+.pack-wins.many-drops .pack-loot strong{font-size:clamp(11px,2.2dvh,15px)}
+.pack-wins.many-drops h2{margin-bottom:1dvh}

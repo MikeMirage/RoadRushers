@@ -84,7 +84,7 @@ test('the duel previews both models and carries the choice through the gift, cup
 test('Cup prize, engine price and deferral are distinct; both resources are required',()=>{
   for(const step of ['cup1','cup2']){
     const html=render(step);
-    assert.match(html,step==='cup1'?/700 CR y 12 cartas/:/350 CR y 6 cartas/);
+    assert.match(html,step==='cup1'?/1000 CR y 24 cartas/:/500 CR y 12 cartas/);
     assert.match(html,/cup-club.webp/);
     assert.ok(html.includes(step.at(-1)+'/2'));
   }
@@ -146,7 +146,7 @@ test('owning the other starter retires unlock hints even with a stale target',()
   const rival={rivalName:'Borough K',target:{id:'borough',need:10,count:8,finishes:1},targetFocused:true};
   assert.match(render('invite',rival),/cartas de Borough K por manga/);
   assert.match(render('open2',rival),/Cartas de Borough K/);
-  assert.match(render('done',rival),/puedes completar sus cartas/);
+  assert.match(render('done',rival),/Faltan 2 cartas/);
   for(const step of ['invite','open1','open2','open3','done']){
     const html=render(step,{...rival,rivalOwned:true,paid:step!=='invite',canLeave:true});
     assert.doesNotMatch(html,/rw-target|rw-per-heat|<progress|puedes completar sus cartas|desbloquear/i);

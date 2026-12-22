@@ -1,3 +1,5 @@
+import {fundDeck} from './economy-fixtures.js';
+import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
@@ -30,28 +32,30 @@ for(const paid of [false,true])test('day one, last place and reloads, '+(paid?'t
   const load=profile();
   let l=load();
   assert.match(renderDriverHome(l,{}),/Empezar a correr gratis/);
-  for(const cards of [6,8,10]){
+  for(let i=1;i<=3;i++){
     const a=l.begin('quick','coda',freeGrid('coda'));
     assert.equal(a.debit,0);
     assert.equal(last(l,a).credits,80);
     l=load();
-    assert.equal(l.state.cards.borough,cards);
-    assert.equal(nextDrive(l).kind,cards===10?'unlock':'collect');
+    assert.equal(Object.values(l.state.cards).reduce((a,b)=>a+b,0),2*i);
+    assert.equal(nextDrive(l).kind,'duel');
   }
-  l.unlock('borough');
-  assert.match(motorCard(l),/data-motor-target/);
-  assert.equal(l.state.focus,'borough');
-  l.setFocus('coda');
+  assert.throws(()=>l.unlock('borough'));
+  fundDeck(l);l.unlock('borough');
+  const {cost,cards}=partOffer(l.state,'coda',0,1);
+  assert.equal(starterMotor(l),null);
+  let bonus=0;
   for(let n=0;n<2;n++){
     const a=paid?l.begin('duel-club','coda'):l.begin('quick','borough',freeGrid('borough'));
-    last(l,a);
+    bonus+=last(l,a).bonusCR;
     l=load();
   }
+  l.transaction(s=>{s.cards.coda=cards;});
   assert.equal(starterMotor(l).kind,'upgrade');
-  assert.equal(l.state.cards.coda,8);
+  assert.match(motorCard(l),/data-motor-detail/);
   l.upgrade('coda');
   l=load();
-  assert.equal(l.state.credits,paid?440:800);
+  assert.equal(l.state.credits,(paid?640:1000)-cost+bonus);
   assert.equal(l.level('coda'),2);
   assert.equal(starterMotor(l),null);
   assert.equal(nextDrive(l).ref,'duel-club');

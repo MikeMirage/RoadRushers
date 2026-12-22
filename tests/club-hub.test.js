@@ -1,3 +1,5 @@
+import {fundDeck} from './economy-fixtures.js';
+import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES} from '../src/league.js';
@@ -32,22 +34,24 @@ test('duel rotation is one race, and a paid return never quotes another entry',(
   assert.doesNotMatch(renderLeague({league,selection:'sport'}),/data-league-launch=/);
   assert.equal(JSON.stringify(league.state),before);
 });
-test('garage shows all models once in collapsible sections without filter tabs',()=>{
+test('garage shows only known models once in collapsible sections without filter tabs',()=>{
   const league=fresh(), page='collection';
+  assert.doesNotMatch(renderLeague({league,page}),/data-league-car="borough"/);
+  league.transaction(s=>{s.cards.borough=1;});
   const collection=renderLeague({league,page});
   const ids=Array.from(collection.matchAll(/data-league-car="([^"]+)"/g),m=>m[1]);
-  assert.deepEqual(ids.slice(0,league.state.owned.length).sort(),[...league.state.owned].sort());
-  assert.match(collection,/data-pit-fold="Mis coches"/);
-  assert.deepEqual(ids.sort(),VEHICLES.map(v=>v.id).sort());
+  assert.equal(ids[0],'borough');
+  assert.match(collection,/data-pit-fold="Offroad"/);
+  assert.deepEqual(ids.sort(),[...league.state.owned,'borough'].sort());
   assert.doesNotMatch(collection,/data-pit-filter|Filtrar coches|Por ganar/);
-  assert.match(collection,/data-pit-fold="Standard"/);
-  assert.match(collection,/Primera carrera gratis · \+6 cartas/);
+  assert.match(collection,/data-pit-fold="En descubrimiento"/);
+  assert.doesNotMatch(collection,/Primera carrera gratis · \+6 cartas/);
   const html=renderLeague({league,page,selection:'car:coda'});
   assert.match(html,/data-league-inspect="coda"/);
-  assert.match(html,/data-pit-drive="coda"/);
-  assert.match(html,/data-league-quick data-earn-cards="coda" data-pit-drive="coda"/);
+  assert.match(html,/data-league-quick/);
+  assert.doesNotMatch(html,/data-earn-cards=/);
   assert.doesNotMatch(html,/Elegir como objetivo|data-economy-focus/);
-  league.transaction(s=>{s.cards.borough=10;});
+  fundDeck(league);
   assert.ok(clubOverview(league).available.some(v=>v.id==='borough'));
   league.unlock('borough');
   assert.ok(!clubOverview(league).available.some(v=>v.id==='borough'));
@@ -70,24 +74,25 @@ test('licence and cup distinguish progress from the one-time card award',()=>{
   assert.doesNotMatch(cup(),/Primer podio/);
 });
 
-test('first race merges welcome and target cards, then routes to the unlocked car with no debit',()=>{
+test('finish card tracks actual progress, then routes to an affordable car without debiting',()=>{
   const league=fresh();
-  const race=()=>{
-    const a=league.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'});
-    const r=league.settle(a.id,{complete:true,lapTimes:[28],position:1,racers:[]});
-    return finishPrize(league,r);
+  const reveal=count=>{
+    league.transaction(s=>{s.cards.borough=count;});
+    return finishPrize(league,{position:1,credits:140,cards:[{id:'borough',count:2}]});
   };
-  const one=race();
-  assert.match(one.body,/\+6 cartas/);
-  assert.match(one.body,/6 \/ 10/);
-  assert.match(one.body,/Faltan 4 cartas/);
+  const one=reveal(2);
+  assert.match(one.body,/\+2 cartas/);
+  assert.match(one.body,/2 \/ 240/);
+  assert.match(one.body,/238 cartas/);
   assert.equal(one.action,'Otra carrera gratis');
   assert.equal(one.next,null);
-  assert.match(race().body,/8 \/ 10/);
-  const three=race();
-  assert.equal(three.next,'borough');
-  assert.equal(three.action,'Ver desbloqueo');
-  assert.equal(league.state.credits,600+3*140);
+  assert.match(reveal(238).body,/238 \/ 240/);
+  assert.equal(reveal(240).next,null);
+  league.transaction(s=>{s.credits=6000;});
+  const ready=reveal(240);
+  assert.equal(ready.next,'borough');
+  assert.equal(ready.action,'Ver desbloqueo');
+  assert.equal(league.state.credits,6000);
   assert.equal(league.owns('borough'),false);
 });
 test('a tied duel shows a refund and a new quoted entry instead of claiming victory',()=>{
@@ -98,19 +103,26 @@ test('a tied duel shows a refund and a new quoted entry instead of claiming vict
   assert.match(p.body,/Entrada −100 CR/);
 });
 
-test('the grid previews the total including the welcome bonus or the fifth finish box',()=>{
+test('the grid previews base cards and every fifth finish adds a standard pack',()=>{
   const league=fresh();
-  for(const total of [6,2,2,2,6,2]){
+  for(let i=1;i<=11;i++){
+    const total=2,before=league.state.credits,gems=league.state.gems;
     assert.equal(freeRaceCards(league.state),total);
     assert.equal(clubOverview(league).cards,total);
     const a=league.begin('quick','coda',{trackId:'world-sahara',count:4,laps:1,mode:'race'});
     const r=league.settle(a.id,{complete:true,lapTimes:[28],position:2,racers:[]});
-    assert.equal(r.cards.reduce((n,c)=>n+c.count,0),total);
+    const received=r.cards.reduce((n,c)=>n+c.count,0);
+    assert.equal(r.pack,i%5===0?'Estándar':undefined);
+    if(r.pack)assert.ok(received>total);else assert.equal(received,total);
+    assert.equal(league.state.credits,before+r.credits);
+    assert.equal(league.state.gems,gems+r.bonusGems);
   }
 });
 
 test('the garage shares a distinct ink palette per performance band, including locked cars',()=>{
-  const html=renderLeague({league:fresh(),page:'collection'});
+  const league=fresh();
+  league.transaction(s=>{for(const {id} of VEHICLES)s.cards[id]=1;});
+  const html=renderLeague({league,page:'collection'});
   const palettes=new Set();
   for(const {min} of performanceBands){
     const defs=html.split(`id="garage-ink-${min}"`)[1].split('</linearGradient>')[0];
@@ -129,18 +141,19 @@ test('the garage shares a distinct ink palette per performance band, including l
 test('garage reveals earned cards without granting workshop ownership before unlock',()=>{
   const league=fresh();
   const view=selection=>renderLeague({league,page:'collection',selection});
+  league.transaction(s=>{s.cards.borough=1;});
   const thumb=id=>view().split('data-league-car="'+id+'"')[1].split('</button>')[0];
   assert.doesNotMatch(thumb('coda'),/data-locked/);
   assert.match(thumb('coda'),/data-foil="pearl"/);
   assert.match(thumb('coda'),/<prl-car-foil /);
   assert.match(thumb('coda'),/class="car-class"[^>]*><text[^>]*>C<\/text><\/svg><svg class="car-rating"[^>]*><text[^>]*>256<\/text>/);
-  assert.match(thumb('coda'),/class="card-progress"><svg[\s\S]*data-card-count>0\/8</);
+  assert.match(thumb('coda'),/class="card-progress"><svg[\s\S]*data-card-count>0\/15</);
   assert.match(thumb('borough'),/data-locked><prl-car-foil /);
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);
   assert.match(thumb('borough'),/Bloqueado[\s\S]*class="card-progress">.*garage-icon-lock/);
   assert.doesNotMatch(thumb('coda'),/garage-icon-lock/);
   assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
-  league.transaction(s=>{s.cards.borough=10;});
+  fundDeck(league);
   assert.doesNotMatch(thumb('borough'),/data-locked/);
   assert.match(thumb('borough'),/<prl-car-foil /);
   assert.doesNotMatch(thumb('borough'),/garage-icon-lock/);
@@ -155,12 +168,13 @@ test('garage reveals earned cards without granting workshop ownership before unl
 test('collection exposes a separate upgrade action only for affordable eligible cars',()=>{
   const league=fresh();
   const view=()=>renderLeague({league,page:'collection',garageFilter:'all'});
-  league.transaction(s=>{s.cards.coda=8;s.credits=199;});
+  const {cards,cost}=partOffer(league.state,'coda',0,1);
+  league.transaction(s=>{s.cards.coda=cards;s.credits=cost-1;});
   assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
-  league.transaction(s=>{s.credits=200;});
+  league.transaction(s=>{s.credits=cost;});
   const html=view();
-  assert.match(html,/aria-label="Motor Sport · 8 cartas \+ 200 CR" data-economy-upgrade="coda"/);
-  assert.equal(league.state.credits,200);
+  assert.ok(html.includes(`aria-label="Motor Sport · ${cards} cartas + ${cost} CR" data-economy-upgrade="coda"`));
+  assert.equal(league.state.credits,cost);
   league.upgrade('coda');
   assert.doesNotMatch(view(),/data-economy-upgrade="coda"/);
   assert.equal(league.state.credits,0);

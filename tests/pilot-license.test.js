@@ -8,11 +8,11 @@ const store=()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.
 const vehicle={p1:'coda',p2:'apex',p3:'woking'};
 const cups=EVENTS.filter(e=>e.territoryId);
 const thresholds={
- 'duel-club':0,'duel-forest':400,'duel-mediterranean':850,'duel-desert':1350,'duel-winter':2150,
- 'duel-pyrenees':3050,'duel-reunion':4400,'duel-tokyo':6050,'duel-bund':9050,
- club:0,sport:240,pro:2450,'club-open':100,'sport-open':1100,'masters-open':5200,
- 'cup-club':600,'cup-forest':1600,'cup-mediterranean':1850,'cup-desert':2750,
- 'cup-winter':3350,'cup-pyrenees':4050,'cup-reunion':4800,'cup-tokyo':6950,'cup-bund':10250
+ 'duel-club':0,'duel-forest':400,'duel-mediterranean':850,'duel-desert':2140,'duel-winter':4200,
+ 'duel-pyrenees':8440,'duel-reunion':18820,'duel-tokyo':40000,'duel-bund':96000,
+ club:0,sport:240,pro:5610,'club-open':100,'sport-open':1490,'masters-open':28440,
+ 'cup-club':600,'cup-forest':2780,'cup-mediterranean':3430,'cup-desert':7030,
+ 'cup-winter':9850,'cup-pyrenees':15160,'cup-reunion':23000,'cup-tokyo':55430,'cup-bund':123080
 };
 test('all competition banners and starts use the same XP threshold, without a podium or mastery',()=>{
  const events=EVENTS.filter(e=>e.kind!=='challenge');
@@ -46,7 +46,7 @@ test('each territorial cup resumes, pays once on the final, preserves mastery an
  for(const e of cups){
   const db=store(),id=vehicle[e.category];
   const l=new League(db);
-  l.transaction(s=>{s.xp=10250;s.owned=[id];});
+  l.transaction(s=>{s.xp=123080;s.owned=[id];});
   const {credits,xp,mastery}=l.state;
   assert.equal(new Set(e.tracks).size,3);
   assert.equal(trophyDesign(e).key,'league-'+e.territoryId);

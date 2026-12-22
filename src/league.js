@@ -1,3 +1,6 @@
+import {acquire,awardCards,rollPack,raceDrops} from './dplus.js';
+import {carStatus} from './economy-config.js';
+import {migrateXP} from './driver-rank.js';
 import {canEnterEvent} from './pilot-license.js';
 import {driverRank} from './driver-rank.js';
 import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome,openInProgress} from './rally-welcome.js';
@@ -12,7 +15,7 @@ import {VEHICLES} from './game-catalog.js';
 import {vehiclePowerClass,eligibleScore,garageScore,rangeLabel} from './vehicle-regulations.js';
 import {usefulCardsLeft} from './economy-config.js';
 import {League as LegacyLeague,EVENTS as OLD_EVENTS,licenseTier,nextLicense,LICENSES} from './league-legacy.js';
-import {LEAGUES,leagueById,acquisition,upgradeCardsFor,UPGRADE_COSTS,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible,FINISH_CARDS,DUEL_MASTERY} from './economy-config.js';
+import {LEAGUES,leagueById,acquisition,FREE_TRACKS,BALANCE_VERSION,freeRacePrizes,isFreeRaceEligible,FINISH_CARDS,DUEL_MASTERY} from './economy-config.js';
 export {licenseTier,nextLicense,LICENSES,LEAGUES,acquisition};
 export const LEAGUE_KEY='prl.league.v2';
 // Local progress only. Online identity, driver livery, settings and editor
@@ -95,6 +98,15 @@ function clean(raw){
  if(s.welcome)validateWelcome(s);
  for(const key of ['components','packItems','carStyle','styleDefaults','cards','levels','mastery','claims','cups','medals','records','recordDetails','reserve'])if(!s[key]||typeof s[key]!=='object'||Array.isArray(s[key]))s[key]={};
  s.cards=Object.fromEntries(VEHICLES.map(v=>[v.id,number(s.cards[v.id])]));
+ if(raw.balanceVersion!==BALANCE_VERSION){
+  s.xp=migrateXP(s.xp);
+  for(const [id,n] of Object.entries(s.cards)){
+   if(!n||s.owned.includes(id))continue;
+   const {cards,band}=acquisition(id),old={series:10,special:20,icon:40}[band];
+   s.cards[id]=Math.max(n,Math.floor(Math.min(old,n)*cards/old)+Math.max(0,n-old));
+  }
+  s.balanceVersion=BALANCE_VERSION;
+ }
  s.levels=Object.fromEntries(s.owned.map(id=>[id,Math.max(1,Math.min(5,number(s.levels[id],1)))]));
  s.mastery=Object.fromEntries(LEAGUES.map(l=>[l.id,Math.min(l.masteryCap,number(s.mastery[l.id]))]));
  s.opened=[...new Set(['club',...(Array.isArray(s.opened)?s.opened.filter(id=>leagueById(id)):[])])];
@@ -131,7 +143,7 @@ function legacyAccess(s){
  const tier=licenseTier({...s,testAccess:false});
  return EVENTS.filter(e=>!e.territoryId&&['cup','tournament'].includes(e.kind)&&e.tier<=tier).map(e=>e.id);
 }
-function refreshUnlocks(s){
+export function refreshUnlocks(s){
  for(const l of LEAGUES.slice(1)){
   if(!s.opened.includes(l.id)&&canEnterEvent(s,eventById('duel-'+l.id)))s.opened.push(l.id);
  }
@@ -148,6 +160,7 @@ export class League {
     // Preserve original v1 verbatim. An in-progress run retains its old rule table.
     if(storage?.getItem('prl.league.v1')){const old=JSON.parse(storage.getItem('prl.league.v1'));if(old.version!==1)throw Error('Guardado anterior incompatible');}
     this.state=extend(legacy.state);this.state.migratedFrom=storage?.getItem('prl.league.v1')?'v1':null;
+    if(this.state.migratedFrom)this.state.xp=migrateXP(number(this.state.xp));
     if(this.state.migratedFrom)this.state.legacyEvents=legacyAccess(this.state);
     refreshUnlocks(this.state);
     if(this.state.run)this.state.run.legacyRules=true;
@@ -175,9 +188,18 @@ export class League {
   try{if(!this.storage)throw Error('Sin almacenamiento');this.storage.setItem(LEAGUE_KEY,JSON.stringify(s));this.saved=true;}catch{this.saved=false;}
   this.state=s;return s;
  }
- transaction(fn){
+ transaction(fn,{purchase=false}={}){
+  // Race sessions may run without storage. Purchases must survive reload.
+  const prior=this.state;
+  if(purchase&&(!this.saved||this.readOnly||!this.storage))throw Error('No se puede guardar la compra.');
   if(this.saved&&this.storage){const raw=this.storage.getItem(LEAGUE_KEY);if(raw&&number(JSON.parse(raw).revision)!==this.state.revision)throw Error('El progreso cambió en otra pestaña. Recarga antes de continuar.');}
-  const s=clone(this.state),result=fn(s);refreshUnlocks(s);s.revision++;s.balanceVersion=BALANCE_VERSION;this.persist(s);return result;
+  const s=clone(this.state),result=fn(s);refreshUnlocks(s);s.revision++;s.balanceVersion=BALANCE_VERSION;this.persist(s);
+  if(purchase&&!this.saved){
+   this.state=prior;
+   this.saved=true;
+   throw Error('Compra cancelada. No se ha podido guardar.');
+  }
+  return result;
  }
  // Web Locks serializes writers across tabs; synchronous revision check rejects stale UI.
  async execute(fn){return globalThis.navigator?.locks?globalThis.navigator.locks.request(LEAGUE_KEY,()=>fn()):fn();}
@@ -223,7 +245,7 @@ export class League {
  }
  owns(id){return this.state.owned.includes(id);}
  level(id){return this.state.levels[id]||1;}
- available(id,s=this.state){return s.opened.includes(acquisition(id).league)||s.owned.includes(id)||Boolean(s.claims[`contract-${id}`]);}
+ available(id,s=this.state){return validId(id)&&carStatus(s,id)!=='unseen';}
  event(id){
   const {run}=this.state;
   if(run?.legacyRules&&run.eventId===id)return OLD_EVENTS.find(e=>e.id===id);
@@ -240,11 +262,9 @@ export class League {
   return this.transaction(s=>{
    const set=missions(s,this.today());
    if(!set.ready||day!==set.day||batch!==set.batch)throw Error('Sobre no disponible.');
-   const cards=[];
-   this.addCards(s,s.focus,4,cards);
+   const drop=rollPack(s,0,this.random);
    s.missions={day,batch:batch+1,mask:0};
-   return this.receipt(s,{id:'missions-'+day+'-'+batch,type:'pack',pack:'Sobre de misiones',
-    credits:0,cards,balanceAfter:s.credits});
+   return this.receipt(s,{id:'missions-'+day+'-'+batch,type:'pack',...drop,credits:drop.bonusCR,gems:drop.bonusGems,balanceAfter:s.credits,gemsAfter:s.gems});
   });
  }
  claimDaily(expectedDay){
@@ -253,7 +273,7 @@ export class League {
    if(day!==expectedDay||!canClaim)throw Error('Consulta los premios de hoy');
    const cards=[],credits=reward.credits||0,opened=[...s.opened];
    if(reward.gift)deliverCar(s,reward.gift);
-   if(reward.cards)this.addCards(s,s.focus,reward.cards,cards);
+   if(reward.cards)awardCards(s,reward.cards,cards,this.random);
    s.calendar.day=day;
    s.calendar.visits++;
    s.credits+=credits;
@@ -270,7 +290,7 @@ export class League {
    if(!earned||claimed)throw Error('Este trofeo no está disponible');
    const opened=[...s.opened],cards=[];
    if(gift)deliverCar(s,gift);
-   if(count)this.addCards(s,s.focus,count,cards);
+   if(count)awardCards(s,count,cards,this.random);
    s.credits+=credits;
    s.claims['trophy-'+level.id]=true;
    refreshUnlocks(s);
@@ -288,14 +308,15 @@ export class League {
   const give=target=>{
    const amount=Math.min(count,usefulCardsLeft(s,target));
    if(!amount)return;
+   const discovered=!s.cards[target]&&!s.owned.includes(target);
    s.cards[target]=number(s.cards[target])+amount;
-   awards.push({id:target,count:amount});
+   awards.push({id:target,count:amount,discovered});
    count-=amount;
   };
   give(id);
   if(!count)return;
   for(const v of VEHICLES){
-   if(v.id!==id&&acquisition(v.id).band===b&&this.available(v.id,s))give(v.id);
+   if(v.id!==id&&(s.cards[v.id]||s.owned.includes(v.id))&&acquisition(v.id).band===b&&this.available(v.id,s))give(v.id);
    if(!count)return;
   }
   s.reserve[b]=number(s.reserve[b])+count;
@@ -305,13 +326,13 @@ export class League {
  unlock(id){
   if(!validId(id)||this.owns(id))throw Error('Coche desconocido o ya desbloqueado');
   if((this.state.cards[id]||0)<acquisition(id).cards)throw Error('Faltan cartas para desbloquear');
-  return this.transaction(s=>{s.cards[id]-=acquisition(id).cards;const opened=[...s.opened];deliverCar(s,id);refreshUnlocks(s);return this.receipt(s,{id:uid(),type:'vehicle_unlocked',gift:id,credits:0,leagues:s.opened.filter(key=>!opened.includes(key)),balanceAfter:s.credits});});
+  return this.transaction(s=>{const cr=acquire(s,id),opened=[...s.opened];refreshUnlocks(s);return this.receipt(s,{id:uid(),type:'vehicle_unlocked',gift:id,credits:-cr,leagues:s.opened.filter(key=>!opened.includes(key)),balanceAfter:s.credits});},{purchase:true});
  }
  fitComponent(id,i,grade){
   const v=VEHICLES.find(v=>v.id===id);
   if(!v||!this.owns(id)||!Number.isInteger(i))throw Error('Coche o pieza no disponible');
   if(this.state.run?.vehicleId===id||this.activeRuns?.().some(r=>r.vehicleId===id))throw Error('Termina la competición antes de mejorar este coche');
-  const offer=partOffer(this.state,id,i,grade,UPGRADE_COSTS[vehiclePowerClass(v)]);
+  const offer=partOffer(this.state,id,i,grade);
   if(offer.installed||offer.required)throw Error('Comprueba la pieza anterior');
   if(offer.milestone)return this.upgrade(id);
   if(this.state.credits<offer.cost)throw Error('Faltan créditos');
@@ -324,20 +345,20 @@ export class League {
    if(offer.cards)s.cards[id]-=offer.cards;
    if(offer.cost&&s.firstWeek&&!s.firstWeek.best)s.firstWeek.testCar=id;
    return this.receipt(s,{type:'workshop',id:uid(),vehicleId:id,part:parts[i].key,grade,cardsSpent:offer.cards,credits:-offer.cost,balanceAfter:s.credits});
-  });
+  },{purchase:true});
  }
  upgrade(id){
   const v=VEHICLES.find(v=>v.id===id),n=this.level(id),gift=starterMotor(this.state,id);
-  const cost=gift?0:v&&UPGRADE_COSTS[vehiclePowerClass(v)][n-1],cards=gift?0:upgradeCardsFor(this.state,id)[n-1];
   if(!v||!this.owns(id)||n>=5)throw Error('Este coche no admite otra mejora');
+  const {cost,cards}=partOffer(this.state,id,n-1,1);
   if(this.state.credits<cost||(this.state.cards[id]||0)<cards)throw Error('Faltan créditos o cartas');
-  if(this.state.run?.vehicleId===id)throw Error('Termina la competición antes de mejorar este coche');
+  if(this.state.run?.vehicleId===id||this.activeRuns?.().some(r=>r.vehicleId===id))throw Error('Termina la competición antes de mejorar este coche');
   return this.transaction(s=>{s.credits-=cost;if(cards)s.cards[id]-=cards;s.levels[id]=n+1;
    if(!gift&&s.firstWeek&&!s.firstWeek.best)s.firstWeek.testCar=id;
    if(s.welcome?.step==='upgrade'&&id===s.welcome.starter)s.welcome.step='invite';
-   return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,part:parts[n-1].key,level:n+1,score:garageScore(s,v),credits:gift?0:-cost,cardsSpent:cards,cards:[],balanceAfter:s.credits});});
+   return this.receipt(s,{id:uid(),type:'vehicle_upgraded',vehicleId:id,part:parts[n-1].key,level:n+1,score:garageScore(s,v),credits:gift?0:-cost,cardsSpent:cards,cards:[],balanceAfter:s.credits});},{purchase:!gift});
  }
- buy(){throw Error('Completa las cartas del coche para desbloquearlo gratis');}
+ buy(){throw Error('Reúne las cartas y los CR del coche para adquirirlo');}
  retire(id=this.state.run?.eventId,revision=this.state.revision){
   if(!id||this.state.run?.eventId!==id||this.state.revision!==revision)
    throw Error('La competición ha cambiado. Revisa tu inscripción.');
@@ -418,6 +439,7 @@ export class League {
   if(this.state.run?.legacyRules&&a.eventId===this.state.run.eventId)return LegacyLeague.prototype.settle.call(this,attemptId,{complete,lapTimes,position,racers});
   return this.transaction(s=>{
    const e=eventById(a.eventId),run=e&&s.run?.eventId===a.eventId?s.run:null,oldRank=driverRank(s.xp).rank,opened=[...s.opened],awards=[];
+   let bonusCR=0,bonusGems=0,pack;
    let credits=0,xp=0,medal=0,qualified=false,finished=false,rank=null,mastery=0,contract=null;
    const missionCount=a.mission?finishMission(s,this.today(),a):undefined;
    const best=Math.min(...lapTimes),key=[contextSignature,a.trackId,a.vehicleId,a.level,'physics-v2',a.mode,a.category,a.difficulty,a.laps].join('|')+(e?.chrono?'|'+e.id:''),previous=s.recordDetails[key]?.time;
@@ -431,9 +453,10 @@ export class League {
     finished=true;
    }else{
     if(!a.mission||a.mode==='race'){s.stats.races++;s.stats.wins+=position===1?1:0;s.stats.podiums+=position<=3?1:0;}
-    if(a.eligible){xp=40+(position===1||a.count>2&&position<=3?20:0);s.validFinishes++;recordFinish(s,this.today());this.addCards(s,a.focus,FINISH_CARDS,awards);
-     if(!s.claims.firstContract){this.addCards(s,'borough',4,awards);s.claims.firstContract=true;}
-     if(s.validFinishes%5===0){const pool=VEHICLES.filter(v=>this.available(v.id,s));const target=pool[s.boxIndex++%pool.length];this.addCards(s,target.id,4,awards);}
+    if(a.eligible){
+     const drops=raceDrops(s,position,a.count,this.random);
+     ({xp,bonusCR,bonusGems,pack}=drops);
+     awards.push(...drops.cards);recordFinish(s,this.today());
     }
     if(e?.kind==='duel'){
      const player=racers.find(r=>r.isPlayer),rival=racers.find(r=>!r.isPlayer);const tie=Number.isFinite(player?.finishTime)&&player.finishTime===rival?.finishTime;
@@ -455,7 +478,7 @@ export class League {
       credits=e.prizes[rank-1];finished=true;
       if(!e.territoryId&&(e.kind!=='cup'||!s.cups[e.id]?.completions))xp+=100;
       const old=s.cups[e.id];s.cups[e.id]={bestRank:Math.min(old?.bestRank||99,rank),podium:Boolean(old?.podium||rank<=3),completions:(old?.completions||0)+1,scores:clone(run.scores)};
-      if(e.kind==='tournament')this.addCards(s,a.focus,[8,6,4,2][rank-1],awards);
+      if(e.kind==='tournament')awardCards(s,[8,6,4,2][rank-1],awards,this.random);
       if(rank<=3&&e.gift&&!s.claims[`contract-${e.gift}`]){s.claims[`contract-${e.gift}`]=true;if(!s.owned.includes(e.gift)){this.addCards(s,e.gift,Math.max(0,acquisition(e.gift).cards-(s.cards[e.gift]||0)),awards);contract=e.gift;}}
       s.run=null;
      }
@@ -478,7 +501,7 @@ export class League {
    s.credits+=credits;s.xp+=xp;s.pending=null;refreshUnlocks(s);
    const fee=finished?a.entryPaid||0:0;
    const final=noteWeekRace(s,this.today(),a,{time:best,position});
-   return this.receipt(s,{id:a.id,eventId:a.eventId,weekRace:a.weekRace,missionCount,final,credits,eventBonus,auraBonus,net:credits-fee,entry:fee,xp,cards:awards,cardBalances:Object.fromEntries(awards.filter(c=>c.id).map(c=>[c.id,s.cards[c.id]])),mastery,contract,record,medal,qualified,qualifying:a.qualifying,finished,rank,position,eligible:a.eligible,balanceBefore:a.balanceBefore,balanceAfter:s.credits,license:driverRank(s.xp).rank.level>oldRank.level?driverRank(s.xp).rank.title:null,leagues:s.opened.filter(id=>!opened.includes(id))});
+   return this.receipt(s,{id:a.id,eventId:a.eventId,weekRace:a.weekRace,missionCount,final,credits:credits+bonusCR,gems:bonusGems,bonusCR,bonusGems,pack,eventBonus,auraBonus,net:credits+bonusCR-fee,entry:fee,xp,cards:awards,cardBalances:Object.fromEntries(awards.filter(c=>c.id).map(c=>[c.id,s.cards[c.id]])),mastery,contract,record,medal,qualified,qualifying:a.qualifying,finished,rank,position,eligible:a.eligible,balanceBefore:a.balanceBefore,balanceAfter:s.credits,license:driverRank(s.xp).rank.level>oldRank.level?driverRank(s.xp).rank.title:null,leagues:s.opened.filter(id=>!opened.includes(id))});
   });
  }
 }

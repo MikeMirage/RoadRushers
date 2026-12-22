@@ -14,7 +14,7 @@ function driver(){
  const db=new Map();
  const l=new League({getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)});
  l.transaction(s=>{
-  s.xp=10250;s.credits=100000;
+  s.xp=123080;s.credits=100000;
   s.opened=LEAGUES.map(row=>row.id);s.owned=VEHICLES.map(v=>v.id);
  });
  return l;
@@ -97,12 +97,12 @@ test('after opening the last family, model cards still fund the remaining parts'
  const l=driver();
  l.transaction(s=>{s.levels.coda=4;s.cards.coda=55;});
  l.fitComponent('coda',3,1);
- assert.equal(l.state.cards.coda,5);
- assert.equal(usefulCardsLeft(l.state,'coda'),127);
- l.setFocus('coda');
+ assert.equal(l.state.cards.coda,55);
+ const remaining=usefulCardsLeft(l.state,'coda');
+ assert.ok(remaining>2);
  l.transaction(s=>l.addCards(s,'coda',2,[]));
- assert.equal(l.state.cards.coda,7);
+ assert.equal(l.state.cards.coda,57);
  l.fitComponent('coda',3,2);
- assert.equal(l.state.cards.coda,3);
- assert.equal(usefulCardsLeft(l.state,'coda'),125);
+ assert.equal(l.state.cards.coda,57);
+ assert.equal(usefulCardsLeft(l.state,'coda'),remaining-2);
 });

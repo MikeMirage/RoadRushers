@@ -13,12 +13,25 @@ const milestones=[
   ['Insuperable','ffdb90',[13600]],
   ['PHANTOM','71faff',[15000]],
 ];
-export const RANKS=milestones.flatMap(([name,tint,levels])=>levels.map((xp,i)=>({
+const oldRanks=milestones.flatMap(([name,tint,levels])=>levels.map((xp,i)=>({
   title:levels.length===1?name:name+' '+(i+1),tint:'#'+tint,xp
 }))).map((rank,i)=>({
   ...rank,level:i+1,
   file:String(i+1).padStart(2,'0')+'-'+rank.title.toLowerCase().replace(' ','-')+'.webp'
 }));
+
+export const familyXP=[0,850,4200,11500,23000,40000,64000,96000,140000,192000,253000,325000];
+export const RANKS=oldRanks.map((r,j)=>{
+ const starts=[0,5,10,15,18,21,24,27,30,32,33,34];
+ const tier=starts.findLastIndex(i=>j>=i),a=oldRanks[starts[tier]],b=oldRanks[starts[tier+1]];
+ const xp=familyXP[tier]+(b?Math.round((r.xp-a.xp)/(b.xp-a.xp)*(familyXP[tier+1]-familyXP[tier])/10)*10:0);
+ return {...r,tier,xp};
+});
+export function migrateXP(value){
+ const j=oldRanks.findLastIndex(r=>r.xp<=value),next=oldRanks[j+1];
+ const fraction=value-oldRanks[j].xp;
+ return RANKS[j].xp+(next?Math.floor(fraction*(RANKS[j+1].xp-RANKS[j].xp)/(next.xp-oldRanks[j].xp)):fraction);
+}
 
 export function driverRank(xp){
   const rank=RANKS.findLast(r=>r.xp<=xp)??RANKS[0];

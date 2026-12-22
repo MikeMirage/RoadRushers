@@ -1,3 +1,5 @@
+import {fundDeck} from './economy-fixtures.js';
+import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {playerCourses} from '../src/course-roster.js';
@@ -75,7 +77,7 @@ for(const starter of ['fairwind','borough']){
     for(let i=1;i<=3;i++){
       const a=l.beginWelcome(i===1?'enter':'play');
       const entry=l.state.credits;
-      if(i===1)assert.equal(entry,400);
+      if(i===1)assert.equal(entry,700);
       const scores={...l.state.welcome.scores};
       assert.equal(a.welcome,'open'+i);
       // An interrupted start, followed by returning to the tournament menu.
@@ -104,7 +106,7 @@ for(const starter of ['fairwind','borough']){
       assert.equal(race.eligible,true);
       assert.equal(prepareWeekRace(race).settings.track.id,race.trackId);
       const receipt=finish(l,race);
-      assert.equal(receipt.credits,80+receipt.eventBonus);
+      assert.equal(receipt.credits,80+receipt.eventBonus+receipt.bonusCR);
       assert.equal(l.settle(race.id,result(race)),null);
       assert.deepEqual(l.state.welcome.scores,scores);
       const before=l.state.credits;
@@ -160,8 +162,8 @@ for(const starter of ['fairwind','borough']){
     assert.equal(a.vehicleId,starter);assert.equal(a.level,2);
     finish(l,a,1,26.235);
     assert.match(vm(),/4,77 s más rápido/);
-    assert.equal(l.state.credits,700);
-    assert.equal(l.state.cards[starter],12);
+    assert.equal(l.state.credits,1000);
+    assert.equal(l.state.cards[starter],24);
     assert.equal(l.state.welcome.pole,starter==='fairwind'?2:1);
     welcomeAction(l,'home');
     const again=load();
@@ -169,7 +171,7 @@ for(const starter of ['fairwind','borough']){
     assert.equal(driverPlan(again).ref,'sprint');
     assert.match(renderDriverHome(again,{}),/data-welcome="resume"/);
     finish(again,beginWeek(again,'sprint'));
-    assert.equal(again.state.credits,780);
+    assert.equal(again.state.credits,1080);
     assert.equal(again.state.welcome.paid,false);
   });
 
@@ -189,7 +191,7 @@ for(const starter of ['fairwind','borough']){
       assert.equal(settings.raceRules.difficulty,step>=4?'club':'novice');
       assert.equal(a.debit,0);
       const r=finish(l,a);
-      assert.equal(r.credits,80);
+      assert.equal(r.credits-r.bonusCR,80);
       assert.ok(r.cards.reduce((n,p)=>n+p.count,0)>=2);
     }
     assert.deepEqual([...stages],[2,3,4,5,6]);
@@ -220,9 +222,11 @@ for(const starter of ['fairwind','borough']){
   });
 }
 
-test('after gold, D7 offers the daily rally and D8 prepares the first Club duel at its stated cost',()=>{
+test('after gold, D7 offers the daily rally and D8 prepares the first Club duel at its stated cost',t=>{
+  // No additional ready deck takes priority over the featured race.
+  t.mock.method(Math,'random',()=>.9);
   const {league:l,advance,load}=profile();
-  free(l,2);l.unlock('borough');free(l,15);
+  free(l,2);fundDeck(l);l.unlock('borough');free(l,15);
   assert.equal(routeStage(l.state).step,7);
   finish(l,beginWeek(l,'final'),1,24.54);
   const {credits,revision}=l.state;
@@ -244,7 +248,8 @@ test('after gold, D7 offers the daily rally and D8 prepares the first Club duel 
 
 test('a shorter race can be launched beside the main rally without hiding league or daily choices',()=>{
   const {league:l,advance,load}=profile();
-  free(l,2);l.unlock('borough');
+  free(l,2);fundDeck(l);l.unlock('borough');
+  l.transaction(s=>{s.cards.fairwind=0;});
   const plan=driverPlan(l);
   assert.equal(plan.ref,'sprint');
   assert.equal(plan.week.short.id,'short');
@@ -282,9 +287,9 @@ test('a paid race survives reload before a new recommendation or a free detour',
   const a=again.begin('duel-club','fairwind');
   assert.equal(a.debit,0);
   finish(again,a);
-  assert.equal(again.state.credits,300);
+  assert.equal(again.state.credits,600);
   finish(again,again.begin('duel-club','fairwind'));
-  assert.equal(driverPlan(again).kind,'unlock');
+  fundDeck(again);assert.equal(driverPlan(again).kind,'unlock');
   again.unlock('borough');
   const plan=driverPlan(again);
   assert.equal(plan.ref,'sprint');
@@ -295,18 +300,21 @@ test('a paid race survives reload before a new recommendation or a free detour',
 
 test('only an affordable upgrade is suggested and testing it costs nothing',()=>{
   const {league:l}=profile();
-  free(l,2);l.unlock('borough');
+  free(l,2);fundDeck(l);l.unlock('borough');
+  l.transaction(s=>{s.cards.fairwind=0;});
   const offer=()=>driverPlan(l).week.options.find(o=>o.id==='shop');
   assert.equal(offer(),undefined);
   free(l,3);
+  const {cost,cards}=partOffer(l.state,'borough',0,1);
+  l.transaction(s=>{s.cards.borough=cards;s.cards.fairwind=0;s.credits=cost-80;});
   const r=finish(l,beginWeek(l,'sprint'));
   assert.match(prizeActions(l,driverPlan(l),r),/data-week-shop/);
   assert.equal(offer().car,'borough');
-  assert.match(offer().hint,/8 cartas · 200 CR/);
-  l.transaction(s=>{s.credits=199;});
+  assert.equal(offer().hint,cards+' cartas · '+cost+' CR');
+  l.transaction(s=>{s.credits=cost-1;});
   assert.equal(offer(),undefined);
   assert.doesNotMatch(prizeActions(l,driverPlan(l),r),/data-week-shop/);
-  l.transaction(s=>{s.credits=200;});
+  l.transaction(s=>{s.credits=cost;});
   l.fitComponent('borough',0,1);
   assert.equal(l.state.credits,0);
   assert.equal(driverPlan(l).title,'Prueba tu mejora');
@@ -324,25 +332,27 @@ test('the daily finish can fund a part using cards already earned, without a sec
   for(const starter of ['fairwind','borough']){
     const {league:l,advance}=profile(starter);
     const car=starter==='fairwind'?'borough':'fairwind';
-    free(l,2);l.unlock(car);free(l,3);
-    l.transaction(s=>{s.focus=car;s.cards[car]=10;s.credits=60;s.firstWeek.losses=2;});
+    free(l,2);fundDeck(l,car);l.unlock(car);free(l,3);
+    const {cost,cards}=partOffer(l.state,car,0,1);
+    l.transaction(s=>{s.cards[starter]=0;s.cards[car]=cards;s.credits=cost-100;s.firstWeek.losses=2;});
     advance();
     assert.equal(driverPlan(l).ref,'today');
     const receipt=finish(l,beginWeek(l,'today'),4);
     assert.equal(receipt.net,180);
-    assert.equal(receipt.balanceAfter,240);
-    assert.equal(l.state.cards[car],12);
+    assert.equal(receipt.balanceAfter,cost+80);
+    assert.ok(l.state.cards[car]>=cards);
     const snapshot=structuredClone(l.state),m=driverPlan(l);
     const offer=earnedUpgrade(l,m,receipt);
     assert.equal(offer.car,car);
-    assert.equal(offer.cards,8);
-    assert.equal(offer.cost,200);
+    assert.equal(offer.cards,cards);
+    assert.equal(offer.cost,cost);
     const panel=finishPrize(l,receipt,offer);
-    assert.equal(panel.shopInCard,true);
+    assert.equal(panel.shopInCard,receipt.cards.some(c=>c.id===car));
     const controls=panel.body+prizeActions(l,m,receipt,panel.shopInCard?null:offer);
     assert.equal(controls.match(/data-week-shop/g)?.length,1);
     assert.ok(controls.includes('data-week-shop="'+car+'"'));
-    assert.match(controls,/data-week-home/);
+    assert.match(controls,/data-prize-next/);
+    assert.equal(controls.includes('data-week-home'),panel.shopInCard);
     assert.deepEqual(l.state,snapshot);
     const repeat=finish(l,beginWeek(l,'sprint'),4);
     assert.equal(earnedUpgrade(l,driverPlan(l),repeat),null);
@@ -352,21 +362,22 @@ test('the daily finish can fund a part using cards already earned, without a sec
 
 test('net prize counts once and an entry refund never looks like a new upgrade',()=>{
   const {league:l}=profile();
-  free(l,2);l.unlock('borough');free(l,3);
-  l.transaction(s=>{s.credits=200;s.cards.borough=10;s.focus='borough';});
+  free(l,2);fundDeck(l);l.unlock('borough');free(l,3);
+  const {cost,cards}=partOffer(l.state,'borough',0,1);
+  l.transaction(s=>{s.credits=cost;s.cards.borough=cards;s.cards.fairwind=0;});
   const race=l.begin('duel-club','borough'),tie=result(race,1);
   tie.racers[1].finishTime=tie.racers[0].finishTime;
   const r=l.settle(race.id,tie);
-  assert.equal(r.net,0);
-  assert.equal(r.balanceAfter,200);
+  assert.equal(r.net-r.bonusCR,0);
+  assert.equal(r.balanceAfter,cost+r.bonusCR);
   assert.equal(earnedUpgrade(l,driverPlan(l),r),null);
-  l.transaction(s=>{s.credits=120;});
+  l.transaction(s=>{s.credits=cost-80;});
   const exact=finish(l,beginWeek(l,'sprint'),4);
-  assert.equal(exact.balanceAfter,200);
+  assert.equal(exact.balanceAfter,cost+exact.bonusCR);
   const offer=earnedUpgrade(l,driverPlan(l),exact);
   assert.equal(offer.car,'borough');
   l.fitComponent('borough',0,1);
-  assert.equal(l.state.credits,0);
+  assert.equal(l.state.credits,exact.bonusCR);
   assert.equal(earnedUpgrade(l,driverPlan(l),exact),null);
 });
 
@@ -462,13 +473,14 @@ test('seven distinct driving days can reach the final without gifting a single g
   assert.ok(weekRace(again.state,'final'));
   assert.equal(again.state.season.races,6);
   assert.deepEqual(again.state.opened,['club']);
-  again.unlock('fairwind');
+  assert.throws(()=>again.unlock('fairwind'));
   assert.equal(driverPlan(again).ref,'final');
 });
 
-test('a player returning on D7 after a long first session still has a featured drive',()=>{
+test('a player returning on D7 after a long first session still has a featured drive',t=>{
+  t.mock.method(Math,'random',()=>.9);
   const {league:l,advance}=profile();
-  free(l,2);l.unlock('borough');
+  free(l,2);fundDeck(l);l.unlock('borough');
   free(l,29);
   finish(l,beginWeek(l,'final'),1);
   advance(7);

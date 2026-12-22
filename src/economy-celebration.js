@@ -4,6 +4,13 @@ import {VEHICLES} from './game-catalog.js';
 import {esc} from './league-ui.js';
 const name=id=>VEHICLES.find(v=>v.id===id)?.name||id;
 export function celebrationContent(r){
+ if(r.type==='market'&&r.cards?.length){
+  const {id,count,ready}=r.cards[0];
+  return {title:'Mercado diario',vehicle:id,body:`<h2>${esc(name(id))}</h2>
+   <strong class="celebration-card-count">+${count} ${count===1?'carta':'cartas'}</strong>
+   <p class="celebration-net">${r.credits} CR</p>${ready?'<p>Ya tienes todas las cartas del coche.</p>':''}`,
+   action:ready?'Ver en el garaje':'Continuar',destination:ready?'collection':undefined};
+ }
  if(r.gift)return {title:'¡Nuevo coche!',vehicle:r.gift,body:`<h2>${esc(name(r.gift))}</h2><p>Ya está en tu garaje</p>`,action:'Ver en Cars',destination:'collection'};
  if(r.type==='vehicle_upgraded')return {title:r.level===5?'¡Taller completo!':'Mejora instalada',vehicle:r.vehicleId,body:`<h2>${esc(name(r.vehicleId))}${r.score?' · '+scoreLabel(r.score):''}</h2><p>${r.credits} CR · Mejora instalada.</p>`,action:'Continuar'};
  const title=r.license?`¡Licencia ${r.license}!`:r.leagues?.length?'¡Nueva liga!':r.rank===1&&r.finished?'¡Victoria!':r.record?'¡Nuevo récord!':r.position===1?'¡Victoria!':'Carrera completada';

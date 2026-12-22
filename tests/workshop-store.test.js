@@ -27,7 +27,7 @@ test('offroad is available first, grid refits are free and cannot spend a pack o
   const {league,quote,storage}=profile(t);
   await installPart(league,quote('tires',3));
   const after=league.state.credits;
-  assert.equal(after,540);
+  assert.equal(after,389);
   assert.deepEqual(gridTyres(league,'coda').map(q=>q.value),[0,3]);
   await refitTyres(league,'coda',0);
   await refitTyres(league,'coda',3);
@@ -60,18 +60,19 @@ test('only tyres can be swapped among performance parts between cup stages',asyn
 test('trying designs is free, installation is charged once per slot and survives reload',async t=>{
   const {storage,map,league,quote}=profile(t);
   const initial=new Map(map),order=quote('skin','raptor-mesa');
-  assert.equal(order.price,120);
+  assert.equal(order.price,12);
   assert.deepEqual(map,initial);
   await installPart(league,order);
   await assert.rejects(installPart(league,order));
-  assert.equal(league.state.credits,480);
-  assert.equal(league.state.ledger.at(-1).credits,-120);
+  assert.equal(league.state.credits,600);
+  assert.equal(league.state.ledger.at(-1).gems,-12);
+  assert.equal(league.state.gems,3);
   const reloaded=new League(storage);
-  assert.equal(reloaded.state.credits,480);
+  assert.equal(reloaded.state.credits,600);
   assert.equal(resolveWorkshopKit('coda').skin,'raptor-mesa');
   await installPart(reloaded,quote('skin',''));
   assert.equal(quotePart(reloaded,'coda',resolveWorkshopKit('coda'),{},'skin','raptor-mesa').price,0);
-  assert.equal(reloaded.state.credits,480);
+  assert.equal(reloaded.state.credits,600);
 });
 
 test('loaners, stale orders and insufficient credits never spend CR',async t=>{
@@ -107,7 +108,7 @@ test('legacy equipment and previously paid colours can be reinstalled without ch
   const next=quotePart(reloaded,'coda',resolveWorkshopKit('coda'),{color:'#ffcd20'},'color','#123456');
   assert.equal(next.price,0);
   await installPart(reloaded,next);
-  assert.equal(reloaded.state.credits,470);
+  assert.equal(reloaded.state.credits,560);
 });
 
 test('aura follows the equipped livery, never its preview or purchase count',async t=>{
@@ -120,7 +121,7 @@ test('aura follows the equipped livery, never its preview or purchase count',asy
   assert.equal(league.begin('quick','coda').aura,0);
   await installPart(league,quote('skin','raptor-mesa'));
   assert.equal(league.begin('quick','coda').aura,1);
-  assert.equal(league.state.credits,480);
+  assert.equal(league.state.credits,600);
 });
 
 test('Gems survive migration and pay only for exotic finishes, never twice',async t=>{
@@ -195,36 +196,36 @@ test('Developer can fit a borrowed car without spending, saving or unlocking it 
 test('a new performance part consumes car cards and credits atomically, refits never do',async t=>{
   const {league,quote,storage}=profile(t);
   const order=quote('turbo',2);
-  assert.equal(order.cards,4);
-  assert.equal(order.price,110);
+  assert.equal(order.cards,19);
+  assert.equal(order.price,494);
   await assert.rejects(installPart(league,order),/Cartas/);
   assert.equal(league.state.credits,600);
   assert.equal(quote('turbo',2).applied,false);
-  league.transaction(s=>{s.cards.coda=4;s.cards.bambino=10;});
+  league.transaction(s=>{s.cards.coda=19;s.cards.bambino=10;});
   await assert.rejects(installPart(league,{...quote('turbo',2),cards:0}));
   storage.fail=LEAGUE_KEY;
   await assert.rejects(installPart(league,quote('turbo',2)));
-  assert.equal(league.state.cards.coda,4);
+  assert.equal(league.state.cards.coda,19);
   assert.equal(quote('turbo',2).applied,false);
   storage.fail=null;
   await installPart(league,quote('turbo',2));
   assert.equal(league.state.cards.coda,0);
   assert.equal(league.state.cards.bambino,10);
-  assert.equal(league.state.credits,490);
-  assert.equal(league.state.ledger.at(-1).cardsSpent,4);
+  assert.equal(league.state.credits,106);
+  assert.equal(league.state.ledger.at(-1).cardsSpent,19);
   await installPart(league,quote('turbo',0));
   assert.equal(quote('turbo',2).cards,0);
   await installPart(league,quote('turbo',2));
   const reloaded=new League(storage);
   assert.deepEqual(reloaded.state.equipment.coda,['turbo=2']);
-  assert.equal(reloaded.state.credits,490);
+  assert.equal(reloaded.state.credits,106);
   assert.equal(reloaded.state.cards.coda,0);
 });
 
 test('optional hardware, packs and alternative tyres have explicit prices',async t=>{
   const {league,quote}=profile(t);
-  for(const key of ['rims','wing','turbo','bodykit','engine','exhaust','brakes']){
-    assert.deepEqual([0,1,2,3].map(value=>quote(key,value).cards),[0,2,4,6],key);
+  for(const key of ['rims','wing','bodykit','engine','exhaust','brakes']){
+    assert.deepEqual([0,1,2,3].map(value=>quote(key,value).cards),[0,0,0,0],key);
   }
   for(const key of ['neon','tires','flame'])assert.equal(quote(key,2).cards,0);
   league.transaction(s=>{s.packItems={wing:true};});
@@ -232,7 +233,7 @@ test('optional hardware, packs and alternative tyres have explicit prices',async
   assert.equal(gift.cards,0);
   await installPart(league,gift);
   assert.equal(league.state.credits,600);
-  assert.equal(quote('wing',2).cards,4);
+  assert.equal(quote('wing',2).cards,0);
 });
 
 test('Silver S15 wide kit includes both prints, preserves the saved skin and charges once',async t=>{
@@ -241,7 +242,7 @@ test('Silver S15 wide kit includes both prints, preserves the saved skin and cha
   storage.setItem(keyFor(id),JSON.stringify({model:'s15',skin:'s15-golden-buddha'}));
   const select=(grade,print)=>quotePart(league,id,resolveWorkshopKit(id),{},'bodykit',grade,print);
   const original=league.state.credits,kit=select(3,1);
-  assert.equal(kit.price,140);
+  assert.equal(kit.price,418);
   assert.equal(resolveWorkshopKit(id).aeroPrint,0);
   await installPart(league,kit);
   assert.equal(resolveWorkshopKit(id).aeroPrint,1);
@@ -254,7 +255,7 @@ test('Silver S15 wide kit includes both prints, preserves the saved skin and cha
   await installPart(league,select(0,2));
   assert.equal(resolveWorkshopKit(id).aeroPrint,0);
   assert.equal(resolveWorkshopKit(id).skin,'s15-golden-buddha');
-  assert.equal(league.state.credits,original-140);
+  assert.equal(league.state.credits,original-418);
   assert.equal(league.state.cards[id],30-kit.cards);
 });
 
@@ -286,12 +287,13 @@ test('personal windscreen is free and isolated from equipment, wallet and art',a
   assert.equal(quote('visor',settings,id).applied,true);
 });
 
-test('new workshop upgrades use credits and return to installed choices for free',async t=>{
+test('new workshop upgrades use credits or gems and return to installed choices for free',async t=>{
   const {league,quote}=profile(t);
-  league.transaction(s=>{s.credits=5000;});
+  league.transaction(s=>{s.credits=5000;s.gems=100;});
   for(const key of ['nitro','cage','lightening','lacquer','sticker','wheelArt','lensTint','stopLed']){
     const q=quote(key,1);
     assert.ok(q.price>0);
+    assert.equal(q.currency,['nitro','cage','lightening'].includes(key)?'credits':'gems');
     assert.equal(q.cards,0);
     await installPart(league,q);
     await installPart(league,quote(key,0));
@@ -302,10 +304,10 @@ test('new workshop upgrades use credits and return to installed choices for free
 test('four workshop areas expose each stored option once, independent of the four Club grades',async()=>{
   const {workshopAreas}=await import('../src/garage-shop.js');
   const {prices}=await import('../src/workshop-store.js');
-  const {parts}=await import('../src/car-progression.js');
+  const {parts,performanceParts}=await import('../src/car-progression.js');
   assert.deepEqual(workshopAreas.map(a=>a.name),['Mecánica','Ruedas','Carrocería','Estilo']);
   const keys=workshopAreas.flatMap(a=>a.families.flatMap(([key,,,,settings])=>settings?Object.keys(settings):[key]));
-  assert.deepEqual(keys.sort(),[...Object.keys(prices),'uniform'].sort());
+  assert.deepEqual(keys.sort(),[...Object.keys(prices),...Object.keys(performanceParts),'tires','uniform'].sort());
   assert.deepEqual(parts.map(p=>p.key),['engine','gears','differential','suspension']);
   assert.deepEqual(workshopAreas[1].families.map(f=>f[0]),['tires','rims','brakes']);
   assert.equal(workshopAreas[2].families.find(f=>f[0]==='engine')[1],'Capó');

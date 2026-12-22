@@ -1,3 +1,4 @@
+import {fundDeck} from './economy-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES,LEAGUE_KEY,acquisition} from '../src/league.js';
@@ -24,7 +25,7 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
  const home=renderDriverHome(l,{});
  assert.equal((home.match(/data-pilot-go/g)||[]).length,1);
  assert.doesNotMatch(home,/data-league-launch|<details|data-pit-filter/);
- assert.ok(home.includes('Tu primera vuelta')&&home.includes('Gana el Borough K'));
+ assert.ok(home.includes('Tu primera vuelta')&&home.includes('Amplía tu garaje'));
  assert.match(home,/data-featured-car="coda"[^>]*workshop-thumbs\/raptor-0\.webp/);
  assert.match(home,/data-league-thumbnail="borough"[^>]*borough-0-meta\.webp/);
  assert.match(dailyContents(l),/Recoger 60 CR/);
@@ -32,12 +33,11 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
 });
 test('mastery pays its prize independently from XP entry to Bosque',()=>{
  const l=fresh();
- for(const count of [0,6,8]){
-  const m=mission(l);
-  assert.equal(m.kind,'collect');assert.equal(m.count,count);
+ for(let i=0;i<3;i++){
+  assert.equal(mission(l).kind,'duel');
   finish(l,quick(l),4);
  }
- assert.equal(mission(l).kind,'unlock');
+ fundDeck(l);assert.equal(mission(l).kind,'unlock');
  l.unlock('borough');
  assert.equal(mission(l).ref,'duel-club');
  assert.throws(()=>l.claimTrophy('club'));
@@ -72,7 +72,7 @@ test('v2 migration leaves XP, owned cars, runs and cards intact and stale claims
  st.setItem(LEAGUE_KEY,JSON.stringify(raw));
  const a=new League(st),b=new League(st);
  a.claimDaily(a.today());assert.throws(()=>b.claimDaily(b.today()));
- assert.equal(a.state.cards.borough,6);assert.equal(a.state.xp,raw.xp);
+ assert.equal(a.state.cards.borough,raw.cards.borough||0);assert.equal(a.state.xp,raw.xp);
  assert.equal(a.state.run.eventId,'duel-club');assert.equal(a.quote('duel-club').fee,0);
  assert.equal(mission(a).kind,'event');
 });
@@ -121,16 +121,15 @@ test('icons are local and animation accepts a missing DOM in reduced environment
 });
 test('guided campaign reaches all nine leagues solely via offered actions, with no manual grants',()=>{
  const l=fresh(), seen=new Set();
- for(let i=0;i<380;i++){
+ for(let i=0;i<2000;i++){
   const m=mission(l);seen.add(m.level.id);
   if(m.kind==='trials')break;
-  if(m.kind==='target')l.setFocus(m.ref);
-  else if(m.kind==='unlock')l.unlock(m.ref);
+  if(m.kind==='unlock')l.unlock(m.ref);
   else if(m.kind==='trophy')l.claimTrophy(m.ref);
   else if(m.kind==='quick'||m.kind==='collect')finish(l,quick(l));
   else{
    const e=l.event(m.ref);
-   const driver=l.state.run?.vehicleId||l.state.owned.find(id=>eligibleScore(l.state,VEHICLES.find(v=>v.id===id),e.category));
+   const driver=l.state.run?.vehicleId||l.state.owned.find(id=>eligibleScore(l.state,VEHICLES.find(v=>v.id===id),e.category))||e.stock||e.loaner;
    assert.ok(driver,e.name);
    finish(l,l.begin(e.id,driver));
   }
@@ -148,19 +147,20 @@ test('the license screen leaves mission choices and rewards to Carrera',()=>{
  assert.match(renderDriverHome(league,{}),/data-league-page="license"/);
  for(let i=0;i<3;i++)finish(league,quick(league),4);
  assert.match(route(),/Estás aquí[\s\S]*Aficionado 2/);
- assert.equal(mission(league).kind,'unlock');
+ fundDeck(league);assert.equal(mission(league).kind,'unlock');
  const receipt=league.unlock('borough');
  assert.match(giftContents(league,receipt,mission(league)),/Borough/);
  assert.equal(mission(league).ref,'duel-club');
 });
 
-test('portrait car sheet has one back action in the header and previews welcome cards',()=>{
+test('portrait car sheet has one back action in the header and reflects only received cards',()=>{
  const league=fresh();
  const sheet=()=>renderLeague({league,page:'collection',selection:'car:borough'});
+ league.transaction(s=>{s.cards.borough=1;});
  const before=sheet();
  assert.equal((before.match(/data-league-back/g)||[]).length,1);
  assert.match(before,/<header[^>]*>[\s\S]*data-league-back[\s\S]*<\/header>/);
- assert.match(before,/Te faltan 10 cartas. Gana 6/);
- finish(league,quick(league));
- assert.match(sheet(),/Te faltan 4 cartas. Gana 2/);
+ assert.match(before,/239 cartas pendientes/);
+ league.transaction(s=>{league.addCards(s,'borough',2,[]);});
+ assert.match(sheet(),/237 cartas pendientes/);
 });

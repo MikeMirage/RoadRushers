@@ -1,11 +1,10 @@
 import {missions} from './club-calendar.js';
 import {playerCourses} from './course-roster.js';
 import {courseScene} from './circuit-preview.js';
-import {usefulCardsLeft} from './economy-config.js';
 import {emblem} from './club-motion.js';
 import {clubIcon} from './club-ui.js';
 import {driverHeader} from './driver-home.js';
-import {seasonProgress,rewards,pack,cardPacks,packQuote} from './season.js';
+import {seasonProgress,rewards,marketOffers,cardPacks,packQuote} from './season.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {modelName} from './driver-journey.js';
 import {workshopThumb} from './workshop-thumbs.js';
@@ -86,16 +85,17 @@ export function turboPreview(){
 }
 export function seasonReceipt(r){
   const cards=r.cards.reduce((sum,c)=>sum+c.count,0);
-  const details=new Map();
+  const details=new Map(),newCars=new Set();
   for(const c of r.cards){
     const target=c.id?modelName(c.id):'Reserva';
     details.set(target,(details.get(target)||0)+c.count);
+    if(c.discovered)newCars.add(target);
   }
   return `<div class="pass-receipt" role="status"><small>Pase de temporada</small>
     <h2 id="pilot-title">Premios recogidos</h2>
     <div>${r.credits?passArt(r.gems?'combo1':'cr1'):''}${cards?passArt('cartas2'):''}</div>
     <strong>${[r.credits&&'+'+format(r.credits)+' CR',r.gems&&'+'+r.gems+' gemas',cards&&'+'+cards+' cartas'].filter(Boolean).join(' · ')}</strong>
-    ${cards?`<p>${[...details].map(([label,n])=>label+' ×'+n).join(' · ')}</p>`:''}</div>`;
+    ${cards?`<p>${[...details].map(([label,n])=>(newCars.has(label)?'¡Descubierto! · ':'')+label+' ×'+n).join(' · ')}</p>`:''}</div>`;
 }
 export function positionPass(road,offset){
   if(!road?.isConnected)return;
@@ -104,31 +104,40 @@ export function positionPass(road,offset){
 }
 
 export function packArt(p){
-  const i=cardPacks.indexOf(p);
+  // The original sprite has ten slots, including the retired themed packs.
+  const i=({small:0,medium:1,big:2,super:3,cosmetics:8,tuning:9})[p?.id]??0;
   return `<prl-foil class="foil" aria-hidden="true" data-tile="${i}" style="background-position:${i%5*25}% ${i<5?0:100}%"></prl-foil>`;
 }
-const stack=p=>p.models*p.each+' cartas';
 export function packSelection(league){
   const group=offers=>`<div class="pack-list">${offers.map(p=>{
     const {reason,price,currency}=packQuote(league,p);
-    const count=p.models?stack(p)+(p.extras?' + 2 piezas':''):'2 piezas';
+    const count=p.tier!=null?`Hasta ${p.models} lotes · ${[10,20,35,50][p.tier]} % de 1 extra`:p.theme||'2 piezas';
     return `<button class="${p.id}" type="button" data-buy-pack="${p.id}" data-revision="${league.state.revision}" aria-label="${p.name} · ${count} · ${price}. ${reason||'Comprar y abrir'}">
-      ${packArt(p)}<b>${count}</b>
+      ${packArt(p)}<b>${p.name}</b><small>${count}</small>
       <span class="pack-price ${reason?'limited':''}">${currency==='credits'?emblem('coin',22):'<i class="lilac-gem"></i>'} ${price}</span>
     </button>`;
   }).join('')}</div>`;
-  return group(cardPacks.filter(p=>!p.theme))+'<h2>Por categoría</h2>'+group(cardPacks.filter(p=>p.theme));
+  const mystery=cardPacks.filter(p=>p.tier!=null),extras=cardPacks.filter(p=>p.tier==null);
+  return '<h2>Sobres sorpresa</h2><p class="gem-hint">Cartas aleatorias con posibilidad de CR y gemas extra.</p>'+group(mystery)+
+    (extras.length?'<h2>Personalización</h2>'+group(extras):'');
+}
+function market(league){
+  const {credits,revision}=league.state;
+  const offers=marketOffers(league);
+  if(!offers.length)return '';
+  return `<h2>Mercado diario</h2><div class="daily-market">${offers.map(({id,count,cost,bought})=>{
+    const missing=cost-credits;
+    return `<button type="button" data-market-id="${id}" data-day="${league.today()}" data-revision="${revision}" ${bought||missing>0?'disabled':''}>
+      <img src="${workshopThumb(id,'meta')}" alt="">
+      <span><strong>${modelName(id)}</strong><small>+${count} ${count===1?'carta':'cartas'}</small></span>
+      <span>${bought?'Agotado':cost+' CR'}${!bought&&missing>0?`<small>Faltan ${missing}</small>`:''}</span>
+    </button>`;
+  }).join('')}</div>`;
 }
 function store(league,vehicleId){
-  const s=league.state,day=league.today(),sold=s.packDay>=day;
-  const full=usefulCardsLeft(league.state,'coda')<pack.cards;
   return `<div class="pad-title"><h1>Tienda</h1></div>
+    ${market(league)}
     <div data-pack-panel>${packSelection(league)}</div>
-    <h2>Oferta diaria</h2>
-    <div class="store-pack"><img src="${workshopThumb('coda','meta')}" alt="">
-      <small>Pack diario · Badlands R</small><strong>+${pack.cards} cartas</strong>
-      <button data-pack="${day}" ${full||sold||s.credits<pack.cost?'disabled':''}>${full?'Taller completo':sold?'Comprado':s.credits<pack.cost?'Faltan '+(pack.cost-s.credits)+' CR':'Comprar · '+pack.cost+' CR'}</button>
-    </div>
     <h2>${modelName(vehicleId)}</h2><p class="gem-hint"><i class="lilac-gem"></i> Gana gemas en el Pass gratis para neones y llamaradas.</p>
     <div class="store-grid">
       <button data-shop-link="parts"><span class="parts-preview">${['engine','gears','differential','suspension'].map((key,i)=>mechanicalArt(key,i)).join('')}</span><strong>Mejoras</strong><small>Abrir taller</small></button>

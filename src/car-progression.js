@@ -1,9 +1,39 @@
+import {dplusPrice} from './dplus-catalog.js';
+
 // One deck per model. A first install opens a family, later grades refine it.
 // Previously purchased grades and returning to stock never consume cards.
 export const UPGRADE_CARDS=[8,16,30,50];
-export const upgradeCardsFor=(s,id)=>s.welcome&&id===s.welcome.starter?[12,...UPGRADE_CARDS.slice(1)]:UPGRADE_CARDS;
-const refinement=[0,0,4,8];
-const equipment=[0,2,4,6];
+const families=['Motor','Transmisión','Diferencial','Suspensión'];
+const equipmentFamily={
+ engine:'Intake',turbo:'Turbo',brakes:'Frenos',exhaust:'Escape',wing:'Alerón',
+ bodykit:'Kit aerodinámico',rims:'Llantas',lightening:'Aligeramiento',cage:'Jaula',nitro:'Nitro'
+};
+// Keep the five economic stages intact in aggregate. The player can buy
+// three real grades (stages 1+2, 3, 4+5), or two variants (1–3, 4+5).
+function gradePrices(values){
+ const [a,b,c,d,e]=values;
+ return [a+b,c,d+e];
+}
+const budgets=new Map();
+function budget(id){
+ if(budgets.has(id))return budgets.get(id);
+ const {parts}=dplusPrice(id);
+ const map=new Map(parts.map(p=>[p.name,{cr:gradePrices(p.cr),cards:gradePrices(p.cards)}]));
+ // The original drivetrain has four permanent upgrades even on sealed
+ // engines. Split the transmission budget there. On tunable models the
+ // intake variants share the engine budget with the permanent motor.
+ const tunable=map.has('Motor');
+ const donor=map.get(tunable?'Motor':'Transmisión');
+ const share={};
+ for(const unit of ['cr','cards']){
+  share[unit]=donor[unit].map(n=>tunable&&unit==='cards'?0:Math.round(n/(tunable?3:2)));
+  donor[unit]=donor[unit].map((n,i)=>n-share[unit][i]);
+ }
+ map.set(tunable?'Intake':'Motor',share);
+ budgets.set(id,map);
+ return map;
+}
+export const upgradeCardsFor=(s,id)=>families.map(name=>budget(id).get(name).cards[0]);
 export const parts=[
  {key:'engine',name:'Motor',stat:'Aceleración',names:['Serie','Sport','Pro','Élite'],tone:'#216aff'},
  {key:'gears',name:'Transmisión',stat:'Salida',names:['Serie','Corta','Rally','Secuencial'],tone:'#a852ee'},
@@ -26,14 +56,15 @@ export function loadout(state,id){
 // A single complimentary install during onboarding. Returning to the same
 // vehicle after the tutorial uses the regular catalogue again.
 export const starterMotor=(s,id)=>s.welcome?.step==='upgrade'&&s.welcome.starter===id&&(s.levels[id]||1)===1;
-export function partOffer(state,id,i,grade,prices){
+export function partOffer(state,id,i,grade){
  const slot=loadout(state,id)[i];
  if(!slot||!Number.isInteger(grade)||grade<0||grade>3)throw Error('Pieza desconocida');
  const milestone=!slot.owned&&grade===1;
- const cost=grade<=slot.owned||i===0&&grade===1&&starterMotor(state,id)?0:Math.round(prices[i]*[0,1,1.5,2][grade]);
+ const price=budget(id).get(families[i]);
+ const cost=grade<=slot.owned||i===0&&grade===1&&starterMotor(state,id)?0:price.cr[grade-1];
  const required=grade>slot.owned+1?parts[i].names[grade-1]
   :milestone&&i>(state.levels[id]||1)-1?parts[i-1].name:'';
- const cards=!cost?0:milestone?upgradeCardsFor(state,id)[i]:refinement[grade];
+ const cards=!cost?0:price.cards[grade-1];
  return {cost,cards,required,milestone,installed:grade===slot.grade};
 }
 // Percentages in tenths. Shorter ratios add launch force without increasing top speed.
@@ -54,16 +85,37 @@ export const performanceParts={
  brakes:[{}, {braking:3}, {braking:5}, {braking:7}]
 };
 // These are fitment IDs, never grades. Even Club allows the full choice.
-export const equipmentCards=(key,value)=>['nitro','cage','lightening'].includes(key)?0:performanceParts[key]?.[value]?equipment[value]:0;
+export function equipmentPrice(id,key,value){
+ if(key==='tires')return {cr:value?dplusPrice(id).tyre:0,cards:0};
+ if(!value||!performanceParts[key]?.[value])return {cr:0,cards:0};
+ const part=budget(id).get(equipmentFamily[key]);
+ if(!part)throw Error('Componente de fábrica no modificable.');
+ const amount=values=>performanceParts[key].length===3?(value===1?values[0]+values[1]:values[2]):values[value-1];
+ return {cr:amount(part.cr),cards:amount(part.cards)};
+}
 export function remainingParts(s,id,allowed){
- const grades=loadout(s,id).reduce((sum,slot)=>sum+refinement.slice(slot.owned+1).reduce((a,b)=>a+b,0),0);
+ const prices=budget(id);
+ // Grade 1 is counted by upgradeCardsFor in usefulCardsLeft.
+ let total=loadout(s,id).reduce((sum,slot,i)=>sum+prices.get(families[i]).cards.slice(Math.max(1,slot.owned)).reduce((a,b)=>a+b,0),0);
  const bought=new Set(s.equipment?.[id]||[]);
- let total=grades;
- for(const key of Object.keys(performanceParts)){
+ for(const key of ['turbo']){
   if(!allowed(key))continue;
-  for(let i=1;i<performanceParts[key].length;i++)if(!bought.has(key+'='+i))total+=equipmentCards(key,i);
+  for(let i=1;i<performanceParts[key].length;i++)if(!bought.has(key+'='+i))total+=equipmentPrice(id,key,i).cards;
  }
  return total;
+}
+// Outstanding card spend, before subtracting the player's current wallet.
+// Tyres are interchangeable specialisations and never a requirement for MAX.
+export function remainingCards(s,id){
+ const prices=budget(id);
+ const milestones=upgradeCardsFor(s,id).slice((s.levels?.[id]||1)-1).reduce((a,b)=>a+b,0);
+ return milestones+remainingParts(s,id,key=>prices.has(equipmentFamily[key]));
+}
+export function isMaxed(s,id){
+ if(loadout(s,id).some(slot=>slot.owned<3))return false;
+ const prices=budget(id),bought=new Set(s.equipment?.[id]||[]);
+ return Object.entries(performanceParts).every(([key,variants])=>
+  !prices.has(equipmentFamily[key])||variants.every((_,i)=>!i||bought.has(key+'='+i)));
 }
 export const tyreCompounds=[
  {name:'Serie',dry:0,wet:0,loose:0},
@@ -87,7 +139,7 @@ export function kitPerformance(kit,cap=5){
  if(Number.isInteger(kit.tires)&&tyreCompounds[kit.tires])result.tyres=tyreCompounds[kit.tires];
  return result;
 }
-export const cosmetics=['color','secondary','glass','rimColor','neon','plateStyle','skin','lettering','flame','rims','wing','bodykit'];
+export const cosmetics=['color','secondary','glass','rimColor','neon','plateStyle','skin','lettering','flame','lacquer','sticker','lensTint','stopLed','wheelArt'];
 export const auraFamily=key=>({glassOpacity:'glass',plate:'plateStyle',label:'lettering'})[key]||key;
 export function aura(state,id){
  const installed=state.carStyle?.[id];

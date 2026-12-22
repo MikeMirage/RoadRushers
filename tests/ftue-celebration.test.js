@@ -1,3 +1,5 @@
+import {fundDeck} from './economy-fixtures.js';
+import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
@@ -20,9 +22,11 @@ function complete(l,id='quick',win=true){
 function one(html){assert.equal((html.match(/class="pilot-launch"/g)||[]).length,1);}
 function debut(l,win=true){
   for(let i=1;i<=3;i++){
-    const r=complete(l,'quick',win),html=prizeActions(l,nextDrive(l),r);
+    const r=complete(l,'quick',win);
+    if(i===3)fundDeck(l);
+    const html=prizeActions(l,nextDrive(l),r);
     one(html);
-    assert.match(html,i===3?/data-collect-car="borough"/:/data-prize-next/);
+    assert.match(html,i===3?/Ver Borough K en el garaje/:/data-prize-next/);
   }
   const r=l.unlock('borough'),html=giftContents(l,r,nextDrive(l));
   one(html);assert.match(html,/2 → 3 coches/);assert.match(html,/data-club-pass/);
@@ -46,17 +50,20 @@ test('Club preview is read-only, agrees with grid and survives restart and paid 
 });
 test('free route to N2 has one primary button, no duplicate card meter and keeps other targets',()=>{
   const load=profile(),l=load();debut(l);
-  assert.equal(l.state.focus,'borough');
-  l.setFocus('coda');
+  const {cards,cost}=partOffer(l.state,'coda',0,1);
   for(const action of ['data-free-drive','data-motor-detail']){
-    const r=complete(l),html=prizeActions(l,nextDrive(l),r);
-    one(html);assert.ok(html.includes(action));assert.doesNotMatch(html,/<progress/);
+    const r=complete(l);l.transaction(s=>{s.cards.coda=cards;s.credits=action==='data-free-drive'?cost-1:1300;});
+    const html=prizeActions(l,nextDrive(l),r);
+    one(html);assert.ok(html.includes(action));assert.ok((html.match(/<progress/g)||[]).length<=1);
   }
-  l.upgrade('coda');assert.equal(load().state.credits,1100);assert.equal(load().level('coda'),2);
+  l.upgrade('coda');assert.equal(load().state.credits,1300-cost);assert.equal(load().level('coda'),2);
   assert.equal(l.state.mastery.club||0,0);
 });
-test('six losses after early entry preserve 36/40, offer free recovery, then award Bosque once',()=>{
-  const load=profile(),l=load();debut(l,false);l.setFocus('coda');
+test('six losses after early entry preserve 36/40, offer free recovery, then award Bosque once',t=>{
+  t.mock.method(Math,'random',()=>.9);
+  const load=profile(),l=load();debut(l,false);
+  const {cards,cost}=partOffer(l.state,'coda',0,1);
+  l.transaction(s=>{s.cards.coda=cards;s.credits=640+cost;});
   for(let i=0;i<6;i++){
     const r=complete(l,'duel-club',false);
     one(prizeActions(l,nextDrive(l),r));

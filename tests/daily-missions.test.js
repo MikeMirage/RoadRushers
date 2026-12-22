@@ -38,8 +38,9 @@ test('Three rotating sets, any order, each mission finishes once and each pack p
     assert.match(paddock(l,'daily'),/data-mission-pack/);
     const stale=load(),balance=l.state.credits;
     const pack=l.claimMissions(l.today(),batch);
-    assert.equal(pack.cards.reduce((n,c)=>n+c.count,0),4);
-    assert.equal(l.state.credits,balance);
+    assert.equal(pack.pack,'Estándar');
+    assert.ok(pack.cards.reduce((n,c)=>n+c.count,0)>0);
+    assert.equal(l.state.credits,balance+pack.bonusCR);
     assert.throws(()=>stale.claimMissions(l.today(),batch));
     assert.throws(()=>load().claimMissions(l.today(),batch));
   }
