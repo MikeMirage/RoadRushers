@@ -136,13 +136,11 @@ export function islandBed(id){
         outgoingLight+=ribbons(r,skogTime)*(.065+.32*ice+.27*pool)*(1.-grass);
         outgoingLight+=vec3(.016,.037,.069)*(1.-grass)*(.41+.35*shade+curve)*(1.-.81*passIce);
         outgoingLight+=vec3(.06,.105,.168)*ice*(.71+large.g);
-        // Light skims the wet gravel behind each rear lamp, in vehicle space.
+        // The forward cones skim the gravel. The wet bed handles both rear lamps.
         vec2 gap=vSkog.xz-skogCar;
         float across=abs(dot(gap,vec2(skHeading.y,-skHeading.x))+.14*mid.z)-.61;
         float fore=dot(gap,skHeading);
-        float trailing=smoothstep(1.3,1.93,-fore)*(1.-smoothstep(1.97,8.,-fore));
         float rough=clamp(.61+chip.x+.35*large.g+.49*bands.x,0.,1.);
-        outgoingLight+=vec3(.94,.219,.017)*rough*trailing*(.2*exp(-1.85*across*across)+.93*exp(-36.*across*across));
         float cones=max(0.,across-.09*fore);
         outgoingLight+=vec3(.31,.181,.06)*rough*exp(-.65*cones*cones)*smoothstep(1.5,3.,fore)*(1.-smoothstep(4.,12.,fore));
       `:''}

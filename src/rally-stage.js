@@ -1,11 +1,22 @@
 // Route identity survives width changes and the playground's "basic" preset.
 // Weather alone never changes the rules of a sealed circuit.
 export const OFF_COURSE_LIMIT=3;
-export const RECOVERY_SECONDS=3;
+export const REVIVE_SECONDS=1;
 export const CRASH_SECONDS=10;
 export const WATER_SECONDS=3;
 export const HOLD_SECONDS=2;
 export const SETTLE_SECONDS=.45;
+
+let reducedMotion;
+
+// Three short pulses, starting and ending visible. Pause and replay use simulation time.
+export function reviveHidden(left){
+  if(!(left>0))return false;
+  reducedMotion??=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  if(reducedMotion?.matches)return false;
+  const phase=(1-left/REVIVE_SECONDS)*3%1;
+  return phase>=.36&&phase<.64;
+}
 
 // An overturned car can bounce again after first contact. Require continuous
 // rest before releasing it, or end the entire incident at the safety timeout.
@@ -90,7 +101,7 @@ export function bindRallyRescue(target,getStage){
   function down(e){
     blockClick=null;
     const stage=getStage();
-    if(e.button!==0||!stage||stage.penaltyLeft>0||!(stage.roll||stage.sink||stage.crashTime>0))return;
+    if(e.button!==0||!stage||!(stage.roll||stage.sink||stage.crashTime>0))return;
     if(active&&active.stage.rescueHold===active.hold)return;
     const hold=stage.rescueHold={elapsed:0};
     const button=e.target.closest?.('button,a');
@@ -123,18 +134,15 @@ export function bindRallyRescue(target,getStage){
 // The warning and the manual hold read the same fixed-step clocks as the car.
 export function updateStageNotice(node,drive,playing){
   const stage=drive?.rally;
-  const penalty=stage?.penaltyLeft>0;
   const water=stage?.sink&&!stage.sink.falling;
   const crash=stage?.crashTime>0||stage?.roll;
   const incident=water||crash||stage?.sink;
-  if(!playing||(!penalty&&!incident&&!(stage?.offTime>.15))){
+  if(!playing||(!incident&&!(stage?.offTime>.15))){
     if(!node.hidden)node.hidden=true;
     return;
   }
   let mode='outside',limit=OFF_COURSE_LIMIT,left=limit-stage.offTime;
-  if(penalty){
-    mode='penalty';limit=RECOVERY_SECONDS;left=stage.penaltyLeft;
-  }else if(water){
+  if(water){
     mode='water';limit=WATER_SECONDS;left=limit-stage.sink.age;
   }else if(crash){
     mode='roll';limit=CRASH_SECONDS;left=limit-(stage.crashTime||0);
@@ -154,12 +162,12 @@ export function updateStageNotice(node,drive,playing){
   node.hidden=false;
   left=Math.max(0,left);
   const number=node.querySelector('b');
-  const text=mode==='fall'||mode==='penalty'?'':(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';
+  const text=mode==='fall'?'':(Math.ceil(left*10-1e-8)/10).toFixed(1).replace('.',',')+' s';
   if(number.textContent!==text)number.textContent=text;
   node.style.setProperty('--remaining',String(mode==='hold'?1-left/limit:left/limit));
 }
 
 const noticeText={
   outside:'Vuelve a pista',water:'Al agua',roll:'Accidente',fall:'Caída',
-  hold:'Volviendo a pista',penalty:'Penalización +'+RECOVERY_SECONDS+' s'
+  hold:'Volviendo a pista'
 };

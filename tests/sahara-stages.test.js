@@ -58,7 +58,7 @@ for(const stage of saharaStages().filter(s=>!s.pointToPoint)){
     }
     assert.ok(lap&&crossed)
     assert.equal(car.recoveries,0)
-    assert.equal(car.rally.penaltyTotal,0)
+    assert.equal(car.reviveLeft,0)
     assert.equal(jumps,short?1:2)
   })
 
@@ -100,9 +100,8 @@ for(const stage of saharaStages().filter(s=>!s.pointToPoint)){
       }
       assert.ok(splashTick>0)
       assert.ok(car.respawned)
-      assert.equal(car.rally.penaltyLeft,0)
       assert.equal(car.recoveries,1)
-      assert.equal(car.rally.penaltyTotal,3)
+      assert.equal(car.reviveLeft,1)
       assert.ok(car.road.wood&&!car.rally.sink)
     }finally{interaction.dispose();disposeSceneGroup(root)}
   })

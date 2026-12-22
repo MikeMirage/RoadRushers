@@ -265,8 +265,8 @@ function frame(now){
   el('brake').classList.toggle('down',brake)
   el('left').classList.toggle('down',left);el('right').classList.toggle('down',right)
   while(acc>=dt){
-    if(lakeTest&&(manual||driver.rally.penaltyLeft>0))lakeTest=false
-    if(impactRun&&(manual||driver.contactPulse||driver.edgeHitId||driver.rally.penaltyLeft>0))impactRun=false
+    if(lakeTest&&(manual||driver.respawned))lakeTest=false
+    if(impactRun&&(manual||driver.contactPulse||driver.edgeHitId||driver.respawned))impactRun=false
     const input=lakeTest||impactRun?{steer:0}:manual?{steer:Number(right)-Number(left),brake}:guide.input(dt,driver,{weather:track.weather})
     driver.step(dt,input.steer,'track',track.weather,'normal',input.brake)
     if(track.pointToPoint){

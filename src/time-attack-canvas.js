@@ -409,6 +409,7 @@ function sprite(id){
 }
 
 function drawCar(ctx,pose,car,ghost=false,marker=null,color=null){
+  if(pose.reviveHidden)return;
   ctx.save();ctx.translate(pose.x,pose.z);ctx.rotate(Math.PI-pose.heading);
   if(ghost)ctx.globalAlpha=.5;
   ctx.scale(2.56/96,2.56/96);

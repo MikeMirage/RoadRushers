@@ -18,7 +18,7 @@ export function damageEmitter(model={}){
 
 export function emitDamage(fx,state,d,dt,budget=1){
   const wear=d.wear;
-  if(!wear||d.rollover||d.sink||d.inWater||d.recovering)return;
+  if(!wear||d.rollover||d.sink||d.inWater||d.recovering||d.respawned||d.offStage)return;
   const sin=Math.sin(d.heading),cos=Math.cos(d.heading),rand=fx.nextDust;
   const speed=Math.min(1,d.speed/24),vx=d.vx??sin*d.speed,vz=d.vz??cos*d.speed;
   const point=state.point;
@@ -52,9 +52,12 @@ export function emitDamage(fx,state,d,dt,budget=1){
       point.z=d.z-sin*x+cos*z-vz*elapsed;
       point.y=(d.y||0)+y+z*Math.tan(d.pitch||0)+x*Math.tan(d.roll||0)+
         (spark?d[wheelZones[i-2]]||0:d.heave||0);
-      if(spark&&fx.terrain){
-        const ground=fx.terrain(point.x,point.z);
-        if(ground&&!ground.wood&&(ground.height<SEA||fx.terrain.puddle?.(point.x,point.z,ground.d)))continue;
+      // Test this wheel, not the car centre. Spray and sparks must
+      // agree on the wet edge, including the forest's shallow puddles.
+      const at=fx.forestProbe??fx.terrain;
+      if(spark&&at){
+        const g=at(point.x,point.z,null,false,point.y);
+        if(g&&!g.wood&&(g.pool||g.height<SEA||at.puddle?.(point.x,point.z,g.d)))continue;
       }
       const n=fx.emit(point,point,0,sin,cos,Math.sign(x)||1,1,null,spark,true);
       const p=fx.particles[n],k=n*3;

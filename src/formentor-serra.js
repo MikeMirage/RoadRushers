@@ -226,8 +226,8 @@ function dryStone(u){
         float rim=1.-abs(dot(normalize(vViewPosition),normal));
         float bounce=smoothstep(-.33,.43,vParapet.w);
         float catchLight=.78+.22*sin(vParapet.x*1.19+vParapet.y*.33);
-        vec3 edge=vec3(.033,.73,1.28)*((.42+.71*rim)*(.44+.69*bounce)*catchLight+.67*farFlash);
-        outgoingLight=.34*outgoingLight+diffuseColor.rgb*(vec3(.065,.077,.164)+edge);
+        vec3 edge=vec3(.155,.205,.29)*((.38+.53*rim)*(.59+.61*bounce)*catchLight+1.6*farFlash);
+        outgoingLight=.56*outgoingLight+diffuseColor.rgb*(vec3(.16,.124,.103)+edge);
         #include <opaque_fragment>
       `);
     }
@@ -327,7 +327,9 @@ export function serra(kit,s,plant,rand,u){
           const p=sample(4.74+rand()*3.4);
           if(p){
             const r=1.33+1.79*rand();
-            const h=r*(cliff?2.37:1.08)*(.49+rockband);
+            const scale=cliff?2.37:1.08;
+            const onCrest=m>s.meta-25&&side>0;
+            const h=onCrest?r*.71:r*scale*(.49+rockband);
             p.y-=.37*r;
             const anchor=rallyAnchor('rock',p.x,p.y,p.z,.86*r,h);
             b.place('cape',p,r,h+.44*r,r*.96,rand()<.54?0xe1dacc:0xd8c1a1,0,0,m,anchor);
@@ -339,14 +341,22 @@ export function serra(kit,s,plant,rand,u){
             const r=4+rand()*5;
             const h=Math.min(r*2.73,(cliff?10:6)+(7+11*rand())*rockband);
             p.y-=r*.58;
-            b.place('cape',p,r,h+.63*r,r*1.13,rand()<.43?0xe2d9c1:0xc3b4a8,0,0,m);
+            // The last ridge is bare karst. Lower only the distant unanchored
+            // outcrops to open the view across the S bend from the climb.
+            const lip=T.MathUtils.smoothstep(m,s.meta-72,s.meta-32);
+            const opening=T.MathUtils.smoothstep(m,s.meta-47,s.meta-19)*
+              (1-T.MathUtils.smoothstep(m,s.meta+31,s.meta+58));
+            const top=T.MathUtils.lerp(h+.63*r,(.67-.24*opening)*r+.42,lip);
+            b.place('cape',p,r,top,r*1.13,rand()<.43?0xe2d9c1:0xc3b4a8,0,0,m);
           }
         }
         if(rand()<(pinewood?.74:cliff?.068:.29)){
           const gap=4.1+rand()**1.3*(pinewood?20:13),p=sample(gap);
           if(p){
             const k=(.74+.68*rand())*(pinewood?1.28:1);
-            plant(b,'pine',p,k,rand()<.41?0xc2dbbc:0xffebb7,m,gap<11);
+            const exposed=m>s.meta-36&&gap>=11;
+            const tint=rand()<.41?0xc2dbbc:0xffebb7;
+            plant(b,'pine',p,k,tint,m,gap<11,1,exposed?[k*.59,k*.41,m]:null);
           }
         }
       }

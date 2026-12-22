@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PRL · Taller por piezas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101115;color:#f6f7fa;font:15px system-ui}main{max-width:640px;margin:auto;padding:24px 12px}header,section,label{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:30px;letter-spacing:-1px;margin:6px 0 16px}small,label,p{color:#b8bdcc;font-size:13px}b{color:#ffc34b;font-size:12px;letter-spacing:1.6px}button{font:inherit;font-weight:650;cursor:pointer;background:#23252d;color:inherit;border:1px solid #373943;border-radius:11px;min-height:44px;padding:8px}button[aria-pressed=true]{background:#ffc34b;color:#151618;border-color:#ffc34b}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}nav button{font-size:clamp(11px,3vw,15px);padding:3px}article{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}article button{text-align:left;padding:13px;min-height:75px}article small{display:block;margin-top:5px;font-weight:400}article [aria-pressed=true] small{color:#4d3610}aside{padding:16px;background:#1a1b22;border-radius:14px;border:1px solid #34353d}h2{margin:0 0 12px;font-size:21px}section{flex-wrap:wrap;justify-content:start}aside button{font-size:13px;flex:auto}footer{margin-top:24px}input{accent-color:#ffc34b;width:18px;height:18px}label{justify-content:start}p{line-height:1.5}em{font-style:normal;color:#81d9d4}
+</style><main><header><b>PRL　/　TALLER</b><small>Maqueta de navegación</small></header><h1>Silver S15</h1><nav></nav><article></article><aside></aside><footer><label><input type="checkbox" id="night">Simular acceso al taller nocturno</label><p>Ejemplo de progresión. Solo cambian las opciones disponibles en esta maqueta. No modifica tu coche ni consume CR.</p></footer></main>
+<script>
+const groups={
+'Mecánica':{'Motor':['Nivel'],'Turbo':['Modelo'],'Transmisión':['Nivel'],'Diferencial':['Nivel'],'Suspensión':['Nivel'],'Escape':['Modelo','Llamarada*'],'Nitro':['Carga'],'Chasis':['Antivuelco','Aligeramiento']},
+'Ruedas':{'Neumáticos':['Compuesto','Rótulo','Texto'],'Llantas':['Diseño','Color','Tamaño','Efectos*'],'Frenos':['Discos','Color de pinza']},
+'Carrocería':{'Kit completo':['Modelo','Diseños del kit'],'Alerón':['Modelo'],'Capó':['Modelo'],'Cristales':['Tinte','Opacidad'],'Parabrisas':['Texto','Emblema','Colores'],'Matrícula':['Placa','Texto']},
+'Estilo':{'Pintura':['Base','Detalles','Acabado','Exóticos*'],'Vinilos':['Pegatinas','Libreas','Nocturnos*'],'Luces':['Faros','Luz de freno','Neones*'],'PRL-ART':['SUPABULLISH','Killa33']}}
+const q=s=>document.querySelector(s),night=q('#night')
+let area='Ruedas',piece='Frenos',choice='Discos'
+const labels={'Discos':'Serie · Ventilados · Perforados · Carbonocerámicos','Color de pinza':'Propuesta · Elegir color sin cambiar los discos ni sus prestaciones.','Neones*':'Vista nocturna del coche con el neón encendido.','Modelo':'Vista de la pieza montada y comparación con la actual.','Diseños del kit':'Mi pintura · Sol rojo · Marea','Compuesto':'Serie · Lluvia · Slick · Offroad','Nivel':'Serie · Mejoras compatibles con este coche','Exóticos*':'Iridiscente · Holográfico','Efectos*':'Aro LED · Spinners','Llamarada*':'Color de la llamarada del escape.'}
+function buttons(el,list,active,select,desc){
+ const node=q(el);node.replaceChildren()
+ for(const name of list){
+ const b=document.createElement('button');b.textContent=name.replace('*','')+(name.endsWith('*')&&!night.checked?' ☾':'')
+ b.setAttribute('aria-pressed',name===active);b.onclick=()=>{select(name);draw()}
+ if(desc){const s=document.createElement('small');s.textContent=desc(name);b.append(s)}
+ node.append(b)
+ }}
+function openPiece(n){piece=n;choice=groups[area][n][0]}
+function draw(){
+ buttons('nav',Object.keys(groups),area,n=>{area=n;openPiece(Object.keys(groups[n])[0])})
+ buttons('article',Object.keys(groups[area]),piece,openPiece,n=>groups[area][n].join(' · ').replaceAll('*',night.checked?'':' ☾'))
+ q('aside').innerHTML='<h2>'+piece+'</h2><section></section><p></p>'
+ buttons('section',groups[area][piece],choice,n=>choice=n)
+ q('aside p').textContent=choice.endsWith('*')&&!night.checked?'☾ Disponible al acceder al taller nocturno. Activa la simulación para probarlo.':labels[choice]||'Vista previa de '+choice.toLowerCase().replace('*','')+' en el Silver S15.'
+}
+night.onchange=draw;draw()
+</script></html>

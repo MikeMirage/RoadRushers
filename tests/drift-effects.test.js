@@ -127,3 +127,62 @@ test('the fast sand spray follows distance at any frame rate without shortening 
   assert.equal(fast.contactIndex,0);
   assert.equal(run(8,60).contactIndex,0);
 });
+
+test('old tyre prints keep their sand, snow or asphalt treatment through surface changes',()=>{
+  const fx=new DriftEffects(new Scene(),new Texture());
+  const d={x:0,y:0,z:0,heading:0,speed:18,grounded:true,slip:.5};
+  const move=(surface,config)=>{
+    for(let i=0;i<3;i++){
+      d.z+=.3;
+      fx.update(1/60,d,true,surface,config);
+    }
+  };
+  const prints=fx.trailGeometry.attributes.aPrint;
+  move('sand',{brasil:'costa'});
+  const sand=prints.array.slice(0,fx.trailIndex*6*prints.itemSize);
+  assert.ok(sand.length>0&&prints.getY(0)===1);
+  move('asphalt',{brasil:'costa'});
+  const road=(fx.trailIndex-1)*6;
+  assert.notEqual(prints.getX(road),prints.getX(0));
+  assert.ok(prints.getZ(road)<prints.getZ(0));
+  move('track',{id:'world-norway'});
+  assert.equal(prints.getW((fx.trailIndex-1)*6),1);
+  assert.equal(prints.getW(road),0);
+  assert.deepEqual(prints.array.slice(0,sand.length),sand);
+  assert.equal(prints.array.byteLength,prints.count*4);
+});
+
+test('a rollover, rescue or pose discontinuity cannot bridge two tyre paths with smoke or marks',()=>{
+  for(const gap of [{respawned:true},{rollover:{gap:1}},{sink:{}},{offStage:true},{z:2.9},{z:80}]){
+    const fx=new DriftEffects(new Scene(),new Texture());
+    const d={x:0,y:0,z:0,heading:0,speed:17,grounded:true,slip:.41};
+    const move=p=>fx.update(.025,{...d,...p},true,'asphalt');
+    move({});move({z:.42});
+    const marks=fx.trailIndex,puffs=fx.smokeIndex;
+    assert.ok(marks===2&&puffs>0);
+    move({z:.84,...gap});
+    assert.equal(fx.trailIndex,marks);
+    assert.equal(fx.smokeIndex,puffs);
+    const z=gap.z??.84;
+    move({z:z+.42});move({z:z+.84});
+    assert.ok(fx.trailIndex>marks&&fx.smokeIndex>puffs);
+  }
+});
+
+test('engine smoke responds to the crosswind at 30 and 120 Hz, ballistic sparks stay independent',()=>{
+  const run=(wind,fps)=>{
+    const fx=new DriftEffects(new Scene(),new Texture());
+    fx.windX=wind;fx.windZ=0;
+    for(const [i,p] of fx.particles.slice(0,2).entries()){
+      Object.assign(p,{life:1,duration:1,cloud:!i,fume:!i,gravity:i?17:0,vx:0,vy:1,vz:0,size:1,opacity:1});
+    }
+    fx.activeCount=2;
+    for(let i=0;i<fps*.5;i++)fx.update(1/fps,{x:0,y:0,z:0,speed:0,heading:0},true,'asphalt');
+    return fx.positions;
+  };
+  const a=run(4,30),b=run(4,120),c=run(-4,30);
+  assert.ok(a[0]>.4&&Math.abs(a[0]+c[0])<1e-5);
+  assert.ok(Math.abs(a[0]-b[0])<1e-5);
+  assert.equal(a[3],0);
+  assert.equal(c[3],0);
+});

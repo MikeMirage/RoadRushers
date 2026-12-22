@@ -94,7 +94,7 @@ test('a lateral cliff departure preserves spin during free fall and a steep clim
   }
   assert.ok(air>1&&max>Math.PI*.65)
   assert.ok(car.respawned&&Math.abs(car.y-y)<1)
-  assert.equal(car.rally.penaltyTotal,3)
+  assert.equal(car.reviveLeft,1)
   // Beyond this patch the roadside rocks can stop the car before tyre grip matters.
   startAtlasSection(c,car,laps,atlasPracticeSection(c,'ladera'))
   const start=car.y

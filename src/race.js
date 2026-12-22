@@ -76,14 +76,21 @@ function pushCar(car,body,nx,nz,arm,impulse){
   car.contactSlip=Math.max(car.contactSlip||0,clamp((side+Math.abs(yaw)*.65-.3)/3.25,0,1));
 }
 
+// Clear both references on actual separation, including a change of bridge deck.
+function separatePair(a,b){
+  if(!a.reviveOverlaps?.has(b))return;
+  a.reviveOverlaps.delete(b);
+  b.reviveOverlaps.delete(a);
+}
+
 /** Inelastic capsule contacts: no added bounce, and no contacts between bridge decks. */
 export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
     const a=racers[i].drive,b=racers[j].drive;
-    if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4)continue;
+    if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||Math.abs(a.y-b.y)>1.4){separatePair(a,b);continue;}
     if(racers[i].finishTime!=null||racers[j].finishTime!=null)continue;
-    if(a.rally?.penaltyLeft||b.rally?.penaltyLeft||a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll||a.rally?.respawn||b.rally?.respawn)continue;
+    if(a.rally?.sink||b.rally?.sink||a.rally?.roll||b.rally?.roll){separatePair(a,b);continue;}
     const p=capsule(a),q=capsule(b),rx=p.x-q.x,rz=p.z-q.z;
     const aa=p.dx*p.dx+p.dz*p.dz,ee=q.dx*q.dx+q.dz*q.dz,bb=p.dx*q.dx+p.dz*q.dz,cc=p.dx*rx+p.dz*rz,ff=q.dx*rx+q.dz*rz;
     const denom=aa*ee-bb*bb;let s=denom>1e-8?clamp((bb*ff-cc*ee)/denom,0,1):0,t=(bb*s+ff)/ee;
@@ -95,7 +102,15 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
     }
     if(t<0){t=0;s=clamp(-cc/aa,0,1);}else if(t>1){t=1;s=clamp((bb-cc)/aa,0,1);}
     let dx=p.x+p.dx*s-q.x-q.dx*t,dz=p.z+p.dz*s-q.z-q.dz*t,distance=Math.hypot(dx,dz);
-    if(distance>=p.radius+q.radius)continue;
+    if(distance>=p.radius+q.radius){separatePair(a,b);continue;}
+    // Only the two cars still intersecting keep their pass-through. A third
+    // car can collide with either of them as soon as the second is over.
+    if(a.reviveOverlaps?.has(b))continue;
+    if(a.reviveLeft>0||b.reviveLeft>0||a.reviveEndsNow||b.reviveEndsNow){
+      (a.reviveOverlaps??=new Set()).add(b);
+      (b.reviveOverlaps??=new Set()).add(a);
+      continue;
+    }
     if(distance<1e-6){dx=a.x-b.x;dz=a.z-b.z;distance=Math.hypot(dx,dz);if(distance<1e-6){dx=a.road.nx;dz=a.road.nz;distance=1;}}
     const nx=dx/distance,nz=dz/distance,penetration=p.radius+q.radius-Math.hypot(p.x+p.dx*s-q.x-q.dx*t,p.z+p.dz*s-q.z-q.dz*t);
     const correction=Math.min(.18,Math.max(0,penetration-.008)*.38);
@@ -141,6 +156,7 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
 function clearFinish(r,circuit,elapsed){
   if(r.livePose?.offStage)return;
   const p=r.livePose??={...r.drive.interpolated(1)};
+  p.reviveLeft=0;p.reviveHidden=false;
   const start=r.runout??={x:p.x,y:p.y,z:p.z,heading:p.heading,
     lane:r.drive.road.offset||0,end:circuit.at(1,r.drive.road.offset||0),speed:clamp(p.speed,9,65)};
   const t=Math.max(0,elapsed-r.finishTime);

@@ -1,6 +1,8 @@
+import {reviveHidden} from './rally-stage.js';
+
 // Replay data is presentation-only. No saved scores, controller input,
 // or mutable references to the physics body are played back.
-const fields=['forestTime','damageTime','damageTravel','x','y','z','vx','vy','vz','groundY','pitch','roll','speed','steeringAngle',
+const fields=['reviveLeft','forestTime','damageTime','damageTravel','x','y','z','vx','vy','vz','groundY','pitch','roll','speed','steeringAngle',
   'wheelFL','wheelFR','wheelRL','wheelRR',
   'bodyRoll','bodyPitch','heave','brake','slip','steer','airTime','landing','impact'];
 const trim=x=>Math.atan2(Math.sin(x),Math.cos(x));
@@ -21,10 +23,16 @@ function snapshot(drive){
 function interpolate(a,b,u){
   // Cut on a rescue. Travelling through the mountain would create false
   // tyre marks, damage and camera motion on the way back to the road.
-  if(a.offStage||b?.offStage||!b||a===b||u<=0||a.recovering!==b.recovering||
-    Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>5)return {...a};
-  const pose={...a,heading:a.heading+trim(b.heading-a.heading)*u};
+  const pose={...a};
+  if(a.offStage||b?.offStage||!b||a===b||u<=0||a.recovering!==b.recovering||b.reviveLeft>a.reviveLeft||
+    Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)>5){
+    pose.reviveHidden=!a.offStage&&reviveHidden(a.reviveLeft);
+    return pose;
+  }
+  pose.heading=a.heading+trim(b.heading-a.heading)*u;
   for(const key of fields)if(Number.isFinite(a[key])&&Number.isFinite(b[key]))pose[key]=mix(a[key],b[key],u);
+  // Respect the current accessibility setting, even on a previously recorded lap.
+  pose.reviveHidden=reviveHidden(pose.reviveLeft);
   const s=a.rollover,t=b.rollover;
   if(s&&t){
     const roll={...s,angle:mix(s.angle,t.angle,u),gap:mix(s.gap,t.gap,u)};

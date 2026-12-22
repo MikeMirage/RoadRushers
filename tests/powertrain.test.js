@@ -61,7 +61,7 @@ test('all factory models can clear 100 km/h and finish the oasis on normal pace'
     }
     assert.ok(top*3.6>100,v.name);
     assert.equal(timer.lap,2,v.name);
-    assert.equal(car.rally.penaltyTotal,0,v.name);
+    assert.equal(car.recoveries,0,v.name);
   }
 });
 
