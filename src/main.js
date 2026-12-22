@@ -128,7 +128,7 @@ import './garage-shop.css';
 import './garage-foil.js';
 import './paddock.css';
 import {playOpening} from './pack-opening.js';
-import {practiceMenu,selectPractice,practiceTrial,renderPractice} from './free-practice.js';
+import {practiceMenu,selectPractice,practiceTrial,renderPractice,PracticeTimes} from './free-practice.js';
 import {paddock,positionPass,seasonReceipt,turboPreview} from './paddock-ui.js';
 import {collect,collectSeason,buyPack,openCardPack} from './season.js';
 import { renderStudioPanel } from './vehicle-collection-ui.js';
@@ -766,6 +766,7 @@ let lastGarageVehicle=null,shop=null;
 function workshopCar(){
   return [lastGarageVehicle,playgroundOptions.vehicleId].find(id=>id&&league.owns(id))||defaultDriverCar();
 }
+const practiceTimes=new PracticeTimes(storage);
 const resultRecords=new RaceRecords(storage);
 const ghostRecords=new GhostRecords(storage);
 const timeAttackProgress=new TimeAttackProgress(storage),timeAttackCaptures=new TimeAttackCaptureStore(storage),timeAttackContexts=new Map();
@@ -1384,7 +1385,7 @@ function refreshPlayground(){
     const dev=journeyView==='developer',pad=dev||['free','daily','pass','store'].includes(journeyView);
     hub.innerHTML=dev?`<section id="playground-form" class="journey-home" data-journey-content data-journey-view="developer">
       ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry,devStudies)}</section>`
-      :journeyView==='free'?renderPractice(league,freeMenu,ready)
+      :journeyView==='free'?renderPractice(league,freeMenu,ready,practiceTimes)
       :pad?paddock(league,journeyView,workshopCar()):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
       : renderJourneyHub({club,flat:world?.flat,events:TIME_ATTACK_EVENTS,selectedId:selectedTimeAttackId,records,journey,view:journeyView,touchMode:preferences.touchMode,paintId,paintSaved,ready,saveAvailable:timeAttackProgress.saveAvailable});
@@ -2321,6 +2322,7 @@ async function showTimingResults(complete){
   if(complete&&film)film.play('arrival',award,activeReport);else award();
 }
 function finish(lap){
+  if(developerRun?.freePractice&&!testingWithAI&&!practiceSection&&!race&&!timeAttackEventId)practiceTimes.finish(developerRun,lap);
   if(race||timeAttackEventId||circuit.config.pointToPoint||leagueAttempt?.mode==='practice'||film&&!developerRun)audio.finishRace(race);
   if(timeAttackEventId){finishTimeAttack(lap);return;}
   if(ghostChallenge){

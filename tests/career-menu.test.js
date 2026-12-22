@@ -6,7 +6,7 @@ import {garageClasses,garageClass} from '../src/garage-order.js';
 import {showroomMake} from '../src/showroom-marques.js';
 import {playgroundTracks} from '../src/playground.js';
 import {playerCourses} from '../src/course-roster.js';
-import {practiceCars,practiceMakes,practiceMenu,practiceTrial,selectPractice,renderPractice} from '../src/free-practice.js';
+import {PracticeTimes,practiceCars,practiceMakes,practiceMenu,practiceTrial,selectPractice,renderPractice} from '../src/free-practice.js';
 import {League} from '../src/league.js';
 import {renderJourneyNavigation} from '../src/time-attack-journey-ui.js';
 import {renderDriverHome} from '../src/driver-home.js';
@@ -125,13 +125,13 @@ test('Copa and jungle posters retain live labels and the PRL signature',()=>{
   league.state.run={eventId:'club',stage:1,vehicleId:'coda'};
   const home=renderDriverHome(league,{completedCount:1});
   assert.match(home,/courses\/sweden-mill.webp/);
-  assert.match(home,/raptor-0-meta\.webp/);
+  assert.match(home,/raptor-0\.webp/);
   assert.match(home,/poster-brand/);
   for(const id of ['brasil-lama','brasil-quedas','world-sahara']){
     const html=renderPractice(league,practiceMenu('fairwind',id),true);
     assets(html);
     assert.ok(html.includes('courses/'+id+'.webp'));
-    assert.match(html,/s15-0-meta\.webp/);
+    assert.match(html,/s15-0\.webp/);
     assert.doesNotMatch(html,/club\/(libre|copa)\.webp/);
     assert.match(html,/poster-brand/);
     assert.match(html,/data-practice="start"/);
@@ -147,4 +147,38 @@ test('Libre keeps its mode name on GP circuits and shows the selected route and 
     assert.ok(html.includes('<dd>'+info+'</dd>'));
     assert.equal((html.match(/<dt>/g)||[]).length,4);
   }
+});
+
+test('Libre retains the PB score and most recent lap of each other car across sessions',()=>{
+  const entries=new Map(),storage={getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v)};
+  const times=new PracticeTimes(storage);
+  const run=id=>practiceTrial(practiceMenu(id,'brasil-lama'),'chase-high');
+  const first=run('spyder'),track=first.settings.track;
+  times.finish(first,41.23);
+  times.finish({...first,practiceScore:100},44);
+  times.finish(run('p1'),46);
+  times.finish(run('fairwind'),47);
+  times.finish(run('p1'),49);
+  times.finish(run('coda'),45);
+  const loaded=new PracticeTimes(storage);
+  assert.deepEqual(loaded.board(track).best,{id:'spyder',time:41.23,score:first.practiceScore});
+  assert.deepEqual(loaded.board(track).others.map(e=>e.time),[45,49,47]);
+  loaded.finish(run('fairwind'),39);
+  assert.deepEqual(times.board(track).others.map(e=>e.time),[45,49,44]);
+  assert.equal(times.board({id:'brasil-quedas'}).best,null);
+  const html=renderPractice(new League(null),practiceMenu('coda','brasil-lama'),true,times);
+  assert.match(html,/Tu récord/);
+  assert.match(html,/0:39.00/);
+  assert.match(html,/Últimos tiempos/);
+});
+test('Libre ignores invalid laps and developer runs, and works without storage on point-to-point tracks',()=>{
+  const trial=practiceTrial(practiceMenu('coda','mallorca-formentor'),'chase-high');
+  const history=new PracticeTimes({getItem:()=>'{',setItem(){throw Error('quota')}});
+  const track=trial.settings.track;
+  history.finish({...trial,freePractice:false},20);
+  for(const time of [0,null,NaN,-1,Infinity])history.finish(trial,time);
+  assert.equal(history.board(track).best,null);
+  history.finish(trial,150);
+  assert.equal(history.board(track).best.time,150);
+  assert.deepEqual(history.board(track).others,[]);
 });

@@ -12,6 +12,13 @@ export function circuitPreview(track,{adaptive=false}={}){
 
 import {SURFACES,WEATHER} from './config.js';
 
+// Labels remain available to screen readers even when the row is icon-only.
+const specIcons=[
+  '<path d="M5 18h13a4 4 0 0 0 0-8H7a3 3 0 0 1 0-6h10"/><circle cx="19" cy="4" r="2"/><circle cx="4" cy="18" r="2"/>',
+  '<path d="M3 20 8 4h8l5 16M12 5v3m0 4v2m0 4v2"/>',
+  '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  '<path d="M7 11a5 5 0 1 1 9-3M5 4 4 3m7-1v1M2 9h2m14-5 1-1M7 20a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7Z"/>'
+];
 const posterMaps=new WeakMap();
 export function racePosterInfo(track){
   if(!posterMaps.has(track))posterMaps.set(track,circuitPreview(track,{adaptive:true}));
@@ -25,5 +32,5 @@ export function racePosterInfo(track){
   const weather=track.weather==='sunset'?'Despejado':WEATHER[track.weather]?.name??'Variable';
   const data=[['Longitud',map.length+' km'],['Firme',surface],['Hora',time],['Clima',weather]];
   return `<div class="poster-route" aria-hidden="true">${map.svg}</div>
-    <dl class="poster-specs" aria-label="Condiciones de salida">${data.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+    <dl class="poster-specs" aria-label="Condiciones de salida">${data.map(([k,v],i)=>`<div><dt><span>${k}</span><svg aria-hidden="true" viewBox="0 0 24 24">${specIcons[i]}</svg></dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }

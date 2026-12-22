@@ -1,10 +1,14 @@
+import {fingerprint,validTime} from './results.js';
+import {formatTime} from './physics.js';
+import {carBand,scoreLabel} from './car-progression.js';
+import {garageScore} from './vehicle-regulations.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {VEHICLES} from './game-catalog.js';
 import {garageClass,garageClasses,garageClassLabel} from './garage-order.js';
 import {showroomMake,marques} from './showroom-marques.js';
 import {playgroundTracks,resolvePlayground} from './playground.js';
 import {circuitPreview,racePosterInfo} from './circuit-preview.js';
-import {driverHeader} from './driver-home.js';
+import {driverHeader,posterBand} from './driver-home.js';
 import {clubIcon} from './club-ui.js';
 
 const base=(import.meta.env?.BASE_URL??'/')+'assets/prl/';
@@ -87,7 +91,7 @@ export function practiceTrial(menu,camera){
   const p=resolvePlayground({mode:'practice',vehicleId,trackId,camera,carCategory:'any',width:'original',
     weather:'track',surface:'track',interaction:'ghost',laps:1},[track]);
   if(p.error||p.settings.vehicle.id!==vehicleId||p.settings.track.id!==trackId)return null;
-  return {settings:p.settings,title:track.name,freePractice:true};
+  return {settings:p.settings,title:track.name,freePractice:true,practiceScore:garageScore(null,p.settings.vehicle)};
 }
 
 function shot(v){
@@ -110,17 +114,18 @@ function preview(t){
   if(!previews.has(t))previews.set(t,circuitPreview(t));
   return previews.get(t);
 }
-function grid(menu,ready){
+function grid(menu,ready,history){
   const v=vehicle(menu.vehicleId),m=brand(v),track=menu.tracks.find(t=>t.id===menu.trackId);
   const place=venue(track);
   return `<div class="free-cover">
       ${scene(track)}
       <h1><i class="poster-brand" aria-label="PRL" role="img"></i><b>Carrera Libre</b></h1>
-      <img class="free-car" src="${esc(workshopThumb(v.id,'meta'))}" alt="">${racePosterInfo(track)}
+      <img class="free-car" src="${esc(workshopThumb(v.id))}" alt="">${posterBand(v,null)}${racePosterInfo(track)}
     </div>
     ${ribbon('category',garageClassLabel(garageClass(v))+' · '+m.name,v.modelName,insignia(m))}
     ${ribbon('location',place.name,shortTitle(track),badge(place))}
     <button class="pilot-launch" type="button" data-practice="start" ${ready?'':'disabled'}>${ready?'Entrenar':'Preparando…'} ${clubIcon('arrow-right')}</button>
+    ${practiceResults(track,history)}
     <p>Todos los coches disponibles · Sin coste ni premios</p>`;
 }
 function picker(menu){
@@ -156,7 +161,54 @@ function picker(menu){
     <button type="button" data-practice="cancel" aria-label="Cancelar selección">${clubIcon('x')}</button></div>
     <div class="free-options" data-step="${step}">${items.join('')}</div>`;
 }
-export function renderPractice(league,menu,ready){
+export function renderPractice(league,menu,ready,history){
   return `<section id="playground-form" class="journey-home pilot-home" data-journey-content data-journey-view="free">
-    ${driverHeader(league)}<div class="free-pit">${menu.step==='ready'?grid(menu,ready):picker(menu)}</div></section>`;
+    ${driverHeader(league)}<div class="free-pit">${menu.step==='ready'?grid(menu,ready,history):picker(menu)}</div></section>`;
+}
+
+// Libre has stock performance, even when the displayed paint comes from the garage.
+const practiceKey=t=>'prl.libre.times.v1.'+t.id+(t.savedEditor?'.'+fingerprint([t.points,t.layout,t.width,t.zones]):'');
+const validEntry=e=>e&&vehicle(e.id)&&validTime(e.time)&&Number.isSafeInteger(e.score)&&e.score>=0&&e.score<10000;
+export class PracticeTimes{
+  constructor(storage){this.storage=storage;this.unsaved=new Map();}
+  read(track){
+    const key=practiceKey(track);
+    if(this.unsaved.has(key))return this.unsaved.get(key);
+    try{
+      const data=JSON.parse(this.storage?.getItem(key)||'null');
+      if(validEntry(data?.best)&&Array.isArray(data.recent))
+        return {best:data.best,recent:data.recent.slice(0,4).filter(validEntry)};
+    }catch{/* An invalid entry must not prevent starting a practice. */}
+    return {best:null,recent:[]};
+  }
+  finish(trial,time){
+    if(!trial?.freePractice||trial.settings?.mode!=='practice'||!validTime(time))return;
+    const {track,vehicle:v}=trial.settings;
+    const entry={id:v.id,time,score:trial.practiceScore};
+    if(!validEntry(entry))return;
+    const {best,recent}=this.read(track);
+    // Keep a fourth car so that taking the record never leaves a hole in the list.
+    const next={best:!best||time<best.time?entry:best,
+      recent:[entry,...recent.filter(e=>e.id!==entry.id)].slice(0,4)};
+    const key=practiceKey(track);
+    try{
+      if(this.storage){this.storage.setItem(key,JSON.stringify(next));this.unsaved.delete(key);return;}
+    }catch{/* Storage quota reached. Keep the results for this session. */}
+    this.unsaved.set(key,next);
+  }
+  board(track){
+    const {best,recent}=this.read(track);
+    return {best,others:recent.filter(e=>e.id!==best?.id).slice(0,3)};
+  }
+}
+
+function practiceResults(track,history){
+  const {best,others}=history?.board(track)??{};
+  if(!best)return '';
+  const row=e=>`<li><strong>${esc(vehicle(e.id).modelName)}</strong><span style="--band:${carBand(e.score).color}">${scoreLabel(e.score)}</span><b>${formatTime(e.time)}</b></li>`;
+  return `<section class="free-times" aria-label="Tus tiempos">
+    <h2>Tu récord</h2><ol>${row(best)}</ol>
+    ${others.length?`<h2>Últimos tiempos · Otros coches</h2><ol>${others.map(row).join('')}</ol>`:''}
+    ${history.unsaved.has(practiceKey(track))?'<small>Solo en esta sesión</small>':''}
+  </section>`;
 }

@@ -118,14 +118,14 @@
 #playground-hub :is(.pilot-scene,.free-cover) h1{
  display:flex;align-items:center;gap:9px;color:white;text-shadow:0 2px 6px #000b
 }
-.poster-brand{flex:none;width:clamp(54px,16vw,84px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514)}
-#playground-hub .free-cover h1{top:4%;left:4%;margin:0;font-size:clamp(24px,7vw,34px);line-height:1}
+.poster-brand{flex:none;width:clamp(46px,14vw,72px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514)}
+#playground-hub .free-cover h1{top:4%;left:4%;margin:0;font-size:clamp(20px,5.9vw,29px);line-height:1}
 #playground-hub .pilot-mission .pilot-scene:has(.poster-route){
- height:clamp(246px,32dvh,340px);padding:10px 12px 64px
+ height:clamp(246px,32dvh,340px);padding:10px 12px 69px
 }
-#playground-hub .pilot-mission .pilot-scene:has(.poster-route) h1{font-size:clamp(21px,6.1vw,34px)!important;line-height:1.04}
+#playground-hub .pilot-mission .pilot-scene:has(.poster-route) h1{font-size:clamp(18px,5.2vw,29px)!important;line-height:1.04}
 #playground-hub .pilot-scene:has(.poster-route):after,.free-cover:has(.poster-route):after{
- background:linear-gradient(105deg,#071227ab,transparent 66%),linear-gradient(#03091888,transparent 29%,#13223c66 55%,#0a1427 88%)
+ background:linear-gradient(105deg,#071227dc,#07122733 75%),linear-gradient(#030918a6,#10223c44 26%,#122743a3 57%,#0a1427 86%)
 }
 .poster-route{position:absolute;inset:18% auto 24% 0;width:45%;color:white;pointer-events:none;filter:drop-shadow(0 2px 2px #000e) drop-shadow(0 0 7px #00418399)}
 .poster-route svg{width:100%;height:100%;display:block}
@@ -137,6 +137,33 @@
 #playground-hub .pilot-scene:has(.poster-route) .career-hero-car{width:57%;height:48%;top:17%;right:1%;object-position:center}
 .poster-specs{position:absolute;inset:auto 0 0;margin:0;padding:9px 2% 11px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;background:#070f1cbb;border-top:1px solid #ffffff36;text-align:center;color:#fff}
 .poster-specs div+div{border-left:1px solid #ffffff30}
-.poster-specs dt{font:800 9px/1.1 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9bcced}
+.poster-specs dt{display:grid;place-items:center;color:#a6d9fc}
+.poster-specs dt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.poster-specs dt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.free-cover::before,.pilot-scene:has(.poster-route)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:repeating-conic-gradient(#fff2 0 25%,transparent 0 50%) 0 0/24px 24px;
+ transform:skewX(-22deg) scale(1.3);mask-image:linear-gradient(90deg,black,transparent 42%,transparent 54%,#000b)
+}
+.poster-band{position:absolute;right:4%;top:5%;display:grid;place-items:center;width:39px;height:27px;
+ background:var(--band);color:#fff;font:italic 900 20px/1 'Barlow Condensed',sans-serif;
+ clip-path:polygon(15% 0,100% 0,85% 100%,0 100%);text-shadow:0 1px 3px #0009}
+.poster-band[aria-label="Clase S+"],.poster-band[aria-label="Clase B"]{color:#071325;text-shadow:none}
+.pilot-scene .poster-band{top:auto;bottom:69px}
+#playground-hub .pilot-mission .pilot-scene:has(.poster-route) h1{max-width:85%}
 .poster-specs dd{font:800 clamp(11px,3.2vw,15px)/1.15 'DM Sans',sans-serif;margin:4px 0 0;white-space:nowrap}
 @media(max-height:650px){.free-cover{min-height:235px}}
+
+.free-times{padding:10px 12px;border-radius:8px;background:linear-gradient(115deg,#182a43,#101a2d);font-variant-numeric:tabular-nums}
+#playground-hub .free-times h2{margin:0;color:#9cc1e6;font:800 10px/1.2 'DM Sans',sans-serif;letter-spacing:.07em;text-transform:uppercase}
+#playground-hub .free-times h2:first-child,.free-times ol:first-of-type b{color:#d8ff57}
+.free-times ol{list-style:none;padding:0;margin:0}
+.free-times ol+h2{border-top:1px solid #ffffff20;padding-top:9px!important;margin-top:6px!important}
+.free-times li{display:grid;grid-template-columns:1fr 54px 76px;align-items:center;gap:6px;min-height:30px}
+.free-times li strong{font:800 13px/1.2 'DM Sans',sans-serif;overflow-wrap:anywhere}
+.free-times li span{border-left:3px solid var(--band);padding-left:5px;font:800 12px/1.2 'DM Sans',sans-serif}
+.free-times li b{text-align:right;font:italic 800 19px/1 'Barlow Condensed',sans-serif}
+.free-times ol:first-of-type b{font-size:22px}
+@media(orientation:landscape) and (min-width:670px) and (max-height:600px){
+ .free-pit .free-times{grid-column:1/-1;grid-row:5}
+}
