@@ -297,8 +297,8 @@ export function studioCameraFrame(aspect,fov=36){
 
 /** One renderer shared by the home car, studio lineup and cached card images. */
 export class GarageView {
-  constructor(onSelect,readDust=()=>0,onWashSound,readSnow=()=>0,onToolSound) {
-    this.onSelect=onSelect;this.readDust=readDust;this.onWashSound=onWashSound;this.onToolSound=onToolSound;this.readSnow=readSnow;
+  constructor(onSelect,readDust=()=>0,onWashSound,readSnow=()=>0,onToolSound,readFine=()=>0) {
+    this.onSelect=onSelect;this.readDust=readDust;this.onWashSound=onWashSound;this.onToolSound=onToolSound;this.readSnow=readSnow;this.readFine=readFine;
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.68;
@@ -365,7 +365,7 @@ export class GarageView {
     this.selectedId=this.pageVehicles[0].id;this.positionLineup(true);
   }
   async ensureModel(id,quality='garage',refresh=false){
-    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality){current.setDust?.(this.readDust(id),this.readSnow(id));return true;}
+    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality){current.setDust?.(this.readDust(id),this.readSnow(id),this.readFine(id));return true;}
     const key=`${id}:${quality}`;if(this.pendingModels.has(key))return this.pendingModels.get(key);
     const version=this.pageVersion,request=Symbol(id);this.modelRequests.set(id,request);
     const promise=(async()=>{
@@ -373,7 +373,7 @@ export class GarageView {
       await preloadVehicles(vehicle,quality);
       if(this.pageVersion!==version||this.modelRequests.get(id)!==request)return false;
       const data=buildVehicle(vehicle,{quality,showPilot:quality==='garage',environment:this.scene.environment});
-      data.setDust?.(this.readDust(id),this.readSnow(id));
+      data.setDust?.(this.readDust(id),this.readSnow(id),this.readFine(id));
       studioLighting(data);
       const old=this.modelData.get(id);if(old)disposeVehicle(old);
       const group=data.group;group.userData.studioQuality=quality;group.userData.vehicleId=id;group.rotation.y=-.22;
@@ -524,7 +524,7 @@ export class GarageView {
     const id=this.selectedId,shown=this.modelData.get(id);
     if(!shown||this.mode!=='customize')return;
     const data=buildVehicle(shown.vehicle,{quality:'garage',showPilot:true,environment:this.scene.environment,previewKit:kit});
-    data.setDust?.(this.readDust(id),this.readSnow(id));
+    data.setDust?.(this.readDust(id),this.readSnow(id),this.readFine(id));
     studioLighting(data);
     const group=data.group;
     group.position.copy(shown.group.position);

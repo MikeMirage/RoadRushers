@@ -8,7 +8,7 @@ import { withWheelMotion } from '../studio/p2/wheel-motion.js';
 import { indexRallyParts } from './rally-car-damage.js';
 import { catalogSlot } from './catalog-slot.js';
 import { prepareWorkshopShine } from './workshop-shine.js';
-import { coatPane } from '../studio/p2/optics.js';
+import { coatPane,windowFilm } from '../studio/p2/optics.js';
 import { applyCarStyle } from '../studio/p2/anime.js';
 import { resolveWorkshopSkin, workshopSave } from './workshop-thumbs.js';
 import { loadCustomization, prepareVehicleWrap, wrapTexture } from './vehicle-customization.js';
@@ -116,7 +116,7 @@ function packFrame(frame,omit,solid,trim,damage) {
     const geometry=geometries.length===1?geometries[0]:mergeGeometries(geometries);
     if(geometries.length>1)geometries.forEach(g=>g.dispose());
     const node=new T.Mesh(geometry,material);
-    if(material.name==='Parasol')node.renderOrder=1;
+    if(material.name==='Parasol'||material.name==='Lámina solar')node.renderOrder=1;
     damage?.merged(node,geometries);
     node.name=material.name;node.castShadow=!material.transparent;node.receiveShadow=true;
     frame.add(node);
@@ -219,6 +219,7 @@ function finishes(model,car,colors,basePaint) {
   model.setCustomization=patch=>{
     const {texture,...values}=patch;
     Object.assign(cfg,values);
+    car.windowFilm.value=cfg.glass&&cfg.glass!=='#567681'&&cfg.glass!=='#91a0b7'?1:0;
     driverGlazing(model.driverGlass,car.cockpit?.bespoke,cfg);
     if(car.art){
       Object.assign(model.group.userData.customization,cfg);
@@ -227,8 +228,10 @@ function finishes(model,car,colors,basePaint) {
     if(caliper)caliper.color.set(cfg.caliperColor==='auto'?originalCaliper:cfg.caliperColor);
     const paint=m.paint;
     paint.color.set(cfg.color);m.secondary.color.set(cfg.secondary);
+    for(const panel of car.driverPaint??[])panel.color.copy(paint.color);
     m.rims.color.set(cfg.rimColor);m.glass.color.set(cfg.glass);
     m.glass.opacity=cfg.glassOpacity??1;
+    if(m.glass.transparent!==(m.glass.opacity<1))m.glass.needsUpdate=true;
     m.glass.transparent=m.glass.opacity<1;m.glass.depthWrite=!m.glass.transparent;
     m.glass.forceSinglePass=true;
     if('texture' in patch||'wrap' in patch){
@@ -304,6 +307,8 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const materials=setupMaterials(car,quality,environment);
   const dust=applyCarStyle(car,{garage,weathering:!rival});
   coatPane(car.materials.Cristal,car);
+  windowFilm(car.materials.Cristal,car);
+  if(glazing?.glass)windowFilm(glazing.glass,car);
   if(garage)prepareWorkshopShine(car);
   // An uploaded texture replaces the livery only. Preserve workshop lighting.
   const {onBeforeCompile,customProgramCacheKey}=materials.paint;
@@ -327,11 +332,12 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const model={
     vehicle,quality,kit,skin:car.skin,slot,serviceCar:car,group:root,bodyRig:body,materials,power,
     damageParts:damage?.parts,driverGlass:glazing?.glass,
-    setDust(value,snow=0){
+    setDust(value,snow=0,fine=0){
       if(!dust||rival)return;
       const total=T.MathUtils.clamp(value,0,1);
       car.powder.value=T.MathUtils.clamp(snow,0,total);
-      dust.value=total-car.powder.value;
+      car.fineDust.value=T.MathUtils.clamp(fine,0,total-car.powder.value);
+      dust.value=total-car.powder.value-car.fineDust.value;
     },
     visualScale:1,restBodyY:0,wheelRadius,wheels:wheels.map(w=>w.spin),
     frontWheels:wheels.filter(w=>w.front).map(w=>w.pivot),

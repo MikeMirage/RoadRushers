@@ -31,7 +31,7 @@ test('wash is local to the four mechanics, follows short and tall bodies and lea
     const bubbles=car.body.getObjectByName('Espuma sobre los paneles');
     assert.equal(bubbles.count,0);
     assert.equal(shader.uniforms.uDust.value,.9);
-    assert.ok(shader.fragmentShader.includes('material.clearcoat*=1.-.91*uDust'));
+    assert.ok(shader.fragmentShader.includes('material.clearcoat*=1.-.91*wear'));
     assert.equal(shader.uniforms.uWash,car.washTime);
     const frames=[];
     for(const t of [.3,1.51,2.23,3.12,3.78,4.52]){
@@ -100,4 +100,51 @@ test('closing or skipping an active wash restores the paint, removes all foam an
   assert.equal(car.body.getObjectByName('Espuma sobre los paneles'),undefined);
   assert.equal(shader.uniforms.uFit.value.y,0);
   model.dispose();
+});
+
+test('lacquers keep their purchased properties through dirt, snow and a skipped wash',()=>{
+  const vehicle=VEHICLES.find(v=>v.id==='fairwind');
+  for(const lacquer of [4,5,6]){
+    const model=buildVehicle(vehicle,{quality:'garage',previewKit:{lacquer}});
+    try{
+      const paint=model.materials.paint;
+      const props=()=>[paint.roughness,paint.metalness,paint.clearcoat,paint.clearcoatRoughness];
+      const clean=props(),shader={...ShaderLib.physical,uniforms:{}};
+      paint.onBeforeCompile(shader);
+      assert.equal(model.kit.lacquer,lacquer);
+      if(lacquer===4)assert.ok(paint.roughness>.85&&paint.clearcoat<.1);
+      if(lacquer===5)assert.ok(paint.roughness<.2&&paint.clearcoatRoughness<.1);
+      if(lacquer===6)assert.ok(paint.metalness>.6);
+      model.setDust(.8,.3,.25);
+      assert.equal(shader.uniforms.uDust.value,.25);
+      assert.equal(shader.uniforms.uFineDust.value,.25);
+      assert.equal(shader.uniforms.uSnow.value,.3);
+      const cycle=washCycle(model,.8);
+      cycle.step(2.8);
+      assert.ok(shader.uniforms.uDust.value>0&&shader.uniforms.uDust.value<.25);
+      assert.ok(shader.uniforms.uFineDust.value>0&&shader.uniforms.uFineDust.value<.25);
+      assert.equal(shader.uniforms.uFresh.value,0);
+      cycle.step(4.5);
+      assert.equal(shader.uniforms.uFresh.value,lacquer===4?0:1);
+      cycle.dispose();
+      assert.equal(shader.uniforms.uFresh.value+shader.uniforms.uFineDust.value,0);
+      assert.equal(shader.uniforms.uDust.value+shader.uniforms.uSnow.value,0);
+      assert.deepEqual(props(),clean);
+    }finally{model.dispose();}
+  }
+});
+
+test('changing window tint preserves independent glass opacity and returns to factory colour',()=>{
+  const {model,car}=bay('apex');
+  try{
+    const shader={...ShaderLib.standard,uniforms:{}};
+    model.materials.glass.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.uWindowFilm,car.windowFilm);
+    model.setCustomization({glass:'#f23786',glassOpacity:.4});
+    assert.equal(car.windowFilm.value,1);
+    assert.equal(model.materials.glass.color.getHex(),0xf23786);
+    model.setCustomization({glass:'#91a0b7'});
+    assert.equal(car.windowFilm.value,0);
+    assert.equal(model.materials.glass.opacity,.4);
+  }finally{model.dispose();}
 });

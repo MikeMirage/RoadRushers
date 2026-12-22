@@ -9,8 +9,9 @@ const v=(...a)=>new T.Vector3(...a);
 export function washCycle(model,dirt){
   const car=model.serviceCar,paint=model.materials.paint;
   const snow=car.powder?.value??0;
+  const fine=car.fineDust.value;
   const finish=model.customization?.finish;
-  const glossy=finish!=='matte'&&finish!=='satin'&&(
+  const glossy=car.kit.lacquer!==4&&finish!=='matte'&&finish!=='satin'&&(
     finish==='gloss'||paint.clearcoat>.2||paint.metalness>.32||paint.roughness<.36);
   const foam=soapBubbles(car);
   const sheen=glossy?fittingShine(car,true):null;
@@ -25,14 +26,16 @@ export function washCycle(model,dirt){
       time.value=t;foam.step(t);
       // The shader also removes dirt behind the moving rinse front.
       const remaining=1-ramp(t,1.45,3.95);
-      model.setDust(dirt*remaining,snow*remaining);
+      model.setDust(dirt*remaining,snow*remaining,fine*remaining);
+      // The final soft reflection fades before the mechanics leave.
+      car.fresh.value=glossy?ramp(t,3.98,4.35)*(1-ramp(t,4.64,5.22)):0;
       cycle.floor=dirt*(1-ramp(t,2.75,4.45));
       sheen?.step(t-4.12);
     },
     dispose(){
       if(closed)return;
       closed=true;
-      foam.dispose();sheen?.dispose();time.value=0;cycle.floor=0;model.setDust(0);
+      foam.dispose();sheen?.dispose();time.value=0;car.fresh.value=0;cycle.floor=0;model.setDust(0);
     }
   };
   cycle.step(0);

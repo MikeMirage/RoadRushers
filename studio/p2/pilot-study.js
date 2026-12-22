@@ -221,6 +221,8 @@ export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,
     const base=car.materials.Esmalte
     for(const panel of paint){
       panel.color.copy(base.color)
+      panel.roughness=base.roughness
+      panel.metalness=base.metalness
       panel.map=base.map
       panel.onBeforeCompile=base.onBeforeCompile
       panel.customProgramCacheKey=base.customProgramCacheKey

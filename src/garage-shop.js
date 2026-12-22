@@ -126,7 +126,6 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
   const flat=!garage.previewKit;
   const owned=()=>id===garage.selectedId&&league.owns(id);
   const tools=find('.bay-tools'),wash=find('.bay-wash');
-  let washRevision;
   function washStatus(){
     const dirt=dustLevel(league.state,id);
     wash.hidden=developer||!!mode||!owned();
@@ -134,19 +133,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     wash.querySelector('span').innerHTML=dirt?'Lavar<small>'+WASH_PRICE+' CR</small>':'Limpio';
     wash.setAttribute('aria-label',dirt?'Lavar por '+WASH_PRICE+' CR. Suciedad '+Math.ceil(dirt*100)+' %':'Coche limpio');
   }
-  wash.addEventListener('click',()=>{
-    if(busy||mode||!owned()||!dustLevel(league.state,id))return;
-    mode='wash';wash.hidden=true;
-    const s=league.state;
-    washRevision=s.revision;
-    const percent=Math.ceil(dustLevel(s,id)*100);
-    const short=WASH_PRICE-s.credits;
-    tray.innerHTML=header('Lavado','back','Volver al taller')+
-      '<div class="bay-note" role="status">'+esc(modelName(id))+' · '+percent+' % de suciedad</div>'+
-      '<div class="bay-actions">'+button('back','Cancelar')+
-      button('wash',short>0?'Faltan '+short+' CR':'Lavar · '+WASH_PRICE+' CR','bay-go',short>0)+'</div>';
-    tray.querySelector('[data-shop="back"]').focus({preventScroll:true});
-  },{signal:abort.signal});
+  wash.addEventListener('click',payWash,{signal:abort.signal});
   function washComplete(){
     if(abort.signal.aborted)return;
     overview();
@@ -169,17 +156,23 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     return true;
   }
   async function payWash(){
-    if(busy||mode!=='wash'||!owned())return;
+    if(busy||mode||developer||!owned())return;
     const dirt=dustLevel(league.state,id);
+    if(!dirt)return;
+    const short=WASH_PRICE-league.state.credits;
+    if(short>0)return notify('Faltan '+short+' CR');
+    const target=id;
     busy=true;
-    find('[data-shop=wash]').disabled=true;
+    wash.disabled=true;
     try{
-      await washCar(league,id,washRevision);
+      await washCar(league,target,league.state.revision);
     }catch(error){
-      find('.bay-note').textContent=error.message;
+      if(!abort.signal.aborted){washStatus();notify(error.message);}
       return;
     }finally{busy=false;}
-    saved(id);
+    if(abort.signal.aborted||target!==id)return;
+    wash.hidden=true;
+    saved(target);
     refreshWallet();
     // Payment is final even if WebGL is unavailable or the user skips.
     try{
@@ -715,7 +708,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(mode==='component'||mode==='custom')return openCategories(area,true);
     const previous=mode==='categories'?'upgrade':mode;
     overview();
-    (previous==='wash'?wash:find('[data-shop='+previous+']'))?.focus({preventScroll:true});
+    find('[data-shop='+previous+']')?.focus({preventScroll:true});
   }
   tray.addEventListener('click',e=>{
     const b=e.target.closest('button');
@@ -744,7 +737,6 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       case 'unlock':if(!goal.owned&&goal.actionable)progress(id);return;
       case 'upgrade':return upgrades();
       case 'earn':return earn(id,goal.owned);
-      case 'wash':return payWash();
       case 'skip-wash':if(mode==='washing')garage.finishService();return;
       case 'install':return install();
     }

@@ -14,7 +14,7 @@ export function styleFlags(name){
   return {cel:name!=='normal'&&name!=='rim',anime:name!=='normal'&&name!=='cel'}
 }
 
-export const celLayer=isGlass=>`
+export const celLayer=(isGlass,coat=0,wear='uDust')=>`
       if(uCel.x>0.){
         // Evaluate fake skylight in object space, independent of the turntable.
         // The roof catches a hot band, the rocker panels a blue reflected fill.
@@ -34,7 +34,8 @@ export const celLayer=isGlass=>`
         float broadBand=smoothstep(.39,.42,ribbon)*(1.-smoothstep(.55,.58,ribbon));
         float cut=(1.-smoothstep(.008,.029,abs(ribbon-.67)))*smoothstep(.04,.68,nShop.y+.29);
         vec3 skyColor=mix(vec3(.20,.34,.88),vec3(1.,.63,.44),smoothstep(.41,.86,height01));
-        vec3 panels=diffuseColor.rgb*toonLight+vec3(.003,.004,.018)+skyColor*(broadBand*.18+cut*.67);
+        float polish=(1.-.96*${wear})*${coat===4?'.035':coat===5?'2.1':coat===6?'1.35':'1.'};
+        vec3 panels=diffuseColor.rgb*toonLight+vec3(.003,.004,.018)+skyColor*(broadBand*.18+cut*.67)*polish;
         ${isGlass?`
           float band=reflection.y+reflection.x*.29;
           vec3 tint=vec3(.015,.023,.088)+diffuseColor.rgb*.23;
@@ -43,7 +44,7 @@ export const celLayer=isGlass=>`
             +skyColor*(.45*broadBand+.46*cut);
           panels=mix(panels,outgoingLight,uCrack*.62);
         `:`
-          panels+=pow(1.-abs(clamp(normal.z,-1.,1.)),4.)*vec3(.047,.046,.135);
+          panels+=pow(1.-abs(clamp(normal.z,-1.,1.)),4.)*vec3(.047,.046,.135)*polish;
           panels=mix(panels,outgoingLight,.21*uDust+.21*uDamage);
         `}
         outgoingLight=mix(outgoingLight,panels,uCel.x);
@@ -76,6 +77,27 @@ export const dustLayer=`
     float mud=smoothstep(.35,.94,uDust);
     vec3 earth=mix(vec3(.28,.182,.093),vec3(.095,.042,.015),mud)*(.48+.84*seed.y+.57*speck);
     outgoingLight=mix(outgoingLight,earth,clamp((.73*uDust+.27*sqrt(uDust))*grime,0.,.96));
+  }
+`
+
+const fineFilm=`
+  if(uFineDust>0.){
+    vec3 grainKey=fract(floor(vCar*194.)*.1031);
+    grainKey+=dot(grainKey,grainKey.zxy+33.33);
+    float dustGrain=fract((grainKey.x+grainKey.y)*grainKey.z);
+    float film=uFineDust*(.13+.14*max(0.,nShop.y)+.07*dustGrain);
+    outgoingLight=mix(outgoingLight,vec3(.17,.17,.176),film);
+  }
+`
+
+// A soft highlight on the existing paint pass. No screen bloom or extra target.
+const washGlint=`
+  if(uFresh>0.){
+    vec3 returnRay=reflect(-normalize(vViewPosition),normal);
+    float spread=abs(returnRay.y+.24*returnRay.x-.46);
+    float haze=exp(-6.*spread);
+    float light=smoothstep(.11,.52,dot(outgoingLight,vec3(.2126,.7152,.0722)));
+    outgoingLight+=uFresh*vec3(.70,.86,1.)*(.064*haze+.22*light+.10*light*haze);
   }
 `
 
@@ -200,10 +222,35 @@ function snowRunningGear(car){
 function specialFinish(coat,sticker){
   const pigment=[
     '',
-    'float f=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight=mix(outgoingLight,outgoingLight*.38+vec3(.18,.28,.33)*(1.+cos(7.*f+vec3(.6,3.8,2.1))),.74);',
-    'vec2 weave=vec2(vCar.x+vCar.z,vCar.y+.46*vCar.z)*88.; float thread=mod(dot(floor(weave),vec2(1.)),2.); outgoingLight=outgoingLight*.19+vec3(.028+.042*thread*(1.-smoothstep(.2,1.,length(fwidth(weave)))));',
-    'float phase=dot(normal,normalize(vViewPosition))*13.+vCar.y*8.+vCar.z*4.; outgoingLight=outgoingLight*.58+vec3(.27)*(1.+cos(phase+vec3(0.,2.094,4.189)));',
-    ''
+    `float f=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+    vec3 pearl=mix(vec3(.015,.74,.66),vec3(.76,.035,.92),smoothstep(.06,.68,f));
+    float sheen=.035+.205*smoothstep(.13,.74,f);
+    outgoingLight=outgoingLight*(1.-.48*sheen)+pearl*sheen;`,
+    `vec2 weave=vec2(vCar.x+.64*vCar.z,vCar.y+.76*vCar.z-.28*vCar.x)*22.;
+    float fade=1.-smoothstep(.46,1.15,max(fwidth(weave.x),fwidth(weave.y)));
+    vec2 cell=fract(weave)-.5;
+    float warp=step(2.,mod(dot(floor(weave),vec2(1.)),4.));
+    float thread=mix(cell.x,cell.y,warp);
+    float strand=1.-4.*thread*thread;
+    float fibre=.80+fade*(.36*(strand-.66)+.27*(warp-.5));
+    outgoingLight=outgoingLight*fibre+vec3(.022,.025,.032)*fade*warp*strand;`,
+    `float facing=dot(normal,normalize(vViewPosition));
+    float f=1.-clamp(abs(facing),0.,1.);
+    float phase=13.*facing+8.*vCar.y+4.*vCar.z;
+    vec3 spectrum=.5+.5*cos(phase+vec3(0.,2.094,4.189));
+    outgoingLight+=spectrum*spectrum*(.096+.046*f);`,
+    '',
+    `vec3 reflected=reflect(-normalize(vViewPosition),normal);
+    float line=abs(reflected.y+.24*reflected.x-.46);
+    outgoingLight+=vec3(.62,.79,1.)*(.46*(1.-smoothstep(.012,.036,line))+.22*(1.-smoothstep(.04,.22,line)));`,
+    `vec3 halfRay=normalize(vViewPosition);
+    float face=clamp(abs(dot(normal,halfRay)),0.,1.);
+    vec3 grain=floor(vCar*105.);
+    float flakes=fract(52.982*fract(dot(grain,vec3(.06711,.00583,.0217))));
+    float glint=smoothstep(.945,1.,flakes)*(1.-smoothstep(.85,2.,length(fwidth(vCar))*105.));
+    float lobe=pow(max(0.,dot(reflect(-halfRay,normal),normalize(vec3(-.25,.78,.56)))),8.);
+    outgoingLight=outgoingLight*(.68+.54*face)+mix(diffuseColor.rgb,vec3(.9,.95,1.),.52)*
+      (.48*lobe+.36*pow(1.-face,2.)+glint*(.08+.54*lobe));`
   ][coat]||''
   const mark=[
     '',
@@ -211,7 +258,13 @@ function specialFinish(coat,sticker){
     'float d=abs(p.x+.34*p.y); mask=step(.045,d)*step(d,.15)*step(abs(p.y),.31);',
     'mask=step(abs(p.x),.405)*step(abs(p.y),.162)*mod(dot(floor(p/.081),vec2(1.)),2.);'
   ][sticker]
-  return pigment+(mark?`
+  const finish=pigment?`
+    {
+    vec3 uncoated=outgoingLight;
+    ${pigment}
+    outgoingLight=mix(outgoingLight,uncoated,.97*wear);
+    }`:pigment
+  return finish+(mark?`
     if(abs(vCar.x)>.53){
       vec2 p=vec2(vCar.z*sign(vCar.x),vCar.y-uBodyH*.407);
       float mask=0.;
@@ -228,12 +281,15 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
   if(weathering)snowRunningGear(car)
   const angle=T.MathUtils.degToRad(animeDefaults.rimTurn)
   const uniforms={
+    uFineDust:car.fineDust={value:0},
     uBodyH:{value:car.opt.h},uDust:{value:0},uSnow:car.powder,
     uCel:{value:new T.Vector3(animeDefaults.celStrength*.01*(garage?1:.72),animeDefaults.vertical*.01,animeDefaults.bands)},
     uRimAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     uRimCold:{value:new T.Color(animeDefaults.rimBlue)},uRimWarm:{value:new T.Color(animeDefaults.rimPink)}
   }
+  if(rim)car.skyRim=uniforms.uRimWarm
   if(garage){
+    uniforms.uFresh=car.fresh={value:0}
     uniforms.uWash=car.washTime={value:0}
     uniforms.uWashBasis=car.washBasis={value:new T.Matrix4()}
   }
@@ -244,7 +300,11 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
     const paint=mat===m.Esmalte&&!car.art
     const coat=paint&&car.kit?.lacquer||0,sticker=paint&&car.kit?.sticker||0
     if(coat===4){mat.roughness=.91;mat.metalness=.025;if(mat.isMeshPhysicalMaterial)mat.clearcoat=.025}
-    if(coat&&coat!==4){mat.roughness=.23;mat.metalness=.41}
+    if(coat===5||coat===6){
+      mat.roughness=coat===5?.15:.29
+      mat.metalness=coat===5?.08:.68
+      if(mat.isMeshPhysicalMaterial)mat.clearcoatRoughness=coat===5?.09:.18
+    }else if(coat&&coat!==4){mat.roughness=.23;mat.metalness=.41}
     mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')+(frost?'-winter':'')+'-paint-'+coat+'-'+sticker
     mat.onBeforeCompile=function(shader,renderer){
       before.call(this,shader,renderer)
@@ -260,24 +320,28 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
       // already on the vehicle, without overwriting any material properties.
       if(!glass)shader.fragmentShader=shader.fragmentShader
         .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-          roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),.86*uDust);`)
+          float wear=${frost?'min(1.,uDust+uSnow+uFineDust)':'uDust'};
+          roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),.86*wear);`)
+        .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+          metalnessFactor*=1.-.94*wear;`)
         .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
           #ifdef USE_CLEARCOAT
-            material.clearcoat*=1.-.91*uDust;
+            material.clearcoat*=1.-.91*wear;
           #endif`)
       shader.fragmentShader=`
         varying vec3 vCar;
         uniform vec3 uCel, uRimWarm, uRimCold;
         uniform vec2 uRimAxis;
-        uniform float uBodyH,uDust;
+        uniform float uBodyH,uDust,uFineDust;
         ${frost?powderShader:''}
-        ${garage?'uniform float uWash; varying vec3 vWash;':''}
+        ${garage?'uniform float uWash,uFresh; varying vec3 vWash;':''}
       `+shader.fragmentShader.replace('#include <opaque_fragment>',`
         {
           const float uCrack=0., uDamage=0.;
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
-          ${cel?celLayer(glass):''}
+          ${cel?celLayer(glass,coat,glass?'0.':'wear'):''}
           ${specialFinish(coat,sticker)}
+          ${frost?fineFilm:''}
           ${glass?'':dustLayer}
           ${frost?`if(uSnow>0.){
             float h=vCar.y/max(uBodyH,.1);
@@ -285,7 +349,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
             float splatter=(1.-smoothstep(.22,.60,h))*smoothstep(.67,.94,packGrain(vCar.xz*37.+vCar.y*17.));
             outgoingLight=snowCoat(outgoingLight,vCar,.81*crust+.23*splatter,4.3,nShop.y);
           }`:''}
-          ${garage&&!glass?washLayer:''}
+          ${garage&&!glass?washLayer+washGlint:''}
           ${rim?trackRim:''}
         }
         #include <opaque_fragment>`)

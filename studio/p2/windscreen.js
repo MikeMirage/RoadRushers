@@ -34,6 +34,41 @@ export function visorText(kit){
   return [mode&1?pilot:'',mode&2?team:''].filter(Boolean).map(t=>t.toLocaleUpperCase('es'))
 }
 
+// Closed cars have two adjacent grids. Join their shared row so the real
+// glass, including its reflections and driver cutout, continues under the
+// shade. Roadsters already have a full pane and need only the overlay.
+function completePane(wind,strip){
+  if(!wind)return
+  const g=wind.geometry,h=strip.geometry
+  const p=g.attributes.position,q=h.attributes.position
+  const rows=h.attributes.uv
+  let width=0
+  while(width<rows.count&&rows.getY(width)===0)width++
+  const offset=p.count-width
+  if(!width||offset<0)return
+  for(let i=0;i<width;i++){
+    if(p.getX(offset+i)!==q.getX(i)||p.getY(offset+i)!==q.getY(i)||p.getZ(offset+i)!==q.getZ(i))return
+  }
+  const pos=new Float32Array((offset+q.count)*3)
+  pos.set(p.array);pos.set(q.array,offset*3)
+  const uv=new Float32Array((offset+q.count)*2)
+  const split=offset/(offset+q.count-width)
+  for(let i=0;i<offset;i++){
+    uv[2*i]=g.attributes.uv.getX(i)
+    uv[2*i+1]=split*g.attributes.uv.getY(i)
+  }
+  for(let i=0;i<q.count;i++){
+    uv[2*(offset+i)]=rows.getX(i)
+    uv[2*(offset+i)+1]=split+(1.-split)*rows.getY(i)
+  }
+  g.setAttribute('position',new T.BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.BufferAttribute(uv,2))
+  g.setIndex([...g.index.array,...Array.from(h.index.array,i=>offset+i)])
+  g.deleteAttribute('normal')
+  g.computeVertexNormals()
+  g.boundingBox=g.boundingSphere=null
+}
+
 // Reuse the curved glass UVs. Visera is also used by some sidelights and
 // small windows, so isolate only this mesh before the static batches merge.
 export function fitVisor(car,player=false){
@@ -42,41 +77,28 @@ export function fitVisor(car,player=false){
   const strip=car.body.getObjectByName('Banda solar')
   if(!strip)return
   const name=printed?'Parasol':'Lámina solar'
-  const m=new T.MeshStandardMaterial({name,color:visorColors.visorBand,roughness:.17,
-    metalness:.055,transparent:true,depthWrite:false,side:T.DoubleSide})
+  completePane(car.body.getObjectByName('Parabrisas'),strip)
+  // The pane provides all lighting. The film only attenuates what is behind
+  // it, fading to zero alpha at the bottom, even on a fully opaque pane.
+  const m=new T.MeshBasicMaterial({name,color:visorColors.visorBand,
+    transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
   m.forceSinglePass=true
   strip.material=car.materials[name]=m
-  // Some roadsters already have a full-height pane underneath the lettering.
-  const wind=car.body.getObjectByName('Parabrisas')
-  const overGlass=wind&&new T.Box3().setFromBufferAttribute(wind.geometry.attributes.position).max.y>
-    new T.Box3().setFromBufferAttribute(strip.geometry.attributes.position).max.y-.012
-  if(overGlass)strip.renderOrder=1
-  // The split windshield and its tint share the same exterior specular lobe.
-  // Read the active pane at draw time so Cine, parking and live tint edits agree.
-  const pane=()=>car.activeGlass??car.parkedGlass??car.materials.Cristal
-  m.customProgramCacheKey=()=>overGlass?'solar-overlay':'solar-laminate'
+  strip.renderOrder=1
+  m.customProgramCacheKey=()=>'solar-film'
   m.onBeforeCompile=shader=>{
-    shader.uniforms.uPaneOpacity={get value(){return pane().opacity}}
-    shader.uniforms.uPaneTint={get value(){return pane().color}}
     shader.vertexShader='varying float vBand;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvBand=uv.y;')
-    shader.fragmentShader='varying float vBand; uniform float uPaneOpacity; uniform vec3 uPaneTint;\n'+
-      shader.fragmentShader.replace('#include <map_fragment>',`
-        float ink=0.;
-        #ifdef USE_MAP
-          vec4 printColor=texture2D(map,vMapUv);
-          ink=smoothstep(.35,.98,printColor.a);
-          diffuseColor.rgb=printColor.rgb;
-        #endif
-        float edge=smoothstep(.0,.28,vBand);
-        float dye=edge*(.43+.46*smoothstep(.08,.81,vBand));
-        float density=${overGlass?'dye': 'mix(uPaneOpacity,1.,dye)'};
-        diffuseColor.a=mix(density,1.,ink);
-        diffuseColor.rgb=mix(uPaneTint,diffuseColor.rgb,max(ink,edge*.76+.22*dye));
-      `).replace('#include <opaque_fragment>',`
-        outgoingLight=mix(outgoingLight,diffuseColor.rgb,.84*ink);
-        #include <opaque_fragment>
-      `)
+    shader.fragmentShader='varying float vBand;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      float ink=0.;
+      #ifdef USE_MAP
+        vec4 printColor=texture2D(map,vMapUv);
+        ink=smoothstep(.35,.98,printColor.a);
+        diffuseColor.rgb=printColor.rgb;
+      #endif
+      float dye=.96*smoothstep(0.,.24,vBand);
+      diffuseColor.a=mix(dye,1.,ink);`)
   }
   if(!printed)return
   const {position:p,uv}=strip.geometry.attributes
@@ -99,8 +121,8 @@ export function paintVisor(c,aspect,lines,kit,laminated=false){
   const badge=visorBadge?Math.min(w*.16,w*.81/Math.max(3,aspect)):0
   if(badge){
     c.save()
-    c.translate(lines.length?w*.055:w/2-badge/2,h*.095)
-    c.scale(badge/100,h*.81/100)
+    c.translate(lines.length?w*.055:w/2-badge/2,h*.065)
+    c.scale(badge/100,h*.70/100)
     if(visorBadge==='team')paintTeam(c,currentTeam(),0,0,100)
     else{
       c.scale(100/32,100/32)
@@ -111,7 +133,7 @@ export function paintVisor(c,aspect,lines,kit,laminated=false){
   }
   if(!lines.length)return
   c.save()
-  c.translate((w+badge)/2,h*.46)
+  c.translate((w+badge)/2,h*.419)
   // Normalise each model's rake. Leave headroom for accented capitals.
   const size=100
   c.font='italic 800 '+size+'px Display, "Barlow Condensed", "Arial Narrow", sans-serif'
@@ -124,7 +146,7 @@ export function paintVisor(c,aspect,lines,kit,laminated=false){
   const run=widths.reduce((a,b)=>a+b,0)+gap
   const sx=Math.min((w*.85-badge)/run,w/Math.max(4,aspect)*.0094)
   const sy=Math.min(h*.0094,h*.81/(ascent+descent),sx*h*aspect*1.45/w)
-  c.scale(sx*.84,sy*.84)
+  c.scale(sx*.84,sy*.79)
   let x=-run/2
   c.fillStyle=visorInk
   c.fillText(lines[0],x,baseline)

@@ -3,7 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
 
 export const partLabels={
-  lacquer:['Original','Iridiscente','Carbono','Holográfico','Mate'],
+  lacquer:['Original','Iridiscente','Carbono','Holográfico','Mate','Brillante','Metálico'],
   sticker:['Sin pegatina','Rayo','Doble banda','Damero'],
   lensTint:['Original','Azul hielo','Ámbar','Fucsia','Lima'],
   stopLed:['Original','LED de carrera'],

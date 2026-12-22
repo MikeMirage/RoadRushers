@@ -228,6 +228,26 @@ export function installOptics(car){
   }
 }
 
+// Filter the reflected sky with the chosen glass colour, leaving the
+// narrow highlights neutral. Opacity still controls cabin visibility.
+export function windowFilm(mat,car){
+  const film=car.windowFilm??={value:0}
+  const before=mat.onBeforeCompile,key=mat.customProgramCacheKey()
+  mat.customProgramCacheKey=()=>key+'-window-film'
+  mat.onBeforeCompile=function(shader,renderer){
+    before.call(this,shader,renderer)
+    shader.uniforms.uWindowFilm=film
+    shader.fragmentShader='uniform float uWindowFilm;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if(uWindowFilm>0.){
+        float reflection=dot(outgoingLight,vec3(.21,.72,.07));
+        vec3 dye=diffuse;
+        vec3 filtered=outgoingLight*(.21+.53*dye)+dye*(.18+.36*reflection);
+        outgoingLight=mix(filtered,outgoingLight,.64*smoothstep(.42,1.3,reflection));
+      }
+      #include <opaque_fragment>`)
+  }
+}
+
 export function coatPane(mat,car,cracks=false){
   const prev=mat.onBeforeCompile,cache=mat.customProgramCacheKey()
   mat.customProgramCacheKey=()=>cache+'-laminated'

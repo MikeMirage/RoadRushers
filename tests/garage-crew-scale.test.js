@@ -13,7 +13,7 @@ test('background mechanics match the fitted service crew without moving their fe
   const view=Object.assign(Object.create(GarageView.prototype),{
     scene:new Scene(),mode:'customize',hangar:{suit:dress},
     displays:new Map(),models:new Map(),modelData:new Map(),
-    pendingModels:new Map(),modelRequests:new Map(),readDust:()=>0,readSnow:()=>0
+    pendingModels:new Map(),modelRequests:new Map(),readDust:()=>0,readSnow:()=>0,readFine:()=>0
   });
   const worldScale=o=>o.getWorldScale(new Vector3()).x;
   const close=(a,b,id)=>assert.ok(Math.abs(a-b)<1e-5,id+' '+a+' vs '+b);
