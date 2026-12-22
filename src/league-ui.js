@@ -356,7 +356,7 @@ function garage(league,favorites,folds) {
     <prl-foil-light>
       <svg width="0" height="0" aria-hidden="true"><defs>${foilDefs}</defs></svg>
     </prl-foil-light>${tag(s.owned.length+' / '+VEHICLES.length+' coches')}</div>
-    ${extras.length?`<div class="garage-drops"><small>Disponibles en Customizar</small>
+    ${extras.length?`<div class="garage-drops"><small>Disponibles en Mejoras</small>
       ${extras.map(k=>`<span data-pack-part="${k}">${packExtras[k]}</span>`).join('')}</div>`:''}
     <div class="pit-garage">
     <section>

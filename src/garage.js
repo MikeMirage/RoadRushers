@@ -574,7 +574,7 @@ export class GarageView {
     const model=this.modelData.get(this.selectedId),stage=this.host;
     const c=model?.serviceCar?.opt;
     if(!c||!stage||this.mode!=='customize')return;
-    const part=({rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'gearbox'})[key]||key;
+    const part=({caliperColor:'brakes',rimColor:'rims',plate:'plateStyle',label:'lettering',gears:'gearbox'})[key]||key;
     const view=this.section?.key===key?this.section.view:{
       differential:[125,9,1.56,[0,c.radius,c.rear]],
       gearbox:[66,12,1.56,[c.axle,.43,.27]],

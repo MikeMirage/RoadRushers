@@ -114,7 +114,7 @@ function store(league,vehicleId){
     </div>
     <h2>${modelName(vehicleId)}</h2><p class="gem-hint"><i class="lilac-gem"></i> Gana gemas en el Pass gratis para neones y llamaradas.</p>
     <div class="store-grid">
-      <button data-shop-link="parts"><span class="parts-preview">${['engine','gears','tires','suspension'].map((key,i)=>mechanicalArt(key,i)).join('')}</span><strong>Piezas</strong><small>Ver mejoras</small></button>
+      <button data-shop-link="parts"><span class="parts-preview">${['engine','gears','differential','suspension'].map((key,i)=>mechanicalArt(key,i)).join('')}</span><strong>Mejoras</strong><small>Abrir taller</small></button>
       <button data-shop-link="skin"><img src="${workshopThumb(vehicleId,'meta')}" alt=""><strong>Skins</strong><small>Probar vinilos</small></button>
     </div>
     <h2>Próximamente</h2>

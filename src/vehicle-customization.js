@@ -18,7 +18,7 @@ export function loadCustomization(vehicle,storage){
     const saved=sessionConfigurations.get(storage??memoryOnly)?.get(vehicle.id)
       ??JSON.parse(storage?.getItem(CUSTOMIZATION_KEY)||'{}')[vehicle.id];
     if(!saved)return cfg;
-    for(const key of ['color','secondary','rimColor','glass'])if(color(saved[key]))cfg[key]=saved[key];
+    for(const key of ['color','secondary','rimColor','glass','caliperColor'])if(color(saved[key]))cfg[key]=saved[key];
     for(const [key,choices]of [['wrap',production?['none','stripes','race']:WRAP_STYLES],['rim',RIM_STYLES],['tire',production?['street','sport','slick']:TIRE_STYLES],['trail',['none','amber','cyan','violet']]])if(choices.includes(saved[key]))cfg[key]=saved[key];
     if(production){
       if(['gloss','satin','matte'].includes(saved.finish))cfg.finish=saved.finish;

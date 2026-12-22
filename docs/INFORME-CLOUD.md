@@ -28,11 +28,11 @@ Para verificar la transición usar una partida de prueba tras el tutorial, abrir
 
 ### Pilotos en carrera y Cine
 
-En Taller → Customizar → Piloto y en Equipo del visor se elige la equipación para todo el perfil. Predeterminada adapta el mono y el casco de serie a la skin activa de cada coche. Personalizada usa los tres colores de la escudería. Los mecánicos siempre visten los colores de la escudería. Queda pendiente incorporar al taller la personalización y las mejoras del casco.
+En Taller → Mejoras → Estilo → Piloto y en Equipo del visor se elige la equipación para todo el perfil. Predeterminada adapta el mono y el casco de serie a la skin activa de cada coche. Personalizada usa los tres colores de la escudería. Los mecánicos siempre visten los colores de la escudería. Queda pendiente incorporar al taller la personalización y las mejoras del casco.
 
 El coche del jugador lleva piloto en los 100 modelos. La dirección, los pedales y el cambio siguen la conducción. Los coches abiertos conservan sus propios mandos. Cuando no hay palanca, ambas manos siguen al volante. Los rivales y el fantasma prescinden del esqueleto animado.
 
-Con Vite, abrir `studio/p2/pilot-study.html` para revisar el encaje o `studio/p2/?car=velo&vista=cine&ubicacion=dia` para ver el Kobra en Cine. En localhost, `/?track=world-sahara&play=practice&camera=chase-center&car=velo` permite probarlo en pista. Añadir `&piloto=0` permite comparar el rendimiento en carrera. Queda pendiente medir los FPS en un móvil físico. La [maqueta de cuatro áreas](../prototypes/taller-areas.html) se conserva aparte.
+Con Vite, abrir `studio/p2/pilot-study.html` para revisar el encaje o `studio/p2/?car=velo&vista=cine&ubicacion=dia` para ver el Kobra en Cine. En localhost, `/?track=world-sahara&play=practice&camera=chase-center&car=velo` permite probarlo en pista. Añadir `&piloto=0` permite comparar el rendimiento en carrera. Queda pendiente medir los FPS en un móvil físico. El taller del juego reúne las mejoras en Mecánica, Ruedas, Carrocería y Estilo. Ruedas → Frenos permite personalizar gratis el color de las pinzas con discos mejorados. Los niveles del Club, el tutorial y los precios se mantienen. Los desbloqueos nocturnos de la [maqueta](../prototypes/taller-areas.html) siguen pendientes.
 
 ## Prototipos conservados en ramas propias
 

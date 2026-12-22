@@ -298,3 +298,40 @@ test('new workshop upgrades use credits and return to installed choices for free
     assert.equal(quote(key,1).price,0);
   }
 });
+
+test('four workshop areas expose each stored option once, independent of the four Club grades',async()=>{
+  const {workshopAreas}=await import('../src/garage-shop.js');
+  const {prices}=await import('../src/workshop-store.js');
+  const {parts}=await import('../src/car-progression.js');
+  assert.deepEqual(workshopAreas.map(a=>a.name),['Mecánica','Ruedas','Carrocería','Estilo']);
+  const keys=workshopAreas.flatMap(a=>a.families.flatMap(([key,,,,settings])=>settings?Object.keys(settings):[key]));
+  assert.deepEqual(keys.sort(),[...Object.keys(prices),'uniform'].sort());
+  assert.deepEqual(parts.map(p=>p.key),['engine','gears','differential','suspension']);
+  assert.deepEqual(workshopAreas[1].families.map(f=>f[0]),['tires','rims','brakes']);
+  assert.equal(workshopAreas[2].families.find(f=>f[0]==='engine')[1],'Capó');
+});
+
+test('caliper colour is free and independent of the installed brake discs and saved paint',async t=>{
+  const {league,storage,quote}=profile(t);
+  const {buildWorkshopVehicle}=await import('../src/workshop-vehicle.js');
+  const car=VEHICLES.find(v=>v.id==='coda');
+  assert.throws(()=>quote('caliperColor','#214bea'));
+  league.transaction(s=>{s.cards.coda=10;});
+  await installPart(league,quote('brakes',1));
+  const balance=league.state.credits,cards=league.state.cards.coda;
+  const previous=resolveWorkshopKit('coda');
+  const tint={color:'#123456',caliperColor:'auto'};
+  await installPart(league,quotePart(league,'coda',previous,tint,'caliperColor','#214bea'));
+  assert.equal(league.state.credits,balance);
+  assert.equal(league.state.cards.coda,cards);
+  assert.deepEqual(resolveWorkshopKit('coda'),previous);
+  assert.equal(loadCustomization(car,storage).color,tint.color);
+  for(const quality of ['garage','race']){
+    const model=buildWorkshopVehicle(car,{quality});
+    try{
+      assert.equal(model.materials.Pinzas.color.getHexString(),'214bea');
+      model.setCustomization({caliperColor:'auto'});
+      assert.equal(model.materials.Pinzas.color.getHexString(),'f42030');
+    }finally{model.dispose();}
+  }
+});
