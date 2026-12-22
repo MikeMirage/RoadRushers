@@ -116,6 +116,7 @@ function packFrame(frame,omit,solid,trim,damage) {
     const geometry=geometries.length===1?geometries[0]:mergeGeometries(geometries);
     if(geometries.length>1)geometries.forEach(g=>g.dispose());
     const node=new T.Mesh(geometry,material);
+    if(material.name==='Parasol')node.renderOrder=1;
     damage?.merged(node,geometries);
     node.name=material.name;node.castShadow=!material.transparent;node.receiveShadow=true;
     frame.add(node);

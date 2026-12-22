@@ -1016,7 +1016,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       skin('Junta',frame,fn,-edge,edge,.082,.975,26,10,hint,opt.id==='neyo'?.006:.004)
       const inset=edge-.038
       skin(i?'Parabrisas':'Luneta',glass,fn,-inset,inset,.132,i?.676:.917,26,10,hint,opt.id==='neyo'?.012:.009)
-      if(i)skin('Banda solar',visor,fn,-edge+.014,edge-.014,.678,.975,26,5,hint,opt.id==='neyo'?.013:.01)
+      if(i)skin('Banda solar',visor,fn,-inset,inset,.676,.975,26,5,hint,opt.id==='neyo'?.012:.009)
     }
     for(const s of sides){
       const flank=(u,v,d)=>side(s,u,v,d)

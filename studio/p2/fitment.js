@@ -146,7 +146,7 @@ export function customCar(id,kit,{service=true,prepareCabin}={}){
       }
     }
     if(art)mountArt(car,art)
-    fitVisor(car)
+    fitVisor(car,!!prepareCabin)
     fitLettering(car)
     fitPlate(car)
     if(art===1){

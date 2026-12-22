@@ -124,7 +124,7 @@ export function carreraCabin({surface,paint,frame,glass,visor}){
     }
     pane('Junta',frame,1,0,1,.006)
     pane(i?'Parabrisas':'Luneta',glass,.97,.038,i?.829:.969,.0105)
-    if(i)pane('Banda solar',visor,.97,.826,.972,.011)
+    if(i)pane('Banda solar',visor,.97,.829,.972,.0105)
   }
   for(const s of [-1,1]){
     const window=(m,z0,z1,low,high,d)=>{
