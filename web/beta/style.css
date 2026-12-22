@@ -38,3 +38,6 @@
  .beta-controls{bottom:12%}
  .beta-start .beta-toggle{left:3%;right:auto;top:6%}
 }
+/* The unstyled game behind the landing can widen the mobile layout viewport
+   before its CSS loads, placing Play below the visible area. */
+body:has(.beta-start)>[inert]{display:none!important}
