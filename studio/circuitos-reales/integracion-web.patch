@@ -320,8 +320,8 @@ index 6489410..2f43d63 100644
          if(drive.rally?.respawn)resetAfterStageExit();
          else if(drive.respawned){laps.rewind(drive.road.progress);toast('No has alcanzado la recepción · Reintenta el salto con más velocidad');}
 +        if(drive.pit?.phase==='out'){showTimingResults(false);break;}
-         const lap=laps.step(FIXED_STEP,scoringProgress(drive));
-         film?.capture(laps.elapsed,drive,lap!=null);
+         const progress=scoringProgress(drive);
+         const lap=freeStage?freeStage.step(laps,FIXED_STEP,progress,drive):laps.step(FIXED_STEP,progress);
 diff --git a/src/physics.js b/src/physics.js
 index af71d9f..c3a4efd 100644
 --- a/src/physics.js

@@ -5,7 +5,7 @@
 #playground-hub .pilot-home .pilot-follow{gap:10px}
 #playground-hub .pilot-scene .career-landscape{object-fit:cover;object-position:center 20%;opacity:.88;mask-image:linear-gradient(#000 18%,#0007 38%,transparent 62%)}
 #playground-hub .pilot-scene .career-hero-car{
-  inset:8% 0 auto auto;width:61%;height:71%;object-fit:contain;object-position:90% center;
+  inset:8% 0 auto auto;width:85%;height:82%;object-fit:contain;object-position:90% center;
   filter:drop-shadow(0 10px 6px #000b)
 }
 #playground-hub .pilot-scene:has(.career-landscape):after{
@@ -115,32 +115,36 @@
  .free-cover .free-car{height:68%}
 }
 
-#playground-hub :is(.pilot-scene,.free-cover) h1{
+/* The campaign artwork is full bleed. Keep the signature independent of cropping. */
+#playground-hub .pilot-scene .career-landscape.poster-art,
+.free-cover .free-scene.poster-art{mask-image:none;opacity:1;object-position:50% 50%}
+#playground-hub .pilot-scene:has(.poster-art):after,
+.free-cover:has(.poster-art):after{background:linear-gradient(#030a1e70,transparent 28%,transparent 69%,#040914cb)}
+.poster-brand{position:absolute;right:3%;bottom:4%;width:clamp(54px,17%,90px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514);pointer-events:none}
+#playground-hub .pilot-scene h1{max-width:77%}
+#playground-hub .pilot-mission .pilot-scene:has(.poster-art) h1{font-size:clamp(22px,6.6vw,38px)!important;padding-bottom:3%}
+.free-cover:has(.poster-art)>span{background:#030b2080;border-radius:9px;padding:3px 0 6px}
+
+#playground-hub .free-cover h1{
  display:flex;align-items:center;gap:9px;color:white;text-shadow:0 2px 6px #000b
 }
-.poster-brand{flex:none;width:clamp(46px,14vw,72px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514)}
-#playground-hub .free-cover h1{top:4%;left:4%;margin:0;font-size:clamp(20px,5.9vw,29px);line-height:1}
-#playground-hub .pilot-mission .pilot-scene:has(.poster-route){
- height:clamp(246px,32dvh,340px);padding:10px 12px 69px
-}
-#playground-hub .pilot-mission .pilot-scene:has(.poster-route) h1{font-size:clamp(18px,5.2vw,29px)!important;line-height:1.04}
-#playground-hub .pilot-scene:has(.poster-route):after,.free-cover:has(.poster-route):after{
+.free-cover .poster-brand{position:static;flex:none;width:clamp(46px,14vw,72px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514)}
+#playground-hub .free-pit .free-cover h1{top:4%;left:4%;margin:0;font-size:clamp(20px,5.9vw,29px);line-height:1}
+.free-cover:has(.poster-route):after{
  background:linear-gradient(105deg,#071227dc,#07122733 75%),linear-gradient(#030918a6,#10223c44 26%,#122743a3 57%,#0a1427 86%)
 }
 .poster-route{position:absolute;inset:18% auto 24% 0;width:45%;color:white;pointer-events:none;filter:drop-shadow(0 2px 2px #000e) drop-shadow(0 0 7px #00418399)}
 .poster-route svg{width:100%;height:100%;display:block}
 .poster-route polyline{stroke-width:3.5px;vector-effect:non-scaling-stroke}
 .poster-route .circuit-start{fill:#ceff32;stroke:#0a1630;stroke-width:2}
-.pilot-scene .poster-route{inset:19% auto 36% 0;width:44%}
 
 .free-cover .free-car{position:absolute;inset:17% 1% auto auto;width:58%;height:61%}
-#playground-hub .pilot-scene:has(.poster-route) .career-hero-car{width:57%;height:48%;top:17%;right:1%;object-position:center}
 .poster-specs{position:absolute;inset:auto 0 0;margin:0;padding:9px 2% 11px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;background:#070f1cbb;border-top:1px solid #ffffff36;text-align:center;color:#fff}
 .poster-specs div+div{border-left:1px solid #ffffff30}
 .poster-specs dt{display:grid;place-items:center;color:#a6d9fc}
 .poster-specs dt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .poster-specs dt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.free-cover::before,.pilot-scene:has(.poster-route)::before{
+.free-cover::before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
  background:repeating-conic-gradient(#fff2 0 25%,transparent 0 50%) 0 0/24px 24px;
  transform:skewX(-22deg) scale(1.3);mask-image:linear-gradient(90deg,black,transparent 42%,transparent 54%,#000b)
@@ -149,21 +153,19 @@
  background:var(--band);color:#fff;font:italic 900 20px/1 'Barlow Condensed',sans-serif;
  clip-path:polygon(15% 0,100% 0,85% 100%,0 100%);text-shadow:0 1px 3px #0009}
 .poster-band[aria-label="Clase S+"],.poster-band[aria-label="Clase B"]{color:#071325;text-shadow:none}
-.pilot-scene .poster-band{top:auto;bottom:69px}
-#playground-hub .pilot-mission .pilot-scene:has(.poster-route) h1{max-width:85%}
 .poster-specs dd{font:800 clamp(11px,3.2vw,15px)/1.15 'DM Sans',sans-serif;margin:4px 0 0;white-space:nowrap}
 @media(max-height:650px){.free-cover{min-height:235px}}
 
-.free-times{padding:10px 12px;border-radius:8px;background:linear-gradient(115deg,#182a43,#101a2d);font-variant-numeric:tabular-nums}
-#playground-hub .free-times h2{margin:0;color:#9cc1e6;font:800 10px/1.2 'DM Sans',sans-serif;letter-spacing:.07em;text-transform:uppercase}
-#playground-hub .free-times h2:first-child,.free-times ol:first-of-type b{color:#d8ff57}
+.free-times{overflow:hidden;border-radius:6px;background:#101b2c;font-variant-numeric:tabular-nums}
 .free-times ol{list-style:none;padding:0;margin:0}
-.free-times ol+h2{border-top:1px solid #ffffff20;padding-top:9px!important;margin-top:6px!important}
-.free-times li{display:grid;grid-template-columns:1fr 54px 76px;align-items:center;gap:6px;min-height:30px}
-.free-times li strong{font:800 13px/1.2 'DM Sans',sans-serif;overflow-wrap:anywhere}
-.free-times li span{border-left:3px solid var(--band);padding-left:5px;font:800 12px/1.2 'DM Sans',sans-serif}
-.free-times li b{text-align:right;font:italic 800 19px/1 'Barlow Condensed',sans-serif}
-.free-times ol:first-of-type b{font-size:22px}
+.free-times li{display:grid;grid-template-columns:52px minmax(0,1fr) 50px 66px;align-items:center;gap:5px;padding:0 9px;min-height:27px}
+.free-times li+li{border-top:1px solid #97c6ec38}
+.free-times li:first-child{box-shadow:inset 3px 0 #d8ff57;background:linear-gradient(105deg,#34442a,#17273a 66%);min-height:31px}
+.free-times li:first-child :is(em,b){color:#d8ff57}
+.free-times li em{font:italic 800 12px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#92acc8}
+.free-times li strong{font:800 12px/1.15 'DM Sans',sans-serif;overflow-wrap:anywhere;text-transform:none}
+.free-times li span{border-left:3px solid var(--band);padding-left:5px;font:800 11px/1 'DM Sans',sans-serif}
+.free-times li b{text-align:right;font:italic 800 18px/1 'Barlow Condensed',sans-serif}
 @media(orientation:landscape) and (min-width:670px) and (max-height:600px){
  .free-pit .free-times{grid-column:1/-1;grid-row:5}
 }

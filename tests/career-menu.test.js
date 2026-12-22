@@ -124,8 +124,8 @@ test('Copa and jungle posters retain live labels and the PRL signature',()=>{
   const league=new League(null);
   league.state.run={eventId:'club',stage:1,vehicleId:'coda'};
   const home=renderDriverHome(league,{completedCount:1});
-  assert.match(home,/courses\/sweden-mill.webp/);
-  assert.match(home,/raptor-0\.webp/);
+  assert.match(home,/club\/copa.webp/);
+  assert.doesNotMatch(home,/poster-specs/);
   assert.match(home,/poster-brand/);
   for(const id of ['brasil-lama','brasil-quedas','world-sahara']){
     const html=renderPractice(league,practiceMenu('fairwind',id),true);
@@ -181,4 +181,45 @@ test('Libre ignores invalid laps and developer runs, and works without storage o
   history.finish(trial,150);
   assert.equal(history.board(track).best.time,150);
   assert.deepEqual(history.board(track).others,[]);
+});
+
+import {FreeStage} from '../src/free-practice.js';
+import {LapTracker} from '../src/rally-drive.js';
+import {Circuit} from '../src/circuit.js';
+
+test('Libre open routes space four splits and finish at the nose between simulation ticks',()=>{
+  const tracks=practiceMenu('spyder','brasil-lama').tracks.filter(t=>t.pointToPoint);
+  assert.ok(tracks.length>=12);
+  for(const track of tracks){
+    const c=new Circuit(track),stage=new FreeStage(c),timer=new LapTracker(0,true);
+    assert.equal(stage.gates.length,4);
+    let from=0;
+    for(const to of [...stage.gates,c.length]){
+      assert.ok(to-from>=499,track.id);
+      from=to;
+    }
+    const car={vehicle:{bodyLength:4},road:{edgeDistance:-1}};
+    const step=(p,dt)=>stage.step(timer,dt,p,Object.assign(car,c.at(p)));
+    for(let i=1;i<=99;i++)assert.equal(step(i/100,2),null);
+    assert.equal(Object.keys(stage.splits).length,4);
+    assert.equal(step(1-2.1/c.length,.1),null);
+    const time=step(1-1.9/c.length,.01);
+    assert.ok(Math.abs(time-198.105)<.001,track.id+' '+time);
+  }
+});
+test('Libre compares the same checkpoint to the stored PB and suppresses rapid notices',()=>{
+  const trial=practiceTrial(practiceMenu('coda','mallorca-formentor'),'chase-high');
+  const c=new Circuit(trial.settings.track),history=new PracticeTimes(null);
+  const [a,b]=new FreeStage(c).gates;
+  history.finish(trial,150,{[a]:22,[b]:38});
+  const stage=new FreeStage(c,history.board(c.config).best);
+  const timer=new LapTracker((a-1)/c.length,true);
+  timer.elapsed=20;
+  stage.step(timer,1,(a+1)/c.length,{});
+  assert.match(stage.notice(21),/P1 · 0:20.50 · −1.50 s/);
+  timer.previous=(b-1)/c.length;
+  timer.elapsed=30;
+  stage.step(timer,1,(b+1)/c.length,{});
+  assert.equal(stage.notice(31),null);
+  assert.ok(stage.splits[b]>30);
 });
