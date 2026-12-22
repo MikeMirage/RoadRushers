@@ -231,6 +231,7 @@ export function finishCar(car,studio){
     if(replacements.has(o.material))o.material=replacements.get(o.material)
     if(o.material===m.Cristal && !o.name.includes('Espejo')){
       const pane=m.Cristal.clone()
+      if(o.name==='Parabrisas')car.parkedGlass=pane
       pane.transparent=true;pane.forceSinglePass=true;pane.depthWrite=true
       const index=glass.length,{map,origin}=maps[index%maps.length]
       const crack={value:0},offset={value:new T.Vector2()}

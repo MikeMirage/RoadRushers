@@ -36,12 +36,49 @@ export function visorText(kit){
 
 // Reuse the curved glass UVs. Visera is also used by some sidelights and
 // small windows, so isolate only this mesh before the static batches merge.
-export function fitVisor(car){
-  if(!visorEnabled(car.kit))return
+export function fitVisor(car,player=false){
+  const printed=visorEnabled(car.kit)
+  if(!printed&&!player)return
   const strip=car.body.getObjectByName('Banda solar')
   if(!strip)return
-  const m=new T.MeshBasicMaterial({name:'Parasol',color:'#17192a',toneMapped:false})
-  strip.material=car.materials.Parasol=m
+  const name=printed?'Parasol':'Lámina solar'
+  const m=new T.MeshStandardMaterial({name,color:visorColors.visorBand,roughness:.17,
+    metalness:.055,transparent:true,depthWrite:false,side:T.DoubleSide})
+  m.forceSinglePass=true
+  strip.material=car.materials[name]=m
+  // Some roadsters already have a full-height pane underneath the lettering.
+  const wind=car.body.getObjectByName('Parabrisas')
+  const overGlass=wind&&new T.Box3().setFromBufferAttribute(wind.geometry.attributes.position).max.y>
+    new T.Box3().setFromBufferAttribute(strip.geometry.attributes.position).max.y-.012
+  if(overGlass)strip.renderOrder=1
+  // The split windshield and its tint share the same exterior specular lobe.
+  // Read the active pane at draw time so Cine, parking and live tint edits agree.
+  const pane=()=>car.activeGlass??car.parkedGlass??car.materials.Cristal
+  m.customProgramCacheKey=()=>overGlass?'solar-overlay':'solar-laminate'
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.uPaneOpacity={get value(){return pane().opacity}}
+    shader.uniforms.uPaneTint={get value(){return pane().color}}
+    shader.vertexShader='varying float vBand;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvBand=uv.y;')
+    shader.fragmentShader='varying float vBand; uniform float uPaneOpacity; uniform vec3 uPaneTint;\n'+
+      shader.fragmentShader.replace('#include <map_fragment>',`
+        float ink=0.;
+        #ifdef USE_MAP
+          vec4 printColor=texture2D(map,vMapUv);
+          ink=smoothstep(.35,.98,printColor.a);
+          diffuseColor.rgb=printColor.rgb;
+        #endif
+        float edge=smoothstep(.0,.28,vBand);
+        float dye=edge*(.43+.46*smoothstep(.08,.81,vBand));
+        float density=${overGlass?'dye': 'mix(uPaneOpacity,1.,dye)'};
+        diffuseColor.a=mix(density,1.,ink);
+        diffuseColor.rgb=mix(uPaneTint,diffuseColor.rgb,max(ink,edge*.76+.22*dye));
+      `).replace('#include <opaque_fragment>',`
+        outgoingLight=mix(outgoingLight,diffuseColor.rgb,.84*ink);
+        #include <opaque_fragment>
+      `)
+  }
+  if(!printed)return
   const {position:p,uv}=strip.geometry.attributes
   let mid=0
   while(uv.getX(mid)<.499)mid++
@@ -51,11 +88,14 @@ export function fitVisor(car){
   car.visorAspect=width/Math.max(.04,Math.abs(b.y-a.y)+.34*Math.abs(b.z-a.z))
 }
 
-export function paintVisor(c,aspect,lines,kit){
+export function paintVisor(c,aspect,lines,kit,laminated=false){
   const {visorBand,visorInk,visorAccent,visorBadge}=visorSettings(kit)
   const {width:w,height:h}=c.canvas
+  // Encode the ink mask in alpha without allocating a second texture.
+  if(laminated){c.clearRect(0,0,w,h);c.globalAlpha=.35}
   c.fillStyle=visorBand
   c.fillRect(0,0,w,h)
+  if(laminated)c.globalAlpha=1
   const badge=visorBadge?Math.min(w*.16,w*.81/Math.max(3,aspect)):0
   if(badge){
     c.save()
@@ -71,7 +111,7 @@ export function paintVisor(c,aspect,lines,kit){
   }
   if(!lines.length)return
   c.save()
-  c.translate((w+badge)/2,h*.51)
+  c.translate((w+badge)/2,h*.46)
   // Normalise each model's rake. Leave headroom for accented capitals.
   const size=100
   c.font='italic 800 '+size+'px Display, "Barlow Condensed", "Arial Narrow", sans-serif'
@@ -84,7 +124,7 @@ export function paintVisor(c,aspect,lines,kit){
   const run=widths.reduce((a,b)=>a+b,0)+gap
   const sx=Math.min((w*.85-badge)/run,w/Math.max(4,aspect)*.0094)
   const sy=Math.min(h*.0094,h*.81/(ascent+descent),sx*h*aspect*1.45/w)
-  c.scale(sx,sy)
+  c.scale(sx*.84,sy*.84)
   let x=-run/2
   c.fillStyle=visorInk
   c.fillText(lines[0],x,baseline)
@@ -114,7 +154,7 @@ export function mountVisor(car,scale){
   map.anisotropy=4
   m.map=map;m.color.set(0xffffff);m.needsUpdate=true
   const print=()=>{
-    paintVisor(c,car.visorAspect,visorText(car.kit),car.kit)
+    paintVisor(c,car.visorAspect,visorText(car.kit),car.kit,true)
     map.needsUpdate=true
   }
   print()

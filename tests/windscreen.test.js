@@ -104,3 +104,27 @@ test('badge alone works on both art cars and private designs never reach rivals'
     }finally{model.dispose()}
   }
 })
+
+test('solar glass follows the active pane without retinting shared trim or allocating a factory decal',()=>{
+  for(const [id,mode] of [['s15',0],['s15',3],['velo',1],['c992',0]]){
+    const car=customCar(id,validateKit(id,{visorMode:mode}),{prepareCabin(){}})
+    const strip=car.body.getObjectByName('Banda solar')
+    const m=strip.material
+    assert.notEqual(m,car.materials.Visera)
+    assert.equal(m.transparent,true)
+    assert.equal(m.depthWrite,false)
+    assert.equal(Boolean(car.materials.Parasol),!!mode)
+    if(!mode)assert.equal(m.map,null)
+    const shader={uniforms:{},vertexShader:'',fragmentShader:''}
+    m.onBeforeCompile(shader)
+    const {uPaneOpacity,uPaneTint}=shader.uniforms
+    car.activeGlass={opacity:.2,color:car.materials.Cristal.color.clone()}
+    assert.equal(uPaneOpacity.value,.2)
+    assert.equal(uPaneTint.value,car.activeGlass.color)
+    car.activeGlass.opacity=.8
+    assert.equal(uPaneOpacity.value,.8)
+    car.activeGlass=null
+    assert.equal(uPaneOpacity.value,car.materials.Cristal.opacity)
+    car.root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+  }
+})

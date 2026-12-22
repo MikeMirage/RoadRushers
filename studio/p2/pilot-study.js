@@ -111,9 +111,9 @@ export function prepareDriver(car,forFilm=false){
   // The pane and frame share the same UV domain on both sides.
   const roof=[]
   if(!open&&layout)body.traverse(o=>{
-    if(o.material!==materials.Cristal)return
+    if(o.material!==materials.Cristal&&!(rs&&o.name==='Banda solar'))return
     const side=o.name==='Ventanilla'
-    if(!side&&(!rs||!['Parabrisas','Luneta'].includes(o.name)))return
+    if(!side&&(!rs||!['Parabrisas','Luneta','Banda solar'].includes(o.name)))return
     const {index,attributes:{uv,position:p}}=o.geometry
     if(!rs&&p.getX(0)<0)return
     for(let i=0;i<index.count;i+=3){
@@ -143,7 +143,7 @@ export function prepareDriver(car,forFilm=false){
         const gasket=name==='Junta'
         const half=(front?.935:.879)*.5/(gasket?(front?.973:.917):1)
         const v=x=>gasket?(x-.082)/.893:x
-        const hole=rs?box(.016,.984,.04,front?.826:.966):box(.5-half,.5+half,v(.132),v(front?.676:.917))
+        const hole=rs?box(.016,.984,.04,front?.96:.966):box(.5-half,.5+half,v(.132),v(front?.957:.917))
         cut(o,[hole],name+front)
       }
     }
@@ -301,6 +301,7 @@ export function driverController(car,prepared,race=false){
   }
   function show(value){
     if(visible===value)return
+    car.activeGlass=value?glass:null
     elapsed=0
     for(const entry of swaps){
       if(value&&visible===false)entry.rest=entry.node.material
