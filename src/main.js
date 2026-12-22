@@ -2147,6 +2147,7 @@ function reset(startAgain=true){
     const next=competition.freezeRun();
     competitionRun=next?.courseEventId===timeAttackEventId&&next.contextKey===timingContext.key&&next.rulesSignature===timingContext.timeAttack?.signature?next:null;
   }
+  raceDust.prepareGrid();
   if(race)race.reset();else drive.reset(circuit);
   if(practiceSection)startAtlasSection(circuit,drive,laps,practiceSection);else laps.reset();
   haptics.reset({edgeHitId:drive.edgeHitId});finishedTime=null;

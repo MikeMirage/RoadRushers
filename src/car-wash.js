@@ -33,11 +33,16 @@ export function dustDose(car,dt,surface,weather){
 export class RaceDust{
   constructor(league){this.league=league;}
   attach(id,model,persist=true){
-    if(this.model)delete this.model.onPanelHit;
+    if(this.model){delete this.model.onPanelHit;delete this.model.gridPanels;}
     this.id=id;this.model=model;
     this.owned=persist&&this.league.owns(id);
     this.reload();
+    this.prepareGrid();
     if(this.owned&&model)model.onPanelHit=d=>{this.panels=recordDent(this.panels,d);};
+  }
+  // Immutable for this start and its replays. New hits replace the array.
+  prepareGrid(){
+    if(this.model)this.model.gridPanels=this.panels;
   }
   reload(){
     this.initialPanels=this.panels=this.owned?dents(this.league.state,this.id):[];

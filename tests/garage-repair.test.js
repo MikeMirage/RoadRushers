@@ -58,3 +58,45 @@ test('no charge for loaners or duplicate repairs, dust stays separate',async()=>
   assert.equal(league.state.credits,45);
   assert.equal(league.state.carDust[id],.31);
 });
+
+import {World} from '../src/world.js';
+import {RallyInteraction} from '../src/rally-interaction.js';
+for(const rally of [false,true])test('only shallow paint damage survives on the next grid, '+(rally?'rally':'circuit'),async t=>{
+  const {league,track,storage}=setup(),id='bambino';
+  const car=buildVehicle(VEHICLES.find(v=>v.id===id),{quality:'race',showPilot:true});
+  const scene=new Scene(),reset=()=>{};
+  const world=Object.assign(Object.create(World.prototype),{scene,vehicleModel:car,
+    drivingLights:{reset},brakeEffects:{reset},circuit:{nearest:()=>({y:0})}});
+  if(rally)world.rally=new RallyInteraction(scene,scene,world.circuit);
+  t.after(()=>{world.rally?.dispose();car.dispose();});
+  const original=new Map();
+  car.bodyRig.traverse(m=>{if(m.isMesh)original.set(m,m.geometry);});
+  const changed=()=>[...original].filter(([m,g])=>m.geometry!==g);
+  track.attach(id,car);
+  const damage=rally?world.rally.bindDamage(car):world.trackDamage();
+  damage.hit({x:3,z:0,strength:1,drive:{x:0,z:0,heading:0,speed:25}});
+  assert.equal(car.gridPanels.length,0,'replays retain their starting state');
+  assert.ok(track.flush());
+  const restored=new League(storage);
+  const next=new RaceDust(restored);
+  next.attach(id,car);
+  world.resetDrivingEffects();
+  assert.ok(changed().length);
+  for(const [m,g] of changed()){
+    assert.ok(m.material===car.materials.paint||m.material===car.materials.Esmalte);
+    const a=m.geometry.attributes.position.array,b=g.attributes.position.array;
+    for(let i=0;i<a.length;i++)assert.ok(Math.abs(a[i]-b[i])<.03);
+  }
+  assert.equal(scene.children.length,0);
+  const pos=changed()[0][0].geometry.attributes.position.array.slice();
+  world.resetDrivingEffects(true);
+  world.resetDrivingEffects();
+  assert.deepEqual(changed()[0][0].geometry.attributes.position.array,pos);
+  assert.equal(next.panels,next.initialPanels);
+  next.attach(id,car,false);
+  world.resetDrivingEffects();
+  assert.equal(changed().length,0);
+  await repairCar(restored,id,restored.state.revision);
+  next.attach(id,car);world.resetDrivingEffects();
+  assert.equal(changed().length,0);
+});
