@@ -1155,7 +1155,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         pane(glass,[[.412,.175],[.401,.894],[.898,.899],[.927,.848],[.917,.175]],.017)
       }
     }
-    return {crown,screen,side,windows:{
+    return {crown,screen,side,sill:t=>screen(1,t,0),windows:{
       front:screen(1,0,0),rear:screen(0,0,0),
       left:side(1,.5,.5),right:side(-1,.5,.5)
     }}
@@ -1451,7 +1451,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
   if(sil)car.silverDeck=deckPt
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
-  car.cockpit=cabin?closedCockpit(cabin.windows,opt.h):openCockpit(body)
+  car.cockpit=cabin?closedCockpit(cabin.windows,opt.h,Array.from({length:7},(_,i)=>cabin.sill(i*.14))):openCockpit(body)
   const anchors=prepare?.(car)||[]
   if(sil)delete car.silverDeck
   installOptics(car)

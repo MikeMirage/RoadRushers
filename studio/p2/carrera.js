@@ -137,7 +137,7 @@ export function carreraCabin({surface,paint,frame,glass,visor}){
     window(glass,-.427,.643,1,1.55,.012)
   }
   const z=-.256,t=cross(z,(lightBase(z)+lightTop(z))/2)
-  return {windows:{front:skinAt(.973,0),rear:skinAt(-1.636,0),left:skinAt(z,t),right:skinAt(z,-t)}}
+  return {sill:a=>skinAt(.973-.124*a*a-.186*a**8,.929*a),windows:{front:skinAt(.973,0),rear:skinAt(-1.636,0),left:skinAt(z,t),right:skinAt(z,-t)}}
 }
 
 const cx=.676,cz=1.81,rx=.143,rz=.195,skew=.044

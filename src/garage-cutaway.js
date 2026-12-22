@@ -269,6 +269,36 @@ function suspension(b,car,grade){
   }
 }
 
+// Sweep a rounded fascia from the instrument plane to the actual sill.
+// The profile is symmetric, including the swept corners of the 992.
+export function dashShell({rim,halfWidth,dashboard,scale:k}){
+  const vertices=[],indices=[],n=rim.length-1;
+  for(let i=-n;i<=n;i++){
+    const [x,y,z]=rim[Math.abs(i)],t=i/n;
+    const edge=[Math.sign(i)*x,y-.018*k,z-.018*k];
+    const px=t*halfWidth,py=dashboard[1],pz=dashboard[2];
+    const profile=[
+      [px,py-.061*k,pz-.096*k],[px,py+.052*k,pz-.096*k],
+      [px,py+.078*k,pz-.078*k],[px,py+.089*k,pz-.043*k],
+      edge,[edge[0],edge[1]-.065*k,edge[2]],
+      [px,py-.089*k,pz-.066*k]
+    ];
+    const m=profile.length,start=vertices.length/3;
+    for(const point of profile)vertices.push(...point);
+    for(let j=0;j<m;j++){
+      const a=start+j,b=start+(j+1)%m;
+      if(i>-n)indices.push(a-m,b-m,a,a,b-m,b);
+      if(j>0&&j<m-1&&Math.abs(i)===n)
+        indices.push(start,...(i>0?[a,b]:[b,a]));
+    }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
 // Built only for close-ups. The caller owns one merged vertex-colour geometry.
 // Mount in body-local space, never over a hand-built interior.
 export function cockpitGeometry(layout){
@@ -292,9 +322,17 @@ export function cockpitGeometry(layout){
   b.local(0,y,z,k);
   b.box(trim,[0,-.214,.157],layout.driverSeat[0]*2/k+.46,.043,.86,.018);
   for(const s of sides)b.box(iron,[s*layout.driverSeat[0]/k,-.159,.062],.27,.079,.35,.015);
+  b.local();
+  b.add(dashShell(layout),trim);
   b.local(...layout.dashboard,k);
-  b.box(trim,[0,0,0],layout.driverSeat[0]*2/k+.35,.178,.192,.041);
-  b.box(steel,[0,-.034,-.096],.99,.012,.008);
+  const half=layout.halfWidth/k;
+  for(const s of sides){
+    const vent=s*(half-.066);
+    b.box(dark,[vent,.009,-.097],.088,.052,.009,.004);
+    for(const y of [-.002,.013,.028])b.box(iron,[vent,y,-.103],.074,.005,.004);
+  }
+  b.box(dark,[layout.driverSeat[0]/k,.037,-.095],.23,.118,.043,.019);
+  b.box(steel,[0,-.034,-.096],2*half-.032,.012,.008);
   b.box(dark,[0,.018,-.101],.184,.101,.016,.007);
   b.box(blue,[0,.022,-.11],.139,.006,.003);
   b.local(...layout.steeringWheel,k);

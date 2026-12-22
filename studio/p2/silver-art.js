@@ -29,9 +29,9 @@ export function compactArt(car){
   if(car.art===1)for(const outlet of power.outlets)outlet.direction.set(0,1,-.05).normalize()
   for(const {position:p} of power.outlets){p.z=shorten(p.z);p.y=lift(p.y)}
   opt.front=shorten(opt.front);opt.rear=shorten(opt.rear);opt.h=lift(opt.h)
-  const {windows}=car.cockpit
-  for(const p of Object.values(windows)){p[1]=lift(p[1]);p[2]=shorten(p[2])}
-  car.cockpit=closedCockpit(windows,opt.h)
+  const {windows,rim}=car.cockpit
+  for(const p of [...Object.values(windows),...rim]){p[1]=lift(p[1]);p[2]=shorten(p[2])}
+  car.cockpit=closedCockpit(windows,opt.h,rim)
   suspension.update();root.updateMatrixWorld(true)
 }
 
