@@ -77,9 +77,15 @@
  background:linear-gradient(120deg,#223653,#121826);padding:10px 12px;border-radius:8px;
  border:1px solid #3c526a;text-align:left;min-height:72px;width:100%
 }
-.free-ribbon>:first-child{width:50px;height:44px;object-fit:contain}
+#playground-hub .free-ribbon{gap:8px;padding:7px 10px 7px 6px}
+.free-thumb{display:block;width:24%;height:54px;position:relative;overflow:hidden;border-radius:4px;background:#081729}
+.free-thumb .free-car,.free-thumb .free-scene{position:static;width:100%;height:100%;object-fit:cover}
+.free-thumb .free-car{object-fit:contain;background:linear-gradient(145deg,#345477,#101929)}
+.free-ribbon b{font:italic 800 clamp(14px,4vw,19px)/1 'Barlow Condensed',sans-serif;color:#b9eaff;white-space:nowrap}
+.free-ribbon>.club-icon{width:13px;flex:none}
+.free-ribbon span small{font-size:clamp(10px,2.8vw,12px);overflow-wrap:anywhere}
 .free-ribbon span,.free-heading div{display:grid;gap:3px;flex:1;min-width:0}
-.free-ribbon strong{font-size:clamp(22px,6vw,29px);overflow-wrap:anywhere}
+.free-ribbon strong{font-size:clamp(17px,5vw,25px);overflow-wrap:anywhere}
 .free-pit small{font:750 12px/1.2 'DM Sans',sans-serif;color:#c4d6e8}
 #playground-hub .free-pit>p{text-align:center;font-size:12px;color:#c4d6e8;margin:0 0 8px}
 .free-heading button{display:grid;place-items:center;width:44px;height:44px;border-radius:7px;background:#1a2539;border:1px solid #435368}
@@ -92,7 +98,6 @@
 #playground-hub .free-options button[aria-current]{border-color:#d6fb50;box-shadow:inset 0 -3px #d6fb50}
 .free-options strong{overflow-wrap:anywhere;width:100%}
 .free-options .free-car{width:100%;height:clamp(78px,24vw,150px)}
-.free-options .free-make{width:48%;height:48px;margin:7px 0;filter:drop-shadow(0 4px 4px #0009)}
 .free-options button .club-icon{filter:brightness(0) invert(1) drop-shadow(0 3px 4px #071326)}
 .free-options .free-badge,.free-options .club-icon{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 6px #0008)}
 .free-options button:has(.free-scene):before{background:linear-gradient(#0002,#010615a8 50%,#060d1b 95%)}

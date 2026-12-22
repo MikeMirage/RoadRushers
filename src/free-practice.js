@@ -7,7 +7,7 @@ import {garageScore} from './vehicle-regulations.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {VEHICLES} from './game-catalog.js';
 import {garageClass,garageClasses,garageClassLabel} from './garage-order.js';
-import {showroomMake,marques} from './showroom-marques.js';
+import {showroomMake} from './showroom-marques.js';
 import {playgroundTracks,resolvePlayground} from './playground.js';
 import {circuitPreview} from './circuit-preview.js';
 import {driverHeader} from './driver-home.js';
@@ -50,8 +50,7 @@ export function practiceLocations(tracks){
   }
   return [...map.values()].sort((a,b)=>Number(!!b.badge)-Number(!!a.badge)||a.name.localeCompare(b.name,'es'));
 }
-export const practiceCars=(category,make)=>VEHICLES.filter(v=>garageClass(v)===category&&(!make||brand(v).name===make));
-export const practiceMakes=category=>marques.filter(m=>practiceCars(category,m.name).length).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+export const practiceCars=category=>VEHICLES.filter(v=>garageClass(v)===category);
 
 // This selection belongs to Libre. Nothing here changes the garage, the
 // saved grid, the current championship or the set of campaign circuits.
@@ -61,20 +60,17 @@ export function practiceMenu(vehicleId,trackId,storage){
   return {places,tracks,step:'ready',vehicleId:vehicle(vehicleId)?.id??VEHICLES[0].id,
     trackId:tracks.some(t=>t.id===trackId)?trackId:'world-sahara'};
 }
-const previous={category:'ready',make:'category',car:'make',location:'ready',track:'location'};
+const previous={category:'ready',car:'category',location:'ready',track:'location'};
 export function selectPractice(menu,action,value){
   switch(action){
     case 'cancel':menu.step='ready';break;
     case 'back': menu.step=previous[menu.step]||'ready';break;
     case 'category':case 'location':menu.step=action;break;
-    case 'make':
+    case 'car':
       if(!garageClasses.includes(value))return false;
       menu.category=value;menu.step=action;break;
-    case 'car':
-      if(!practiceCars(menu.category,value).length||!value)return false;
-      menu.make=value;menu.step=action;break;
     case 'vehicle':
-      if(!practiceCars(menu.category,menu.make).some(v=>v.id===value))return false;
+      if(!practiceCars(menu.category).some(v=>v.id===value))return false;
       menu.vehicleId=value;menu.step='ready';break;
     case 'track':
       if(!menu.places.some(p=>p.name===value))return false;
@@ -100,7 +96,6 @@ function shot(v){
   const hd=['s15','borough','raptor'].includes(v.model)?'-hd':'';
   return `<img class="free-car" src="${base}shots/${v.model}/ataque${hd}.webp" alt="">`;
 }
-const insignia=m=>`<svg class="free-make" viewBox="0 0 88 42" aria-hidden="true"><path fill="${m.tone}" fill-rule="evenodd" d="${m.path}"/></svg>`;
 function scene(t){
   if(t.savedEditor)return '';
   if(t.pro?.pocket)return `<img class="free-scene" src="${base}pocket/${esc(t.pro.pocket.slug)}.webp" alt="" loading="lazy">`;
@@ -108,8 +103,8 @@ function scene(t){
   return `<img class="free-scene" src="${base}courses/${esc(src)}.webp" alt="" loading="lazy">`;
 }
 const badge=place=>place.badge?`<img class="free-badge" src="${base}locations/${place.badge}.svg" alt="">`:clubIcon('map-pin');
-function ribbon(action,label,value,logo){
-  return `<button type="button" class="free-ribbon" data-practice="${action}">${logo}<span><small>${esc(label)}</small><strong>${esc(value)}</strong></span>${arrow}</button>`;
+function ribbon(action,label,value,art,detail){
+  return `<button type="button" class="free-ribbon" data-practice="${action}"><i class="free-thumb">${art}</i><span><small>${esc(label)}</small><strong>${esc(value)}</strong></span><b>${esc(detail)}</b>${arrow}</button>`;
 }
 const previews=new WeakMap();
 function preview(t){
@@ -129,16 +124,16 @@ function grid(menu,ready,history){
       <h1><i class="poster-brand" aria-label="PRL" role="img"></i><b>Carrera Libre</b></h1>
       <img class="free-car" src="${esc(workshopThumb(v.id))}" alt="">${posterBand(v,null)}${racePosterInfo(track)}
     </div>
-    ${ribbon('category',garageClassLabel(garageClass(v))+' · '+m.name,v.modelName,insignia(m))}
-    ${ribbon('location',place.name,shortTitle(track),badge(place))}
+    ${ribbon('category',m.name+' · '+garageClassLabel(garageClass(v)),v.modelName,shot(v),scoreLabel(garageScore(null,v)))}
+    ${ribbon('location',place.name+' · '+(track.pointToPoint?'Tramo':'Circuito cerrado'),shortTitle(track),scene(track),preview(track).length+' km')}
     <button class="pilot-launch" type="button" data-practice="start" ${ready?'':'disabled'}>${ready?'Entrenar':'Preparando…'} ${clubIcon('arrow-right')}</button>
     ${practiceResults(track,history)}
     <p>Todos los coches disponibles · Sin coste ni premios</p>`;
 }
 function picker(menu){
-  const {step,category,make,location,vehicleId,trackId}=menu;
-  const title={category:'Categoría',make:'Marca',car:'Coche',location:'Localización',track:'Circuito'}[step];
-  const context={category:'Libre',make:garageClassLabel(category),car:garageClassLabel(category)+' · '+make,location:'Libre',track:location}[step];
+  const {step,category,location,vehicleId,trackId}=menu;
+  const title={category:'Clase',car:'Modelo',location:'Localización',track:'Circuito'}[step];
+  const context={category:'Libre',car:garageClassLabel(category),location:'Libre',track:location}[step];
   const tile=(action,id,art,name,detail='',selected=false)=>`<button type="button" data-practice="${action}" data-value="${esc(id)}"${selected?' aria-current="true"':''}>
       ${art}<strong>${esc(name)}</strong>${detail?`<small>${esc(detail)}</small>`:''}</button>`;
   const count=n=>n===1?'1 coche':n+' coches';
@@ -147,13 +142,10 @@ function picker(menu){
     const covers={Standard:'borough',Sports:'s15',Offroad:'raptor',Supersports:'p1'};
     items=garageClasses.map(c=>{
       const list=practiceCars(c);
-      return tile('make',c,shot(list.find(v=>v.model===covers[c])||list[0]),garageClassLabel(c),count(list.length),c===garageClass(vehicle(vehicleId)));
+      return tile('car',c,shot(list.find(v=>v.model===covers[c])||list[0]),garageClassLabel(c),count(list.length),c===garageClass(vehicle(vehicleId)));
     });
-  }else if(step==='make'){
-    items=practiceMakes(category).map(m=>tile('car',m.name,insignia(m),m.name,count(practiceCars(category,m.name).length),
-      practiceCars(category,m.name).some(v=>v.id===vehicleId)));
   }else if(step==='car'){
-    items=practiceCars(category,make).map(v=>tile('vehicle',v.id,shot(v),v.modelName,'',v.id===vehicleId));
+    items=practiceCars(category).map(v=>tile('vehicle',v.id,shot(v),v.modelName,brand(v).name+' · '+scoreLabel(garageScore(null,v)),v.id===vehicleId));
   }else if(step==='location'){
     items=menu.places.map(p=>tile('track',p.name,scene(p.tracks[0])+badge(p),p.name,
       p.tracks.length===1?'1 circuito':p.tracks.length+' circuitos',p.tracks.some(t=>t.id===trackId)));

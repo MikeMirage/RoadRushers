@@ -6,7 +6,7 @@ import {garageClasses,garageClass} from '../src/garage-order.js';
 import {showroomMake} from '../src/showroom-marques.js';
 import {playgroundTracks} from '../src/playground.js';
 import {playerCourses} from '../src/course-roster.js';
-import {PracticeTimes,practiceCars,practiceMakes,practiceMenu,practiceTrial,selectPractice,renderPractice} from '../src/free-practice.js';
+import {PracticeTimes,practiceCars,practiceMenu,practiceTrial,selectPractice,renderPractice} from '../src/free-practice.js';
 import {League} from '../src/league.js';
 import {renderJourneyNavigation} from '../src/time-attack-journey-ui.js';
 import {renderDriverHome} from '../src/driver-home.js';
@@ -39,19 +39,20 @@ test('Perfil and Libre get their own slots. Nested race and season pages keep Ca
   assert.match(tournaments,/data-league-event="club-open"/);
   assert.doesNotMatch(tournaments,/data-league-event="club"/);
 });
-test('Libre lists every body once in its garage category and under the marque on its showroom wall',()=>{
+test('Libre lists every body once in its garage category without a separate marque screen',()=>{
   const menu=practiceMenu('fairwind','brasil-lama'),league=new League(null);
   const ids=[],before=structuredClone(league.state);
   for(const category of garageClasses){
-    for(const make of practiceMakes(category)){
+    {
       assert.ok(selectPractice(menu,'category'));
-      assert.ok(selectPractice(menu,'make',category));
-      assert.ok(selectPractice(menu,'car',make.name));
+      assert.ok(selectPractice(menu,'car',category));
+      assert.equal(menu.step,'car');
       const html=renderPractice(league,menu,true);assets(html);
-      for(const car of practiceCars(category,make.name)){
+      for(const car of practiceCars(category)){
         ids.push(car.id);
         assert.equal(garageClass(car),category);
-        assert.equal(showroomMake(car.model),make);
+        assert.ok(html.includes(showroomMake(car.model).name));
+        selectPractice(menu,'category');selectPractice(menu,'car',category);
         assert.ok(html.includes('data-value="'+car.id+'"'));
         assert.ok(selectPractice(menu,'vehicle',car.id));
         const trial=practiceTrial(menu,'chase-high');
@@ -90,7 +91,7 @@ test('Libre can train with a loaner on the complete grid without broadening the 
 });
 test('Back and cancel keep confirmed choices, invalid combinations cannot silently replace them',()=>{
   const menu=practiceMenu('fairwind','world-sahara');
-  selectPractice(menu,'category');selectPractice(menu,'make','Sports');
+  selectPractice(menu,'category');selectPractice(menu,'car','Sports');
   assert.equal(selectPractice(menu,'car','made-up'),false);
   assert.equal(selectPractice(menu,'vehicle','spyder'),false);
   selectPractice(menu,'back');assert.equal(menu.step,'category');
