@@ -64,3 +64,34 @@ export function deliverCar(s,id){
   s.owned.push(id);
   s.levels[id]=1;
 }
+
+// Keep an earned, unopened pack across midnight. Partial sets expire locally.
+const rotation=['world-sahara','fuji-lake','brasil-lama','world-norway','mallorca-palma',
+  'sweden-mill','iceland-arenas','sahara-palmeral','fuji-train','norway-eight',
+  'brasil-quedas','iceland-valle','sweden-skog','sahara-macizo','fuji-pass'];
+export function missions(s,today){
+  const prior=s.missions;
+  const keep=prior&&(prior.day>=today||prior.mask===31);
+  const {day,batch,mask}=keep?prior:{day:today,batch:0,mask:0};
+  const finished=batch===3,ready=mask===31;
+  const start=(day*7+Math.min(batch,2)*5)%rotation.length;
+  const rows=['Duelo','Carrera','Crono','Carrera','Crono'].map((label,i)=>({
+    label,trackId:rotation[(start+i)%rotation.length],done:finished||!!(mask&(1<<i)),
+    mode:label==='Crono'?'practice':'race',count:label==='Duelo'?2:4,
+    key:[day,batch,i].join('-')
+  }));
+  return {day,batch,mask,rows,ready,finished,count:rows.filter(r=>r.done).length};
+}
+
+export function missionGrid(s,today,key){
+  const set=missions(s,today),row=set.rows.find(r=>r.key===key);
+  if(!row||row.done||set.day!==today)throw Error('Esta prueba ya no está disponible.');
+  return {mode:row.mode,trackId:row.trackId,count:row.count,laps:1,carCategory:'same-model',
+    interaction:row.mode==='race'?'contact':'ghost'};
+}
+export function finishMission(s,today,a){
+  const set=missions(s,today),i=set.rows.findIndex(r=>r.key===a.mission);
+  if(i<0||set.day!==today||set.rows[i].done)return 0;
+  s.missions={day:today,batch:set.batch,mask:set.mask|(1<<i)};
+  return set.count+1;
+}

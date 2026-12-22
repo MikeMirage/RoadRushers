@@ -1,9 +1,11 @@
+import {missions} from './club-calendar.js';
+import {courseScene,racePosterInfo} from './circuit-preview.js';
 import {requiredRank} from './pilot-license.js';
 import {seasonProgress} from './season.js';
 import {weekRace} from './first-week.js';
 import {driverRank,rankIcon} from './driver-rank.js';
 import {teamMark} from './team-liveries.js';
-import {duelShot,leagueCrest} from './league-art.js';
+import {duelShot,leagueCrest,trophyDesign} from './league-art.js';
 import {workshopThumb} from './workshop-thumbs.js';
 import {clubIcon} from './club-ui.js';
 import {formatTime} from './physics.js';
@@ -103,8 +105,64 @@ export function driverHeader(league,{wallet}={}){
     </header>`;
 }
 
+function roundDots(rounds,index,qualifying){
+  if(!rounds||rounds.length<2)return '';
+  const label=qualifying?'Clasificación':'Manga';
+  return `<span class="career-dots" role="img" aria-label="${label} ${index+1} de ${rounds.length}">${rounds.map((_,i)=>
+    `<i class="${i<index?'done':i===index?'current':'pending'}"></i>`).join('')}</span>`;
+}
+
+const venueName=t=>({'world-sahara':'Sáhara','world-norway':'Noruega'}[t.id]||t.name.split(' · ')[0]);
+
+function roundView(track){
+  const focus={'sahara-palmeral':18,'sweden-mill':0,'fuji-train':36}[track.id];
+  return `<div class="round-view" style="--crop:${track.id==='sweden-mill'?1.16:1};--position:${focus==null?'var(--focus,43%)':focus+'%'}">
+    ${courseScene(track)}
+    <strong>${esc(track.name.split(' · ').at(-1))}</strong>${racePosterInfo(track)}
+  </div>`;
+}
+
+export function previewRound(button){
+  const cover=button.closest('.round-cover');
+  const track=playerCourses().find(t=>t.id===button.dataset.roundTrack);
+  if(!cover||!track)return;
+  cover.querySelector('.round-view').outerHTML=roundView(track);
+  for(const tab of cover.querySelectorAll('[data-round-track]'))tab.setAttribute('aria-pressed',String(tab===button));
+}
+
+function competitionCover(event,rounds,stage,qualifying,id){
+  const courses=playerCourses(),tracks=rounds.map(key=>courses.find(t=>t.id===key));
+  if(!tracks.every(Boolean))return '';
+  const crest=trophyDesign(event)?.key||'cup-club';
+  const car=VEHICLES.find(v=>v.id===id);
+  const hd=['s15','borough','raptor'].includes(car.model)?'-hd':'';
+  return `<div class="round-cover">
+    <div class="round-head">
+      <img src="${art('crests/'+crest+'.webp')}" alt="">
+      <h1><i class="poster-brand" aria-label="PRL" role="img"></i>${esc(event.name)}</h1>
+    </div>
+    ${roundView(tracks[stage])}
+    <img class="round-car" data-featured-car="${esc(id)}" src="${art('shots/'+car.model+'/ataque'+hd+'.webp')}" alt="${esc(modelName(id))}">
+    <div class="round-tabs" role="group" aria-label="${qualifying?'Clasificación':'Manga'} ${stage+1} de ${tracks.length}">
+      ${tracks.map((t,i)=>`<button type="button" class="${i<stage?'done':i===stage?'current':'pending'}" data-round-track="${esc(t.id)}"
+        aria-label="${esc(t.name)} · ${i<stage?'Completada':i===stage?'Actual':'Pendiente'}" aria-pressed="${i===stage}">
+        <i>${i<stage?'✓':i+1}</i><span>${esc(venueName(t))}</span></button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function careerCover(title,track,id,dots){
+  return `<div class="free-cover career-cover">
+    ${courseScene(track)}
+    <h1><i class="poster-brand" aria-label="PRL" role="img"></i><b>${esc(title)}</b></h1>
+    ${dots}
+    <img class="free-car" data-featured-car="${esc(id)}" src="${esc(workshopThumb(id))}" alt="${esc(modelName(id))}">
+    ${racePosterInfo(track)}
+  </div>`;
+}
+
 function careerFeed(league){
-  const {canClaim,reward,index,invitation}=league.calendar();
+  const {canClaim,reward,index}=league.calendar(),daily=missions(league.state,league.today());
   const pass=seasonProgress(league.state,league.today());
   const tile=(label,cover,route,note,progress='')=>`<button type="button" class="career-mode" ${route}>
     <img alt="" src="${art('crests/'+cover+'.webp')}"><strong>${label}</strong>
@@ -112,10 +170,10 @@ function careerFeed(league){
   const series=(label,cover,kind,route)=>{
     const run=activeEntries(league).find(r=>league.event(r.eventId)?.kind===kind);
     const e=run&&league.event(run.eventId);
-    const total=e&&(run.qualifying?e.qualifiers:e.tracks).length;
+    const rounds=e&&(run.qualifying?e.qualifiers:e.tracks);
     return tile(label,cover,`data-league-page="${route}"`,
-      run?(run.qualifying?'Corte ':'Manga ')+(run.stage+1)+'/'+total:kind==='cup'?'Por puntos':'Eliminatorias',
-      run?line('Etapas completadas',run.stage,total):'');
+      kind==='cup'?'Por puntos':'Eliminatorias',
+      run?roundDots(rounds,run.stage,run.qualifying):'');
   };
   const bonus=`<button type="button" class="career-bonus" data-pilot-today>
     ${emblem(canClaim?'gift':'check',36)}<span><b>Bono diario</b>
@@ -126,7 +184,7 @@ function careerFeed(league){
     <small>${pass.progress} / ${pass.max} carreras</small>${line('Progreso del pase',pass.progress,pass.max)}</span>
     <strong>${pass.due.length?'Recoger · '+pass.due.length:'Turbo'}</strong>${clubIcon('caret-right')}</button>`;
   return `<nav class="career-choices" aria-label="Pruebas de Carrera">
-    ${tile('Diarias','challenge-tokyo','data-journey-nav="daily"',invitation.completed?'Completada':'+'+invitation.bonus+' CR',invitation.completed?clubIcon('check'):'')}
+    ${tile('Diarias','challenge-tokyo','data-journey-nav="daily"',daily.finished?'3/3 tandas':daily.ready?'Abrir sobre':daily.count+'/5 · Tanda '+(daily.batch+1),daily.finished?clubIcon('check'):'')}
     ${series('Copas','cup-club','cup','cups')}
     ${series('Torneos','tournament-pyrenees','tournament','tournaments')}
     </nav>${pass.due.length?passCard+bonus:bonus+passCard}`;
@@ -154,26 +212,29 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     </div>`:'';
   const heroCar=m.car||s.run?.vehicleId||(m.kind==='school'?'coda':s.owned[0]);
   const event=m.kind==='event'&&league.event(m.ref);
-  const eventTrack=event&&(s.run?.qualifying?event.qualifiers:event.tracks)[s.run?.stage??0];
+  const qualifying=s.run?!!s.run.qualifying:!!event?.qualifiers;
+  const rounds=event&&(qualifying?event.qualifiers:event.tracks);
+  const stage=s.run?.stage??0;
+  const eventTrack=rounds?.[stage];
   const weekly=m.kind==='week'&&weekRace(s,m.ref,league.calendar().invitation);
   const cover=eventTrack||weekly?.trackId||'world-sahara';
-  const background=cover?.startsWith('sahara-')?'world-sahara':cover;
+  const track=playerCourses().find(t=>t.id===cover);
+  const banner=event&&rounds?.length>1&&competitionCover(event,rounds,stage,qualifying,heroCar);
   const quiet=league.saved?'':'<p class="pilot-hint" role="status">El progreso solo se guardará en esta sesión.</p>';
   return `<section id="playground-form" class="journey-home pilot-home" data-journey-content data-journey-view="guide" aria-label="Tu próximo paso">
     ${driverHeader(league)}
     ${quiet}<div class="pilot-body">
     <section class="pilot-mission" data-mission="${m.kind}">
-      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):event?.id==='club'?`
-        <img class="career-landscape poster-art" src="${art('club/copa.webp')}" alt="">`:`
-        <img class="career-landscape" src="${art('courses/'+background+'.webp')}" alt="">
+      ${banner?banner:track&&(event||weekly||m.kind==='school')?careerCover(m.title,track,heroCar,roundDots(rounds,stage,qualifying)):`
+      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):`
+        ${courseScene(track||{id:cover},'career-landscape')}
         ${heroCar?`<img class="career-hero-car" data-featured-car="${esc(heroCar)}" src="${art('shots/'+VEHICLES.find(v=>v.id===heroCar).model+'/ataque.webp')}" alt="">`:''}`}
-        ${m.kind==='week'?`<button type="button" data-open-grid="${esc(m.ref)}" class="pilot-tag" aria-label="Ver parrilla · ${esc(m.badge)}" aria-haspopup="dialog" ${ready?'':'disabled'}>${clubIcon('users-three')} ${esc(m.badge.split(' · ')[0])} · Parrilla ${clubIcon('caret-right')}</button>`:
-          `<div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>`}
-        <button type="button" class="pilot-modes" data-journey-nav="modes" aria-label="Ver todos los modos de carrera">Modos ${clubIcon('caret-right')}</button>
+        ${event?roundDots(rounds,stage,qualifying):`<div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>`}
         <h1>${esc(m.title)}</h1>
         <span class="poster-brand" aria-hidden="true"></span>
-      </div>
+      </div>`}
       <div class="pilot-brief">
+        ${m.kind==='week'?`<button type="button" data-open-grid="${esc(m.ref)}" class="pilot-tag" aria-label="Ver parrilla · ${esc(m.badge)}" aria-haspopup="dialog" ${ready?'':'disabled'}>${clubIcon('users-three')} ${esc(m.badge.split(' · ')[0])} · Parrilla ${clubIcon('caret-right')}</button>`:''}
         ${club&&!rallyDuel?'':'<p>'+esc(why)+'</p>'}${goal}
         ${m.loaner?'<small>'+esc(modelName(m.loaner))+' · Préstamo de serie</small>':''}
         ${stakes||(note?`<div class="pilot-value">${emblem(m.fee?'coin':m.kind==='school'?'star':m.car?'card':'flag',20)}${esc(note)}</div>`:'')}

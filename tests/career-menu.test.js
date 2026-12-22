@@ -110,7 +110,7 @@ test('Carrera shows real invitations, current stage and unclaimed pass rewards w
   recordFinish(l.state,l.today());
   const before=structuredClone(l.state),html=renderDriverHome(l,{});
   assert.match(html,/Ver etapa/);
-  assert.match(html,/Manga 2\/3/);
+  assert.match(html,/aria-label="Manga 2 de 3"/);
   assert.match(html,/data-journey-nav="daily"/);
   assert.match(html,/data-journey-nav="pass"[^]*Recoger · 2/);
   assert.ok(html.indexOf('career-season')<html.indexOf('career-bonus'));
@@ -125,8 +125,13 @@ test('Copa and jungle posters retain live labels and the PRL signature',()=>{
   const league=new League(null);
   league.state.run={eventId:'club',stage:1,vehicleId:'coda'};
   const home=renderDriverHome(league,{completedCount:1});
-  assert.match(home,/club\/copa.webp/);
-  assert.doesNotMatch(home,/poster-specs/);
+  assert.match(home,/courses\/sweden-mill.webp/);
+  assert.match(home,/poster-specs/);
+  assert.match(home,/poster-route/);
+  assert.match(home,/raptor\/ataque-hd\.webp/);
+  assert.match(home,/crests\/cup-club\.webp/);
+  assert.equal(home.match(/data-round-track=/g).length,3);
+  assert.doesNotMatch(home,/pilot-modes|>Modos|En curso|>Manga |club\/copa.webp/);
   assert.match(home,/poster-brand/);
   for(const id of ['brasil-lama','brasil-quedas','world-sahara']){
     const html=renderPractice(league,practiceMenu('fairwind',id),true);
@@ -237,4 +242,19 @@ test('Libre shows the selected scenery across both the cover and track ribbon',(
     assets(html);
   }
   assert.equal(views.size,6);
+});
+
+test('Career advances dots and track together from the first to the final round',()=>{
+  const l=new League(null);
+  for(const [stage,id] of l.event('club').tracks.entries()){
+    l.state.run={eventId:'club',stage,vehicleId:'coda'};
+    const html=renderDriverHome(l,{completedCount:1});
+    const banner=html.split('class="round-cover">')[1].split('class="pilot-brief"')[0];
+    assert.ok(banner.includes('courses/'+id+'.'));
+    assert.equal(banner.match(/class="done" data-round-track/g)?.length??0,stage);
+    assert.equal(banner.match(/class="current" data-round-track/g)?.length,1);
+    assert.equal(banner.match(/class="pending" data-round-track/g)?.length??0,2-stage);
+    assert.doesNotMatch(html.replace(/<[^>]+>/g,''),/Modos|En curso|Manga \d/);
+    assert.match(html,/data-league-page="cups"/);
+  }
 });

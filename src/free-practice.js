@@ -1,5 +1,4 @@
 import {atlasSections} from './sahara-stages.js';
-import {SURFACES,WEATHER} from './config.js';
 import {fingerprint,validTime} from './results.js';
 import {formatTime} from './physics.js';
 import {carBand,scoreLabel} from './car-progression.js';
@@ -9,7 +8,7 @@ import {VEHICLES} from './game-catalog.js';
 import {garageClass,garageClasses,garageClassLabel} from './garage-order.js';
 import {showroomMake} from './showroom-marques.js';
 import {playgroundTracks,resolvePlayground} from './playground.js';
-import {circuitPreview} from './circuit-preview.js';
+import {circuitPreview,courseScene as scene,racePosterInfo} from './circuit-preview.js';
 import {driverHeader} from './driver-home.js';
 import {clubIcon} from './club-ui.js';
 
@@ -95,14 +94,6 @@ export function practiceTrial(menu,camera){
 function shot(v){
   const hd=['s15','borough','raptor'].includes(v.model)?'-hd':'';
   return `<img class="free-car" src="${base}shots/${v.model}/ataque${hd}.webp" alt="">`;
-}
-function scene(t){
-  if(t.savedEditor)return '';
-  if(t.pro?.pocket)return `<img class="free-scene" src="${base}pocket/${esc(t.pro.pocket.slug)}.webp" alt="" loading="lazy">`;
-  // Crop the desert captures above the player car. Atlas uses the ridge at the horizon.
-  const focus={'sahara-palmeral':20,'sahara-macizo':32,'sahara-cumbre':0}[t.id];
-  const file=focus===undefined?esc(t.id)+'.webp':(t.id==='sahara-cumbre'?'sahara-macizo':t.id)+'.jpg';
-  return `<img class="free-scene" src="${base}courses/${file}" alt="" loading="lazy"${focus===undefined?'':' style="--focus:'+focus+'%"'}>`;
 }
 const badge=place=>place.badge?`<img class="free-badge" src="${base}locations/${place.badge}.svg" alt="">`:clubIcon('map-pin');
 function ribbon(action,label,value,art,detail,background=''){
@@ -213,29 +204,6 @@ function practiceResults(track,history){
     <ol aria-label="Tu récord · Últimos tiempos de otros coches">${[best,...others].map(row).join('')}</ol>
     ${history.unsaved.has(practiceKey(track))?'<small>Solo en esta sesión</small>':''}
   </section>`;
-}
-
-// Labels remain available to screen readers even when the row is icon-only.
-const specIcons=[
-  '<path d="M5 18h13a4 4 0 0 0 0-8H7a3 3 0 0 1 0-6h10"/><circle cx="19" cy="4" r="2"/><circle cx="4" cy="18" r="2"/>',
-  '<path d="M3 20 8 4h8l5 16M12 5v3m0 4v2m0 4v2"/>',
-  '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
-  '<path d="M7 11a5 5 0 1 1 9-3M5 4 4 3m7-1v1M2 9h2m14-5 1-1M7 20a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7Z"/>'
-];
-const posterMaps=new WeakMap();
-function racePosterInfo(track){
-  if(!posterMaps.has(track))posterMaps.set(track,circuitPreview(track,{adaptive:true}));
-  const map=posterMaps.get(track),id=track.id;
-  const time=id==='fuji-train'||id==='iceland-aurora'?'Noche':
-    id==='norway-sunrise'?'Amanecer':id==='mallorca-formentor'||track.weather==='sunset'?'Ocaso':'Día';
-  const surface=track.environmentTheme==='sahara'?'Arena':
-    track.environmentTheme==='norway'&&id!=='norway-sunrise'?'Nieve':
-    id==='brasil-lama'?'Barro':id==='sweden-mill'||id==='sweden-skog'||id==='norway-sunrise'?'Mixto':
-    SURFACES[track.surface]?.name??'Mixto';
-  const weather=track.weather==='sunset'?'Despejado':WEATHER[track.weather]?.name??'Variable';
-  const data=[['Longitud',map.length+' km'],['Firme',surface],['Hora',time],['Clima',weather]];
-  return `<div class="poster-route" aria-hidden="true">${map.svg}</div>
-    <dl class="poster-specs" aria-label="Condiciones de salida">${data.map(([k,v],i)=>`<div><dt><span>${k}</span><svg aria-hidden="true" viewBox="0 0 24 24">${specIcons[i]}</svg></dt><dd>${v}</dd></div>`).join('')}</dl>`;
 }
 
 // Prefer authored changes of scenery. Reserve enough distance for the run to the flag.

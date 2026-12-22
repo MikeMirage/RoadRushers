@@ -9,7 +9,8 @@ import {emblem} from './club-motion.js';
 
 // Only present settled items. Skipping, scrolling or closing never replays a transaction.
 export function deliveries(receipt){
-  const drops=receipt.cards.map(({id,count})=>({
+  const drops=receipt.cards.map(({id,count,reserve})=>reserve?
+    {target:'[data-journey-nav="garage"]',label:'Cartas en reserva',count,art:emblem('gift',50)}:({
     target:'[data-league-car="'+id+'"]',car:id,count,label:modelName(id),
     art:'<img alt="" src="'+workshopThumb(id,'meta')+'">'
   }));
