@@ -2,6 +2,17 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Navegación, Libre y pase de temporada
+
+La decisión de Miquel del 22 de diciembre sustituye la botonera del prototipo [Journey](https://github.com/MikeMirage/RoadRushers/tree/88dace4/prototypes/journey). Se mantienen cinco botones iguales, de izquierda a derecha **Perfil · Libre · Carrera · Garaje · Tienda**. El pase se abre desde Carrera. Las vistas secundarias conservan activa la sección de procedencia.
+
+- **Perfil** reúne la ficha, el rango por XP, la licencia, la escudería y las marcas. El garaje y la tienda conservan sus secciones y sus compras.
+- **Libre** permite probar coches de serie, incluidos los que faltan en la colección. Se escoge categoría, marca y modelo, y después localización y circuito. Ambas selecciones se pueden cambiar por separado. El catálogo de esta revisión tiene 100 coches de 12 marcas, 52 pistas de base y 23 adicionales en la compilación web con Lombardia y GP Pocket. También se incluyen los circuitos locales válidos. La vuelta de práctica usa su propio contexto de tiempos. No cobra inscripción ni concede propiedad, premios, XP o carreras de pase.
+- **Carrera** presenta el siguiente paso de la ruta o la competición guardada. «Ver etapa» abre su detalle. Diarias, Copas y Torneos se distinguen en el panel central. El pase adelanta al bono diario al haber premios por recoger. Diarias mantiene la invitación vigente y los accesos a otras pruebas. Las tres tandas de cinco pruebas y el calendario ampliado de bonos siguen siendo propuestas.
+- **Pase** tiene una recta ascendente de ocho hitos, con el coche en el progreso actual y casillas cuadradas a ambos lados. «Recoger todo» abona los hitos gratuitos disponibles en una transacción con un recibo por hito. Turbo es una vista previa. Se mantienen los premios definidos en `src/season.js`. Los coches de cabecera son ilustraciones de temporada.
+
+Para verificar la transición usar una partida de prueba tras el tutorial, abrir una copa, terminar una manga y consultar «Ver etapa». Volver, probar un coche bloqueado en Libre y salir. Verificar que se mantienen el saldo, la colección y la etapa. Cobrar en el pase y recargar para comprobar que no se repiten los abonos. Los enlaces web `?abrir=carrera`, `?abrir=libre`, `?abrir=perfil` y `?abrir=pass` permiten revisar cada vista directamente. Las pruebas de navegación y cobro están en `tests/career-menu.test.js` y `tests/season.test.js`.
+
 ## Entregas recuperadas del Mac
 
 - **Reaparición.** Se mantiene el tiempo previo de rescate, incluida la caída al agua y la pulsación manual. Una vez en pista hay control inmediato, sin los 3 s de parada. Durante 1 s el coche parpadea y atraviesa otros vehículos. Si dos carrocerías siguen solapadas se espera a la separación de esa pareja. El terreno continúa activo. Con movimiento reducido se conserva la protección sin destellos. Las reglas se comprueban en `tests/race-revival.test.js`.
@@ -18,7 +29,7 @@ Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesion
 | [feat/prototipos-arcade](https://github.com/MikeMirage/RoadRushers/tree/feat/prototipos-arcade) · `c6e7a71` | Lince 27 con V4, montaje independiente y pruebas en `lab/` | Desde esa rama, `npm ci` y `node studio/arcade/build.mjs`. Abre `output/arcade/index.html`. |
 | [feat/parrilla-especiales](https://github.com/MikeMirage/RoadRushers/tree/feat/parrilla-especiales) · `eb8d2ba` | Archivo de seis commits con Recreo 12, Sorbet Pop, Metro V8, Sabai 3, Landau 36, Axol Giro y Pipo 07 | Consultar los modelos y sus pruebas en esa rama histórica. La parrilla activa se mantiene en 100 coches. |
 
-Para consultar una rama sin cambiar de proyecto ni tocar el trabajo en curso, por ejemplo, usa `git fetch origin feat/prototipos-arcade` y `git worktree add --detach ../prl-lince FETCH_HEAD`. Si retomas una idea de estos prototipos, transfiere los cambios concretos sobre el catálogo actual. Para la navegación de Carrera, consultar [Journey](https://github.com/MikeMirage/RoadRushers/tree/88dace4/prototypes/journey). La [rama de miniaturas de competición](https://github.com/MikeMirage/RoadRushers/tree/feat/miniaturas-de-competicion) conserva los encuadres de coches.
+Para consultar una rama sin cambiar de proyecto ni tocar el trabajo en curso, por ejemplo, usa `git fetch origin feat/prototipos-arcade` y `git worktree add --detach ../prl-lince FETCH_HEAD`. Si retomas una idea de estos prototipos, transfiere los cambios concretos sobre el catálogo actual. La [rama de miniaturas de competición](https://github.com/MikeMirage/RoadRushers/tree/feat/miniaturas-de-competicion) conserva los encuadres de coches.
 
 ## Por dónde empezar
 

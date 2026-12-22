@@ -82,9 +82,11 @@ function focusCard(league) {
 }
 
 function header(league,page,detail) {
-  const tabs=[['home','Duelos','Ligas IA'],['events','Copas','Copas y torneos'],['chrono','Crono','Retos de tiempo'],['profile','Perfil','Perfil IA'],['rankings','Marcas','Marcas IA']];
+  const profile=page==='profile'||page==='rankings';
+  const tabs=profile?[['profile','Perfil','Licencia y XP'],['rankings','Marcas','Clasificaciones']]:
+    [['home','Duelos','Ligas IA'],['cups','Copas','Suma puntos'],['tournaments','Torneos','Clasificatorias y final'],['chrono','Cronos','Retos de tiempo']];
   const top=driverHeader(league)+(detail?detailHeader('Volver',detail.kind?'Cerrar competición':'Cerrar ficha del coche'):'');
-  return `${top}${!detail && page!=='collection'?`<nav class="pit-tabs" aria-label="Ligas y trayectoria">
+  return `${top}${!detail && page!=='collection'?`<nav class="pit-tabs" aria-label="${profile?'Perfil y clasificaciones':'Pruebas de Carrera'}">
     <button type="button" data-section-back aria-label="Volver a la pantalla anterior">${clubIcon('caret-right','icon-back')}</button>
     ${tabs.map(([id,label,title])=>`<button type="button" aria-label="${label} · ${title}" data-league-page="${id}" ${page===id?'aria-current="page"':''}>${label}</button>`).join('')}</nav>`:''}`;
 }
@@ -164,11 +166,11 @@ function savedOpen(s,e){
     <small>${s.run?'Termina primero la competición en curso':'Retomar la manga'}</small></span>${clubIcon('caret-right')}</button>`;
 }
 
-function eventsPage(league,chrono=false) {
+function eventsPage(league,chrono=false,kind=null) {
   const s=league.state;
-  const belongs=e=>(e.kind==='challenge')===chrono;
+  const belongs=e=>kind?e.kind===kind:(e.kind==='challenge')===chrono;
   const entries=activeEntries(league).filter(run=>belongs(league.event(run.eventId)));
-  const paused=!chrono&&openInProgress(s.welcome);
+  const paused=!chrono&&kind!=='cup'&&openInProgress(s.welcome);
   const rows=EVENTS.filter(e=>belongs(e)&&e.kind!=='duel'&&!(paused&&e.id==='club-open')&&!entries.some(run=>run.eventId===e.id)).map(e=>league.event(e.id));
   const groups=chrono?[
     ['Crono','Badlands R prestado',e=>e.chrono],
@@ -297,7 +299,7 @@ function vehicleCard(v,league,index,level) {
       <span>${install}</span><em>${g.owned&&!g.price?'Gratis':partPrice(g.need,g.price,16)}</em></button>`:''}
   </${tagName}>`;
 }
-import {garageClass,garageSections} from './garage-order.js';
+import {garageClass,garageClassLabel,garageSections} from './garage-order.js';
 
 // Match the shear and parallel hairpin of PRL. Only the material changes
 // between classes. Stretch the racing line to leave space for the count.
@@ -324,7 +326,7 @@ function garageGroup({name,cars},league,favorites,folds,points){
   const closed=folds.has(name);
   return `<section class="pit-group" data-pit-group="${name}">
     <h2 class="pit-group-title"><button type="button" class="pit-fold" data-pit-fold="${name}" aria-expanded="${!closed}" aria-controls="garage-${groupId}">
-      ${shelfLivery}<span class="pit-label">${({Standard:'Estándar',Sports:'Deportivos',Offroad:'Todoterreno',Supersports:'Superdeportivos'})[name]||name}</span>
+      ${shelfLivery}<span class="pit-label">${garageClassLabel(name)}</span>
       ${due?`<span class="pit-due">${due} con cartas</span>`:''}
       <span class="pit-total" aria-label="${count} de ${members.length} desbloqueados">${count} <i>/ ${members.length}</i></span>
       ${clubIcon('caret-right')}
@@ -527,11 +529,13 @@ export function renderLeague({league,page='home',tracks=[],ready=true,selection=
     :page==='collection'?garage(league,favorites,folds)
     :page==='chrono'?eventsPage(league,true)
     :page==='events'?eventsPage(league)
+    :page==='cups'?eventsPage(league,false,'cup')
+    :page==='tournaments'?eventsPage(league,false,'tournament')
     :page==='rankings'?rankings(league,tracks,rankingMetric,rankingTrack)
     :page==='profile'?profile(league,roadId,journey):duel(league,ready,tracks);
   const garageActive=page==='collection'||!!car;
   const status=!league.saved?`<p class="pit-alert" role="status">Solo esta sesión. ${esc(league.error||'Exporta el progreso en Perfil y recompensas.')}</p>`:'';
-  return `<section id="playground-form" class="pit-hub" data-pit-page="${page}" aria-label="${garageActive?'Garaje':'Ligas IA'}">
+  return `<section id="playground-form" class="pit-hub" data-pit-page="${page}" aria-label="${garageActive?'Garaje':['profile','rankings'].includes(page)?'Perfil':'Carrera'}">
     ${header(league,page,car||e)}
     ${status}${message?`<p class="pit-alert" role="status">${esc(message)}</p>`:''}
     ${content}
@@ -541,7 +545,7 @@ export function renderLeague({league,page='home',tracks=[],ready=true,selection=
       <p>Una carrera gratis te da dos cartas para el coche indicado. Cada cinco finales con premio recibes cuatro cartas extra. Ganas dominio en los duelos.</p>
     <p class="pit-local">${flat?'Vista 2D · ':''}${league.saved?'Progreso en este dispositivo':'Solo esta sesión'}</p>
     </details>
-  </section>${renderJourneyNavigation({active:garageActive?'garage':'leagues',club:clubOverview(league)})}<div id="club-setup" class="hidden"></div>`;
+  </section>${renderJourneyNavigation({active:garageActive?'garage':['profile','rankings'].includes(page)?'profile':'career',club:clubOverview(league)})}<div id="club-setup" class="hidden"></div>`;
 }
 export function renderReward(r){if(!r)return '';return `<section class="league-reward" aria-label="Premio guardado"><strong>${r.qualifying?(r.qualified?'CORTE SUPERADO':'REINTENTA GRATIS'):`${signed(r.net??r.credits)} CR netos · +${r.xp||0} XP`}</strong><p>${r.entry?`Premio ${cr(r.credits)} CR · entrada −${cr(r.entry)} CR`:'Premio '+cr(r.credits)+' CR'}${r.mastery?' · +'+r.mastery+' dominio':''}</p>${awardTotals(r.cards).map(c=>`<p>+${c.count} cartas · ${esc(c.id?carName(c.id):'Reserva '+c.reserve)}</p>`).join('')||''}${r.contract?`<p>${esc(carName(r.contract))} listo para desbloquear en Garaje</p>`:''}${r.license?`<p>Licencia ${r.license} desbloqueada</p>`:''}${r.eligible===false?'<p>Configuración de entrenamiento: sin premios económicos.</p>':''}</section>`;}
 

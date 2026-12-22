@@ -72,9 +72,9 @@ test('storage failure remains playable and receipt reports same wallet as state'
 test('UI keeps five destinations with direct league access, closing controls and gross/net before charging',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit'};
  const html=renderLeague(args),navigation=html.match(/<nav class="journey-navigation"[\s\S]*?<\/nav>/)?.[0];
- for(const name of ['Inicio','Competir','Garaje','Pass','Tienda'])assert(navigation.includes(name));
+ assert.deepEqual([...navigation.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['Perfil','Libre','Carrera','Garaje','Tienda']);
  assert.equal((navigation.match(/data-journey-nav=/g)||[]).length,5);
- for(const name of ['Ligas IA','Copas y torneos','Retos de tiempo','Perfil IA','Marcas IA'])assert(html.includes(name));
+ for(const name of ['Duelos · Ligas IA','Copas · Suma puntos','Torneos · Clasificatorias y final','Cronos · Retos de tiempo','Perfil'])assert(html.includes(name));
  assert(html.includes('Créditos, cartas, licencias y mejoras pertenecen a las carreras IA.'));
  assert(!html.includes('club-navigation league-nav'));
  const detail=renderLeague({...args,selection:'duel-club'});assert(detail.includes('Cerrar competición'));assert(detail.includes('100 CR'));assert(detail.includes('200 CR'));assert.equal(league.state.credits,600);

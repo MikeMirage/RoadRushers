@@ -195,7 +195,7 @@ index 6489410..2f43d63 100644
 @@ -1672,4 +1689,9 @@ async function launchPlayground(startNow=true,trial=null){
        world.vehicleDirty=true;
        Object.assign(settings,trial.settings);
-+      if(settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
++      if(!trial.freePractice&&settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
 +        const id=settings.vehicle.id,profile=devWorkshop.state;
 +        const parts=loadout(profile,id).map(part=>part.grade);
 +        settings.vehicle=upgradedVehicle(settings.vehicle,profile.levels[id]??1,5,parts,resolveWorkshopKit(id));
@@ -259,7 +259,7 @@ index 6489410..2f43d63 100644
 +  if(drive.pit?.pocket&&raceDust.owned){drive.pit.dirt=raceDust.level;drive.pit.snow=raceDust.snow;}
    haptics.reset({edgeHitId:drive.edgeHitId});finishedTime=null;
    timeAttackAttempt?.reset();resetGhost();readBest();world.cameraReady=false;world.resetDrivingEffects();simulationClock.reset();setState('ready');updateHUD();drawMap();
-@@ -2245,11 +2280,13 @@ async function showTimingResults(complete){
+@@ -2245,12 +2280,14 @@ async function showTimingResults(complete){
    const lapTimes=race?race.player.tracker.lapTimes:laps.lapTimes;
    const racers=race?race.standings().map(r=>({id:r.id,name:r.name,isPlayer:r.isPlayer,level:r.level,finishTime:r.finishTime,color:r.color,number:String(r.slot+1).padStart(2,'0')})):[];
 -  const records=practiceSection||developerRun?new RaceRecords(null):resultRecords;
@@ -268,7 +268,8 @@ index 6489410..2f43d63 100644
    activeReport=records.report({context:timingContext,lapTimes,totalTime,complete,position:race?.position,racers,previousBestLap:previousPersonalLap,previousLaps});
 +  if(eliminated)activeReport.eliminated=true;
    if(practiceSection)activeReport.practiceSection=practiceSection.label;
-   if(developerRun)activeReport.developerCourse=developerRun.title;
+   if(developerRun?.freePractice)activeReport.freePractice=true;
+   else if(developerRun)activeReport.developerCourse=developerRun.title;
    if(ghostChallenge?.result)activeReport.ghostChallenge=ghostChallenge.result;
    if(race?.qualifying)activeReport.qualifying=true;
 -  if(leagueAttempt){setState('paused');try{activeReport.leagueReceipt=await league.execute(()=>league.settle(leagueAttempt.id,{complete,lapTimes,position:race?.position||4,racers,contextSignature:timingContext.key}));}catch(error){toast(error.message);}}

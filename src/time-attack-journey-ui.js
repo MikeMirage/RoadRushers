@@ -215,12 +215,9 @@ export function renderJourneyHub({events = [], records = {}, journey, view = 'ca
 }
 
 export function renderJourneyNavigation({active = 'career',club} = {}) {
-  if(['trials','tracks','modes'].includes(active))active='home';
-  if(active==='leagues')active='career';
-  const destinations = [['home','Inicio'],['career','Competir','flag-checkered'],['garage','Garaje','garage'],['pass','Pass'],['store','Tienda']];
+  const destinations = [['profile','Perfil','user-circle'],['free','Libre','steering-wheel'],['career','Carrera','flag-checkered'],['garage','Garaje','garage'],['store','Tienda']];
+  if(!destinations.some(([id])=>id===active))active='career';
   const symbols={
-    home:'M2 11L12 3l10 8M5 9v12h5v-7h4v7h5V9',
-    pass:'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4ZM15 6v2m0 3v2m0 3v2M7 15l4-6',
     store:'M4 11v10h16V11M2 9l2-6h16l2 6q-2 5-5 1-2 4-5 0-3 4-5 0-3 4-5-1ZM9 21v-6h6v6'
   };
   return `<nav class="journey-navigation" data-journey-navigation aria-label="Navegación principal">${destinations.map(([id,label,icon]) => {

@@ -1,3 +1,5 @@
+import {seasonProgress} from './season.js';
+import {weekRace} from './first-week.js';
 import {driverRank,rankIcon} from './driver-rank.js';
 import {teamMark} from './team-liveries.js';
 import {duelShot,leagueCrest} from './league-art.js';
@@ -103,6 +105,35 @@ export function driverHeader(league,{wallet}={}){
     </header>`;
 }
 
+function careerFeed(league){
+  const {canClaim,reward,index,invitation}=league.calendar();
+  const pass=seasonProgress(league.state,league.today());
+  const tile=(label,cover,route,note,progress='')=>`<button type="button" class="career-mode" ${route}>
+    <img alt="" src="${art('crests/'+cover+'.webp')}"><strong>${label}</strong>
+    <small>${note}</small>${progress||clubIcon('arrow-right')}</button>`;
+  const series=(label,cover,kind,route)=>{
+    const run=activeEntries(league).find(r=>league.event(r.eventId)?.kind===kind);
+    const e=run&&league.event(run.eventId);
+    const total=e&&(run.qualifying?e.qualifiers:e.tracks).length;
+    return tile(label,cover,`data-league-page="${route}"`,
+      run?(run.qualifying?'Corte ':'Manga ')+(run.stage+1)+'/'+total:kind==='cup'?'Por puntos':'Eliminatorias',
+      run?line('Etapas completadas',run.stage,total):'');
+  };
+  const bonus=`<button type="button" class="career-bonus" data-pilot-today>
+    ${emblem(canClaim?'gift':'check',36)}<span><b>Bono diario</b>
+    <span class="career-stamps" aria-label="Día ${index+1} de 7">${Array.from({length:7},(_,i)=>`<i class="${i<index||!canClaim&&i===index?'done':i===index?'today':''}"></i>`).join('')}</span></span>
+    <strong>${canClaim?esc(awardName(reward)):'Recogido'}</strong>${clubIcon('caret-right')}</button>`;
+  const passCard=`<button type="button" class="career-season" data-journey-nav="pass">
+    <img alt="" src="${art('pass/neun.webp')}"><span><b>Pase de temporada</b>
+    <small>${pass.progress} / ${pass.max} carreras</small>${line('Progreso del pase',pass.progress,pass.max)}</span>
+    <strong>${pass.due.length?'Recoger · '+pass.due.length:'Turbo'}</strong>${clubIcon('caret-right')}</button>`;
+  return `<nav class="career-choices" aria-label="Pruebas de Carrera">
+    ${tile('Diarias','challenge-tokyo','data-journey-nav="daily"',invitation.completed?'Completada':'+'+invitation.bonus+' CR',invitation.completed?clubIcon('check'):'')}
+    ${series('Copas','cup-club','cup','cups')}
+    ${series('Torneos','tournament-pyrenees','tournament','tournaments')}
+    </nav>${pass.due.length?passCard+bonus:bonus+passCard}`;
+}
+
 export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',flat=false}={}){
   const s=league.state, m=driverPlan(league,journey);
   const why=m.kind==='school'&&touchMode==='trackpad'?'El coche acelera solo. Desliza para girar y vuelve al centro para ir recto.':m.why;
@@ -110,7 +141,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
   const note=m.kind==='school'?'':m.reward;
   const invite=club&&!m.points&&!s.welcome;
   const rallyDuel=s.welcome&&m.kind==='duel';
-  const action=rallyDuel?'Preparar duelo · '+m.fee+' CR':club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
+  const action=m.kind==='event'?'Ver etapa':rallyDuel?'Preparar duelo · '+m.fee+' CR':club?(invite?'Ver invitación de Club':'Ver ruta y premios'):m.action;
   const primary=launch(ready?action:'Preparando…','data-pilot-go'+(ready?'':' disabled'));
   const short=m.week?.short;
   const raceAction=short?`<div class="pilot-race-choice">${primary}
@@ -124,12 +155,19 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     <span>Victoria <b>+${m.fee} CR</b></span><span>Derrota <b>−${m.fee} CR</b></span>
     </div>`:'';
   const heroCar=m.car||s.run?.vehicleId||(m.kind==='school'?'coda':s.owned[0]);
+  const event=m.kind==='event'&&league.event(m.ref);
+  const eventTrack=event&&(s.run?.qualifying?event.qualifiers:event.tracks)[s.run?.stage??0];
+  const weekly=m.kind==='week'&&weekRace(s,m.ref,league.calendar().invitation);
+  const cover=eventTrack||weekly?.trackId||'world-sahara';
+  const background=cover?.startsWith('sahara-')?'world-sahara':cover;
   const quiet=league.saved?'':'<p class="pilot-hint" role="status">El progreso solo se guardará en esta sesión.</p>';
   return `<section id="playground-form" class="journey-home pilot-home" data-journey-content data-journey-view="guide" aria-label="Tu próximo paso">
     ${driverHeader(league)}
     ${quiet}<div class="pilot-body">
     <section class="pilot-mission" data-mission="${m.kind}">
-      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):heroCar?car(heroCar):''}
+      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):`
+        <img class="career-landscape" src="${art('courses/'+background+'.webp')}" alt="">
+        ${heroCar?`<img class="career-hero-car" data-featured-car="${esc(heroCar)}" src="${art('shots/'+VEHICLES.find(v=>v.id===heroCar).model+'/ataque.webp')}" alt="">`:''}`}
         ${m.kind==='week'?`<button type="button" data-open-grid="${esc(m.ref)}" class="pilot-tag" aria-label="Ver parrilla · ${esc(m.badge)}" aria-haspopup="dialog" ${ready?'':'disabled'}>${clubIcon('users-three')} ${esc(m.badge.split(' · ')[0])} · Parrilla ${clubIcon('caret-right')}</button>`:
           `<div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>`}
         <button type="button" class="pilot-modes" data-journey-nav="modes" aria-label="Ver todos los modos de carrera">Modos ${clubIcon('caret-right')}</button>
@@ -143,10 +181,11 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
       </div>
     </section>
     <aside class="pilot-follow">
+      ${careerFeed(league)}
       ${renderWeekRoute(m.week)}
       ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">'+(s.welcome.paid?'Retomar Club Open · '+esc(s.welcome.step.at(-1))+'/3 · Pagado':'Volver al Club Open de rally')+'</button></nav>':''}
       ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
-      <nav class="pad-links" aria-label="Competiciones"><button data-league-page="home">Duelos</button><button data-league-page="events">Copas</button><button data-league-page="profile">Progreso</button></nav>
+      <nav class="pad-links" aria-label="Más pruebas"><button data-league-page="home">Duelos</button><button data-league-page="chrono">Cronos</button><button data-league-quick>Carrera gratis</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}
       ${flat?'<small class="pilot-hint">Vista 2D</small>':''}
     </aside></div>

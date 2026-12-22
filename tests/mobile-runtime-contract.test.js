@@ -32,7 +32,8 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 473);
+  assert.equal(checked.checkedFiles, 475);
+  for (const file of ['src/free-practice.js', 'src/career-menu.css']) assert.ok(MOBILE_RUNTIME_PINNED_FILES[file], file);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/eventos/vuelta-oasis.json']);
   for(const name of ['ghost-challenge.js','ghost-grid.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+name],name);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/silver-art.js']);

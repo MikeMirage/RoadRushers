@@ -139,7 +139,7 @@ export function renderTimeAttackResult({event, time, receipt, valid = true, reas
         : objective?.kind === 'personal-best' && transition.newMilestones?.some(item => item.id === 'gold') ? '<p class="ta-result-next">Todas las medallas de oro conseguidas. Mejorar tus marcas es opcional.</p>'
         : valid && targetName && validTime(target) ? `<p class="ta-result-next">Próxima medalla · <strong>${esc(targetName)} · ${formatTime(target)}</strong></p>` : ''}
       <div class="race-actions">
-        <button type="button" class="finish-exit" data-time-attack-result="home" aria-label="Salir a Inicio">Salir</button>
+        <button type="button" class="finish-exit" data-time-attack-result="home" aria-label="Salir a Carrera">Salir</button>
         ${canContinue ? `<button type="button" class="primary-button" data-time-attack-result="next">Siguiente prueba ${clubIcon('arrow-right')}</button>` : retry}
       </div>
       <div class="ta-result-secondary">${canContinue ? retry : ''}

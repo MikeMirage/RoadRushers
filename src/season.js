@@ -21,19 +21,37 @@ export function recordFinish(state,day){
   if(state.season?.id>id)return;
   state.season={id,races:races+1,claimed};
 }
-export function collect(league,index,expected){
-  const day=league.today(),pass=season(league.state,day);
-  const reward=Number.isInteger(index)&&rewards[index];
-  if(pass.id!==expected||!reward||pass.races<reward.races||pass.claimed.includes(index))
+export function seasonProgress(state,day){
+  const pass=season(state,day),max=rewards.at(-1).races;
+  const due=rewards.flatMap((r,i)=>pass.races>=r.races&&!pass.claimed.includes(i)?[i]:[]);
+  return {...pass,max,progress:Math.min(pass.races,max),due};
+}
+// Keep one receipt per milestone even when a player collects the entire row
+// of available rewards. A stale tab or a failed write cannot claim half a set.
+function claim(league,expected,index){
+  const pass=seasonProgress(league.state,league.today());
+  const ids=index===null?pass.due:[index];
+  if(pass.id!==expected||!ids.length||ids.some(i=>!pass.due.includes(i)))
     throw Error('Premio no disponible.');
   return league.transaction(s=>{
-    s.season={id:pass.id,races:pass.races,claimed:[...pass.claimed,index]};
-    const credits=reward.cr||0,gems=reward.gems||0,cards=[];
-    s.gems+=gems;
-    s.credits+=credits;
-    if(reward.cards)league.addCards(s,'coda',reward.cards,cards);
-    return league.receipt(s,{id:`pass-${pass.id}-${index}`,type:'pass',credits,gems,gemsAfter:s.gems,cards,balanceAfter:s.credits});
+    s.season={id:pass.id,races:pass.races,claimed:[...pass.claimed,...ids]};
+    return ids.map(i=>{
+      const reward=rewards[i],credits=reward.cr||0,gems=reward.gems||0,cards=[];
+      s.gems+=gems;
+      s.credits+=credits;
+      if(reward.cards)league.addCards(s,'coda',reward.cards,cards);
+      return league.receipt(s,{id:`pass-${pass.id}-${i}`,type:'pass',credits,gems,gemsAfter:s.gems,cards,balanceAfter:s.credits});
+    });
   });
+}
+export function collect(league,index,expected){
+  if(!Number.isInteger(index))throw Error('Premio no disponible.');
+  return claim(league,expected,index)[0];
+}
+export function collectSeason(league,expected){
+  const receipts=claim(league,expected,null);
+  return {credits:receipts.reduce((v,r)=>v+r.credits,0),gems:receipts.reduce((v,r)=>v+r.gems,0),
+    cards:receipts.flatMap(r=>r.cards),balanceAfter:league.state.credits,gemsAfter:league.state.gems};
 }
 export const pack={cost:120,cards:4};
 export function buyPack(league,expectedDay){
