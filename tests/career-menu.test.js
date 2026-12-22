@@ -224,3 +224,17 @@ test('Libre compares the same checkpoint to the stored PB and suppresses rapid n
   assert.equal(stage.notice(31),null);
   assert.ok(stage.splits[b]>30);
 });
+
+test('Libre shows the selected scenery across both the cover and track ribbon',()=>{
+  const views=new Set();
+  for(const id of ['world-sahara','sahara-palmeral','sahara-macizo','sahara-cumbre','brasil-lama','mallorca-palma']){
+    const html=renderPractice(new League(null),practiceMenu('spyder',id),true);
+    const images=html.match(/<img class="free-scene"[^>]+>/g);
+    assert.equal(images.length,2);
+    assert.equal(images[0],images[1]);
+    assert.ok(html.includes('data-practice="location">'+images[1]));
+    views.add(images[0]);
+    assets(html);
+  }
+  assert.equal(views.size,6);
+});
