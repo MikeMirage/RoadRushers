@@ -172,7 +172,7 @@ export function createPitLane(circuit,venue){
   root.name='pit-lane';squad.name='pit-crew';squad.visible=false
   root.add(squad)
   const actors=[]
-  let hardware=null,vehicle=null,identity='',active=null
+  let uniform,hardware=null,vehicle=null,identity='',active=null
   let clock=0,sincePose=0,checkPaint=0,near=false
 
   function release(){
@@ -189,15 +189,14 @@ export function createPitLane(circuit,venue){
     active=null;squad.visible=false
   }
   function dress(model){
+    if(vehicle!==model)uniform=teamUniform()
     vehicle=model
     const colors=teamColors(model)
-    const suit=model.driverRig?.uniform
-    const key=colors.paint+colors.accent+colors.foil+colors.number+(suit?suit.paint+suit.accent+suit.foil:'')
+    const key=colors.paint+colors.accent+colors.foil+colors.number+uniform.paint+uniform.accent+uniform.foil
     if(key===identity)return
     release()
     hardware=serviceArea(bays,colors)
     root.add(hardware)
-    const uniform=suit??teamUniform()
     for(let i=0;i<4;i++){
       const actor=createCharacter({...uniform,mechanic:true,simple:true})
       actor.root.name='pit-mechanic-'+i

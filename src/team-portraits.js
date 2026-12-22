@@ -1,4 +1,4 @@
-import {teamUniform} from './team-liveries.js';
+import {driverUniform} from './team-liveries.js';
 import * as T from 'three';
 import {serviceOnModel,podium,serviceDuration} from './team-service.js';
 import {preloadVehicles,buildVehicle} from './vehicles.js';
@@ -25,7 +25,7 @@ export async function paintTeam(slot,renderer,{racers,vehicle,model,job,reduced=
   if(vehicle)cam.position.set(4.4,8,9);
   else cam.position.set(1.05,3,11);
   cam.lookAt(0,y,0);
-  const teamOf=driver=>driver.isPlayer?{...teamUniform(),team:model?.skin?.team}:
+  const teamOf=driver=>driver.isPlayer?{...driverUniform(model?.serviceCar??model),team:model?.skin?.team}:
     {paint:driver.color||'#176dc5',accent:'#ffbb22',foil:'#fdf5df'};
   let car,actors,banner,target,done=false;
   function close(){

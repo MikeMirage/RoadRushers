@@ -83,10 +83,50 @@ export function currentTeam(){
   catch{return normalizeTeam(null);}
 }
 
-// The driver's shell and the crew's clothing use the same three team swatches.
+// Crew clothing always uses the three team swatches.
 // Keep paint jobs, service props and opponent liveries independent.
 export function teamUniform(team=currentTeam()){
   return {paint:team.primary,accent:team.secondary,foil:team.band};
+}
+
+export const uniformOptions=[['skin','Predeterminada','Skin del coche'],['team','Personalizada','Mi escudería']];
+const uniformKey='prl.driver.uniform.v1';
+let temporaryUniform;
+function uniformStorage(){
+  try{return profileStorage();}catch{return null;}
+}
+export function uniformMode(){
+  const storage=uniformStorage();
+  if(temporaryUniform&&temporaryUniform.storage===storage)return temporaryUniform.mode;
+  try{return storage?.getItem(uniformKey)==='team'?'team':'skin';}catch{return 'skin';}
+}
+export function setUniformMode(mode){
+  if(!uniformOptions.some(([key])=>key===mode))return false;
+  const storage=uniformStorage();
+  try{
+    storage.setItem(uniformKey,mode);
+    temporaryUniform=undefined;
+    return true;
+  }catch{
+    temporaryUniform={storage,mode};
+    return false;
+  }
+}
+
+// Resolve on assembly or when re-entering Cine, never in the animation loop.
+export function driverUniform(car,mode=uniformMode()){
+  if(mode==='team'||!car)return teamUniform();
+  const {skin,opt,materials}=car;
+  const swatch=(key,...values)=>{
+    const material=materials?.[key]?.color;
+    const painted=material&&'#'+material.getHexString();
+    return [...values,painted].find(color);
+  };
+  return {
+    paint:swatch('Esmalte',skin?.paint,!car.art&&opt?.paint)??'#0057d6',
+    accent:swatch('Franjas',skin?.accent,!car.art&&opt?.accent)??'#ffbd00',
+    foil:swatch('Llantas',skin?.foil,skin?.rim,!car.art&&opt?.rim)??'#080910'
+  };
 }
 
 function glyph(team){

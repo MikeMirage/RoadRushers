@@ -22,7 +22,7 @@ Para verificar la transición usar una partida de prueba tras el tutorial, abrir
 
 ### Pilotos en carrera y Cine
 
-El mono y el casco de serie usan el color principal, el secundario y la banda de la escudería. Los mecánicos comparten esa paleta aunque el coche cambie de pintura o de librea. Queda pendiente incorporar al taller la personalización y las mejoras del casco. El diseño de serie seguirá siendo el de la escudería.
+En Taller → Customizar → Piloto y en Equipo del visor se elige la equipación para todo el perfil. Predeterminada adapta el mono y el casco de serie a la skin activa de cada coche. Personalizada usa los tres colores de la escudería. Los mecánicos siempre visten los colores de la escudería. Queda pendiente incorporar al taller la personalización y las mejoras del casco.
 
 El coche del jugador lleva piloto en los 100 modelos. La dirección, los pedales y el cambio siguen la conducción. Los coches abiertos conservan sus propios mandos. Cuando no hay palanca, ambas manos siguen al volante. Los rivales y el fantasma prescinden del esqueleto animado.
 

@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Color} from 'three'
-import {teamUniform,normalizeTeam} from '../src/team-liveries.js'
-import {buildCar} from '../studio/p2/cars.js'
+import {teamUniform,normalizeTeam,driverUniform,uniformMode,setUniformMode} from '../src/team-liveries.js'
+import {skins} from '../studio/p2/liveries.js'
+import {buildCar,catalog} from '../studio/p2/cars.js'
 import {drivingCabin} from '../studio/p2/pilot-fit.js'
 import {pitService} from '../src/team-service.js'
 
@@ -58,7 +59,7 @@ test('reopening Cine refreshes a cached driver only when team colours have chang
   const saved=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
   const team={primary:'#ab1251',secondary:'#dddddd',band:'#111111'}
   let reads=0
-  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem(){reads++;return JSON.stringify(team)}}})
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem(key){reads++;return key==='prl.driver.uniform.v1'?'team':JSON.stringify(team)}}})
   try{
     const car=buildCar('velo',{batch:false,service:false})
     const controls=openControls(car)
@@ -83,6 +84,49 @@ test('reopening Cine refreshes a cached driver only when team colours have chang
     assert.ok(contains(next,team.primary))
     assert.ok(!contains(next,'#ab1251'))
     driver.show(false)
+    driver.dispose()
+    car.root.traverse(o=>o.geometry?.dispose())
+  }finally{
+    if(saved)Object.defineProperty(globalThis,'localStorage',saved)
+    else delete globalThis.localStorage
+  }
+})
+
+test('default suit tracks factory and vinyl colours across the catalogue',()=>{
+  for(const opt of catalog){
+    assert.deepEqual(driverUniform({opt},'skin'),{paint:opt.paint,accent:opt.accent,foil:opt.rim},opt.id)
+    for(const skin of skins[opt.id]){
+      assert.deepEqual(driverUniform({opt,skin},'skin'),{paint:skin.paint,accent:skin.accent,foil:skin.foil},skin.id)
+    }
+  }
+})
+
+test('one profile choice refreshes Cine and leaves the crew and saved team untouched',async()=>{
+  const {driverController,openControls}=await import('../studio/p2/pilot-study.js')
+  const saved=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  const values=new Map([['prl.driver.livery.v1',JSON.stringify({primary:'#dc2a85'})]])
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}})
+  try{
+    const car=buildCar('velo',{batch:false,service:false})
+    car.skin=skins.velo[1]
+    const driver=driverController(car,{controls:openControls(car),panes:[],masks:[],paint:[],originals:new Map()})
+    assert.equal(uniformMode(),'skin')
+    driver.show(true)
+    assert.ok(contains(car.body.getObjectByName('Shell'),car.skin.paint))
+    assert.equal(teamUniform().paint,'#dc2a85')
+    driver.show(false)
+    assert.equal(setUniformMode('team'),true)
+    assert.equal(setUniformMode('bogus'),false)
+    driver.show(true)
+    assert.ok(contains(car.body.getObjectByName('Shell'),'#dc2a85'))
+    assert.deepEqual(driverUniform({skin:skins.s15[0]}),teamUniform())
+    driver.show(false)
+    assert.equal(setUniformMode('skin'),true)
+    car.skin=skins.velo[2]
+    driver.show(true)
+    assert.ok(contains(car.body.getObjectByName('Shell'),car.skin.paint))
+    assert.equal(teamUniform().paint,'#dc2a85')
+    assert.equal(values.size,2)
     driver.dispose()
     car.root.traverse(o=>o.geometry?.dispose())
   }finally{

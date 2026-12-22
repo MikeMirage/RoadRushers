@@ -1,4 +1,4 @@
-import {teamUniform} from '../../src/team-liveries.js';
+import {driverUniform} from '../../src/team-liveries.js';
 // Cut the named panels before batching. Mount the moving insert afterwards.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
@@ -161,7 +161,7 @@ export function prepareDriver(car,forFilm=false){
   return {panes,masks,paint,controls,originals,glass}
 }
 
-export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,exterior=false,uniform=teamUniform()){
+export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,exterior=false,uniform=driverUniform(car)){
   const layout=controls?.layout??studyLayout(car.opt.id,car.cockpit)
   const {body}=car,rig=drivingCabin(layout,{simple,controls,exterior,uniform}),{cabin,pilot}=rig
   const liners=new T.Group()
@@ -276,7 +276,7 @@ export function driverController(car,prepared,race=false){
   // a single laminated shell without changing any of those pane geometries.
   const panes=prepared.panes
   const combine=!race&&panes.length>1&&panes.every(o=>o.parent===car.body)
-  let rig,visible,filmGlass,elapsed=0,far=false,uniform=teamUniform()
+  let rig,visible,filmGlass,elapsed=0,far=false,uniform=driverUniform(car)
   function detachGeometry(){
     rig.cabin.traverse(o=>o.geometry?.dispose())
     rig.liners.traverse(o=>o.geometry?.dispose())
@@ -298,7 +298,7 @@ export function driverController(car,prepared,race=false){
     // A cached garage car can outlive an edit to the team. Check only
     // when entering Cine, never in the animation loop or on camera cuts.
     if(value&&!race){
-      const next=teamUniform()
+      const next=driverUniform(car)
       if(rig&&(uniform.paint!==next.paint||uniform.accent!==next.accent||uniform.foil!==next.foil)){
         detachGeometry()
         rig.releaseInterior()
