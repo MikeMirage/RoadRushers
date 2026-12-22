@@ -749,7 +749,10 @@ const splitHUD=document.createElement('div');splitHUD.id='time-attack-split';spl
 const raceHUD=mountTimeAttackHUD(splitHUD);
 const timeAttackRestart=document.createElement('button');timeAttackRestart.type='button';timeAttackRestart.id='time-attack-restart';timeAttackRestart.innerHTML=clubIcon('arrow-clockwise')+'<span>Reiniciar</span>';timeAttackRestart.title='Reiniciar (R)';timeAttackRestart.setAttribute('aria-label','Reiniciar intento de contrarreloj');timeAttackRestart.hidden=true;timeAttackRestart.addEventListener('click',()=>reset());document.body.append(timeAttackRestart);
 let ghostRecorder,ghostLap=null,ghostChallenge=null,ghostGuide=null;
-const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),playgroundOptions.vehicleId,{...linkedStudy,ghostMode:linkedGhost});
+// Local fitting links use the same car selector as the development practice.
+const studyCar=linkedPractice&&!linkedGhost&&['localhost','127.0.0.1'].includes(location.hostname)
+  ?VEHICLES.find(v=>v.model===launchParams.get('car')):null;
+const directPractice=linkedPractice&&developerPractice(linkedCourse.id,launchParams.get('sector'),studyCar?.id??playgroundOptions.vehicleId,{...linkedStudy,ghostMode:linkedGhost});
 if(!directPractice&&!linkedRace&&!playerCourses().some(t=>t.id===playgroundOptions.trackId)){
   Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
 }

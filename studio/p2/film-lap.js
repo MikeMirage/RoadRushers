@@ -107,6 +107,7 @@ export class FlyingLap {
     root.updateWorldMatrix(true,true)
     this.state={...state,origin:this.origin,scale:this.scale.x}
     this.input={time,dt,speed:v*3.6,brake,throttle,transmission:transmissionAt(time,period,powertrains[o.id],chill)}
+    car.driverRig?.update({...this.input,steeringAngle:Math.atan((o.front-o.rear)*k)},dt)
     return this
   }
   restore(){

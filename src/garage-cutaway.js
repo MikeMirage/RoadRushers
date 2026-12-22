@@ -27,7 +27,7 @@ export function sectionLayout(o,spec){
 
 // Bake each coloured assembly once. The meshes share no owned resources
 // with the production paint, wheels or articulated suspension.
-function builder(){
+function builder(simple=false){
   const pieces=[],color=new T.Color(),origin=new V(),rotation=new T.Quaternion();
   let scale=1;
   function local(x=0,y=0,z=0,k=1,angle=0){
@@ -46,18 +46,18 @@ function builder(){
     a.setAttribute('color',new T.BufferAttribute(rgb,3));
     pieces.push(a);
   }
-  const box=(c,p,w,h,d,r=0,tilt=0)=>add(r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),c,p,
+  const box=(c,p,w,h,d,r=0,tilt=0)=>add(r&&!simple?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),c,p,
     tilt?new T.Quaternion().setFromAxisAngle(new V(0,0,1),tilt):null);
   function rod(c,a,b,r,r2=r,n=12){
     const d=vec(b).sub(vec(a));
-    add(new T.CylinderGeometry(r2,r,d.length(),n),c,d.clone().multiplyScalar(.5).add(vec(a)).toArray(),
+    add(new T.CylinderGeometry(r2,r,d.length(),simple?6:n),c,d.clone().multiplyScalar(.5).add(vec(a)).toArray(),
       new T.Quaternion().setFromUnitVectors(up,d.normalize()));
   }
   function pipe(c,r,...path){
     add(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(vec)),Math.max(10,path.length*3),r,7),c);
   }
   function ring(c,p,r,t,axis='z'){
-    const g=new T.TorusGeometry(r,t,7,32);
+    const g=new T.TorusGeometry(r,t,simple?4:7,simple?16:32);
     if(axis==='x')g.rotateY(pi/2);
     if(axis==='y')g.rotateX(pi/2);
     add(g,c,p);
@@ -303,7 +303,7 @@ export function dashShell({rim,halfWidth,dashboard,scale:k}){
 // Mount in body-local space, never over a hand-built interior.
 export function cockpitGeometry(layout,moving=null){
   if(layout.bespoke)return null;
-  const b=builder(),k=layout.scale,trim=0x202637,fabric=0x465269,seam=0xf25737;
+  const b=builder(moving?.simple),k=layout.scale,trim=0x202637,fabric=0x465269,seam=0xf25737;
   for(const seat of [layout.driverSeat,layout.passengerSeat]){
     b.local(...seat,k);
     b.box(trim,[0,-.077,.06],.414,.108,.438,.044);

@@ -150,7 +150,7 @@ window.onkeydown=e=>{
 }
 window.onkeyup=e=>keys.delete(e.key)
 window.onblur=()=>{keys.clear();if(active)pause()}
-const [x,y,z]=car.cockpit.driverSeat,k=car.cockpit.scale/1.082857
+const [x,y,z]=rig.layout.driverSeat,k=rig.layout.scale/1.082857
 for(const [i,[,eye,target]] of views.entries()){
   if(i===6){
     target[1]=car.opt.h*.5
@@ -165,7 +165,7 @@ for(const [i,[,eye,target]] of views.entries()){
 let index=views[Number(params.get('view'))]?Number(params.get('view')):0
 function show(i){
   index=i
-  car.body.children.forEach(o=>o.visible=o===cabin||i>=4)
+  car.body.children.forEach(o=>o.visible=o===cabin||car.driverAnchors?.includes(o)&&o!==car.driverAnchors[2]||i>=4&&o!==car.driverAnchors?.[2])
   car.root.children.forEach(o=>o.visible=o===car.body||i>=4)
   slider.disabled=i<4
   document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))

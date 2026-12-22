@@ -1,3 +1,4 @@
+import {prepareDriver,driverController} from './pilot-study.js'
 import {modelStrip} from './model-strip.js'
 import {AutoBox} from './gearbox.js'
 import {CarFilm,bindFilm} from './cinema.js'
@@ -407,6 +408,7 @@ function start(){
   }
   function releaseAssembly(car,power,releaseWrap,finish){
     car.root.removeFromParent()
+    car.driverRig?.dispose()
     power?.dispose()
     releaseWrap?.()
     finish.dispose()
@@ -449,7 +451,9 @@ function start(){
     const kit=preset?validateKit(id,preset.kit):forceFactory?validateKit(id):kits.get(id)||readKit(id)
     kits.set(id,kit)
     revTime=gas=0
-    car=customCar(id,kit)
+    let prepared
+    car=customCar(id,kit,{prepareCabin:model=>{prepared=prepareDriver(model,true)}})
+    car.driverRig=driverController(car,prepared)
     scene.add(car.root);studio.bind(car)
     const baseline={...defaultState(car),...palette(id,kit)}
     if(s&&!preset&&!settings.has(id)&&!forceFactory)for(const k of shaderKeys)baseline[k]=s[k]

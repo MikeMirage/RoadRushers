@@ -371,7 +371,7 @@ export class GarageView {
       const vehicle=VEHICLES.find(v=>v.id===id);if(!vehicle)return false;
       await preloadVehicles(vehicle,quality);
       if(this.pageVersion!==version||this.modelRequests.get(id)!==request)return false;
-      const data=buildVehicle(vehicle,{quality,environment:this.scene.environment});
+      const data=buildVehicle(vehicle,{quality,showPilot:quality==='garage',environment:this.scene.environment});
       data.setDust?.(this.readDust(id),this.readSnow(id));
       studioLighting(data);
       const old=this.modelData.get(id);if(old)disposeVehicle(old);
@@ -523,7 +523,7 @@ export class GarageView {
     this.finishService();
     const id=this.selectedId,shown=this.modelData.get(id);
     if(!shown||this.mode!=='customize')return;
-    const data=buildVehicle(shown.vehicle,{quality:'garage',environment:this.scene.environment,previewKit:kit});
+    const data=buildVehicle(shown.vehicle,{quality:'garage',showPilot:true,environment:this.scene.environment,previewKit:kit});
     data.setDust?.(this.readDust(id),this.readSnow(id));
     studioLighting(data);
     const group=data.group;

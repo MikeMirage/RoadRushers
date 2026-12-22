@@ -1,4 +1,4 @@
-import {openSilver,mountDriver} from '../studio/p2/pilot-study.js';
+import {prepareDriver,driverController} from '../studio/p2/pilot-study.js';
 import {visorSettings} from '../studio/p2/windscreen.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import * as T from 'three';
@@ -125,7 +125,7 @@ function packFrame(frame,omit,solid,trim,damage) {
 function roadBatches(car,damage) {
   const {root,body,wheels,materials:m}=car;
   root.updateMatrixWorld(true);
-  const rigid=new Set([...car.power.anchors,...car.flaps]);
+  const rigid=new Set([...car.power.anchors,...car.flaps,...(car.driverAnchors??[])]);
   const spare=body.getObjectByName('Repuesto');
   if(spare)rigid.add(spare);
   const solid=new Set([m.Caucho,m.Grafito,m.Interior,m.Cerco,m.Asientos,m.Discos,m.Aluminio,m.Marfil,m.Contraste,m.Visera,m.Bermellon]);
@@ -146,7 +146,8 @@ function roadBatches(car,damage) {
   // Apply the same reduction to both halves and retain their boundary rows.
   const twoTone=car.opt.id==='alsace16';
   body.traverse(o=>{
-    if(o.material===m.Esmalte||(twoTone&&o.material===m.Franjas))thinPanelRows(o.geometry,twoTone?44:72);
+    const masked=o.material?.alphaMap&&o.material.name==='Esmalte';
+    if(o.material===m.Esmalte||masked||(twoTone&&o.material===m.Franjas))thinPanelRows(o.geometry,twoTone?44:72);
   });
 }
 
@@ -287,8 +288,8 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   if(quality==='rival')Object.assign(kit,visorSettings());
   const colors=palette(slot.model,kit);
   let glazing;
-  const prepareCabin=showPilot&&quality==='race'&&slot.model==='s15'&&!kit.art
-    ?car=>{glazing=openSilver(car);}:undefined;
+  const prepareCabin=showPilot&&quality!=='rival'&&typeof document!=='undefined'
+    ?car=>{glazing=prepareDriver(car,quality==='garage');}:undefined;
   const car=customCar(slot.model,kit,{service:quality==='garage',prepareCabin});
   const {root,body,opt,wheels}=car;
   const size=Number.isFinite(scale)&&scale>0?scale:scales[slot.model];
@@ -353,7 +354,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
     }
   }
   finishes(model,car,colors,{onBeforeCompile,customProgramCacheKey});
-  if(glazing)model.driverRig=mountDriver(car,glazing);
+  if(glazing)model.driverRig=car.driverRig=driverController(car,glazing,!garage);
   root.updateMatrixWorld(true);
   return model;
 }

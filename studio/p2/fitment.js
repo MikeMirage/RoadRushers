@@ -155,7 +155,7 @@ export function customCar(id,kit,{service=true,prepareCabin}={}){
     }
     car.power=installPower(car,kit)
     prepareCabin?.(car)
-    return [...anchors,...car.power.anchors]
+    return [...anchors,...car.power.anchors,...(car.driverAnchors??[])]
   }})
   if(art){compactArt(model);model.kit=savedKit}
   return model

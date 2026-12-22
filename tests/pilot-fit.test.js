@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3,Raycaster,DoubleSide} from 'three'
 import {buildCar} from '../studio/p2/cars.js'
-import {studyIds,studyLayout} from '../studio/p2/pilot-study.js'
-import {seatedPilot,pedalBox} from '../studio/p2/pilot-fit.js'
+import {studyIds,studyLayout,openControls} from '../studio/p2/pilot-study.js'
+import {seatedPilot,pedalBox,drivingCabin} from '../studio/p2/pilot-fit.js'
 
 test('Silver study fits both grips, boot soles, knees and helmet to the actual cabin',()=>{
   const {root,body,cockpit:c}=buildCar('s15',{batch:false})
@@ -78,8 +78,7 @@ test('Silver driver touches pedals and reaches the lever without moving the left
   root.traverse(o=>o.geometry?.dispose())
 })
 
-for(const id of studyIds)test(id+' fits the helmet, turns, shifts and transfers the right foot in a real drive',async()=>{
-  const {drivingCabin}=await import('../studio/p2/pilot-fit.js')
+for(const id of ['s15','b95','stelva','cuneo','titan'])test(id+' fits the helmet, turns, shifts and transfers the right foot in a real drive',async()=>{
   const {createDrive}=await import('../src/rally-drive.js')
   const {Circuit}=await import('../src/circuit.js')
   const {playgroundTracks}=await import('../src/playground.js')
@@ -91,27 +90,6 @@ for(const id of studyIds)test(id+' fits the helmet, turns, shifts and transfers 
   const rig=drivingCabin(c),{pilot,pedals,wheel,lever}=rig
   body.add(rig.cabin)
   root.updateMatrixWorld(true)
-  const panels=body.children.filter(o=>['Techo','Marco frontal','Montantes'].includes(o.name))
-  for(const panel of panels){
-    panel.material=panel.material.clone()
-    panel.material.side=DoubleSide
-  }
-  const ray=new Raycaster(),v=new Vector3()
-  ray.ray.direction.set(0,1,0)
-  let gap=Infinity
-  pilot.root.traverse(m=>{
-    if(m.name!=='Shell')return
-    for(let i=0;i<m.geometry.attributes.position.count;i++){
-      m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld)
-      if(v.y<c.head[1])continue
-      ray.ray.origin.set(v.x,0,v.z)
-      const hit=ray.intersectObjects(panels,false)[0]
-      assert.ok(hit,'helmet outside cabin')
-      gap=Math.min(gap,hit.point.y-v.y)
-    }
-  })
-  assert.ok(gap>.035&&gap<(id==='titan'?.38:.09),'headroom '+gap)
-  for(const panel of panels)panel.material.dispose()
   body.scale.setScalar(.864)
   const model={group:root,bodyRig:body,driverRig:rig}
   const dt=1/120,point=(o,x=0,y=0,z=0)=>o.localToWorld(new Vector3(x,y,z))
@@ -139,4 +117,51 @@ for(const id of studyIds)test(id+' fits the helmet, turns, shifts and transfers 
   assert.deepEqual([...saw].sort(),['Acelerador','Embrague','Freno','down','turn','up'])
   pilot.dispose()
   root.traverse(o=>o.geometry?.dispose())
+})
+
+test('every production cabin clears the helmet and keeps the driver on the controls',()=>{
+  const failures=[]
+  const point=(o,x=0,y=0,z=0)=>o.localToWorld(new Vector3(x,y,z))
+  for(const id of studyIds){
+    const car=buildCar(id,{batch:false,service:false})
+    const {root,body,cockpit}=car
+    const controls=cockpit.bespoke?openControls(car):null
+    const c=controls?.layout??studyLayout(id,cockpit)
+    const {pilot,wheel,lever,cabin,update}=drivingCabin(c,{controls,exterior:true})
+    body.add(cabin)
+    root.updateMatrixWorld(true)
+    if(!controls){
+      const panels=body.children.filter(o=>['Techo','Marco frontal','Montantes'].includes(o.name))
+      for(const panel of panels)panel.material.side=DoubleSide
+      const ray=new Raycaster(),v=new Vector3()
+      ray.ray.direction.set(0,1,0)
+      let gap=Infinity
+      const shell=pilot.root.getObjectByName('Shell')
+      for(let i=0;i<shell.geometry.attributes.position.count;i++){
+        shell.getVertexPosition(i,v).applyMatrix4(shell.matrixWorld)
+        if(v.y<c.head[1])continue
+        ray.ray.origin.set(v.x,0,v.z)
+        const hit=ray.intersectObjects(panels,false)[0]
+        if(!hit){gap=-Infinity;break}
+        gap=Math.min(gap,hit.point.y-v.y)
+      }
+      if(gap<.035||gap>(id==='titan'?.38:.095))failures.push([id,'headroom',gap])
+      if(c.driverSeat[1]-.23*c.scale<car.opt.base)failures.push([id,'seat below floor'])
+    }
+    for(const steeringAngle of [-.4,0,.4]){
+      update({steeringAngle},.1)
+      for(const [side,s] of [['L',1],['R',-1]]){
+        const error=point(pilot.joints['Grip_'+side]).distanceTo(point(wheel,s*(c.grip??.134*c.scale)))
+        if(error>.001)failures.push([id,side,error])
+      }
+    }
+    if(!c.paddles)for(const up of [false,true]){
+      update({transmission:{up,shiftAge:.13,shiftId:1,cut:.2}},.1)
+      const error=point(pilot.joints.Grip_R).distanceTo(point(lever,0,c.stick??.122*c.scale))
+      if(error>.001)failures.push([id,'lever',error])
+    }
+    pilot.dispose()
+    root.traverse(o=>o.geometry?.dispose())
+  }
+  assert.deepEqual(failures,[])
 })

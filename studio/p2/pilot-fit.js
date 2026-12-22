@@ -6,15 +6,15 @@ import {createCharacter} from '../../src/team-character.js'
 
 const lean=.31,thigh=1.47,shin=.759,sole=.98,scale=.594
 const v=(...args)=>new T.Vector3(...args)
-export function seatedPilot(c){
-  const pilot=createCharacter({paint:'#f46519',accent:'#f6ae22',foil:'#fff7ed',trophy:false})
+export function seatedPilot(c,simple=false){
+  const pilot=createCharacter({simple,paint:'#f46519',accent:'#f6ae22',foil:'#fff7ed',trophy:false})
   const {root,joints:j,skeleton}=pilot,k=c.scale
   skeleton.pose()
   root.scale.setScalar(scale*k)
   root.position.fromArray(c.driverSeat).addScaledVector(v(0,.055-.754*scale,.151),k)
   j.Hips.rotation.x=-lean
   j.Neck.rotation.x=lean+.045
-  const hands=[],axis=v(0,0,1)
+  const hands=[],axis=v(0,0,1),tiltAxis=v(1,0,0)
   for(const [side,s] of [['L',1],['R',-1]]){
     const bone=name=>j[name+'_'+side]
     // Open the knees slightly so the brake fits between the boots.
@@ -37,18 +37,20 @@ export function seatedPilot(c){
       upper.parent.getWorldQuaternion(wrist.quaternion).invert()
       if(root.parent)wrist.quaternion.multiply(root.parent.getWorldQuaternion(local))
       wrist.quaternion.multiply(turn).multiply(local.setFromEuler(orientation.set(-Math.PI/2+.22*t,-.42*t,0,'YXZ')))
-      const target=point.set(s*.134*k,0,0).applyQuaternion(turn).add(wheel).lerp(offset.fromArray(lever),t)
+      const target=point.set(s*(c.grip??.134*k),0,0).applyQuaternion(turn)
+      if(c.tilt)target.applyAxisAngle(tiltAxis,c.tilt)
+      target.add(wheel).lerp(offset.fromArray(lever),t)
       target.z-=.09*k*Math.sin(Math.PI*t)
       target.y+=.045*k*Math.sin(Math.PI*t)
       pilot.reach(root.parent?root.parent.localToWorld(target):target,1,side)
     }
     hands.push(grip)
     grip(0)
-    if(side==='R')pilot.shift=grip
+    if(side===(c.rightHand?'L':'R'))pilot.shift=grip
   }
   pilot.driveHands=(angle,t,lever)=>{
-    hands[0](0,angle)
-    hands[1](t,angle,lever)
+    hands[0](c.rightHand?t:0,angle,lever)
+    hands[1](c.rightHand?0:t,angle,lever)
   }
   root.updateMatrixWorld(true)
   return pilot
@@ -114,6 +116,15 @@ export function pedalBox(pilot,c){
       rod.quaternion.setFromUnitVectors(up,dir.subVectors(top,end).normalize())
     })
   }
+  const move=footMotion(pilot)
+  box.press=(clutch,brake,gas,transfer)=>{
+    actuators[0](clutch);actuators[1](brake);actuators[2](gas)
+    move(clutch,brake,gas,transfer)
+  }
+  return box
+}
+
+function footMotion(pilot){
   const lift=new T.Quaternion().setFromAxisAngle(v(1,0,0),lean)
   const q=new T.Quaternion(),angles=new T.Euler(),x=v(1,0,0)
   function foot(side,yaw,pressure){
@@ -122,37 +133,47 @@ export function pedalBox(pilot,c){
     j['Foot_'+side].quaternion.setFromEuler(angles.set(shin,-yaw,0,'XYZ'))
       .multiply(q.setFromAxisAngle(x,-sole+.21*pressure))
   }
-  box.press=(clutch,brake,gas,transfer)=>{
-    actuators[0](clutch);actuators[1](brake);actuators[2](gas)
+  return (clutch,brake,gas,transfer)=>{
     foot('L',.205,clutch)
     foot('R',-.205+.422*transfer,gas+brake)
   }
-  return box
 }
 
 // A single visual consumer for the race pose and the fitting viewer.
 // Angles refer to the unscaled body. The simulation owns shift timing.
-export function drivingCabin(layout){
+export function drivingCabin(layout,{simple=false,controls,exterior=false}={}){
   const k=layout.scale,c={...layout,steeringWheel:[...layout.steeringWheel]}
-  c.steeringWheel[2]-=.045*k
-  const pilot=seatedPilot(c),pedals=pedalBox(pilot,c),cabin=new T.Group()
-  const moving={},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.56})
-  const fixed=new T.Mesh(cockpitGeometry(c,moving),mat)
-  const wheel=new T.Mesh(moving.wheel,mat),lever=new T.Mesh(moving.lever,mat)
-  wheel.position.fromArray(c.steeringWheel)
-  lever.position.fromArray(c.shifter);lever.position.y-=.122*k
-  cabin.add(pedals,pilot.root,seatInsert(c),fixed,wheel,lever)
+  if(!c.bespoke)c.steeringWheel[2]-=.045*k
+  const pilot=seatedPilot(c,simple),cabin=new T.Group()
+  const pedals=exterior||controls?{press:footMotion(pilot)}:pedalBox(pilot,c)
+  // The footwell is opaque in exterior cameras. Its actuators still drive the feet.
+  if(!exterior&&!controls)cabin.add(pedals)
+  cabin.add(pilot.root)
+  let wheel,lever
+  if(controls){
+    wheel=controls.wheel
+    lever=controls.lever
+  }else{
+    const moving={simple},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.56})
+    const fixed=new T.Mesh(cockpitGeometry(c,moving),mat)
+    wheel=new T.Mesh(moving.wheel,mat)
+    lever=new T.Mesh(moving.lever,mat)
+    wheel.position.fromArray(c.steeringWheel)
+    lever.position.fromArray(c.shifter);lever.position.y-=.122*k
+    if(!simple)cabin.add(seatInsert(c))
+    cabin.add(fixed,wheel,lever)
+  }
   const limit=x=>T.MathUtils.clamp(x,0,1)
   const ramp=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
   const knob=v(),target=[]
   let transfer=0
   function update(pose,dt,manual){
     const box=pose.transmission
-    const age=box?.shiftId&&!box.electric?box.shiftAge/(box.cut||.198):2
-    const hand=manual??ramp(age,0,.38)*(1-ramp(age,.87,1.55))
+    const age=box?.shiftId&&!box.electric&&!c.paddles?box.shiftAge/(box.cut||.198):2
+    const hand=c.paddles?0:manual??ramp(age,0,.38)*(1-ramp(age,.87,1.55))
     const throwAngle=(box?.up?-1:1)*.29*ramp(age,.35,.64)*(1-ramp(age,.68,.94))
     lever.rotation.x=throwAngle
-    knob.set(0,.122*k,0).applyQuaternion(lever.quaternion).add(lever.position).toArray(target)
+    knob.set(0,c.stick??.122*k,0).applyQuaternion(lever.quaternion).add(lever.position).toArray(target)
     const steer=pose.steeringAngle??-(pose.steer||0)*.35
     wheel.rotation.z=T.MathUtils.clamp(-steer*1.95,-.74,.74)
     pilot.driveHands(wheel.rotation.z,hand,target)
