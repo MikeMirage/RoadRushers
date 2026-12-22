@@ -109,7 +109,7 @@ export function dailyOffers(s,day){
   const count=Math.min(usefulCardsLeft(s,id),[3,4,5,6,8,12,16,20,25,30,40,50][tier]);
   return {id,count,cost:count*(40+10*grade(id))};
  });
- return picks.map(o=>({...o,bought:!!o.bought||usefulCardsLeft(s,o.id)<o.count||!known.includes(o.id)}));
+ return picks.map(o=>({...o,bought:s.market?.day>day||!!o.bought||usefulCardsLeft(s,o.id)<o.count||!known.includes(o.id)}));
 }
 export function trade(s,id,day){
  const items=dailyOffers(s,day),item=items.find(o=>o.id===id);

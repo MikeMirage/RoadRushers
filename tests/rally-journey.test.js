@@ -24,14 +24,14 @@ test('D+ without calendar rewards reaches Montaña by D30 without exhausting the
   fixedDraws(t);
   const {garage,leagues,checkpoints,end}=await simulateJourney({schedule:schedules[1],daily:false,days:30});
   assert.equal(end,null);
-  assert.deepEqual(garage.slice(0,2).map(c=>[c.model,c.races]),[['fairwind',2],['speed56',135]]);
+  assert.deepEqual(garage.slice(0,2).map(c=>[c.model,c.races]),[['fairwind',2],['kafer',17]]);
   assert.deepEqual(leagues.map(s=>s.league),LEAGUES.slice(0,6).map(l=>l.id));
   const last=checkpoints.at(-1);
   assert.ok(last.recovery>0);
   assert.equal(last.visits,0);
   assert.equal(last.cars,1+last.trophyCars+last.cardCars);
   assert.equal(last.races,7+last.paid+last.recovery+last.licenseHeats);
-  assert.deepEqual(checkpoints.map(s=>s.cars),[1,1,3]);
+  assert.deepEqual(checkpoints.map(s=>s.cars),[1,2,2]);
   assert.equal(last.races,8*30);
 });
 
@@ -41,7 +41,7 @@ test('D+ calendar campaign buys distinct cars, uses loans and retains later leag
   assert.equal(garage[0].model,'borough');
   assert.equal(garage[1].model,'kafer');
   const day90=checkpoints.at(-1);
-  assert.deepEqual(checkpoints.map(s=>s.cars),[1,2,4,7]);
+  assert.deepEqual(checkpoints.map(s=>s.cars),[1,2,2,5]);
   assert.equal(day90.races,720);
   assert.equal(day90.visits,90);
   assert.equal(day90.league,'reunion');

@@ -21,7 +21,7 @@ function dailyMissions(league,vehicleId){
       <div><small>MISIONES DIARIAS</small><strong>${title}</strong>
       <div class="daily-meter" aria-label="${set.count} de 5 pruebas">${set.rows.map(r=>`<i class="${r.done?'earned':''}"></i>`).join('')}<b>${set.count}/5</b></div>
       ${set.ready?`<button data-mission-pack="${set.day}" data-batch="${set.batch}">Abrir sobre ${clubIcon('arrow-right')}</button>`:
-        `<span>${set.finished?'3 sobres recogidos':'5 metas · 1 sobre de 4 cartas'}</span>`}</div>
+        `<span>${set.finished?'3 sobres recogidos':'5 metas · 1 sobre estándar'}</span>`}</div>
       ${packArt(cardPacks[0])}
     </div>
     <div class="daily-car"><span>${modelName(vehicleId)}</span><small>Reinicio a medianoche</small></div>
@@ -55,7 +55,7 @@ function pass(league){
     return `<li class="pass-level${ready?' reached':''}${next?.races===races?' next':''}">
       <button type="button" class="pass-gift${done?' collected':''}" data-pass-claim="${i}" data-season="${current.id}" ${!ready||done?'disabled':''}>
         ${passArt(art)}<strong>${cr?cr+' CR':cards+' cartas'}</strong>
-        ${cards?'<small>Badlands R</small>':''}
+        ${cards?'<small>Selección aleatoria</small>':''}
         ${gems?`<small><i class="lilac-gem"></i> +${gems} gemas</small>`:''}<b>${status}</b>
       </button>
       <span aria-label="${races} carreras">${races}</span>

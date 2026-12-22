@@ -23,7 +23,13 @@ function profile(starter='fairwind',open=true){
   let day=localDay();
   const store={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),
     removeItem:k=>data.delete(k),key:i=>[...data.keys()][i],get length(){return data.size;}};
-  const load=()=>new League(store,{welcome:true,today:()=>day});
+  // Keep the guided route deterministic. A random completed deck can take
+  // precedence over the daily race and is exercised separately in rally-journey.
+  const load=()=>{
+    const l=new League(store,{welcome:true,today:()=>day});
+    l.random=()=>.5;
+    return l;
+  };
   const league=load();
   welcomeAction(league,starter);
   for(const action of ['play','play','gift','play','play']){
@@ -222,9 +228,7 @@ for(const starter of ['fairwind','borough']){
   });
 }
 
-test('after gold, D7 offers the daily rally and D8 prepares the first Club duel at its stated cost',t=>{
-  // No additional ready deck takes priority over the featured race.
-  t.mock.method(Math,'random',()=>.9);
+test('after gold, D7 offers the daily rally and D8 prepares the first Club duel at its stated cost',()=>{
   const {league:l,advance,load}=profile();
   free(l,2);fundDeck(l);l.unlock('borough');free(l,15);
   assert.equal(routeStage(l.state).step,7);
@@ -477,8 +481,7 @@ test('seven distinct driving days can reach the final without gifting a single g
   assert.equal(driverPlan(again).ref,'final');
 });
 
-test('a player returning on D7 after a long first session still has a featured drive',t=>{
-  t.mock.method(Math,'random',()=>.9);
+test('a player returning on D7 after a long first session still has a featured drive',()=>{
   const {league:l,advance}=profile();
   free(l,2);fundDeck(l);l.unlock('borough');
   free(l,29);

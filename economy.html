@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a111b"><link rel="icon" href="./favicon.svg">
+<title>Economy Lab · Pocket Racing League</title>
+</head>
+<body>
+<header><div class="shell top"><div class="brand"><i></i>PRL <b>/</b> ECONOMY LAB</div><a href="./">Volver al juego ↗</a></div></header>
+<main class="shell">
+<div class="intro"><div><small>ECONOMÍA D+　/　v0.1 ALPHA</small><h1>Banco de pruebas</h1></div><div class="status">Simulación aislada</div></div>
+<nav id="tabs"></nav>
+<div class="grid">
+<aside>
+<details id="config" open><summary>Ajustar economía</summary>
+<div id="knobs"></div><div class="row"><label for="seed">Semilla</label><input id="seed" value="421" type="number" min="1" max="999999" step="1"></div>
+<div class="row"><button id="reset">Restablecer</button><button id="save">Guardar ajuste</button></div>
+<div class="row"><button id="load">Cargar JSON</button><button id="download">Exportar JSON ↓</button><input id="file" type="file" accept=".json" hidden></div>
+<p class="hint">Ajustes locales. Cambian las curvas al instante. Simula para ver el efecto en el garaje. El juego conserva sus valores.</p>
+</details>
+</aside>
+<section id="panel">
+<div class="controls"><div><label for="profile">Piloto</label><select id="profile"></select></div><div><label for="pass">Escenario</label><select id="pass"><option value="0">Gratis</option><option value="1">PocketPass*</option></select></div><div><label for="day">Corte</label><select id="day"></select></div></div>
+<div class="actions"><button id="run" class="lime">Simular piloto</button><button id="all">Simular los 20</button><button id="csv">CSV ↓</button></div>
+<div id="notice" role="status"></div>
+<div id="body"></div>
+</section>
+</div>
+<footer>POCKET RACING LEAGUE　/　ECONOMY D+　 ·　 *PocketPass es una hipótesis de laboratorio. No se realizan compras ni se modifica tu progreso.</footer>
+</main><script type="module" src="./src/lab.js"></script>
+</body></html>

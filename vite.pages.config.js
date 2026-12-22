@@ -19,6 +19,7 @@ const circuitos=()=>({
 });
 export default {
   ...web,
+  define:{...web.define,"import.meta.env.PRL_LAB":"true"},
   plugins:[...web.plugins,circuitos(),{
     name:'prl-beta-web',
     enforce:'pre',
@@ -36,5 +37,5 @@ export default {
     }
   }],
   worker:{plugins:()=>[circuitos()]},
-  build: {...web.build, rollupOptions: {...rollup, input: [...rollup.input, 'test/index.html', 'test/gp/index.html', 'studio/p2/index.html']}}
+  build: {...web.build, rollupOptions: {...rollup, input: [...rollup.input, 'economy.html', 'test/index.html', 'test/gp/index.html', 'studio/p2/index.html']}}
 };

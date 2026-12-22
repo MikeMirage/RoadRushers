@@ -123,6 +123,7 @@ test('the Open discovers the other model after taking '+choice+' through the fre
   assert.equal(l.state.cards[other],6);assert.deepEqual(l.state.owned,[choice]);
   welcomeAction(l,'play');
   const career=fresh(db);
+  career.random=()=>.5; // No other completed deck interrupts this rival's mission.
   assert.equal(nextDrive(career).ref,'duel-club');
   assert.equal(nextDrive(career).target.id,other);
   const {cards,cr}=acquisition(other);
@@ -275,6 +276,7 @@ test('the Open shows net risk and pays once, then recovery is suggested only bel
   reloaded.settle(b.id,report(b,2));
   assert.equal(reloaded.state.credits,600);assert.equal(nextDrive(reloaded).kind,'duel');
   const c=reloaded.begin('duel-club','fairwind');
+  reloaded.random=()=>.5; // Keep a ready starter from taking priority over recovery.
   const fifth=reloaded.settle(c.id,report(c,2));
   assert.equal(reloaded.state.credits,500+fifth.bonusCR);assert.equal(nextDrive(reloaded).kind,'duel');
   assert.throws(()=>reloaded.unlock('borough'));

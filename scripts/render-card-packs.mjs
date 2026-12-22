@@ -54,8 +54,8 @@ try{
    }
    const ink=canvas(1000,1430),c=ink.getContext('2d');
    const styles=[
-    ['SMALL','#1b63ec','#83edff'],['MEDIUM','#00bc98','#87ffde'],
-    ['BIG','#7222ea','#fc7aff'],['SUPER','#d11127','#ff913e'],
+    ['ESTÁNDAR','#1b63ec','#83edff'],['PREMIUM','#00bc98','#87ffde'],
+    ['ÉLITE','#7222ea','#fc7aff'],['LEGENDARIO','#d11127','#ff913e'],
     ['VIP','#111323','#ffcf57'],
     ['ASPHALT','#252c3d','#dbff22'],['RALLY','#f24713','#fff4ce'],
     ['EXOTIC','#792ee2','#24faff'],['COSMETICS','#eb208d','#8df7ff'],

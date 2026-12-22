@@ -672,8 +672,7 @@ function showClubPrize(r,resume=false){
     <div data-prize-art></div>
     <div data-prize-cards>${p.body}</div>
     ${r.eventBonus?'<p>Incluye +'+r.eventBonus+' CR de la invitación.</p>':''}
-    ${r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes===1?'<p class="award-source">Incluye 4 cartas de bienvenida</p>':
-      r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes%5===0?'<p class="award-source">Incluye 4 cartas de la caja de paddock</p>':''}
+    ${r.pack?'<p class="award-source">Incluye sobre estándar'+(r.bonusCR?' · +'+r.bonusCR+' CR':'')+(r.bonusGems?' · +'+r.bonusGems+' gemas':'')+'</p>':''}
     ${prizeActions(league,m,r,p.shopInCard?null:offer)}
   </div>`,{kind:'race',before:resume?r.balanceAfter:r.balanceAfter-r.credits});
   if(!art)d.querySelector('[data-prize-art]').style.height='68px';

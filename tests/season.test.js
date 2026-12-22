@@ -125,7 +125,7 @@ test('Packs never charge when a full roll is impossible or persistence fails',()
   assert.throws(()=>openCardPack(l,p.id,prior.revision),/guardar/);
   assert.equal(l.state,prior);
   for(const id of packPool(l,p))l.state.cards[id]=100000;
-  assert.throws(()=>openCardPack(l,p.id,prior.revision),/coches compatibles/);
+  assert.throws(()=>openCardPack(l,p.id,prior.revision),/Sin cartas útiles disponibles/);
   assert.equal(l.state.credits,600);
 });
 

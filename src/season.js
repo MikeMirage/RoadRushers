@@ -1,8 +1,6 @@
 import {rollPack,supply,awardCards,types,dailyOffers,trade} from './dplus.js';
 // Local calendar, no clock or store entitlement inferred from the UI.
-import {groups,acquisition,usefulCardsLeft} from './economy-config.js';
-import {VEHICLES} from './game-catalog.js';
-import {garageClass} from './garage-order.js';
+import {usefulCardsLeft} from './economy-config.js';
 const duration=28;
 export const rewards=[
   {races:1,cr:50,turbo:150},{races:2,cards:2,turbo:200},
@@ -79,7 +77,7 @@ export function packQuote(league,offer){
   const short=offer.cost-league.state[currency];
   const pending=offer.extras?.some(k=>league.state.packItems?.[k]===true);
   const reason=pending?'Usa antes tus piezas en el taller':pool.length<Number(offer.models>0)?
-    (offer.id==='exotic'?'Necesitas un icónico disponible':'Sin suficientes coches compatibles'):
+    'Sin cartas útiles disponibles':
     short>0?'Faltan '+short+' '+unit:'';
   return {pool,currency,reason,price:offer.cost+' '+unit};
 }
