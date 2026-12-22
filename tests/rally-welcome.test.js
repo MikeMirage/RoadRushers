@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
 import {carGoal,progressPrompt,renderLeague} from '../src/league-ui.js';
 import {nextDrive,freeGrid} from '../src/driver-journey.js';
-import {renderDriverHome,prizeActions,clubPass} from '../src/driver-home.js';
+import {renderDriverHome,clubPass} from '../src/driver-home.js';
 import {renderRallyWelcome} from '../src/rally-welcome-ui.js';
 import {inWelcome,welcomeRounds,welcomeView,welcomeAction,welcomeCourse,prepareWelcome,presentWelcomeGift,openFinalGoal} from '../src/rally-welcome.js';
 import {currentCourses} from '../src/course-roster.js';
@@ -12,6 +12,7 @@ import {RaceSession} from '../src/race.js';
 import {TestPilot} from '../src/test-pilot.js';
 import {FIXED_STEP} from '../src/timing.js';
 import {Circuit} from '../src/circuit.js';
+import {acquisition} from '../src/economy-config.js';
 import {loadout} from '../src/car-progression.js';
 import {resolvePlayground} from '../src/playground.js';
 
@@ -102,14 +103,15 @@ test('in-game AI completes the real duel and grid with '+choice+' and awards onl
     assert.throws(()=>welcomeAction(league,other));
   }
   assert.deepEqual(fresh(db).state.owned,[choice]);
-  assert.equal(league.state.focus,other);assert.ok(league.available(other));
+  assert.equal(league.state.focus,other);assert.equal(league.available(other),false);
+  assert.equal(league.state.claims['contract-'+other],undefined);
 });
-test('the Open funds the other model after taking '+choice+' through the free cup and upgrade',()=>{
+test('the Open discovers the other model after taking '+choice+' through the free cup and upgrade',()=>{
   const db=store(),l=fresh(db);
   welcomeAction(l,choice);
   invite(l);
-  assert.equal(l.level(choice),2);assert.equal(l.state.cards[choice],12);
-  assert.equal(l.state.credits,700);
+  assert.equal(l.level(choice),2);assert.equal(l.state.cards[choice],24);
+  assert.equal(l.state.credits,1000);
   const pole=choice==='fairwind'?26:29;
   assert.equal(welcomeView(l,true).poleTime,pole);
   assert.equal(run(l,'qualify','qualify',1,pole).startPosition,1);
@@ -121,22 +123,39 @@ test('the Open funds the other model after taking '+choice+' through the free cu
   assert.equal(l.state.cards[other],6);assert.deepEqual(l.state.owned,[choice]);
   welcomeAction(l,'play');
   const career=fresh(db);
+  career.random=()=>.5; // No other completed deck interrupts this rival's mission.
   assert.equal(nextDrive(career).ref,'duel-club');
   assert.equal(nextDrive(career).target.id,other);
-  assert.equal(nextDrive(career).target.finishes,2);
-  assert.equal(carGoal(career,other).missing,4);
+  const {cards,cr}=acquisition(other);
+  assert.equal(carGoal(career,other).missing,cards-6);
+  assert.equal(carGoal(career,other).price,cr);
   assert.ok(career.available(other));assert.deepEqual(career.state.opened,['club']);
   for(let i=0;i<2;i++){
     const duel=career.begin(nextDrive(career).ref,choice);
     assert.equal(duel.debit,100);
     career.settle(duel.id,report(duel,2));
   }
-  const unlock=nextDrive(career);
-  assert.equal(unlock.kind,'unlock');assert.ok(unlock.second);
-  assert.ok(prizeActions(career,unlock,{}).includes('data-collect-car="'+other+'"'));
+  assert.notEqual(nextDrive(career).kind,'unlock');
   assert.equal(career.state.mastery.club,12);
-  career.unlock(other);
-  assert.ok(career.owns(other));
+  assert.throws(()=>career.unlock(other));
+  assert.equal(career.owns(other),false);
+});
+test(choice+' · last place funds the first paid part and Open after the free Sport motor',()=>{
+  const db=store(),l=fresh(db);
+  welcomeAction(l,choice);
+  run(l,'duel','play',2);run(l,'grid','play',8);welcomeAction(l,'play');
+  run(l,'cup1','play',4);run(l,'cup2','play',4);
+  const gift=carGoal(l,choice);
+  assert.equal(gift.need+gift.price,0);
+  assert.ok(gift.actionable);
+  l.fitComponent(choice,0,1);
+  const after=fresh(db),offer=carGoal(after,choice);
+  assert.ok(offer.actionable&&offer.price>0&&offer.need>0);
+  assert.ok(offer.price+after.event('club-open').fee<=after.state.credits);
+  after.fitComponent(choice,1,1);
+  assert.equal(after.state.cards[choice],24-offer.need);
+  assert.equal(after.state.credits,1000-offer.price);
+  assert.equal(after.beginWelcome('enter').entryPaid,300);
 });
 }
 test('v1 welcome saves retain their earned vehicle, while drivers still on loan see the new starters',()=>{
@@ -188,28 +207,28 @@ test('Sport is mandatory, free exactly once and preserves both cup rewards',()=>
   const db=store(),l=fresh(db);
   run(l,'duel');run(l,'grid');welcomeAction(l,'play');
   run(l,'cup1','play',4);
-  assert.equal(l.state.credits,350);assert.equal(l.state.cards.fairwind,6);
+  assert.equal(l.state.credits,500);assert.equal(l.state.cards.fairwind,12);
   const loaded=fresh(db);run(loaded,'cup2','play',4);
-  assert.equal(loaded.state.credits,700);assert.equal(loaded.state.cards.fairwind,12);
+  assert.equal(loaded.state.credits,1000);assert.equal(loaded.state.cards.fairwind,24);
   assert.equal(loaded.state.welcome.rank,4);assert.equal(loaded.state.welcome.scores.player,10);
-  assert.equal(carGoal(loaded,'fairwind').need,12);
+  assert.equal(carGoal(loaded,'fairwind').need,0);
   const before=welcomeView(loaded,true);
   assert.equal(before.rating,286);assert.match(renderRallyWelcome(before),/B 286/);
   assert.throws(()=>welcomeAction(loaded,'upgrade'));
   assert.equal(loaded.state.welcome.step,'upgrade');
-  assert.equal(loaded.state.credits,700);assert.equal(loaded.state.cards.fairwind,12);
+  assert.equal(loaded.state.credits,1000);assert.equal(loaded.state.cards.fairwind,24);
   const receipt=loaded.fitComponent('fairwind',0,1);
   assert.throws(()=>loaded.fitComponent('fairwind',0,1));
   assert.equal(loaded.state.welcome.step,'invite');
   assert.equal(receipt.score,289);assert.equal(receipt.score,welcomeView(loaded,true).rating);
   const after=fresh(db);
-  assert.equal(after.state.credits,700);assert.equal(after.state.cards.fairwind,12);
+  assert.equal(after.state.credits,1000);assert.equal(after.state.cards.fairwind,24);
   assert.equal(after.level('fairwind'),2);assert.equal(loadout(after.state,'fairwind')[0].grade,1);
   assert.equal(after.state.ledger.at(-1).credits,0);
-  assert.equal(carGoal(after,'fairwind').need,16);
-  assert.throws(()=>after.fitComponent('fairwind',1,1));
-  after.fitComponent('fairwind',0,2);
-  assert.equal(after.state.credits,400);
+  assert.equal(carGoal(after,'fairwind').need,24);
+  assert.throws(()=>after.fitComponent('fairwind',0,2),/cartas/);
+  after.fitComponent('fairwind',1,1);
+  assert.equal(after.state.credits,373);
   const other=fresh();run(other,'duel');run(other,'grid');welcomeAction(other,'play');
   run(other,'cup1');run(other,'cup2');
   assert.throws(()=>welcomeAction(other,'later'));
@@ -247,7 +266,7 @@ test('the Open shows net risk and pays once, then recovery is suggested only bel
   assert.equal(done.target.count,6);assert.equal(done.rank,4);assert.equal(done.prize,0);
   assert.match(renderRallyWelcome(done),/Neto.*−300 CR/);
   welcomeAction(l,'play');
-  assert.equal(l.state.credits,400);assert.equal(nextDrive(l).kind,'duel');
+  assert.equal(l.state.credits,700);assert.equal(nextDrive(l).kind,'duel');
   const a=l.begin('duel-club','fairwind');
   assert.equal(a.debit,100);
   const reloaded=fresh(db),resume=nextDrive(reloaded);
@@ -255,17 +274,18 @@ test('the Open shows net risk and pays once, then recovery is suggested only bel
   const b=reloaded.begin(resume.ref,'fairwind');
   assert.equal(b.debit,0);assert.equal(reloaded.settle(a.id,report(a,1)),null);
   reloaded.settle(b.id,report(b,2));
-  assert.equal(reloaded.state.credits,300);assert.equal(nextDrive(reloaded).kind,'duel');
+  assert.equal(reloaded.state.credits,600);assert.equal(nextDrive(reloaded).kind,'duel');
   const c=reloaded.begin('duel-club','fairwind');
-  reloaded.settle(c.id,report(c,2));
-  assert.equal(reloaded.state.credits,200);assert.equal(nextDrive(reloaded).kind,'unlock');
-  reloaded.unlock('borough');assert.throws(()=>reloaded.unlock('borough'));
-  for(const balance of [100,0]){
-    assert.equal(nextDrive(reloaded).kind,'duel');
-    const paid=reloaded.begin('duel-club','fairwind');
-    reloaded.settle(paid.id,report(paid,2));
-    assert.equal(reloaded.state.credits,balance);
-  }
+  reloaded.random=()=>.5; // Keep a ready starter from taking priority over recovery.
+  const fifth=reloaded.settle(c.id,report(c,2));
+  assert.equal(reloaded.state.credits,500+fifth.bonusCR);assert.equal(nextDrive(reloaded).kind,'duel');
+  assert.throws(()=>reloaded.unlock('borough'));
+  // Pack bonuses are random. Test the exact Club entry boundary.
+  reloaded.transaction(s=>{s.credits=100;});
+  assert.equal(nextDrive(reloaded).kind,'duel');
+  const paid=reloaded.begin('duel-club','fairwind');
+  reloaded.settle(paid.id,report(paid,2));
+  assert.equal(reloaded.state.credits,0);
   for(const balance of [80,160]){
     assert.equal(nextDrive(reloaded).kind,'quick');
     const free=reloaded.begin('quick','fairwind',freeGrid('fairwind'));
@@ -291,7 +311,7 @@ test('challenge is a one-off free loan and the timed lap improves only the first
     assert.ok(a.loan);finish(l,a,2);assert.ok(!l.owns('woking'));assert.throws(()=>l.beginWelcome('challenge'));
     const q=l.beginWelcome('qualify');assert.equal(q.mode,'practice');assert.equal(q.count,1);
     assert.equal(finish(l,q,1,time).startPosition,start);
-    assert.throws(()=>l.beginWelcome('qualify'));assert.equal(l.state.credits,700);
+    assert.throws(()=>l.beginWelcome('qualify'));assert.equal(l.state.credits,1000);
     assert.equal(welcomeView(l,true).grid,start);
     const first=l.beginWelcome('enter');assert.equal(first.startPosition,start);assert.deepEqual(first.components,[1,0,0,0]);
     finish(l,first);assert.equal(l.beginWelcome('play').startPosition,4);
@@ -313,15 +333,15 @@ test('Open charges once across reloads, rejects stale finishes and pays aggregat
   for(const position of [1,2,3,4]){
     const db=store(),l=fresh(db);invite(l);
     const stale=fresh(db),original=l.beginWelcome('enter');
-    assert.equal(original.startPosition,4);assert.equal(l.state.credits,400);
+    assert.equal(original.startPosition,4);assert.equal(l.state.credits,700);
     assert.throws(()=>stale.beginWelcome('enter'),/otra pestaña/);
     const resumed=fresh(db);
     assert.equal(resumed.settle(original.id,report(original)),null);
     assert.throws(()=>resumed.beginWelcome('enter'));
     run(resumed,'open1','play',position);
-    const after=fresh(db);run(after,'open2','play',position);assert.equal(after.state.credits,400);
+    const after=fresh(db);run(after,'open2','play',position);assert.equal(after.state.credits,700);
     const last=run(after,'open3','play',position);
-    assert.equal(last.rank,position);assert.equal(after.state.credits,400+[1000,450,150,0][position-1]);
+    assert.equal(last.rank,position);assert.equal(after.state.credits,700+[1000,450,150,0][position-1]);
     assert.equal(after.state.ledger.filter(r=>r.type==='entry_paid').length,1);
     assert.equal(after.state.season.races,3);assert.equal(after.state.cards.borough,6);
     assert.equal(after.state.cups['club-open'].completions,1);assert.equal(after.state.welcome.step,'done');

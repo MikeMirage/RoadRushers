@@ -4,8 +4,7 @@ import { LEAGUES } from './league.js';
 import { trophyPrize,calendarFor } from './club-calendar.js';
 import { parts,partOffer } from './car-progression.js';
 import { routeStage,weekRace,lapLabel,shortTracks } from './first-week.js';
-import { acquisition, collectionTarget, freeRacePrizes, FINISH_CARDS, DUEL_MASTERY, UPGRADE_CARDS, UPGRADE_COSTS } from './economy-config.js';
-import { vehiclePowerClass,eligibleScore } from './vehicle-regulations.js';
+import { acquisition, carStatus, freeRacePrizes, DUEL_MASTERY } from './economy-config.js';
 import {leagueById} from './economy-config.js';
 import {rivalPilots} from './rival-identity.js';
 
@@ -37,21 +36,13 @@ export function nextLesson(step,{steer,brake}){
   return step;
 }
 
-// Optional detour alongside the Club mission. Don't replace an active event
-// or a player's own card target, and never assume the fifth box's contents.
+// Legacy starters may still be offered a real motor upgrade.
 export function starterMotor(league){
   const s=league.state;
-  if(s.welcome||s.run||s.opened.length!==1||!league.owns('coda')||!league.owns('borough')||league.level('coda')!==1||
-     !['borough','coda'].includes(s.focus))return null;
-  const cards=s.cards.coda||0,need=UPGRADE_CARDS[0],cost=UPGRADE_COSTS[vehiclePowerClass(model('coda'))][0];
-  const kind=cards>=need?(s.credits>=cost?'upgrade':'fund'):s.focus==='coda'?'collect':'target';
-  return {kind,cards,need,cost};
-}
-
-function unlockCandidates(league){
-  const s=league.state;
-  return VEHICLES.filter(v=>!league.owns(v.id)&&s.cards[v.id]>=acquisition(v.id).cards)
-    .sort((a,b)=>Number(b.id===s.focus)-Number(a.id===s.focus));
+  if(s.welcome||s.run||s.opened.length!==1||!league.owns('coda')||!league.owns('borough')||league.level('coda')!==1)return null;
+  const cards=s.cards.coda||0,{cards:need,cost}=partOffer(s,'coda',0,1);
+  if(cards<need)return null;
+  return {kind:s.credits>=cost?'upgrade':'fund',cards,need,cost};
 }
 export function trophyDue(s){
   return LEAGUES.find(l=>{const p=trophyPrize(s,l);return p.earned&&!p.claimed;});
@@ -63,7 +54,9 @@ export function nextDrive(league,journey={}) {
   const s=league.state,level=suggestedLeague(s),next=LEAGUES.find(l=>!s.opened.includes(l.id));
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
   const destination=next?'Liga '+next.name:'Trofeo Mundial';
-  const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
+  const candidate=VEHICLES.filter(v=>carStatus(s,v.id)==='discovered')
+    .sort((a,b)=>s.cards[b.id]/acquisition(b.id).cards-s.cards[a.id]/acquisition(a.id).cards)[0];
+  const target=candidate?{id:candidate.id,count:s.cards[candidate.id],need:acquisition(candidate.id).cards,missing:true}:null;
   const garage=!!s.welcome&&!s.testAccess&&s.owned.length>=2&&s.owned.length<VEHICLES.length;
   const board={level,next,points,trophy,destination,target,garage};
   const prices=freeRacePrizes(s);
@@ -86,53 +79,16 @@ export function nextDrive(league,journey={}) {
     return {...board,kind:'trophy',title:'Trofeo de '+due.name,ref:due.id,car:p.gift,
       badge:'Dominio completo',why:'Has dominado la liga. Tu premio está listo.',reward:awardName(p),action:p.gift?'Recoger coche':'Recoger premio'};
   }
-  const ready=unlockCandidates(league)[0];
+  const ready=VEHICLES.find(v=>carStatus(s,v.id)==='ready'&&acquisition(v.id).cr<=s.credits);
   if(ready){
-    const second=!!target&&s.owned.length===1&&ready.id===target.id;
-    return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,second,
-      badge:'Todas las cartas',why:'Has reunido sus cartas. Añádelo al garaje para poder conducirlo.',
-      reward:'Desbloqueo gratis',action:second?'Desbloquear coche':'Ver desbloqueo'};
+    return {...board,kind:'unlock',title:modelName(ready.id),ref:ready.id,car:ready.id,
+      badge:'Todas las cartas',why:'Ya puedes adquirir este coche en el garaje.',
+      reward:acquisition(ready.id).cards+' cartas · '+acquisition(ready.id).cr+' CR',action:'Ver en garaje'};
   }
   if(!journey.completedCount&&!s.stats.races&&!s.xp&&s.owned.length===2){
     return {...board,kind:'school',title:'Tu primera vuelta',ref:journey.recommendedEventId,
       badge:'Gratis · 1 vuelta',why:'El coche acelera solo. Practica el giro y el freno antes de la salida.',
       reward:'Badlands R · Vuelta al oasis',action:'Empezar a correr gratis',then:'Gana tu primer coche'};
-  }
-  // The rally starter is already eligible for Club. Older profiles still
-  // have the original free Borough contract before their first duel.
-  const firstCar=!s.welcome&&s.owned.length<3;
-  const canRace=s.owned.some(id=>eligibleScore(s,model(id),level.category));
-  if(firstCar||(!s.welcome&&!canRace)){
-    const choices=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
-      .sort((a,b)=>{
-        const score=v=>(!canRace&&eligibleScore(s,v,level.category)?-1000:0)
-          +(s.focus===v.id?-100:0)+acquisition(v.id).cards-(s.cards[v.id]||0);
-        return score(a)-score(b);
-      });
-    const id=choices[0]?.id;
-    if(id&&(!s.welcome||s.focus!==id)){
-      const need=acquisition(id).cards, count=s.cards[id]||0;
-      const welcome=id==='borough'&&!s.claims.firstContract?4:0;
-      const steps=Math.ceil(Math.max(1,need-count-welcome)/FINISH_CARDS);
-      const select=s.focus!==id;
-      return {...board,kind:select?'target':'collect',ref:id,car:id,title:modelName(id),
-        badge:firstCar?'Gana tu primer coche':'Coche para '+level.name,
-        why:select?'Elige este coche como objetivo para conseguir sus cartas al competir.':
-          'Termina '+steps+(steps===1?' carrera gratis':' carreras gratis')+' para completar sus cartas. Basta con llegar a meta.',
-        count,need,reward:'+'+(FINISH_CARDS+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',
-        then:firstCar?'Tu primer duelo en Club':'Duelo en '+level.name};
-    }
-  }
-  // Keep Club races and recovery visible while the starter is being upgraded.
-  if(garage&&!target&&level.id!=='club'){
-    const options=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
-      .map(v=>collectionTarget(s,v.id)).sort((a,b)=>a.missing-b.missing);
-    if(options.length){
-      const {id,need,count,missing}=options[0];
-      return {...board,kind:'target',car:id,ref:id,title:modelName(id),count,need,
-        badge:'Siguiente coche',why:missing===1?'Falta 1 carta de este modelo.':'Faltan '+missing+' cartas de este modelo.',
-        reward:'+'+FINISH_CARDS+' cartas al terminar',action:'Elegir como objetivo'};
-    }
   }
   if(!next&&points>=level.masteryCap&&!garage){
     return {...board,kind:'trials',title:'Supera tu marca',badge:'9 ligas dominadas',why:'Vuelve a tus pistas. Persigue el oro o mejora tu récord.',
@@ -160,14 +116,14 @@ export function nextDrive(league,journey={}) {
 // The league contract still takes precedence for a paid run or pending prize.
 function workshopChoice(league){
   const s=league.state;
-  for(const id of new Set([s.focus,...s.owned])){
+  for(const id of s.owned){
     if(!league.owns(id))continue;
     const index=league.level(id)-1;
     if(index>=parts.length)continue;
-    const offer=partOffer(s,id,index,1,UPGRADE_COSTS[vehiclePowerClass(model(id))]);
+    const offer=partOffer(s,id,index,1);
     if(offer.installed||offer.required||offer.cost>s.credits||offer.cards>(s.cards[id]||0))continue;
     return {id:'shop',car:id,label:'Ver '+parts[index].name.toLowerCase(),icon:'upgrade',cards:offer.cards,cost:offer.cost,
-      hint:offer.cards+' cartas · '+offer.cost+' CR'};
+      hint:(offer.cards?offer.cards+' cartas · ':'')+offer.cost+' CR'};
   }
 }
 
@@ -186,7 +142,7 @@ export function driverPlan(league,journey={}){
     remaining===1?'Termina 1 carrera con premio':'Termina '+remaining+' carreras con premio';
   const subtitle=stage.done?'Mejor vuelta · '+lapLabel(w.best):
     final?'Vuelve al oasis con tu primer coche.':
-    stage.step===2&&target&&target.missing?modelName(target.id)+' · '+target.count+' / '+target.need+' cartas · +'+FINISH_CARDS+' por meta':
+    stage.step===2&&target&&target.missing?modelName(target.id)+' · '+target.count+' / '+target.need+' cartas':
     objective;
   const soon=age!==null&&age>=0&&age<7&&invitation.completed?
     calendarFor(s,day+1).invitation.title:null;
@@ -218,7 +174,7 @@ export function driverPlan(league,journey={}){
     const why=rematch?'Los dos con el '+modelName(car)+'. Una vuelta sin contacto.':
       modelName(car)+' · '+(title===race.name.split(' · ').at(-1)?'4 coches':race.name)+' · '+(race.difficulty==='club'?'IA Club':'IA Novato');
     const reward=rematch?(w.debut?'Tu debut · '+lapLabel(w.debut):'Una vuelta · Sin riesgo'):
-      daily?'+'+invitation.bonus+' CR extra al terminar':prize[3]+'–'+prize[0]+' CR · +'+FINISH_CARDS+' cartas';
+      daily?'+'+invitation.bonus+' CR extra al terminar':prize[3]+'–'+prize[0]+' CR';
     primary={...base,kind:'week',ref:id,car,fee:0,loaner:null,
       badge:short?'Rally corto · Gratis':rematch?'Final · Tu primer rival':daily?'Reto de hoy · Gratis':'Monomarca · Gratis',
       title,why,reward,action:rematch?'Correr la final · Gratis':'Correr gratis'};
@@ -227,7 +183,7 @@ export function driverPlan(league,journey={}){
   if(today&&primary.ref!=='today'&&(!optional||!feature||final||primary.kind==='week'||returning))
     options.push({id:'today',label:'Reto de hoy',icon:'coin',hint:'+'+invitation.bonus+' CR'});
   else if(feature&&!final&&primary.ref!=='sprint')
-    options.push({id:'sprint',label:'Monomarca',icon:'race',hint:'Gratis · +'+FINISH_CARDS+' cartas'});
+    options.push({id:'sprint',label:'Monomarca',icon:'race',hint:'Gratis · 1 vuelta'});
   if(base.kind==='event'&&primary.kind==='week'&&primary.ref!=='final')
     options.push({id:'cup',event:base.ref,label:'Ver copa',icon:'race',hint:base.fee?base.fee+' CR':'Gratis'});
   if(base.kind==='duel'&&primary.kind==='week'&&primary.ref!=='final')

@@ -1,3 +1,7 @@
+import {rules} from './dplus-settings.js';
+import {dplusPrice,prices} from './dplus-catalog.js';
+import {driverRank} from './driver-rank.js';
+import {isMaxed,remainingCards} from './car-progression.js';
 import {rallyIds} from './course-roster.js';
 import {gain,kitPerformance,raceGrade,remainingParts,upgradeCardsFor} from './car-progression.js';
 import {allowsPart} from '../studio/p2/power.js';
@@ -5,7 +9,7 @@ import {catalogSlot} from './catalog-slot.js';
 export {UPGRADE_CARDS,upgradeCardsFor} from './car-progression.js';
 import {groups,band} from './economy-catalog.js';
 export {groups};
-export const BALANCE_VERSION='local-2.0';
+export const BALANCE_VERSION='dplus-1';
 export const LEAGUES=[
  ['club','Club',2,0,100,2,0,'p1',['world-sahara','world-norway','sahara-palmeral']],
  ['forest','Bosque',4,40,200,2,0,'p1',['sweden-mill','fuji-train','brasil-lama']],
@@ -18,7 +22,7 @@ export const LEAGUES=[
  ['bund','Mundial',22,180,4500,5,2,'p3',['sweden-skog','sahara-cumbre','brasil-costa','fuji-pass','norway-sunrise']],
 ].map(([id,name,owned,previousMastery,fee,cap,tier,category,tracks],index)=>({id,name,owned,previousMastery,fee,cap,tier,category,tracks,index,masteryCap:[40,60,80,100,120,140,160,180,200][index]}));
 export const leagueById=id=>LEAGUES.find(l=>l.id===id);
-export const acquisition=id=>({band:band(id),cards:{series:10,special:20,icon:40}[band(id)],league:Object.keys(groups).find(l=>groups[l].includes(id))});
+export const acquisition=id=>({band:band(id),cards:dplusPrice(id)?.cards,cr:dplusPrice(id)?.cr,league:Object.keys(groups).find(l=>groups[l].includes(id))});
 // Base rewards only. Boxes, invitations and livery bonuses are separate.
 export const FINISH_CARDS=2;
 export const DUEL_MASTERY=Object.freeze({win:12,finish:6});
@@ -29,12 +33,18 @@ export function collectionTarget(state,id){
  const missing=Math.max(0,need-count);
  return {id,count,need,missing,finishes:Math.ceil(missing/FINISH_CARDS)};
 }
+const ordered=prices.slice().sort((a,b)=>a.cards-b.cards).map(p=>p.id);
+export function discoveryWindow(s){
+ const i=driverRank(s.xp).rank.tier;
+ return {tier:i,limit:[2,3,3,4,4,5,6,7,8,9,10,12][i],ids:ordered.slice(0,[6,10,15,21,29,38,48,60,72,83,93,100][i])};
+}
+export function carStatus(s,id){
+ if(s.owned.includes(id))return isMaxed(s,id)?'maxed':'owned';
+ if(s.cards[id]>0)return s.cards[id]>=dplusPrice(id).cards?'ready':'discovered';
+ return discoveryWindow(s).ids.includes(id)?'eligible':'unseen';
+}
 export function usefulCardsLeft(s,id){
- const unlock=s.owned.includes(id)?0:acquisition(id).cards;
- const upgrades=upgradeCardsFor(s,id).slice((s.levels[id]||1)-1).reduce((a,b)=>a+b,0);
- const model=catalogSlot(id).model;
- const extra=remainingParts(s,id,key=>allowsPart(model,key,id));
- return Math.max(0,unlock+upgrades+extra-(s.cards[id]||0));
+ return Math.max(0,(s.owned.includes(id)?remainingCards(s,id):dplusPrice(id).cards)-(s.cards[id]||0));
 }
 export const UPGRADE_COSTS={p1:[200,500,1200,2800],p2:[600,1500,3600,8400],p3:[1600,4000,9600,22400]};
 export const FREE_TRACKS=rallyIds;
@@ -75,6 +85,6 @@ export function playerVehicle(vehicle,attempt,readKit){
 }
 
 /** A completed recovery race funds at least one fifth of the highest open entry. */
-export function freeRacePrizes(state){const highest=LEAGUES.filter(l=>state.opened.includes(l.id)).at(-1)||LEAGUES[0],base=Math.max(80,Math.ceil(highest.fee/50)*10);return [1.75,1.375,1.125,1].map(m=>Math.round(base*m));}
+export function freeRacePrizes(state){const highest=LEAGUES.filter(l=>state.opened.includes(l.id)).at(-1)||LEAGUES[0],base=Math.round(rules.yieldCR*Math.max([80,100,130,160,200,260,320,400,490,600,730,880][driverRank(state.xp).rank.tier],Math.ceil(highest.fee/50)*10));return [1.75,1.375,1.125,1].map(m=>Math.round(base*m));}
 
 export const isFreeRaceEligible=o=>o.mode!=='practice'&&FREE_TRACKS.includes(o.trackId??FREE_TRACKS[0])&&(o.laps||1)===1&&(o.count||4)===4&&(o.pace||'normal')==='normal'&&(o.width||'original')==='original'&&(o.surface||'track')==='track'&&(o.weather||'clear')==='clear';

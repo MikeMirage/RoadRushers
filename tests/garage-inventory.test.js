@@ -1,30 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
-import {VEHICLES} from '../src/game-catalog.js';
 import {renderLeague} from '../src/league-ui.js';
 import {garageIcon} from '../src/garage-icons.js';
 import {partPrice,cardChange,partState} from '../src/garage-price-ui.js';
 
-test('each model keeps a card balance even when the meter is replaced by an action or a league gate',()=>{
-  const league=new League(null),s=league.state;
-  s.cards.coda=23;s.levels.coda=2;s.credits=500;
-  s.cards.borough=11;s.cards.woking=7;
+test('each model keeps a card balance even when the meter is replaced by an purchase action or a missing credit',()=>{
+  const league=new League({getItem(){return null;},setItem(){}}),s=league.state;
+  s.cards.coda=23;s.levels.coda=2;s.credits=6000;
+  s.cards.borough=241;s.cards.woking=7;
   const view=()=>renderLeague({league,page:'collection'});
   const row=id=>view().split('data-league-car="'+id+'"')[1].split('class="pit-star"')[0];
-  assert.equal((view().match(/data-card-count/g)||[]).length,VEHICLES.length);
+  assert.equal((view().match(/data-card-count/g)||[]).length,4);
+  assert.doesNotMatch(view(),/data-league-car="volt"/);
   assert.match(row('coda'),/data-card-count>23 cartas</);
-  assert.match(row('coda'),/aria-label="Transmisión Corta · 16 cartas \+ 500 CR"/);
-  assert.match(row('borough'),/data-card-count>11 cartas</);
+  assert.match(row('coda'),/aria-label="Transmisión Corta · 13 cartas \+ 356 CR"/);
+  assert.match(row('borough'),/data-card-count>241 cartas</);
   assert.match(row('borough'),/data-economy-unlock/);
-  assert.match(row('woking'),/data-card-count>7\/40</);
-  s.credits=499;
+  assert.match(row('woking'),/data-card-count>7\/5600</);
+  s.credits=355;
   assert.match(row('coda'),/data-card-count>23 cartas</);
   assert.match(row('coda'),/Falta 1 CR/);
   assert.doesNotMatch(row('coda'),/data-economy-upgrade/);
-  s.credits=500;
+  s.credits=6000;
   league.fitComponent('coda',1,1);
-  assert.match(row('coda'),/data-card-count>7\/30</);
+  assert.match(row('coda'),/data-card-count>10 cartas</);
+  assert.equal(league.state.cards.coda,10);
 });
 
 test('prices distinguish inventory, cost, missing resources and the balance after fitting',()=>{

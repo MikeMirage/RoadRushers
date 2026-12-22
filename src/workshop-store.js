@@ -1,6 +1,6 @@
 import {visorSettings} from '../studio/p2/windscreen.js';
 import {allowsPart} from '../studio/p2/power.js';
-import {cosmetics,auraFamily,performanceParts,tyreCompounds,equipmentCards} from './car-progression.js';
+import {cosmetics,auraFamily,performanceParts,tyreCompounds,equipmentPrice} from './car-progression.js';
 // One selection per order. Factory exhausts support the flame effect too.
 import {silverArtEnabled,installation,keyFor,palette,validateKit} from '../studio/p2/fitment.js';
 import {catalogSlot} from './catalog-slot.js';
@@ -9,16 +9,15 @@ import {CUSTOMIZATION_KEY} from './vehicle-customization.js';
 import {LEAGUE_KEY} from './league.js';
 
 export const prices={
-  caliperColor:0,lacquer:65,sticker:35,lensTint:45,stopLed:50,wheelArt:85,
-  nitro:140,cage:100,lightening:120,visor:0,...(silverArtEnabled?{art:0}:{}),skin:120,bodykit:140,wing:90,rims:80,tires:60,brakes:70,neon:10,
-  engine:140,turbo:110,exhaust:90,flame:6,lettering:40,plateStyle:35,
-  plate:30,label:30,color:50,secondary:35,rimColor:35,glass:30,glassOpacity:20
+  caliperColor:0,lacquer:7,sticker:4,lensTint:5,stopLed:5,wheelArt:9,
+  visor:0,...(silverArtEnabled?{art:0}:{}),skin:12,neon:10,flame:6,lettering:4,plateStyle:4,
+  plate:3,label:3,color:5,secondary:4,rimColor:4,glass:3,glassOpacity:2
 };
-export const partCurrency=key=>key==='neon'||key==='flame'?'gems':'credits';
+export const partCurrency=key=>performanceParts[key]||key==='tires'?'credits':'gems';
 export const paintKeys=['color','secondary','rimColor','glass','glassOpacity','caliperColor'];
 const same=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
 export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint){
-  if(!Object.hasOwn(prices,key))throw Error('Pieza desconocida');
+  if(!Object.hasOwn(prices,key)&&!Object.hasOwn(performanceParts,key)&&key!=='tires')throw Error('Pieza desconocida');
   const {model}=catalogSlot(id);
   if(key==='art'&&model!=='s15')throw Error('Edición exclusiva del Silver.');
   if(key==='caliperColor'&&(!base.brakes||!(value==='auto'||/^#[0-9a-f]{6}$/i.test(value))))throw Error('Elige unos frenos mejorados y un color válido.');
@@ -43,9 +42,10 @@ export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint
   // A paid Semislick or Slick grade from the old card track also owns Slick.
   const inherited=key==='tires'&&value===2&&league.state.components?.[id]?.tires?.owned>=2;
   const included=!applied&&fresh&&!inherited&&league.state.packItems?.[key]===true;
-  const price=applied||!fresh||included||inherited||league.storage?.testMode&&league.state.testAccess?0:prices[key]*(['nitro','cage','lightening'].includes(key)?value:1);
-  const cards=price?equipmentCards(key,value):0;
-  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency:partCurrency(key),price,cards,revision:league.state.revision};
+  const currency=partCurrency(key);
+  const free=applied||!fresh||included||inherited||league.storage?.testMode&&league.state.testAccess;
+  const {cr:price,cards}=free?{cr:0,cards:0}:currency==='credits'?equipmentPrice(id,key,value):{cr:prices[key],cards:0};
+  return {id,base,tint,key,value,kit,paint,patch,token,applied,included,currency,price,cards,revision:league.state.revision};
 }
 
 // The grid only refits owned compounds. Never spend a pack or currency here.

@@ -132,7 +132,7 @@ import './paddock.css';
 import {playOpening} from './pack-opening.js';
 import {practiceMenu,selectPractice,practiceTrial,renderPractice,PracticeTimes,FreeStage} from './free-practice.js';
 import {paddock,positionPass,seasonReceipt,turboPreview} from './paddock-ui.js';
-import {collect,collectSeason,buyPack,openCardPack} from './season.js';
+import {collect,collectSeason,buyMarket,openCardPack} from './season.js';
 import { renderStudioPanel } from './vehicle-collection-ui.js';
 import { renderHomeCarLink } from './playground-ui.js';
 import { PLAYGROUND_KEY,loadPlayground,savePlayground,normalizePlayground,resolvePlayground,playgroundTracks } from './playground.js';
@@ -590,10 +590,8 @@ async function motorAction(b){
   navigateJourney('career');
   if(b.hasAttribute('data-motor-target')){
     if(starterMotor(league)?.kind==='target'){
-      await economyAction(()=>league.setFocus('coda'));
-      if(b.hasAttribute('data-training')&&league.state.focus==='coda'){
-        await prepareQuick('borough',false,null,true);
-      }else $('playground-hub').querySelector('[data-free-drive]')?.focus();
+      if(b.hasAttribute('data-training'))await prepareQuick(undefined,false,null,true);
+      else navigateJourney('garage');
     }
   }else if(b.hasAttribute('data-motor-detail')){
     leagueOrigin=leaguePage='collection';leagueReturn=null;
@@ -634,7 +632,7 @@ async function runRecommended(){
   if(m.kind==='trials'){navigateJourney('trials');return;}
   if(m.kind==='trophy'){await economyAction(()=>league.claimTrophy(m.ref));return;}
   if(m.second){await economyAction(()=>league.unlock(m.ref));return;}
-  if(m.kind==='target'&&m.garage){await economyAction(()=>league.setFocus(m.ref));return;}
+  if(m.kind==='target'&&m.garage){navigateJourney('garage');return;}
   if(m.kind==='unlock'||m.kind==='target'){
     leagueOrigin=leaguePage='collection';leagueReturn=null;
     leagueSelection=null;showHub();await openGarage(m.ref,'hub',true);return;
@@ -674,8 +672,7 @@ function showClubPrize(r,resume=false){
     <div data-prize-art></div>
     <div data-prize-cards>${p.body}</div>
     ${r.eventBonus?'<p>Incluye +'+r.eventBonus+' CR de la invitación.</p>':''}
-    ${r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes===1?'<p class="award-source">Incluye 4 cartas de bienvenida</p>':
-      r.eligible&&r.cards?.some(c=>c.count===4)&&league.state.validFinishes%5===0?'<p class="award-source">Incluye 4 cartas de la caja de paddock</p>':''}
+    ${r.pack?'<p class="award-source">Incluye sobre estándar'+(r.bonusCR?' · +'+r.bonusCR+' CR':'')+(r.bonusGems?' · +'+r.bonusGems+' gemas':'')+'</p>':''}
     ${prizeActions(league,m,r,p.shopInCard?null:offer)}
   </div>`,{kind:'race',before:resume?r.balanceAfter:r.balanceAfter-r.credits});
   if(!art)d.querySelector('[data-prize-art]').style.height='68px';
@@ -1261,6 +1258,10 @@ function readJourney(){
   for(const event of TIME_ATTACK_EVENTS)records[event.id]=timeAttackProgress.get(event.id,competitionContext(event.id));
   return {records,journey:deriveTimeAttackJourney({events:TIME_ATTACK_EVENTS,records})};
 }
+function tryFree(id){
+  freeMenu=practiceMenu(id,freeMenu?.trackId||playgroundOptions.trackId,storage);
+  navigateJourney('free');
+}
 function navigateJourney(destination,trigger){
   if(destination==='home')destination='career';
   if(!['career','trials','tracks','leagues','garage','modes','daily','pass','store','developer','free','profile'].includes(destination)||state==='loading')return;
@@ -1386,7 +1387,7 @@ function refreshPlayground(){
     const passOffset=hub.querySelector('.pass-road')?.scrollTop;
     const dev=journeyView==='developer',pad=dev||['free','daily','pass','store'].includes(journeyView);
     hub.innerHTML=dev?`<section id="playground-form" class="journey-home" data-journey-content data-journey-view="developer">
-      ${driverHeader(league)}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry,devStudies)}</section>`
+      ${driverHeader(league)}${import.meta.env.DEV||import.meta.env.PRL_LAB?'<button type="button" class="pit-free" data-lab>Economy Lab · D+ v0.1 Alpha ↗</button>':''}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry,devStudies)}</section>`
       :journeyView==='free'?renderPractice(league,freeMenu,ready,practiceTimes)
       :pad?paddock(league,journeyView,workshopCar()):journeyView==='career'
       ? renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat})
@@ -1812,8 +1813,7 @@ async function openGarage(inspectId,context,upgrade=false) {
         economyAction(()=>league.unlock(id));
       },
       earn(id,owned){
-        closeGarage();prepareQuick(owned?id:undefined);
-        $('club-setup').dataset.earnCards=id;
+        closeGarage();if(owned)navigateJourney('store');else tryFree(id);
       },
       saved(id){
         if(developer){
@@ -2594,6 +2594,14 @@ function setupInput(){
     if(gridButton){inspectGrid(gridButton.dataset.openGrid);return;}
     const welcomeButton=e.target.closest('[data-welcome]');
     if(welcomeButton){await handleWelcome(welcomeButton.dataset.welcome);return;}
+    if(e.target.closest('[data-lab]')){
+      const {xp,credits,gems,owned,levels,components,cards,equipment,validFinishes,opened,ledger}=league.state;
+      const snapshot={xp,credits,gems,owned,levels,components,cards,equipment,validFinishes,opened,
+        ledger:ledger.slice(-50).map(({type,credits,balanceAfter})=>({type,credits,balanceAfter}))};
+      try{sessionStorage.setItem('prl.lab.snapshot',JSON.stringify(snapshot));}catch{toast('Lab sin copia de partida');}
+      window.open('./economy.html#partida','_blank');
+      return;
+    }
     const toggle=e.target.closest('#dev-profiler');
     if(toggle){
       if(world.flat){toast('La telemetría requiere WebGL 2.');return;}
@@ -2656,14 +2664,22 @@ function setupInput(){
       return;
     }
     if(e.target.closest('[data-pass-preview]')){openPilot(turboPreview(),{kind:'turbo'});return;}
-    const item=e.target.closest('[data-pass-claim],[data-pass-all],[data-pack],[data-buy-pack],[data-mission-pack]');
+    const trial=e.target.closest('[data-try-free]');
+    if(trial){tryFree(trial.dataset.tryFree);return;}
+    const offer=e.target.closest('[data-market-id]');
+    if(offer){
+      const {marketId,revision,day}=offer.dataset;
+      await economyAction(()=>buyMarket(league,marketId,+revision,+day));
+      return;
+    }
+    const item=e.target.closest('[data-pass-claim],[data-pass-all],[data-buy-pack],[data-mission-pack]');
     if(item){
       if(economyBusy||item.disabled)return;
       economyBusy=true;
       const d=item.dataset,form=$('playground-form'),offset=form.scrollTop;
       try{
-        if(d.buyPack||d.pack||d.missionPack){
-          const receipt=await league.execute(()=>d.missionPack?league.claimMissions(+d.missionPack,+d.batch):d.buyPack?openCardPack(league,d.buyPack,+d.revision):buyPack(league,+d.pack));
+        if(d.buyPack||d.missionPack){
+          const receipt=await league.execute(()=>d.missionPack?league.claimMissions(+d.missionPack,+d.batch):openCardPack(league,d.buyPack,+d.revision));
           if(form.isConnected){
             refreshPlayground();
             await playOpening(receipt,d.buyPack||'small',league,{
@@ -2799,16 +2815,6 @@ function setupInput(){
     if(e.target.closest('[data-setup-back]'))backSetup();
     const step=e.target.closest('[data-setup-go]');if(step&&!step.disabled&&!eventPreparation&&!quickBriefing)showSetup(step.dataset.setupGo);
     if(e.target.closest('[data-setup-next]')){const next=SETUP_STEPS[SETUP_STEPS.indexOf(setupStep)+1];if(next)showSetup(next);else if(eventPreparation)launchLeague(eventPreparation.id,eventPreparation.revision,playgroundOptions.vehicleId);else{
-      const reward=$('club-setup').dataset.earnCards;
-      if(reward&&reward!==league.state.focus){
-        if(economyBusy||raceLaunching)return;
-        const current=$('club-setup');
-        economyBusy=true;
-        try{await league.execute(()=>league.setFocus(reward));}
-        catch(error){toast(error.message);return;}
-        finally{economyBusy=false;}
-        if(!setupOpen||!current.isConnected||league.state.focus!==reward)return;
-      }
       launchPlayground();
     }}
     if(e.target.closest('[data-picker-back]')){backSetup();return;}

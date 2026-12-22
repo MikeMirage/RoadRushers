@@ -1,3 +1,5 @@
+import {fundDeck} from './economy-fixtures.js';
+import {acquisition,usefulCardsLeft} from '../src/economy-config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY,LEAGUES} from '../src/league.js';
@@ -19,7 +21,7 @@ function fixture(){
     else settle(l,l.beginWelcome(action));
   }
   for(let i=0;i<2;i++)settle(l,l.begin('duel-club','fairwind'));
-  l.unlock('borough');
+  fundDeck(l);l.unlock('borough');
   return {l,load,db,advance:()=>day++};
 }
 function settle(l,a,time=31){
@@ -35,12 +37,12 @@ function sport(l){
     s.xp=900;s.cups.club={podium:true};});
 }
 
-test('saved cards unlock multiple cars immediately, keeping surplus and credits',()=>{
+test('saved cards unlock multiple cars immediately, keeping surplus and charging each listed cost',()=>{
   const {l,load}=fixture();
-  l.transaction(s=>{s.cards.coda=9;});
+  l.transaction(s=>{s.cards.coda=acquisition('coda').cards-1;});
   assert.equal(carGoal(l,'coda').actionable,false);
   assert.throws(()=>l.unlock('coda'),/Faltan cartas/);
-  l.transaction(s=>{s.cards.coda=13;s.cards.kafer=10;s.collectionCredit=0;});
+  l.transaction(s=>{s.cards.coda=acquisition('coda').cards+3;s.cards.kafer=acquisition('kafer').cards;s.credits+=acquisition('coda').cr+acquisition('kafer').cr;s.collectionCredit=0;});
   const again=load();
   const {credits,validFinishes}=again.state;
   assert.equal(carGoal(again,'coda').actionable,true);
@@ -55,15 +57,15 @@ test('saved cards unlock multiple cars immediately, keeping surplus and credits'
   assert.ok(saved.owns('coda')&&saved.owns('kafer'));
   assert.equal(saved.state.cards.coda,3);
   assert.equal(saved.state.cards.kafer,0);
-  assert.equal(saved.state.credits,credits);
+  assert.equal(saved.state.credits,credits-acquisition('coda').cr-acquisition('kafer').cr);
   assert.equal(saved.state.validFinishes,validFinishes);
 });
 test('calendar, trophies and full cup contracts pay cards without granting extra cars',()=>{
   const {l,advance}=fixture();
-  l.setFocus('coda');
+  l.transaction(s=>{s.cards.coda=1;});
   for(let i=0;i<7;i++){
     const r=l.claimDaily(l.today());
-    if(i===6)assert.deepEqual(r.cards,[{id:'coda',count:8}]);
+    if(i===6)assert.equal(r.cards.reduce((n,c)=>n+c.count,0),8);
     advance();
   }
   for(let i=0;i<2;i++)settle(l,l.begin('duel-club','fairwind'));
@@ -73,19 +75,19 @@ test('calendar, trophies and full cup contracts pay cards without granting extra
   for(let i=0;i<3;i++)settle(l,l.begin('club','fairwind'));
   assert.ok(l.state.cards.apex>=20);
   assert.equal(l.state.owned.length,2);
-  l.unlock('apex');
+  l.transaction(s=>{s.credits+=acquisition('apex').cr;});l.unlock('apex');
   assert.ok(l.owns('apex'));
   assert.doesNotMatch(finishPrize(l,{cards:[{id:'coda',count:2}],credits:0,position:1}).body,/Faltan -/);
 });
 test('new surplus cards stay in their rarity, preserving existing cards and total award',()=>{
   const {l}=fixture();
   l.transaction(s=>{
-    s.cards.borough=235;
+    s.cards.coda=1;s.cards.borough=0;s.cards.borough=usefulCardsLeft(s,'borough')-1;
     const awards=[];
     l.addCards(s,'borough',8,awards);
-    assert.deepEqual(awards,[{id:'borough',count:1},{id:'coda',count:7}]);
+    assert.deepEqual(awards,[{id:'borough',count:1,discovered:false},{id:'coda',count:7,discovered:false}]);
     s.cards.borough=500;
-    for(const v of VEHICLES)if(l.available(v.id,s))s.cards[v.id]=500;
+    for(const v of VEHICLES)if(l.available(v.id,s)&&v.id!=='borough')s.cards[v.id]=100000;
     const extra=[];
     l.addCards(s,'borough',4,extra);
     assert.equal(s.cards.borough,500);
@@ -98,6 +100,7 @@ test('legacy rally saves keep completed decks and migration does not repeat on r
   const old=structuredClone(l.state);
   delete old.collectionCredit;
   delete old.earnedTrophyCars;
+  old.balanceVersion='local-2.0';old.credits+=acquisition('coda').cr+acquisition('bambino').cr;
   old.cards.coda=10;
   old.cards.bambino=10;
   db.setItem(LEAGUE_KEY,JSON.stringify(old));
@@ -153,7 +156,7 @@ test('loans require sporting access, stay stock, keep local records and resume w
 test('each higher league offers an eligible model and never grants ownership on starting or retiring',()=>{
   const {l}=fixture();
   sport(l);
-  l.transaction(s=>{s.xp=9050;s.credits=50000;
+  l.transaction(s=>{s.xp=96000;s.credits=50000;
     for(const level of LEAGUES)s.mastery[level.id]=level.masteryCap;});
   for(const level of LEAGUES.slice(2)){
     const id='duel-'+level.id,e=l.event(id);

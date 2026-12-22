@@ -36,6 +36,7 @@ test('the four shelves contain all models once, favorites float to their own she
 test('favorite shortcuts preserve the original collection, ownership and section totals',()=>{
   const db=memory(),league=new League(db),favorites=garageFavorites(db);
   const view=()=>renderLeague({league,page:'collection',favorites:favorites.saved});
+  league.transaction(s=>{s.cards.borough=1;});
   const original=view();
   favorites.toggle('coda');favorites.toggle('borough');
   const html=view(),shelf=html.split('id="garage-Favoritos"')[1].split('</section>')[0];
@@ -44,7 +45,7 @@ test('favorite shortcuts preserve the original collection, ownership and section
   for(const id of ['coda','borough']){
     assert.equal(html.split(`aria-pressed="true" data-pit-favorite="${id}"`).length-1,2);
   }
-  const regular=markup=>markup.slice(markup.indexOf('data-pit-group="Mis coches"'));
+  const regular=markup=>markup.slice(markup.indexOf('data-pit-group="En descubrimiento"'));
   assert.equal(regular(html).replaceAll('aria-pressed="true"','aria-pressed="false"'),regular(original));
   favorites.toggle('coda');favorites.toggle('borough');
   assert.equal(view(),original);
@@ -52,6 +53,7 @@ test('favorite shortcuts preserve the original collection, ownership and section
 
 test('folding is independent of garage ownership and the temporary test profile',()=>{
   const db=memory(),league=new League(db);
+  league.transaction(s=>{s.owned.push('borough','fairwind');});
   const before=JSON.stringify(league.state);
   garageFolds(db).set('Sports',true);
   const temp=testStorage(db,memory());
@@ -63,8 +65,8 @@ test('folding is independent of garage ownership and the temporary test profile'
   assert.match(html,/data-pit-fold="Sports" aria-expanded="false"/);
   assert.match(html,/id="garage-Sports" hidden/);
   assert.match(html,/data-pit-fold="Standard" aria-expanded="true"/);
-  assert.match(html,/aria-label="1 de 41 desbloqueados"/);
-  assert.equal((html.match(/data-pit-favorite=/g)||[]).length,VEHICLES.length);
+  assert.match(html,/class="pit-total">2 <i>\/ 41<\/i>/);
+  assert.equal((html.match(/data-pit-favorite=/g)||[]).length,league.state.owned.length);
   assert.equal(JSON.stringify(league.state),before);
 });
 

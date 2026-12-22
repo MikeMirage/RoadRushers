@@ -1,7 +1,8 @@
+import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League} from '../src/league.js';
-import {season,seasonProgress,collect,collectSeason,buyPack,recordFinish,cardPacks,openCardPack,packPool,packQuote} from '../src/season.js';
+import {season,seasonProgress,collect,collectSeason,marketOffers,buyMarket,recordFinish,cardPacks,openCardPack,packPool,packQuote} from '../src/season.js';
 import {paddock} from '../src/paddock-ui.js';
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};};
 const result={complete:true,position:1,lapTimes:[26]};
@@ -22,9 +23,9 @@ test('Only eligible finishes advance the free track, once per settlement and cla
   assert.throws(()=>collect(stale,0,100));
   assert.throws(()=>collect(new League(db,{today}),0,100));
   l.settle(race(l).id,result);
-  const cards=l.state.cards.coda||0;
+  const total=()=>Object.values(l.state.cards).reduce((a,b)=>a+b,0),cards=total();
   collect(l,1,100);
-  assert.equal(l.state.cards.coda,cards+2);
+  assert.equal(total(),cards+2);
   assert.throws(()=>collect(l,8,100));
 });
 test('The next season starts clean and old buttons cannot collect its prizes',()=>{
@@ -41,22 +42,30 @@ test('The next season starts clean and old buttons cannot collect its prizes',()
   recordFinish(l.state,day-1);
   assert.deepEqual(season(l.state,day).claimed,[0]);
 });
-test('Daily pack debits only game credits, honours limits, and rejects stale offers',()=>{
+test('Market is limited to known models, debits the quote once and rejects stale or unaffordable offers',()=>{
   let day=2801;
-  const l=new League(storage(),{today:()=>day});
-  const before=l.state.credits;
-  buyPack(l,day);
-  assert.equal(l.state.credits,before-120);
-  assert.equal(l.state.cards.coda,4);
-  assert.throws(()=>buyPack(l,day));
+  const db=storage(),load=()=>new League(db,{today:()=>day}),l=load();
+  l.transaction(s=>{s.cards.borough=1;s.credits=5000;});
+  const offers=marketOffers(l),{revision,credits}=l.state;
+  assert.deepEqual(offers,marketOffers(load()));
+  assert.deepEqual(offers.map(o=>o.id).sort(),['bambino','borough','coda']);
+  assert.throws(()=>buyMarket(l,'volt',revision));
+  const {id,cost,count}=offers.find(o=>o.id==='borough');
+  const stale=load(),r=buyMarket(l,id,revision,day);
+  assert.equal(r.credits,-cost);
+  assert.equal(load().state.credits,credits-cost);
+  assert.equal(load().state.cards[id],1+count);
+  assert.throws(()=>buyMarket(stale,id,revision));
+  assert.throws(()=>buyMarket(l,id,l.state.revision));
   day++;
-  assert.throws(()=>buyPack(l,day-1));
-  l.state.credits=119;
-  assert.throws(()=>buyPack(l,day));
-  assert.equal(l.state.cards.coda,4);
-  l.state.credits=120;
-  buyPack(l,day);
-  assert.equal(l.state.credits,0);
+  assert.throws(()=>buyMarket(l,id,l.state.revision,day-1));
+  assert.throws(()=>buyMarket(l,id,revision,day));
+  l.transaction(s=>{s.credits=cost-1;});
+  assert.throws(()=>buyMarket(l,id,l.state.revision));
+  l.transaction(s=>{s.credits=cost;});
+  buyMarket(l,id,l.state.revision);
+  assert.equal(load().state.credits,0);
+  assert.equal(load().state.cards[id],1+2*count);
 });
 test('Turbo and paid credits have no purchase controls',()=>{
   const l=new League(storage());
@@ -87,21 +96,24 @@ test('Free pass climbs from the start, keeps claim IDs and awards gems once',()=
   assert.equal(new League(db,{today}).state.gems,gems+5);
 });
 
-test('Random packs pay in credits, draw distinct useful stacks and persist once',()=>{
+test('Random packs settle mixed drops exactly once, including repeated stacks and bonuses',()=>{
   for(const offer of cardPacks.filter(p=>!p.theme)){
     const db=storage(),l=new League(db);
-    l.transaction(s=>{s.opened.push('forest');s.credits=offer.cost;s.levels.coda=5;s.cards.coda=132;});
+    l.transaction(s=>{s.credits=offer.cost;s.cards.coda=100000;});
     const {revision,gems}=l.state;
     const r=openCardPack(l,offer.id,revision);
     const restored=new League(db);
-    assert.equal(restored.state.credits,0);
-    assert.equal(restored.state.gems,gems);
-    assert.equal(new Set(r.cards.map(c=>c.id)).size,offer.models);
+    assert.equal(restored.state.credits,r.bonusCR);
+    assert.equal(restored.state.gems,gems+r.bonusGems);
+    assert.equal(r.credits,r.bonusCR-offer.cost);
+    assert.ok(r.cards.length>=offer.models&&r.cards.length<=offer.models+1);
+    const totals=new Map();
     for(const c of r.cards){
-      assert(l.available(c.id)&&c.id!=='coda');
-      assert.equal(c.count,offer.each);
-      assert.equal(restored.state.cards[c.id],offer.each);
+      assert.ok(c.id!=='coda'&&Number.isSafeInteger(c.count)&&c.count>0);
+      totals.set(c.id,(totals.get(c.id)||0)+c.count);
     }
+    for(const [id,n] of totals)assert.equal(restored.state.cards[id],n);
+    assert.equal(restored.state.cards.coda,100000);
     assert.throws(()=>openCardPack(l,offer.id,revision),/oferta/);
     assert.throws(()=>openCardPack(l,offer.id,l.state.revision),/Faltan/);
   }
@@ -112,33 +124,24 @@ test('Packs never charge when a full roll is impossible or persistence fails',()
   db.setItem=()=>{throw Error('quota');};
   assert.throws(()=>openCardPack(l,p.id,prior.revision),/guardar/);
   assert.equal(l.state,prior);
-  for(const id of packPool(l,p))l.state.cards[id]=500;
-  assert.throws(()=>openCardPack(l,p.id,prior.revision),/coches compatibles/);
+  for(const id of packPool(l,p))l.state.cards[id]=100000;
+  assert.throws(()=>openCardPack(l,p.id,prior.revision),/Sin cartas útiles disponibles/);
   assert.equal(l.state.credits,600);
 });
 
-test('Thematic packs respect garage access, vehicle category and item inventory',()=>{
+test('Legacy tuning extras persist but cannot be bought again, cosmetics only cost gems',()=>{
   const db=storage(),l=new League(db);
   const quote=id=>packQuote(l,cardPacks.find(p=>p.id===id));
   const buy=id=>openCardPack(l,id,l.state.revision);
   l.transaction(s=>{s.credits=5000;});
-  assert.deepEqual(quote('asphalt').pool,['bambino']);
-  assert.deepEqual(quote('rally').pool,['coda','borough']);
-  assert.throws(()=>buy('vip'),/coches compatibles/);
-  assert.equal(l.state.credits,5000);
-  assert.equal(buy('asphalt').cards[0].id,'bambino');
-  assert(buy('rally').cards.every(c=>['coda','borough'].includes(c.id)));
-  assert.throws(()=>buy('exotic'),/icónico/);
-  l.transaction(s=>s.opened.push('mediterranean'));
-  assert(buy('exotic').cards.every(c=>['gullwing','velo'].includes(c.id)));
-  const tuning=buy('tuning');
-  assert(l.owns(tuning.cards[0].id));
-  assert.deepEqual(tuning.extras,['wing','turbo']);
+  l.transaction(s=>{s.packItems={wing:true,turbo:true};});
   const balance=l.state.credits;
-  assert.throws(()=>buy('tuning'),/piezas/);
-  assert.equal(l.state.credits,balance);
+  assert.deepEqual(quote('cosmetics').pool,[]);
+  for(const id of ['asphalt','rally','exotic','vip','tuning'])assert.throws(()=>buy(id),/oferta/);
+  assert.equal(l.state.credits,5000);
   const style=buy('cosmetics');
   assert.equal(style.gems,-12);
+  assert.throws(()=>buy('cosmetics'),/piezas/);
   assert.deepEqual(style.cards,[]);
   assert.equal(l.state.credits,balance);
   const restored=new League(db);
@@ -151,9 +154,9 @@ test('Thematic packs respect garage access, vehicle category and item inventory'
 import {renderLeague} from '../src/league-ui.js';
 import {deliveries,packTier} from '../src/pack-opening.js';
 
-test('Pack reveal builds from Small to VIP and reserves the finale for VIP',()=>{
+test('Pack reveal builds from Small to VIP and keeps VIP out of the store',()=>{
   assert.deepEqual(['small','medium','big','super','vip'].map(packTier),[1,2,3,4,5]);
-  assert.deepEqual(cardPacks.filter(p=>packTier(p.id)===5).map(p=>p.id),['vip']);
+  assert.deepEqual(cardPacks.filter(p=>packTier(p.id)===5).map(p=>p.id),[]);
   assert.deepEqual(['asphalt','rally','exotic','cosmetics','tuning'].map(packTier),[2,3,4,3,2]);
   assert.equal(packTier('unknown'),1);
 });
@@ -175,20 +178,22 @@ test('A full garage meter shines only when both card and credit costs can be pai
   const league=new League(storage());
   const garage=()=>renderLeague({league,page:'collection',garageFilter:'all'});
   league.state.credits=0;
-  league.state.cards.coda=7;
+  const {cards,cost}=partOffer(league.state,'coda',0,1);
+  league.state.cards.coda=cards-1;
   assert.doesNotMatch(garage(),/data-league-car="coda" data-charge-full/);
-  league.state.cards.coda=8;
+  league.state.cards.coda=cards;
   league.state.packItems={neon:true,flame:false};
   const html=garage();
   assert.doesNotMatch(html,/data-league-car="coda" data-charge-full/);
-  assert.match(html,/Faltan 200 CR/);
-  league.state.credits=200;
+  assert.ok(html.includes('Faltan '+cost+' CR'));
+  league.state.credits=cost;
   assert.match(garage(),/data-league-car="coda" data-charge-full/);
   assert.match(html,/data-pack-part="neon"/);
   assert.doesNotMatch(html,/data-pack-part="flame"/);
 });
 
-test('Collect all is atomic and equivalent to the eight separate claims, keeping prior claims and balances',()=>{
+test('Collect all is atomic and equivalent to the eight separate claims, keeping prior claims and balances',t=>{
+  t.mock.method(Math,'random',()=>.5);
   const db=storage(),today=()=>2801,l=new League(db,{today}),other=new League(storage(),{today});
   for(const account of [l,other]){
     for(let i=0;i<30;i++)recordFinish(account.state,today());

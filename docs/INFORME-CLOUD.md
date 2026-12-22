@@ -2,6 +2,10 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Economía D+ v0.1 Alpha
+
+[Economy Lab](https://mikemirage.github.io/RoadRushers/economy.html) · [Informe](https://mikemirage.github.io/RoadRushers/economy.html#informe) · [Reglas y reproducción](economy/dplus-alpha.md). Sustituye costes antiguos, objetivos de coche y sobres fijos. El taller y las carreras consultan la misma tabla que el simulador. Los cambios en el laboratorio son locales y el pase adicional es hipotético.
+
 ## Identificación en carrera
 
 Se ha retirado el arco rosa bajo el coche del jugador. Se mantienen los nombres de los rivales y el minimapa.
@@ -10,7 +14,7 @@ Se ha retirado el arco rosa bajo el coche del jugador. Se mantienen los nombres 
 
 La licencia equivale al rango del piloto. Carrera y Perfil muestran los ascensos de abajo arriba. Los galones identifican al piloto y los escudos territoriales identifican las copas. El acceso a las 24 competiciones se calcula en `src/pilot-license.js` con los rangos de `src/driver-rank.js`. Se mantienen los derechos previos, las inscripciones y la invitación del tutorial. Coche, saldo y clasificación se comprueban al participar. El dominio se sigue registrando.
 
-Las nueve copas gratuitas se abren al acumular 600 XP (Club), 1600 (Bosque), 1850 (Lagos), 2750 (Desierto), 3350 (Invierno), 4050 (Montaña), 4800 (Brasil), 6950 (Japón) y 10250 (Mundial). Cada una tiene tres mangas para cuatro coches. Se conservan las cartas y XP por manga y se paga por clasificación final, sin bono adicional de primera copa. Ver `tests/pilot-license.test.js` para umbrales, recarga y liquidación.
+Las nueve copas gratuitas se abren al acumular 600 XP (Club), 2780 (Bosque), 3430 (Lagos), 7030 (Desierto), 9850 (Invierno), 15160 (Montaña), 23000 (Brasil), 55430 (Japón) y 123080 (Mundial). Cada una tiene tres mangas para cuatro coches. Se conservan las cartas y XP por manga y se paga por clasificación final, sin bono adicional de primera copa. Ver `tests/pilot-license.test.js` para umbrales, recarga y liquidación.
 
 ## Navegación, Libre y pase de temporada
 
@@ -19,7 +23,7 @@ La decisión de Miquel del 22 de diciembre sustituye la botonera del prototipo [
 - **Perfil** reúne la ficha, el rango por XP, la licencia, la escudería y las marcas. El garaje y la tienda conservan sus secciones y sus compras.
 - **Libre** permite probar coches de serie, incluidos los que faltan en la colección. Se escoge clase y modelo, y después localización y circuito. Ambas selecciones se pueden cambiar por separado. El catálogo de esta revisión tiene 100 coches de 12 marcas, 52 pistas de base y 23 adicionales en la compilación web con Lombardia y GP Pocket. También se incluyen los circuitos locales válidos. La vuelta de práctica usa su propio contexto de tiempos. No cobra inscripción ni concede propiedad, premios, XP o carreras de pase.
 - **Carrera** presenta el siguiente paso de la ruta o la competición guardada. La portada reúne emblema, trazada, paisaje y puntos de progreso. «Ver etapa» abre el detalle. El pase adelanta al bono diario al haber premios por recoger.
-- **Diarias** abre tres tandas sucesivas de cinco pruebas gratuitas. Cada tanda combina un duelo, dos carreras y dos cronos en el orden que elija el piloto. Solo cuentan las salidas desde Diarias terminadas ese día. Tras las cinco metas, abrir el sobre entrega cuatro cartas y da paso a la siguiente tanda. A medianoche local caduca el progreso parcial. Un sobre ya ganado queda disponible hasta recogerlo. El bono diario y la invitación de «Hoy» siguen separados.
+- **Diarias** abre tres tandas sucesivas de cinco pruebas gratuitas. Cada tanda combina un duelo, dos carreras y dos cronos en el orden que elija el piloto. Solo cuentan las salidas desde Diarias terminadas ese día. Tras las cinco metas, abrir el sobre estándar entrega una selección aleatoria y da paso a la siguiente tanda. A medianoche local caduca el progreso parcial. Un sobre ya ganado queda disponible hasta recogerlo. El bono diario y la invitación de «Hoy» siguen separados.
 - **Pendientes de producto**. La liga guarda una sola competición en curso. Para alternar copas y torneos queda separar sus inscripciones y conservar pagos y progreso por evento en `src/league.js`. Las Diarias ya admiten una copa en pausa. El bono sigue contando siete visitas acumulables. Quedan por definir la racha ampliada, los premios desde el día 7 y el coche del día 15. Turbo y los packs de créditos siguen en vista previa. Los QR abren pistas y sectores, con el reto compartido y los créditos por invitación pendientes de validación.
 - **Pase** tiene una recta ascendente de ocho hitos, con el coche en el progreso actual y casillas cuadradas a ambos lados. «Recoger todo» abona los hitos gratuitos disponibles en una transacción con un recibo por hito. Turbo es una vista previa. Se mantienen los premios definidos en `src/season.js`. Los coches de cabecera son ilustraciones de temporada.
 

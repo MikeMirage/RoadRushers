@@ -13,7 +13,7 @@ import {filmPrefs,saveFilmPrefs,paintCard,flagRib,animateFilmFlag,filmCardFrame,
 test('cinema follows the active team, level and player without changing saved league or custom label',()=>{
  const raw={name:'Apex Racing',country:'jp',letter:'Ñ'};
  const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
- const map=new Map([['prl.league.v2','{"name":"Alex","xp":15000}'],['prl.driver.livery.v1',JSON.stringify(raw)],['prl.cinema.v1','{"team":"Anterior"}']]);
+ const map=new Map([['prl.league.v2','{"name":"Alex","xp":325000}'],['prl.driver.livery.v1',JSON.stringify(raw)],['prl.cinema.v1','{"team":"Anterior"}']]);
  try{
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)}});
   const p=filmPrefs();
@@ -24,10 +24,10 @@ test('cinema follows the active team, level and player without changing saved le
   assert.equal(saveFilmPrefs(p),true);
   assert.equal(JSON.parse(map.get('prl.cinema.v1')).team,'Anterior');
   assert.equal(map.get('prl.driver.livery.v1'),JSON.stringify(raw));
-  assert.equal(map.get('prl.league.v2'),'{"name":"Alex","xp":15000}');
+  assert.equal(map.get('prl.league.v2'),'{"name":"Alex","xp":325000}');
   assert.match(duelFlag({isPlayer:true}),/jp.svg/);
   assert.doesNotMatch(duelFlag({isPlayer:false,name:'Rival'}),/jp.svg/);
-  assert.doesNotMatch(playerBanner({name:'<img onerror>',xp:15000},raw),/<img onerror>/);
+  assert.doesNotMatch(playerBanner({name:'<img onerror>',xp:325000},raw),/<img onerror>/);
   assert.equal(playerIdentity({xp:NaN}).level,1);
  }finally{if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;}
 });
@@ -62,7 +62,7 @@ test('compact film card keeps pilot first, a full-bleed flag and a legible rank'
   drawImage(image,x,y,w,h){images.push({image,x,y,w,h});}
  };
  const canvas={getContext:()=>ctx,ownerDocument:{createElement:()=>({getContext:()=>ctx})}},flag={naturalWidth:640},rank={naturalWidth:256};
- const identity=playerIdentity({name:'Miquel',xp:15000},{name:'Apex Racing',country:'jp'});
+ const identity=playerIdentity({name:'Miquel',xp:325000},{name:'Apex Racing',country:'jp'});
  const label=paintCard(canvas,{name:'Orbite HF'},{pilot:identity.pilot,team:identity.team.name,identity},rank,flag);
  assert.equal(label,'Miquel · Orbite HF · PHANTOM · Nivel 35');
  assert.deepEqual(texts.map(t=>t.value),['MIQUEL','Orbite HF','NV. 35']);

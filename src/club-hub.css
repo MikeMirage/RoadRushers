@@ -171,6 +171,8 @@
 #playground-hub .pit-group>.pit-group-title{margin:0}
 .pit-group{--ink:#112344;--band:#145db3;--line:#40c8ff}
 .pit-group[data-pit-group="Favoritos"]{--ink:#352110;--band:#94611c;--line:#ffda64}
+.pit-group[data-pit-group="Listos para adquirir"]{--ink:#10352e;--band:#148057;--line:#c3ff40}
+.pit-group[data-pit-group="En descubrimiento"]{--ink:#19133c;--band:#5c35ab;--line:#a9bcff}
 .pit-group[data-pit-group="Sports"]{--ink:#410e23;--band:#b40b35;--line:#ff5868}
 .pit-group[data-pit-group="Offroad"]{--ink:#392017;--band:#a34213;--line:#ff9643}
 .pit-group[data-pit-group="Supersports"]{--ink:#25133c;--band:#6928b5;--line:#c792ff}

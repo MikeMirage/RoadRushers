@@ -9,16 +9,24 @@ import {emblem} from './club-motion.js';
 
 // Only present settled items. Skipping, scrolling or closing never replays a transaction.
 export function deliveries(receipt){
-  const drops=receipt.cards.map(({id,count,reserve})=>reserve?
+  const totals=new Map();
+  for(const item of receipt.cards){
+    const key=item.id||'reserve-'+item.reserve;
+    const row=totals.get(key);
+    if(!row)totals.set(key,{...item});
+    else{row.count+=item.count;row.discovered||=item.discovered;}
+  }
+  const drops=[...totals.values()].map(({id,count,reserve,discovered})=>reserve?
     {target:'[data-journey-nav="garage"]',label:'Cartas en reserva',count,art:emblem('gift',50)}:({
-    target:'[data-league-car="'+id+'"]',car:id,count,label:modelName(id),
+    target:'[data-league-car="'+id+'"]',car:id,count,discovered,label:modelName(id),
     art:'<img alt="" src="'+workshopThumb(id,'meta')+'">'
   }));
   for(const key of receipt.extras||[]){
     drops.push({target:'[data-pack-part="'+key+'"]',label:packExtras[key],count:1,art:customArt(key,1,true)});
   }
-  if(receipt.credits>0)drops.push({target:'[data-economy-wallet]',label:'CR',count:receipt.credits,art:emblem('coin',50)});
-  if(receipt.gems>0)drops.push({target:'.pilot-gems',label:'G',count:receipt.gems,art:'<i class="lilac-gem"></i>'});
+  const credits=receipt.bonusCR??receipt.credits,gems=receipt.bonusGems??receipt.gems;
+  if(credits>0)drops.push({target:'[data-economy-wallet]',label:'CR',count:credits,art:emblem('coin',50)});
+  if(gems>0)drops.push({target:'.pilot-gems',label:'G',count:gems,art:'<i class="lilac-gem"></i>'});
   return drops;
 }
 
@@ -81,7 +89,7 @@ function spotlight(drops,offer,title){
         <div class="prize-turn">
           <div class="prize-back"><i></i><span>${offer.name}</span></div>
           <div class="prize-face">
-            <div class="prize-brand"><i></i><span>${String(i+1).padStart(2,'0')} / ${String(drops.length).padStart(2,'0')}</span></div>
+            <div class="prize-brand">${d.discovered?'<em>¡Descubierto!</em>':'<i></i>'}<span>${String(i+1).padStart(2,'0')} / ${String(drops.length).padStart(2,'0')}</span></div>
             <div class="prize-subject">${d.art}</div>
             <strong>${d.label}</strong><b>+${d.count}${d.car?'<small> CARTAS</small>':''}</b>
           </div>
@@ -151,10 +159,10 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
     <div class="pack-thanks" role="status">¡GRACIAS DE PARTE DE PRL,<strong>ERES PARTE DEL JUEGO!</strong></div>
     <div class="pack-hero">${packArt(offer)}</div>
     ${reduced?'':spotlight(drops,offer,receipt.pack||'Pack diario')}
-    <section class="pack-wins" aria-live="polite" hidden>
+    <section class="pack-wins ${drops.length>6?'many-drops':''}" aria-live="polite" hidden>
       <small>${receipt.pack||'Pack diario'}</small><h2>¡Todo tuyo!</h2>
       <div class="pack-deal">${drops.map(d=>`<div class="pack-loot">
-        <span>${d.art}</span><strong>${d.label}</strong><b>+${d.count}</b></div>`).join('')}</div>
+        <span>${d.art}</span><strong>${d.discovered?'<em>Nuevo</em> ':''}${d.label}</strong><b>+${d.count}</b></div>`).join('')}</div>
     </section></div>
     <button type="button" class="pack-skip">Omitir »</button>`;
   let skip=false,interrupt;

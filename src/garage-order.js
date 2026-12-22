@@ -53,7 +53,7 @@ export function garageSections(vehicles,league,favorites=new Set(),{ownedFirst=f
 // Separate UI state from ownership and points. A blocked storage API still
 // allows the garage to fold, expand and star cars for the current visit.
 export function garageFolds(storage){
-  const key='prl.garage.collapsed.v1',names=['Favoritos','Mis coches',...garageClasses];
+  const key='prl.garage.collapsed.v1',names=['Favoritos','Mis coches','Listos para adquirir','En descubrimiento',...garageClasses];
   const closed=new Set();
   try{
     const value=JSON.parse(storage?.getItem(key)||'[]');

@@ -1,3 +1,4 @@
+import {welcomeHeat} from './rally-welcome.js';
 import {catalogSlot} from './catalog-slot.js';
 import {workshopLiveryThumb} from './workshop-thumbs.js';
 import {trophyDesign} from './league-art.js';
@@ -49,8 +50,8 @@ function rivalProgress(vm){
   if(vm.rivalOwned||!goal)return '';
   const need=count(goal.need),cards=count(goal.count);
   const name=escape(vm.rivalName);
-  const hint=cards>=need?'Listo para desbloquear':vm.step!=='done'?'+'+FINISH_CARDS+' cartas por manga':
-    vm.targetFocused?'+'+FINISH_CARDS+' cartas por duelo en Club':'Faltan '+(need-cards)+' cartas';
+  const hint=cards>=need?'Cartas completas · Ver precio en el garaje':vm.step!=='done'?'+'+FINISH_CARDS+' cartas por manga':
+    'Faltan '+(need-cards)+' cartas';
   return `<div class="rw-target"><img src="${renderCar(goal.id)}" alt="">
     <div><strong>${name} <span>${cards} / ${need}</span></strong>
     <progress value="${Math.min(cards,need)}" max="${need}" aria-label="Cartas de ${name}"></progress>
@@ -110,7 +111,7 @@ export function renderRallyWelcome(vm){
       tag='Copa de bienvenida · '+(step==='cup1'?'1/2':'2/2');
       title=step==='cup1'?'Primera manga':'Última manga';
       crest=cup;
-      summary=step==='cup1'?`Completa las dos mangas para ganar 700 CR y 12 cartas de tu ${carName}.`:'Termina la copa para ganar otros 350 CR y 6 cartas.';
+      summary=step==='cup1'?`Completa las dos mangas para ganar ${2*welcomeHeat.credits} CR y ${2*welcomeHeat.cards} cartas de tu ${carName}.`: `Termina la copa para ganar otros ${welcomeHeat.credits} CR y ${welcomeHeat.cards} cartas.`;
       details=fact('users-three','4 coches')+fact('flag-checkered',start)+(step==='cup2'?balance:'');
       primary=main('play','Correr gratis');
       showTrack=true;
@@ -175,7 +176,6 @@ export function renderRallyWelcome(vm){
       details=fact('flag-checkered',score)+balance;
       progress=openBalance(vm,entry)+rivalProgress(vm);
       primary=main('play','Seguir en Club');
-      if(!vm.rivalOwned&&vm.target?.finishes&&vm.targetFocused)summary='En '+vm.target.finishes+(vm.target.finishes===1?' carrera más':' carreras más')+' puedes completar sus cartas.';
       if(challengeDone===false)options+=challenge();
       break;
     default:throw new RangeError('Paso de bienvenida desconocido');

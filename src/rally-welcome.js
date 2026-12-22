@@ -10,6 +10,9 @@ import {collectionTarget,FINISH_CARDS} from './economy-config.js';
 
 // A closed rally loop is required for the side-by-side starts. Never fall
 // through to the first playground track if a course is removed or replaced.
+// Two heats cover the first paid transmission and Club Open entry for
+// either starter, including a last-place finish. Sport remains a gift.
+export const welcomeHeat=Object.freeze({credits:500,cards:12});
 export const welcomeRounds={
   duel:     {trackId:'world-sahara',   count:2,loan:true,next:'grid'},
   grid:     {trackId:'sahara-palmeral',count:8,loan:true,next:'gift'},
@@ -68,7 +71,7 @@ export function welcomeView(league,ready,message=''){
   const {trackId}=welcomeRounds[key],course=welcomeCourse(trackId);
   const open=league.event('club-open'),car=w.starter,rival=otherCar(car);
   const hint={
-    cup2:'Manga 1 · P'+w.place+' · '+(w.scores.player||0)+' puntos · +350 CR · +6 cartas',
+    cup2:'Manga 1 · P'+w.place+' · '+(w.scores.player||0)+' puntos · +'+welcomeHeat.credits+' CR · +'+welcomeHeat.cards+' cartas',
     upgrade:'P'+w.rank+' en la general · '+w.scores.player+' puntos'
   };
   return {step,carId:car,carName:carName(car),rivalId:rival,trackId,trackName:course.name,
@@ -234,14 +237,14 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
         gift=progress.starter;
         deliverCar(s,gift);
         s.focus=otherCar(gift);
-        // The other starter can earn cards even if its usual league is still locked.
-        s.claims['contract-'+s.focus]=true;
+        // The Open discovers the rival on its first card. Leave the rival's
+        // actual podium contract unclaimed until the driver earns it.
       }
       if(key==='challenge')progress.challengeDone=true;
       if(round.cup){
         rank=scoreHeat(progress,racers);
         if(round.cup==='welcome'){
-          credits=350;league.addCards(s,progress.starter,6,cards);
+          credits=welcomeHeat.credits;league.addCards(s,progress.starter,welcomeHeat.cards,cards);
         }else{
           league.addCards(s,otherCar(progress.starter),FINISH_CARDS,cards);
           s.validFinishes++;recordFinish(s,league.today());

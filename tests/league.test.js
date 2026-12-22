@@ -1,3 +1,5 @@
+import {fundDeck} from './economy-fixtures.js';
+import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY,EVENTS,licenseTier,acquisition,LEAGUES} from '../src/league.js';
@@ -18,15 +20,15 @@ test('catalogue covers every production ID exactly once and leagues resolve into
  const tracks=playgroundTracks();for(const e of EVENTS)for(const id of [...e.tracks,...e.qualifiers||[]]){assert(tracks.some(t=>t.id===id),id);assert(!resolvePlayground({trackId:id,vehicleId:'coda',width:'original'}).error);}
  for(const l of LEAGUES.slice(1)){const prior=LEAGUES.slice(0,l.index).flatMap(x=>groups[x.id]);assert(prior.length>=l.owned);assert(prior.some(id=>vehiclePowerClass(VEHICLES.find(v=>v.id===id))===l.category));}
 });
-test('first car in three finishes, free unlock consumes cards, duplicate commands cannot pay twice',()=>{
- const l=new League(store());assert.equal(l.state.credits,600);quick(l);quick(l);const r=quick(l);assert.equal(l.state.cards.borough,10);assert.equal(l.state.credits,1020);
+test('three finishes cannot buy a car, funded unlock consumes cards and CR, duplicate commands cannot pay twice',()=>{
+ const l=new League(store());assert.equal(l.state.credits,600);quick(l);quick(l);const r=quick(l);assert.throws(()=>l.unlock('borough'));fundDeck(l);assert.equal(l.state.credits,1020+acquisition('borough').cr);
  const receipt=l.unlock('borough');assert.equal(receipt.gift,'borough');assert.equal(l.state.cards.borough,0);assert.equal(l.state.credits,1020);assert.throws(()=>l.unlock('borough'));
  assert.equal(l.settle(r.id,{complete:true,lapTimes:[30]}),null);
 });
 test('duel debits once, reload resumes paid attempt, loss pays cards but no CR',()=>{
  const st=store(),l=new League(st);let a=l.begin('duel-club','coda');assert.equal(l.state.credits,500);assert.equal(a.count,2);
  const loaded=new League(st);assert.equal(loaded.settle(a.id,{complete:true,lapTimes:[30],position:1}),null);
- a=loaded.begin('duel-club','coda');assert.equal(loaded.state.credits,500);const r=finish(loaded,a,2);assert.equal(r.credits,0);assert.equal(r.net,-100);assert.equal(r.mastery,6);assert.equal(loaded.state.credits,500);assert.equal(loaded.state.cards.borough,6);
+ a=loaded.begin('duel-club','coda');assert.equal(loaded.state.credits,500);const r=finish(loaded,a,2);assert.equal(r.credits,0);assert.equal(r.net,-100);assert.equal(r.mastery,6);assert.equal(loaded.state.credits,500);assert.ok(r.cards.reduce((n,a)=>n+a.count,0)>=2);
  const win=finish(loaded,loaded.begin('duel-club','coda'));assert.equal(win.net,100);assert.equal(loaded.state.credits,600);
 });
 test('exact duel tie refunds fee without a win; abandonment never pays',()=>{
@@ -45,17 +47,17 @@ test('tournament pays final only, entrants can lose and incomplete standings are
 });
 test('licenses grant bridge contracts, not automatic ownership, and never duplicate',()=>{
  const l=new League(store());const r=cup(l,'club','coda');assert.equal(r.contract,'apex');assert.equal(l.state.cards.apex,acquisition('apex').cards);assert(!l.owns('apex'));assert.equal(licenseTier(l.state),1);
- l.unlock('apex');assert(l.owns('apex'));assert.equal(cup(l,'club','coda').contract,null);
+ l.transaction(s=>{s.credits+=acquisition('apex').cr;});l.unlock('apex');assert(l.owns('apex'));assert.equal(cup(l,'club','coda').contract,null);
 });
 test('league access requires the XP milestone; level costs/caps are real and immutable',()=>{
  const l=new League(store());assert.throws(()=>l.begin('duel-forest','coda'));
- l.transaction(s=>{s.xp=400;s.cards.coda=8;});assert(l.state.opened.includes('forest'));
- l.upgrade('coda');assert.equal(l.level('coda'),2);assert.equal(l.state.credits,400);assert.equal(l.state.cards.coda,0);assert.throws(()=>l.upgrade('coda'));
+ const {cost,cards}=partOffer(l.state,'coda',0,1);l.transaction(s=>{s.xp=400;s.cards.coda=cards;});assert(l.state.opened.includes('forest'));
+ l.upgrade('coda');assert.equal(l.level('coda'),2);assert.equal(l.state.credits,600-cost);assert.equal(l.state.cards.coda,0);assert.throws(()=>l.upgrade('coda'));
  const v=VEHICLES[0],original=JSON.stringify(v),n5=upgradedVehicle(v,5,2);assert.equal(n5.economyLevel,2);assert.equal(n5.speed,v.speed);assert(n5.handling.engineForce>v.handling.engineForce);assert.equal(JSON.stringify(v),original);
  assert.equal(l.begin('duel-forest','coda').level,2);
 });
 test('duplicates beyond all remaining parts redirect within band; all-max reserve never becomes CR',()=>{
- const l=new League(store());l.transaction(s=>{s.cards.borough=500;const a=[];l.addCards(s,'borough',3,a);assert.equal(a[0].id,'coda');for(const id of groups.club)s.cards[id]=500;l.addCards(s,'borough',4,a);assert.equal(a[1].reserve,'series');});assert.equal(l.state.reserve.series,4);assert.equal(l.state.credits,600);
+ const l=new League(store());l.transaction(s=>{s.cards.borough=500;const a=[];l.addCards(s,'borough',3,a);assert.equal(a[0].id,'coda');for(const {id} of VEHICLES)s.cards[id]=100000;l.addCards(s,'borough',4,a);assert.equal(a[1].reserve,'series');});assert.equal(l.state.reserve.series,4);assert.equal(l.state.credits,600);
 });
 test('v1 active tournament preserves old prizes and source snapshot through migration',()=>{
  const st=store(),old=new Legacy(st);old.begin('club-open','coda');const original=st.getItem('prl.league.v1');const l=new League(st);assert(l.state.run.legacyRules);
@@ -89,7 +91,10 @@ test('garage explains stock-car fairness and IA profile export scope',()=>{
  assert(profile.includes('Exportar progreso de ligas IA'));assert(!profile.includes('Exportar progreso local'));
 });
 test('late leagues have an explicit free recovery path within five last-place finishes',()=>{
- const l=new League(store());l.transaction(s=>{s.opened=LEAGUES.map(l=>l.id);s.credits=0;});for(let i=0;i<5;i++)finish(l,l.begin('quick','coda',{trackId:'world-sahara',mode:'race',count:4,laps:1}),4);assert.equal(l.state.credits,4500);
+ const l=new League(store());l.transaction(s=>{s.opened=LEAGUES.map(l=>l.id);s.credits=0;});
+ let bonuses=0;
+ for(let i=0;i<5;i++)bonuses+=finish(l,l.begin('quick','coda',{trackId:'world-sahara',mode:'race',count:4,laps:1}),4).bonusCR;
+ assert.equal(l.state.credits-bonuses,4500);
 });
 test('upgrade changes real race handling and record signatures, including starter engine force',async()=>{
  const {RaceSession}=await import('../src/race.js'),{Circuit}=await import('../src/circuit.js'),{TRACKS}=await import('../src/config.js'),{resultContext}=await import('../src/results.js');
@@ -180,11 +185,11 @@ test('competition lists present a single category for each event, with finals pr
 });
 test('car decision offers the next attainable action without granting resources',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit',selection:'car:borough'};
- league.setFocus('borough');
+ league.transaction(s=>{s.cards.borough=1;});
  const before=JSON.stringify(league.state),missing=renderLeague(args);
- assert(missing.includes('Te faltan 10 cartas'));assert(missing.includes('Correr para conseguir cartas'));assert(!missing.includes('data-economy-unlock='));assert.equal(JSON.stringify(league.state),before);
- league.transaction(s=>{s.cards.borough=10;});const ready=renderLeague(args);assert(ready.includes('Desbloquear coche · Gratis'));assert(ready.includes('data-economy-unlock="borough"'));
- league.unlock('borough');league.transaction(s=>{s.cards.borough=8;s.credits=0;});const poor=renderLeague(args);assert(poor.includes('Saldo insuficiente'));assert(poor.includes('Carrera gratis · ganar CR'));assert(!poor.includes('data-economy-upgrade='));
+ assert(missing.includes('239 cartas pendientes'));assert(missing.includes('Consigue cartas en sobres'));assert(!missing.includes('data-economy-unlock='));assert.equal(JSON.stringify(league.state),before);
+ fundDeck(league);const ready=renderLeague(args);assert(ready.includes('Adquirir · 240 cartas + 6000 CR'));assert(ready.includes('data-economy-unlock="borough"'));
+ league.unlock('borough');league.transaction(s=>{s.cards.borough=partOffer(s,'borough',0,1).cards;s.credits=0;});const poor=renderLeague(args);assert(poor.includes('Faltan'));assert(poor.includes('Carrera gratis · ganar CR'));assert(!poor.includes('data-economy-upgrade='));
 });
 
 test('economy levels preserve original top speed for every car and league cap',()=>{
