@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Raycaster,Vector3} from 'three'
+import {Box3,Raycaster,ShaderLib,Vector3} from 'three'
 import {catalog} from '../studio/p2/cars.js'
 import {customCar,validateKit,readKit,keyFor,confirmInstallation} from '../studio/p2/fitment.js'
 import {visorText,visorSettings} from '../studio/p2/windscreen.js'
@@ -61,6 +61,10 @@ test('garage and race preserve the fitted material and exclude local names from 
     const model=buildVehicle({id:'s15',name:'Silver S15',color:'#fff'},{quality,previewKit})
     try{
       assert.equal(Boolean(model.materials.Parasol),quality!=='rival')
+      const shader={...ShaderLib.physical,uniforms:{}}
+      model.materials.paint.onBeforeCompile(shader)
+      if(quality==='garage')assert.equal(model.serviceCar.skyRim,undefined)
+      else assert.equal(model.serviceCar.skyRim,shader.uniforms.uRimWarm)
       assert.equal(model.kit.visorPilot,quality==='rival'?'':'Vera')
       if(quality!=='rival')assert.equal(model.group.getObjectByName(quality==='garage'?'Banda solar':'Parasol').material,model.materials.Parasol)
     }finally{model.dispose?.()}
@@ -76,6 +80,9 @@ test('every windshield reads left to right from the front and is visible above t
     car.root.updateMatrixWorld(true)
     const mesh=car.body.getObjectByName('Banda solar')
     assert.ok(mesh,id)
+    const top=o=>new Box3().setFromBufferAttribute(o.geometry.attributes.position).max.y
+    assert.ok(top(car.body.getObjectByName('Parabrisas'))>=top(mesh)-.012,id+' needs glass under the shade')
+    assert.equal(mesh.renderOrder,1,id)
     assert.notEqual(mesh.material,car.materials.Visera)
     const {position:p,uv}=mesh.geometry.attributes
     assert.ok(p.getX(0)<0&&p.getX(p.count-1)>0&&uv.getX(0)===0&&uv.getY(p.count-1)===1,id)
@@ -100,6 +107,10 @@ test('badge alone works on both art cars and private designs never reach rivals'
     const model=buildVehicle({id:'s15',name:'Silver S15',color:'#fff'},{quality,previewKit:{art,visorBadge:'team',visorBand:'#101010'}})
     try{
       assert.equal(Boolean(model.materials.Parasol),quality!=='rival')
+      const shader={...ShaderLib.physical,uniforms:{}}
+      model.materials.paint.onBeforeCompile(shader)
+      if(quality==='garage')assert.equal(model.serviceCar.skyRim,undefined)
+      else assert.equal(model.serviceCar.skyRim,shader.uniforms.uRimWarm)
       assert.equal(model.kit.visorBadge,quality==='rival'?'':'team')
     }finally{model.dispose()}
   }
@@ -115,16 +126,13 @@ test('solar glass follows the active pane without retinting shared trim or alloc
     assert.equal(m.depthWrite,false)
     assert.equal(Boolean(car.materials.Parasol),!!mode)
     if(!mode)assert.equal(m.map,null)
-    const shader={uniforms:{},vertexShader:'',fragmentShader:''}
+    const shader={...ShaderLib.basic,uniforms:{}}
     m.onBeforeCompile(shader)
-    const {uPaneOpacity,uPaneTint}=shader.uniforms
-    car.activeGlass={opacity:.2,color:car.materials.Cristal.color.clone()}
-    assert.equal(uPaneOpacity.value,.2)
-    assert.equal(uPaneTint.value,car.activeGlass.color)
-    car.activeGlass.opacity=.8
-    assert.equal(uPaneOpacity.value,.8)
-    car.activeGlass=null
-    assert.equal(uPaneOpacity.value,car.materials.Cristal.opacity)
+    assert.ok(m.isMeshBasicMaterial)
+    assert.equal(m.toneMapped,false)
+    assert.match(shader.fragmentShader,/smoothstep\(0\.,\.24,vBand\)/)
+    assert.match(shader.fragmentShader,/diffuseColor.a=mix\(dye,1\.,ink\)/)
+    assert.ok(!shader.fragmentShader.includes('uPaneTint'))
     car.root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
   }
 })

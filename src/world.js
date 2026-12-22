@@ -69,6 +69,7 @@ export class World {
     this.rivalNames=new RivalNameTags(container);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 700);
+    this.skyRim=new THREE.Color();
     this.hemisphere=new THREE.HemisphereLight(0xe2f5ff, 0x768254, 2.6);this.scene.add(this.hemisphere);
     this.sun = new THREE.DirectionalLight(0xffe3b2, 3.1);
     this.sun.position.set(-65, 100, 45);
@@ -133,6 +134,7 @@ export class World {
     }
     this.trackStrike=null;
     this.vehicleModel = model;
+    if(model.serviceCar?.skyRim&&this.skyRim)model.serviceCar.skyRim.value=this.skyRim;
     this.body = model.group; this.wheels = model.wheels; this.frontWheels = model.frontWheels;
     this.vehicleId = vehicle.id; this.car.add(this.body);
     this.body.traverse(node=>{if(node.isMesh)node.castShadow=!node.isSkinnedMesh&&!node.parent?.userData.driverInterior&&!(Array.isArray(node.material)?node.material:[node.material]).some(material=>material.transparent);});
@@ -147,6 +149,10 @@ export class World {
   setRivals(session) {
     if(session&&this.fleet?.session===session)return;
     this.fleet?.dispose();this.fleet=session?new RivalFleet(this.scene,session,this.brakeEffects.glow.material.map):null;
+    if(this.fleet)for(const fleet of this.fleet.fleets??[this.fleet]){
+      const rim=fleet.source?.serviceCar?.skyRim;
+      if(rim)rim.value=this.skyRim;
+    }
     if(this.renderPipeline?.motion)this.maskFleet(true);
     this.tyreContact?.atlas.bind(this.vehicleModel,this.fleet);
     this.tyreContact?.bindFleet(this.fleet);
@@ -391,6 +397,10 @@ export class World {
     const darkness=this.weatherId==='night'?1:this.alpineDusk||0;
     this.drivingLights.update(drive,animateWeather&&!this.cameraRig.reducedMotionQuery?.matches?dt:0,
       darkness,this.weatherId,this.effectsEnabled,braking,sink?.depth,this.rally?.at?.wetLamps);
+    // One upper rim colour shared by player and instanced opponents. The
+    // horizon carries sunset and night even when the fill stays cool.
+    this.skyRim.copy(this.hemisphere.color);
+    if(this.scene.background?.isColor)this.skyRim.lerp(this.scene.background,.65);
     probe?.mark('VFX y luces');
     if(this.fleet){
       if(this.fleet.fleets)for(const f of this.fleet.fleets)f.group.visible=!drive.hero;

@@ -201,9 +201,23 @@ function snowRunningGear(car){
 function specialFinish(coat,sticker){
   const pigment=[
     '',
-    'float f=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight=mix(outgoingLight,outgoingLight*.38+vec3(.18,.28,.33)*(1.+cos(7.*f+vec3(.6,3.8,2.1))),.74);',
-    'vec2 weave=vec2(vCar.x+vCar.z,vCar.y+.46*vCar.z)*88.; float thread=mod(dot(floor(weave),vec2(1.)),2.); outgoingLight=outgoingLight*.19+vec3(.028+.042*thread*(1.-smoothstep(.2,1.,length(fwidth(weave)))));',
-    'float phase=dot(normal,normalize(vViewPosition))*13.+vCar.y*8.+vCar.z*4.; outgoingLight=outgoingLight*.58+vec3(.27)*(1.+cos(phase+vec3(0.,2.094,4.189)));',
+    `float f=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+    vec3 pearl=.5+.5*cos(6.*f+vec3(.6,3.8,2.1));
+    outgoingLight+=pearl*(.014+.14*f*f);`,
+    `vec2 weave=vec2(vCar.x+.64*vCar.z,vCar.y+.76*vCar.z-.28*vCar.x)*37.;
+    float fade=1.-smoothstep(.26,.86,max(fwidth(weave.x),fwidth(weave.y)));
+    vec2 cell=fract(weave)-.5;
+    float warp=step(2.,mod(dot(floor(weave),vec2(1.)),4.));
+    float thread=mix(cell.x,cell.y,warp);
+    float strand=1.-4.*thread*thread;
+    outgoingLight*=.95+fade*(.16*(strand-.66)+.085*(warp-.5));`,
+    `vec3 eyeDir=normalize(vViewPosition);
+    float f=1.-clamp(abs(dot(normal,eyeDir)),0.,1.);
+    vec3 ray=reflect(-eyeDir,normal);
+    float flash=pow(max(0.,dot(ray,normalize(vec3(-.25,.78,.56)))),5.);
+    float phase=13.*f+3.*ray.y+1.5*ray.x;
+    vec3 spectrum=.5+.5*cos(phase+vec3(0.,2.094,4.189));
+    outgoingLight+=spectrum*(.012+.13*flash+.068*f*f);`,
     '',
     `vec3 reflected=reflect(-normalize(vViewPosition),normal);
     float line=abs(reflected.y+.24*reflected.x-.46);
@@ -223,7 +237,7 @@ function specialFinish(coat,sticker){
     'float d=abs(p.x+.34*p.y); mask=step(.045,d)*step(d,.15)*step(abs(p.y),.31);',
     'mask=step(abs(p.x),.405)*step(abs(p.y),.162)*mod(dot(floor(p/.081),vec2(1.)),2.);'
   ][sticker]
-  const finish=pigment&&coat!==2?`
+  const finish=pigment?`
     vec3 uncoated=outgoingLight;
     ${pigment}
     outgoingLight=mix(outgoingLight,uncoated,.97*wear);`:pigment
@@ -249,6 +263,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
     uRimAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
     uRimCold:{value:new T.Color(animeDefaults.rimBlue)},uRimWarm:{value:new T.Color(animeDefaults.rimPink)}
   }
+  if(rim)car.skyRim=uniforms.uRimWarm
   if(garage){
     uniforms.uWash=car.washTime={value:0}
     uniforms.uWashBasis=car.washBasis={value:new T.Matrix4()}
