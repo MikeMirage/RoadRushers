@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Silver S15 · Prueba de piloto</title>
+<title>PRL · Prueba de piloto</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f8fafc;background:#111720;font:15px system-ui;display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}
 header,footer{padding:16px 4vw}header{font-weight:750;letter-spacing:.04em}
 small{color:#ffcb54}canvas{width:100%;height:100%;display:block;touch-action:none}
 footer{display:flex;flex-wrap:wrap;gap:8px}label{width:100%}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-button{color:inherit;background:#253041;border:none;border-radius:8px;padding:12px;font:inherit;font-weight:650;cursor:pointer}
+select,button{color:inherit;background:#253041;border:none;border-radius:8px;padding:12px;font:inherit;font-weight:650;cursor:pointer}
 button[aria-pressed=true]{color:#111720;background:#ffc04a}label{margin-top:14px}input{flex:1;accent-color:#ffc04a}
 #drive{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
 #drive button{touch-action:none;user-select:none}#drive button:active{background:#ffbf43;color:#161b22}
 #info{font-variant-numeric:tabular-nums;color:#ffcb54}
 @media(max-width:600px),(max-height:620px){button{padding:9px;font-size:13px}header,footer{padding:8px}label{margin-top:0}footer{gap:5px}}
 </style>
-<header><small>PRL　/　ESTUDIO</small>　 Silver S15</header>
+<header><small>PRL　/　ESTUDIO</small>　<select aria-label="Coche"></select></header>
 <canvas></canvas>
 <footer><div id="drive"><button id="auto" aria-pressed="false">Vuelta automática</button>
 <button data-key="ArrowLeft" aria-label="Izquierda">◀</button><button data-key="ArrowRight" aria-label="Derecha">▶</button>
@@ -23,7 +23,7 @@ button[aria-pressed=true]{color:#111720;background:#ffc04a}label{margin-top:14px
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
-import {pilotStudy} from './pilot-study.js'
+import {pilotStudy,studyIds} from './pilot-study.js'
 const canvas=document.querySelector('canvas'),slider=document.querySelector('input')
 const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
 r.setPixelRatio(Math.min(2,devicePixelRatio))
@@ -45,9 +45,20 @@ import {createDrive} from '../../src/rally-drive.js'
 import {TestPilot} from '../../src/test-pilot.js'
 import {VEHICLES} from '../../src/game-catalog.js'
 import {animateVehicle} from '../../src/vehicle-pose.js'
-const rig=pilotStudy(),{car,cabin,panes}=rig
+const params=new URLSearchParams(location.search),select=document.querySelector('select')
+const id=studyIds.includes(params.get('car'))?params.get('car'):'s15'
+for(const model of studyIds)select.add(new Option(VEHICLES.find(v=>v.model===model).name,model))
+select.value=id
+select.onchange=()=>{
+  params.set('car',select.value)
+  params.set('view',index)
+  params.set('opacity',slider.value)
+  location.search=params.toString()
+}
+slider.value=params.get('opacity')??34
+const rig=pilotStudy(id),{car,cabin,panes}=rig
 const track=new Circuit(playgroundTracks().find(t=>t.id==='world-sahara'))
-const vehicle=VEHICLES.find(v=>v.model==='s15')
+const vehicle=VEHICLES.find(v=>v.model===id)
 const drive=createDrive(track,vehicle),ai=new TestPilot(track)
 const model={group:car.root,bodyRig:car.body,wheelRadius:car.opt.radius,
   frontWheels:car.wheels.filter(w=>w.front).map(w=>w.pivot),wheels:car.wheels.map(w=>w.spin),driverRig:rig}
@@ -61,7 +72,7 @@ const views=[
   ['Pedales',[1.23,.56,.47],[.317,.538,.156]],
   ['Cambio',[-1.21,1.86,.13],[.21,.84,-.105]],
   ['Perfil',[2.84,1.1,.07],[.28,1.04,-.22]],
-  ['Frontal',[.92,1.19,2.88],[.12,1.05,-.13]],
+  ['Frontal',id==='cuneo'?[.36,1.43,3.55]:[.92,1.19,2.88],[.12,1.05,-.13]],
   ['Exterior',[5.75,2.42,5.86],[0,.77,0]]
 ]
 const shift=document.querySelector('#shift')
@@ -134,12 +145,24 @@ for(const btn of document.querySelectorAll('[data-key]')){
   btn.onlostpointercapture=()=>keys.delete(btn.dataset.key)
 }
 window.onkeydown=e=>{
-  if(!e.key.startsWith('Arrow')||e.target===slider||e.repeat)return
+  if(!e.key.startsWith('Arrow')||e.target===select||e.target===slider||e.repeat)return
   e.preventDefault();keys.add(e.key);play(false)
 }
 window.onkeyup=e=>keys.delete(e.key)
 window.onblur=()=>{keys.clear();if(active)pause()}
-let index=0
+const [x,y,z]=car.cockpit.driverSeat,k=car.cockpit.scale/1.082857
+for(const [i,[,eye,target]] of views.entries()){
+  if(i===6){
+    target[1]=car.opt.h*.5
+    const zoom=Math.max(1,car.opt.h/1.65)
+    for(let a=0;a<3;a++)eye[a]=target[a]+(eye[a]-target[a])*zoom
+  }else for(const p of [eye,target]){
+    p[0]=x+(p[0]-.33352)*k
+    p[1]=y+(p[1]-.584514)*k
+    p[2]=z+(p[2]+.35425)*k
+  }
+}
+let index=views[Number(params.get('view'))]?Number(params.get('view')):0
 function show(i){
   index=i
   car.body.children.forEach(o=>o.visible=o===cabin||i>=4)

@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3,Raycaster,DoubleSide} from 'three'
 import {buildCar} from '../studio/p2/cars.js'
+import {studyIds,studyLayout} from '../studio/p2/pilot-study.js'
 import {seatedPilot,pedalBox} from '../studio/p2/pilot-fit.js'
 
 test('Silver study fits both grips, boot soles, knees and helmet to the actual cabin',()=>{
@@ -77,17 +78,40 @@ test('Silver driver touches pedals and reaches the lever without moving the left
   root.traverse(o=>o.geometry?.dispose())
 })
 
-test('actual S15 drive rotates both grips, changes up and down and transfers the right foot',async()=>{
+for(const id of studyIds)test(id+' fits the helmet, turns, shifts and transfers the right foot in a real drive',async()=>{
   const {drivingCabin}=await import('../studio/p2/pilot-fit.js')
   const {createDrive}=await import('../src/rally-drive.js')
   const {Circuit}=await import('../src/circuit.js')
   const {playgroundTracks}=await import('../src/playground.js')
   const {VEHICLES}=await import('../src/game-catalog.js')
   const {animateVehicle}=await import('../src/vehicle-pose.js')
-  const drive=createDrive(new Circuit(playgroundTracks().find(t=>t.id==='world-sahara')),VEHICLES.find(v=>v.model==='s15'))
-  const {root,body,cockpit:c}=buildCar('s15',{batch:false,service:false})
+  const drive=createDrive(new Circuit(playgroundTracks().find(t=>t.id==='world-sahara')),VEHICLES.find(v=>v.model===id))
+  const {root,body,cockpit}=buildCar(id,{batch:false,service:false})
+  const c=studyLayout(id,cockpit)
   const rig=drivingCabin(c),{pilot,pedals,wheel,lever}=rig
   body.add(rig.cabin)
+  root.updateMatrixWorld(true)
+  const panels=body.children.filter(o=>['Techo','Marco frontal','Montantes'].includes(o.name))
+  for(const panel of panels){
+    panel.material=panel.material.clone()
+    panel.material.side=DoubleSide
+  }
+  const ray=new Raycaster(),v=new Vector3()
+  ray.ray.direction.set(0,1,0)
+  let gap=Infinity
+  pilot.root.traverse(m=>{
+    if(m.name!=='Shell')return
+    for(let i=0;i<m.geometry.attributes.position.count;i++){
+      m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld)
+      if(v.y<c.head[1])continue
+      ray.ray.origin.set(v.x,0,v.z)
+      const hit=ray.intersectObjects(panels,false)[0]
+      assert.ok(hit,'helmet outside cabin')
+      gap=Math.min(gap,hit.point.y-v.y)
+    }
+  })
+  assert.ok(gap>.035&&gap<(id==='titan'?.38:.09),'headroom '+gap)
+  for(const panel of panels)panel.material.dispose()
   body.scale.setScalar(.864)
   const model={group:root,bodyRig:body,driverRig:rig}
   const dt=1/120,point=(o,x=0,y=0,z=0)=>o.localToWorld(new Vector3(x,y,z))
