@@ -40,7 +40,7 @@ export class RaceDust{
     if(this.owned&&model)model.onPanelHit=d=>{this.panels=recordDent(this.panels,d);};
   }
   reload(){
-    this.initialPanels=this.panels=dents(this.league.state,this.id);
+    this.initialPanels=this.panels=this.owned?dents(this.league.state,this.id):[];
     this.start=this.level=this.owned?dustLevel(this.league.state,this.id):0;
     this.startSnow=this.snow=this.owned?snowLevel(this.league.state,this.id):0;
     this.startFine=this.fine=this.owned?fineLevel(this.league.state,this.id):0;

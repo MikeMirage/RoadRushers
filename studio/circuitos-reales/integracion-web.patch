@@ -220,7 +220,7 @@ index 6489410..2f43d63 100644
  function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
 +const updatePit=bindPitButton(()=>drive);
  function setState(next) {
-   if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar la suciedad del coche.');
+   if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar el estado del coche.');
 @@ -1916,4 +1944,5 @@ function setState(next) {
    if(next!=='hub'&&garageSurface==='home'){garage?.hide();garageSurface=null;}
    state=next;document.body.dataset.state=next;
