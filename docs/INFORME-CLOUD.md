@@ -66,7 +66,8 @@ La parrilla alcanzó 100 coches jugables en #16. La dirección artística priori
 | Silver S15 | Kits Sport, Tramo nocturno y Ataque al crono. Vías ensanchadas, neumáticos escalonados con giro según radio y opción de mantener pintura o usar Sol rojo y Marea. Las ilustraciones vienen con el kit. Se conserva la skin guardada, incluida The Golden Buddha. | `studio/p2/silvia.js`, `fitment.js`, `wheel-motion.js` |
 | PRL-ART | Prueba desactivada. El taller y las carreras utilizan el montaje normal del Silver incluso si una partida guardaba SUPABULLISH o Killa33. | `studio/p2/silver-art.js`, `src/workshop-store.js` |
 | Parabrisas | Banda opcional gratuita con piloto, escudería, ambos o sin texto. Permite personalizar emblema y colores. Los rótulos de Cine son independientes. | `studio/p2/windscreen.js`, `src/garage-shop.js` |
-| Acabados | Iridiscente, carbono, holográfico y mate. Pegatinas de rayo, doble banda y damero. Faros de color, LED de freno, llantas XL, aro LED y spinners. | `studio/p2/parts.js`, `anime.js`, `src/garage-card-art.js` |
+| Acabados | Iridiscente, carbono, holográfico, mate, brillante y metálico sobre el color base. El reflejo superior combina cielo y horizonte en carrera. Pegatinas de rayo, doble banda y damero. Faros de color, LED de freno, llantas XL, aro LED y spinners. | `studio/p2/parts.js`, `anime.js`, `src/garage-card-art.js` |
+| Lavado | Un toque cuesta 5 CR. La película de polvo del asfalto seco, el barro y la nieve comparten medidor por coche. El lavado recupera el acabado y da un destello breve a las pinturas brillantes. | `src/car-wash.js`, `src/wash-effects.js` |
 | Habitáculo | Puntos locales en metros, +Z hacia el morro. Asientos, volante, salpicadero, palanca, cabeza y ojos. Se conservan 10 interiores propios, incluidos los monoplazas. Para los otros 90 se genera una malla al inspeccionar la jaula. | `car.cockpit`, `studio/p2/cockpit.js`, `src/garage-cutaway.js` |
 
 ### Prestaciones y economía

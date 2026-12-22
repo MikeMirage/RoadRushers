@@ -80,6 +80,27 @@ export const dustLayer=`
   }
 `
 
+const fineFilm=`
+  if(uFineDust>0.){
+    vec3 grainKey=fract(floor(vCar*194.)*.1031);
+    grainKey+=dot(grainKey,grainKey.zxy+33.33);
+    float dustGrain=fract((grainKey.x+grainKey.y)*grainKey.z);
+    float film=uFineDust*(.13+.14*max(0.,nShop.y)+.07*dustGrain);
+    outgoingLight=mix(outgoingLight,vec3(.17,.17,.176),film);
+  }
+`
+
+// A soft highlight on the existing paint pass. No screen bloom or extra target.
+const washGlint=`
+  if(uFresh>0.){
+    vec3 returnRay=reflect(-normalize(vViewPosition),normal);
+    float spread=abs(returnRay.y+.24*returnRay.x-.46);
+    float haze=exp(-6.*spread);
+    float light=smoothstep(.11,.52,dot(outgoingLight,vec3(.2126,.7152,.0722)));
+    outgoingLight+=uFresh*vec3(.70,.86,1.)*(.064*haze+.22*light+.10*light*haze);
+  }
+`
+
 // The studio and garage outline the actual depth silhouette. On track, use
 // the same two colours on grazing normals, without a second scene render.
 const trackRim=`
@@ -238,9 +259,11 @@ function specialFinish(coat,sticker){
     'mask=step(abs(p.x),.405)*step(abs(p.y),.162)*mod(dot(floor(p/.081),vec2(1.)),2.);'
   ][sticker]
   const finish=pigment?`
+    {
     vec3 uncoated=outgoingLight;
     ${pigment}
-    outgoingLight=mix(outgoingLight,uncoated,.97*wear);`:pigment
+    outgoingLight=mix(outgoingLight,uncoated,.97*wear);
+    }`:pigment
   return finish+(mark?`
     if(abs(vCar.x)>.53){
       vec2 p=vec2(vCar.z*sign(vCar.x),vCar.y-uBodyH*.407);
@@ -258,6 +281,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
   if(weathering)snowRunningGear(car)
   const angle=T.MathUtils.degToRad(animeDefaults.rimTurn)
   const uniforms={
+    uFineDust:car.fineDust={value:0},
     uBodyH:{value:car.opt.h},uDust:{value:0},uSnow:car.powder,
     uCel:{value:new T.Vector3(animeDefaults.celStrength*.01*(garage?1:.72),animeDefaults.vertical*.01,animeDefaults.bands)},
     uRimAxis:{value:new T.Vector2(Math.cos(angle),Math.sin(angle))},
@@ -265,6 +289,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
   }
   if(rim)car.skyRim=uniforms.uRimWarm
   if(garage){
+    uniforms.uFresh=car.fresh={value:0}
     uniforms.uWash=car.washTime={value:0}
     uniforms.uWashBasis=car.washBasis={value:new T.Matrix4()}
   }
@@ -295,7 +320,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
       // already on the vehicle, without overwriting any material properties.
       if(!glass)shader.fragmentShader=shader.fragmentShader
         .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-          float wear=${frost?'min(1.,uDust+uSnow)':'uDust'};
+          float wear=${frost?'min(1.,uDust+uSnow+uFineDust)':'uDust'};
           roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),.86*wear);`)
         .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
           metalnessFactor*=1.-.94*wear;`)
@@ -307,15 +332,16 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
         varying vec3 vCar;
         uniform vec3 uCel, uRimWarm, uRimCold;
         uniform vec2 uRimAxis;
-        uniform float uBodyH,uDust;
+        uniform float uBodyH,uDust,uFineDust;
         ${frost?powderShader:''}
-        ${garage?'uniform float uWash; varying vec3 vWash;':''}
+        ${garage?'uniform float uWash,uFresh; varying vec3 vWash;':''}
       `+shader.fragmentShader.replace('#include <opaque_fragment>',`
         {
           const float uCrack=0., uDamage=0.;
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
           ${cel?celLayer(glass,coat,glass?'0.':'wear'):''}
           ${specialFinish(coat,sticker)}
+          ${frost?fineFilm:''}
           ${glass?'':dustLayer}
           ${frost?`if(uSnow>0.){
             float h=vCar.y/max(uBodyH,.1);
@@ -323,7 +349,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
             float splatter=(1.-smoothstep(.22,.60,h))*smoothstep(.67,.94,packGrain(vCar.xz*37.+vCar.y*17.));
             outgoingLight=snowCoat(outgoingLight,vCar,.81*crust+.23*splatter,4.3,nShop.y);
           }`:''}
-          ${garage&&!glass?washLayer:''}
+          ${garage&&!glass?washLayer+washGlint:''}
           ${rim?trackRim:''}
         }
         #include <opaque_fragment>`)

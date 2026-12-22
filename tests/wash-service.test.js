@@ -115,13 +115,19 @@ test('lacquers keep their purchased properties through dirt, snow and a skipped 
       if(lacquer===4)assert.ok(paint.roughness>.85&&paint.clearcoat<.1);
       if(lacquer===5)assert.ok(paint.roughness<.2&&paint.clearcoatRoughness<.1);
       if(lacquer===6)assert.ok(paint.metalness>.6);
-      model.setDust(.8,.3);
-      assert.equal(shader.uniforms.uDust.value,.5);
+      model.setDust(.8,.3,.25);
+      assert.equal(shader.uniforms.uDust.value,.25);
+      assert.equal(shader.uniforms.uFineDust.value,.25);
       assert.equal(shader.uniforms.uSnow.value,.3);
       const cycle=washCycle(model,.8);
       cycle.step(2.8);
-      assert.ok(shader.uniforms.uDust.value>0&&shader.uniforms.uDust.value<.5);
+      assert.ok(shader.uniforms.uDust.value>0&&shader.uniforms.uDust.value<.25);
+      assert.ok(shader.uniforms.uFineDust.value>0&&shader.uniforms.uFineDust.value<.25);
+      assert.equal(shader.uniforms.uFresh.value,0);
+      cycle.step(4.5);
+      assert.equal(shader.uniforms.uFresh.value,lacquer===4?0:1);
       cycle.dispose();
+      assert.equal(shader.uniforms.uFresh.value+shader.uniforms.uFineDust.value,0);
       assert.equal(shader.uniforms.uDust.value+shader.uniforms.uSnow.value,0);
       assert.deepEqual(props(),clean);
     }finally{model.dispose();}

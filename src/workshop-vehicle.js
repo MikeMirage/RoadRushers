@@ -332,11 +332,12 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const model={
     vehicle,quality,kit,skin:car.skin,slot,serviceCar:car,group:root,bodyRig:body,materials,power,
     damageParts:damage?.parts,driverGlass:glazing?.glass,
-    setDust(value,snow=0){
+    setDust(value,snow=0,fine=0){
       if(!dust||rival)return;
       const total=T.MathUtils.clamp(value,0,1);
       car.powder.value=T.MathUtils.clamp(snow,0,total);
-      dust.value=total-car.powder.value;
+      car.fineDust.value=T.MathUtils.clamp(fine,0,total-car.powder.value);
+      dust.value=total-car.powder.value-car.fineDust.value;
     },
     visualScale:1,restBodyY:0,wheelRadius,wheels:wheels.map(w=>w.spin),
     frontWheels:wheels.filter(w=>w.front).map(w=>w.pivot),

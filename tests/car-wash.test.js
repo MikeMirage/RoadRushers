@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
-import {RaceDust,dustDose,dustLevel,snowLevel,washCar,WASH_PRICE} from '../src/car-wash.js';
+import {RaceDust,dustDose,dustLevel,snowLevel,fineLevel,washCar,WASH_PRICE} from '../src/car-wash.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {buildVehicle} from '../src/vehicles.js';
 
@@ -183,4 +183,34 @@ test('the garage footprint fits every catalogue vehicle without altering its geo
     assert.ok(mesh.scale.x>1&&mesh.scale.z>2,vehicle.id);
     car.dispose();
   }
+});
+
+test('dry roads dull the paint without mud, persist per car and rinse in one wash',async t=>{
+  const {league,storage,track}=start();
+  const vehicle={grounded:true,road:{progress:0},speed:20,circuit:{surfaceAt:(_,surface)=>surface}};
+  const model=buildVehicle(VEHICLES.find(v=>v.id==='coda'));
+  t.after(()=>model.dispose());
+  track.attach('coda',model);
+  const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+  model.materials.paint.onBeforeCompile(shader);
+  for(let i=0;i<600;i++)track.step(vehicle,1/60,{surface:'asphalt',weather:'clear'});
+  assert.ok(track.fine>0);
+  assert.equal(shader.uniforms.uFineDust.value,track.level);
+  assert.equal(shader.uniforms.uDust.value,0);
+  assert.ok(track.flush());
+  const restored=new League(storage);
+  assert.equal(fineLevel(restored.state,'coda'),dustLevel(restored.state,'coda'));
+  assert.equal(fineLevel(restored.state,'bambino'),0);
+  const mixed=new RaceDust(restored);
+  mixed.attach('coda',model);
+  mixed.step(vehicle,1/60,{surface:'mud',weather:'rain'});
+  assert.ok(shader.uniforms.uDust.value>0&&mixed.fine>0);
+  assert.ok(mixed.flush());
+  const balance=restored.state.credits;
+  await washCar(restored,'coda',restored.state.revision);
+  assert.equal(restored.state.credits,balance-WASH_PRICE);
+  assert.equal(restored.state.carFineDust.coda,undefined);
+  mixed.step(vehicle,1/60,{surface:'mud',weather:'rain'});
+  assert.equal(mixed.flush(),false);
+  assert.equal(dustLevel(restored.state,'coda'),0);
 });

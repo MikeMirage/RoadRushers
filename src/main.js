@@ -81,7 +81,7 @@ import './league.css';
 import './economy.css';
 import {upgradedVehicle,playerVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 import {EconomyCelebration} from './economy-celebration.js';
-import {RaceDust,dustLevel,snowLevel} from './car-wash.js';
+import {RaceDust,dustLevel,snowLevel,fineLevel} from './car-wash.js';
 import {League,eventById,LEAGUES,duelTrack,raceSeed} from './league.js';
 import {renderLeague,renderReward,progressPrompt,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
 import {eligibleScore,garageScore} from './vehicle-regulations.js';
@@ -1752,7 +1752,7 @@ async function getGarage(){
   const {GarageView}=await import('./garage.js');
   garage ||= new GarageView(id=>{if(garageSurface==='home')openGarage(id,'hub');else inspectVehicle(id);},id=>dustLevel(league.state,id),
     (t,side)=>audio.washStep(t,side),id=>snowLevel(league.state,id),
-    (service,t,side,speed)=>audio.toolStep(service,t,side,speed));
+    (service,t,side,speed)=>audio.toolStep(service,t,side,speed),id=>fineLevel(league.state,id));
   return garage;
 }
 async function mountHomeGarage(){
