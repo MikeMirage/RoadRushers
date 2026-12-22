@@ -112,9 +112,10 @@ function preview(t){
 function grid(menu,ready){
   const v=vehicle(menu.vehicleId),m=brand(v),track=menu.tracks.find(t=>t.id===menu.trackId);
   const place=venue(track),map=preview(track);
+  const jungle=track.id==='brasil-lama'||track.id==='brasil-quedas';
   return `<div class="free-cover">
-      ${scene(track)}<h1>Libre</h1><span>${map.svg}<small>${map.length} km</small></span>
-      ${shot(v)}
+      ${jungle?`<img class="free-scene poster-art" src="${base}club/libre.webp" alt="">`:scene(track)}<h1>Libre</h1><span>${map.svg}<small>${map.length} km</small></span>
+      ${jungle?'':shot(v)}<i class="poster-brand" aria-hidden="true"></i>
     </div>
     ${ribbon('category',garageClassLabel(garageClass(v))+' · '+m.name,v.modelName,insignia(m))}
     ${ribbon('location',place.name,shortTitle(track),badge(place))}

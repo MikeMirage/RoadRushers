@@ -117,3 +117,13 @@
  .free-cover{grid-row:span 4;height:100%}
  .free-cover .free-car{height:68%}
 }
+
+/* The campaign artwork is full bleed. Keep the signature independent of cropping. */
+#playground-hub .pilot-scene .career-landscape.poster-art,
+.free-cover .free-scene.poster-art{mask-image:none;opacity:1;object-position:50% 50%}
+#playground-hub .pilot-scene:has(.poster-art):after,
+.free-cover:has(.poster-art):after{background:linear-gradient(#030a1e70,transparent 28%,transparent 69%,#040914cb)}
+.poster-brand{position:absolute;right:3%;bottom:4%;width:clamp(54px,17%,90px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514);pointer-events:none}
+#playground-hub .pilot-scene h1{max-width:77%}
+#playground-hub .pilot-mission .pilot-scene:has(.poster-art) h1{font-size:clamp(22px,6.6vw,38px)!important;padding-bottom:3%}
+.free-cover:has(.poster-art)>span{background:#030b2080;border-radius:9px;padding:3px 0 6px}

@@ -165,13 +165,15 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     ${driverHeader(league)}
     ${quiet}<div class="pilot-body">
     <section class="pilot-mission" data-mission="${m.kind}">
-      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):`
+      <div class="pilot-scene">${m.kind==='duel'?duelShot(m.level):event?.id==='club'?`
+        <img class="career-landscape poster-art" src="${art('club/copa.webp')}" alt="">`:`
         <img class="career-landscape" src="${art('courses/'+background+'.webp')}" alt="">
         ${heroCar?`<img class="career-hero-car" data-featured-car="${esc(heroCar)}" src="${art('shots/'+VEHICLES.find(v=>v.id===heroCar).model+'/ataque.webp')}" alt="">`:''}`}
         ${m.kind==='week'?`<button type="button" data-open-grid="${esc(m.ref)}" class="pilot-tag" aria-label="Ver parrilla · ${esc(m.badge)}" aria-haspopup="dialog" ${ready?'':'disabled'}>${clubIcon('users-three')} ${esc(m.badge.split(' · ')[0])} · Parrilla ${clubIcon('caret-right')}</button>`:
           `<div class="pilot-tag">${m.kind==='duel'?leagueCrest(m.level):emblem(m.kind==='school'?'flag':m.car?'card':'bolt',23)}${esc(invite?'Invitación · 1 carrera':m.badge)}</div>`}
         <button type="button" class="pilot-modes" data-journey-nav="modes" aria-label="Ver todos los modos de carrera">Modos ${clubIcon('caret-right')}</button>
         <h1>${esc(m.title)}</h1>
+        <span class="poster-brand" aria-hidden="true"></span>
       </div>
       <div class="pilot-brief">
         ${club&&!rallyDuel?'':'<p>'+esc(why)+'</p>'}${goal}

@@ -119,3 +119,18 @@ test('Carrera shows real invitations, current stage and unclaimed pass rewards w
   const after=renderDriverHome(l,{});
   assert.ok(after.indexOf('career-season')>after.indexOf('career-bonus'));
 });
+
+test('Copa and jungle posters retain live labels and the PRL signature',()=>{
+  const league=new League(null);
+  league.state.run={eventId:'club',stage:1,vehicleId:'coda'};
+  const home=renderDriverHome(league,{completedCount:1});
+  assert.match(home,/club\/copa.webp/);
+  assert.match(home,/poster-brand/);
+  for(const id of ['brasil-lama','brasil-quedas','world-sahara']){
+    const html=renderPractice(league,practiceMenu('fairwind',id),true);
+    assets(html);
+    assert.equal(html.includes('club/libre.webp'),id.startsWith('brasil'));
+    assert.match(html,/poster-brand/);
+    assert.match(html,/data-practice="start"/);
+  }
+});
