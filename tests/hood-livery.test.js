@@ -24,7 +24,7 @@ test('pilot cutouts retain hood livery coordinates in the garage and on the road
       try{
         model.driverRig.show(true);
         const panels=[];
-        model.bodyRig.traverse(o=>{if(o.isMesh&&model.driverPaint.includes(o.material))panels.push(o);});
+        model.bodyRig.traverse(o=>{if(o.isMesh&&model.serviceCar.driverPaint.includes(o.material))panels.push(o);});
         assert.ok(panels.length);
         for(const mesh of panels){
           const {position,uv1,wrapUV,wrapBlend}=mesh.geometry.attributes;
