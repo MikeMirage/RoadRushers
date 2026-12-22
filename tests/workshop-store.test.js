@@ -258,16 +258,16 @@ test('Silver S15 wide kit includes both prints, preserves the saved skin and cha
   assert.equal(league.state.cards[id],30-kit.cards);
 });
 
-test('Silver PRL-ART switches and restores the original setup without charging',async t=>{
+test('Paused Silver editions leave existing mechanical kits, balance and storage intact',async t=>{
   const {league,storage,quote}=profile(t),id='fairwind';
   league.transaction(s=>{s.owned.push(id);s.cards[id]=30;});
   storage.setItem(keyFor(id),JSON.stringify({model:'s15',skin:'s15-golden-buddha',turbo:2,engine:1,bodykit:3,aeroPrint:2}));
   const base=resolveWorkshopKit(id),credits=league.state.credits;
-  for(const art of [1,2,0]){
-    const q=quote('art',art,id);
-    assert.equal(q.price+q.cards,0);
-    await installPart(league,q);
-    assert.deepEqual(resolveWorkshopKit(id),{...base,art});
+  for(const art of [1,2]){
+    storage.setItem(keyFor(id),JSON.stringify({...base,model:'s15',art}));
+    assert.throws(()=>quote('art',art,id),/desconocida/);
+    assert.deepEqual(resolveWorkshopKit(id),base);
+    assert.equal(JSON.parse(storage.getItem(keyFor(id))).art,art);
     assert.equal(league.state.credits,credits);
   }
   assert.throws(()=>quote('art',1,'coda'));
@@ -276,7 +276,7 @@ test('Silver PRL-ART switches and restores the original setup without charging',
 test('personal windscreen is free and isolated from equipment, wallet and art',async t=>{
   const {league,quote}=profile(t),id='fairwind';
   league.transaction(s=>{s.owned.push(id);s.cards[id]=8;});
-  await installPart(league,quote('art',1,id));
+  assert.throws(()=>quote('art',1,id),/desconocida/);
   const before=resolveWorkshopKit(id),credits=league.state.credits;
   const settings={visorMode:1,visorPilot:'Miquel',visorBadge:'Toro',visorBand:'#101010',visorInk:'#eeeeee',visorAccent:'#ff9933'};
   await installPart(league,quote('visor',{...settings,turbo:3,art:2},id));

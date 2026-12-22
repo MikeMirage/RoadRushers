@@ -2,6 +2,10 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Identificación en carrera
+
+Se ha retirado el arco rosa bajo el coche del jugador. Se mantienen los nombres de los rivales y el minimapa.
+
 ## Licencia de piloto y copas territoriales
 
 La licencia equivale al rango del piloto. Carrera y Perfil muestran los ascensos de abajo arriba. Los galones identifican al piloto y los escudos territoriales identifican las copas. El acceso a las 24 competiciones se calcula en `src/pilot-license.js` con los rangos de `src/driver-rank.js`. Se mantienen los derechos previos, las inscripciones y la invitación del tutorial. Coche, saldo y clasificación se comprueban al participar. El dominio se sigue registrando.
@@ -60,10 +64,10 @@ La parrilla alcanzó 100 coches jugables en #16. La dirección artística priori
 | --- | --- | --- |
 | Piezas internas | Rayos X y Detalle para las piezas ocultas. El turbo se muestra dentro. Escape y pinzas se inspeccionan desde fuera. | `src/garage-cutaway.js`, `src/garage.js` |
 | Silver S15 | Kits Sport, Tramo nocturno y Ataque al crono. Vías ensanchadas, neumáticos escalonados con giro según radio y opción de mantener pintura o usar Sol rojo y Marea. Las ilustraciones vienen con el kit. Se conserva la skin guardada, incluida The Golden Buddha. | `studio/p2/silvia.js`, `fitment.js`, `wheel-motion.js` |
-| PRL-ART | SUPABULLISH y Killa33 sustituyen la apariencia del Silver. Al salir se recupera el montaje y las mejoras mecánicas siguen contando. Silver Angel quedó como concepto. | `studio/p2/silver-art.js`, `src/workshop-store.js` |
+| PRL-ART | Prueba desactivada. El taller y las carreras utilizan el montaje normal del Silver incluso si una partida guardaba SUPABULLISH o Killa33. | `studio/p2/silver-art.js`, `src/workshop-store.js` |
 | Parabrisas | Banda opcional gratuita con piloto, escudería, ambos o sin texto. Permite personalizar emblema y colores. Los rótulos de Cine son independientes. | `studio/p2/windscreen.js`, `src/garage-shop.js` |
 | Acabados | Iridiscente, carbono, holográfico y mate. Pegatinas de rayo, doble banda y damero. Faros de color, LED de freno, llantas XL, aro LED y spinners. | `studio/p2/parts.js`, `anime.js`, `src/garage-card-art.js` |
-| Habitáculo | Puntos locales en metros, +Z hacia el morro. Asientos, volante, salpicadero, palanca, cabeza y ojos. Se conservan 10 interiores propios, incluidos los monoplazas. Para los otros 90 se genera una malla al inspeccionar la jaula. PRL-ART recalcula las posiciones. | `car.cockpit`, `studio/p2/cockpit.js`, `src/garage-cutaway.js` |
+| Habitáculo | Puntos locales en metros, +Z hacia el morro. Asientos, volante, salpicadero, palanca, cabeza y ojos. Se conservan 10 interiores propios, incluidos los monoplazas. Para los otros 90 se genera una malla al inspeccionar la jaula. | `car.cockpit`, `studio/p2/cockpit.js`, `src/garage-cutaway.js` |
 
 ### Prestaciones y economía
 
@@ -82,7 +86,7 @@ La parrilla alcanzó 100 coches jugables en #16. La dirección artística priori
 ## Qué queda abierto
 
 - El piloto está activo en carrera y Cine. Las lunas del jugador usan un 36 % de opacidad de serie en coches cerrados y un 23 % en abiertos. Los cinco ajustes de opacidad del taller y el tinte se aplican también con el piloto visible. El 85 % heredado se interpreta como acabado de serie. Al salir de Cine se recuperan los cristales del garaje.
-- Los kits exagerados y las ediciones PRL-ART se han desarrollado para el Silver. Extenderlos a otros modelos es trabajo futuro. Los vehículos exóticos y Running Hamster siguen siendo ideas. Confirmar prioridades con Miquel.
+- Las ediciones PRL-ART del Silver quedan fuera del juego hasta nueva indicación. Los vehículos exóticos y Running Hamster siguen siendo ideas. Confirmar prioridades con Miquel.
 - La revisión visual específica de esta entrega se centró en el Silver. Hay pruebas automáticas de anclajes para todo el catálogo. Falta revisión visual individual en todos los coches y en dispositivos físicos.
 
 ## Comprobaciones al retomar
@@ -93,7 +97,7 @@ npm test
 npm run build -- --config vite.pages.config.js --base /RoadRushers/
 ~~~
 
-Comprobar el cambio de kit con llantas y alerón montados, la vuelta de PRL-ART al montaje previo, el guardado tras recargar, el cobro único, el nitro al salir de curva y el montaje de la jaula en Detalle. Verificar un supercoche y un eléctrico además del Silver. Comparar un plano de Cine, una carrera y un móvil en vertical.
+Comprobar el cambio de kit con llantas y alerón montados, la carga de partidas antiguas sin carrocerías experimentales, el guardado tras recargar, el cobro único, el nitro al salir de curva y el montaje de la jaula en Detalle. Verificar un supercoche y un eléctrico además del Silver. Comparar un plano de Cine, una carrera y un móvil en vertical.
 
 Si se modifica código del paquete móvil, revisar las diferencias y actualizar solo los hashes afectados en `scripts/mobile-runtime-contract-pins.json`. Si cambia el catálogo de archivos, comprobar el recuento en su prueba. La compilación de Pages aplica el parche web en una copia temporal y falla si cambia su contexto. Validar ambos caminos antes de integrar.
 
