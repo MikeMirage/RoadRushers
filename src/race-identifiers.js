@@ -2,13 +2,6 @@ import * as THREE from 'three';
 import {rivalTeam} from './rival-identity.js';
 import {teamMark} from './team-liveries.js';
 
-export function createPlayerMarker(){
-  // A short, thin rear arc on the road. Opaque car geometry occludes it.
-  const marker=new THREE.Mesh(new THREE.RingGeometry(1.70,1.74,48,1,Math.PI*.12,Math.PI*.76),
-    new THREE.MeshBasicMaterial({color:'#ff78b5',depthTest:true,depthWrite:false,transparent:true,opacity:.28,toneMapped:false}));
-  marker.name='player-ground-marker';marker.rotation.x=-Math.PI/2;marker.renderOrder=1;marker.visible=false;return marker;
-}
-
 export function rivalLabelPlacement(pose,vehicle,camera,width,height,grid=false){
   const head=(vehicle.design?.cabin[4]??1.45)+.4;
   const point=new THREE.Vector3(pose.x,pose.y+head,pose.z),distance=point.distanceTo(camera.getWorldPosition(new THREE.Vector3()));
