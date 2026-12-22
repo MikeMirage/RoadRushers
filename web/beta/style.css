@@ -41,3 +41,11 @@
 /* The unstyled game behind the landing can widen the mobile layout viewport
    before its CSS loads, placing Play below the visible area. */
 body:has(.beta-start)>[inert]{display:none!important}
+.beta-sheet .beta-hint{font-size:13px;margin:6px 0;color:#ffdf91}
+.beta-sheet .beta-hint.ok{color:#c9ff36}
+.beta-sheet [role=status]:empty{display:none}
+.beta-sheet button:disabled{opacity:.6}
+/* Recovery runs before the game layout and its global reset are loaded. */
+body.beta-recovery{margin:0;overflow:hidden;background:#090e19}
+body.beta-recovery>:not(.beta-sheet){display:none!important}
+.beta-sheet{box-sizing:border-box;overflow-wrap:anywhere}
