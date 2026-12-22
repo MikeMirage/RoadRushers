@@ -7,6 +7,7 @@ import { animeEdges } from '../studio/p2/edges.js';
 import { animeDefaults } from '../studio/p2/anime.js';
 import * as THREE from 'three';
 import {bindGarageLight,createHangar,garageLighting,garageNight} from '../studio/p2/hangar.js';
+import {showDents} from './garage-repair.js';
 import {washCycle} from './wash-effects.js';
 import {serviceOnModel,serviceFor,serviceCamera,isCompleteKit} from './team-service.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -297,8 +298,8 @@ export function studioCameraFrame(aspect,fov=36){
 
 /** One renderer shared by the home car, studio lineup and cached card images. */
 export class GarageView {
-  constructor(onSelect,readDust=()=>0,onWashSound,readSnow=()=>0,onToolSound,readFine=()=>0) {
-    this.onSelect=onSelect;this.readDust=readDust;this.onWashSound=onWashSound;this.onToolSound=onToolSound;this.readSnow=readSnow;this.readFine=readFine;
+  constructor(onSelect,readDust=()=>0,onWashSound,readSnow=()=>0,onToolSound,readFine=()=>0,readDents=()=>[]) {
+    this.onSelect=onSelect;this.readDust=readDust;this.onWashSound=onWashSound;this.onToolSound=onToolSound;this.readSnow=readSnow;this.readFine=readFine;this.readDents=readDents;
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=.68;
@@ -365,7 +366,7 @@ export class GarageView {
     this.selectedId=this.pageVehicles[0].id;this.positionLineup(true);
   }
   async ensureModel(id,quality='garage',refresh=false){
-    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality){current.setDust?.(this.readDust(id),this.readSnow(id),this.readFine(id));return true;}
+    const current=this.modelData.get(id);if(!refresh&&current&&current.group.userData.studioQuality===quality){current.setDust?.(this.readDust(id),this.readSnow(id),this.readFine(id));showDents(this.scene,current,this.readDents?.(id));return true;}
     const key=`${id}:${quality}`;if(this.pendingModels.has(key))return this.pendingModels.get(key);
     const version=this.pageVersion,request=Symbol(id);this.modelRequests.set(id,request);
     const promise=(async()=>{
@@ -384,7 +385,9 @@ export class GarageView {
       group.position.set(-center.x,-fitted.min.y,-center.z);
       group.rotation.y=this.mode==='customize'?0:refresh||this.reducedMotion?-.22:-.42;
       group.traverse(o=>{if(o.isMesh&&!o.material.isShaderMaterial){o.castShadow=!o.material.transparent;o.receiveShadow=true;}});
-      this.displays.get(id).add(group);this.models.set(id,group);this.modelData.set(id,data);return true;
+      this.displays.get(id).add(group);this.models.set(id,group);
+      showDents(this.scene,data,this.readDents?.(id));
+      this.modelData.set(id,data);return true;
     })();
     this.pendingModels.set(key,promise);
     try{return await promise;}finally{if(this.pageVersion===version)this.pendingModels.delete(key);}
@@ -461,7 +464,7 @@ export class GarageView {
     if(this.filmButton)this.filmButton.disabled=false;
     if(this.wash)this.onWashSound?.(null);
     else if(this.service)this.onToolSound?.(null);
-    this.wash?.dispose();this.wash=null;this.washFrame=null;
+    this.wash?.dispose();this.wash=null;this.washFrame=null;this.repairFrame=null;
     this.service?.dispose();this.service=null;
     if(this.removed){disposeVehicle(this.removed);this.removed=null;}
     const settled=this.onFitted;this.onFitted=null;settled?.();
@@ -527,6 +530,7 @@ export class GarageView {
     data.setDust?.(this.readDust(id),this.readSnow(id),this.readFine(id));
     studioLighting(data);
     const group=data.group;
+    showDents(this.scene,data,this.readDents?.(id));
     group.position.copy(shown.group.position);
     group.quaternion.copy(shown.group.quaternion);
     group.scale.copy(shown.group.scale);
@@ -782,6 +786,7 @@ export class GarageView {
     this.modelData.get(this.selectedId)?.power?.update(lap?.input??{dt:this.reducedMotion?0:dt,rev:this.service?.powerPulse(this.serviceTime)||(this.previewRev>0?.87:0)});
     if(this.service){
       const t=this.serviceTime+=dt*this.serviceRate;
+      this.repairFrame?.(t);
       if(this.wash){
         this.wash.step(t);
         // Project the car's lateral axis onto the camera's right vector.

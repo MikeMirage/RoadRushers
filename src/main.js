@@ -81,6 +81,7 @@ import './league.css';
 import './economy.css';
 import {upgradedVehicle,playerVehicle,freeRacePrizes,isFreeRaceEligible} from './economy-config.js';
 import {EconomyCelebration} from './economy-celebration.js';
+import {dents} from './garage-repair.js';
 import {RaceDust,dustLevel,snowLevel,fineLevel} from './car-wash.js';
 import {League,eventById,LEAGUES,duelTrack,raceSeed} from './league.js';
 import {renderLeague,renderReward,progressPrompt,clubOverview,finishPrize,freeRaceCards,entryProgress} from './league-ui.js';
@@ -1752,7 +1753,7 @@ async function getGarage(){
   const {GarageView}=await import('./garage.js');
   garage ||= new GarageView(id=>{if(garageSurface==='home')openGarage(id,'hub');else inspectVehicle(id);},id=>dustLevel(league.state,id),
     (t,side)=>audio.washStep(t,side),id=>snowLevel(league.state,id),
-    (service,t,side,speed)=>audio.toolStep(service,t,side,speed),id=>fineLevel(league.state,id));
+    (service,t,side,speed)=>audio.toolStep(service,t,side,speed),id=>fineLevel(league.state,id),id=>dents(league.state,id));
   return garage;
 }
 async function mountHomeGarage(){
@@ -1946,7 +1947,7 @@ function updateOptions() {
 
 function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
 function setState(next) {
-  if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar la suciedad del coche.');
+  if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar el estado del coche.');
   if(next==='paused'&&state==='countdown')pausedGrid=lesson?'lesson':'countdown';
   else if(next!=='paused')pausedGrid=null;
   if(film&&next==='countdown'&&!film.reduced)document.body.dataset.rallyGrid='1';
