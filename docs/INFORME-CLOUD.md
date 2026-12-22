@@ -105,3 +105,7 @@ Si se modifica código del paquete móvil, revisar las diferencias y actualizar 
 ## Prioridad de beta con jugadores
 
 [PRL Accounts](PRL-ACCOUNTS.md) y [configuración de la beta](../server/cloud-beta/README.md). La compilación Pages incluye acceso por correo, invitado y sincronización. Libre separa tiempos de beta de las marcas verificadas. Comprobar la revisión de Pages y dos dispositivos físicos antes de ampliar el acceso.
+
+## Portada web de la beta
+
+La entrada de Pages para visitantes usa el vídeo local pursuit.mp4 con carreras de cuatro coches conducidos por IA y cámaras de juego. Con ahorro de datos o movimiento reducido se muestra una imagen hasta pulsar reproducir. El alta, la sesión y el guardado siguen en web/beta. Las plantillas de correo en [prl-mail](prl-mail/README.md) quedan pendientes de proveedor y validación de dominio.
