@@ -1,6 +1,8 @@
 # PRL · Beta de cuentas y récords
 
-Prototipo local sobre la entrega de Carrera y Diarias de la PR #65. No se ha aplicado a un proyecto externo. No cambia la configuración online ni el paquete web o móvil.
+La migración 001 está aplicada al proyecto PRL Beta de Mirage Studios en París. No repetirla. El juego publicado sigue en modo local. El registro por correo está habilitado con confirmación. Falta configurar el envío externo y la URL de retorno, conectar la interfaz y desplegar el verificador.
+
+La consulta de solo lectura permissions.sql devolvió cuatro comprobaciones positivas. Una llamada anónima a prl_load devolvió HTTP 401. El asesor de seguridad señala dos tablas sin políticas directas (privadas por diseño) y tres funciones SECURITY DEFINER accesibles a usuarios autenticados. Revisar siempre sus permisos y probar dos identidades reales antes de abrir la beta.
 
 ## Qué se puede comprobar
 

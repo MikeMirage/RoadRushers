@@ -40,3 +40,5 @@ end$$;
 reset role;
 delete from auth.users;
 do $$begin assert not exists(select from prl_private.bests); end$$;
+
+\ir permissions.sql
