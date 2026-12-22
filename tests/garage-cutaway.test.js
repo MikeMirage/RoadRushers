@@ -26,6 +26,27 @@ test('each catalogue slot uses the engine location and driven axle of its own bo
   }
 });
 
+test('turbo grades keep the stock exterior in the garage and on the road',()=>{
+  function exterior(vehicle,quality,turbo){
+    const model=buildWorkshopVehicle(vehicle,{quality,previewKit:{turbo}});
+    try{
+      assert.equal(model.kit.turbo,turbo);
+      model.power?.update({dt:.1,rev:1});
+      const meshes=[];
+      model.group.traverse(o=>{if(o.isMesh)meshes.push(signature(o.geometry));});
+      return meshes;
+    }finally{disposeVehicle(model);}
+  }
+  for(const id of ['apex','s15','c992']){
+    const vehicle=VEHICLES.find(v=>v.model===id);
+    for(const quality of ['garage','race','rival']){
+      const stock=exterior(vehicle,quality,0);
+      for(const grade of [1,2,3])
+        assert.deepEqual(exterior(vehicle,quality,grade),stock,id+' '+quality+' '+grade);
+    }
+  }
+});
+
 test('each grade changes the internal geometry, while exposed accessories stay outside',()=>{
   const model=build('apex'),car=model.serviceCar;
   const keys=[...parts.map(p=>p.key),'turbo'];

@@ -59,7 +59,7 @@ function flamePalette(index){
   }
 }
 
-const PI=Math.PI,TAU=PI*2,sides=[-1,1]
+const PI=Math.PI,sides=[-1,1]
 const {clamp,lerp,smoothstep}=T.MathUtils
 const number=n=>Number.isFinite(n)?n:0
 const level=(kit,key)=>clamp(Math.round(number(kit?.[key])),0,powerLabels[key].length-1)
@@ -170,11 +170,12 @@ function withStopLamps(car,power){
 export function installPower(car,kit={}){
   const lightMesh=car.opt.wideKit&&!car.serviceable
   const engine=allowsPart(car.opt.id,'engine')?level(kit,'engine'):0
+  // Only the garage cutaway builds turbo geometry. Keep the grade for exhaust effects.
   const turbo=allowsPart(car.opt.id,'turbo')?level(kit,'turbo'):0
   const exhaust=level(kit,'exhaust'),neon=level(kit,'neon'),flame=level(kit,'flame')
 
   const {body,root,opt,materials:m,loose}=car
-  const anchors=[],outlets=[],fans=[],valves=[]
+  const anchors=[],outlets=[],valves=[]
   const truck=opt.id==='raptor',road=opt.id==='velo',hf=opt.id==='stratos'
   const front=opt.shell?opt.nose:opt.id==='c992'?2.242:truck?2.29:road?1.946:hf?2.05:2.04
   const rear=opt.shell?opt.back:opt.id==='c992'?-2.218:truck?-2.305:road?-1.895:-2
@@ -222,13 +223,8 @@ export function installPower(car,kit={}){
     mat.name=name;m[name]=mat
     return mat
   }
-  // The Silver shows the compressor in the garage cutaway. The bumper
-  // already carries its own intercooler. Keep the actual grade for effects.
-  const exposedTurbo=turbo&&opt.id!=='s15'
-  const pressure=exposedTurbo?led('Presión',0x38c9ff):null
   const rails=neon?led('Neón',colors[neon]):null
   if(engine)bonnet()
-  if(exposedTurbo)compressors()
   if(engine&&opt.id==='charger')for(const o of [...body.children]){
     if(['Compresor original','Admisión original','Boca original','Mariposa original'].includes(o.name))remove(o)
   }
@@ -252,7 +248,7 @@ export function installPower(car,kit={}){
     })
   }
   if(neon)underbody()
-  const mount=()=>withStopLamps(car,powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,rails,fans,valves,outlets,front,rear}))
+  const mount=()=>withStopLamps(car,powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valves,outlets,front,rear}))
   return {anchors,mount,outlets,rails}
 
   function bonnet(){
@@ -340,55 +336,6 @@ export function installPower(car,kit={}){
         disc(f,'Tuerca',alloy,0,y,.275,.017,.014,6)
       }
       for(const s of sides)box(f,'Correa',black,.063*s,.113,.249,.013,.11,.031)
-    }
-  }
-
-  function compressors(){
-    const y=opt.shell?opt.base+.14:opt.id==='c992'?.29:truck?.704:road?.435:hf?.342:.529
-    const h=opt.shell?.17:opt.id==='c992'?.201:truck?.287:hf?.149:road?.203:.241
-    const w=car.panels?.682:road?.692:.831
-    const f=frame(body,'Intercooler',0,y,front+.011)
-    box(f,'Carcasa',dark,0,0,-.019,w+.012,h+.01,.085,.031)
-    box(f,'Fondo de rejilla',black,0,0,.018,w-.031,h-.014,.027,.012)
-    const rows=hf?5:7
-    for(let i=1;i<rows;i++){
-      box(f,'Aleta de refrigeración',gunmetal,0,(i/rows-.5)*h,.035,w-.052,.011,.012)
-    }
-    for(const s of sides){
-      box(f,'Depósito lateral',alloy,s*(w*.5-.043),0,.024,.056,h*.919,.055,.018)
-      for(const sign of sides){
-        disc(f,'Tornillo',dark,s*(w*.5-.043),sign*h*.322,.054,.011,.009,6)
-      }
-    }
-    // The compressor wheel turns independently inside a stationary shroud.
-    // Induction rings heat up with boost pressure and fade on overrun.
-    const radius=h*(turbo===3?.59:.453)
-    const centers=turbo===2?[-w*.211,w*.211]:turbo===3?[0]:[-w*.219]
-    for(const x of centers){
-      disc(f,'Voluta',gunmetal,x,0,.041,radius,.027,28)
-      ring(f,'Caracola',alloy,x,0,.048,radius*.84,radius*.176)
-      ring(f,'Aro de presión',pressure,x,0,.062,radius*.69,radius*.048)
-      disc(f,'Entrada de compresor',black,x,0,.056,radius*.661,.009)
-      const fan=frame(f,'Rotor',x,0,.068,true)
-      fan.userData.radius=radius
-      fans.push(fan)
-      for(let i=0;i<9;i++){
-        const a=i*TAU/9
-        const blade=box(fan,'Álabe',alloy,.369*radius*Math.cos(a),.369*radius*Math.sin(a),0,
-          .488*radius,.116*radius,.006)
-        blade.rotation.order='ZXY';blade.rotation.z=a+.347;blade.rotation.x=-.484
-      }
-      disc(f,'Eje',trim,x,0,.071,radius*.15,.02,8)
-    }
-    const pipeSides=turbo===1?[1]:sides
-    for(const s of pipeSides){
-      const x0=turbo===2?.186*w:turbo===1?-.218*w:0
-      tube(f,'Conducto de sobrealimentación',turbo===3?red:trim,[
-        [x0*s,h*.376,.042],[s*.287*w,h*.411,.041],[s*.399*w,h*.325,.037],[s*.407*w,-.04,-.008]
-      ],hf?.012:.022)
-      if(turbo!==2)for(let j=0;j<3;j++){
-        box(f,'Indicador de carga',pressure,s*(.243+j*.045),-.068*h,.044,.023,h*(.216+j*.115),.012).rotation.z=-s*.2
-      }
     }
   }
 
@@ -648,51 +595,14 @@ function exhaustFlames(outlets,palette){
   return mesh
 }
 
-// A thin optical halo around the spinning compressor wheels. It vanishes as
-// the blades spool down. No lighting pass or full-scene bloom is required.
-function inductionGlow(fans){
-  const first=fans[0],left=first.position.x
-  const geom=new T.PlaneGeometry(1.19,.92)
-  const mat=new T.ShaderMaterial({
-    uniforms:{uTint:{value:new T.Color()},uOffset:{value:new T.Vector2(left,fans[1]?.position.x??4)},
-      uRadius:{value:first.userData.radius},uBoost:{value:0}},
-    depthWrite:false,toneMapped:false,transparent:true,blending:T.AdditiveBlending,
-    vertexShader:`
-      varying vec2 vPos;
-      void main(){
-        vPos=position.xy;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:`
-      varying vec2 vPos;
-      uniform vec2 uOffset;
-      uniform vec3 uTint;
-      uniform float uRadius,uBoost;
-      void main(){
-        float r=min(length(vPos-vec2(uOffset.x,0.)),length(vPos-vec2(uOffset.y,0.)))/uRadius;
-        float halo=.42*exp(-1.46*r*r)+.26*exp(-.39*r*r)+.33*exp(-8.*abs(r-.68));
-        gl_FragColor=vec4(uTint,halo*uBoost);
-        #include <colorspace_fragment>
-      }`
-  })
-  const mesh=new T.Mesh(geom,mat)
-  mesh.name='Halo del turbo'
-  mesh.position.set(0,first.position.y,first.position.z+.018)
-  mesh.renderOrder=4;mesh.raycast=()=>{}
-  return mesh
-}
-
-function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,rails,fans,valves,outlets,front,rear}){
+function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valves,outlets,front,rear}){
   const palette=outlets.length?flamePalette(flame):null
   // Stock turntables and parked cars need no emitter mesh. Allocate the
   // two transient draws once, on the first live pulse.
   let floor=neon?floorProjection(opt,front,rear,outlets,neon,palette?.spill??new T.Color(0)):null
   let fire=null
-  const intake=fans.length?inductionGlow(fans):null
-  if(intake)body.add(intake)
   if(floor)root.add(floor)
   let boost=0,wasGas=0,peak=0,cutAge=1,cutStrength=0,clock=0,disposed=false
-  const cool=new T.Color(0x27bcff),hot=new T.Color(0xff4c15)
   function update(state={}){
     if(disposed)return false
     const dt=clamp(number(state.dt),0,.12)
@@ -712,17 +622,6 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
     const target=gas*(.91+.09*speed)
     boost=lerp(boost,target,1-Math.exp(-dt*(target>boost?12:6)))
     if(Math.abs(boost-target)<.0006)boost=target
-    if(pressure){
-      pressure.emissive.copy(cool).lerp(hot,smoothstep(boost,.43,.88))
-      pressure.emissiveIntensity=.218+3.7*boost
-      intake.visible=boost>.008
-      intake.material.uniforms.uTint.value.copy(pressure.emissive)
-      intake.material.uniforms.uBoost.value=boost
-      for(let i=0;i<fans.length;i++){
-        const fan=fans[i]
-        fan.rotation.z=(fan.rotation.z+(i===1?-1:1)*dt*(6+32*boost)*Math.min(1,boost*24))%TAU
-      }
-    }
     for(const valve of valves)valve.rotation.x=.08+1.4*boost
     const cut=box?box.flash:cutAge<.45?cutStrength*Math.max((1-smoothstep(cutAge,.042,.244)),
       .68*(1-smoothstep(Math.abs(cutAge-.256),.016,.132))):0
@@ -776,7 +675,7 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,pressure,ra
     disposed=true
     // Only these layers are owned by mount. The shared car materials and
     // batched hardware follow the viewer's normal model disposal path.
-    for(const o of [floor,fire,intake])if(o){
+    for(const o of [floor,fire])if(o){
       o.removeFromParent();o.geometry.dispose();o.material.dispose()
     }
   }
