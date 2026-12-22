@@ -213,14 +213,11 @@ function specialFinish(coat,sticker){
     float strand=1.-4.*thread*thread;
     float fibre=.80+fade*(.36*(strand-.66)+.27*(warp-.5));
     outgoingLight=outgoingLight*fibre+vec3(.022,.025,.032)*fade*warp*strand;`,
-    `vec3 eyeDir=normalize(vViewPosition);
-    float f=1.-clamp(abs(dot(normal,eyeDir)),0.,1.);
-    vec3 ray=reflect(-eyeDir,normal);
-    float sweep=dot(vCar,vec3(1.3,1.1,.94))+ray.y*.41+ray.x*.22;
-    float flash=pow(.5+.5*cos(sweep*4.4+f*3.),3.);
-    float phase=9.*sweep+4.*f;
+    `float facing=dot(normal,normalize(vViewPosition));
+    float f=1.-clamp(abs(facing),0.,1.);
+    float phase=13.*facing+8.*vCar.y+4.*vCar.z;
     vec3 spectrum=.5+.5*cos(phase+vec3(0.,2.094,4.189));
-    outgoingLight+=spectrum*spectrum*(.018+.25*flash+.046*f);`,
+    outgoingLight+=spectrum*spectrum*(.096+.046*f);`,
     '',
     `vec3 reflected=reflect(-normalize(vViewPosition),normal);
     float line=abs(reflected.y+.24*reflected.x-.46);
