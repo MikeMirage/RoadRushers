@@ -295,7 +295,7 @@ export function wrapCar(car,scale=1){
   body.updateWorldMatrix(true,true)
   const inverse=body.matrixWorld.clone().invert(),p=new T.Vector3(),n=new T.Vector3()
   body.traverse(o=>{
-    if(o.material!==m.Esmalte)return
+    if(o.material!==m.Esmalte && !car.driverPaint?.includes(o.material))return
     const matrix=new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld)
     const {position,normal}=o.geometry.attributes
     const uv=new T.BufferAttribute(new Float32Array(position.count*4),4)

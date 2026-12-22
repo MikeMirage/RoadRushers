@@ -174,6 +174,8 @@ export function prepareDriver(car,forFilm=false){
   })
   // The damage editor needs each original pane (one crack map per pane).
   if(forFilm)car.driverAnchors=[...(car.driverAnchors??[]),...panes]
+  // The cut deck still needs the exterior print before the driver LOD swaps materials.
+  car.driverPaint=paint
   return {panes,masks,paint,controls,originals,glass}
 }
 
