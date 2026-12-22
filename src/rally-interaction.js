@@ -282,7 +282,7 @@ export class RallyInteraction {
       }
     }
   }
-  update(dt,drive,model,session){
+  bindDamage(model){
     if(this.model!==model){
       this.damage?.dispose();this.model=model;
       this.damage=model?createRallyDamage(this.scene,model,(p,base)=>{
@@ -292,6 +292,10 @@ export class RallyInteraction {
       }):null;
       this.last=null;
     }
+    return this.damage;
+  }
+  update(dt,drive,model,session){
+    this.bindDamage(model);
     if(drive.sink)this.splash??=createSplash(this.scene);
     this.splash?.update(drive);
     if(!(dt>0))return;

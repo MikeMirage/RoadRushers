@@ -59,7 +59,7 @@ function shellDamage(body,materials,model){
   }
   const p=new V(),q=new V(),n=new V(),delta=new V(),gradient=new V(),bounds=new T.Box3(),area=new T.Sphere();
   const toBody=new T.Matrix4(),fromBody=new T.Matrix4(),toNormal=new T.Matrix3(),fromNormal=new T.Matrix3();
-  function dent(center,inward,strength,probeGlass=false){
+  function dent(center,inward,strength,probeGlass=false,paintOnly=false){
     const inv=body.matrixWorld.clone().invert();
     const radius=.50+strength*.70,depth=strength*.132,invR2=1/(radius*radius);
     // Find actual glass in the same pass, even after the body has been
@@ -68,6 +68,7 @@ function shellDamage(body,materials,model){
     area.set(center,radius);
     body.traverse(mesh=>{
       if(!mesh.isMesh||mesh.material.isShaderMaterial||mesh.userData.impactMark)return;
+      if(paintOnly&&mesh.material!==materials.Esmalte&&mesh.material!==materials.paint)return;
       for(let node=mesh;node&&node!==body;node=node.parent)if(node.userData.driverInterior)return;
       const rest=edits.get(mesh)??mesh.geometry;
       if(!rest.attributes.normal)return;
@@ -377,8 +378,11 @@ export function createRallyDamage(scene,model,ground){
     const inward=dir.negate();
     if(parked){
       shell??=shellDamage(body,model.materials,model);
-      shell.dent(point,inward,force*force,force>=.64);
-      marks.hit(point,inward,force,Math.abs(point.x)/width>Math.abs(point.z)/length,width,length,true);
+      // Carry scuffs and shallow paint dents only, even for an old severe hit.
+      // Keep below the glass threshold and leave lamps, trim and running gear intact.
+      const surface=Math.min(force,.44);
+      shell.dent(point,inward,surface*surface,false,true);
+      marks.hit(point,inward,surface,Math.abs(point.x)/width>Math.abs(point.z)/length,width,length,true);
       return;
     }
     if(force>=.3&&model.onPanelHit)model.onPanelHit({x:point.x/width,y:(point.y-opt.base)/(opt.h-opt.base),z:point.z/length,force});

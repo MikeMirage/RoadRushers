@@ -346,10 +346,7 @@ export class World {
       if(model&&!this.rally&&!drive.pit&&dt>0){
         if(drive.bodyStrike&&drive.bodyStrike!==this.trackStrike){
           this.trackStrike=drive.bodyStrike;
-          const damage=model.rallyDamage??createRallyDamage(this.scene,model,(p,base)=>{
-            const road=this.circuit.nearest(p.x,p.z,{y:p.y});
-            return Number.isFinite(road.y)?road.y+.03:base;
-          });
+          const damage=model.rallyDamage??this.trackDamage();
           damage.hit({...drive.bodyStrike,drive});
           this.playerShadow?.clear();this.shadowReady=false;
         }
@@ -439,11 +436,24 @@ export class World {
     probe?.mark('Render y postprocesado');
   }
 
+  trackDamage(){
+    return createRallyDamage(this.scene,this.vehicleModel,(p,base)=>{
+      const road=this.circuit.nearest(p.x,p.z,{y:p.y});
+      return Number.isFinite(road.y)?road.y+.03:base;
+    });
+  }
+
   resetDrivingEffects(recovery=false) {
     this.renderPipeline?.motion?.reset();
     if(!recovery){
       this.rally?.reset();
-      if(this.trackStrike){this.vehicleModel?.rallyDamage?.dispose();this.trackStrike=null;}
+      const model=this.vehicleModel;
+      this.trackStrike=null;
+      if(!this.rally)model?.rallyDamage?.dispose();
+      if(model?.gridPanels?.length){
+        const damage=this.rally?this.rally.bindDamage(model):this.trackDamage();
+        for(const panel of model.gridPanels)damage.showPanel(panel);
+      }
     }
     this.occlusion?.reset();
     if(!recovery)this.driftEffects?.reset();
