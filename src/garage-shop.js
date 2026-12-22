@@ -481,7 +481,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       `<button type="button" data-area="${i}" aria-pressed="${area===i}">${name}</button>`).join('');
     tray.innerHTML=header('Mejoras','back','Volver al taller',cardBalance())+
       '<div class="bay-areas" role="group" aria-label="Áreas del taller">'+tabs+'</div>'+
-      `<div class="bay-grid" data-count="${cards.length}" role="group" aria-label="${workshopAreas[area].name}">${cards.join('')}</div>`;
+      `<div class="bay-grid" role="group" aria-label="${workshopAreas[area].name}">${cards.join('')}</div>`;
     find('.bay-grid').scrollTop=menuScroll;
     (returnCard&&find(returnCard)||find('[data-area][aria-pressed=true]')).focus({preventScroll:true});
   }

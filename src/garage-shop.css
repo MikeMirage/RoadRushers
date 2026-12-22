@@ -689,15 +689,6 @@ dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
 #garage-content .bay-tray[data-catalog=categories] .bay-grid{
   grid-auto-rows:max(83px,calc((100% - 7px)/2));
 }
-#garage-content .bay-tray[data-catalog=categories] .bay-grid:is([data-count="3"],[data-count="5"],[data-count="6"]){
-  grid-template-columns:repeat(3,minmax(0,1fr));
-}
-#garage-content .bay-tray[data-catalog=categories] .bay-grid[data-count="3"]{
-  grid-auto-rows:clamp(115px,23dvh,182px);align-content:center;
-}
-#garage-content .bay-tray[data-catalog=categories] .bay-grid[data-count="4"]{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-}
 #garage-content .bay-tray[data-catalog=categories] .bay-grid button{
   height:100%;min-width:0;grid-template-rows:minmax(0,1fr) 2em 1.15em;
   font-size:clamp(13px,3.65vw,17px);
