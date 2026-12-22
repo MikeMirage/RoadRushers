@@ -96,3 +96,7 @@ npm run build -- --config vite.pages.config.js --base /RoadRushers/
 Comprobar el cambio de kit con llantas y alerón montados, la vuelta de PRL-ART al montaje previo, el guardado tras recargar, el cobro único, el nitro al salir de curva y el montaje de la jaula en Detalle. Verificar un supercoche y un eléctrico además del Silver. Comparar un plano de Cine, una carrera y un móvil en vertical.
 
 Si se modifica código del paquete móvil, revisar las diferencias y actualizar solo los hashes afectados en `scripts/mobile-runtime-contract-pins.json`. Si cambia el catálogo de archivos, comprobar el recuento en su prueba. La compilación de Pages aplica el parche web en una copia temporal y falla si cambia su contexto. Validar ambos caminos antes de integrar.
+
+## Prioridad de beta con jugadores
+
+[Prueba local de cuentas, guardados y marcas verificadas](../server/cloud-beta/README.md). La web pública continúa con guardados locales hasta conectar la autenticación y validar dos dispositivos.
