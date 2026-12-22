@@ -52,8 +52,10 @@ export function setStopPower(lens,value){
 export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   const sides=[-1,1]
   const k=typeof id==='string'?studioCatalog.findIndex(o=>o.id===id):id
-  if(!studioCatalog[k])throw new RangeError('Unknown car '+id)
-  const opt=studioCatalog[k], {radius:r,arch,front,rear,base}=opt
+  // Local prototypes use the real wheel, optical and suspension rigs without a save slot.
+  const opt=typeof id?.assemble==='function'?id:studioCatalog[k]
+  if(!opt)throw new RangeError('Unknown car '+id)
+  const {radius:r,arch,front,rear,base}=opt
   const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15',rs=opt.id==='c992'
   const root=new T.Group();root.name=opt.name
   const group=(parent,name,x=0,y=0,z=0)=>{const o=new T.Group();o.name=name;o.position.set(x,y,z);parent.add(o);return o}
@@ -126,7 +128,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   function detachable(name,x,y,z){
     const g=group(body,name,x,y,z);loose.push(g);g.userData.breakable=true;return g
   }
-  const rows=hulls[k],back=rows[0][0],nose=rows.at(-1)[0]
+  const rows=opt.assemble?opt.hull:hulls[k],back=rows[0][0],nose=rows.at(-1)[0]
   const width=rs?carreraWidth:opt.sculpted||opt.street?hybridRail(opt)[0]:z=>curve(rows,z,1)
   function top(z,t,unbroken=false){
     t=abs(t)
@@ -319,6 +321,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   // Open cockpit / bed cut directly into the deck.
   const hole=opt.formula?[-.31,.444,.713]:opt.id==='cyber'?[-.939,.416,.723]:opt.id==='spyder'?[-.847,.449,.712]:opt.open?(opt.raid?[-.805,.51,.725]:[-.859,.221,.71]):opt.bed?[back+.128,-.682,.83]:road?[-.747,.369,.718]:truck?[back+.11,-.681,.876]:null
   const wellFloor=opt.formula?.371:opt.bed?.76:opt.open&&opt.raid?.637:truck?.884:.527
+  function stockShell(){
   if(hole){
     const [a,b,l]=hole
     const interior=z=>road?l-.201*(1-clamp((z-a)/.319))**2-.063*(1-clamp((b-z)/.147))**2:l
@@ -404,6 +407,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     }
     surface('Ensanche',opt.cladding?frame:duotone&&a<0?accent:paint,arc.length-1,6,band,[s,0,0])
   }
+  }
+  if(!opt.assemble)stockShell()
   // Decals are fitted to the curved panels, including bonnet crown and fender flare.
   function strip(m,a,b,x0,x1,x2=x0,x3=x1,method=deckPt,lift=.006,hint=[0,1,0]){
     return surface('Librea',m,4,max(3,Math.ceil(abs(b-a)*23)),(u,v)=>method(mix(a,b,v),mix(mix(x0,x2,v),mix(x1,x3,v),u),lift),hint)
@@ -1401,7 +1406,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
     }
   }
 
-  if(opt.shell)coachwork({opt,solar,service,body,cabin,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
+  let cockpit
+  if(opt.assemble)cockpit=opt.assemble({opt,body,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
+    box,bar,pipe,surface,detachable,light,stops,group,mesh,wheels})
+  else if(opt.shell)coachwork({opt,solar,service,body,cabin,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
     box,bar,pipe,graphic,surface,relief,roofPaint,mirror,detachable,light,roundLight,stops,group,flaps,
     nose,back,top,sill,depth,deckPt,sidePt,capAt,rearPt,mix,width,strip,face})
   else if(gt||sil||rs)(rs?buildCarrera:sil?buildSilvia:buildStingray)({
@@ -1418,6 +1426,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   // Before batching, accessories can replace individual factory parts.
   const car={root,body,wheels,lights,stops,flaps,loose,materials,opt}
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
+  if(cockpit)car.cockpit=cockpit
   const anchors=prepare?.(car)||[]
   installOptics(car)
 
@@ -1440,7 +1449,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true}={}){
   })
   // Batch within each rigid coordinate frame only. Leave headlamp nodes and
   // glass panels intact: the viewer drives light blooms and individual cracks.
-  const moving=new Set([body,...loose,...anchors,...flaps,...wheels.map(w=>w.spin)])
+  const moving=new Set([body,...loose,...anchors,...(cockpit?.anchors??[]),...flaps,...wheels.map(w=>w.spin)])
   const individual=new Set([lamp,glass])
   root.updateMatrixWorld(true)
   if(batch)for(const anchor of moving){
