@@ -117,7 +117,7 @@ export function customArt(key,value,category=false){
       path('M-34 7L13 15L34 -6L21 16L14 18L-29 12Z','#c8ffff'));
   }
   if(key==='lacquer'||key==='lensTint'){
-    const tone=key==='lacquer'?['#83929d','linear-gradient(125deg,#11ffff,#814aff,#f60085)','repeating-linear-gradient(45deg,#161821 0 3px,#474856 3px 6px)','linear-gradient(45deg,#ff7065,#f3ff7e,#2afbc9,#7a48ff,#ff36ae)','#474b5a'][value]:['#fff','#24cdff','#ff950a','#ff2a99','#9cff21'][value];
+    const tone=key==='lacquer'?['#83929d','linear-gradient(125deg,#11ffff,#814aff,#f60085)','repeating-linear-gradient(45deg,#161821 0 3px,#474856 3px 6px)','linear-gradient(45deg,#ff7065,#f3ff7e,#2afbc9,#7a48ff,#ff36ae)','#474b5a','linear-gradient(130deg,#093582 28%,#50abff 44%,white 48%,#1881fa 53%,#061749 80%)','linear-gradient(150deg,#27334a,#b9d1e4 34%,#516079 47%,#19253a 53%,#b4cde8)'][value]:['#fff','#24cdff','#ff950a','#ff2a99','#9cff21'][value];
     return '<i class="bay-finish" style="--finish:'+tone+'"></i>';
   }
   if(key==='wheelArt')return art(wheel(value)+disc(7,value===2?'#24faff':metal));

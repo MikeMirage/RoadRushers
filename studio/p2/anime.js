@@ -14,7 +14,7 @@ export function styleFlags(name){
   return {cel:name!=='normal'&&name!=='rim',anime:name!=='normal'&&name!=='cel'}
 }
 
-export const celLayer=isGlass=>`
+export const celLayer=(isGlass,coat=0,wear='uDust')=>`
       if(uCel.x>0.){
         // Evaluate fake skylight in object space, independent of the turntable.
         // The roof catches a hot band, the rocker panels a blue reflected fill.
@@ -34,7 +34,8 @@ export const celLayer=isGlass=>`
         float broadBand=smoothstep(.39,.42,ribbon)*(1.-smoothstep(.55,.58,ribbon));
         float cut=(1.-smoothstep(.008,.029,abs(ribbon-.67)))*smoothstep(.04,.68,nShop.y+.29);
         vec3 skyColor=mix(vec3(.20,.34,.88),vec3(1.,.63,.44),smoothstep(.41,.86,height01));
-        vec3 panels=diffuseColor.rgb*toonLight+vec3(.003,.004,.018)+skyColor*(broadBand*.18+cut*.67);
+        float polish=(1.-.96*${wear})*${coat===4?'.035':coat===5?'2.1':coat===6?'1.35':'1.'};
+        vec3 panels=diffuseColor.rgb*toonLight+vec3(.003,.004,.018)+skyColor*(broadBand*.18+cut*.67)*polish;
         ${isGlass?`
           float band=reflection.y+reflection.x*.29;
           vec3 tint=vec3(.015,.023,.088)+diffuseColor.rgb*.23;
@@ -43,7 +44,7 @@ export const celLayer=isGlass=>`
             +skyColor*(.45*broadBand+.46*cut);
           panels=mix(panels,outgoingLight,uCrack*.62);
         `:`
-          panels+=pow(1.-abs(clamp(normal.z,-1.,1.)),4.)*vec3(.047,.046,.135);
+          panels+=pow(1.-abs(clamp(normal.z,-1.,1.)),4.)*vec3(.047,.046,.135)*polish;
           panels=mix(panels,outgoingLight,.21*uDust+.21*uDamage);
         `}
         outgoingLight=mix(outgoingLight,panels,uCel.x);
@@ -203,7 +204,18 @@ function specialFinish(coat,sticker){
     'float f=1.-abs(dot(normal,normalize(vViewPosition))); outgoingLight=mix(outgoingLight,outgoingLight*.38+vec3(.18,.28,.33)*(1.+cos(7.*f+vec3(.6,3.8,2.1))),.74);',
     'vec2 weave=vec2(vCar.x+vCar.z,vCar.y+.46*vCar.z)*88.; float thread=mod(dot(floor(weave),vec2(1.)),2.); outgoingLight=outgoingLight*.19+vec3(.028+.042*thread*(1.-smoothstep(.2,1.,length(fwidth(weave)))));',
     'float phase=dot(normal,normalize(vViewPosition))*13.+vCar.y*8.+vCar.z*4.; outgoingLight=outgoingLight*.58+vec3(.27)*(1.+cos(phase+vec3(0.,2.094,4.189)));',
-    ''
+    '',
+    `vec3 reflected=reflect(-normalize(vViewPosition),normal);
+    float line=abs(reflected.y+.24*reflected.x-.46);
+    outgoingLight+=vec3(.62,.79,1.)*(.46*(1.-smoothstep(.012,.036,line))+.22*(1.-smoothstep(.04,.22,line)));`,
+    `vec3 halfRay=normalize(vViewPosition);
+    float face=clamp(abs(dot(normal,halfRay)),0.,1.);
+    vec3 grain=floor(vCar*105.);
+    float flakes=fract(52.982*fract(dot(grain,vec3(.06711,.00583,.0217))));
+    float glint=smoothstep(.945,1.,flakes)*(1.-smoothstep(.85,2.,length(fwidth(vCar))*105.));
+    float lobe=pow(max(0.,dot(reflect(-halfRay,normal),normalize(vec3(-.25,.78,.56)))),8.);
+    outgoingLight=outgoingLight*(.68+.54*face)+mix(diffuseColor.rgb,vec3(.9,.95,1.),.52)*
+      (.48*lobe+.36*pow(1.-face,2.)+glint*(.08+.54*lobe));`
   ][coat]||''
   const mark=[
     '',
@@ -211,7 +223,11 @@ function specialFinish(coat,sticker){
     'float d=abs(p.x+.34*p.y); mask=step(.045,d)*step(d,.15)*step(abs(p.y),.31);',
     'mask=step(abs(p.x),.405)*step(abs(p.y),.162)*mod(dot(floor(p/.081),vec2(1.)),2.);'
   ][sticker]
-  return pigment+(mark?`
+  const finish=pigment&&coat!==2?`
+    vec3 uncoated=outgoingLight;
+    ${pigment}
+    outgoingLight=mix(outgoingLight,uncoated,.97*wear);`:pigment
+  return finish+(mark?`
     if(abs(vCar.x)>.53){
       vec2 p=vec2(vCar.z*sign(vCar.x),vCar.y-uBodyH*.407);
       float mask=0.;
@@ -244,7 +260,11 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
     const paint=mat===m.Esmalte&&!car.art
     const coat=paint&&car.kit?.lacquer||0,sticker=paint&&car.kit?.sticker||0
     if(coat===4){mat.roughness=.91;mat.metalness=.025;if(mat.isMeshPhysicalMaterial)mat.clearcoat=.025}
-    if(coat&&coat!==4){mat.roughness=.23;mat.metalness=.41}
+    if(coat===5||coat===6){
+      mat.roughness=coat===5?.15:.29
+      mat.metalness=coat===5?.08:.68
+      if(mat.isMeshPhysicalMaterial)mat.clearcoatRoughness=coat===5?.09:.18
+    }else if(coat&&coat!==4){mat.roughness=.23;mat.metalness=.41}
     mat.customProgramCacheKey=()=>cache+'-car-'+styleName({cel,anime:rim})+(glass?'-glass':'')+(garage?'-bay':'')+(frost?'-winter':'')+'-paint-'+coat+'-'+sticker
     mat.onBeforeCompile=function(shader,renderer){
       before.call(this,shader,renderer)
@@ -260,10 +280,13 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
       // already on the vehicle, without overwriting any material properties.
       if(!glass)shader.fragmentShader=shader.fragmentShader
         .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-          roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),.86*uDust);`)
+          float wear=${frost?'min(1.,uDust+uSnow)':'uDust'};
+          roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.86),.86*wear);`)
+        .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+          metalnessFactor*=1.-.94*wear;`)
         .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
           #ifdef USE_CLEARCOAT
-            material.clearcoat*=1.-.91*uDust;
+            material.clearcoat*=1.-.91*wear;
           #endif`)
       shader.fragmentShader=`
         varying vec3 vCar;
@@ -276,7 +299,7 @@ export function applyCarStyle(car,{garage=false,style=animeDefaults,weathering=t
         {
           const float uCrack=0., uDamage=0.;
           vec3 nShop=inverseTransformDirection(normal, viewMatrix);
-          ${cel?celLayer(glass):''}
+          ${cel?celLayer(glass,coat,glass?'0.':'wear'):''}
           ${specialFinish(coat,sticker)}
           ${glass?'':dustLayer}
           ${frost?`if(uSnow>0.){
