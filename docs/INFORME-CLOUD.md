@@ -22,6 +22,8 @@ Para verificar la transición usar una partida de prueba tras el tutorial, abrir
 
 ### Pilotos en carrera y Cine
 
+El mono y el casco de serie usan el color principal, el secundario y la banda de la escudería. Los mecánicos comparten esa paleta aunque el coche cambie de pintura o de librea. Queda pendiente incorporar al taller la personalización y las mejoras del casco. El diseño de serie seguirá siendo el de la escudería.
+
 El coche del jugador lleva piloto en los 100 modelos. La dirección, los pedales y el cambio siguen la conducción. Los coches abiertos conservan sus propios mandos. Cuando no hay palanca, ambas manos siguen al volante. Los rivales y el fantasma prescinden del esqueleto animado.
 
 Con Vite, abrir `studio/p2/pilot-study.html` para revisar el encaje o `studio/p2/?car=velo&vista=cine&ubicacion=dia` para ver el Kobra en Cine. En localhost, `/?track=world-sahara&play=practice&camera=chase-center&car=velo` permite probarlo en pista. Añadir `&piloto=0` permite comparar el rendimiento en carrera. Queda pendiente medir los FPS en un móvil físico. La [maqueta de cuatro áreas](../prototypes/taller-areas.html) se conserva aparte.

@@ -1,3 +1,4 @@
+import {teamUniform} from '../../src/team-liveries.js';
 // Cut the named panels before batching. Mount the moving insert afterwards.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
@@ -160,9 +161,9 @@ export function prepareDriver(car,forFilm=false){
   return {panes,masks,paint,controls,originals,glass}
 }
 
-export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,exterior=false){
+export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,exterior=false,uniform=teamUniform()){
   const layout=controls?.layout??studyLayout(car.opt.id,car.cockpit)
-  const {body}=car,rig=drivingCabin(layout,{simple,controls,exterior}),{cabin,pilot}=rig
+  const {body}=car,rig=drivingCabin(layout,{simple,controls,exterior,uniform}),{cabin,pilot}=rig
   const liners=new T.Group()
   body.add(liners)
   // Dark liners cover the painted underside of the deck.
@@ -209,16 +210,19 @@ export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,
     }
   }
   syncPaint()
-  function dispose(){
+  function releaseInterior(){
     pilot.dispose()
-    masks[0]?.alphaMap.dispose()
-    for(const mat of masks)mat.dispose()
-    glass?.dispose()
     const owned=new Set([lining])
     cabin.traverse(o=>{if(o.isMesh)owned.add(o.material)})
     for(const mat of owned)mat.dispose()
   }
-  return {...rig,car,layout,liners,panes,syncPaint,dispose}
+  function dispose(){
+    releaseInterior()
+    masks[0]?.alphaMap.dispose()
+    for(const mat of masks)mat.dispose()
+    glass?.dispose()
+  }
+  return {...rig,car,layout,liners,panes,syncPaint,releaseInterior,dispose}
 }
 
 export const studyIds=catalog.map(car=>car.id)
@@ -272,7 +276,11 @@ export function driverController(car,prepared,race=false){
   // a single laminated shell without changing any of those pane geometries.
   const panes=prepared.panes
   const combine=!race&&panes.length>1&&panes.every(o=>o.parent===car.body)
-  let rig,visible,filmGlass,elapsed=0,far=false
+  let rig,visible,filmGlass,elapsed=0,far=false,uniform=teamUniform()
+  function detachGeometry(){
+    rig.cabin.traverse(o=>o.geometry?.dispose())
+    rig.liners.traverse(o=>o.geometry?.dispose())
+  }
   function show(value){
     if(visible===value)return
     elapsed=0
@@ -287,7 +295,18 @@ export function driverController(car,prepared,race=false){
       for(const pane of panes)pane.visible=!value
     }
     visible=value
-    if(value&&!rig)rig=mountDriver(car,prepared,race,true)
+    // A cached garage car can outlive an edit to the team. Check only
+    // when entering Cine, never in the animation loop or on camera cuts.
+    if(value&&!race){
+      const next=teamUniform()
+      if(rig&&(uniform.paint!==next.paint||uniform.accent!==next.accent||uniform.foil!==next.foil)){
+        detachGeometry()
+        rig.releaseInterior()
+        rig=null
+      }
+      uniform=next
+    }
+    if(value&&!rig)rig=mountDriver(car,prepared,race,true,uniform)
     else if(rig){
       if(value){
         car.body.add(rig.cabin,rig.liners)
@@ -309,7 +328,7 @@ export function driverController(car,prepared,race=false){
   }
   show(race)
   return {
-    show,update,
+    show,update,get uniform(){return uniform},
     distance(metres){
       far=metres>6
       // An open cockpit must never lose its silhouette.
@@ -318,10 +337,7 @@ export function driverController(car,prepared,race=false){
     dispose(){
       if(filmGlass&&!filmGlass.parent)filmGlass.geometry.dispose()
       if(rig){
-        if(!rig.cabin.parent){
-          rig.cabin.traverse(o=>o.geometry?.dispose())
-          rig.liners.traverse(o=>o.geometry?.dispose())
-        }
+        if(!rig.cabin.parent)detachGeometry()
         rig.dispose()
       }
       else{

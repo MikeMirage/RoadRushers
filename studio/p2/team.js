@@ -1,3 +1,4 @@
+import {teamUniform} from '../../src/team-liveries.js';
 import {allowsPart} from './power.js'
 import {createCharacter} from '../../src/team-character.js'
 import {pitService,podium,serviceDuration,jobs,serviceFor,serviceCamera,crewCount,isCompleteKit} from '../../src/team-service.js'
@@ -51,7 +52,8 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
     if(!isJob(key)&&!Object.hasOwn(menu,key))return
     stop();prepare()
     const car=model(),s=colors(),skin=car.skin
-    const palette={paint:s.paint,accent:s.accent,foil:skin?.foil||s.rim||car.opt.rim,team:skin?.team||'PRL',number:skin?.number||'01'}
+    const tones=isJob(key)?{paint:s.paint,accent:s.accent,foil:skin?.foil||s.rim||car.opt.rim}:teamUniform()
+    const palette={...tones,team:skin?.team||'PRL',number:skin?.number||'01'}
     once=automatic;action=key
     const fullKit=previous&&isCompleteKit(previous,car.kit)
     const carOn=key==='photo'||isJob(key)

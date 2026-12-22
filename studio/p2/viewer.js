@@ -1,3 +1,4 @@
+import {teamUniform} from '../../src/team-liveries.js';
 import {prepareDriver,driverController} from './pilot-study.js'
 import {modelStrip} from './model-strip.js'
 import {AutoBox} from './gearbox.js'
@@ -459,7 +460,7 @@ function start(){
     if(s&&!preset&&!settings.has(id)&&!forceFactory)for(const k of shaderKeys)baseline[k]=s[k]
     s=preset?checked(preset.values,baseline):(settings.get(id)||baseline)
     settings.set(id,s)
-    hangar.suit(car,s)
+    hangar.suit(car,teamUniform())
     finish=finishCar(car,studio)
     releaseWrap=wrapCar(car)
     rig=mechanics(car)

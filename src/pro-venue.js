@@ -1,5 +1,5 @@
 import {pocketGrandstand} from './pocket-grandstand.js';
-import {currentTeam} from './team-liveries.js';
+import {currentTeam,teamUniform} from './team-liveries.js';
 import {pocketPaddock,pocketServiceView} from './pocket-paddock.js';
 import {buildPocketScenery} from './pocket-scenery.js';
 import {gpHeight} from './pocket-gp.js';
@@ -206,8 +206,9 @@ export function buildProVenue(scene,circuit){
   mesh.computeBoundingSphere();cells.push(mesh);
  }
  const home=backdrop?currentTeam():null;
+ const uniform=teamUniform(home??currentTeam());
  const crew=[-1,1,-1,1].map((side,i)=>{
-  const c=createCharacter({mechanic:true,simple:true,paint:home?.primary??'#cc202b',accent:home?.secondary??'#ffcf25'});
+  const c=createCharacter({mechanic:true,simple:true,...uniform});
   actors.add(c.root);return {...c,side,z:i<2?-1.24:1.24};
  });
  const paddock=backdrop?pocketPaddock(scene,p,crew,home):null;

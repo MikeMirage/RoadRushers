@@ -83,6 +83,12 @@ export function currentTeam(){
   catch{return normalizeTeam(null);}
 }
 
+// The driver's shell and the crew's clothing use the same three team swatches.
+// Keep paint jobs, service props and opponent liveries independent.
+export function teamUniform(team=currentTeam()){
+  return {paint:team.primary,accent:team.secondary,foil:team.band};
+}
+
 function glyph(team){
   const content=team.letter?`<text x="16" y="27" text-anchor="middle">${team.letter}</text>`:
     `<path fill-rule="evenodd" d="${SYMBOLS.find(s=>s.name===team.symbol).path}"/>`;

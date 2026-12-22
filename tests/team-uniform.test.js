@@ -1,0 +1,92 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Color} from 'three'
+import {teamUniform,normalizeTeam} from '../src/team-liveries.js'
+import {buildCar} from '../studio/p2/cars.js'
+import {drivingCabin} from '../studio/p2/pilot-fit.js'
+import {pitService} from '../src/team-service.js'
+
+function contains(mesh,hex){
+  const rgb=new Color(hex),a=mesh.geometry.attributes.color
+  for(let i=0;i<a.count;i++){
+    if(Math.abs(a.getX(i)-rgb.r)+Math.abs(a.getY(i)-rgb.g)+Math.abs(a.getZ(i)-rgb.b)<.00001)return true
+  }
+  return false
+}
+
+test('standard suit and helmet use the three team swatches in race and film, including the default team',()=>{
+  const car=buildCar('s15',{batch:false,service:false})
+  for(const team of [normalizeTeam(null),normalizeTeam({primary:'#38cc83',secondary:'#ad076d',band:'#17384e'})]){
+    const uniform=teamUniform(team)
+    assert.deepEqual(uniform,{paint:team.primary,accent:team.secondary,foil:team.band})
+    for(const simple of [true,false]){
+      const rig=drivingCabin(car.cockpit,{simple,exterior:true,uniform})
+      for(const name of simple?['Nomex']:['Nomex','Shell']){
+        for(const color of Object.values(uniform))assert.ok(contains(rig.pilot.root.getObjectByName(name),color),name+' '+color)
+      }
+      rig.pilot.dispose()
+      rig.cabin.traverse(o=>o.geometry?.dispose())
+    }
+  }
+  car.root.traverse(o=>o.geometry?.dispose())
+})
+
+test('service crew and seated driver wear the saved team colours independently of car paint',()=>{
+  const saved=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  const team={primary:'#c82166',secondary:'#33ea84',band:'#18325c'}
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>key==='prl.driver.livery.v1'?JSON.stringify(team):null}})
+  try{
+    const car=buildCar('apex',{batch:false})
+    const rig=drivingCabin(car.cockpit,{simple:true,exterior:true})
+    const service=pitService({paint:'#aabbee',accent:'#dd9900'},car.opt,'tool',car)
+    for(const mesh of [rig.pilot.root,service.root.getObjectByName('PRL_Crew')]){
+      const cloth=mesh.getObjectByName('Nomex')
+      for(const color of Object.values(team))assert.ok(contains(cloth,color),color)
+      assert.ok(!contains(cloth,'#aabbee'))
+    }
+    service.dispose()
+    rig.pilot.dispose()
+    car.root.traverse(o=>o.geometry?.dispose())
+  }finally{
+    if(saved)Object.defineProperty(globalThis,'localStorage',saved)
+    else delete globalThis.localStorage
+  }
+})
+
+test('reopening Cine refreshes a cached driver only when team colours have changed',async()=>{
+  const {driverController,openControls}=await import('../studio/p2/pilot-study.js')
+  const saved=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  const team={primary:'#ab1251',secondary:'#dddddd',band:'#111111'}
+  let reads=0
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem(){reads++;return JSON.stringify(team)}}})
+  try{
+    const car=buildCar('velo',{batch:false,service:false})
+    const controls=openControls(car)
+    const driver=driverController(car,{controls,panes:[],masks:[],paint:[],originals:new Map()})
+    driver.show(true)
+    const shell=car.body.getObjectByName('Shell')
+    assert.ok(contains(shell,team.primary))
+    const initial=reads
+    for(let i=0;i<60;i++){
+      driver.show(true)
+      driver.update({steer:.1},1/60)
+    }
+    assert.equal(reads,initial)
+    driver.show(false)
+    driver.show(true)
+    assert.equal(car.body.getObjectByName('Shell'),shell)
+    driver.show(false)
+    team.primary='#20dc84'
+    driver.show(true)
+    const next=car.body.getObjectByName('Shell')
+    assert.notEqual(next,shell)
+    assert.ok(contains(next,team.primary))
+    assert.ok(!contains(next,'#ab1251'))
+    driver.show(false)
+    driver.dispose()
+    car.root.traverse(o=>o.geometry?.dispose())
+  }finally{
+    if(saved)Object.defineProperty(globalThis,'localStorage',saved)
+    else delete globalThis.localStorage
+  }
+})

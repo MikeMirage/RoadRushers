@@ -7,6 +7,7 @@ import { buildCircuitDressing,circuitAsphaltMaterial } from './circuit-dressing-
 import { placeWreck } from './rally-roll.js';
 import { waterPose } from './rally-water.js';
 import { animateVehicle } from './vehicle-pose.js';
+import {teamUniform} from './team-liveries.js';
 import { VehicleContacts } from './tyre-contact.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -104,7 +105,12 @@ export class World {
   }
 
   setVehicle(vehicle) {
-    if (this.vehicleId === vehicle.id && !vehicle.prototype && !this.vehicleDirty) return;
+    if (this.vehicleId === vehicle.id && !vehicle.prototype && !this.vehicleDirty) {
+      const worn=this.vehicleModel?.driverRig?.uniform;
+      if(!worn)return;
+      const next=teamUniform();
+      if(worn.paint===next.paint&&worn.accent===next.accent&&worn.foil===next.foil)return;
+    }
     this.vehicleDirty=false;
     const showPilot=new URLSearchParams(globalThis.location?.search).get('piloto')!=='0';
     const model = buildVehicle(vehicle,{showPilot});
