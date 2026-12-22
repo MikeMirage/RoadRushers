@@ -2,7 +2,7 @@ import {usefulCardsLeft} from './economy-config.js';
 import {emblem} from './club-motion.js';
 import {clubIcon} from './club-ui.js';
 import {driverHeader} from './driver-home.js';
-import {season,rewards,pack,cardPacks,packQuote} from './season.js';
+import {seasonProgress,rewards,pack,cardPacks,packQuote} from './season.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {modelName} from './driver-journey.js';
 import {workshopThumb} from './workshop-thumbs.js';
@@ -10,45 +10,75 @@ import {workshopThumb} from './workshop-thumbs.js';
 const base=import.meta.env?.BASE_URL??'/';
 function news(league){
   const {invitation:e}=league.calendar();
-  return `<div class="pad-title"><h1>Eventos</h1><button data-journey-nav="modes">Modos ${clubIcon('caret-right')}</button></div>
+  return `<div class="pad-title"><button data-journey-nav="career" aria-label="Volver a Carrera">${clubIcon('caret-right','icon-back')}</button><h1>Diarias</h1><button data-pilot-today>Bono diario ${clubIcon('caret-right')}</button></div>
     <button class="pad-race" data-daily-race="${e.day}">
-      <img src="${base}assets/prl/courses/${e.trackId}.webp" alt="">
+      <img src="${base}assets/prl/${e.art}" alt="">
       <span>${e.completed?'Completado':'Solo hoy · +'+e.bonus+' CR'}</span>
       <strong>${e.title}</strong><small>${e.track} · 1 vuelta</small>
       <b>${e.completed?'Repetir gratis':'Correr gratis'} »</b>
     </button>
-    <h2>Juego libre</h2>
+    <h2>Más pruebas</h2>
     <button class="pad-sprint" data-league-quick><span><strong>Carrera rápida</strong><small>Gratis · 3 rivales IA</small></span>${clubIcon('arrow-right')}</button>
-    <button class="pad-sprint practice" data-league-practice><span><strong>Entrenamiento</strong><small>Elige coche y circuito</small></span>${clubIcon('arrow-right')}</button>`;
+    <button class="pad-sprint" data-league-page="home"><span><strong>Duelo de liga</strong><small>1 contra 1</small></span>${clubIcon('arrow-right')}</button>
+    <button class="pad-sprint" data-league-page="chrono"><span><strong>Cronos</strong><small>Retos de tiempo</small></span>${clubIcon('arrow-right')}</button>`;
 }
-const lock='<svg aria-hidden="true" width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V6a4 4 0 018 0v2M9 11v4"/></svg>';
+const passArt=key=>`<img src="${base}assets/prl/pass/${key}.webp" alt="">`;
+const totals=key=>rewards.reduce((sum,r)=>sum+(r[key]||0),0);
+const format=n=>n.toLocaleString('es');
+const lock='<svg aria-hidden="true" width="12" height="14" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V6a4 4 0 018 0v2M9 11v4"/></svg>';
 function pass(league){
-  const current=season(league.state,league.today());
-  const next=rewards.find(r=>r.races>current.races);
-  const max=rewards.at(-1).races,progress=Math.min(max,current.races);
+  const current=seasonProgress(league.state,league.today());
+  const {progress,max,due}=current,next=rewards.find(r=>r.races>progress);
   const remaining=next?next.races-progress:0;
-  const marker=`<li class="pass-here" aria-current="step"><b>↑ Estás aquí · ${progress} ${progress===1?'carrera':'carreras'}</b></li>`;
+  const marker=`<li class="pass-here" aria-current="step" aria-label="Estás aquí · ${progress} de ${max} carreras">
+    ${passArt('s15-10')}<b>${progress}</b></li>`;
   const rows=rewards.map(({races,cr,cards,turbo,gems},i)=>{
-    const done=current.claimed.includes(i),ready=current.races>=races;
+    const done=current.claimed.includes(i),ready=progress>=races;
     const status=done?'Recogido':ready?'Recoger':'Bloqueado';
-    return `<li class="${ready?'reached':''} ${next?.races===races?'next':''}">
-      <button data-pass-claim="${i}" data-season="${current.id}" ${!ready||done?'disabled':''}>
-        ${emblem(done?'check':cr?'coin':'card',36)}<strong>${cr?cr+' CR':cards+' cartas'}</strong>
+    const art=(cards?'cartas':gems?'combo':'cr')+(i%3+1);
+    return `<li class="pass-level${ready?' reached':''}${next?.races===races?' next':''}">
+      <button type="button" class="pass-gift${done?' collected':''}" data-pass-claim="${i}" data-season="${current.id}" ${!ready||done?'disabled':''}>
+        ${passArt(art)}<strong>${cr?cr+' CR':cards+' cartas'}</strong>
         ${cards?'<small>Badlands R</small>':''}
-        ${gems?`<small class="gem-reward"><i class="lilac-gem"></i> +${gems} gemas</small>`:''}<b>${status}</b>
+        ${gems?`<small><i class="lilac-gem"></i> +${gems} gemas</small>`:''}<b>${status}</b>
       </button>
       <span aria-label="${races} carreras">${races}</span>
-      <div>${lock}<strong>${turbo} CR</strong><small>Bloqueado</small></div>
+      <div class="pass-gift premium">${passArt('cr'+(3-i%3))}<strong>${format(turbo)} CR</strong><small>${lock} Turbo</small></div>
     </li>${next?.races===races?marker:''}`;
   }).reverse().join('');
-  return `<div class="pad-title"><h1>Season Pass</h1><small>Quedan ${current.days} d</small></div>
-    <button class="pass-top" data-pass-center aria-label="Volver a mi progreso">
-      <strong>${progress} / ${max} carreras</strong>
-      <small>${next?remaining===1?'Falta 1 para el premio':'Faltan '+remaining+' para el premio':'Temporada completada'}</small>
-      <progress aria-label="Carreras con premios" max="${max}" value="${progress}"></progress>
-    </button>
-    <div class="pass-label"><strong>Gratis<small>Activo</small></strong><strong>${lock} Turbo Pass<small>Próximamente</small></strong></div>
-    <ol class="pass-road" aria-label="Ruta de premios por carreras completadas">${next?'':marker}${rows}</ol>`;
+  return `<div class="pass-heading"><button data-journey-nav="career" aria-label="Volver a Carrera">${clubIcon('caret-right','icon-back')}</button>
+    <h1>Season Pass<small>Quedan ${current.days} ${current.days===1?'día':'días'}</small></h1>
+    <button class="pass-top" data-pass-center aria-label="Volver a mi progreso · ${progress} de ${max} carreras">
+      <strong>${progress} / ${max}</strong>
+      <small>${next?remaining===1?'Falta 1 carrera':'Faltan '+remaining+' carreras':'Completado'}</small>
+    </button></div>
+    <div class="pass-label"><div><strong>Gratis</strong>${passArt('neun')}<small>${totals('gems')} gemas · ${totals('cards')} cartas</small></div>
+    <div><strong>Turbo Pass</strong>${passArt('gold992')}<small>+${format(totals('turbo'))} CR · Próximamente</small></div></div>
+    <ol class="pass-road" aria-label="Ruta ascendente por carreras completadas">${next?'':marker}${rows}</ol>
+    <div class="pass-actions">
+      <button data-pass-all data-season="${current.id}" ${due.length?'':'disabled'}>Recoger todo${due.length?' <b>'+due.length+'</b>':''}</button>
+      <button data-pass-preview aria-haspopup="dialog">Ver Turbo ${clubIcon('caret-right')}</button>
+    </div>`;
+}
+export function turboPreview(){
+  return `<div class="pass-preview"><small>Próximamente</small>
+    <h2 id="pilot-title">Turbo Pass</h2>${passArt('gold992')}
+    <strong>+${format(totals('turbo'))} CR</strong>
+    <p>La ruta Turbo sumará créditos en los ${rewards.length} hitos del pase. La ruta gratuita sigue activa.</p>
+    <button type="button" data-turbo-back>Volver al pase</button></div>`;
+}
+export function seasonReceipt(r){
+  const cards=r.cards.reduce((sum,c)=>sum+c.count,0);
+  const details=new Map();
+  for(const c of r.cards){
+    const target=c.id?modelName(c.id):'Reserva';
+    details.set(target,(details.get(target)||0)+c.count);
+  }
+  return `<div class="pass-receipt" role="status"><small>Pase de temporada</small>
+    <h2 id="pilot-title">Premios recogidos</h2>
+    <div>${r.credits?passArt(r.gems?'combo1':'cr1'):''}${cards?passArt('cartas2'):''}</div>
+    <strong>${[r.credits&&'+'+format(r.credits)+' CR',r.gems&&'+'+r.gems+' gemas',cards&&'+'+cards+' cartas'].filter(Boolean).join(' · ')}</strong>
+    ${cards?`<p>${[...details].map(([label,n])=>label+' ×'+n).join(' · ')}</p>`:''}</div>`;
 }
 export function positionPass(road,offset){
   if(!road?.isConnected)return;

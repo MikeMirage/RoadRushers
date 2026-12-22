@@ -1,0 +1,129 @@
+/* Keep the five original hit areas. The checkered flag is the home destination. */
+#playground-hub .journey-navigation [data-journey-nav=career] .club-icon{width:26px;height:26px}
+#playground-hub :is(.career-choices,.free-pit,.pass-actions,.pass-road) button:focus-visible,
+#playground-hub .pilot-follow>button:focus-visible{outline:3px solid white;outline-offset:-3px}
+#playground-hub .pilot-home .pilot-follow{gap:10px}
+#playground-hub .pilot-scene .career-landscape{object-fit:cover;object-position:center 20%;opacity:.88;mask-image:linear-gradient(#000 18%,#0007 38%,transparent 62%)}
+#playground-hub .pilot-scene .career-hero-car{
+  inset:8% 0 auto auto;width:85%;height:82%;object-fit:contain;object-position:90% center;
+  filter:drop-shadow(0 10px 6px #000b)
+}
+#playground-hub .pilot-scene:has(.career-landscape):after{
+  background:linear-gradient(0deg,#101523 0%,#091023aa 17%,transparent 50%),linear-gradient(125deg,#0b102b60,transparent 58%)
+}
+#playground-hub .pilot-scene .pilot-tag{max-width:calc(100% - 88px)}
+#playground-hub .pilot-mission .pilot-brief{gap:7px;padding:8px 14px 12px}
+#playground-hub .pilot-mission .pilot-brief>p{font-size:13px;line-height:1.28;margin:0}
+#playground-hub .pilot-mission .pilot-scene:has(.career-landscape){height:clamp(150px,24dvh,260px)}
+#playground-hub .pilot-mission .pilot-scene:has(.career-landscape) h1{font-size:clamp(28px,8.5vw,46px)!important}
+.career-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.career-mode{--tint:#c3367a}
+.career-mode:nth-child(2){--tint:#c57c37}
+.career-mode:nth-child(3){--tint:#1581c5}
+#playground-hub .career-mode{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;
+ background:linear-gradient(130deg,transparent 44%,#fff1 44% 48%,transparent 48%),radial-gradient(ellipse at 75% -8%,var(--tint),#131e35 85%);
+ border:1px solid color-mix(in srgb,var(--tint),#fff 16%);border-radius:8px;padding:4px 2px 6px;text-shadow:0 2px 6px #09071499
+}
+.career-mode img:first-child{width:100%;height:clamp(43px,6.8dvh,66px);object-fit:contain;filter:drop-shadow(0 5px 5px #0007)}
+.career-mode strong,.career-season strong,.career-bonus strong,.free-pit strong{
+ font:italic 900 clamp(18px,5.3vw,23px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase
+}
+.career-mode small,.career-season small{font-weight:800;font-size:clamp(10px,2.8vw,12px);color:#ccdaef}
+.career-mode .club-icon{height:13px;width:18px}
+.career-mode progress,.career-season progress{height:6px;accent-color:#cafa37;width:85%;margin:4px 0 3px}
+#playground-hub :is(.career-season,.career-bonus){
+ display:flex;align-items:center;gap:9px;min-height:60px;width:100%;border:1px solid #6c5977;border-radius:8px;
+ background:linear-gradient(110deg,#3b2759,#1c2034 57%,#352513);text-align:left;padding:5px 8px;overflow:hidden
+}
+#playground-hub .career-bonus{background:linear-gradient(110deg,#3b282d,#251d28 65%,#261c28);border-color:#754a41}
+:is(.career-season,.career-bonus)>span:not(.prl-mark){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+:is(.career-season,.career-bonus) b{font-size:clamp(12px,3.55vw,15px);line-height:1.15}
+.career-season>img:first-child{width:24%;height:54px;object-fit:contain;mask-image:radial-gradient(ellipse 62% 56%,#000 56%,transparent)}
+.career-season progress{width:100%;height:5px;margin:2px 0 0}
+:is(.career-season,.career-bonus) .club-icon{width:14px}
+:is(.career-season,.career-bonus) strong{font-size:clamp(15px,4vw,18px);color:#ffdc81;max-width:31%}
+.career-stamps{display:flex;gap:3px;margin-top:3px}
+.career-stamps i{width:12px;height:8px;transform:skew(-12deg);background:#ffffff30}
+.career-stamps .done{background:#cffa40}
+.career-stamps .today{background:#ffcf61;box-shadow:0 0 10px #ffcd5688}
+@media(max-width:360px){
+ #playground-hub .career-season{gap:5px}
+ .career-season>img:first-child{width:19%}
+ #playground-hub .career-mode{gap:2px}
+ .career-mode small{letter-spacing:-.03em}
+}
+
+/* Free practice. The cover changes with both selections, unlike the selector thumbnails. */
+.free-pit{display:grid;gap:10px;max-width:660px;margin:0 auto;width:100%;color:#fff}
+.free-cover,.free-options button{position:relative;isolation:isolate;overflow:hidden}
+.free-cover{
+ height:clamp(205px,43dvh,440px);border-radius:8px;
+ background:linear-gradient(167deg,#4b687d,#222e48 45%,#0b1325 72%,#182744);
+}
+.free-scene,.free-cover:after,.free-options button:has(.free-scene):before{
+ position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none
+}
+.free-cover .free-scene{object-position:center 12%;mask-image:linear-gradient(#000 24%,#000a 42%,transparent 64%)}
+.free-cover:after,.free-options button:has(.free-scene):before{
+ content:"";z-index:-1;background:linear-gradient(155deg,#051026b0,transparent 39%),linear-gradient(0deg,#0c101c 1%,#0d132364 52%,#0b142c33)
+}
+#playground-hub .free-pit h1{font:italic 900 clamp(32px,8vw,46px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.free-cover h1{position:absolute;left:5%;top:6%;text-shadow:0 3px 12px #071626}
+.free-cover>span{display:grid;justify-items:center;position:absolute;right:4%;top:3%;filter:drop-shadow(0 1px 3px #010817)}
+.free-cover svg{width:clamp(72px,24vw,136px)}
+.free-cover small{font-weight:900;margin-top:-3px}
+.free-car{object-fit:contain;filter:drop-shadow(0 10px 5px #010614b8);pointer-events:none}
+.free-cover .free-car{position:absolute;bottom:0;left:2%;width:96%;height:79%}
+#playground-hub .free-ribbon,.free-heading{display:flex;align-items:center;gap:12px}
+#playground-hub .free-ribbon{
+ background:linear-gradient(120deg,#223653,#121826);padding:10px 12px;border-radius:8px;
+ border:1px solid #3c526a;text-align:left;min-height:72px;width:100%
+}
+.free-ribbon>:first-child{width:50px;height:44px;object-fit:contain}
+.free-ribbon span,.free-heading div{display:grid;gap:3px;flex:1;min-width:0}
+.free-ribbon strong{font-size:clamp(22px,6vw,29px);overflow-wrap:anywhere}
+.free-pit small{font:750 12px/1.2 'DM Sans',sans-serif;color:#c4d6e8}
+#playground-hub .free-pit>p{text-align:center;font-size:12px;color:#c4d6e8;margin:0 0 8px}
+.free-heading button{display:grid;place-items:center;width:44px;height:44px;border-radius:7px;background:#1a2539;border:1px solid #435368}
+.free-heading button:first-child img{transform:rotate(180deg)}
+.free-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#playground-hub .free-options button{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:10px 6px 12px;
+ background:radial-gradient(ellipse at 50% 12%,#384d70,#111725 86%);border:1px solid #364967;border-radius:8px
+}
+#playground-hub .free-options button[aria-current]{border-color:#d6fb50;box-shadow:inset 0 -3px #d6fb50}
+.free-options strong{overflow-wrap:anywhere;width:100%}
+.free-options .free-car{width:100%;height:clamp(78px,24vw,150px)}
+.free-options .free-make{width:48%;height:48px;margin:7px 0;filter:drop-shadow(0 4px 4px #0009)}
+.free-options button .club-icon{filter:brightness(0) invert(1) drop-shadow(0 3px 4px #071326)}
+.free-options .free-badge,.free-options .club-icon{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 6px #0008)}
+.free-options button:has(.free-scene):before{background:linear-gradient(#0002,#010615a8 50%,#060d1b 95%)}
+.free-options[data-step=track]{grid-template-columns:minmax(0,1fr)}
+#playground-hub .free-options[data-step=track] button{
+ display:grid;grid-template-columns:32% auto;grid-template-rows:1fr 1fr;gap:4px 14px;text-align:left;justify-content:stretch;min-height:110px;padding-inline:12px
+}
+.free-options[data-step=track] svg{width:100%;grid-row:1/3;max-height:90px;filter:drop-shadow(0 2px 4px black)}
+.free-options[data-step=track] strong{align-self:end}
+.free-options[data-step=track] small{align-self:start}
+@media(min-width:619px){.free-options:not([data-step=track]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:650px){
+ .free-pit{gap:6px}
+ .free-cover{height:clamp(152px,calc(100dvh - 405px),240px)}
+ #playground-hub .free-ribbon{min-height:60px;padding:6px 10px}
+}
+@media(orientation:landscape) and (min-width:670px) and (max-height:600px){
+ .free-pit:has(.free-cover){grid-template-columns:1.1fr 1fr;align-content:center}
+ .free-cover{grid-row:span 4;height:100%}
+ .free-cover .free-car{height:68%}
+}
+
+/* The campaign artwork is full bleed. Keep the signature independent of cropping. */
+#playground-hub .pilot-scene .career-landscape.poster-art,
+.free-cover .free-scene.poster-art{mask-image:none;opacity:1;object-position:50% 50%}
+#playground-hub .pilot-scene:has(.poster-art):after,
+.free-cover:has(.poster-art):after{background:linear-gradient(#030a1e70,transparent 28%,transparent 69%,#040914cb)}
+.poster-brand{position:absolute;right:3%;bottom:4%;width:clamp(54px,17%,90px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514);pointer-events:none}
+#playground-hub .pilot-scene h1{max-width:77%}
+#playground-hub .pilot-mission .pilot-scene:has(.poster-art) h1{font-size:clamp(22px,6.6vw,38px)!important;padding-bottom:3%}
+.free-cover:has(.poster-art)>span{background:#030b2080;border-radius:9px;padding:3px 0 6px}

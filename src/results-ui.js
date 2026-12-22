@@ -159,7 +159,7 @@ export function rallySummary(r,retry,auto,paused){
         </div>`}
       </div>
       <div class="finish-actions">
-        <button type="button" class="finish-exit" data-result="hub" aria-label="${r.developerCourse?'Salir y volver a Developer':'Salir del tramo'}">
+        <button type="button" class="finish-exit" data-result="hub" aria-label="${r.freePractice?'Volver a Libre':r.developerCourse?'Salir y volver a Developer':'Salir del tramo'}">
           ${icon('<path d="M6 6l12 12M18 6 6 18" stroke-width="3"/>')}Salir
         </button>
         <button type="button" class="primary-button" data-result="retry">${esc(retryLabel)}</button>

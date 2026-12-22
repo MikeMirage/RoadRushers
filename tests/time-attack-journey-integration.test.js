@@ -41,7 +41,7 @@ function harness(){
   return {context,calls};
 }
 test('return from a trial restores the modes page and the correct launch tab',()=>{
-  for(const first of ['home','career']){
+  for(const first of ['daily','career']){
     const {context:c}=harness();
     c.navigateJourney(first);c.navigateJourney('modes');c.navigateJourney('trials');
     assert.equal(c.leaguePage,'chrono');
