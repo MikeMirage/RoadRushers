@@ -202,22 +202,25 @@ function specialFinish(coat,sticker){
   const pigment=[
     '',
     `float f=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
-    vec3 pearl=.5+.5*cos(6.*f+vec3(.6,3.8,2.1));
-    outgoingLight+=pearl*(.014+.14*f*f);`,
-    `vec2 weave=vec2(vCar.x+.64*vCar.z,vCar.y+.76*vCar.z-.28*vCar.x)*37.;
-    float fade=1.-smoothstep(.26,.86,max(fwidth(weave.x),fwidth(weave.y)));
+    vec3 pearl=mix(vec3(.015,.74,.66),vec3(.76,.035,.92),smoothstep(.06,.68,f));
+    float sheen=.035+.205*smoothstep(.13,.74,f);
+    outgoingLight=outgoingLight*(1.-.48*sheen)+pearl*sheen;`,
+    `vec2 weave=vec2(vCar.x+.64*vCar.z,vCar.y+.76*vCar.z-.28*vCar.x)*22.;
+    float fade=1.-smoothstep(.46,1.15,max(fwidth(weave.x),fwidth(weave.y)));
     vec2 cell=fract(weave)-.5;
     float warp=step(2.,mod(dot(floor(weave),vec2(1.)),4.));
     float thread=mix(cell.x,cell.y,warp);
     float strand=1.-4.*thread*thread;
-    outgoingLight*=.95+fade*(.16*(strand-.66)+.085*(warp-.5));`,
+    float fibre=.80+fade*(.36*(strand-.66)+.27*(warp-.5));
+    outgoingLight=outgoingLight*fibre+vec3(.022,.025,.032)*fade*warp*strand;`,
     `vec3 eyeDir=normalize(vViewPosition);
     float f=1.-clamp(abs(dot(normal,eyeDir)),0.,1.);
     vec3 ray=reflect(-eyeDir,normal);
-    float flash=pow(max(0.,dot(ray,normalize(vec3(-.25,.78,.56)))),5.);
-    float phase=13.*f+3.*ray.y+1.5*ray.x;
+    float sweep=dot(vCar,vec3(1.3,1.1,.94))+ray.y*.41+ray.x*.22;
+    float flash=pow(.5+.5*cos(sweep*4.4+f*3.),3.);
+    float phase=9.*sweep+4.*f;
     vec3 spectrum=.5+.5*cos(phase+vec3(0.,2.094,4.189));
-    outgoingLight+=spectrum*(.012+.13*flash+.068*f*f);`,
+    outgoingLight+=spectrum*spectrum*(.018+.25*flash+.046*f);`,
     '',
     `vec3 reflected=reflect(-normalize(vViewPosition),normal);
     float line=abs(reflected.y+.24*reflected.x-.46);
