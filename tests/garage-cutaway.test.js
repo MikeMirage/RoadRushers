@@ -126,7 +126,7 @@ test('nitro, cage and lightweight panels use separate geometry at each level',()
   disposeVehicle(m);
 });
 
-test('cabin geometry stays in the cage preview and tracks the compact Silver shell',()=>{
+test('cabin geometry stays in the cage preview and keeps standard Silver dimensions for paused editions',()=>{
   const front=[];
   for(const art of [0,1,2]){
     const m=build('s15',{art});
@@ -141,5 +141,5 @@ test('cabin geometry stays in the cage preview and tracks the compact Silver she
     cut.dispose();
     disposeVehicle(m);
   }
-  assert.ok(front[1]<front[0]&&front[2]===front[1]);
+  assert.deepEqual(front,[front[0],front[0],front[0]]);
 });

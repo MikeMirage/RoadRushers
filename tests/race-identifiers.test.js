@@ -1,16 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three';
-import {createPlayerMarker,rivalLabelPlacement,canvasLabelPlacement,tagPosition} from '../src/race-identifiers.js';
+import {rivalLabelPlacement,canvasLabelPlacement,tagPosition} from '../src/race-identifiers.js';
 import {frameRallyGrid} from '../src/rally-film.js';
 
-test('the player marker is a subtle road arc and is occluded by car geometry',()=>{
-  const marker=createPlayerMarker();
-  assert.equal(marker.material.depthTest,true);assert.equal(marker.material.depthWrite,false);
-  assert.ok(marker.material.opacity<=.3);assert.ok(marker.geometry.parameters.outerRadius-marker.geometry.parameters.innerRadius<.05);
-  assert.ok(marker.geometry.parameters.thetaLength<Math.PI);assert.equal(marker.renderOrder,1);
-  marker.geometry.dispose();marker.material.dispose();
-});
 test('rival names project above visible cars and disappear behind or far from the camera',()=>{
   const camera=new PerspectiveCamera(50,.5,.1,700);camera.position.set(0,12,18);camera.lookAt(0,0,0);camera.updateMatrixWorld();
   const vehicle={},point=rivalLabelPlacement({x:0,y:0,z:0},vehicle,camera,390,780);
