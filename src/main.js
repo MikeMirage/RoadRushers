@@ -1947,7 +1947,7 @@ function updateOptions() {
 
 function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
 function setState(next) {
-  if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar la suciedad del coche.');
+  if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar el estado del coche.');
   if(next==='paused'&&state==='countdown')pausedGrid=lesson?'lesson':'countdown';
   else if(next!=='paused')pausedGrid=null;
   if(film&&next==='countdown'&&!film.reduced)document.body.dataset.rallyGrid='1';

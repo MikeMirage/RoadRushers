@@ -466,7 +466,13 @@ dialog.fit-show::backdrop{background:transparent;backdrop-filter:none}
 @media(max-height:520px){#garage-content :is(.bay-wash,.bay-repair){top:58px}}
 #garage-content .bay-repair:not(:disabled){background:#392818ed;color:#fff4d8;border-color:#ffc65d}
 #garage-content .bay-repair{right:calc(3% + 101px)}
-
+#garage-content .studio-showroom:has(.bay-repair:not([hidden])) .bay-info{max-width:calc(93% - 211px)}
+@media(max-width:385px){
+  #garage-content :is(.bay-wash,.bay-repair){min-width:72px;gap:3px;padding:5px;font-size:12px}
+  #garage-content :is(.bay-wash,.bay-repair) svg{width:16px}
+  #garage-content .bay-repair{right:calc(3% + 78px)}
+  #garage-content .studio-showroom:has(.bay-repair:not([hidden])) .bay-info{max-width:calc(93% - 163px)}
+}
 
 #garage-content .bay-rinse{width:min(100%,660px);margin:auto;display:flex;align-items:center;gap:24px;padding:11px 18px}
 .bay-rinse-status{flex:1;min-width:0;display:grid;gap:5px;text-transform:uppercase}
