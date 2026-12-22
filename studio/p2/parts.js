@@ -437,7 +437,7 @@ function silverAero(car,level){
     return
   }
   // The competition bumper replaces the fog lamp buckets. Leave the
-  // production headlight, hood seam and the turbo kit's upper inlet free.
+  // production headlight and hood seam free.
   const replace=['Admisión central','Intercooler','Aleta de radiador']
   if(race)replace.push('Toma lateral','Fondo de toma','Cerco antiniebla','Cristal antiniebla')
   unmount(body,[...replace,...replace.map(n=>'Canto óptico · '+n)])
