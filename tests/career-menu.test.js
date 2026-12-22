@@ -124,13 +124,27 @@ test('Copa and jungle posters retain live labels and the PRL signature',()=>{
   const league=new League(null);
   league.state.run={eventId:'club',stage:1,vehicleId:'coda'};
   const home=renderDriverHome(league,{completedCount:1});
-  assert.match(home,/club\/copa.webp/);
+  assert.match(home,/courses\/sweden-mill.webp/);
+  assert.match(home,/raptor-0-meta\.webp/);
   assert.match(home,/poster-brand/);
   for(const id of ['brasil-lama','brasil-quedas','world-sahara']){
     const html=renderPractice(league,practiceMenu('fairwind',id),true);
     assets(html);
-    assert.equal(html.includes('club/libre.webp'),id.startsWith('brasil'));
+    assert.ok(html.includes('courses/'+id+'.webp'));
+    assert.match(html,/s15-0-meta\.webp/);
+    assert.doesNotMatch(html,/club\/(libre|copa)\.webp/);
     assert.match(html,/poster-brand/);
     assert.match(html,/data-practice="start"/);
+  }
+});
+
+test('Libre keeps its mode name on GP circuits and shows the selected route and conditions',()=>{
+  const league=new League(null);
+  for(const [id,info] of [['brasil-lama','Barro'],['brasil-quedas','Lluvia'],['world-grandprix','Asfalto'],['fuji-train','Noche'],['world-sahara','Arena']]){
+    const html=renderPractice(league,practiceMenu('fairwind',id),true);
+    assert.match(html,/aria-label="PRL".*Carrera Libre/);
+    assert.match(html,/poster-route.*polyline/);
+    assert.ok(html.includes('<dd>'+info+'</dd>'));
+    assert.equal((html.match(/<dt>/g)||[]).length,4);
   }
 });

@@ -1,8 +1,9 @@
+import {workshopThumb} from './workshop-thumbs.js';
 import {VEHICLES} from './game-catalog.js';
 import {garageClass,garageClasses,garageClassLabel} from './garage-order.js';
 import {showroomMake,marques} from './showroom-marques.js';
 import {playgroundTracks,resolvePlayground} from './playground.js';
-import {circuitPreview} from './circuit-preview.js';
+import {circuitPreview,racePosterInfo} from './circuit-preview.js';
 import {driverHeader} from './driver-home.js';
 import {clubIcon} from './club-ui.js';
 
@@ -111,11 +112,11 @@ function preview(t){
 }
 function grid(menu,ready){
   const v=vehicle(menu.vehicleId),m=brand(v),track=menu.tracks.find(t=>t.id===menu.trackId);
-  const place=venue(track),map=preview(track);
-  const jungle=track.id==='brasil-lama'||track.id==='brasil-quedas';
+  const place=venue(track);
   return `<div class="free-cover">
-      ${jungle?`<img class="free-scene poster-art" src="${base}club/libre.webp" alt="">`:scene(track)}<h1>Libre</h1><span>${map.svg}<small>${map.length} km</small></span>
-      ${jungle?'':shot(v)}<i class="poster-brand" aria-hidden="true"></i>
+      ${scene(track)}
+      <h1><i class="poster-brand" aria-label="PRL" role="img"></i><b>Carrera Libre</b></h1>
+      <img class="free-car" src="${esc(workshopThumb(v.id,'meta'))}" alt="">${racePosterInfo(track)}
     </div>
     ${ribbon('category',garageClassLabel(garageClass(v))+' · '+m.name,v.modelName,insignia(m))}
     ${ribbon('location',place.name,shortTitle(track),badge(place))}
