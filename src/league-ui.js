@@ -548,7 +548,13 @@ export function renderLeague({league,page='home',tracks=[],ready=true,selection=
     </details>
   </section>${renderJourneyNavigation({active:garageActive?'garage':['profile','rankings'].includes(page)?'profile':'career',club:clubOverview(league)})}<div id="club-setup" class="hidden"></div>`;
 }
-export function renderReward(r){if(!r)return '';return `<section class="league-reward" aria-label="Premio guardado"><strong>${r.qualifying?(r.qualified?'CORTE SUPERADO':'REINTENTA GRATIS'):`${signed(r.net??r.credits)} CR netos · +${r.xp||0} XP`}</strong><p>${r.entry?`Premio ${cr(r.credits)} CR · entrada −${cr(r.entry)} CR`:'Premio '+cr(r.credits)+' CR'}${r.mastery?' · +'+r.mastery+' dominio':''}</p>${awardTotals(r.cards).map(c=>`<p>+${c.count} cartas · ${esc(c.id?carName(c.id):'Reserva '+c.reserve)}</p>`).join('')||''}${r.contract?`<p>${esc(carName(r.contract))} listo para desbloquear en Garaje</p>`:''}${r.license?`<p>Licencia ${r.license} desbloqueada</p>`:''}${r.eligible===false?'<p>Configuración de entrenamiento: sin premios económicos.</p>':''}</section>`;}
+export function renderReward(r){
+ if(!r)return '';
+ if(r.missionCount!=null){
+  const progress=r.missionCount===5?'5/5 · Sobre disponible':r.missionCount?'Misiones · '+r.missionCount+'/5':'La tanda ha caducado';
+  return `<section class="league-reward"><strong>${progress}</strong>${r.eligible?`<p>+${r.credits} CR · +${r.xp} XP</p>`:''}</section>`;
+ }
+ return `<section class="league-reward" aria-label="Premio guardado"><strong>${r.qualifying?(r.qualified?'CORTE SUPERADO':'REINTENTA GRATIS'):`${signed(r.net??r.credits)} CR netos · +${r.xp||0} XP`}</strong><p>${r.entry?`Premio ${cr(r.credits)} CR · entrada −${cr(r.entry)} CR`:'Premio '+cr(r.credits)+' CR'}${r.mastery?' · +'+r.mastery+' dominio':''}</p>${awardTotals(r.cards).map(c=>`<p>+${c.count} cartas · ${esc(c.id?carName(c.id):'Reserva '+c.reserve)}</p>`).join('')||''}${r.contract?`<p>${esc(carName(r.contract))} listo para desbloquear en Garaje</p>`:''}${r.license?`<p>Licencia ${r.license} desbloqueada</p>`:''}${r.eligible===false?'<p>Configuración de entrenamiento: sin premios económicos.</p>':''}</section>`;}
 
 // The first finish, a paddock box and a contract can all award the same car.
 // Present a single progress meter without altering the ledger.

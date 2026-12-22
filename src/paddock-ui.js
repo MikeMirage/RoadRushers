@@ -1,3 +1,6 @@
+import {missions} from './club-calendar.js';
+import {playerCourses} from './course-roster.js';
+import {courseScene} from './circuit-preview.js';
 import {usefulCardsLeft} from './economy-config.js';
 import {emblem} from './club-motion.js';
 import {clubIcon} from './club-ui.js';
@@ -8,19 +11,33 @@ import {modelName} from './driver-journey.js';
 import {workshopThumb} from './workshop-thumbs.js';
 
 const base=import.meta.env?.BASE_URL??'/';
-function news(league){
-  const {invitation:e}=league.calendar();
-  return `<div class="pad-title"><button data-journey-nav="career" aria-label="Volver a Carrera">${clubIcon('caret-right','icon-back')}</button><h1>Diarias</h1><button data-pilot-today>Bono diario ${clubIcon('caret-right')}</button></div>
-    <button class="pad-race" data-daily-race="${e.day}">
-      <img src="${base}assets/prl/${e.art}" alt="">
-      <span>${e.completed?'Completado':'Solo hoy · +'+e.bonus+' CR'}</span>
-      <strong>${e.title}</strong><small>${e.track} · 1 vuelta</small>
-      <b>${e.completed?'Repetir gratis':'Correr gratis'} »</b>
-    </button>
-    <h2>Más pruebas</h2>
-    <button class="pad-sprint" data-league-quick><span><strong>Carrera rápida</strong><small>Gratis · 3 rivales IA</small></span>${clubIcon('arrow-right')}</button>
-    <button class="pad-sprint" data-league-page="home"><span><strong>Duelo de liga</strong><small>1 contra 1</small></span>${clubIcon('arrow-right')}</button>
-    <button class="pad-sprint" data-league-page="chrono"><span><strong>Cronos</strong><small>Retos de tiempo</small></span>${clubIcon('arrow-right')}</button>`;
+function dailyMissions(league,vehicleId){
+  const set=missions(league.state,league.today()),courses=playerCourses();
+  const next=set.rows.find(r=>!r.done);
+  const scene=courses.find(t=>t.id===(next||set.rows[4]).trackId);
+  const title=set.finished?'Día completado':set.ready?'Sobre ganado':'Tanda '+(set.batch+1)+' de 3';
+  return `<div class="daily-board">
+    <div class="pad-title"><button data-journey-nav="career" aria-label="Volver a Carrera">${clubIcon('caret-right','icon-back')}</button><h1>Diarias</h1><button data-pilot-today>Bono diario ${clubIcon('caret-right')}</button></div>
+    <div class="daily-cover">${courseScene(scene)}
+      <div><small>MISIONES DIARIAS</small><strong>${title}</strong>
+      <div class="daily-meter" aria-label="${set.count} de 5 pruebas">${set.rows.map(r=>`<i class="${r.done?'earned':''}"></i>`).join('')}<b>${set.count}/5</b></div>
+      ${set.ready?`<button data-mission-pack="${set.day}" data-batch="${set.batch}">Abrir sobre ${clubIcon('arrow-right')}</button>`:
+        `<span>${set.finished?'3 sobres recogidos':'5 metas · 1 sobre de 4 cartas'}</span>`}</div>
+      ${packArt(cardPacks[0])}
+    </div>
+    <div class="daily-car"><span>${modelName(vehicleId)}</span><small>Reinicio a medianoche</small></div>
+    ${set.rows.map((r,i)=>{
+      const t=courses.find(t=>t.id===r.trackId);
+      const detail=r.label==='Crono'?'En solitario':r.count===2?'1 contra 1':'3 rivales';
+      return `<button class="daily-row" data-daily-race="${r.key}" ${r.done?'disabled':''}>
+        ${courseScene(t)}<span><small>0${i+1} / ${r.label} · ${detail}</small>
+        <strong>${t.name.split(' · ').at(-1)}</strong></span>
+        <b class="daily-wing" role="img" aria-label="${r.done?'Completada':'Jugar'}">
+          ${r.done?'<svg viewBox="0 0 42 36" aria-hidden="true"><path pathLength="1" d="M5 18l10 11L37 6" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/></svg>':''}
+        </b></button>`;
+    }).join('')}
+    <p>Termina las cinco pruebas en cualquier orden. Entrada gratuita.</p>
+  </div>`;
 }
 const passArt=key=>`<img src="${base}assets/prl/pass/${key}.webp" alt="">`;
 const totals=key=>rewards.reduce((sum,r)=>sum+(r[key]||0),0);
@@ -122,7 +139,7 @@ function store(league,vehicleId){
     <div>${emblem('bolt',48)}<strong>Turbo Pass</strong><small>Premios extra</small></div></div>`;
 }
 export function paddock(league,view,vehicleId=league.state.owned[0]){
-  const body=view==='pass'?pass(league):view==='store'?store(league,vehicleId):news(league);
+  const body=view==='pass'?pass(league):view==='store'?store(league,vehicleId):dailyMissions(league,vehicleId);
   return `<section id="playground-form" class="journey-home" data-journey-content data-journey-view="${view}">
     ${driverHeader(league)}<div class="paddock">${body}</div></section>`;
 }

@@ -64,7 +64,7 @@
 .free-scene,.free-cover:after,.free-options button:has(.free-scene):before{
  position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none
 }
-.free-pit .free-scene{object-position:center var(--focus,43%)}
+:is(.free-pit,.career-cover) .free-scene{object-position:center var(--focus,43%)}
 .free-cover:after,.free-options button:has(.free-scene):before{
  content:"";z-index:-1;background:linear-gradient(155deg,#051026b0,transparent 39%),linear-gradient(0deg,#0c101c 1%,#0d132364 52%,#0b142c33)
 }
@@ -128,15 +128,8 @@
  .free-cover .free-car{height:68%}
 }
 
-/* The campaign artwork is full bleed. Keep the signature independent of cropping. */
-#playground-hub .pilot-scene .career-landscape.poster-art,
-.free-cover .free-scene.poster-art{mask-image:none;opacity:1;object-position:50% 50%}
-#playground-hub .pilot-scene:has(.poster-art):after,
-.free-cover:has(.poster-art):after{background:linear-gradient(#030a1e70,transparent 28%,transparent 69%,#040914cb)}
 .poster-brand{position:absolute;right:3%;bottom:4%;width:clamp(54px,17%,90px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514);pointer-events:none}
 #playground-hub .pilot-scene h1{max-width:77%}
-#playground-hub .pilot-mission .pilot-scene:has(.poster-art) h1{font-size:clamp(22px,6.6vw,38px)!important;padding-bottom:3%}
-.free-cover:has(.poster-art)>span{background:#030b2080;border-radius:9px;padding:3px 0 6px}
 
 #playground-hub .free-cover h1{
  display:flex;align-items:center;gap:9px;color:white;text-shadow:0 2px 6px #000b
@@ -182,3 +175,50 @@
 @media(orientation:landscape) and (min-width:670px) and (max-height:600px){
  .free-pit .free-times{grid-column:1/-1;grid-row:5}
 }
+
+/* The stage strip shares the PRL cover with Libre. */
+#playground-hub .pilot-mission .career-cover{height:clamp(234px,32dvh,336px);border-radius:8px 8px 0 0}
+#playground-hub .career-cover h1{
+ position:relative;inset:auto;margin:0;padding:12px 4% 0;text-align:left;
+ font:italic 900 clamp(19px,5.7vw,29px)/1 'Barlow Condensed',sans-serif!important;text-transform:uppercase
+}
+.career-cover .poster-route{top:26%;bottom:26%}
+.career-cover .free-car{top:21%;height:55%}
+.career-dots{display:flex;align-items:center;gap:7px;min-height:14px}
+.career-cover .career-dots{margin:6px 0 0 calc(4% + clamp(46px,14vw,72px) + 10px)}
+.career-dots i{width:8px;height:8px;border-radius:50%;background:#102036a6;border:1px solid #fff9;box-shadow:0 1px 3px #01081799}
+.career-dots .done{background:#ceff32;border-color:#ceff32}
+.career-dots .current{background:white;border:2px solid #102036;outline:2px solid white;outline-offset:0}
+.career-mode .career-dots{gap:5px}
+.career-mode .career-dots i{width:6px;height:6px}
+#playground-hub .pilot-brief button[data-open-grid]{min-height:44px;justify-content:center;gap:6px}
+#playground-hub .pilot-brief button[data-open-grid] .club-icon{width:16px;height:16px}
+
+.round-cover{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;border-radius:8px 8px 0 0;background:#113b83;color:white}
+.round-head{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:2cqw;padding:0 3%;height:21cqw;z-index:1}
+.round-head img{width:24%;height:104%;object-fit:contain;filter:drop-shadow(0 3px 4px #00102c99)}
+#playground-hub .round-head h1{margin:0;text-align:left;text-transform:uppercase;font:italic 800 clamp(17px,6cqw,31px)/1 'Barlow Condensed',sans-serif!important;text-shadow:0 2px 6px #0008}
+.round-head .poster-brand{display:block;position:static;width:12cqw;margin-bottom:1cqw}
+.round-view{position:relative;isolation:isolate;overflow:hidden;height:calc(58cqw + 32px)}
+.round-view .free-scene{object-position:center var(--position);transform:scale(var(--crop));transform-origin:top;filter:brightness(1.13) saturate(1.1);mask-image:linear-gradient(166deg,transparent 4%,#000 39%)}
+.round-view:after,.round-view:before{content:"";position:absolute;inset:0;z-index:-1}
+.round-view:before{background:linear-gradient(#0d3278de,#0a265991 22%,transparent 42%,transparent 64%,#07142e 100%),linear-gradient(100deg,#02143663,transparent 52%)}
+.round-view:after{inset:-15% -25%;transform:skewX(-23deg) rotate(-8deg);background:repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0 0/10cqw 10cqw;mask-image:linear-gradient(177deg,#000 12%,transparent 39%)}
+.round-view .poster-route{inset:21cqw auto auto 4%;width:36%;height:28cqw}
+.round-car{position:absolute;top:18cqw;right:2%;width:56%;height:32cqw;object-fit:contain;filter:drop-shadow(0 6px 5px #0009);pointer-events:none}
+.round-view strong{position:absolute;bottom:calc(2cqw + 32px);left:2%;width:96%;font:italic 800 5cqw/1 'Barlow Condensed',sans-serif;text-align:center;text-transform:uppercase;text-shadow:0 2px 5px black}
+.round-view .poster-specs{height:32px;padding:0 1%;grid-template-columns:repeat(4,1fr);align-items:center;background:#081229ed}
+.round-view .poster-specs div{display:flex;align-items:center;gap:3px;justify-content:center}
+.round-view .poster-specs dd{font-size:clamp(9px,2.9cqw,14px);margin:0}
+.round-view .poster-specs dt svg{width:3.3cqw;height:3.3cqw}
+.round-tabs{display:flex;overflow-x:auto;background:#090f1d}
+#playground-hub .round-tabs button{position:relative;display:grid;place-content:center;justify-items:center;gap:4px;flex:1 0 56px;padding:0;height:48px;min-height:48px;border:none;border-radius:0;background:none;color:#b9c9e0;font:italic 800 clamp(12px,3.8cqw,16px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+#playground-hub .round-tabs button[aria-pressed=true]{background:#182941;box-shadow:inset 0 -2px white}
+.round-tabs button:before,.round-tabs button:after{content:"";position:absolute;top:calc(50% - .5em - 3px);width:50%;height:2px;background:#526079}
+.round-tabs button:before{left:0}.round-tabs button:after{right:0}
+.round-tabs button:first-child:before,.round-tabs button:last-child:after{display:none}
+.round-tabs :is(.done,.current):before,.round-tabs .done:after{background:#d2ff32}
+.round-tabs i{z-index:1;display:grid;place-items:center;width:16px;height:16px;font-size:12px;border-radius:50%;background:#17263d;border:1px solid #71819e}
+.round-tabs .done i{background:#d2ff32;color:#081327;border:none;font:bold 11px sans-serif}
+.round-tabs .current i{color:#081327;background:white;border:1px solid #081327;outline:1.5px solid #d2ff32}
+.round-tabs .current span{color:#d2ff32}

@@ -111,7 +111,7 @@ import './club-hub.css';
 import './driver-home.css';
 import './club-motion.css';
 import {mountCarCollection,updateCarChoice,selectedRaceSpec} from './race-setup-ui.js';
-import {entryFor,separateEntry,driverHeader,renderDriverHome,dailyContents,giftContents,clubPass,prizeHeading,prizeActions,earnedUpgrade} from './driver-home.js';
+import {entryFor,separateEntry,driverHeader,renderDriverHome,previewRound,dailyContents,giftContents,clubPass,prizeHeading,prizeActions,earnedUpgrade} from './driver-home.js';
 import {weekRace,prepareWeekRace} from './first-week.js';
 import {modelName,nextDrive,driverPlan,pilotLeague,freeGrid,nextLesson,starterMotor} from './driver-journey.js';
 import {animateReward,animateCurrencies} from './club-motion.js';
@@ -1691,7 +1691,7 @@ async function prepareTelemetry(){
 async function launchPlayground(startNow=true,trial=null){
   if(!world||state==='loading'||raceLaunching)return;
   if(!trial&&!leagueAttempt&&!workshopLoaner&&!testSetup&&!league.owns(playgroundOptions.vehicleId)){toast('Selecciona un coche de tu garaje.');return;}
-  const welcome=leagueAttempt?.welcome,weekly=leagueAttempt?.weekRace;
+  const welcome=leagueAttempt?.welcome,weekly=leagueAttempt?.weekRace||leagueAttempt?.mission;
   // Do not persist a borrowed car, a tutorial grid or a temporary course as free-play defaults.
   const prepared=trial??(welcome?prepareWelcome(leagueAttempt,playgroundOptions.camera):
     weekly?prepareWeekRace(leagueAttempt,playgroundOptions.camera):
@@ -2133,6 +2133,7 @@ function retryLeague(){
 }
 function reset(startAgain=true){
   if(raceLaunching)return;
+  if(state==='finished'&&leagueAttempt?.mission){navigateJourney('daily');return;}
   if(state==='finished'&&leagueAttempt?.weekRace){navigateJourney('career');return;}
   if(state==='finished'&&leagueAttempt){retryLeague();return;}
   testPilot?.reset();if(!drive||state==='loading'||state==='hub')return;
@@ -2239,6 +2240,7 @@ function nextRaceAction(receipt){
     const labels={grid:'Ver mi coche',cup2:'Ir al taller',qualify:'Ver parrilla',open3:'Ver premio'};
     return labels[receipt.welcome]||'Continuar';
   }
+  if(leagueAttempt?.mission)return 'Ver misiones';
   if(leagueAttempt?.weekRace)return 'Ver mi ruta';
   if(!receipt)return '';
   const event=leagueAttempt?.eventId;
@@ -2574,6 +2576,8 @@ function setupInput(){
     changePreferences(next);
   });
   $('playground-hub').addEventListener('click',async e=>{
+    const round=e.target.closest('[data-round-track]');
+    if(round){previewRound(round);return;}
     const practice=e.target.closest('[data-practice]');
     if(practice&&state==='hub'&&leaguePage==='time-attack'&&journeyView==='free'&&!raceLaunching){
       const {practice:action,value}=practice.dataset;
@@ -2626,9 +2630,21 @@ function setupInput(){
     if(e.target.closest('[data-pilot-today]')){openToday();return;}
     const trophy=e.target.closest('[data-claim-trophy]')?.dataset.claimTrophy;
     if(trophy){await economyAction(()=>league.claimTrophy(trophy));return;}
-    if(e.target.closest('[data-daily-race]')){
-      const {invitation}=league.calendar();
-      prepareQuick(null,false,invitation.completed?null:invitation,false,invitation.trackId);return;
+    const mission=e.target.closest('[data-daily-race]');
+    if(mission){
+      if(economyBusy||raceLaunching||mission.disabled)return;
+      economyBusy=true;
+      try{
+        testSetup=quickBriefing=false;
+        invitedRace=eventPreparation=workshopLoaner=null;
+        leagueAttempt=await league.execute(()=>league.begin('quick',workshopCar(),{mission:mission.dataset.dailyRace}));
+        await launchPlayground();
+      }catch(error){toast(error.message);}
+      finally{
+        economyBusy=false;
+        if(state==='hub'){leagueAttempt=null;refreshPlayground();}
+      }
+      return;
     }
     const link=e.target.closest('[data-shop-link]');
     if(link){await openGarage(workshopCar(),'hub',link.dataset.shopLink);return;}
@@ -2637,14 +2653,14 @@ function setupInput(){
       return;
     }
     if(e.target.closest('[data-pass-preview]')){openPilot(turboPreview(),{kind:'turbo'});return;}
-    const item=e.target.closest('[data-pass-claim],[data-pass-all],[data-pack],[data-buy-pack]');
+    const item=e.target.closest('[data-pass-claim],[data-pass-all],[data-pack],[data-buy-pack],[data-mission-pack]');
     if(item){
       if(economyBusy||item.disabled)return;
       economyBusy=true;
       const d=item.dataset,form=$('playground-form'),offset=form.scrollTop;
       try{
-        if(d.buyPack||d.pack){
-          const receipt=await league.execute(()=>d.buyPack?openCardPack(league,d.buyPack,+d.revision):buyPack(league,+d.pack));
+        if(d.buyPack||d.pack||d.missionPack){
+          const receipt=await league.execute(()=>d.missionPack?league.claimMissions(+d.missionPack,+d.batch):d.buyPack?openCardPack(league,d.buyPack,+d.revision):buyPack(league,+d.pack));
           if(form.isConnected){
             refreshPlayground();
             await playOpening(receipt,d.buyPack||'small',league,{
