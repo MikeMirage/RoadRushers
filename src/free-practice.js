@@ -179,6 +179,7 @@ export class PracticeTimes{
     const entry={id:v.id,time,score:trial.practiceScore};
     if(!validEntry(entry))return;
     if(splits)entry.splits={...splits};
+    if(!track.savedEditor)this.storage?.recordPractice?.(track.id,entry);
     const {best,recent}=this.read(track);
     // Keep a fourth car so that taking the record never leaves a hole in the list.
     const next={best:!best||time<best.time?entry:best,
