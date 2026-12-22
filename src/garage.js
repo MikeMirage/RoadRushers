@@ -1,3 +1,4 @@
+import {teamUniform} from './team-liveries.js';
 import {createSection} from './garage-cutaway.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import { FlyingLap } from '../studio/p2/film-lap.js';
@@ -448,10 +449,9 @@ export class GarageView {
   }
   dressCrew(model){
     if(!model?.serviceCar)return;
-    const {paint,secondary,rims}=model.materials;
-    const palette={paint:'#'+paint.color.getHexString(),accent:'#'+secondary.color.getHexString(),rim:'#'+rims.color.getHexString()};
+    const palette=teamUniform();
     const scale=workshopScale(model);
-    const id=[palette.paint,palette.accent,model.skin?.foil||palette.rim,scale].join('/');
+    const id=[palette.paint,palette.accent,palette.foil,scale].join('/');
     if(id===this.suitId)return;
     this.hangar??=createHangar(this.scene,this.renderer,{contact:true});
     this.hangar.suit(model.serviceCar,palette,scale);

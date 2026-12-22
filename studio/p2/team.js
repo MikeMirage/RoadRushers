@@ -1,3 +1,4 @@
+import {driverUniform,uniformOptions,uniformMode,setUniformMode} from '../../src/team-liveries.js';
 import {allowsPart} from './power.js'
 import {createCharacter} from '../../src/team-character.js'
 import {pitService,podium,serviceDuration,jobs,serviceFor,serviceCamera,crewCount,isCompleteKit} from '../../src/team-service.js'
@@ -17,6 +18,8 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
     panel.innerHTML='<small>PILOTO &nbsp; / &nbsp; '+(model().skin?.name||model().opt.name)+'</small>'+
      '<div class="teamRow">'+choices(menu)+'</div>'+
      '<div class="teamTime"><button id="teamPlay"></button><input type="range" step=".01" min="0" max="'+length+'" aria-label="Momento de la animación"><button id="slow" aria-pressed="'+slow+'">× 0,5</button></div>'+
+     '<small>EQUIPACIÓN DEL PILOTO</small><div class="teamRow" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
+     uniformOptions.map(([key,name,hint])=>`<button type="button" data-uniform="${key}" aria-pressed="${uniformMode()===key}">${name}<br>${hint}</button>`).join('')+'</div>'+
      '<small>BOXES &nbsp; / &nbsp; '+(isJob(action)?crewCount(action)+' MECÁNICOS · '+jobs[action]:'ELIGE UNA OPERACIÓN')+'</small>'+
      '<div class="teamRow ops">'+choices(jobs)+'</div>'+
      '<p>Arrastra el tiempo para ver cada movimiento. El equipo monta las piezas al equiparlas.</p>'
@@ -51,7 +54,8 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
     if(!isJob(key)&&!Object.hasOwn(menu,key))return
     stop();prepare()
     const car=model(),s=colors(),skin=car.skin
-    const palette={paint:s.paint,accent:s.accent,foil:skin?.foil||s.rim||car.opt.rim,team:skin?.team||'PRL',number:skin?.number||'01'}
+    const tones=isJob(key)?{paint:s.paint,accent:s.accent,foil:skin?.foil||s.rim||car.opt.rim}:driverUniform(car)
+    const palette={...tones,team:skin?.team||'PRL',number:skin?.number||'01'}
     once=automatic;action=key
     const fullKit=previous&&isCompleteKit(previous,car.kit)
     const carOn=key==='photo'||isJob(key)
@@ -94,6 +98,13 @@ export function teamShow({scene,camera,studio,model,colors,draw,setView,restore,
   panel.onclick=e=>{
     const b=e.target.closest('button')
     if(!b)return
+    if(b.dataset.uniform){
+      const saved=setUniformMode(b.dataset.uniform)
+      stage(isJob(action)?'idle':action)
+      panel.querySelector('[data-uniform="'+b.dataset.uniform+'"]').focus({preventScroll:true})
+      if(!saved)panel.querySelector('p').textContent='Equipación aplicada solo durante esta sesión.'
+      return
+    }
     if(b.dataset.act)return stage(b.dataset.act)
     if(b.id==='slow'){slow=!slow;b.setAttribute('aria-pressed',slow)}
     if(b.id==='teamPlay'){

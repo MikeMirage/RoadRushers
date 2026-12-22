@@ -28,6 +28,8 @@ Para verificar la transición usar una partida de prueba tras el tutorial, abrir
 
 ### Pilotos en carrera y Cine
 
+En Taller → Customizar → Piloto y en Equipo del visor se elige la equipación para todo el perfil. Predeterminada adapta el mono y el casco de serie a la skin activa de cada coche. Personalizada usa los tres colores de la escudería. Los mecánicos siempre visten los colores de la escudería. Queda pendiente incorporar al taller la personalización y las mejoras del casco.
+
 El coche del jugador lleva piloto en los 100 modelos. La dirección, los pedales y el cambio siguen la conducción. Los coches abiertos conservan sus propios mandos. Cuando no hay palanca, ambas manos siguen al volante. Los rivales y el fantasma prescinden del esqueleto animado.
 
 Con Vite, abrir `studio/p2/pilot-study.html` para revisar el encaje o `studio/p2/?car=velo&vista=cine&ubicacion=dia` para ver el Kobra en Cine. En localhost, `/?track=world-sahara&play=practice&camera=chase-center&car=velo` permite probarlo en pista. Añadir `&piloto=0` permite comparar el rendimiento en carrera. Queda pendiente medir los FPS en un móvil físico. La [maqueta de cuatro áreas](../prototypes/taller-areas.html) se conserva aparte.
@@ -77,7 +79,7 @@ La parrilla alcanzó 100 coches jugables en #16. La dirección artística priori
 
 ## Qué queda abierto
 
-- Miquel quiere dejar preparada la posibilidad de ver al piloto del jugador en planos elegidos. Hay anclajes y geometría básica. Los coches cerrados aún tienen paneles opacos detrás de las lunas. Antes de activar la transparencia hay que abrir esos paneles, preservar marcos y banda, evitar duplicar pilotos y medir el coste móvil. En main todavía no hay ventanillas animadas ni piloto nuevo en esas cabinas. El estudio del Silver en la rama indicada arriba permite evaluar el montaje.
+- El piloto está activo en carrera y Cine. Las lunas del jugador usan un 36 % de opacidad de serie en coches cerrados y un 23 % en abiertos. Los cinco ajustes de opacidad del taller y el tinte se aplican también con el piloto visible. El 85 % heredado se interpreta como acabado de serie. Al salir de Cine se recuperan los cristales del garaje.
 - Los kits exagerados y las ediciones PRL-ART se han desarrollado para el Silver. Extenderlos a otros modelos es trabajo futuro. Los vehículos exóticos y Running Hamster siguen siendo ideas. Confirmar prioridades con Miquel.
 - La revisión visual específica de esta entrega se centró en el Silver. Hay pruebas automáticas de anclajes para todo el catálogo. Falta revisión visual individual en todos los coches y en dispositivos físicos.
 

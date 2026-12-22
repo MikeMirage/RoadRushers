@@ -1,10 +1,11 @@
+import {driverUniform,uniformOptions,uniformMode,setUniformMode} from './team-liveries.js';
 import {visorModes,visorSettings,visorEnabled,visorText,visorExtras,paintVisor} from '../studio/p2/windscreen.js';
 import {showUpgrade,compareUpgrade} from './upgrade-show.js';
 import {serviceDuration} from './team-service.js';
 import {dustLevel,washCar,WASH_PRICE} from './car-wash.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,scoreLabel,scoreMax,aura,cosmetics,auraFamily,performanceParts,tyreCompounds} from './car-progression.js';
-import {options,silverPrints} from '../studio/p2/fitment.js';
+import {options,silverPrints,findSkin,palette} from '../studio/p2/fitment.js';
 import {skins} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
 import {inscription} from '../studio/p2/sidewall.js';
@@ -21,10 +22,22 @@ import {amount,partPrice,partState,cardChange} from './garage-price-ui.js';
 import {mechanicalArt,customArt,cardArt,cardMetals,paintBadges} from './garage-card-art.js';
 
 // One tile per part family. Related finishes stay with their part.
+function suitArt({paint,accent,foil}){
+  return `<svg viewBox="0 0 90 60" aria-hidden="true" stroke="#10182b" stroke-width="1.5" stroke-linejoin="round">
+    <path fill="${paint}" d="M16 57L21 40Q22 36 38 32H52Q68 36 69 40L74 57Z"/>
+    <path fill="${accent}" d="M20 44L35 38L41 57H34L30 46L18 51ZM70 44L55 38L49 57H56L60 46L72 51Z"/>
+    <path fill="${paint}" d="M27 24Q27 3 45 3T63 24L60 35Q45 44 30 35Z"/>
+    <path fill="${accent}" d="M40 4H50L52 17H38Z"/>
+    <path fill="#10182b" stroke="${foil}" stroke-width="3" d="M29 17Q45 13 61 17L58 27Q45 32 32 27Z"/>
+    <path fill="#a5eaff" stroke="none" d="M34 19L49 17L39 21L34 24Z"/>
+    <path fill="${foil}" d="M40 33H50L48 36H42Z"/>
+  </svg>`;
+}
+
 const families=[
   ['lacquer','Acabados',1,'#7538d4','sticker'],['lensTint','Luces',1,'#006c82','stopLed'],
   ['wheelArt','Llantas especiales',2,'#ac3870'],
-  ['visor','Parabrisas',0,'#006782'],
+  ['visor','Parabrisas',0,'#006782'],['uniform','Piloto',0,'#5045ba'],
   ['rims','Llantas',1,'#2268ce','rimColor'],['skin','Vinilos',0,'#d62241'],
   ['color','Pintura','#ef1535','#fc4128'],['glass','Cristales','#39dcff','#0089aa','glassOpacity'],
   ['tires','Neumáticos',3,'#b7491b'],['plateStyle','Matrícula',2,'#d77a14','plate'],
@@ -437,7 +450,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(!restore)menuScroll=0;
     const {model}=catalogSlot(id);
     const cards=families.filter(([key])=>allowsPart(model,key,id)).map(([key,name,sample,tone])=>{
-      const visual=key==='visor'?'<svg viewBox="0 0 64 42" width="56" aria-hidden="true"><path d="M4 35 12 7Q32 3 52 7L60 35Q32 30 4 35Z" fill="#91dfff" stroke="white" stroke-width="2"/><path d="M13 8Q32 4 51 8L53 17Q32 14 11 17Z" fill="#111526"/><text x="32" y="14" text-anchor="middle" fill="white" font-size="9" font-weight="900">PRL</text></svg>':customArt(key,sample,true);
+      const visual=key==='uniform'?suitArt(driverUniform(uniformCar())):
+        key==='visor'?'<svg viewBox="0 0 64 42" width="56" aria-hidden="true"><path d="M4 35 12 7Q32 3 52 7L60 35Q32 30 4 35Z" fill="#91dfff" stroke="white" stroke-width="2"/><path d="M13 8Q32 4 51 8L53 17Q32 14 11 17Z" fill="#111526"/><text x="32" y="14" text-anchor="middle" fill="white" font-size="9" font-weight="900">PRL</text></svg>':customArt(key,sample,true);
       return `<button type="button" data-bay-key="${key}" style="--tone:${tone}">
         <span class="bay-art">${visual}</span><span>${name}</span>${league.state.packItems?.[key]===true?'<small>En tu pack</small>':''}</button>`;
     });
@@ -479,6 +493,26 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
       }else preview(q.value);
     };
   }
+  function uniformCar(){
+    const car=garage.modelData.get(id)?.serviceCar;
+    if(car)return car;
+    // The canvas garage has no 3D service model.
+    const {model}=catalogSlot(id),kit=resolveWorkshopKit(id);
+    return {opt:palette(model,kit),skin:findSkin(model,kit)};
+  }
+
+  function editUniform(){
+    frame('hero');
+    const car=uniformCar(),selected=uniformMode();
+    const cards=uniformOptions.map(([value,name,hint])=>
+      `<button type="button" data-uniform="${value}" aria-pressed="${selected===value}" style="--tone:#5045ba">
+        <span class="bay-art">${suitArt(driverUniform(car,value))}</span><span>${name}</span><small>${hint}</small></button>`);
+    tray.innerHTML=header('Equipación del piloto','families','Volver a categorías')+
+      '<div class="bay-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+cards.join('')+'</div>'+
+      '<div class="bay-note" role="status">Se aplica a todos tus coches.</div>';
+    find('[data-uniform][aria-pressed=true]').focus({preventScroll:true});
+  }
+
   function customize(key,message=''){
     if(!owned())return;
     if(mode!=='custom')fromUpgrades=mode==='upgrade';
@@ -488,6 +522,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     family=families.find(([primary,,,,other])=>key===primary||key===other||(key==='art'&&primary==='bodykit'));
     if(vehicle.model==='s15'&&family[0]==='bodykit'&&!flat)family=[...family.slice(0,4),'art'];
     const [primary,title,,tone,other]=family;
+    if(key==='uniform')return editUniform();
     frame(key);
     const {model}=catalogSlot(id);
     base=resolveWorkshopKit(id);
@@ -659,6 +694,12 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const d=b.dataset;
     if(d.bayCar)return select(d.bayCar);
     if(d.bayKey)return customize(d.bayKey);
+    if(d.uniform&&mode==='custom'&&category==='uniform'){
+      const saved=setUniformMode(d.uniform);
+      for(const option of tray.querySelectorAll('[data-uniform]'))option.setAttribute('aria-pressed',String(option===b));
+      find('.bay-note').textContent=saved?'Guardada para todos tus coches.':'Aplicada solo durante esta sesión.';
+      return;
+    }
     if(d.print!=null&&mode==='custom'&&category==='bodykit')return preview(3,Number(d.print));
     if(d.option!=null&&mode==='custom')return preview(choices[d.option].value);
     if(d.component&&mode==='upgrade')return components(parts.findIndex(p=>p.key===d.component));

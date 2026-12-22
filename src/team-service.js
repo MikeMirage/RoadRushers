@@ -1,3 +1,4 @@
+import {teamUniform} from './team-liveries.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {createCharacter} from './team-character.js';
@@ -286,9 +287,10 @@ export function pitService(profile,opt,job='tool',car=null,donor=null,upgrade=fa
       restore.push(()=>{plate.face.visible=visible;});
     }
   }
+  const uniform=teamUniform();
   for(let i=0;i<crewCount(job);i++){
     const s=i%2?1:-1,front=rear?false:nose||i<2,axis=front?opt.front:opt.rear;
-    const tech=createCharacter({...profile,mechanic:true,simple:true});
+    const tech=createCharacter({...uniform,mechanic:true,simple:true});
     const rinse=wash&&!front;
     const gun=makeTool(rinse?'rinse':job,m);root.add(gun,tech.root);
     const at=rear?v(s*(job==='plate'?.22:job==='wing'?.64:.491),job==='plate'?(plate?.y??.531):job==='wing'?tailY:.261,job==='plate'?(plate?.z??zTail):job==='wing'?tailZ:zTail):
