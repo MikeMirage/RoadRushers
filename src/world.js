@@ -1,5 +1,6 @@
 import { RallyInteraction } from './rally-interaction.js';
 import { stageType } from './rally-stage.js';
+import { createRallyDamage } from './rally-car-damage.js';
 import { rallyRoadMaterial,updateRoadLight } from './rally-road.js';
 import { rallyLocation,setRallyLight } from './rally-landscape.js';
 import { activeCircuitDressing } from './circuit-dressing.js';
@@ -125,6 +126,7 @@ export class World {
       geometries.forEach(g => g.dispose());materials.forEach(m => {m.map?.dispose();m.dispose();});
       }
     }
+    this.trackStrike=null;
     this.vehicleModel = model;
     this.body = model.group; this.wheels = model.wheels; this.frontWheels = model.frontWheels;
     this.vehicleId = vehicle.id; this.car.add(this.body);
@@ -325,7 +327,24 @@ export class World {
         lightSpill:this.drivingLights.spill,
         throttle:drive.throttle??(drive.braking?0:1),brake:drive.braking});
     }
-    if(running&&!drive.hero)this.rally?.update(dt,drive,this.vehicleModel,this.fleet?.session);
+    if(this.vehicleModel)this.vehicleModel.impactCamera=cameraMode;
+    if(running&&!drive.hero){
+      this.rally?.update(dt,drive,this.vehicleModel,this.fleet?.session);
+      // Ordinary circuits have neither the rally terrain nor GP pit service.
+      const model=this.vehicleModel;
+      if(model&&!this.rally&&!drive.pit&&dt>0){
+        if(drive.bodyStrike&&drive.bodyStrike!==this.trackStrike){
+          this.trackStrike=drive.bodyStrike;
+          const damage=model.rallyDamage??createRallyDamage(this.scene,model,(p,base)=>{
+            const road=this.circuit.nearest(p.x,p.z,{y:p.y});
+            return Number.isFinite(road.y)?road.y+.03:base;
+          });
+          damage.hit({...drive.bodyStrike,drive});
+          this.playerShadow?.clear();this.shadowReady=false;
+        }
+        model.rallyDamage?.update(dt,drive);
+      }
+    }
     this.underpassMarker.visible=!flip&&!drive.sink&&!drive.inWater&&Boolean(this.fleet)&&drive.roadSupported!==false;
     if(this.underpassMarker.visible){
       const road=this.circuit.at(drive.progress||0);
@@ -414,7 +433,10 @@ export class World {
 
   resetDrivingEffects(recovery=false) {
     this.renderPipeline?.motion?.reset();
-    if(!recovery)this.rally?.reset();
+    if(!recovery){
+      this.rally?.reset();
+      if(this.trackStrike){this.vehicleModel?.rallyDamage?.dispose();this.trackStrike=null;}
+    }
     this.occlusion?.reset();
     if(!recovery)this.driftEffects?.reset();
     this.brakeEffects.reset();

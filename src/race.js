@@ -83,7 +83,7 @@ function separatePair(a,b){
   b.reviveOverlaps.delete(a);
 }
 
-/** Inelastic capsule contacts: no added bounce, and no contacts between bridge decks. */
+/** Dissipative capsule contacts, isolated by bridge deck. */
 export function resolveCarContacts(racers,circuit,iterations=3) {
   let contacts=0;
   for(let iteration=0;iteration<iterations;iteration++)for(let i=0;i<racers.length;i++)for(let j=i+1;j<racers.length;j++){
@@ -130,7 +130,10 @@ export function resolveCarContacts(racers,circuit,iterations=3) {
       }
     }
     if(closing<0){
-      const impulse=-closing/(inv+armA*armA*p.invInertia+armB*armB*q.invInertia);
+      // Small restitution on hard contacts only. Split one impulse by
+      // effective mass and lever arm, even if the solver iterates again.
+      const rebound=a.homologated||b.homologated?0:clamp((-closing-5)*.09,0,1.35);
+      const impulse=(rebound-closing)/(inv+armA*armA*p.invInertia+armB*armB*q.invInertia);
       pushCar(a,p,nx,nz,armA,impulse);
       pushCar(b,q,nx,nz,armB,-impulse);
       const impact=Math.min(1,-closing/12);
