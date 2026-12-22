@@ -119,7 +119,7 @@ function clearVinyl(car){
   for(const o of removed){o.removeFromParent();o.geometry.dispose()}
 }
 
-export function customCar(id,kit,{service=true}={}){
+export function customCar(id,kit,{service=true,prepareCabin}={}){
   if((kit.engine||kit.turbo)&&!allowsPart(id,'engine'))kit={...kit,engine:0,turbo:0}
   const art=id==='s15'&&[1,2].includes(kit.art)?kit.art:0
   const savedKit=kit
@@ -154,6 +154,7 @@ export function customCar(id,kit,{service=true}={}){
       car.plateMount.face.position.x=car.body.getObjectByName('Portamatrícula').position.x=.515
     }
     car.power=installPower(car,kit)
+    prepareCabin?.(car)
     return [...anchors,...car.power.anchors]
   }})
   if(art){compactArt(model);model.kit=savedKit}

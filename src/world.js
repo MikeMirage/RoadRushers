@@ -106,7 +106,8 @@ export class World {
   setVehicle(vehicle) {
     if (this.vehicleId === vehicle.id && !vehicle.prototype && !this.vehicleDirty) return;
     this.vehicleDirty=false;
-    const model = buildVehicle(vehicle);
+    const showPilot=new URLSearchParams(globalThis.location?.search).get('piloto')==='1';
+    const model = buildVehicle(vehicle,{showPilot});
     if(model.assetOwnership==='shared-cache'){
       if(!this.vehicleEnvironment){
         const studio=new RoomEnvironment(),pmrem=new THREE.PMREMGenerator(this.renderer);

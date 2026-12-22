@@ -1,6 +1,7 @@
 // Standalone fitting study. Body-local metres, +Z towards the pedals.
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {cockpitGeometry} from '../../src/garage-cutaway.js'
 import {createCharacter} from '../../src/team-character.js'
 
 const lean=.31,thigh=1.47,shin=.759,sole=.98,scale=.594
@@ -13,6 +14,7 @@ export function seatedPilot(c){
   root.position.fromArray(c.driverSeat).addScaledVector(v(0,.055-.754*scale,.151),k)
   j.Hips.rotation.x=-lean
   j.Neck.rotation.x=lean+.045
+  const hands=[],axis=v(0,0,1)
   for(const [side,s] of [['L',1],['R',-1]]){
     const bone=name=>j[name+'_'+side]
     // Open the knees slightly so the brake fits between the boots.
@@ -26,24 +28,29 @@ export function seatedPilot(c){
     }
     bone('Thumb1').rotation.set(-.45,0,-s*1.54,'ZXY')
     bone('Thumb2').rotation.x=1
-    const wheel=v(...c.steeringWheel)
-    wheel.x+=s*.134*k
+    const wheel=v(...c.steeringWheel),point=v(),offset=v(),turn=new T.Quaternion(),local=new T.Quaternion(),orientation=new T.Euler()
     const wrist=bone('Hand'),upper=bone('UpperArm'),elbow=bone('Forearm')
-    function grip(t){
+    function grip(t,angle=0,lever=c.shifter){
       upper.quaternion.identity()
       elbow.quaternion.identity()
-      wrist.quaternion.copy(upper.parent.getWorldQuaternion(new T.Quaternion())).invert()
-        .multiply(root.parent?.getWorldQuaternion(new T.Quaternion())??new T.Quaternion())
-        .multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2+.22*t,-.42*t,0,'YXZ')))
-      const target=wheel.clone().lerp(v(...c.shifter),t)
+      turn.setFromAxisAngle(axis,angle*(1-t))
+      upper.parent.getWorldQuaternion(wrist.quaternion).invert()
+      if(root.parent)wrist.quaternion.multiply(root.parent.getWorldQuaternion(local))
+      wrist.quaternion.multiply(turn).multiply(local.setFromEuler(orientation.set(-Math.PI/2+.22*t,-.42*t,0,'YXZ')))
+      const target=point.set(s*.134*k,0,0).applyQuaternion(turn).add(wheel).lerp(offset.fromArray(lever),t)
       target.z-=.09*k*Math.sin(Math.PI*t)
       target.y+=.045*k*Math.sin(Math.PI*t)
       pilot.reach(root.parent?root.parent.localToWorld(target):target,1,side)
-      root.updateMatrixWorld(true)
     }
+    hands.push(grip)
     grip(0)
     if(side==='R')pilot.shift=grip
   }
+  pilot.driveHands=(angle,t,lever)=>{
+    hands[0](0,angle)
+    hands[1](t,angle,lever)
+  }
+  root.updateMatrixWorld(true)
   return pilot
 }
 
@@ -74,6 +81,7 @@ export function pedalBox(pilot,c){
   }
   const rail=c.dashboard[1]-.09*k
   block(box,rubber,0,(rail-box.position.y)/k,.113,.39,.032,.038)
+  const actuators=[]
   for(const [name,point,width,height] of [
     ['Embrague',left,.088,.104],['Freno',box.position,.091,.105],['Acelerador',right,.068,.142]
   ]){
@@ -92,6 +100,68 @@ export function pedalBox(pilot,c){
     rod.position.lerpVectors(a,b,.5)
     rod.quaternion.setFromUnitVectors(v(0,1,0),b.sub(a).normalize())
     box.add(rod)
+    const rest=plate.position.clone(),top=v(rest.x,(rail-box.position.y)/k,.113)
+    const base=v(0,-.128,.13).multiplyScalar(scale)
+    const ankle=rest.clone().sub(base.clone().applyAxisAngle(v(1,0,0),-sole))
+    const up=v(0,1,0),axis=v(1,0,0),end=v(),dir=v()
+    actuators.push(pressure=>{
+      const pitch=-sole+pressure*.21
+      plate.rotation.x=Math.PI/2+pitch
+      plate.position.copy(base).applyAxisAngle(axis,pitch).add(ankle)
+      end.set(0,0,.032).applyQuaternion(plate.quaternion).add(plate.position)
+      rod.position.lerpVectors(end,top,.5)
+      rod.scale.y=end.distanceTo(top)/rod.geometry.parameters.height
+      rod.quaternion.setFromUnitVectors(up,dir.subVectors(top,end).normalize())
+    })
+  }
+  const lift=new T.Quaternion().setFromAxisAngle(v(1,0,0),lean)
+  const q=new T.Quaternion(),angles=new T.Euler(),x=v(1,0,0)
+  function foot(side,yaw,pressure){
+    const j=pilot.joints
+    j['Thigh_'+side].quaternion.copy(lift).multiply(q.setFromEuler(angles.set(-thigh,yaw,0,'YXZ')))
+    j['Foot_'+side].quaternion.setFromEuler(angles.set(shin,-yaw,0,'XYZ'))
+      .multiply(q.setFromAxisAngle(x,-sole+.21*pressure))
+  }
+  box.press=(clutch,brake,gas,transfer)=>{
+    actuators[0](clutch);actuators[1](brake);actuators[2](gas)
+    foot('L',.205,clutch)
+    foot('R',-.205+.422*transfer,gas+brake)
   }
   return box
+}
+
+// A single visual consumer for the race pose and the fitting viewer.
+// Angles refer to the unscaled body. The simulation owns shift timing.
+export function drivingCabin(layout){
+  const k=layout.scale,c={...layout,steeringWheel:[...layout.steeringWheel]}
+  c.steeringWheel[2]-=.045*k
+  const pilot=seatedPilot(c),pedals=pedalBox(pilot,c),cabin=new T.Group()
+  const moving={},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.56})
+  const fixed=new T.Mesh(cockpitGeometry(c,moving),mat)
+  const wheel=new T.Mesh(moving.wheel,mat),lever=new T.Mesh(moving.lever,mat)
+  wheel.position.fromArray(c.steeringWheel)
+  lever.position.fromArray(c.shifter);lever.position.y-=.122*k
+  cabin.add(pedals,pilot.root,seatInsert(c),fixed,wheel,lever)
+  const limit=x=>T.MathUtils.clamp(x,0,1)
+  const ramp=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
+  const knob=v(),target=[]
+  let transfer=0
+  function update(pose,dt,manual){
+    const box=pose.transmission
+    const age=box?.shiftId&&!box.electric?box.shiftAge/(box.cut||.198):2
+    const hand=manual??ramp(age,0,.38)*(1-ramp(age,.87,1.55))
+    const throwAngle=(box?.up?-1:1)*.29*ramp(age,.35,.64)*(1-ramp(age,.68,.94))
+    lever.rotation.x=throwAngle
+    knob.set(0,.122*k,0).applyQuaternion(lever.quaternion).add(lever.position).toArray(target)
+    const steer=pose.steeringAngle??-(pose.steer||0)*.35
+    wheel.rotation.z=T.MathUtils.clamp(-steer*1.95,-.74,.74)
+    pilot.driveHands(wheel.rotation.z,hand,target)
+    const brake=limit(pose.brake??(pose.braking?1:0))
+    const step=Math.max(0,dt)*12
+    transfer+=T.MathUtils.clamp((brake>0?1:0)-transfer,-step,step)
+    const gas=limit(pose.throttle??box?.pedal??0)*(1-limit(box?.clutch||0))
+    pedals.press(limit(box?.clutch||0),brake*ramp(transfer,.72,1),gas*(1-ramp(transfer,0,.28)),transfer)
+    return hand
+  }
+  return {cabin,wheel,lever,pilot,pedals,update}
 }

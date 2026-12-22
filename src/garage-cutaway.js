@@ -301,7 +301,7 @@ export function dashShell({rim,halfWidth,dashboard,scale:k}){
 
 // Built only for close-ups. The caller owns one merged vertex-colour geometry.
 // Mount in body-local space, never over a hand-built interior.
-export function cockpitGeometry(layout){
+export function cockpitGeometry(layout,moving=null){
   if(layout.bespoke)return null;
   const b=builder(),k=layout.scale,trim=0x202637,fabric=0x465269,seam=0xf25737;
   for(const seat of [layout.driverSeat,layout.passengerSeat]){
@@ -336,20 +336,29 @@ export function cockpitGeometry(layout){
   b.box(dark,[0,.018,-.101],.184,.101,.016,.007);
   b.box(blue,[0,.022,-.11],.139,.006,.003);
   b.local(...layout.steeringWheel,k);
-  b.rod(trim,[0,0,0],[0,-.042,.135],.036);
-  b.ring(trim,[0,0,0],.134,.016);
+  b.rod(trim,[0,0,0],[0,-.042,moving?.18:.135],.036);
+  if(moving)b.local(layout.steeringWheel[0],layout.steeringWheel[1],layout.dashboard[2]-.16*k,k);
   for(const x of [-.055,.055]){
     b.rod(dark,[x,.04,.063],[x,.04,.047],.048);
     b.ring(steel,[x,.04,.046],.045,.004);
     b.rod(seam,[x,.04,.043],[x+.017,.069,.043],.004);
   }
+  b.local(...layout.shifter,k);
+  b.box(trim,[0,-.19,0],.136,.14,.56,.026);
+  const fixed=moving?b.finish():null;
+  b.local(...layout.steeringWheel,k);
+  b.ring(trim,[0,0,0],.134,.016);
   for(const p of [[-.135,0,0],[.135,0,0],[0,-.134,0]])b.rod(iron,[0,0,0],p,.022,.012);
   b.rod(trim,[0,0,-.026],[0,0,.026],.043);
   b.box(seam,[0,.134,0],.029,.034,.034,.006);
+  if(moving)moving.wheel=b.finish().translate(...layout.steeringWheel.map(x=>-x));
   b.local(...layout.shifter,k);
-  b.box(trim,[0,-.19,0],.136,.14,.56,.026);
   b.rod(steel,[0,-.122,0],[0,0,0],.014);
   b.box(iron,[0,0,0],.056,.058,.056,.025);
+  if(moving){
+    moving.lever=b.finish().translate(...layout.shifter.map((x,i)=>-x+(i===1?.122*k:0)));
+    return fixed;
+  }
   return b.finish();
 }
 

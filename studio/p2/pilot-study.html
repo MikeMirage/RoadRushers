@@ -8,10 +8,17 @@ small{color:#ffcb54}canvas{width:100%;height:100%;display:block;touch-action:non
 footer{display:flex;flex-wrap:wrap;gap:8px}label{width:100%}nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 button{color:inherit;background:#253041;border:none;border-radius:8px;padding:12px;font:inherit;font-weight:650;cursor:pointer}
 button[aria-pressed=true]{color:#111720;background:#ffc04a}label{margin-top:14px}input{flex:1;accent-color:#ffc04a}
+#drive{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+#drive button{touch-action:none;user-select:none}#drive button:active{background:#ffbf43;color:#161b22}
+#info{font-variant-numeric:tabular-nums;color:#ffcb54}
+@media(max-width:600px),(max-height:620px){button{padding:9px;font-size:13px}header,footer{padding:8px}label{margin-top:0}footer{gap:5px}}
 </style>
 <header><small>PRL　/　ESTUDIO</small>　 Silver S15</header>
 <canvas></canvas>
-<footer><nav></nav><button id="shift" aria-pressed="false">Mano al cambio</button><label>Opacidad de las lunas <input type="range" min="0" max="100" value="34"><output>34 %</output></label></footer>
+<footer><div id="drive"><button id="auto" aria-pressed="false">Vuelta automática</button>
+<button data-key="ArrowLeft" aria-label="Izquierda">◀</button><button data-key="ArrowRight" aria-label="Derecha">▶</button>
+<button data-key="ArrowDown">Freno</button><button data-key="ArrowUp">Gas</button>
+<button id="reset">Reiniciar</button><span id="info">1ª · 0 km/h</span></div><nav></nav><button id="shift" aria-pressed="false">Mano al cambio</button><label>Opacidad de las lunas <input type="range" min="0" max="100" value="34"><output>34 %</output></label></footer>
 <script type="module">
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
@@ -32,7 +39,18 @@ for(const pos of [[4,7,3],[-3,4,-3]]){
   light.position.set(...pos)
   scene.add(light)
 }
-const {car,cabin,panes,pilot}=pilotStudy()
+import {Circuit} from '../../src/circuit.js'
+import {playgroundTracks} from '../../src/playground.js'
+import {createDrive} from '../../src/rally-drive.js'
+import {TestPilot} from '../../src/test-pilot.js'
+import {VEHICLES} from '../../src/game-catalog.js'
+import {animateVehicle} from '../../src/vehicle-pose.js'
+const rig=pilotStudy(),{car,cabin,panes}=rig
+const track=new Circuit(playgroundTracks().find(t=>t.id==='world-sahara'))
+const vehicle=VEHICLES.find(v=>v.model==='s15')
+const drive=createDrive(track,vehicle),ai=new TestPilot(track)
+const model={group:car.root,bodyRig:car.body,wheelRadius:car.opt.radius,
+  frontWheels:car.wheels.filter(w=>w.front).map(w=>w.pivot),wheels:car.wheels.map(w=>w.spin),driverRig:rig}
 scene.add(car.root)
 const controls=new OrbitControls(camera,canvas)
 const draw=()=>r.render(scene,camera)
@@ -54,7 +72,7 @@ function animate(){
   function step(now){
     const t=Math.min(1,(now-start)/430)
     progress=from+(goal-from)*t*t*(3-2*t)
-    pilot.shift(progress)
+    rig.update({},0,progress)
     draw()
     if(t<1)frame=requestAnimationFrame(step)
   }
@@ -67,6 +85,60 @@ function change(value){
   animate()
 }
 shift.onclick=()=>change(1-goal)
+const auto=document.querySelector('#auto'),info=document.querySelector('#info'),keys=new Set()
+let active=false,automatic=false,last=0,carry=0,loop=0
+function play(aiOn){
+  if(!active&&goal){goal=progress=0;shift.textContent='Mano al cambio';shift.setAttribute('aria-pressed',false)}
+  automatic=aiOn
+  auto.setAttribute('aria-pressed',aiOn)
+  auto.textContent=aiOn?'Pausa':'Vuelta automática'
+  cancelAnimationFrame(frame)
+  shift.disabled=true
+  if(!active){active=true;last=performance.now();loop=requestAnimationFrame(tick)}
+}
+function pause(){
+  cancelAnimationFrame(loop);active=false;automatic=false;keys.clear()
+  auto.setAttribute('aria-pressed',false)
+  auto.textContent='Vuelta automática'
+}
+auto.onclick=()=>automatic?pause():play(true)
+document.querySelector('#reset').onclick=()=>{
+  pause();cancelAnimationFrame(frame)
+  ai.reset();drive.reset(track);carry=progress=goal=0
+  shift.disabled=false;shift.textContent='Mano al cambio';shift.setAttribute('aria-pressed',false)
+  for(const w of model.wheels)w.rotation.x=0
+  renderDrive(.1)
+}
+function renderDrive(dt){
+  const pose=drive.interpolated(1)
+  animateVehicle(model,pose,dt)
+  const gear=pose.reversing?'R':pose.transmission.gear+'ª'
+  info.textContent=gear+' · '+Math.round(pose.speed*3.6)+' km/h'
+  draw()
+}
+function tick(now){
+  if(!active)return
+  const dt=Math.min(.1,(now-last)/1000),step=1/120
+  last=now;carry+=dt
+  while(carry>=step){
+    const command=automatic?ai.input(step,drive):{
+      steer:Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),brake:keys.has('ArrowDown')}
+    drive.step(step,command.steer,'track','clear','normal',command.brake,automatic||keys.has('ArrowUp')?1:0)
+    carry-=step
+  }
+  renderDrive(dt)
+  loop=requestAnimationFrame(tick)
+}
+for(const btn of document.querySelectorAll('[data-key]')){
+  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);keys.add(btn.dataset.key);play(false)}
+  btn.onlostpointercapture=()=>keys.delete(btn.dataset.key)
+}
+window.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow')||e.target===slider||e.repeat)return
+  e.preventDefault();keys.add(e.key);play(false)
+}
+window.onkeyup=e=>keys.delete(e.key)
+window.onblur=()=>{keys.clear();if(active)pause()}
 let index=0
 function show(i){
   index=i
@@ -82,7 +154,7 @@ function show(i){
 views.forEach(([label],i)=>{
   const button=document.createElement('button')
   button.textContent=label
-  button.onclick=()=>{show(i);if(i===3)change(1)}
+  button.onclick=()=>{show(i);if(i===3&&!shift.disabled)change(1)}
   document.querySelector('nav').append(button)
 })
 slider.oninput=()=>{

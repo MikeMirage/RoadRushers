@@ -1,3 +1,4 @@
+import {openSilver,mountDriver} from '../studio/p2/pilot-study.js';
 import {visorSettings} from '../studio/p2/windscreen.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import * as T from 'three';
@@ -280,12 +281,15 @@ function refitWheels(model,car,kit) {
   car.printTires?.();
 }
 
-export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,previewKit}={}) {
+export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,previewKit,showPilot=false}={}) {
   const slot=catalogSlot(vehicle.id),kit=previewKit?validateKit(slot.model,previewKit,slot.id):resolveWorkshopKit(slot.id);
   // Rivals may share a local player's model, never their personal inscription.
   if(quality==='rival')Object.assign(kit,visorSettings());
   const colors=palette(slot.model,kit);
-  const car=customCar(slot.model,kit,{service:quality==='garage'});
+  let glazing;
+  const prepareCabin=showPilot&&quality==='race'&&slot.model==='s15'&&!kit.art
+    ?car=>{glazing=openSilver(car);}:undefined;
+  const car=customCar(slot.model,kit,{service:quality==='garage',prepareCabin});
   const {root,body,opt,wheels}=car;
   const size=Number.isFinite(scale)&&scale>0?scale:scales[slot.model];
   const garage=quality==='garage',rival=quality==='rival';
@@ -334,6 +338,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       if(disposed)return;
       disposed=true;
       model.rallyDamage?.dispose();
+      model.driverRig?.dispose();
       power?.dispose();release?.();root.removeFromParent();
       root.traverse(node=>node.geometry?.dispose());
       materials.paint.map?.dispose();
@@ -348,6 +353,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
     }
   }
   finishes(model,car,colors,{onBeforeCompile,customProgramCacheKey});
+  if(glazing)model.driverRig=mountDriver(car,glazing);
   root.updateMatrixWorld(true);
   return model;
 }

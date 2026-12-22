@@ -76,3 +76,43 @@ test('Silver driver touches pedals and reaches the lever without moving the left
   p.dispose()
   root.traverse(o=>o.geometry?.dispose())
 })
+
+test('actual S15 drive rotates both grips, changes up and down and transfers the right foot',async()=>{
+  const {drivingCabin}=await import('../studio/p2/pilot-fit.js')
+  const {createDrive}=await import('../src/rally-drive.js')
+  const {Circuit}=await import('../src/circuit.js')
+  const {playgroundTracks}=await import('../src/playground.js')
+  const {VEHICLES}=await import('../src/game-catalog.js')
+  const {animateVehicle}=await import('../src/vehicle-pose.js')
+  const drive=createDrive(new Circuit(playgroundTracks().find(t=>t.id==='world-sahara')),VEHICLES.find(v=>v.model==='s15'))
+  const {root,body,cockpit:c}=buildCar('s15',{batch:false,service:false})
+  const rig=drivingCabin(c),{pilot,pedals,wheel,lever}=rig
+  body.add(rig.cabin)
+  body.scale.setScalar(.864)
+  const model={group:root,bodyRig:body,driverRig:rig}
+  const dt=1/120,point=(o,x=0,y=0,z=0)=>o.localToWorld(new Vector3(x,y,z))
+  const saw=new Set()
+  for(let i=0;i<850;i++){
+    drive.step(dt,i>405&&i<465?.8:0,'track','clear','normal',i>=465,1)
+    if(i%2)continue
+    const pose=drive.interpolated(1),box=pose.transmission
+    animateVehicle(model,pose,dt*2,true)
+    const grip=side=>point(pilot.joints['Grip_'+side])
+    assert.ok(grip('L').distanceTo(point(wheel,.134*c.scale))<.001)
+    if(Math.abs(wheel.rotation.z)>.25)saw.add('turn')
+    if(Math.abs(lever.rotation.x)>.15){
+      assert.ok(grip('R').distanceTo(point(lever,0,.122*c.scale))<.001)
+      saw.add(box.up?'up':'down')
+    }else if(box.shiftAge>.32)assert.ok(grip('R').distanceTo(point(wheel,-.134*c.scale))<.001)
+    for(const [side,label] of [['L','Embrague'],['R','Acelerador'],['R','Freno']]){
+      const pad=pedals.getObjectByName(label)
+      if(pad.rotation.x<.66)continue
+      const sole=point(pilot.joints['Foot_'+side],0,-.128,.13)
+      assert.ok(sole.distanceTo(point(pad))<.004,label+' '+i)
+      saw.add(label)
+    }
+  }
+  assert.deepEqual([...saw].sort(),['Acelerador','Embrague','Freno','down','turn','up'])
+  pilot.dispose()
+  root.traverse(o=>o.geometry?.dispose())
+})
