@@ -202,7 +202,7 @@ export function createHangarCrew(stage,shade){
   function release(){for(const a of crew)a.dispose();crew.length=0}
   function dress(car,s,scale){
     release()
-    const profile={paint:s.paint,accent:s.accent,foil:car.skin?.foil||s.rim||car.opt.rim,mechanic:true,simple:true}
+    const profile={paint:s.paint,accent:s.accent,foil:s.foil||car.skin?.foil||s.rim||car.opt.rim,mechanic:true,simple:true}
     const patches=[]
     for(const [x,z,yaw] of stations){
       const a=createCharacter(profile)

@@ -1,3 +1,4 @@
+import {teamUniform} from '../../src/team-liveries.js';
 // Standalone fitting study. Body-local metres, +Z towards the pedals.
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -6,8 +7,8 @@ import {createCharacter} from '../../src/team-character.js'
 
 const lean=.31,thigh=1.47,shin=.759,sole=.98,scale=.594
 const v=(...args)=>new T.Vector3(...args)
-export function seatedPilot(c,simple=false){
-  const pilot=createCharacter({simple,paint:'#f46519',accent:'#f6ae22',foil:'#fff7ed',trophy:false})
+export function seatedPilot(c,simple=false,uniform=teamUniform()){
+  const pilot=createCharacter({...uniform,simple,trophy:false})
   const {root,joints:j,skeleton}=pilot,k=c.scale
   skeleton.pose()
   root.scale.setScalar(scale*k)
@@ -141,10 +142,10 @@ function footMotion(pilot){
 
 // A single visual consumer for the race pose and the fitting viewer.
 // Angles refer to the unscaled body. The simulation owns shift timing.
-export function drivingCabin(layout,{simple=false,controls,exterior=false}={}){
+export function drivingCabin(layout,{simple=false,controls,exterior=false,uniform}={}){
   const k=layout.scale,c={...layout,steeringWheel:[...layout.steeringWheel]}
   if(!c.bespoke)c.steeringWheel[2]-=.045*k
-  const pilot=seatedPilot(c,simple),cabin=new T.Group()
+  const pilot=seatedPilot(c,simple,uniform),cabin=new T.Group()
   const pedals=exterior||controls?{press:footMotion(pilot)}:pedalBox(pilot,c)
   // The footwell is opaque in exterior cameras. Its actuators still drive the feet.
   if(!exterior&&!controls)cabin.add(pedals)
