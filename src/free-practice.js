@@ -99,12 +99,14 @@ function shot(v){
 function scene(t){
   if(t.savedEditor)return '';
   if(t.pro?.pocket)return `<img class="free-scene" src="${base}pocket/${esc(t.pro.pocket.slug)}.webp" alt="" loading="lazy">`;
-  const src=['sahara-macizo','sahara-palmeral','sahara-cumbre'].includes(t.id)?'world-sahara':t.id;
-  return `<img class="free-scene" src="${base}courses/${esc(src)}.webp" alt="" loading="lazy">`;
+  // Crop the desert captures above the player car. Atlas uses the ridge at the horizon.
+  const focus={'sahara-palmeral':20,'sahara-macizo':32,'sahara-cumbre':0}[t.id];
+  const file=focus===undefined?esc(t.id)+'.webp':(t.id==='sahara-cumbre'?'sahara-macizo':t.id)+'.jpg';
+  return `<img class="free-scene" src="${base}courses/${file}" alt="" loading="lazy"${focus===undefined?'':' style="--focus:'+focus+'%"'}>`;
 }
 const badge=place=>place.badge?`<img class="free-badge" src="${base}locations/${place.badge}.svg" alt="">`:clubIcon('map-pin');
-function ribbon(action,label,value,art,detail){
-  return `<button type="button" class="free-ribbon" data-practice="${action}"><i class="free-thumb">${art}</i><span><small>${esc(label)}</small><strong>${esc(value)}</strong></span><b>${esc(detail)}</b>${arrow}</button>`;
+function ribbon(action,label,value,art,detail,background=''){
+  return `<button type="button" class="free-ribbon" data-practice="${action}">${background}<i class="free-thumb">${art}</i><span><small>${esc(label)}</small><strong>${esc(value)}</strong></span><b>${esc(detail)}</b>${arrow}</button>`;
 }
 const previews=new WeakMap();
 function preview(t){
@@ -125,7 +127,7 @@ function grid(menu,ready,history){
       <img class="free-car" src="${esc(workshopThumb(v.id))}" alt="">${posterBand(v,null)}${racePosterInfo(track)}
     </div>
     ${ribbon('category',m.name+' · '+garageClassLabel(garageClass(v)),v.modelName,shot(v),scoreLabel(garageScore(null,v)))}
-    ${ribbon('location',place.name+' · '+(track.pointToPoint?'Tramo':'Circuito cerrado'),shortTitle(track),scene(track),preview(track).length+' km')}
+    ${ribbon('location',place.name+' · '+(track.pointToPoint?'Tramo':'Circuito cerrado'),shortTitle(track),badge(place),preview(track).length+' km',scene(track))}
     <button class="pilot-launch" type="button" data-practice="start" ${ready?'':'disabled'}>${ready?'Entrenar':'Preparando…'} ${clubIcon('arrow-right')}</button>
     ${practiceResults(track,history)}
     <p>Todos los coches disponibles · Sin coste ni premios</p>`;

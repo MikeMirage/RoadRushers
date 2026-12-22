@@ -64,7 +64,7 @@
 .free-scene,.free-cover:after,.free-options button:has(.free-scene):before{
  position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none
 }
-.free-cover .free-scene{object-position:center 30%;mask-image:linear-gradient(#000 4%,#0006 43%,transparent 73%)}
+.free-pit .free-scene{object-position:center var(--focus,43%)}
 .free-cover:after,.free-options button:has(.free-scene):before{
  content:"";z-index:-1;background:linear-gradient(155deg,#051026b0,transparent 39%),linear-gradient(0deg,#0c101c 1%,#0d132364 52%,#0b142c33)
 }
@@ -79,8 +79,16 @@
 }
 #playground-hub .free-ribbon{gap:8px;padding:7px 10px 7px 6px}
 .free-thumb{display:block;width:24%;height:54px;position:relative;overflow:hidden;border-radius:4px;background:#081729}
-.free-thumb .free-car,.free-thumb .free-scene{position:static;width:100%;height:100%;object-fit:cover}
+.free-thumb .free-car{position:static;width:100%;height:100%;object-fit:cover}
 .free-thumb .free-car{object-fit:contain;background:linear-gradient(145deg,#345477,#101929)}
+#playground-hub .free-ribbon[data-practice=location]{
+ position:relative;overflow:hidden;isolation:isolate;text-shadow:0 1px 4px #000
+}
+.free-ribbon[data-practice=location]::before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#07122536,#06122ad9 29%,#07142aaa 63%,#030f22dc)
+}
+.free-ribbon[data-practice=location] .free-thumb{display:grid;place-items:center;background:none}
+.free-ribbon .free-thumb :is(.free-badge,.club-icon){width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 3px #000b)}
 .free-ribbon b{font:italic 800 clamp(14px,4vw,19px)/1 'Barlow Condensed',sans-serif;color:#b9eaff;white-space:nowrap}
 .free-ribbon>.club-icon{width:13px;flex:none}
 .free-ribbon span small{font-size:clamp(10px,2.8vw,12px);overflow-wrap:anywhere}
@@ -136,7 +144,7 @@
 .free-cover .poster-brand{position:static;flex:none;width:clamp(46px,14vw,72px);aspect-ratio:2.12;background:url('../studio/identity/PRL-Nieve.svg') center/contain no-repeat;filter:drop-shadow(0 1px 3px #020514)}
 #playground-hub .free-pit .free-cover h1{top:4%;left:4%;margin:0;font-size:clamp(20px,5.9vw,29px);line-height:1}
 .free-cover:has(.poster-route):after{
- background:linear-gradient(105deg,#071227dc,#07122733 75%),linear-gradient(#030918a6,#10223c44 26%,#122743a3 57%,#0a1427 86%)
+ background:linear-gradient(100deg,#030b1bab,transparent 58%),linear-gradient(#030918b8,transparent 27%,#06112518 53%,#061125c9 82%)
 }
 .poster-route{position:absolute;inset:18% auto 24% 0;width:45%;color:white;pointer-events:none;filter:drop-shadow(0 2px 2px #000e) drop-shadow(0 0 7px #00418399)}
 .poster-route svg{width:100%;height:100%;display:block}
