@@ -126,6 +126,9 @@ class RaceDrive extends DriveModel {
     if(wear.severity>0&&this.wear?.severity!==wear.severity)
       this.impaired=impairedVehicle(this.vehicle,wear.severity);
     this.wear=wear;
+    // Keep contact coordinates in the simulation frame, independent of
+    // interpolation and camera. Rally scenery has its own persistent event.
+    this.bodyStrike=hit;
   }
   drivingSurface(id){
     const g=this.road.forest,terrain=g?.branch?g.surface:id;
@@ -203,6 +206,7 @@ class RaceDrive extends DriveModel {
     this.stopHold=0;this.reversing=false;
     this.slideTime=this.burst=this.cooldown=0;
     this.contactPulse=null;this.pulseCooldown=0;this.contactSlip=0;
+    this.bodyStrike=null;
     this.reviveLeft=0;this.reviveEndsNow=false;
     if(this.reviveOverlaps){
       for(const other of this.reviveOverlaps)other.reviveOverlaps.delete(this);
@@ -267,6 +271,7 @@ class RaceDrive extends DriveModel {
     if(this.respawned){
       this.wear=wear;this.impaired=impaired;
     }else if(this.edgeHitId!==hitId){
+      // resolveEdgeContact already applies the rebound and the suspension kick.
       const along=this.edgeNormalX*Math.sin(this.heading)+this.edgeNormalZ*Math.cos(this.heading);
       const reach=Math.sign(along)*(original.handling?.wheelbase??2.1)*.5*Math.min(1,Math.abs(along)*4);
       this.applyImpact({x:this.x+.8*this.edgeNormalX+reach*Math.sin(this.heading),
@@ -289,6 +294,7 @@ class RaceDrive extends DriveModel {
     pose.respawned=pose.recovering=this.respawned;
     pose.reviveLeft=this.reviveLeft;
     pose.reviveHidden=reviveHidden(this.reviveLeft);
+    pose.bodyStrike=this.bodyStrike;
     pose.contactPulse=this.contactPulse;
     pose.wear=this.wear;
     pose.damageTravel=this.distance;

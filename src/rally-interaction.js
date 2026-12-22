@@ -298,9 +298,14 @@ export class RallyInteraction {
     dt=Math.min(.14,dt);
     for(const fall of this.falls)if(!fall.item.felled)this.contact(fall.item,fall.drive);
     this.falls.length=0;
-    if(drive.rockStrike&&drive.rockStrike!==this.lastStrike){
-      this.damage?.hit({...drive.rockStrike,drive});
-      this.lastStrike=drive.rockStrike;
+    const rock=drive.rockStrike;
+    const strike=rock&&rock!==this.lastRock?rock:
+      drive.bodyStrike!==this.lastBody?drive.bodyStrike:null;
+    this.lastBody=drive.bodyStrike;
+    this.lastRock=rock;
+    if(strike&&strike!==this.lastStrike){
+      this.damage?.hit({...strike,drive});
+      this.lastStrike=strike;
       this.onDamage?.();
     }
     const {x,z,heading}=drive;
@@ -345,7 +350,7 @@ export class RallyInteraction {
     this.unregister.reset();this.falls.length=0;
     if(this.lastStrike||this.moved.size)this.onDamage?.();
     this.splash?.dispose();this.splash=null;
-    this.lastStrike=null;this.damage?.reset();this.last=null;
+    this.lastBody=this.lastRock=this.lastStrike=null;this.damage?.reset();this.last=null;
     this.leaves?.dispose();this.leaves=null;
     for(const [item,rest] of this.moved){
       item.prop.pieces.forEach((piece,i)=>setPiece(piece,rest[i]));
