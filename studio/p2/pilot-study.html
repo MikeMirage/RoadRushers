@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silver S15 · Prueba de piloto</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8fafc;background:#111720;font:15px system-ui;display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer{padding:16px 4vw}header{font-weight:750;letter-spacing:.04em}
+small{color:#ffcb54}canvas{width:100%;height:100%;display:block;touch-action:none}
+nav,label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button{color:inherit;background:#253041;border:none;border-radius:8px;padding:12px;font:inherit;font-weight:650;cursor:pointer}
+button[aria-pressed=true]{color:#111720;background:#ffc04a}label{margin-top:14px}input{flex:1;accent-color:#ffc04a}
+</style>
+<header><small>PRL　/　ESTUDIO</small>　 Silver S15</header>
+<canvas></canvas>
+<footer><nav></nav><label>Opacidad de las lunas <input type="range" min="0" max="100" value="34"><output>34 %</output></label></footer>
+<script type="module">
+import * as T from 'three'
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {pilotStudy} from './pilot-study.js'
+const canvas=document.querySelector('canvas'),slider=document.querySelector('input')
+const r=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
+r.setPixelRatio(Math.min(2,devicePixelRatio))
+r.toneMapping=T.ACESFilmicToneMapping
+r.toneMappingExposure=.85
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(28,1,.02,60)
+scene.background=new T.Color(0x28344a)
+scene.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture
+scene.environmentIntensity=.58
+scene.add(new T.HemisphereLight(0xfffaff,0x9488ac,.82))
+for(const pos of [[4,7,3],[-3,4,-3]]){
+  const light=new T.DirectionalLight(0xfff4ef,1.32)
+  light.position.set(...pos)
+  scene.add(light)
+}
+const {car,cabin,panes}=pilotStudy()
+scene.add(car.root)
+const controls=new OrbitControls(camera,canvas)
+const draw=()=>r.render(scene,camera)
+controls.addEventListener('change',draw)
+const views=[
+  ['Postura',[2.55,1.08,-.26],[.32,.851,-.205]],
+  ['Interior',[2.2,1.91,1.53],[.08,.88,-.17]],
+  ['Perfil',[2.84,1.1,.07],[.28,1.04,-.22]],
+  ['Frontal',[.92,1.19,2.88],[.12,1.05,-.13]],
+  ['Exterior',[5.75,2.42,5.86],[0,.77,0]]
+]
+let index=0
+function show(i){
+  index=i
+  car.body.children.forEach(o=>o.visible=o===cabin||i>=2)
+  car.root.children.forEach(o=>o.visible=o===car.body||i>=2)
+  slider.disabled=i<2
+  document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+  controls.target.fromArray(views[i][2])
+  camera.position.fromArray(views[i][1]).sub(controls.target).multiplyScalar(Math.max(1,1.38/camera.aspect)).add(controls.target)
+  controls.update()
+  draw()
+}
+views.forEach(([label],i)=>{
+  const button=document.createElement('button')
+  button.textContent=label
+  button.onclick=()=>show(i)
+  document.querySelector('nav').append(button)
+})
+slider.oninput=()=>{
+  panes.forEach(o=>o.material.opacity=slider.value/100)
+  document.querySelector('output').value=slider.value+' %'
+  draw()
+}
+slider.oninput()
+new ResizeObserver(()=>{
+  r.setSize(canvas.clientWidth,canvas.clientHeight,false)
+  camera.aspect=canvas.clientWidth/canvas.clientHeight
+  camera.updateProjectionMatrix()
+  show(index)
+}).observe(canvas)
+</script></html>
