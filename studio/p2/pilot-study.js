@@ -82,6 +82,20 @@ export function openControls(car){
   return {wheel,lever,stock,layout}
 }
 
+// Legacy workshop presets include .85 even when only the paint changed.
+// The five explicit glass choices are .2, .4, .6, .8 and 1.
+export function driverGlazing(glass,open,{glass:tint,glassOpacity}={}){
+  if(!glass)return
+  glass.color.set(!tint||tint==='#567681'||tint==='#91a0b7'?'#6885a6':tint)
+  glass.opacity=Number.isFinite(glassOpacity)&&glassOpacity!==.85?
+    Math.max(.2,Math.min(1,glassOpacity)):(open?.23:.36)
+  const transparent=glass.opacity<1
+  if(glass.transparent!==transparent)glass.needsUpdate=true
+  glass.transparent=transparent
+  glass.depthWrite=!transparent
+  glass.forceSinglePass=true
+}
+
 export function prepareDriver(car,forFilm=false){
   const {body,materials}=car,layout=car.opt.id==='s15'?null:car.cockpit
   const open=car.cockpit.bespoke,rs=car.opt.id==='c992'
@@ -149,10 +163,12 @@ export function prepareDriver(car,forFilm=false){
       if(base===materials.Esmalte)paint.push(o.material)
     }
     if(['Ventanilla','Parabrisas','Luneta','Parabrisas interior','Cristal interior'].includes(name)&&base===materials.Cristal){
-      o.material=glass??=o.material.clone()
-      o.material.transparent=true;o.material.depthWrite=false;o.material.forceSinglePass=true
-      o.material.color.setHex(0x6885a6)
-      o.material.roughness=.17;o.material.opacity=open?.23:.36
+      if(!glass){
+        glass=o.material.clone()
+        glass.roughness=.17
+        driverGlazing(glass,open)
+      }
+      o.material=glass
       panes.push(o)
     }
   })

@@ -1,4 +1,4 @@
-import {prepareDriver,driverController} from '../studio/p2/pilot-study.js';
+import {prepareDriver,driverController,driverGlazing} from '../studio/p2/pilot-study.js';
 import {visorSettings} from '../studio/p2/windscreen.js';
 import { setStopPower } from '../studio/p2/cars.js';
 import * as T from 'three';
@@ -216,6 +216,7 @@ function finishes(model,car,colors,basePaint) {
   model.setCustomization=patch=>{
     const {texture,...values}=patch;
     Object.assign(cfg,values);
+    driverGlazing(model.driverGlass,car.cockpit?.bespoke,cfg);
     if(car.art){
       Object.assign(model.group.userData.customization,cfg);
       return;

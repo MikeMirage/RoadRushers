@@ -134,3 +134,23 @@ test('one profile choice refreshes Cine and leaves the crew and saved team untou
     else delete globalThis.localStorage
   }
 })
+
+test('driver glass respects workshop tint and every opacity, including a return to factory',async()=>{
+  const {driverGlazing}=await import('../studio/p2/pilot-study.js')
+  const {MeshStandardMaterial}=await import('three')
+  const pane=new MeshStandardMaterial()
+  for(const open of [false,true]){
+    for(const glassOpacity of [.2,.4,.6,.8,1]){
+      driverGlazing(pane,open,{glass:'#963bca',glassOpacity})
+      assert.equal(pane.color.getHexString(),'963bca')
+      assert.equal(pane.opacity,glassOpacity)
+      assert.equal(pane.transparent,glassOpacity<1)
+      assert.equal(pane.depthWrite,glassOpacity===1)
+    }
+    driverGlazing(pane,open,{glassOpacity:.85,glass:'#91a0b7'})
+    assert.equal(pane.opacity,open?.23:.36)
+    assert.equal(pane.color.getHexString(),'6885a6')
+    assert.ok(pane.transparent&&!pane.depthWrite)
+  }
+  pane.dispose()
+})

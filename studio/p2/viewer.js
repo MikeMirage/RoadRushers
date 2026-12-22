@@ -1,5 +1,7 @@
 import {teamUniform} from '../../src/team-liveries.js';
-import {prepareDriver,driverController} from './pilot-study.js'
+import {catalogSlot,slotKeys} from '../../src/catalog-slot.js'
+import {loadCustomization} from '../../src/vehicle-customization.js'
+import {prepareDriver,driverController,driverGlazing} from './pilot-study.js'
 import {modelStrip} from './model-strip.js'
 import {AutoBox} from './gearbox.js'
 import {CarFilm,bindFilm} from './cinema.js'
@@ -454,6 +456,8 @@ function start(){
     revTime=gas=0
     let prepared
     car=customCar(id,kit,{prepareCabin:model=>{prepared=prepareDriver(model,true)}})
+    const slot=slotKeys.find(key=>catalogSlot(key).model===id)
+    if(slot)driverGlazing(prepared.glass,car.cockpit?.bespoke,loadCustomization({id:slot}))
     car.driverRig=driverController(car,prepared)
     scene.add(car.root);studio.bind(car)
     const baseline={...defaultState(car),...palette(id,kit)}
