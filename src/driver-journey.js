@@ -1,5 +1,6 @@
+import {requiredRank} from './pilot-license.js';
 import { VEHICLES } from './game-catalog.js';
-import { LEAGUES, licenseTier, LICENSES } from './league.js';
+import { LEAGUES } from './league.js';
 import { trophyPrize,calendarFor } from './club-calendar.js';
 import { parts,partOffer } from './car-progression.js';
 import { routeStage,weekRace,lapLabel,shortTracks } from './first-week.js';
@@ -11,6 +12,8 @@ import {rivalPilots} from './rival-identity.js';
 const model=id=>VEHICLES.find(c=>c.id===id);
 export function modelName(id){return model(id)?.name||'Coche sorpresa';}
 export const currentLevel=s=>LEAGUES.filter(l=>s.opened.includes(l.id)).at(-1)||LEAGUES[0];
+// Recommend finishing the current trophy without restricting which races can be entered.
+export const suggestedLeague=s=>LEAGUES.find(l=>s.opened.includes(l.id)&&(s.mastery[l.id]||0)<l.masteryCap)||currentLevel(s);
 // A driver's league follows them to the finish. AI difficulty is race-specific.
 export function pilotLeague(state,{isPlayer,name}){
   if(isPlayer)return state?.opened?.length?currentLevel(state):null;
@@ -57,7 +60,7 @@ export function trophyDue(s){
 // Recommendations are a read-only projection. They never choose a paid entry,
 // replace a selected car, or open the next league by themselves.
 export function nextDrive(league,journey={}) {
-  const s=league.state,level=currentLevel(s),next=LEAGUES[level.index+1];
+  const s=league.state,level=suggestedLeague(s),next=LEAGUES.find(l=>!s.opened.includes(l.id));
   const points=s.mastery[level.id]||0, trophy=trophyPrize(s,level);
   const destination=next?'Liga '+next.name:'Trofeo Mundial';
   const target=s.welcome&&league.available(s.focus)?collectionTarget(s,s.focus):null;
@@ -98,17 +101,11 @@ export function nextDrive(league,journey={}) {
   // The rally starter is already eligible for Club. Older profiles still
   // have the original free Borough contract before their first duel.
   const firstCar=!s.welcome&&s.owned.length<3;
-  const canRace=s.owned.some(id=>next&&eligibleScore(s,model(id),next.category));
-  const needsCar=!s.welcome&&next&&(s.owned.length<next.owned||!canRace);
-  const cupId=next?.tier===2?'sport':'club';
-  if(!firstCar&&next&&points>0&&licenseTier(s)<next.tier){
-    const cup=league.event(cupId);
-    if(!s.cups[cupId]?.podium)return event(cup,'Termina entre los tres primeros para aspirar a la licencia '+LICENSES[next.tier]+'.');
-  }
-  if(firstCar||(needsCar&&points>=level.masteryCap)){
+  const canRace=s.owned.some(id=>eligibleScore(s,model(id),level.category));
+  if(firstCar||(!s.welcome&&!canRace)){
     const choices=VEHICLES.filter(v=>!league.owns(v.id)&&league.available(v.id))
       .sort((a,b)=>{
-        const score=v=>(!canRace&&next&&eligibleScore(s,v,next.category)?-1000:0)
+        const score=v=>(!canRace&&eligibleScore(s,v,level.category)?-1000:0)
           +(s.focus===v.id?-100:0)+acquisition(v.id).cards-(s.cards[v.id]||0);
         return score(a)-score(b);
       });
@@ -119,11 +116,11 @@ export function nextDrive(league,journey={}) {
       const steps=Math.ceil(Math.max(1,need-count-welcome)/FINISH_CARDS);
       const select=s.focus!==id;
       return {...board,kind:select?'target':'collect',ref:id,car:id,title:modelName(id),
-        badge:firstCar?'Gana tu primer coche':'Colección · '+s.owned.length+' / '+next.owned,
+        badge:firstCar?'Gana tu primer coche':'Coche para '+level.name,
         why:select?'Elige este coche como objetivo para conseguir sus cartas al competir.':
           'Termina '+steps+(steps===1?' carrera gratis':' carreras gratis')+' para completar sus cartas. Basta con llegar a meta.',
         count,need,reward:'+'+(FINISH_CARDS+welcome)+' cartas al terminar',action:select?'Ver coche':'Correr gratis',
-        then:firstCar?'Tu primer duelo en Club':'Rumbo a '+destination};
+        then:firstCar?'Tu primer duelo en Club':'Duelo en '+level.name};
     }
   }
   // Keep Club races and recovery visible while the starter is being upgraded.
@@ -146,11 +143,10 @@ export function nextDrive(league,journey={}) {
     return quick((missing===1?'Te falta ':'Te faltan ')+missing+' CR para volver a '+level.name+'.','Recupera la entrada');
   }
   const capped=points>=level.masteryCap;
-  const xp=next&&licenseTier(s)<next.tier?[0,240,850][next.tier]-s.xp:0;
+  const license=next&&requiredRank('duel-'+next.id);
   const left=level.masteryCap-points;
   const why=capped&&!next?'Has dominado las nueve ligas. Sigue corriendo para ampliar el garaje.':
-    capped?(xp>0?'Te faltan '+xp+' XP para la licencia '+LICENSES[next.tier]+'.':
-    'Dominio completo. Amplía tu garaje para abrir '+destination+'.'):
+    capped?'Te faltan '+(license.xp-s.xp)+' XP para '+license.title+'.':
     left<=DUEL_MASTERY.finish?'Termina un duelo para completar el dominio de '+level.name+'.':
     'Suma '+Math.min(left,DUEL_MASTERY.win)+' de dominio al ganar y '+DUEL_MASTERY.finish+' aunque pierdas.';
   const loaner=league.event('duel-'+level.id)?.loaner;

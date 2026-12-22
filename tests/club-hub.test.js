@@ -52,13 +52,15 @@ test('garage shows all models once in collapsible sections without filter tabs',
   league.unlock('borough');
   assert.ok(!clubOverview(league).available.some(v=>v.id==='borough'));
 });
-test('route and cup distinguish the two license goals from the one-time card award',()=>{
+test('licence and cup distinguish progress from the one-time card award',()=>{
   const league=fresh();
   league.state.name='<img onerror=alert()>';
   const route=renderLeague({league,page:'profile'});
-  assert.match(route,/0 \/ 240 XP/);
-  assert.match(route,/Sube al podio/);
-  assert.equal((route.match(/data-pit-road=/g)||[]).length,LEAGUES.length);
+  assert.match(route,/data-league-page="license"/);
+  const ladder=renderLeague({league,page:'license'});
+  assert.match(ladder,/0 \/ 100 XP/);
+  assert.doesNotMatch(ladder,/Sube al podio|Ruta de ligas/);
+  assert.equal((ladder.match(/data-lic-id="duel-/g)||[]).length,LEAGUES.length);
   assert.match(route,/&lt;img/);
   assert.doesNotMatch(route,/<img onerror/);
   const cup=()=>copy(renderLeague({league,selection:'club'}));

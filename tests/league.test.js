@@ -38,7 +38,7 @@ test('no rewards for practice, custom tracks, extra laps or incomplete evidence'
  const l=new League(store()),a=l.begin('quick','coda');assert.equal(l.settle(a.id,{complete:true,lapTimes:[NaN]}),null);assert.equal(l.settle(a.id,{complete:false,lapTimes:[30]}),null);assert.equal(l.settle(a.id,{complete:true,lapTimes:[30,30]}),null);
 });
 test('tournament pays final only, entrants can lose and incomplete standings are rejected',()=>{
- const l=new League(store());finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));assert.equal(l.state.credits,600);
+ const l=new League(store());l.transaction(s=>{s.xp=100;});finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));assert.equal(l.state.credits,600);
  let a=l.begin('club-open','coda');assert.equal(l.state.credits,300);assert.throws(()=>l.settle(a.id,{complete:true,lapTimes:[30],position:4,racers:[]}));
  assert.equal(finish(l,a,4).credits,0);assert.equal(finish(l,l.begin('club-open','coda'),4).credits,0);
  const r=finish(l,l.begin('club-open','coda'),4);assert.equal(r.rank,4);assert.equal(r.net,-300);assert.equal(l.state.credits,300);assert.equal(l.state.run,null);
@@ -47,9 +47,9 @@ test('licenses grant bridge contracts, not automatic ownership, and never duplic
  const l=new League(store());const r=cup(l,'club','coda');assert.equal(r.contract,'apex');assert.equal(l.state.cards.apex,acquisition('apex').cards);assert(!l.owns('apex'));assert.equal(licenseTier(l.state),1);
  l.unlock('apex');assert(l.owns('apex'));assert.equal(cup(l,'club','coda').contract,null);
 });
-test('league access requires collection AND mastery; level costs/caps are real and immutable',()=>{
+test('league access requires the XP milestone; level costs/caps are real and immutable',()=>{
  const l=new League(store());assert.throws(()=>l.begin('duel-forest','coda'));
- l.transaction(s=>{s.owned.push('borough','kafer');s.mastery.club=40;s.cards.coda=8;});assert(l.state.opened.includes('forest'));
+ l.transaction(s=>{s.xp=400;s.cards.coda=8;});assert(l.state.opened.includes('forest'));
  l.upgrade('coda');assert.equal(l.level('coda'),2);assert.equal(l.state.credits,400);assert.equal(l.state.cards.coda,0);assert.throws(()=>l.upgrade('coda'));
  const v=VEHICLES[0],original=JSON.stringify(v),n5=upgradedVehicle(v,5,2);assert.equal(n5.economyLevel,2);assert.equal(n5.speed,v.speed);assert(n5.handling.engineForce>v.handling.engineForce);assert.equal(JSON.stringify(v),original);
  assert.equal(l.begin('duel-forest','coda').level,2);
@@ -59,7 +59,8 @@ test('duplicates beyond all remaining parts redirect within band; all-max reserv
 });
 test('v1 active tournament preserves old prizes and source snapshot through migration',()=>{
  const st=store(),old=new Legacy(st);old.begin('club-open','coda');const original=st.getItem('prl.league.v1');const l=new League(st);assert(l.state.run.legacyRules);
- finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));for(let i=0;i<3;i++)finish(l,l.begin('club-open','coda'),4);
+ finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));
+ for(let i=0;i<3;i++)finish(l,l.begin('club-open','coda'),4);
  assert.equal(l.state.credits,990);assert.equal(l.state.run,null);assert.equal(st.getItem('prl.league.v1'),original);assert.equal(new League(st).state.credits,990);
 });
 test('stale tab cannot overwrite newer rewards; corrupt snapshot remains intact',()=>{
@@ -98,10 +99,11 @@ test('upgrade changes real race handling and record signatures, including starte
  assert.notEqual(resultContext({...settings,vehicle:factory},circuit).key,resultContext({...settings,vehicle:level2},circuit).key);
 });
 test('free recovery remains available during a paid event without losing or repaying entry',()=>{
- const l=new League(store());finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));l.begin('club-open','coda');const wallet=l.state.credits;quick(l);assert.equal(l.state.run.eventId,'club-open');assert.equal(l.state.credits,wallet+140);l.begin('club-open','coda');assert.equal(l.state.credits,wallet+140);
+ const l=new League(store());l.transaction(s=>{s.xp=100;});finish(l,l.begin('club-open','coda'));finish(l,l.begin('club-open','coda'));l.begin('club-open','coda');const wallet=l.state.credits;quick(l);assert.equal(l.state.run.eventId,'club-open');assert.equal(l.state.credits,wallet+140);l.begin('club-open','coda');assert.equal(l.state.credits,wallet+140);
 });
 test('a timed lap can be interrupted, finished or retried without replacing a paid tournament',()=>{
  const db=store(),l=new League(db);
+ l.transaction(s=>{s.xp=100;});
  for(let i=0;i<3;i++)finish(l,l.begin('club-open','coda'));
  const saved=structuredClone(l.state.run),wallet=l.state.credits;
  assert.equal(saved.entryPaid,300);
@@ -163,6 +165,8 @@ test('free cup completion XP is awarded once per cup, with full CR, cards and po
 });
 test('competition lists present a single category for each event, with finals priced before qualification',()=>{
  const league=new League(store());
+ assert.match(renderLeague({league,selection:'club-open'}),/Aficionado 2 · 100 XP/);
+ league.transaction(s=>{s.xp=100;});
  const events=renderLeague({league,page:'events'}),timed=renderLeague({league,page:'chrono'});
  for(const e of EVENTS.filter(e=>e.kind!=='duel')){
   const key='data-league-event="'+e.id+'"';

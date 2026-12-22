@@ -1,3 +1,4 @@
+import {requiredRank} from './pilot-license.js';
 import {seasonProgress} from './season.js';
 import {weekRace} from './first-week.js';
 import {driverRank,rankIcon} from './driver-rank.js';
@@ -10,8 +11,8 @@ import {garageIcon} from './garage-icons.js';
 import {emblem} from './club-motion.js';
 import {renderWeekRoute} from './week-route-ui.js';
 import {awardName,modelName,driverPlan,starterMotor} from './driver-journey.js';
-import {LEAGUES,LICENSES,licenseTier,duelTrack} from './league.js';
-import {eligibleScore,rangeLabel,garageScore} from './vehicle-regulations.js';
+import {LEAGUES,duelTrack} from './league.js';
+import {garageScore} from './vehicle-regulations.js';
 import {scoreLabel} from './car-progression.js';
 import {trophyPrize} from './club-calendar.js';
 import {VEHICLES} from './game-catalog.js';
@@ -32,11 +33,8 @@ const launch=(label,attrs)=>`<button type="button" class="pilot-launch" ${attrs}
 export function routeSummary(league,m){
   const s=league.state;
   if(!m.next)return 'Última liga · '+m.points+' / '+m.level.masteryCap+' de dominio';
-  if(s.welcome)return [m.points+' / '+m.next.previousMastery+' dominio',
-    licenseTier(s)<m.next.tier?'Licencia '+LICENSES[m.next.tier]:''].filter(Boolean).join(' · ');
-  const qualifies=s.owned.some(id=>eligibleScore(s,VEHICLES.find(c=>c.id===id),m.next.category));
-  return [s.owned.length+' / '+m.next.owned+' coches',m.points+' / '+m.next.previousMastery+' dominio',
-    licenseTier(s)<m.next.tier?'Licencia '+LICENSES[m.next.tier]:'',!qualifies?'Coche '+rangeLabel(m.next.category):''].filter(Boolean).join(' · ');
+  const license=requiredRank('duel-'+m.next.id);
+  return license.title+' · Faltan '+Math.max(0,license.xp-s.xp)+' XP';
 }
 
 export function motorCard(league,{primary=false,showMeter=true}={}){
@@ -77,7 +75,7 @@ function milestone(league,m){
   }
   if(m.second)return `<div class="pilot-next">${leagueCrest(level)}<div>${badge('Colección')}<strong>Tu segundo coche</strong><small>Se usarán ${m.target.need} cartas de ${esc(m.title)}. Conservas tus CR.</small></div></div>`;
   if(m.kind==='school')return `<div class="pilot-next">${car('borough')}<div>${badge('Primer objetivo')}<strong>Gana el ${esc(modelName('borough'))}</strong><small>Termina 3 carreras en cualquier puesto.</small></div></div>`;
-  if(m.kind==='collect')return `<div class="pilot-next">${emblem('cup',52)}<div>${badge('A continuación')}<strong>${esc(m.then)}</strong><small>${m.level.index?'Suma coches para ascender.':'Compite contra un rival y gana dominio.'}</small></div></div>`;
+  if(m.kind==='collect')return `<div class="pilot-next">${emblem('cup',52)}<div>${badge('A continuación')}<strong>${esc(m.then)}</strong><small>${m.level.index?'Suma XP para ascender.':'Compite contra un rival y gana dominio.'}</small></div></div>`;
   if(m.kind==='unlock'||m.kind==='target')return `<div class="pilot-next">${car(m.car)}<div>${badge(m.then||'En tu garaje')}<strong>${m.kind==='unlock'?'Listo para conducir':m.kind==='target'?'Consigue sus cartas':modelName(m.car)}</strong><small>${'Recoge tus premios en el garaje.'}</small></div></div>`;
   if(m.kind==='duel'&&!trophy.claimed)return `<div class="pilot-next">${trophy.gift?car(trophy.gift):emblem('cup',56)}<div>${badge(m.then)}<strong>${awardName(trophy)}</strong><small>Premio de la liga ${level.name}</small></div></div>`;
   return `<div class="pilot-next">${emblem('cup',54)}<div>${badge(next?'Próxima liga':'Tu trayectoria')}<strong>${m.destination}</strong><small>${routeSummary(league,m)}</small></div></div>`;
@@ -86,10 +84,10 @@ function milestone(league,m){
 export function driverHeader(league,{wallet}={}){
   const s=league.state,{invitation,canClaim}=league.calendar();
   const hasInvitation=s.validFinishes>0&&!invitation.completed;
-  const tier=licenseTier(s),{rank,next,progress}=driverRank(s.xp);
+  const {rank,next,progress}=driverRank(s.xp);
   return `<header class="journey-header driver-strip">
       <button type="button" class="driver-pass" data-open-driver data-league-page="profile"
-        aria-label="Perfil de ${esc(s.name)}. ${rank.title}. Licencia ${LICENSES[tier]}, ${s.xp} XP. Ver progreso">
+        aria-label="Perfil de ${esc(s.name)}. Licencia ${rank.title}, ${s.xp} XP. Ver progreso">
         <span data-current-team>${teamMark()}</span>
         ${rankIcon(rank)}
         <span class="prl-id" style="--metal:${rank.tint}"><b>${esc(s.name)}</b><small>${rank.title}</small>
@@ -187,6 +185,7 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
       ${renderWeekRoute(m.week)}
       ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">'+(s.welcome.paid?'Retomar Club Open · '+esc(s.welcome.step.at(-1))+'/3 · Pagado':'Volver al Club Open de rally')+'</button></nav>':''}
       ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
+      <button type="button" class="license-link" data-league-page="license">Licencia de piloto ${clubIcon('caret-right')}</button>
       <nav class="pad-links" aria-label="Más pruebas"><button data-league-page="home">Duelos</button><button data-league-page="chrono">Cronos</button><button data-league-quick>Carrera gratis</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}
       ${flat?'<small class="pilot-hint">Vista 2D</small>':''}
@@ -288,7 +287,7 @@ export function clubPass(league){
       <div class="route-map">${meter('Dominio',points,cap)}
         <div class="route-steps">${[0,cap/2,cap].map((n,i)=>`<span class="${points>=n?'reached':''}">${['Debut',n+' puntos',n+' puntos'][i]}</span>`).join('')}</div>
         <p>${esc(prize)} · ${remaining>0?distance+' para el trofeo':'Trofeo alcanzado'}</p>
-        <p>${s.opened.includes(next.id)?'Liga Bosque abierta':'Para abrir Bosque · '+next.previousMastery+(s.welcome?' de dominio.':' puntos, '+next.owned+' coches y uno de '+rangeLabel(next.category)+'.')}</p>
+        <p>${s.opened.includes(next.id)?'Liga Bosque abierta':'Bosque · '+requiredRank('duel-'+next.id).title+' · '+requiredRank('duel-'+next.id).xp+' XP'}</p>
       </div>
       <div class="club-terms"><b>Entrada por duelo · ${cost} CR</b>
         <p>${esc(name)} · 1 vuelta contra IA. ${enroll?'La inscripción se cobra una sola vez.':'Solo pagas al confirmar.'}</p>

@@ -85,7 +85,7 @@ test('new surplus cards stay in their rarity, preserving existing cards and tota
     l.addCards(s,'borough',8,awards);
     assert.deepEqual(awards,[{id:'borough',count:1},{id:'coda',count:7}]);
     s.cards.borough=500;
-    for(const id of ['coda','fairwind','bambino','kafer'])s.cards[id]=500;
+    for(const v of VEHICLES)if(l.available(v.id,s))s.cards[v.id]=500;
     const extra=[];
     l.addCards(s,'borough',4,extra);
     assert.equal(s.cards.borough,500);
@@ -153,7 +153,7 @@ test('loans require sporting access, stay stock, keep local records and resume w
 test('each higher league offers an eligible model and never grants ownership on starting or retiring',()=>{
   const {l}=fixture();
   sport(l);
-  l.transaction(s=>{s.cups.sport={podium:true};s.credits=50000;
+  l.transaction(s=>{s.xp=9050;s.credits=50000;
     for(const level of LEAGUES)s.mastery[level.id]=level.masteryCap;});
   for(const level of LEAGUES.slice(2)){
     const id='duel-'+level.id,e=l.event(id);

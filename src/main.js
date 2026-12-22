@@ -118,6 +118,7 @@ import {animateReward,animateCurrencies} from './club-motion.js';
 import './club-workshop.css';
 import './club-setup.css';
 import './meta-leagues.css';
+import './pilot-license.css';
 import { CanvasGarage } from './club-canvas-garage.js';
 import { buildTimeAttackVenue } from './time-attack-venue.js';
 import { mountTimeAttackHUD, raceReference, TapSteering } from './time-attack-driving.js';
@@ -187,7 +188,7 @@ const league=new League(storage,{legacyVehicle:playgroundOptions.vehicleId,welco
 const showingWelcome=()=>welcomeEntry&&inWelcome(league.state);
 let welcomeMessage='';
 const raceDust=new RaceDust(league);
-let driverFirst=false,allMusic=false;
+let allMusic=false;
 let leaguePage='time-attack',leagueSelection=null,leagueMessage='',leagueAttempt=null,rankingMetric='xp',rankingTrack='all';
 let freeMenu;
 let journeyView='career',timeAttackNextEventId=null;
@@ -236,7 +237,7 @@ function rememberSection(destination,trigger){
     .find(a=>focus?.hasAttribute(a));
   const selector=attr?`[${attr}="${CSS.escape(focus.getAttribute(attr))}"]`:null;
   sectionTrail.push({page:leaguePage,view:journeyView,selection:leagueSelection,origin:leagueOrigin,
-    source:leagueReturn,driverFirst,roadId,scroll:$('playground-hub').scrollTop,selector,
+    source:leagueReturn,roadId,scroll:$('playground-hub').scrollTop,selector,
     index:selector?[...form.querySelectorAll(selector)].indexOf(focus):-1});
 }
 function leaveSection(){
@@ -244,7 +245,7 @@ function leaveSection(){
   if(!parent){navigateJourney('career');return;}
   leaguePage=parent.page;journeyView=parent.view;leagueSelection=parent.selection;
   leagueOrigin=parent.origin;leagueReturn=parent.source;leagueMessage='';
-  roadId=parent.roadId;driverFirst=parent.driverFirst;
+  roadId=parent.roadId;
   refreshPlayground();
   $('playground-hub').scrollTop=parent.scroll;
   if(parent.selector)$('playground-form').querySelectorAll(parent.selector)[parent.index]?.focus({preventScroll:true});
@@ -1272,7 +1273,7 @@ function navigateJourney(destination,trigger){
   if(destination==='leagues')roadId=null;
   if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
   competitionView='local';competition?.cancel();
-  if(destination==='profile'){driverFirst=true;roadId=null;}
+  if(destination==='profile'){roadId=null;}
   leaguePage=destination==='profile'?'profile':destination==='garage'?'collection':destination==='leagues'?'home':['trials','tracks'].includes(destination)?'chrono':'time-attack';
   if(leaguePage==='time-attack')journeyView=destination;
   leagueSelection=null;leagueMessage='';showHub();
@@ -1327,7 +1328,6 @@ function openDriverProfile(editTeam=false){
   if(state!=='hub'||economyBusy)return;
   if(showingWelcome()){openProgressPrompt();return;}
   rememberSection('profile',$('playground-form').querySelector('[data-open-driver]'));
-  driverFirst=true;
   roadId=null;
   if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
   competition?.cancel();competitionView='local';journeyView='modes';
@@ -1404,19 +1404,16 @@ function refreshPlayground(){
     }
     if(competition&&['trials','tracks'].includes(journeyView)){const panel=document.createElement('div');panel.id='ta-competition-hub';hub.querySelector('[data-journey-navigation]').before(panel);competitionHubBinding=bindTimeAttackCompetition(panel,competitionAction);refreshCompetitionPanels();}
   }else{
-    hub.innerHTML=renderLeague({league,favorites:favorites.saved,folds:garageView.closed,roadId,journey:leaguePage==='profile'?readJourney().journey:undefined,flat:world?.flat,page:leaguePage,selection:leagueSelection,message:leagueMessage,rankingMetric,rankingTrack,options:playgroundOptions,tracks:playerCourses(),ready:state!=='loading',step:setupStep});
+    hub.innerHTML=renderLeague({league,favorites:favorites.saved,folds:garageView.closed,flat:world?.flat,page:leaguePage,selection:leagueSelection,message:leagueMessage,rankingMetric,rankingTrack,options:playgroundOptions,tracks:playerCourses(),ready:state!=='loading',step:setupStep});
   }
-  // Move the route, keeping the team editor connected through profile updates.
-  if(leaguePage==='profile'&&driverFirst){
-    const driver=hub.querySelector('.pit-driver-profile');
-    if(driver)driver.after(hub.querySelector('.pit-route-map'));
+  const list=hub.querySelector('.lic-list');
+  if(list){
+    const target=roadId&&list.querySelector(`[data-lic-id="${CSS.escape(roadId)}"]`);
+    const focus=target||list.querySelector('[aria-current="step"]');
+    const rect=focus.getBoundingClientRect();
+    list.scrollTop=rect.bottom-list.getBoundingClientRect().top-list.clientHeight+10;
   }
   placeMetaBack(hub.querySelector('[data-league-back]'),hub.querySelector('.pit-hub .pit-go'));
-  const rail=hub.querySelector('.pit-rail');
-  if(rail){
-    const active=rail.querySelector('[aria-pressed=true]');
-    rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.clientWidth)/2;
-  }
   if(hub.querySelector('[data-league-thumbnail]'))paintLeagueCollection();
   else leagueThumbnailObserver?.disconnect();
   for(const detail of hub.querySelectorAll('details'))detail.open=opened.includes(detail.className)||
@@ -2720,13 +2717,6 @@ function setupInput(){
       toast((favorites.saved.has(id)?'Añadido a favoritos':'Quitado de favoritos')+(persisted?'':' · Solo esta sesión'),false);
       return;
     }
-    const road=e.target.closest('[data-pit-road]')?.dataset.pitRoad;
-    if(road){
-      roadId=road;refreshPlayground();
-      $('playground-hub').querySelector('.pit-road')?.scrollIntoView({block:'nearest'});
-      $('playground-hub').querySelector('.pit-rail [aria-pressed=true]')?.focus({preventScroll:true});
-      return;
-    }
     const metric=e.target.closest('[data-ranking-metric]')?.dataset.rankingMetric;if(metric){rankingMetric=metric;refreshPlayground();$('playground-hub').querySelector('[data-ranking-metric][aria-pressed=true]')?.focus({preventScroll:true});return;}
     if(e.target.closest('[data-replay-starter]')){await showStarterDelivery(true);return;}
     if(e.target.closest('[data-reset-progress]')){openProgressPrompt(true);return;}
@@ -2739,12 +2729,14 @@ function setupInput(){
     if(page){
       if(page==='time-attack'){navigateJourney('career');return;}
       if(page==='collection'){navigateJourney('garage');return;}
-      if(!['home','events','cups','tournaments','chrono','profile','rankings'].includes(page)||state==='loading')return;
+      if(!['home','events','cups','tournaments','chrono','profile','license','rankings'].includes(page)||state==='loading')return;
       rememberSection(page,e.target.closest('[data-league-page]'));
-      if(page==='profile'){driverFirst=false;roadId=e.target.closest('[data-pit-league]')?.dataset.pitLeague||null;}
+      if(page==='license'){
+        const trigger=e.target.closest('[data-league-page]');
+        roadId=trigger.dataset.licenseTarget||(trigger.dataset.pitLeague?'duel-'+trigger.dataset.pitLeague:null);
+      }
       if(raceLaunching){vehicleLoadRequest++;raceLaunching=false;}
       competition?.cancel();competitionView='local';journeyView='modes';leaguePage=page;leagueSelection=null;leagueMessage='';refreshPlayground();$('playground-hub').scrollTop=0;
-      if(page==='profile'&&roadId)$('playground-hub').querySelector('.pit-road')?.scrollIntoView({block:'nearest'});
       return;
     }
     if(e.target.closest('[data-league-back]')){leaveLeagueDetail();return;}
@@ -2753,7 +2745,7 @@ function setupInput(){
     const carDetail=e.target.closest('[data-league-car]')?.dataset.leagueCar;if(carDetail){openGarage(carDetail,'hub');return;}
     if(e.target.closest('[data-economy-export]')){const url=URL.createObjectURL(new Blob([league.export()],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='prl-progreso-ligas-ia.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}
     const event=e.target.closest('[data-league-event]')?.dataset.leagueEvent;
-    if(event){rememberLeagueOrigin(`[data-league-event="${event}"]`);leagueSelection=event;leagueMessage='';refreshPlayground();$('playground-hub').scrollTop=0;return;}
+    if(event){if(leaguePage==='license')roadId=event;rememberLeagueOrigin(`[data-league-event="${event}"]`);leagueSelection=event;leagueMessage='';refreshPlayground();$('playground-hub').scrollTop=0;return;}
     const enroll=e.target.closest('[data-league-enroll]');
     if(enroll){await enrollFromPreview(enroll);return;}
     const launch=e.target.closest('[data-league-launch]')?.dataset.leagueLaunch;if(launch){prepareLeague(launch);return;}

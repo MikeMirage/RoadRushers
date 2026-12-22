@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUES,LEAGUE_KEY,acquisition} from '../src/league.js';
 import {VEHICLES} from '../src/game-catalog.js';
-import {vehiclePowerClass} from '../src/vehicle-regulations.js';
+import {eligibleScore} from '../src/vehicle-regulations.js';
 import {calendarFor,localDay,trophyPrize} from '../src/club-calendar.js';
 import {nextDrive} from '../src/driver-journey.js';
 import {renderLeague} from '../src/league-ui.js';
@@ -30,7 +30,7 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
  assert.match(dailyContents(l),/Recoger 60 CR/);
  assert.equal(before,JSON.stringify(l.state));
 });
-test('three free finishes, one explicit car unlock and a mastery prize permit entry to Bosque',()=>{
+test('mastery pays its prize independently from XP entry to Bosque',()=>{
  const l=fresh();
  for(const count of [0,6,8]){
   const m=mission(l);
@@ -44,7 +44,9 @@ test('three free finishes, one explicit car unlock and a mastery prize permit en
  for(let i=0;i<4;i++)finish(l,l.begin('duel-club','coda'));
  assert.equal(mission(l).kind,'trophy');
  const r=l.claimTrophy('club');
- assert.equal(r.gift,'kafer');assert.ok(l.owns(r.gift));assert.deepEqual(r.leagues,['forest']);
+ assert.equal(r.gift,'kafer');assert.ok(l.owns(r.gift));assert.deepEqual(r.leagues,[]);
+ assert.equal(mission(l).ref,'duel-club');
+ assert.deepEqual(finish(l,l.begin('duel-club','coda')).leagues,['forest']);
  assert.equal(mission(l).ref,'duel-forest');
  assert.throws(()=>l.claimTrophy('club'));
  assert.deepEqual(l.state.owned,['coda','bambino','borough','kafer']);
@@ -128,7 +130,7 @@ test('guided campaign reaches all nine leagues solely via offered actions, with 
   else if(m.kind==='quick'||m.kind==='collect')finish(l,quick(l));
   else{
    const e=l.event(m.ref);
-   const driver=l.state.run?.vehicleId||l.state.owned.find(id=>vehiclePowerClass(VEHICLES.find(v=>v.id===id))===e.category);
+   const driver=l.state.run?.vehicleId||l.state.owned.find(id=>eligibleScore(l.state,VEHICLES.find(v=>v.id===id),e.category));
    assert.ok(driver,e.name);
    finish(l,l.begin(e.id,driver));
   }
@@ -139,27 +141,17 @@ test('guided campaign reaches all nine leagues solely via offered actions, with 
  assert.equal(l.state.mastery.bund,200);
 });
 
-test('the promotion screen follows the home objective, even after browsing locked leagues',()=>{
+test('the license screen leaves mission choices and rewards to Carrera',()=>{
  const league=fresh();
- const route=(roadId=null,journey=intro)=>renderLeague({league,page:'profile',roadId,journey});
- const school=route(null,{});
- assert.ok(school.indexOf('Ruta de ligas')<school.indexOf('pit-driver-profile'));
- assert.match(school,/Tu liga · Club/);
- assert.match(school,/Próximo ascenso[\s\S]*Bosque[\s\S]*Tu primera vuelta[\s\S]*Empezar a correr/);
- assert.match(route('tokyo'),/Ver tu próximo ascenso · Bosque/);
- assert.match(route(),/Siguiente paso[\s\S]*Borough K[\s\S]*Correr gratis/);
+ const route=()=>renderLeague({league,page:'license'});
+ assert.match(route(),/Estás aquí[\s\S]*Aficionado 1/);
+ assert.match(renderDriverHome(league,{}),/data-league-page="license"/);
  for(let i=0;i<3;i++)finish(league,quick(league),4);
- assert.match(route(),/Ver desbloqueo/);
+ assert.match(route(),/Estás aquí[\s\S]*Aficionado 2/);
+ assert.equal(mission(league).kind,'unlock');
  const receipt=league.unlock('borough');
- const prize=giftContents(league,receipt,mission(league));
- assert.match(prize,/pilot-car-art[\s\S]*data-league-thumbnail="borough"/);
- assert.equal((prize.match(/data-league-thumbnail/g)||[]).length,1);
- assert.match(route(),/Duelo en Club[\s\S]*Entrada 100 CR[\s\S]*Preparar duelo/);
- for(let i=0;i<4;i++)finish(league,league.begin('duel-club','coda'));
- assert.match(route(),/Recoger coche/);
- const r=league.claimTrophy('club');
- assert.match(giftContents(league,r,mission(league)),/¡Liga Bosque abierta!/);
- assert.match(route(),/Tu liga · Bosque[\s\S]*Próximo ascenso[\s\S]*Lagos/);
+ assert.match(giftContents(league,receipt,mission(league)),/Borough/);
+ assert.equal(mission(league).ref,'duel-club');
 });
 
 test('portrait car sheet has one back action in the header and previews welcome cards',()=>{

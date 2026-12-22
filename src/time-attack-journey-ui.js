@@ -197,7 +197,7 @@ function modes(club, flat) {
         ${flat?'<p class="pit-footnote">El editor de pistas requiere vista 3D.</p>':card('Editor de pistas','Diseña tu circuito','path','data-play-action="kit"')}
         </details>
         <details class="pilot-options pilot-profile"><summary>Mi perfil y marcas</summary>
-          ${card('Mi ruta','Progreso y licencias IA','user-circle','data-league-page="profile"')}
+          ${card('Licencia de piloto','Ascensos y competiciones','user-circle','data-league-page="license"')}
           ${card('Marcas','Tiempos y resultados','timer','data-league-page="rankings"')}
         </details>
       </section>
