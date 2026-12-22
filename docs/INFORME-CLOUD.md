@@ -103,4 +103,4 @@ Si se modifica código del paquete móvil, revisar las diferencias y actualizar 
 
 ## Prioridad de beta con jugadores
 
-[Prueba local de cuentas, guardados y marcas verificadas](../server/cloud-beta/README.md). La web pública continúa con guardados locales hasta conectar la autenticación y validar dos dispositivos.
+[PRL Accounts](PRL-ACCOUNTS.md) y [configuración de la beta](../server/cloud-beta/README.md). La compilación Pages incluye acceso por correo, invitado y sincronización. Libre separa tiempos de beta de las marcas verificadas. Comprobar la revisión de Pages y dos dispositivos físicos antes de ampliar el acceso.

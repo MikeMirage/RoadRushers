@@ -20,6 +20,15 @@ const circuitos=()=>({
 export default {
   ...web,
   plugins:[...web.plugins,circuitos(),{
+    name:'prl-beta-web',
+    enforce:'pre',
+    transform(code,id){
+      if(!id.endsWith('/src/game-entry.js'))return;
+      const start="import('./main.js')";
+      if(!code.includes(start))throw Error('Entrada de PRL incompatible');
+      return code.replace(start,"import('../web/beta/index.js').then(m=>m.prepare()).then(()=>import('./main.js'))");
+    }
+  },{
     name:'prl-compartir-qr',
     generateBundle(){
       this.emitFile({type:'asset',fileName:'compartir/index.html',

@@ -167,7 +167,7 @@ try { storage=localStorage; } catch { storage=null; }
 try {
   if(!testingWithAI){
     testSession=sessionStorage;
-    storage=selectProfile(storage,testSession);
+    storage=selectProfile(window.prlBeta?.store??storage,testSession);
     if(storage?.testMode)document.body.dataset.testProfile='true';
   }
 }catch{testSession=null;}
@@ -1374,6 +1374,7 @@ function refreshPlayground(){
   playgroundOptions.ownedVehicleIds=league.state.owned;
   if(showingWelcome()){
     hub.innerHTML=renderRallyWelcome(welcomeView(league,state!=='loading'&&!raceLaunching&&!economyBusy,welcomeMessage));
+    window.prlBeta?.welcome?.(hub,league.state.welcome.step);
     leagueThumbnailObserver?.disconnect();
     updateInputPrompts();syncNavigation();return;
   }
@@ -1406,6 +1407,7 @@ function refreshPlayground(){
   }else{
     hub.innerHTML=renderLeague({league,favorites:favorites.saved,folds:garageView.closed,flat:world?.flat,page:leaguePage,selection:leagueSelection,message:leagueMessage,rankingMetric,rankingTrack,options:playgroundOptions,tracks:playerCourses(),ready:state!=='loading',step:setupStep});
   }
+  if(!testingWithAI&&!storage?.testMode)window.prlBeta?.mount(hub,freeMenu?.tracks?.find(t=>t.id===freeMenu.trackId));
   const list=hub.querySelector('.lic-list');
   if(list){
     const target=roadId&&list.querySelector(`[data-lic-id="${CSS.escape(roadId)}"]`);

@@ -20,6 +20,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix web/beta --ignore-scripts
       - run: npm test
       - run: npm run build -- --config vite.pages.config.js --base /RoadRushers/
       - run: |
