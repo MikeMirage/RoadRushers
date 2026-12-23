@@ -24,9 +24,9 @@ La identidad de la app se mantiene hasta elegir una dirección. Los originales d
 Uso en web
 PRL-Azul.svg se usa en la portada clara. PRL-Nocturno.svg es la firma de la
 vista previa de enlaces de Pages, combinada con public/assets/prl/duels/club.webp.
-PRL-Web.svg es la adaptación cuadrada de P-emblema.svg en los colores de
-Nocturno. Para la pantalla de inicio se exporta sin esquinas redondeadas,
+PRL-Web.svg es la adaptación cuadrada de P-emblema.svg en blanco sobre
+el degradado diagonal C, de rojo a azul. Para la pantalla de inicio se exporta sin esquinas redondeadas,
 a 180, 192 y 512 px. La variante maskable reduce el símbolo al 76% sobre
-el mismo fondo opaco. La pestaña usa public/favicon.svg, simplificado para
-tamaños pequeños, y su exportación prl-32.png. El nombre corto es PRL.
+el mismo fondo opaco. La pestaña usa public/favicon.svg con esquinas
+redondeadas y su exportación prl-32.png. El nombre corto es PRL.
 Los iconos de las aplicaciones nativas se gestionan por separado en mobile/branding.

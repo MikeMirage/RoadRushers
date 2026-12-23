@@ -1,16 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 650" role="img" aria-label="PRL · Horquilla de noche">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 650" role="img" aria-label="PRL · Rojo primero">
   <defs>
-    <linearGradient id="navy" x2=".45" y2="1">
-      <stop stop-color="#122c53"/><stop offset=".58" stop-color="#08132b"/><stop offset="1" stop-color="#030916"/>
+    <linearGradient id="fusion" x2="1" y2="1">
+      <stop stop-color="#ff5955"/>
+      <stop offset=".34" stop-color="#fb123d"/>
+      <stop offset=".52" stop-color="#b01589"/>
+      <stop offset=".72" stop-color="#3433ef"/>
+      <stop offset="1" stop-color="#007efa"/>
     </linearGradient>
   </defs>
-  <rect width="650" height="650" fill="url(#navy)"/>
-<g fill="#20ACFF">
+  <rect width="650" height="650" fill="url(#fusion)"/>
+<g fill="#fff">
  <path d="M184 98H220L202 150H165Z M202 150H220L201 202H183Z"/>
  <path d="M238 98H436C512 98 573 157 573 232C573 319 493 358 401 358C474 351 529 302 529 232C529 185 489 147 437 147H221Z"/>
  <path d="M128 551L241 231H349L321 310H409C470 310 519 268 519 230C519 293 469 348 405 348H274Q241 348 230 380L177 531Z"/>
 </g>
-<g fill="#FF304E">
+<g fill="#fff">
  <path d="M95 98H140L122 150H77ZM122 150H166L148 202H103Z"/>
  <path d="M217 157H438C486 157 519 190 519 230C519 268 470 310 409 310C439 310 464 288 464 257C464 226 440 202 410 202H201Z"/>
  <path d="M189 527L240 385Q249 358 279 358H401C486 358 551 324 569 269C549 348 479 408 383 408H286L252 502Z"/>
