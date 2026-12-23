@@ -15,7 +15,7 @@ export const serviceDuration=5.25;
 // Share the animation beats with the instant the corresponding mesh seats.
 const wheelSeat=3.51,mountSeat=2.93;
 const fitTime={tool:wheelSeat,rims:wheelSeat,brakes:wheelSeat,flame:1.47,lights:2.32,paint:2.55,neon:2.68};
-const stations={lacquer:'paint',sticker:'paint',wheelArt:'rims',lensTint:'lights',stopLed:'lights',nitro:'turbo',cage:'bodykit',lightening:'bodykit',skin:'paint',tires:'tool',rims:'rims',brakes:'brakes',lettering:'lettering',label:'lettering',
+const stations={accessory:'bodykit',pipeStyle:'exhaust',nitroFx:'flame',lacquer:'paint',sticker:'paint',wheelArt:'rims',lensTint:'lights',stopLed:'lights',nitro:'turbo',cage:'bodykit',lightening:'bodykit',skin:'paint',tires:'tool',rims:'rims',brakes:'brakes',lettering:'lettering',label:'lettering',
   neon:'neon',bodykit:'bodykit',engine:'engine',turbo:'turbo',exhaust:'exhaust',flame:'flame',wing:'wing',plate:'plate',plateStyle:'plate'};
 // A complete build gets one coordinated stop, independent of the last tab
 // the player visited. The whole body changes as the four wheels seat.

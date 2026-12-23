@@ -1,3 +1,4 @@
+import {specials} from '../studio/p2/special-kits.js';
 import {visorSettings} from '../studio/p2/windscreen.js';
 import {allowsPart} from '../studio/p2/power.js';
 import {cosmetics,auraFamily,performanceParts,tyreCompounds,equipmentPrice} from './car-progression.js';
@@ -9,7 +10,7 @@ import {CUSTOMIZATION_KEY} from './vehicle-customization.js';
 import {LEAGUE_KEY} from './league.js';
 
 export const prices={
-  caliperColor:0,lacquer:7,sticker:4,lensTint:5,stopLed:5,wheelArt:9,
+  pipeStyle:0,nitroFx:0,accessory:0,caliperColor:0,lacquer:7,sticker:4,lensTint:5,stopLed:5,wheelArt:9,
   visor:0,...(silverArtEnabled?{art:0}:{}),skin:12,neon:10,flame:6,lettering:4,plateStyle:4,
   plate:3,label:3,color:5,secondary:4,rimColor:4,glass:3,glassOpacity:2
 };
@@ -25,7 +26,7 @@ export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint
   const draft={...base};
   if(key==='visor')Object.assign(draft,visorSettings(value));
   else if(!paint)draft[key]=value;
-  if(model==='s15'){
+  if(specials[model]){
     if(key==='bodykit')draft.aeroPrint=aeroPrint;
     if(key==='skin')draft.aeroPrint=0;
   }

@@ -314,6 +314,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
   const {onBeforeCompile,customProgramCacheKey}=materials.paint;
   const hasCanvas=typeof document!=='undefined'&&typeof document.createElement==='function';
   const release=hasCanvas?wrapCar(car,garage?1:rival?.25:.5):null;
+  if(opt.id==="raptor"&&opt.wideKit){body.position.y=.105;car.suspension?.update();}
   const power=rival?null:withWheelMotion(car,car.power.mount(),size);
   // Scale the direct children once. Root and spring translations remain in
   // road metres, matching steering, replay distances and ground projections.
@@ -339,7 +340,7 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       car.fineDust.value=T.MathUtils.clamp(fine,0,total-car.powder.value);
       dust.value=total-car.powder.value-car.fineDust.value;
     },
-    visualScale:1,restBodyY:0,wheelRadius,wheels:wheels.map(w=>w.spin),
+    visualScale:1,restBodyY:body.position.y,wheelRadius,wheels:wheels.map(w=>w.spin),
     frontWheels:wheels.filter(w=>w.front).map(w=>w.pivot),
     wheelSlots:wheelData(wheels,opt,materials,size),
     brakeRearZ:tails[opt.id]*size,
@@ -357,8 +358,8 @@ export function buildWorkshopVehicle(vehicle,{quality='race',scale,environment,p
       for(const m of new Set(Object.values(materials)))m.dispose();
     }
   };
-  if(car.art){
-    model.brakeRearZ=car.stops[0][2]*size;
+  if(car.art||kit.pipeStyle){
+    if(car.art)model.brakeRearZ=car.stops[0][2]*size;
     for(const [i,key] of ['exhaust-left','exhaust-right'].entries()){
       const outlet=car.power.outlets[i]??car.power.outlets[0];
       model.sockets[key].position.copy(outlet.position).multiplyScalar(size);

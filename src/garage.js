@@ -591,6 +591,9 @@ export class GarageView {
       wing:[144,21,1.26,[0,c.h*.56,-.66]],
       plateStyle:[177,6,2.45,[0,c.id==='raptor'?.78:.515,c.rear-.55]],
       lettering:[79,6,stage.clientHeight<420?3.06:3.6,[c.axle,c.radius,c.front]],
+      accessory:[38,29,1.42,[0,c.h,-.04]],
+      pipeStyle:model.kit?.pipeStyle===1?[111,12,1.32,[.56,.36,-.28]]:[141,17,1.07,[0,.64,-.83]],
+      nitroFx:[124,17,.8,[0,.56,-1.15]],
       exhaust:c.id==='velo'?[119,10,1.59,[.63,.32,-.28]]:[145,9,1.18,[0,c.base+.25,-.65]],
       flame:c.id==='velo'?[122,11,1.5,[.57,.31,-.39]]:[151,10,1.41,[0,.45,c.rear-.48]],
       engine:[29,35,1.28,[0,c.h*.58,.64]],
@@ -614,7 +617,8 @@ export class GarageView {
     this.pieceView={key,start,from:controls.target.clone(),initial:camera.zoom,
       turn:Math.atan2(Math.sin(angle),Math.cos(angle)),pitch:THREE.MathUtils.degToRad(90-tilt),
       scale,zoom,target,width:({apex:5.64,stratos:5.56,velo:5.63,raptor:6.08})[c.id]||5.64,time:0};
-    this.previewRev=!this.reducedMotion&&['engine','turbo','exhaust','flame'].includes(key)?.62:0;
+    this.previewNitro=key==='nitroFx';
+    this.previewRev=!this.reducedMotion&&['engine','turbo','exhaust','flame','pipeStyle','nitroFx'].includes(key)?(key==='nitroFx'?1.68:.62):0;
   }
   updatePieceView(dt){
     const p=this.pieceView,{camera,controls,host}=this;
@@ -783,7 +787,7 @@ export class GarageView {
     }
     const serviceCar=this.modelData.get(this.selectedId)?.serviceCar;
     const lap=serviceCar&&this.film.advance(serviceCar,dt);
-    this.modelData.get(this.selectedId)?.power?.update(lap?.input??{dt:this.reducedMotion?0:dt,rev:this.service?.powerPulse(this.serviceTime)||(this.previewRev>0?.87:0)});
+    this.modelData.get(this.selectedId)?.power?.update(lap?.input??{dt:this.reducedMotion?0:dt,nitro:this.previewNitro&&this.previewRev>0,rev:this.service?.powerPulse(this.serviceTime)||(this.previewRev>0?.87:0)});
     if(this.service){
       const t=this.serviceTime+=dt*this.serviceRate;
       this.repairFrame?.(t);

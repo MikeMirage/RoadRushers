@@ -1,3 +1,4 @@
+import {specials} from './special-kits.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -15,9 +16,13 @@ const factoryEngines=new Set([
   'molsheim','modena','veneno','alsace16','zeta-c','iska','serpe'
 ])
 export const allowsPart=(id,key,slot=id)=>
-  (key!=='engine'&&key!=='turbo'&&key!=='nitro')||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
+  (key==='pipeStyle'||key==='accessory')?!!specials[id]:
+  !['engine','turbo','nitro','nitroFx'].includes(key)||(!factoryEngines.has(id)&&!factoryEngines.has(slot))
 
 export const powerLabels={
+  pipeStyle:['Original','Laterales','Verticales','Doble XL'],
+  accessory:['De serie','Toma de aire','Faros de techo','Portaequipajes'],
+  nitroFx:['Original','Plasma azul','Furia rosa','Estela jade'],
   nitro:['Sin nitro','Sprint','Doble carga'],
   cage:['Sin jaula','Arco trasero','Jaula integral'],
   lightening:['De serie','Paneles ligeros','Carbono'],
@@ -172,6 +177,8 @@ export function installPower(car,kit={}){
   const engine=allowsPart(car.opt.id,'engine')?level(kit,'engine'):0
   // Only the garage cutaway builds turbo geometry. Keep the grade for exhaust effects.
   const turbo=allowsPart(car.opt.id,'turbo')?level(kit,'turbo'):0
+  const pipeStyle=specials[car.opt.id]?level(kit,'pipeStyle'):0
+  const nitroFx=kit.nitro?level(kit,'nitroFx'):0
   const exhaust=level(kit,'exhaust'),neon=level(kit,'neon'),flame=level(kit,'flame')
 
   const {body,root,opt,materials:m,loose}=car
@@ -228,7 +235,7 @@ export function installPower(car,kit={}){
   if(engine&&opt.id==='charger')for(const o of [...body.children]){
     if(['Compresor original','Admisión original','Boca original','Mariposa original'].includes(o.name))remove(o)
   }
-  if(exhaust)tailpipes()
+  if(exhaust||pipeStyle)tailpipes()
   else {
     // Capture stock outlets before material batching. The truck's muffler
     // sits below the bumper, the roadster vents on both sides.
@@ -248,7 +255,7 @@ export function installPower(car,kit={}){
     })
   }
   if(neon)underbody()
-  const mount=()=>withStopLamps(car,powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valves,outlets,front,rear}))
+  const mount=()=>withStopLamps(car,powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,nitroFx,rails,valves,outlets,front,rear}))
   return {anchors,mount,outlets,rails}
 
   function bonnet(){
@@ -363,6 +370,30 @@ export function installPower(car,kit={}){
       outlets.push({r,mount:car.serviceable?g:null,position:new T.Vector3().setFromMatrixPosition(matrix),
         direction:new T.Vector3(0,0,-1).transformDirection(matrix)})
     }
+    if(pipeStyle){
+      const edge=opt.axle+opt.width*.5
+      for(const s of sides){
+        if(pipeStyle===1){
+          const x=s*(edge+.128),y=truck?.344:.211,z=opt.rear+(opt.rearArch??opt.arch)+.301
+          tube(body,'Colector de estribo',gunmetal,[[s*.42,y,.28],[s*.75,y,z+.23],[x-s*.13,y,z+.094]],.069)
+          outlet(body,x,y,z,-s*1.04,.083)
+        }else if(pipeStyle===2){
+          const x=s*(truck?.716:.65),z=rear-.235,y=truck?1.39:1.04
+          tube(body,'Codo de chimenea',alloy,[[x,.25,rear+.19],[x,.25,z+.1],[x,.312,z],[x,.51,z]],.079)
+          tube(body,'Columna',alloy,[ [x,.46,z],[x,y-.16,z] ],.078)
+          for(const h of [.46,y-.36]){
+            box(body,'Anclaje de chimenea',dark,x,h,z+.136,.132,.047,.31,.013)
+            tube(body,'Brida',gunmetal,[ [x,h-.025,z],[x,h+.025,z] ],.091)
+          }
+          outlet(body,x,y,z-.033,0,.088,1.44)
+        }else{
+          const x=s*(truck?.655:.548),y=truck?.318:.238
+          tube(body,'Tramo final XL',gunmetal,[[x,y,rear+.26],[x,y,rear-.056]],.099)
+          outlet(body,x,y,rear-.25,-s*.105,.126,.06)
+        }
+      }
+      return
+    }
     if(road){
       // Preserve the open roadster's side pipes. Separate twin tips stack
       // vertically, so they clear the tyre envelope at every ride height.
@@ -466,9 +497,11 @@ function floorProjection(opt,front,rear,outlets,neon,spill){
         for(int i=0;i<4;i++){
           vec2 d=vFloor-uExits[i].xy;
           vec2 f=uExits[i].zw;
+          float reach=length(f);
+          f/=max(reach,.001);
           float x=dot(d,vec2(-f.y,f.x));
           float z=dot(d,f)-.34*uFlame;
-          jet+=uFlame*exp(-12.*x*x-5.2*z*z);
+          jet+=reach*uFlame*exp(-12.*x*x-5.2*z*z);
         }
         gl_FragColor=vec4((uTint+.018)*pool+uSpill*jet*.49,1.);
         #include <colorspace_fragment>
@@ -484,7 +517,7 @@ function floorProjection(opt,front,rear,outlets,neon,spill){
 // basis. The shader advects each shell along the outlet axis, so it reads
 // equally well from the side, the tail and a high chase camera.
 function exhaustFlames(outlets,palette){
-  const pos=[],data=[],uv=[],index=[]
+  const pos=[],data=[],rise=[],uv=[],index=[]
   const sections=14,circ=12
   for(let k=0;k<outlets.length;k++){
     const {position:p,direction:d,r}=outlets[k]
@@ -492,7 +525,7 @@ function exhaustFlames(outlets,palette){
     for(let layer=2;layer>=0;layer--){
       for(let j=0;j<=sections;j++)for(let i=0;i<=circ;i++){
         const a=pos.length/3
-        pos.push(p.x,p.y,p.z)
+        pos.push(p.x,p.y,p.z);rise.push(d.y)
         data.push(d.x,d.z,r,layer+k*.1)
         uv.push(i/circ,j/sections)
         if(i&&j)index.push(a-circ-2,a-1,a,a-circ-2,a,a-circ-1)
@@ -503,7 +536,7 @@ function exhaustFlames(outlets,palette){
     for(let j=0;j<8;j++){
       const a=pos.length/3
       for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
-        pos.push(p.x,p.y,p.z);uv.push(u,v)
+        pos.push(p.x,p.y,p.z);rise.push(d.y);uv.push(u,v)
         data.push(d.x,d.z,r,3+j+k*.1)
       }
       index.push(a,a+1,a+2,a,a+2,a+3)
@@ -512,18 +545,21 @@ function exhaustFlames(outlets,palette){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setAttribute('rise',new T.Float32BufferAttribute(rise,1))
   g.setAttribute('jet',new T.Float32BufferAttribute(data,4))
   g.setIndex(index)
   const material=new T.ShaderMaterial({
     side:T.DoubleSide,transparent:true,depthWrite:false,toneMapped:false,
     uniforms:{
-      uHeat:{value:0},uClock:{value:0},uSize:{value:0},uCut:{value:0},
+      uTrail:{value:0},uHeat:{value:0},uClock:{value:0},uSize:{value:0},uCut:{value:0},
       uBase:{value:palette.base},uCore:{value:palette.core},uRoot:{value:palette.root},
       uTip:{value:palette.tip},uLift:{value:palette.lift},uEmber:{value:palette.ember},
       uTail:{value:palette.tail},uHue:{value:-1}
     },
     vertexShader:`
       attribute vec4 jet;
+      attribute float rise;
+      uniform float uTrail;
       uniform float uHeat,uClock,uSize,uCut;
       varying float vT,vLayer,vFlicker;
       void main(){
@@ -531,9 +567,9 @@ function exhaustFlames(outlets,palette){
         float phase=fract(jet.w)*29.;
         float t=uv.y;
         float a=uv.x*6.283185;
-        vec3 axis=vec3(jet.x,0.,jet.y);
-        vec3 side=vec3(-axis.z,0.,axis.x);
-        vec3 up=vec3(0.,1.,0.);
+        vec3 axis=normalize(vec3(jet.x,rise,jet.y));
+        vec3 side=normalize(vec3(-axis.z,0.,axis.x));
+        vec3 up=cross(side,axis);
         float flicker=uClock*49.+phase;
         float roll=sin(2.*a+7.*t-flicker)+.57*sin(3.*a+11.*t-flicker*1.58);
         float life=.93+.11*sin(flicker)+.04*sin(phase-uClock*73.);
@@ -544,6 +580,7 @@ function exhaustFlames(outlets,palette){
         float radius=jet.z*amp*width*(1.+.19*t*roll)*(.56+.44*uHeat);
         vec3 q=position+axis*(.005+len)+(side*cos(a)+up*sin(a))*radius;
         q+=up*(.056+.099*uCut)*len*t+side*len*.047*sin(t*9.-flicker);
+        q.z-=uTrail*t*t*(1.15+.09*sin(flicker*.3));
         if(layer>2.5){
           float seed=phase+layer*2.4;
           float speed=2.3+1.33*fract(seed*.432);
@@ -595,8 +632,9 @@ function exhaustFlames(outlets,palette){
   return mesh
 }
 
-function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valves,outlets,front,rear}){
+function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,nitroFx,rails,valves,outlets,front,rear}){
   const palette=outlets.length?flamePalette(flame):null
+  const boostPalette=nitroFx?flamePalette([0,1,3,5][nitroFx]):null
   // Stock turntables and parked cars need no emitter mesh. Allocate the
   // two transient draws once, on the first live pulse.
   let floor=neon?floorProjection(opt,front,rear,outlets,neon,palette?.spill??new T.Color(0)):null
@@ -640,10 +678,17 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valve
         root.add(floor)
       }
     }
+    const boosted=state.nitro&&boostPalette
+    const active=boosted||palette
     if(fire){
       const u=fire.material.uniforms
+      if(boostPalette&&u.uBase.value!==active.base){
+        for(const name of ['Base','Core','Root','Tip','Lift','Ember','Tail'])u['u'+name].value=active[name.toLowerCase()]
+      }
+      u.uTrail.value=boosted?[0,.54,.16,1.64][nitroFx]:0
+      u.uHue.value=-1
       fire.visible=heat>.017
-      if(flame===7&&fire.visible){
+      if(!boosted&&flame===7&&fire.visible){
         const hue=(clock*.65+.46)%1
         u.uHue.value=hue
         palette.spill.setHSL((hue+.32)%1,.99,.52,T.SRGBColorSpace)
@@ -651,6 +696,7 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valve
       u.uHeat.value=heat;u.uClock.value=clock;u.uCut.value=cut
       u.uSize.value=.62+heat*(6.78+exhaust*1.12+turbo*.67+speed*.89)+cut*(box?5.38:2.05)
     }
+    if(boosted&&fire)fire.material.uniforms.uSize.value*=nitroFx===2?1.68:.93
     if(rails){
       if(neon===6)rails.emissive.setHSL((clock*.186+.475)%1,.998,.507,T.SRGBColorSpace)
       rails.emissiveIntensity=1.9+.87*boost
@@ -659,13 +705,14 @@ function powerEffects({root,body,opt,engine,turbo,exhaust,neon,flame,rails,valve
     // Keep the planar bounce only on the flat floor of the turntable.
     if(state.lightSpill){
       state.lightSpill.heat=fire&&heat>.017?heat:0
-      state.lightSpill.color=palette?.spill
+      state.lightSpill.color=active?.spill
     }
     if(floor){
       const u=floor.material.uniforms
       floor.visible=!state.lightSpill&&(!!neon||heat>.017)
       if(rails)u.uTint.value.copy(rails.emissive)
       u.uGlow.value=neon?(.61+.127*boost)*clamp(1-number(body.position.y)*1.1,.61,1.1):0
+      if(active)u.uSpill.value=active.spill
       u.uFlame.value=fire?heat:0
     }
     return neon===6||boost>0||gas>0||cutAge<.45||heat>.017

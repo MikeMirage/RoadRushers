@@ -10,12 +10,12 @@ import { resolveWorkshopKit, purchaseWorkshopKit } from './workshop-vehicle.js';
 import { clubIcon } from './club-ui.js';
 
 const groups=(model,id)=>[
-  ['Carrocería', [['bodykit','Carrocería'],['wing','Alerón'],['neon','Neón']]],
+  ['Carrocería', [['bodykit','Carrocería'],...(allowsPart(model,'accessory',id)?[['accessory','Techo']]:[]),['wing','Alerón'],['neon','Neón']]],
   ['Acabados', [['lacquer','Pintura'],['sticker','Pegatinas'],['lensTint','Faros'],['stopLed','Luz de freno']]],
   ['Chasis', [['cage','Antivuelco'],['lightening','Aligeramiento']]],
   ['Ruedas y frenos', [['rims','Llantas'],['wheelArt','Llantas especiales'],['tires','Neumáticos'],['brakes','Frenos'],['lettering','Rótulo de rueda'],['label','Texto del neumático']]],
   [allowsPart(model,'engine',id)?'Motor y escape':'Escape', [
-    ['engine','Motor'],['turbo','Turbo'],['nitro','Nitro'],['exhaust','Escape'],['flame','Llamarada']
+    ['engine','Motor'],['turbo','Turbo'],['nitro','Nitro'],['nitroFx','Efecto de nitro'],['exhaust','Escape'],['pipeStyle','Salidas'],['flame','Llamarada']
   ].filter(([key])=>allowsPart(model,key,id))],
   ['Matrícula', [['plateStyle','Estilo'],['plate','Matrícula']]],
   ['Parasol', [['visorMode','Mostrar'],['visorPilot','Piloto'],['visorTeam','Escudería'],['visorExtras','']]]
