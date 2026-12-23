@@ -17,7 +17,9 @@
 .pilot-mission{background:linear-gradient(132deg,#193552,#0e2139);border-radius:24px;box-shadow:0 12px 40px #040a1530}
 .pilot-scene,.pilot-invite,.pilot-event{position:relative;isolation:isolate;overflow:hidden}
 .pilot-scene{height:clamp(174px,32dvh,325px);display:flex;flex-direction:column;align-items:start;justify-content:space-between;padding:16px 18px 0}
-.pilot-scene>img,.pilot-invite>img,.pilot-event>img,.pilot-scene:after,.pilot-invite:after,.pilot-event:after{content:"";position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 61%;z-index:-2}
+/* WebKit replaces the actual image when content is set on img. */
+.pilot-scene:after,.pilot-invite:after,.pilot-event:after{content:""}
+.pilot-scene>img,.pilot-invite>img,.pilot-event>img,.pilot-scene:after,.pilot-invite:after,.pilot-event:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 61%;z-index:-2}
 .pilot-scene:after{z-index:-1;background:linear-gradient(#06112160,transparent 28%,transparent 43%,#0e2139d9 92%,#10263f)}
 .pilot-scene>.pilot-mini{position:absolute;inset:6% 3% 12%;width:94%;height:82%;z-index:-1}
 .pilot-tag,.pilot-kicker,.pilot-dialog>header>span{font:800 11px/1.2 'DM Sans',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#93e9ff}
