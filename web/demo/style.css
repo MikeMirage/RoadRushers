@@ -55,3 +55,11 @@ body:has(#dt-screen)>[inert]{display:none!important}
 .dt-inspect::backdrop{background:#020a19cf}
 .dt-result h2[tabindex="-1"]:focus{outline:none}
 .dt-result .dt-action span{color:white}
+@media(orientation:landscape) and (max-height:500px){
+  #dt-screen.dt-cover>section{padding-block:10px;justify-content:center}
+  #dt-screen.dt-cover .dt-logo{margin:0 auto 6px;max-height:14dvh}
+  #dt-screen.dt-cover h1{font-size:clamp(30px,10dvh,46px);margin:4px 0}
+  #dt-screen.dt-cover .dt-rail{margin-top:5px}
+  #dt-screen.dt-cover p{margin:4px 0}
+  #dt-screen.dt-cover button{min-height:46px;margin:6px 0}
+}
