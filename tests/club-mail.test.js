@@ -24,11 +24,11 @@ test('Account and mailing list confirmations use separate providers',async()=>{
     assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map(m=>m[1]).filter(x=>x.startsWith('{{')),[target]);
   }
 });
-test('email kit uses the local banner family, with opt-out only on campaigns',async()=>{
+test('email kit uses the approved Pocket Series banner, with opt-out only on campaigns',async()=>{
   const {readFile}=await import('node:fs/promises');
   for(const m of messages){
     const html=await readFile(new URL('../docs/prl-mail/en/'+m.id+'.html',import.meta.url),'utf8');
-    assert.ok(html.includes('https://pocketracingleague.com/assets/prl/mail/'+(m.banner||'sprint')+'.png'));
+    assert.ok(html.includes('https://pocketracingleague.com/assets/prl/mail/pocket-series.png'));
     assert.equal(html.includes('{{unsubscribe_url}}'),!!m.marketing);
     assert.equal(html.includes('The Founders Edition'),m.id==='alpha');
     assert.ok(html.includes('href="'+m.url+'"'));

@@ -2,7 +2,7 @@ export const site='https://pocketracingleague.com/';
 export const support='mailto:support@pocketracingleague.com';
 const auth='{{ .ConfirmationURL }}';
 export const messages=[
-  {id:'alpha',banner:'grid',tag:'Alpha access',subject:'Welcome to the Pocket Racing League alpha',title:'You’re on the grid!',
+  {id:'alpha',tag:'Alpha access',subject:'Welcome to the Pocket Racing League alpha',title:'You’re on the grid!',
    body:'Your account is ready. Thanks for being one of the first players in the world to race in Pocket Racing League.',
    gift:'You’ll get this exclusive pack for joining during the alpha. We’ll let you know when it’s ready in the game.',
    action:'Start racing',url:site,note:'Didn’t sign up? You can let us know below.'},
@@ -24,16 +24,16 @@ export const messages=[
   {id:'find-account',tag:'Player support',subject:'Finding your Pocket Racing League account',title:'Find your sign-in email',
    body:'Still signed in on another device? Open your profile and select My account to see your email. Otherwise, search your inboxes for “Pocket Racing League”.',
    action:'Contact support',url:support,note:'We’ll never ask for your password or a reset link.'},
-  {id:'registered',banner:'grid',tag:'Your account',subject:'Your Pocket Racing League account is ready',title:'Welcome to the grid!',
+  {id:'registered',tag:'Your account',subject:'Your Pocket Racing League account is ready',title:'Welcome to the grid!',
    body:'You’re registered. Sign in with this email on any device to pick up where you left off.',
    action:'Start racing',url:site,note:'Didn’t sign up? You can let us know below.'},
-  {id:'confirm-subscription',banner:'club',tag:'Drivers Club',subject:'Join the Pocket Racing League Drivers Club',title:'Join the Drivers Club',
+  {id:'confirm-subscription',tag:'Drivers Club',subject:'Join the Pocket Racing League Drivers Club',title:'Join the Drivers Club',
    body:'Confirm your subscription for new tracks, car reveals and event news. You can unsubscribe at any time.',
    action:'Join Drivers Club',url:'{{ doubleoptin }}',note:'If you didn’t request this, ignore this email. Your game account stays the same.'},
-  {id:'welcome',banner:'club',marketing:true,tag:'Drivers Club',subject:'Welcome to the Pocket Racing League Drivers Club',title:'You’re in the club!',
+  {id:'welcome',marketing:true,tag:'Drivers Club',subject:'Welcome to the Pocket Racing League Drivers Club',title:'You’re in the club!',
    body:'Thanks for joining. We’ll send you news about tracks, cars and events as they arrive.',
    action:'Open game',url:site},
-  {id:'news',banner:'club',marketing:true,tag:'Drivers Club',subject:'Pocket Racing League | Take on the Atlas Pass',title:'A run through the Atlas',
+  {id:'news',marketing:true,tag:'Drivers Club',subject:'Pocket Racing League | Take on the Atlas Pass',title:'A run through the Atlas',
    body:'Try the Atlas Pass in Free Play. Set a time, change cars and see if you can beat it.',
    action:'Open game',url:site}
 ];

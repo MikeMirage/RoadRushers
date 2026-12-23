@@ -4,7 +4,7 @@ const table='role="presentation" width="100%" border="0" cellpadding="0" cellspa
 const row=(content,pad='0 7% 22px')=>`<tr><td style="padding:${pad}">${content}</td></tr>`;
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function renderMail(m){
-  const img=site+'assets/prl/mail/'+(m.banner||'sprint')+'.png';
+  const img=site+'assets/prl/mail/pocket-series.png';
   const gift=m.gift?`<table ${table} bgcolor="#102944" style="border-radius:12px;background:#102944"><tr><td style="padding:18px 20px 19px;border-left:5px solid #ffcc50;border-radius:10px">
 <div style="color:#ffda74;font-size:11px;line-height:16px;letter-spacing:1.6px;font-weight:bold">★ &nbsp; ALPHA GIFT</div>
 <div style="color:#FFFFFF;font:bold italic 23px/28px Arial,Helvetica,sans-serif;letter-spacing:-.7px;padding:4px 0 7px">The Founders Edition</div>

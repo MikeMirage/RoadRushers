@@ -2,7 +2,7 @@
 
 ## Identidad de la alfa
 
-Las plantillas principales están en [en](en). El fondo blanco conserva los colores originales del logo. La cabecera reúne logo, dirección y coches en una imagen PNG a doble resolución. El asunto, el contenido, la acción y la ayuda funcionan incluso con imágenes bloqueadas. El azul del logo es #00A2E2, el rojo #E50812 y el azul oscuro #152B43. Para mantener el contraste, el botón lleva texto blanco sobre #005DC4. Usar frases breves, una sola acción y ninguna petición de contraseña por correo.
+Las plantillas principales están en [en](en). El fondo blanco conserva los colores originales del logo. La cabecera oficial Pocket Series reúne el logo, PocketRacingLeague.com y los blísteres numerados del Badlands R y el Rosso 40. Las once plantillas comparten un único PNG de 1200 × 400 px. El asunto, el contenido, la acción y la ayuda funcionan incluso con imágenes bloqueadas. El azul del logo es #00A2E2, el rojo #E50812 y el azul oscuro #152B43. Para mantener el contraste, el botón lleva texto blanco sobre #005DC4. Usar frases breves, una sola acción y ninguna petición de contraseña por correo.
 
 | Mensaje | Uso |
 |---|---|
@@ -15,7 +15,7 @@ Las plantillas principales están en [en](en). El fondo blanco conserva los colo
 | confirm-subscription | Doble confirmación voluntaria del club en Brevo |
 | welcome, news | Solo suscriptores activos, tras completar el pie del remitente y comprobar la baja |
 
-Regenerar los HTML con `node docs/prl-mail/build.mjs` tras editar `messages.mjs`. Las imágenes finales están en `public/assets/prl/mail`. Para regenerarlas usar `node docs/prl-mail/banners.mjs` desde la raíz con Playwright y Chrome instalados. Publicarlas y comprobar los tres PNG por HTTPS antes de cargar las plantillas. Para campañas, configurar PRL_SENDER_NAME y PRL_SENDER_ADDRESS con los datos públicos aprobados y ejecutar `node docs/prl-mail/brevo.mjs en/news` o `en/welcome`.
+Regenerar los HTML con `node docs/prl-mail/build.mjs` tras editar `messages.mjs`. La imagen final está en `public/assets/prl/mail/pocket-series.png`. Para regenerarla usar `node docs/prl-mail/banners.mjs` desde la raíz con Playwright y Chrome instalados. Publicarla y comprobar el PNG por HTTPS antes de cargar las plantillas. Para campañas, configurar PRL_SENDER_NAME y PRL_SENDER_ADDRESS con los datos públicos aprobados y ejecutar `node docs/prl-mail/brevo.mjs en/news` o `en/welcome`.
 
 ## Bienvenida de registro
 
