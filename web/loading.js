@@ -4,6 +4,14 @@ export function installLoading(start=true){
   if(!boot)return;
   globalThis.prlLoading={
     warmGarage,
+    // Commit a frame before synchronous geometry generation. Background tabs
+    // may suspend RAF, so never hold up a scene change indefinitely.
+    paint(){
+      return new Promise(resolve=>{
+        const fallback=setTimeout(resolve,120);
+        requestAnimationFrame(()=>setTimeout(()=>{clearTimeout(fallback);resolve();},0));
+      });
+    },
     ready(){boot.classList.remove('active');},
     begin(label,host,delay=140){
       const layer=boot.cloneNode(true);

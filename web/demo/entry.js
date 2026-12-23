@@ -169,12 +169,15 @@ export async function prepare(){
           Object.assign(s,upcoming);
           e.currentTarget.textContent='Preparando '+this.stage.title+'…';
           for(const b of host.querySelectorAll('button'))b.disabled=true;
+          const loading=globalThis.prlLoading;
+          const done=loading?.begin('Preparando '+this.stage.title,document.body,0);
           try{
+            await loading?.paint();
             await continueRace();
             moving=false;
           }catch{
             location.reload();
-          }
+          }finally{done?.();}
         };
         host.querySelector('.dt-retry').onclick=retry;
       }};
