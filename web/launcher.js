@@ -1,10 +1,29 @@
 import {installLoading} from './loading.js';
+import {ForegroundLaunchGuard} from '../src/session-lifecycle.js';
+
+// The first grid can be downloading before the game's pause listeners exist.
+export function watchLaunch(page,tab){
+  const guard=new ForegroundLaunchGuard(()=>page.hidden);
+  const ticket=guard.capture();
+  const events=new AbortController();
+  const interrupt=()=>guard.interrupt();
+  for(const [target,event] of [[tab,'blur'],[tab,'pagehide'],[page,'pause'],[page,'visibilitychange']]){
+    target.addEventListener(event,interrupt,{signal:events.signal});
+  }
+  return ()=>{
+    events.abort();
+    return guard.mayStart(ticket);
+  };
+}
+
 // Separate import sites so Vite preloads the correct stylesheet for each route.
 export async function launchWeb(demo,recovery){
   if(demo){
+    const canStart=watchLaunch(document,window);
     const tour=await import('./demo/entry.js');
     installLoading(false);
     await tour.prepare();
+    window.prlDemo.canStart=canStart;
     return installLoading();
   }
   const alpha=await import('./beta/index.js');

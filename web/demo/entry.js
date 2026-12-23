@@ -200,7 +200,6 @@ export async function prepare(){
           const loading=globalThis.prlLoading;
           const done=loading?.begin('Preparando '+this.stage.title,document.body,0);
           try{
-            await loading?.paint();
             await continueRace();
             moving=false;
           }catch{

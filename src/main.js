@@ -2287,6 +2287,7 @@ async function continueTour(){
   raceLaunching=true;
   const ticket=foregroundLaunch.capture();
   try{
+    await globalThis.prlLoading?.paint();
     const trial=tour.prepareRace(developerRace,VEHICLES,upgradedVehicle);
     const {vehicle,raceRules}=trial.settings;
     if(!world.flat){
@@ -3115,7 +3116,7 @@ async function init(){
     refreshPlayground();
     if(!(linkedPractice||linkedRace)||initialPlayground.error)setState('hub');
     brandUI.setReady();globalThis.prlLoading?.ready();
-    if(tour&&state==='ready')start();
+    if(tour&&tour.canStart()&&state==='ready')start();
     lastFrame=performance.now();requestAnimationFrame(frame);
     const entry=portalEntry;
     const destinations={perfil:'profile',libre:'free',carrera:'career',garaje:'garage',pass:'pass',inicio:'career',diarias:'daily',tienda:'store',developer:'developer'};
