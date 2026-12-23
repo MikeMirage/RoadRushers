@@ -1,6 +1,7 @@
 // Keep preview-only entries out of the verified racing and mobile builds.
 import web from './vite.config.js';
-import {readFileSync,mkdirSync,copyFileSync} from 'node:fs';
+import {editionPage} from './web/edition-pages.mjs';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {compartirHTML} from './studio/qr/generar.mjs';
 import {VEHICLES} from './src/game-catalog.js';
 import {normalizePath} from 'vite';
@@ -25,9 +26,13 @@ export default {
     name:'prl-beta-web',
     writeBundle({dir},bundle){
       if(!dir||!bundle['index.html'])return;
+      const html=readFileSync(dir+'/index.html','utf8');
+      const base=JSON.parse(readFileSync(new URL('./public/prl.webmanifest',import.meta.url),'utf8'));
       for(const path of ['alpha','demo']){
         mkdirSync(dir+'/'+path,{recursive:true});
-        copyFileSync(dir+'/index.html',dir+'/'+path+'/index.html');
+        const {page,manifest}=editionPage(html,base,path);
+        writeFileSync(dir+'/'+path+'/index.html',page);
+        writeFileSync(dir+'/'+path+'/prl.webmanifest',JSON.stringify(manifest));
       }
     },
     enforce:'pre',
