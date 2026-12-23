@@ -1,6 +1,6 @@
 // Keep preview-only entries out of the verified racing and mobile builds.
 import web from './vite.config.js';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {compartirHTML} from './studio/qr/generar.mjs';
 import {VEHICLES} from './src/game-catalog.js';
 import {normalizePath} from 'vite';
@@ -23,6 +23,13 @@ export default {
   define:{...web.define,"import.meta.env.PRL_LAB":"true"},
   plugins:[...web.plugins,circuitos(),{
     name:'prl-beta-web',
+    writeBundle({dir},bundle){
+      if(!dir||!bundle['index.html'])return;
+      for(const path of ['alpha','demo']){
+        mkdirSync(dir+'/'+path,{recursive:true});
+        copyFileSync(dir+'/index.html',dir+'/'+path+'/index.html');
+      }
+    },
     enforce:'pre',
     transform(code,id){
       if(!id.endsWith('/src/game-entry.js'))return;
@@ -31,8 +38,8 @@ export default {
       // Consume recovery fragments once in the top window, before desktop framing.
       const frame='if(framedGame(';
       if(!code.includes(frame))throw Error('Marco de PRL incompatible');
-      return "import {takeRecovery} from '../web/beta/password.js';const recovery=takeRecovery(location,history);\n"+
-        code.replace(frame,'if(!recovery&&framedGame(').replace(start,"import('../web/beta/index.js').then(m=>m.prepare(recovery)).then(()=>import('./main.js'))");
+      return "import {launchWeb} from '../web/launcher.js';import {takeRecovery} from '../web/beta/password.js';const demo=/\\/demo(?:\\/index\\.html|\\/)?$/.test(location.pathname);const recovery=!demo&&takeRecovery(location,history);\n"+
+        code.replace(frame,'if(!recovery&&framedGame(').replace(start,"launchWeb(demo,recovery).then(()=>import('./main.js'))");
     }
   },{
     name:'prl-compartir-qr',

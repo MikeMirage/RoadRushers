@@ -162,11 +162,12 @@ import {renderRallyWelcome,renderStarterGarage} from './rally-welcome-ui.js';
 import './rally-welcome.css';
 import './grid-banners.css';
 import './career-menu.css';
+const tour=window.prlDemo;
 let storage,testSession;
-try { storage=localStorage; } catch { storage=null; }
+try { storage=tour?.storage??localStorage; } catch { storage=null; }
 try {
   if(!testingWithAI){
-    testSession=sessionStorage;
+    testSession=tour?.storage??sessionStorage;
     storage=selectProfile(window.prlBeta?.store??storage,testSession);
     if(storage?.testMode)document.body.dataset.testProfile='true';
   }
@@ -183,7 +184,7 @@ if(!cameraChosen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)playgr
 const tapSteering=new TapSteering();
 const launchParams=new URLSearchParams(location.search);
 const portalEntry=launchParams.get('abrir');
-const welcomeEntry=!testingWithAI&&!storage?.testMode&&!launchParams.has('track')&&(!portalEntry||portalEntry==='inicio');
+const welcomeEntry=!tour&&!testingWithAI&&!storage?.testMode&&!launchParams.has('track')&&(!portalEntry||portalEntry==='inicio');
 const league=new League(storage,{legacyVehicle:playgroundOptions.vehicleId,welcome:welcomeEntry});
 if(window.prlBeta?.events)window.prlBeta.readPass=state=>seasonProgress(state,seasonDay(league));
 const showingWelcome=()=>welcomeEntry&&inWelcome(league.state);
@@ -748,7 +749,7 @@ if(showingWelcome()){
   Object.assign(playgroundOptions,{trackId:round.trackId,vehicleId:league.state.welcome.starter,mode:'practice',carCategory:'same-model',width:'original'});
 }
 playgroundOptions.ownedVehicleIds=league.state.owned;
-const linkedTrack=launchParams.get('track');
+const linkedTrack=tour?.stage.track??launchParams.get('track');
 const linkedCourse=linkedTrack&&playgroundTracks(undefined,storage).find(t=>t.id===linkedTrack);
 const linkedStudy={art:launchParams.get('art')??'a',width:launchParams.get('width')??'12'};
 const devStudies=linkedTrack&&forestStudies().some(s=>s.track.id===linkedTrack)?{[linkedTrack]:linkedStudy}:{};
@@ -760,7 +761,7 @@ const linkedPractice=linkedCourse&&(linkedGhost||launchParams.get('play')==='pra
 const demoLap=linkedPractice&&linkedGhost&&linkedTrack==='world-sahara'&&launchParams.get('guia')==='1';
 if(demoLap)playgroundOptions.vehicleId='coda';
 const linkedQualifying=launchParams.get('play')==='qualifying';
-const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
+const linkedRace=tour?tour.prepareRace(developerRace,VEHICLES,upgradedVehicle):linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
   developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
 if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
   camera:'chase-high',pace:'normal',weather:'track',surface:'track'});
@@ -1270,6 +1271,7 @@ function tryFree(id){
   navigateJourney('free');
 }
 function navigateJourney(destination,trigger){
+  if(globalThis.prlDemo)return globalThis.prlDemo.exit();
   if(destination==='home')destination='career';
   if(!['career','trials','tracks','leagues','garage','daily','pass','store','developer','free','profile'].includes(destination)||state==='loading')return;
   if(destination==='developer'&&journeyView!=='developer')developerBack='career';
@@ -1371,6 +1373,7 @@ function closeDeveloperCollection(id){
   $('dev-car').focus({preventScroll:true});
 }
 function refreshPlayground(){
+  if(tour)return;
   const inDeveloper=leaguePage==='time-attack'&&journeyView==='developer';
   if(inDeveloper)devWorkshop??=developerWorkshop(storage);
   useWorkshopStorage(inDeveloper?devWorkshop.storage:null);
@@ -1579,6 +1582,7 @@ function closeRaceFacts(){
 }
 
 function showHub(){
+  if(tour)return tour.exit();
   if(!world||state==='loading')return;
   if(developerRun)world.vehicleDirty=true;
   developerRun=null;
@@ -2008,7 +2012,7 @@ function setState(next) {
       (paid?' · Al salir conservas la entrada y vuelves a la salida.':'');
     $('restart-pause-btn').querySelector('strong').textContent=race?'Reiniciar carrera':'Reiniciar sesión';
     replayLesson.hidden=!canRehearse()||resultsSettling;
-    $('end-session-btn').setAttribute('aria-label',developerRun?.freePractice?'Volver a Libre':developerRun?'Salir a Developer':timeAttackEventId?'Salir a Carrera':league.state.run?'Guardar y salir':'Salir al menú');
+    $('end-session-btn').setAttribute('aria-label',tour?'Salir a la portada de la demo':developerRun?.freePractice?'Volver a Libre':developerRun?'Salir a Developer':timeAttackEventId?'Salir a Carrera':league.state.run?'Guardar y salir':'Salir al menú');
     $('resume-btn').focus({preventScroll:true});
   }
   else if(previous==='paused'&&next==='running')$('pause-btn').focus({preventScroll:true});
@@ -2021,6 +2025,7 @@ function openCheats(){
   openPreferences();preferencesTab='cheats';paintPreferences();
 }
 function leaveDrive(){
+  if(tour)return tour.exit();
   if(leagueAttempt&&!timeAttackEventId&&!developerRun){showHub();return;}
   navigateJourney(developerRun?.freePractice?'free':developerRun?'developer':'career');
 }
@@ -2272,6 +2277,10 @@ function nextRaceAction(receipt){
     league.state.run?.eventId===event&&event!=='quick'?'Siguiente fase':'Volver a competir';
 }
 function paintResult(resetScroll=false){
+  if(tour&&activeReport?.complete){
+    tour.result($('result-content'),{position:race.position,totalTime:race.player.finishTime??race.elapsed},()=>reset());
+    return;
+  }
   if(!activeReport)return;
   const recorded=activeReport.complete&&film?.tape.duration;
   const compact=recorded&&!activeReport.details;
@@ -2342,7 +2351,7 @@ async function showTimingResults(complete){
   const report=activeReport;
   continueRivalClocks(race,report,settings,()=>activeReport===report,()=>updateRivalClocks($('result-content'),report));
   const award=()=>{if(activeReport?.leagueReceipt&&!activeReport.leagueReceipt.welcome)showClubPrize(activeReport.leagueReceipt);};
-  if(complete&&film)film.play('arrival',award,activeReport);else award();
+  if(complete&&film&&!tour)film.play('arrival',award,activeReport);else award();
 }
 function finish(lap){
   if(developerRun?.freePractice&&!testingWithAI&&!practiceSection&&!race&&!timeAttackEventId){
@@ -3082,7 +3091,9 @@ async function init(){
     $('loading-status').textContent=innerWidth<=760?'Mitad inferior izquierda / derecha · Ambas: freno':'← → / A D girar · Ambas: frenar · R reintentar';
     refreshPlayground();
     if(!(linkedPractice||linkedRace)||initialPlayground.error)setState('hub');
-    brandUI.setReady();lastFrame=performance.now();requestAnimationFrame(frame);
+    brandUI.setReady();
+    if(tour&&state==='ready')start();
+    lastFrame=performance.now();requestAnimationFrame(frame);
     const entry=portalEntry;
     const destinations={perfil:'profile',libre:'free',carrera:'career',garaje:'garage',pass:'pass',inicio:'career',diarias:'daily',tienda:'store',developer:'developer'};
     if(storage?.testMode&&testSession.getItem('prl.cheats.v1/open')){

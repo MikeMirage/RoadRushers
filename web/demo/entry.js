@@ -1,0 +1,165 @@
+import {advance,build,carId,configure,fresh,jobs,collection,stages,topics,valid} from './tour.js';
+import {url,key} from '../public-api.js';
+import logo from '../../studio/identity/PRL-Azul.svg';
+import poster from '../beta/pursuit.jpg';
+import './style.css';
+
+const saveKey='prl.demo.tour.v1';
+const number=i=>String(i).padStart(2,'0');
+const button=(text,action='next')=>`<button type="button" class="dt-action" data-act="${action}">${text}<span aria-hidden="true">❯❯</span></button>`;
+const rail=n=>`<div class="dt-rail" aria-label="Carrera ${Math.min(n+1,6)} de 6">${stages.map((s,i)=>`<i class="${i<n?'done':i===n?'current':''}"></i>`).join('')}</div>`;
+function memory(){
+  const data=new Map();
+  return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+}
+function read(){
+  try{const state=JSON.parse(sessionStorage.getItem(saveKey));if(valid(state))return state;}catch{}
+  return fresh();
+}
+function save(state){
+  sessionStorage.setItem(saveKey,JSON.stringify(state));
+}
+function message(panel,text){
+  const el=panel.querySelector('[role=status]');
+  if(el)el.textContent=text;
+}
+function survey(panel,s,move){
+  panel.innerHTML=`<small>PRL / DEMO · 06 DE 06</small><h1>Tu opinión</h1>
+    <p>Antes de volver a correr, valora la demo. 1 es la nota más baja y 5 la más alta.</p>
+    <form>${topics.map((topic,i)=>`<fieldset><legend>${number(i+1)} · ${topic}</legend>
+      <div>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${i}" value="${n}" required aria-label="${n} de 5"><span aria-hidden="true">★</span></label>`).join('')}</div></fieldset>`).join('')}
+    <label class="dt-notes">¿Qué cambiarías? <small>Opcional</small><textarea name="notes" maxlength="1500" rows="4" placeholder="Cuéntanos qué te ha gustado o qué te ha fallado."></textarea></label>
+    <p>El equipo de PRL guardará tus respuestas para mejorar el juego. Evita incluir datos personales.</p>
+    <p role="status"></p><button class="dt-action" type="submit">Enviar valoración</button></form>`;
+  const form=panel.querySelector('form');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const submit=form.querySelector('button');
+    if(submit.disabled)return;
+    const values=new FormData(form);
+    const payload={submission_id:s.id,scores:topics.map((_,i)=>Number(values.get('q'+i))),notes:values.get('notes').trim()};
+    submit.disabled=true;
+    message(panel,'Enviando…');
+    try{
+      const response=await fetch(url+'/rest/v1/rpc/prl_demo_feedback_v1',{
+        method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
+        body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'
+      });
+      if(!response.ok)throw Error();
+      move('sent');
+    }catch{
+      message(panel,'No se ha podido confirmar el envío. Revisa la conexión y vuelve a intentarlo.');
+      submit.disabled=false;
+    }
+  };
+}
+async function garage(panel,s,move){
+  panel.innerHTML=`<small>03 / 06 · GARAJE</small><h1>Silver S15</h1>
+  <div class="dt-stage"></div><div class="dt-job"></div>`;
+  const box=panel.querySelector('.dt-job');
+  const stage=panel.querySelector('.dt-stage');
+  let draw;
+  try{draw=(await import('./studio.js')).studio(stage);}catch{}
+  if(!draw)stage.innerHTML=`<img alt="Silver S15" src="${new URL('../../src/workshop-thumbs/s15-0.webp',import.meta.url)}">`;
+  function step(){
+    const n=s.installed,job=jobs[n];
+    const spec=build(n);
+    draw?.(spec.kit,n);
+    box.innerHTML=`<small>${n<3?'Mecánica':n<6?'Estética':'Preparado'} · ${n}/6</small>
+      <h2>${job?.[0]??'Listo para el Atlas'}</h2><p>${job?.[1]??'Tres tramos largos con tu nueva configuración.'}</p>
+      <div class="dt-parts">${jobs.map(([name],i)=>`<span class="${i<n?'done':''}">${i<n?'✓ ':''}${name}</span>`).join('')}</div>
+      ${button(job?'Instalar':'Correr · 04 / 06')}`;
+    const action=box.querySelector('button');
+    action.onclick=()=>{
+      if(!job)return move('play');
+      action.disabled=true;
+      Object.assign(s,advance(s,'install'));save(s);step();
+      const next=box.querySelector('button');
+      next.disabled=true;
+      setTimeout(()=>{next.disabled=false;next.focus({preventScroll:true});},450);
+    };
+  }
+  step();
+}
+async function prizes(panel,s){
+  const {owned,credits,gems}=collection(s);
+  const {VEHICLES}=await import('../../src/game-catalog.js');
+  const {workshopLiveryThumb}=await import('../../src/workshop-thumbs.js');
+  panel.innerHTML=`<small>PRL / DEMO · 06 DE 06</small><h1>¡Cinco coches nuevos!</h1>
+    <div class="dt-fleet">${owned.slice(1).map((id,i)=>{
+      const v=VEHICLES.find(c=>c.id===id);
+      return `<button class="dt-prize" style="--i:${i}" data-model="${v.model}" type="button"><img src="${workshopLiveryThumb(v.model,0)}" alt=""><span>${v.name}</span></button>`;
+    }).join('')}</div>
+    <h2>${credits.toLocaleString("es-ES")} CR · ${gems} gemas</h2><p>Toca un coche para verlo. Premios exclusivos de esta partida de demo.</p>
+    ${button('Volver a jugar','replay')}
+    <dialog class="dt-inspect"><h2></h2><div class="dt-stage"></div><button class="dt-action" type="button">Cerrar</button></dialog>`;
+  const dialog=panel.querySelector('dialog'),host=dialog.querySelector('.dt-stage');
+  let draw;
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  for(const prize of panel.querySelectorAll('.dt-prize'))prize.onclick=async()=>{
+    dialog.querySelector('h2').textContent=prize.textContent;
+    dialog.showModal();
+    try{
+      const {studio}=await import('./studio.js');
+      draw??=studio(host);
+      draw({},0,prize.dataset.model);
+    }catch{host.replaceChildren(prize.querySelector('img').cloneNode());}
+  };
+}
+export async function prepare(){
+  history.replaceState(null,'',location.pathname);
+  document.title='Demo · Pocket Racing League';
+  document.body.dataset.tour='true';
+  const s=read(),n=s.results.length,stage=stages[n];
+  let moving=false;
+  function move(event,data){
+    if(moving)return;
+    const next=advance(s,event,data);
+    save(next);moving=true;location.reload();
+  }
+  if(s.screen==='drive'){
+    const storage=memory();
+    storage.setItem('prl.p2.garage.1.'+carId,JSON.stringify({...build(s.installed).kit,model:'s15'}));
+    window.prlDemo={storage,stage,
+      prepareRace(create,vehicles,upgrade){
+        return configure(create(stage.track,carId,Math.max(3,stage.count-1),stage.qualifying),vehicles,upgrade,s);
+      },
+      exit:()=>move('exit'),
+      result(host,report,retry){
+        const place=report.position,seconds=report.totalTime;
+        const next=n===2?'Abrir garaje':n===5?'Recoger premios':'Siguiente · '+stages[n+1].title;
+        host.innerHTML=`<section class="dt-result"><small>${number(n+1)} / 06 · ${stage.mode}</small>
+          <h2 tabindex="-1">${stage.title}</h2>${rail(n+1)}
+          <strong>${place}º / ${stage.count} · ${Math.floor(seconds/60)}:${(seconds%60).toFixed(2).padStart(5,'0')}</strong>
+          ${button(next)}<button class="dt-retry">Repetir carrera</button></section>`;
+        host.querySelector('.dt-action').onclick=()=>move('finish',{seconds,place});
+        host.querySelector('.dt-retry').onclick=retry;
+      }};
+    return;
+  }
+  document.getElementById('game-loading-style')?.remove();
+  for(const node of document.body.children)node.inert=true;
+  const root=document.createElement('main');
+  root.id='dt-screen';
+  root.innerHTML='<section></section>';
+  document.body.append(root);
+  const panel=root.firstElementChild;
+  try{save(s);}catch{
+    panel.innerHTML='<h1>Activa el almacenamiento</h1><p>La demo necesita guardar el progreso en esta pestaña.</p>';
+    return new Promise(()=>{});
+  }
+  if(s.screen==='survey')survey(panel,s,move);
+  else if(s.screen==='garage')await garage(panel,s,move);
+  else if(s.screen==='prizes')await prizes(panel,s);
+  else if(s.screen==='thanks')panel.innerHTML=`<img class="dt-logo" src="${logo}" alt="PRL"><h1>¡Gracias por jugar!</h1><p>Hemos recibido tu valoración. Nos ayudará a mejorar Pocket Racing League.</p>${button('Nueva demo','restart')}`;
+  else{
+    root.style.setProperty('--poster',`url("${poster}")`);
+    root.className='dt-cover';
+    panel.innerHTML=`<img class="dt-logo" alt="Pocket Racing League" src="${logo}">
+      <small>DEMO · SILVER S15</small><h1>${n?stage.title:'Solo una<br> vuelta más.'}</h1>
+      ${rail(n)}<p>${n?stage.mode+' · '+stage.count+' coches':'6 carreras · 6 mejoras · 5 coches de premio'}</p>
+      ${button(s.screen==='intro'?'Jugar':'Continuar · '+number(n+1)+' / 06','play')}`;
+  }
+  panel.onclick=e=>{const action=e.target.closest('[data-act]')?.dataset.act;if(action&&action!=='next')move(action);};
+  return new Promise(()=>{});
+}

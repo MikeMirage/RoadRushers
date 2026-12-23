@@ -165,13 +165,13 @@ index 6489410..2f43d63 100644
 @@ -727,6 +730,11 @@ const demoLap=linkedPractice&&linkedGhost&&linkedTrack==='world-sahara'&&launchP
  if(demoLap)playgroundOptions.vehicleId='coda';
  const linkedQualifying=launchParams.get('play')==='qualifying';
--const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
+-const linkedRace=tour?tour.prepareRace(developerRace,VEHICLES,upgradedVehicle):linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
 -  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
 +// The optional body name belongs exclusively to the Developer session.
 +// The normal car picker and the player's garage keep their own selection.
 +const trialCar=(linkedCourse?.pro?VEHICLES.find(v=>v.model===launchParams.get('coche'))?.id:null)??playgroundOptions.vehicleId;
 +const proSprint=linkedCourse?.pro&&launchParams.get('play')==='quick';
-+const linkedRace=linkedCourse&&(proSprint||linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
++const linkedRace=tour?tour.prepareRace(developerRace,VEHICLES,upgradedVehicle):linkedCourse&&(proSprint||linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
 +  developerRace(linkedCourse.id,trialCar,Math.min(15,Number(launchParams.get('ia')??(proSprint?3:15))),linkedQualifying,linkedStudy):null;
 +if(proSprint&&linkedRace)linkedRace.settings.raceRules.laps=1;
  if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
