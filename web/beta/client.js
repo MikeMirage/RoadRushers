@@ -15,3 +15,11 @@ export function database(id){
     return data;
   };
 }
+
+// A reset link or a password check must never replace the pilot playing on this device.
+export function temporaryAuth(){
+  return createClient(url,key,{auth:{
+    persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,
+    storageKey:'prl.password.'+crypto.randomUUID()
+  }}).auth;
+}

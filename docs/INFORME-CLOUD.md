@@ -2,6 +2,12 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Contraseñas de la beta web
+
+El registro mantiene el correo sin verificar y pide repetir la contraseña de ocho caracteres como mínimo. Desde Iniciar sesión se solicita un enlace de recuperación. Mi cuenta permite cambiar la contraseña con la actual. La vuelta de Supabase a `https://pocketracingleague.com/` usa el fragmento de recuperación del flujo implícito. La entrada de Pages lo retira antes de abrir el marco de escritorio. Las sesiones temporales quedan en memoria y separadas del guardado del piloto.
+
+Antes de cerrar la prueba de entrega, verificar en el dominio publicado con una cuenta de prueba el cambio, el rechazo de la contraseña anterior, el enlace ya usado y la conservación de la partida. Evitar capturas de enlaces y credenciales. El correo de recuperación es independiente del consentimiento para novedades.
+
 ## Economía D+ v0.1 Alpha
 
 [Economy Lab](https://mikemirage.github.io/RoadRushers/economy.html) · [Informe](https://mikemirage.github.io/RoadRushers/economy.html#informe) · [Reglas y reproducción](economy/dplus-alpha.md). Sustituye costes antiguos, objetivos de coche y sobres fijos. El taller y las carreras consultan la misma tabla que el simulador. Los cambios en el laboratorio son locales y el pase adicional es hipotético.

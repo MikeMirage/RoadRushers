@@ -27,7 +27,11 @@ export default {
       if(!id.endsWith('/src/game-entry.js'))return;
       const start="import('./main.js')";
       if(!code.includes(start))throw Error('Entrada de PRL incompatible');
-      return code.replace(start,"import('../web/beta/index.js').then(m=>m.prepare()).then(()=>import('./main.js'))");
+      // Consume recovery fragments once in the top window, before desktop framing.
+      const frame='if(framedGame(';
+      if(!code.includes(frame))throw Error('Marco de PRL incompatible');
+      return "import {takeRecovery} from '../web/beta/password.js';const recovery=takeRecovery(location,history);\n"+
+        code.replace(frame,'if(!recovery&&framedGame(').replace(start,"import('../web/beta/index.js').then(m=>m.prepare(recovery)).then(()=>import('./main.js'))");
     }
   },{
     name:'prl-compartir-qr',

@@ -19,6 +19,7 @@ import { DriftEffects } from './drift-effects.js';
 import { BrakeEffects } from './brake-effects.js';
 import { DrivingLights } from './drive-light.js';
 import { roadRibbon as ribbon,trackStructures,trackCurbs } from './road-geometry.js';
+import { RivalPackets } from './rival-packets.js';
 import { RivalFleet } from './rival-fleet.js';
 import { GhostView } from './ghost-view.js';
 import { basicFloor,disposeSceneGroup } from './basic-scene.js';
@@ -148,15 +149,17 @@ export class World {
 
   setRivals(session) {
     if(session&&this.fleet?.session===session)return;
+    this.rivalPackets?.dispose();
     this.fleet?.dispose();this.fleet=session?new RivalFleet(this.scene,session,this.brakeEffects.glow.material.map):null;
     if(this.fleet)for(const fleet of this.fleet.fleets??[this.fleet]){
       const rim=fleet.source?.serviceCar?.skyRim;
       if(rim)rim.value=this.skyRim;
     }
-    if(this.renderPipeline?.motion)this.maskFleet(true);
     this.tyreContact?.atlas.bind(this.vehicleModel,this.fleet);
     this.tyreContact?.bindFleet(this.fleet);
     this.driftEffects?.bindFleet(this.fleet);
+    this.rivalPackets=this.fleet?new RivalPackets(this.fleet):null;
+    if(this.renderPipeline?.motion)this.maskFleet(true);
     this.rivalNames.setSession(session);
     this.shadowReady=false;
   }
@@ -404,6 +407,7 @@ export class World {
       else this.fleet.group.visible=!drive.hero;
       const stadium=this.circuit.config.spring&&this.circuit.length*(1-drive.progress)<145;
       if(!drive.hero)this.fleet.update(dt,alpha,running,this.camera,height,contact,stadium?48:8);
+      if(!drive.hero)this.rivalPackets?.update();
     }
     contact.end();
     this.rivalNames.update(this.camera,width,height,alpha);
