@@ -29,16 +29,36 @@ function survey(panel,s,move){
     <form>${topics.map((topic,i)=>`<fieldset><legend>${number(i+1)} · ${topic}</legend>
       <div>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="q${i}" value="${n}" required aria-label="${n} de 5"><span aria-hidden="true">★</span></label>`).join('')}</div></fieldset>`).join('')}
     <label class="dt-notes">¿Qué cambiarías? <small>Opcional</small><textarea name="notes" maxlength="1500" rows="4" placeholder="Cuéntanos qué te ha gustado o qué te ha fallado."></textarea></label>
-    <p>El equipo de PRL guardará tus respuestas para mejorar el juego. Evita incluir datos personales.</p>
+    <p>El equipo de PRL guardará tus respuestas para mejorar el juego. El borrador se conserva en esta pestaña hasta enviarlo. Evita incluir datos personales.</p>
     <p role="status"></p><button class="dt-action" type="submit">Enviar valoración</button></form>`;
   const form=panel.querySelector('form');
+  const draftKey=saveKey+'.draft';
+  const collect=()=>{
+    const values=new FormData(form);
+    return {submission_id:s.id,scores:topics.map((_,i)=>Number(values.get('q'+i))),notes:values.get('notes')};
+  };
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(draftKey));
+    if(draft?.submission_id===s.id&&Array.isArray(draft.scores)){
+      topics.forEach((_,i)=>{
+        const score=draft.scores[i];
+        if(Number.isInteger(score)&&score>=1&&score<=5)form.elements['q'+i].value=String(score);
+      });
+      if(typeof draft.notes==='string')form.elements.notes.value=draft.notes.slice(0,1500);
+    }
+  }catch{ /* Ignore a corrupt or unavailable draft. */ }
+  form.oninput=()=>{
+    try{sessionStorage.setItem(draftKey,JSON.stringify(collect()));}
+    catch{message(panel,'El borrador no se pudo guardar. Mantén esta página abierta.');}
+  };
   form.onsubmit=async e=>{
     e.preventDefault();
     const submit=form.querySelector('button');
     if(submit.disabled)return;
-    const values=new FormData(form);
-    const payload={submission_id:s.id,scores:topics.map((_,i)=>Number(values.get('q'+i))),notes:values.get('notes').trim()};
-    submit.disabled=true;
+    const payload=collect();
+    payload.notes=payload.notes.trim();
+    const controls=[...form.elements];
+    for(const control of controls)control.disabled=true;
     message(panel,'Enviando…');
     try{
       const response=await fetch(url+'/rest/v1/rpc/prl_demo_feedback_v1',{
@@ -46,10 +66,11 @@ function survey(panel,s,move){
         body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'
       });
       if(!response.ok)throw Error();
+      sessionStorage.removeItem(draftKey);
       move('sent');
     }catch{
       message(panel,'No se ha podido confirmar el envío. Revisa la conexión y vuelve a intentarlo.');
-      submit.disabled=false;
+      for(const control of controls)control.disabled=false;
     }
   };
 }
