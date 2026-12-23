@@ -32,7 +32,8 @@ function emitted(root) {
 test('reviewed runtime and build configuration match the static pins', async () => {
   const checked = await checkMobileRuntimeContract(repo);
   assert.equal(checked.matched, true, JSON.stringify(checked.mismatches));
-  assert.equal(checked.checkedFiles, 484);
+  assert.equal(checked.checkedFiles, 485);
+  assert.ok(MOBILE_RUNTIME_PINNED_FILES['studio/p2/special-kits.js']);
   for(const file of ['dplus.js','dplus-catalog.js','dplus-settings.js'])assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/'+file],file);
   assert.ok(MOBILE_RUNTIME_PINNED_FILES['src/garage-repair.js']);
   for(const file of ['src/pilot-license.js','src/pilot-license.css']) assert.ok(MOBILE_RUNTIME_PINNED_FILES[file]);

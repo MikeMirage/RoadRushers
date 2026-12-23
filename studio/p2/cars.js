@@ -1,3 +1,4 @@
+import {specialStance} from './special-kits.js'
 import {closedCockpit,openCockpit} from './cockpit.js'
 import {frontPanel} from './frentes-p10.js'
 import {vintageWheel} from './clasicos.js'
@@ -50,11 +51,11 @@ export function setStopPower(lens,value){
   if(lens.stopRepeater)lens.stopRepeater.emissiveIntensity=value
 }
 
-export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit=0}={}){
+export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit=0,accessory=0}={}){
   const sides=[-1,1]
   const k=typeof id==='string'?studioCatalog.findIndex(o=>o.id===id):id
   if(!studioCatalog[k])throw new RangeError('Unknown car '+id)
-  const opt=studioCatalog[k].id==='s15'?silverStance(bodykit):studioCatalog[k]
+  const opt=studioCatalog[k].id==='s15'?silverStance(bodykit):specialStance(studioCatalog[k],bodykit)
   const {radius:r,arch,front,rear,base}=opt
   const roadSilver=opt.wideKit&&!service
   const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15',rs=opt.id==='c992'
@@ -1197,7 +1198,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       rearLamp(s)
     }
     scoop(paint,1.236,.936,.568,.339,.107)
-    scoop(paint,.133,1.508,.341,.339,.085)
+    if(!accessory)scoop(paint,.133,1.508,.341,.339,.085)
     face('Parrilla',ink,-.402,.402,.494,.666,nose,.036)
     face('Boca inferior',ink,-.446,.446,.191,.398,nose,.021)
     face('Matrícula',frame,-.267,.267,.442,.574,back,.005)
@@ -1412,12 +1413,14 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       }
       box('Protector',metal,0,.348,z-m*.048,.968,.112,.22,.023)
     }
+    if(!accessory){
     const pod=detachable('Ópticas de techo',0,opt.h+.035,.323)
     box('Barra',frame,0,.067,0,1.082,.198,.113,.017,pod)
     for(const s of sides)box('Patas',ink,s*.503,-.04,0,.054,.14,.094,.012,pod)
     for(let i=0;i<4;i++){
       const x=(i-1.5)*.248
       light(box('Largo alcance',lamp,x,.064,.056,.196,.108,.028,.008,pod),Math.sign(x),.48)
+    }
     }
     const spare=detachable('Repuesto',0,1.055,-1.627)
     // Recessed spare, resting on a raised carrier instead of floating.
@@ -1452,7 +1455,9 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   if(sil)car.silverDeck=deckPt
   if(rs||opt.shell)car.panels={nose,back,capAt,sidePt,deckPt,width,rearPt}
   car.cockpit=cabin?closedCockpit(cabin.windows,opt.h,Array.from({length:7},(_,i)=>cabin.sill(i*.14))):openCockpit(body)
+  car.roofPoint=cabin?.crown
   const anchors=prepare?.(car)||[]
+  delete car.roofPoint
   if(sil)delete car.silverDeck
   installOptics(car)
 

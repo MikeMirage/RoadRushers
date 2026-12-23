@@ -273,7 +273,7 @@ function fitWing(car,level){
   const micro=opt.id==='burbuja'
   const zSeat=micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
   const small=opt.street==='europe'
-  const mount=opt.formula?.159:small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?.926:road?.509:twin?.425:.589
+  const mount=opt.formula?.159:small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?(opt.wideKit?1.032:.926):road?.509:twin?.425:.589
   const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
   const seat=ray.intersectObjects(deck,false)[0].point.y
   const zCenter=micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
@@ -626,6 +626,99 @@ function wheelAccessory(car,w,style,moving){
   }
 }
 
+function roofGear(car,kind){
+  const {opt,body,materials:m,roofPoint,lights}=car
+  if(!roofPoint)return
+  const w=opt.id==='raptor'?.58:.48
+  const [x,y,z]=roofPoint(0,kind===2?.78:.51)
+  const pod=detachable(car,['','Admisión superior','Faros de techo','Baca de raid'][kind],x,y,z)
+  const dark=m.Grafito,alloy=m.Aluminio
+  if(kind===1){
+    const W=w*.53
+    // Taper the inlet to the crown, with a solid mouth and a recessed grille.
+    plate(pod,'Toma de techo',m.Esmalte,0,W*2,[[-.041,-.26],[.008,-.25],[.102,.024],[.118,.182],[.004,.145],[-.04,.123]])
+    box(pod,'Rejilla de techo',dark,0,.056,.17,W*1.76,.083,.025,.01).rotation.x=.29
+    for(const s of [-1,0,1])box(pod,'Nervio de admisión',alloy,s*W*.52,.056,.184,.014,.078,.016).rotation.x=.29
+    return
+  }
+  for(const s of sides)for(const d of kind===2?[0]:sides)
+    box(pod,'Anclaje de techo',dark,s*(w-.087),.019,d*.28,.076,.133,.107,.014)
+  if(kind===2){
+    tube(pod,'Puente óptico',dark,[-w,.082,0],[w,.082,0],.033,10)
+    for(const s of sides)for(let i=0;i<2;i++){
+      const a=s*w*(i?.736:.245),h=.174,r=w*.215
+      tube(pod,'Carcasa',dark,[a,h,-.086],[a,h,.023],r*.7,16,r)
+      tube(pod,'Aro',alloy,[a,h,.023],[a,h,.052],r,16,r*.93)
+      const lamp=tube(pod,'Proyector',m.Faros,[a,h,.052],[a,h,.069],r*.83,16,r*.74)
+      lamp.userData.beam=.28;lights.push({o:lamp,s,amplitude:.28})
+    }
+    return
+  }
+  for(const d of sides){
+    tube(pod,'Travesaño',dark,[-w,.078,d*.28],[w,.078,d*.28],.028,10)
+    for(const h of [.097,.205]){
+      tube(pod,'Larguero',dark,[d*w,h,-.37],[d*w,h,.37],.019,8)
+      tube(pod,'Baranda',dark,[-w,h,d*.37],[w,h,d*.37],.019,8)
+    }
+    for(const s of sides)tube(pod,'Montante',alloy,[s*w,.097,d*.37],[s*w,.205,d*.37],.017,8)
+  }
+  for(let i=-2;i<=2;i++)box(pod,'Listón',alloy,i*w*.36,.105,0,.054,.024,.72)
+  for(const s of sides){
+    const a=s*w*.465
+    box(pod,'Maleta estanca',s<0?m.Franjas:dark,a,.214,0,w*.85,.197,.604,.044)
+    box(pod,'Tapa reforzada',dark,a,.298,0,w*.88,.045,.617,.019)
+    for(const d of sides)box(pod,'Cincha',s<0?dark:m.Franjas,a,.222,d*.177,w*.89,.218,.042,.011)
+  }
+}
+
+function signatureAero(car){
+  const {body,opt:o,materials:m}=car
+  const raid=o.id==='raptor',drift=o.id==='s15',q=o.id==='julia'
+  const dark=m.Grafito,metal=m.Aluminio
+  for(const s of sides){
+    if(raid||o.id==='apex'){
+      const x=s*o.rearAxle,z=o.rear-o.rearArch-.046
+      const flap=detachable(car,'Faldilla de tramo',x,o.base+.066,z)
+      box(flap,'Goma',dark,0,0,0,o.rearWidth,.364,.035,.01)
+      box(flap,'Refuerzo',m.Franjas,0,-.124,-.023,o.rearWidth*.92,.05,.016)
+      for(const d of sides)tube(flap,'Remache',metal,[d*.116,.1,0],[d*.116,.1,-.027],.014,8)
+    }
+    if(raid){
+      tube(body,'Defensa tubular',metal,[s*.95,.42,2.38],[s*.55,.704,2.48],.042,10)
+      tube(body,'Soporte de defensa',dark,[s*.55,.704,2.48],[s*.55,.465,2.31],.036,10)
+      tube(body,'Jaula de caja',m.Franjas,[s*.69,1.58,-.54],[-s*.67,1.1,-1.13],.038,10)
+    }else{
+      const a=s*(o.axle+o.width*.5-.028)
+      const z=q?1.885:1.807
+      for(let j=0;j<(drift?2:3);j++){
+        const y=.268+j*.071
+        patch(body,'Plano de ataque',j===0?m.Franjas:dark,7,2,(u,v)=>
+          [lerp(s*.76,a,u),y+.063*u-.052*v,z+.153*v-.073*u-.022*j],[0,1,0])
+      }
+      if(q||drift){
+        const x=s*(o.rearAxle+o.rearWidth*.5-.025)
+        plate(body,'Deriva lateral',dark,x,.036,[[.124,-.691],[.336,-.686],[.145,-.399]])
+        tube(body,'Canto de talonera',m.Franjas,[s*.897,.131,.672],[x,.131,-.659],.021,8)
+      }
+    }
+  }
+  if(raid){
+    tube(body,'Arco Safari',metal,[-.55,.704,2.48],[.55,.704,2.48],.042,12)
+    box(body,'Patín de aluminio',metal,0,.365,2.271,1.14,.044,.48,.015).rotation.x=-.37
+    for(let i=-3;i<=3;i++)box(body,'Ranura de patín',dark,.131*i,.365,2.313,.064,.021,.267,.008).rotation.x=-.37
+    for(const s of sides)tube(body,'Protección de umbral',metal,[s*1.058,.44,.72],[s*1.058,.44,-.68],.048,10)
+  }else if(o.id==='apex'){
+    const pod=detachable(car,'Batería Rally Max',0,.535,2.092)
+    box(pod,'Cuna de carbono',dark,0,-.015,-.047,.973,.278,.154,.069)
+    for(const i of [-1.5,-.5,.5,1.5]){
+      const x=i*.225
+      tube(pod,'Aro de largo alcance',metal,[x,0,.002],[x,0,.064],.11,18)
+      const lamp=tube(pod,'Óptica de largo alcance',m.Faros,[x,0,.064],[x,0,.085],.092,16,.088)
+      lamp.userData.beam=.27;car.lights.push({o:lamp,s:Math.sign(x),amplitude:.27})
+    }
+  }
+}
+
 export function installParts(car,kit={}){
   const moving=[]
   const m=car.materials
@@ -640,9 +733,11 @@ export function installParts(car,kit={}){
     for(let j=-4;j<=4;j++)box(car.body,'LED de carrera',m.FrenoAlto,j*.04,cy,z-.056,.032,.052,.016)
     m.FrenoAlto.emissive.set(0xff1802)
   }
+  if(kit.accessory)roofGear(car,kit.accessory)
+  if(kit.bodykit===3&&car.opt.wideKit)signatureAero(car)
   if(kit.wing)fitWing(car,kit.wing)
   if(kit.bodykit===2)unmount(car.body,['Batería frontal'])
-  if(kit.bodykit)fitBodykit(car,kit.bodykit)
+  if(kit.bodykit&&!(car.opt.id==='raptor'&&kit.bodykit===3))fitBodykit(car,kit.bodykit)
   if(kit.rims||kit.tires||kit.brakes)for(const w of car.wheels)fitWheel(car,w,kit,moving)
   if(kit.wheelArt)for(const w of car.wheels)wheelAccessory(car,w,kit.wheelArt,moving)
   return moving

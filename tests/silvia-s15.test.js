@@ -128,7 +128,8 @@ test('Silver bodywork preserves wheelbase, rally lights, removable aero and skin
     assert.equal(kit.skin,'s15-golden-buddha')
   }
   assert.equal(validateKit(id,{bodykit:3,aeroPrint:9}).aeroPrint,0)
-  assert.equal(validateKit('apex',{bodykit:3,aeroPrint:1}).aeroPrint,undefined)
+  assert.equal(validateKit('apex',{bodykit:3,aeroPrint:1}).aeroPrint,1)
+  assert.equal(validateKit('stratos',{bodykit:3,aeroPrint:1}).aeroPrint,undefined)
 })
 
 test('staggered Silver tyres roll by their own circumference without changing the stock car',()=>{

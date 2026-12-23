@@ -120,6 +120,9 @@ export function customArt(key,value,category=false){
     const tone=key==='lacquer'?['#83929d','linear-gradient(125deg,#11ffff,#814aff,#f60085)','repeating-linear-gradient(45deg,#161821 0 3px,#474856 3px 6px)','linear-gradient(45deg,#ff7065,#f3ff7e,#2afbc9,#7a48ff,#ff36ae)','#474b5a','linear-gradient(130deg,#093582 28%,#50abff 44%,white 48%,#1881fa 53%,#061749 80%)','linear-gradient(150deg,#27334a,#b9d1e4 34%,#516079 47%,#19253a 53%,#b4cde8)'][value]:['#fff','#24cdff','#ff950a','#ff2a99','#9cff21'][value];
     return '<i class="bay-finish" style="--finish:'+tone+'"></i>';
   }
+  if(key==='pipeStyle')return art(value===3?pipe(-28,7,.91)+pipe(4,7,.91):group('rotate('+[0,25,-67][value]+')',pipe(-13,6,1.08)));
+  if(key==='nitroFx')return '<i class="bay-light-sample flame" style="--light:'+flameSwatches[[0,1,3,5][value]]+'"></i>';
+  if(key==='accessory')return art(path('M-42 17L-25 8H25L42 17V21H-42Z',metal)+(value===1?path('M-23 8L-18 -9H18L23 8Z',dark)+path('M-15 -4H15V3H-15Z',gold):value===2?[-27,-9,9,27].map(x=>disc(9,metal,x,-3)+disc(7,'#8de6ff',x,-3)).join(''):value===3?path('M-37 -14H37V6H-37Z',metal)+path('M-28 -18H-3V1H-28ZM2 -18H29V1H2Z',gold):''));
   if(key==='wheelArt')return art(wheel(value)+disc(7,value===2?'#24faff':metal));
   if(key==='stopLed')return art(path('M-42 -12H42V12H-42Z',dark)+Array.from({length:9},(_,j)=>disc(3.9,value?'#ff3321':'#844740',j*9-36)).join(''));
   if(key==='sticker')return art(path(['M-20 1H20V6H-20Z','M-30 6L1 -29H22L4 -5H32L-12 30L-2 6Z','M-32 19L-11 -19H3L-18 19ZM-12 19L9 -19H23L2 19Z','M-28 -18H-10V0H-28ZM-10 0H8V18H-10ZM8 -18H26V0H8Z'][value],gold));

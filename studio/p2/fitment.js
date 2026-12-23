@@ -1,3 +1,4 @@
+import {specials,raceSheet} from './special-kits.js'
 import {mountArt,compactArt,sharkSheet} from './silver-art.js'
 import {workshopStorage} from '../../src/test-profile.js';
 import * as T from 'three'
@@ -25,7 +26,7 @@ export function validateKit(id,values,slot=id){
     result[key]=allowsPart(id,key,slot)&&Number.isInteger(v)&&v>0&&v<list.length?v:0
   }
   if(id==='s15')result.art=silverArtEnabled&&[1,2].includes(values?.art)?values.art:0
-  if(id==='s15')result.aeroPrint=result.bodykit===3&&[1,2].includes(values?.aeroPrint)?values.aeroPrint:0
+  if(specials[id])result.aeroPrint=result.bodykit===3&&[1,2].includes(values?.aeroPrint)?values.aeroPrint:0
   return result
 }
 // P2 selects a chassis, the game saves a progression slot. The first pickup
@@ -127,12 +128,12 @@ export function customCar(id,kit,{service=true,prepareCabin}={}){
   const art=id==='s15'&&[1,2].includes(kit.art)?kit.art:0
   const savedKit=kit
   const fitted=art?{...validateKit(id,{}),...visorSettings(kit),bodykit:0,rims:art===1?2:1,tires:2,wing:art===2?2:0,flame:kit.flame}:kit
-  const model=buildCar(id,{service,bodykit:art?3:kit.bodykit,solar:visorEnabled(fitted),prepare(car){
+  const model=buildCar(id,{service,accessory:fitted.accessory,bodykit:art?3:kit.bodykit,solar:visorEnabled(fitted),prepare(car){
     const kit=fitted
     const skin=findSkin(id,kit)
-    if(skin)clearVinyl(car)
-    car.skin=id==='s15'&&kit.bodykit===3&&[1,2].includes(kit.aeroPrint)?
-      {id:'s15-aero-'+kit.aeroPrint,name:silverPrints[kit.aeroPrint],paint:'#f0f8ff',accent:'#aa713b',aeroPrint:kit.aeroPrint}:skin
+    if(skin||kit.aeroPrint)clearVinyl(car)
+    car.skin=specials[id]&&kit.bodykit===3&&[1,2].includes(kit.aeroPrint)?
+      {id:id+'-aero-'+kit.aeroPrint,model:id,name:specials[id].prints[kit.aeroPrint],paint:'#f0f8ff',accent:'#aa713b',aeroPrint:kit.aeroPrint}:skin
     car.kit=kit
     car.serviceable=service
     const anchors=installParts(car,kit)
@@ -166,7 +167,7 @@ export function customCar(id,kit,{service=true,prepareCabin}={}){
 
 // Optional prints travel with the wide kit. The normal livery stays saved
 // underneath. Reuse its projected UVs so dents and the wheel returns match.
-export const silverPrints=['Mi pintura','Sol rojo','Marea']
+export const silverPrints=specials.s15.prints
 function silverSheet(ctx,index,face,engine){
   const sun=index===1,side=face==='side'
   const w=side?400:100,h=side?100:200
@@ -270,6 +271,7 @@ function wrapTexture(skin,face,scale,engine){
   c.width=(face==='top'?1024:2048)*scale
   c.height=(face==='top'?2048:512)*scale
   if(skin.shark)sharkSheet(c.getContext('2d'),face)
+  else if(skin.aeroPrint&&skin.model!=='s15')raceSheet(c.getContext('2d'),skin,face)
   else if(skin.aeroPrint)silverSheet(c.getContext('2d'),skin.aeroPrint,face,engine)
   else drawLivery(c.getContext('2d'),skin,face,engine)
   const map=new T.CanvasTexture(c)
