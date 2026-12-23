@@ -1,4 +1,5 @@
 import {advance,build,carId,configure,fresh,jobs,collection,stages,topics,valid} from './tour.js';
+import {sendFeedback} from './feedback.js';
 import {url,key} from '../public-api.js';
 import logo from '../../studio/identity/PRL-Azul.svg';
 import poster from '../beta/pursuit.jpg';
@@ -59,16 +60,14 @@ function survey(panel,s,move){
     payload.notes=payload.notes.trim();
     const controls=[...form.elements];
     for(const control of controls)control.disabled=true;
-    message(panel,'Enviando…');
+    submit.textContent='Enviando…';
+    message(panel,'');
     try{
-      const response=await fetch(url+'/rest/v1/rpc/prl_demo_feedback_v1',{
-        method:'POST',headers:{apikey:key,'Content-Type':'application/json'},
-        body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'
-      });
-      if(!response.ok)throw Error();
+      await sendFeedback(url,key,payload);
       sessionStorage.removeItem(draftKey);
       move('sent');
     }catch{
+      submit.textContent='Reintentar envío';
       message(panel,'No se ha podido confirmar el envío. Revisa la conexión y vuelve a intentarlo.');
       for(const control of controls)control.disabled=false;
     }
