@@ -31,3 +31,7 @@ En Cloud, si una sesión del Mac no está disponible, usa el informe, la rama y 
 - **Reaparición tras un vuelco.** PRL-BRAIN resuelve el tiempo y los contactos por pareja. UI revisa el aviso y el movimiento reducido. ENVIROS comprueba los efectos de la superficie.
 - **Reto por QR con recompensa.** PRL-BRAIN se ocupa del enlace, el modo y la validación del resultado. UI prepara la invitación y ECONOMY define el crédito y la protección frente a duplicados. El prototipo actual solo comparte la salida y el objetivo escrito.
 - **Un coche nuevo para un tráiler.** TUNING prepara el vehículo y valida sus anclajes. ENVIROS aporta materiales y sonido. LAB graba desde el juego y VIDEOGRAPHER monta la pieza.
+
+## Identidad de portada
+
+Usar studio/identity/PRL-Oficial.svg sobre blanco para la firma completa y P-Oficial.svg para iconos. Ambos comparten el degradado diagonal de 130 grados.
