@@ -214,3 +214,32 @@ export function renderRallyWelcome(vm){
     </div>
   </section>`;
 }
+
+// A read-only turntable after the first delivery. Both exits return to the
+// cup briefing. No shopping or changes to the player's loadout in this view.
+export function renderStarterGarage(vm,flat=false){
+  const rival=vm.target&&!vm.rivalOwned&&vm.target.id===vm.rivalId&&vm.target.need>0;
+  return `<div class="tour-head">
+      <strong>${clubIcon('garage')} Tu garaje</strong>
+      <button type="button" data-tour-exit>Omitir ${clubIcon('caret-right')}</button>
+    </div>
+    <div class="tour-stage">
+      <div id="garage-stage" class="garage-stage"></div>
+      <div class="tour-model"><span>Tu primer coche</span>
+        <h2>${escape(vm.carName)} <b style="--band:${carTone(vm.rating)}">${scoreLabel(vm.rating)}</b></h2>
+      </div>
+      ${flat?'':`<div class="tour-drag">${clubIcon('arrows-horizontal')} Arrastra para girar</div>`}
+    </div>
+    <div class="bay-tray">
+      ${rival?`<div class="tour-next">
+        <img src="${renderCar(vm.rivalId)}" alt="">
+        <div><small>Tu próximo coche</small>
+          <strong>${escape(vm.rivalName)}</strong>
+          <progress value="${count(vm.target.count)}" max="${count(vm.target.need)}" aria-label="Cartas de ${escape(vm.rivalName)}"></progress>
+        </div>
+        <span>${count(vm.target.count)} / ${count(vm.target.need)} cartas</span>
+      </div>`:''}
+      <p>En la copa ganarás cartas para mejorar tu ${escape(vm.carName)}.</p>
+      <div class="bay-actions"><button type="button" class="bay-go" data-tour-exit>Elegir para la copa</button></div>
+    </div>`;
+}

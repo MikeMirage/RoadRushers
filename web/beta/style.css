@@ -1,16 +1,72 @@
-.beta-card{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;background:linear-gradient(112deg,#123964,#101928);border-left:3px solid #47e5ff}
-.beta-card span{flex:1 1 98px;font-size:12px;color:#b9e5ff;line-height:1.3}
-.beta-card button.beta-action,.free-pit button.beta-action,.beta-sheet button.beta-action{color:white;min-height:44px;background:#133e70;border:1px solid #4487b9;border-radius:6px;padding:8px 12px;font:700 14px/1.2 system-ui}
-.beta-sheet{width:min(410px,94vw);max-height:88dvh;overflow:auto;overscroll-behavior:contain;color:#fff;background:linear-gradient(150deg,#142c48,#0a1020 60%);padding:22px 18px;border:1px solid #44688c;border-top:3px solid #3ae5ff;border-radius:12px;margin:auto;font:500 14px/1.45 system-ui;text-align:left;color-scheme:dark;touch-action:pan-y}
-.beta-sheet::backdrop{background:#030813d9}
-.beta-sheet small,.beta-row.mine{color:#7cedff}
-.beta-sheet h2{margin:8px 0 16px;font:bold italic 26px/1.1 system-ui;text-transform:uppercase}
-.beta-sheet label,.beta-sheet p{display:block;color:#ccdaef;margin:12px 0}
-.beta-sheet input{display:block;box-sizing:border-box;width:100%;margin-top:5px;border:1px solid #537293;background:#080e1b;padding:12px;border-radius:5px;color:white;font:16px system-ui;user-select:text;-webkit-user-select:text}
-.beta-sheet input[type=checkbox]{display:inline;width:18px;height:18px;vertical-align:middle}
-.beta-sheet button.beta-action{width:100%;margin-top:8px}
-.beta-sheet form button.beta-action,.beta-card button.beta-action:last-child{background:#c9ff36;color:#09162a;border-color:transparent}
-.beta-sheet button.beta-close{position:absolute;top:3px;right:9px;width:auto;background:none;border:none;color:#b7d5ff;margin:0}
+/* The first form can be opened before the game fonts and reset load. */
+.pilot-account[hidden]{display:none}
+.pit-driver-profile .pilot-account,.pit-driver-profile>.beta-card{
+  padding:10px 12px 12px;border:1px solid #334964;border-radius:9px;
+  background:linear-gradient(115deg,#182e4a,#111724 76%);color:white
+}
+#playground-hub .pit-driver-profile .pilot-account h2{
+  margin:0 0 4px;padding-left:8px;border-left:3px solid #fa1738;
+  font:21px/1 PRLRace,sans-serif;text-transform:uppercase
+}
+.beta-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.beta-card span{flex:1 1 124px;font:600 13px/1.35 system-ui;color:#bce6ff;overflow-wrap:anywhere}
+.beta-card:has(button+button) span{flex-basis:100%}
+.beta-card button.beta-action,.free-pit button.beta-action,.beta-sheet button.beta-action{
+  min-height:44px;background:#1a293e;border:1px solid #506884;border-radius:7px;
+  padding:8px 12px;color:white;font:700 14px/1.15 system-ui;cursor:pointer
+}
+#playground-hub .beta-card button.beta-action{text-align:center;justify-content:center}
+.beta-card:has(button+button) button.beta-action{flex:1;padding-inline:4px}
+.beta-card button.beta-action:last-child,.beta-sheet form button.beta-action[type=submit]{
+  background:linear-gradient(112deg,#efff50,#a2fc24 80%,#78ec28);color:#09162a;border-color:#d6ff80;
+  box-shadow:inset 0 -3px #54800766
+}
+.beta-sheet{
+  width:min(402px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  overflow:auto;overscroll-behavior:contain;color:#fff;scroll-padding-block:16px;
+  background:linear-gradient(90deg,#ff1537 70%,white 70% 73%,#159aff 73%) top/100% 3px no-repeat,
+             linear-gradient(127deg,#172e4d,#0c1321 45%,#090f19);
+  padding:16px;border:1px solid #42546b;border-radius:12px;margin:auto;
+  font:500 14px/1.35 system-ui;text-align:left;color-scheme:dark;touch-action:pan-y pinch-zoom
+}
+.beta-sheet::backdrop{background:#030813b8}
+.beta-sheet>small,.beta-row.mine{color:#7cedff}
+.beta-sheet>small{font-weight:800;letter-spacing:.14em}
+.beta-sheet h2{margin:3px 60px 12px 0;font:clamp(26px,8vw,33px)/1 PRLRace,sans-serif;text-transform:uppercase}
+.beta-sheet form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:0}
+.beta-sheet p{color:#c3d3e6;font-size:13px;margin:8px 0}
+.beta-sheet form p{margin:0}
+.beta-sheet label{display:block;color:#e5efff;font:700 13px/1.25 system-ui;margin:0}
+.beta-sheet input{
+  display:block;box-sizing:border-box;width:100%;min-height:44px;margin:3px 0 0;
+  border:1px solid #4b617b;background:#080e1b;padding:9px 10px;border-radius:6px;
+  color:white;font:16px system-ui;user-select:text;-webkit-user-select:text
+}
+.beta-sheet label.beta-import{display:flex;align-items:center;gap:9px;min-height:44px;margin-block:-5px}
+.beta-sheet input[type=checkbox]{width:21px;height:21px;min-height:0;margin:0;accent-color:#c3ff30}
+.beta-sheet button.beta-action{width:100%;margin-top:7px}
+.beta-sheet form button.beta-action[type=submit]{margin:0;font:23px/1 PRLRace,sans-serif;text-transform:uppercase;min-height:48px}
+.beta-sheet button.beta-close{position:absolute;top:7px;right:7px;width:auto;background:none;border:none;color:#c6defa;margin:0}
+.beta-sheet:has(form)>button.beta-action:not(.beta-close,:last-of-type){margin:0;background:transparent;border:none;color:#83dcff}
+.beta-sheet [role=status]:not(.beta-hint){color:#ffe49e}
+:is(.beta-sheet,.beta-card,.beta-start,.rw-stage) :is(.beta-action,input):focus-visible{outline:2px solid #76eaff;outline-offset:2px}
+.rally-welcome .rw-stage header:has(.beta-welcome){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-right:var(--gutter)
+}
+.rw-stage header:has(.beta-welcome) .rw-tag{justify-self:start;max-width:calc(100% - 21px);font-size:clamp(14px,4vw,20px);padding-inline:8px;overflow-wrap:anywhere}
+.rw-stage header:has(.beta-welcome) :is(h1,.rw-track){grid-column:1/-1}
+.rw-stage header:has(.rw-crest):has(.beta-welcome) :is(h1,.rw-track){margin-right:24%}
+.rw-stage header:has(.beta-welcome) .rw-crest{max-height:calc(100% - 50px - env(safe-area-inset-top,0px))}
+.rw-stage header button.beta-welcome{
+  grid-area:1/2;min-height:44px;padding:0 12px;border-radius:7px;
+  color:white;background:#12243ce6;border:1px solid #a1ccff88;font:700 14px system-ui;cursor:pointer
+}
+@media(max-height:680px){
+  .beta-sheet{padding:12px}
+  .beta-sheet form{gap:6px}
+  .beta-sheet h2{margin-bottom:8px}
+}
 .beta-row{display:grid;grid-template-columns:30px 1fr 1fr auto;align-items:center;gap:5px;border-top:1px solid #ffffff29;padding:11px 0;font-variant-numeric:tabular-nums}
 .beta-row span,.beta-row strong{overflow-wrap:anywhere;font-size:13px}
 @font-face{font-family:PRLRace;src:url('../../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2') format('woff2');font-display:swap}
@@ -41,7 +97,7 @@
 /* The unstyled game behind the landing can widen the mobile layout viewport
    before its CSS loads, placing Play below the visible area. */
 body:has(.beta-start)>[inert]{display:none!important}
-.beta-sheet .beta-hint{font-size:13px;margin:6px 0;color:#ffdf91}
+.beta-sheet .beta-hint{font-size:13px;margin:0;color:#ffdf91}
 .beta-sheet .beta-hint.ok{color:#c9ff36}
 .beta-sheet [role=status]:empty{display:none}
 .beta-sheet button:disabled{opacity:.6}
@@ -50,3 +106,8 @@ body.beta-recovery{margin:0;overflow:hidden;background:#090e19}
 body.beta-recovery>:not(.beta-sheet){display:none!important}
 .beta-sheet{box-sizing:border-box;overflow-wrap:anywhere}
 .beta-sheet .beta-help{display:block;box-sizing:border-box;width:100%;margin:8px 0 0;padding:12px;background:#0b233d;border:1px solid #456b8c;border-radius:6px;color:#a6eaff;font:700 14px/20px system-ui;text-decoration:none;text-align:center}
+.beta-founders button.beta-action:nth-last-of-type(2){
+  background:linear-gradient(112deg,#efff50,#a2fc24 80%,#78ec28);color:#09162a;
+  border-color:transparent;font:22px/1 PRLRace,sans-serif;text-transform:uppercase
+}
+.beta-sheet .beta-action:active{filter:brightness(.86)}

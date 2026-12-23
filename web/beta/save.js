@@ -4,12 +4,20 @@ const leagueKey='prl.league.v2';
 const keys=new Set([leagueKey,'roadrushers.results.v1','roadrushers.time-attack.v1',
  'prl.driver.livery.v1','prl.driver.uniform.v1','prl.garage.favorites.v1','roadrushers.customization.v1']);
 const shared=k=>keys.has(k)||/^(prl\.libre\.times\.v1\.|prl\.p2\.garage\.1\.)[\w.-]{1,125}$/.test(k);
-const privateLocal=k=>shared(k)||/^(roadrushers\.(career|ghost|v3|time-attack)|prl\.league\.)/.test(k);
+// Guest competition state and driver choices must not seed an authenticated profile.
+// These stay on this device. Internal beta keys never pass through to another account.
+const deviceKeys=new Set(['roadrushers.competition.v1','prl.driver.debut.deferred.v1',
+ 'prl.garage.collapsed.v1','prl.cinema.v1']);
+const privateLocal=k=>shared(k)||deviceKeys.has(k)||k.startsWith('prl.beta.')||/^(roadrushers\.(career|ghost|v3|time-attack)|prl\.league\.)/.test(k);
 const entries=s=>Array.from({length:s.length},(_,i)=>s.key(i));
 export function snapshot(store){
+ return portableSave(Object.fromEntries(entries(store).filter(shared).map(k=>[k,store.getItem(k)])));
+}
+// Serialize the exact revision read before the request, even with multiple tabs.
+export function portableSave(source){
  const values={};
- for(const k of entries(store).filter(shared)){
-  const value=store.getItem(k);
+ for(const [k,value] of Object.entries(source)){
+  if(!shared(k))continue;
   if(k===leagueKey){
    const profile=JSON.parse(value);
    if(profile.version!==2||profile.testBalance!=null||profile.testAccess)throw Error('Partida no compatible');

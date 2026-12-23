@@ -244,7 +244,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
     <div class="delivery-level">${unlock?'':`<b>${scoreLabel(priorScore)} → ${scoreLabel(receipt.score)}</b>
       <span>${part.name} · ${part.stat} +${(gain(receipt.level-2,1)/10).toLocaleString('es-ES')} %</span>`}</div>
     <footer><div class="delivery-specs">${specs}</div>
-      <button class="delivery-accept${receipt.welcome==='grid'?' to-cup':''}" hidden>${receipt.welcome==='grid'?'Ir a la copa · Gratis':'Aceptar'} <span>»</span></button></footer>
+      <button class="delivery-accept${receipt.welcome==='grid'?' to-cup':''}" hidden>${receipt.welcome==='grid'?'Ver mi garaje':'Aceptar'} <span>»</span></button></footer>
     <button class="delivery-skip" hidden>Omitir »</button>`;
   const find=s=>stage.querySelector(s),host=find('.delivery-world');
   const accept=find('.delivery-accept'),skip=find('.delivery-skip');

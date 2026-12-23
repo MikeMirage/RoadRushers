@@ -1,4 +1,6 @@
 import {passwordIssue,minLength,openRecovery,changePassword} from './password.js';
+import {profileChanged,raceEvents} from './game-events.js';
+import {alphaEvents} from './events.js';
 import {auth,database,temporaryAuth} from './client.js';
 import {snapshot} from './save.js';
 import {syncPilot,profileKey} from './sync.js';
@@ -8,7 +10,7 @@ import film from './pursuit.mp4';
 import poster from './pursuit.jpg';
 import logo from '../../studio/identity/PRL-Pocket-Racing-League.svg';
 
-let sync,active,status='Invitado · Solo en este dispositivo';
+let sync,active,events,leaving=false,status='Invitado · Solo en este dispositivo';
 const update=text=>{
   status=text;
   document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=text);
@@ -54,9 +56,13 @@ function home(){
   else location.replace(url.href);
 }
 async function logout(){
-  const {error}=await auth.signOut({scope:'local'});
-  if(error)throw error;
-  home();
+  leaving=true;
+  try{
+    const {error}=await auth.signOut({scope:'local'});
+    if(error)throw error;
+    events?.stop();
+    home();
+  }finally{leaving=false;}
 }
 function secretFields(form,current=false){
   form.insertAdjacentHTML('beforeend',`
@@ -172,19 +178,49 @@ async function recover(tokens){
   }
 }
 
+function statistics(){
+  const d=modal('Estadísticas de juego');
+  d.append(element('p','Puedes ayudarnos a mejorar la alfa compartiendo tiempo activo, circuitos, tiempos de carrera, coches, desbloqueos y progreso del pase.'),
+    element('p','Es opcional y no afecta a tu progreso. Al desactivarlo borramos tu historial de estadísticas.'));
+  const note=element('p','Consultando…');
+  note.role='status';
+  d.append(note);
+  const action=button(d,'Consultar',async()=>load(true));
+  async function load(change){
+    if(d.hasAttribute('aria-busy'))return;
+    d.setAttribute('aria-busy','true');
+    action.disabled=true;
+    try{
+      if(change)await events.setEnabled(!events.enabled);
+      else await events.load();
+      note.textContent=events.enabled?'Compartiendo estadísticas':'Estadísticas desactivadas';
+      action.textContent=events.enabled?'Desactivar y borrar':'Compartir estadísticas';
+      action.onclick=()=>load(true);
+    }catch{
+      note.textContent='No se pudo confirmar. Comprueba tu conexión.';
+      action.textContent='Reintentar';
+      action.onclick=()=>load(false);
+    }finally{action.disabled=false;d.removeAttribute('aria-busy');}
+  }
+  load(false);
+}
 function account(register=false,copyGuest=false,email=''){
   const d=modal(active?'Mi cuenta':register?'Crear cuenta':'Iniciar sesión');
   const alert=element('p','');
   alert.role='status';
   async function busy(fn){
+    if(d.hasAttribute('aria-busy'))return;
+    d.setAttribute('aria-busy','true');
     const controls=d.querySelectorAll('button,input');
     controls.forEach(b=>b.disabled=true);
     alert.textContent='Conectando…';
     try{await fn();}catch(e){alert.textContent=msg(e);}
-    finally{controls.forEach(b=>b.disabled=false);}
+    finally{controls.forEach(b=>b.disabled=false);d.removeAttribute('aria-busy');}
   }
   if(active){
-    d.append(element('p',active.email),element('p',status));
+    const cloud=element('p',status);
+    cloud.dataset.cloudStatus='';
+    d.append(element('p',active.email),cloud);
     if(sync.conflict){
       d.append(element('p','Otro dispositivo ha cambiado tu partida. Al cargar la nube se conserva una copia local de respaldo.'));
       button(d,'Cargar la nube',()=>busy(async()=>{await sync.recover();home();}));
@@ -193,10 +229,17 @@ function account(register=false,copyGuest=false,email=''){
         a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot(sync.store))],{type:'application/json'}));
         a.download='PRL-partida.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
       });
-    }else button(d,'Guardar ahora',()=>busy(async()=>{await sync.flush();alert.textContent=status;}));
+    }else button(d,'Guardar ahora',()=>busy(async()=>{await sync.flush();alert.textContent='';if(sync.conflict){d.close();account();}}));
     button(d,'Cambiar contraseña',()=>{d.close();editPassword(active);});
+    button(d,'Estadísticas de juego',statistics);
     button(d,'Cerrar sesión',()=>busy(async()=>{
-      if(!await sync.flush()&&!confirm('Quedan cambios locales sin sincronizar. ¿Salir y conservarlos en este dispositivo?')){alert.textContent=status;return;}
+      if(!await sync.flush()){
+        alert.textContent='Quedan cambios sin subir. Se guardarán en este dispositivo para cuando vuelvas con esta cuenta.';
+        if(!d.querySelector('[data-leave-local]')){
+          button(d,'Salir con copia local',()=>busy(logout)).dataset.leaveLocal='';
+        }
+        return;
+      }
       await logout();
     }));
   }else{
@@ -206,7 +249,7 @@ function account(register=false,copyGuest=false,email=''){
       <label>Correo<input type="email" name="email" autocomplete="username" required></label>
       ${register?'':'<label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>'}`;
     if(register){
-      form.prepend(element('p','Únete a la alfa y recibirás The Founders Edition, un pack exclusivo para los primeros pilotos.'));
+      form.prepend(element('p','Por unirte a la alfa recibirás The Founders Edition cuando esté disponible.'));
       secretFields(form);
     }
     form.insertAdjacentHTML('beforeend',`
@@ -214,9 +257,13 @@ function account(register=false,copyGuest=false,email=''){
       <p>Tu progreso es privado. En Libre se comparten tu alias, coche y mejor tiempo. Durante la beta el correo no se verifica.</p>
       <button class="beta-action" type="submit">${register?'Crear cuenta':'Entrar'}</button>`);
     form.elements.email.value=email;
+    if(register&&copyGuest&&form.elements.copy?.checked){
+      try{form.elements.pilot.value=JSON.parse(localStorage.getItem(profileKey)).name||'';}catch{/* Enter a new alias. */}
+    }
     d.append(form);
     form.onsubmit=event=>{
       event.preventDefault();
+      if(d.hasAttribute('aria-busy'))return;
       const f=new FormData(form),name=f.get('pilot')?.trim();
       if(register&&(!name||name.length<2||/[<>@\x00-\x1f]/.test(name))){alert.textContent='Elige un alias de 2 a 20 caracteres sin correo.';return;}
       if(register){
@@ -275,15 +322,14 @@ async function ranking(track){
   }catch(e){note.textContent=msg(e);}
 }
 function welcome(hub,step){
-  if(active){
-    const header=hub.querySelector('.rw-stage header');
-    if(header)button(header,'Mi cuenta',()=>account()).classList.add('beta-welcome');
-    return;
-  }
+  const header=hub.querySelector('.rw-stage header');
+  if(header&&!header.querySelector('.beta-welcome'))button(header,active?'Mi cuenta':'Cuenta',()=>account(false,true)).classList.add('beta-welcome');
+  if(active)return;
   if(step!=='cup1'||localStorage.getItem('prl.beta.invited'))return;
   localStorage.setItem('prl.beta.invited','1');
   const d=modal('Pilotos fundadores');
-  d.append(element('p','Gracias por probar Pocket Racing League. Crea tu cuenta para guardar el coche que acabas de recibir y seguir jugando en otro dispositivo.'));
+  d.classList.add('beta-founders');
+  d.append(element('p','Guarda tu primer coche y sigue jugando en cualquier dispositivo. Por unirte a la alfa recibirás The Founders Edition cuando esté disponible.'));
   button(d,'Crear cuenta y guardar',()=>{d.close();account(true,true);});
   button(d,'Seguir como invitado',()=>d.close());
 }
@@ -340,9 +386,17 @@ function mount(hub,track){
     const label=element('span',status);
     label.dataset.cloudStatus='';
     card.append(label);
-    button(card,active?'Mi cuenta':'Iniciar sesión',()=>account());
-    if(!active)button(card,'Crear cuenta',()=>account(true));
-    title.after(card);
+    const slot=hub.querySelector('[data-account-slot]');
+    button(card,active?(slot?'Gestionar':'Mi cuenta'):'Iniciar sesión',()=>account(false,true));
+    if(!active)button(card,'Crear cuenta',()=>account(true,true));
+    if(slot){
+      slot.hidden=false;
+      slot.querySelector('.beta-card')?.remove();
+      slot.append(card);
+    }else{
+      title.parentElement.querySelector('.beta-card')?.remove();
+      title.after(card);
+    }
   }
   const pit=hub.querySelector('.free-pit');
   if(track&&!track.savedEditor&&pit?.querySelector('.free-cover'))
@@ -353,11 +407,17 @@ export async function prepare(recovery){
   try{
     if(sessionStorage.getItem('prl.cheats.v1/active')==='1')return;
     const {data:{session}}=await auth.getSession();
+    if(!session){
+      // A second tab may have signed in while this guest was playing.
+      auth.onAuthStateChange((event,next)=>{
+        if(next&&event==='SIGNED_IN'&&!document.querySelector('.beta-sheet[aria-busy]'))location.reload();
+      });
+    }
     if(session){
       active=session.user;
       sync=syncPilot(localStorage,active.id,database(active.id),update);
       auth.onAuthStateChange((event,next)=>{
-        if(event==='SIGNED_OUT'||(next&&next.user.id!==active?.id))location.reload();
+        if(!leaving&&(event==='SIGNED_OUT'||(next&&next.user.id!==active?.id))){events?.stop();location.reload();}
       });
       let loaded;
       try{loaded=await sync.pull();}
@@ -366,16 +426,30 @@ export async function prepare(recovery){
         update('Sin conexión · Copia local');
       }
       if(loaded===false)sync.store.restore({version:1,values:{}},0);
-      if(!sync.conflict)sync.flush();
+      events=alphaEvents(database(active.id));
+      events.load().catch(()=>{});
+      if(!sync.conflict&&loaded!==undefined)sync.flush();
       addEventListener('online',sync.flush);
       document.addEventListener('visibilitychange',()=>sync.flush());
       setInterval(()=>{if(sync.store.read()?.dirty||status.includes('Reintentar'))sync.flush();},30000);
     }
-    window.prlBeta={mount,welcome,store:sync?.store};
+    const beta=window.prlBeta={mount,welcome,events,store:sync?.store,races:raceEvents(events)};
+    if(sync)sync.store.profileChanged=(before,after)=>profileChanged(events,before,after,beta.readPass);
     if(!active)await landing(loginEmail);
   }catch{
-    active=null;
-    update('Sin conexión · Invitado');
-    window.prlBeta={mount};
+    // Never start the guest profile in place of a signed-in player's missing save.
+    document.getElementById('game-loading-style')?.remove();
+    document.body.classList.add('beta-recovery');
+    const d=modal('Partida no disponible');
+    d.oncancel=e=>e.preventDefault();
+    d.querySelector('.beta-close').remove();
+    d.append(element('p','No pudimos cargar tu partida. Revisa la conexión y vuelve a intentarlo.'));
+    button(d,'Reintentar',()=>location.reload());
+    button(d,'Cerrar sesión',async b=>{
+      b.disabled=true;
+      try{await logout();}
+      catch{b.disabled=false;d.querySelector('p').textContent='No pudimos cerrar la sesión. Comprueba tu conexión.';}
+    });
+    await new Promise(()=>{});
   }
 }

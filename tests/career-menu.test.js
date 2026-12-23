@@ -105,7 +105,11 @@ test('Back and cancel keep confirmed choices, invalid combinations cannot silent
   assert.equal(practiceTrial({...menu,vehicleId:'unknown'}),null);
 });
 test('Carrera shows real invitations, current stage and unclaimed pass rewards without advancing them',()=>{
-  const l=new League(null),a=l.begin('club','coda');
+  // Keep the 1/2 finish milestones tied to the legacy calendar. Claims
+  // require a writable profile, including when the UI is tested in memory.
+  const db=new Map();
+  const l=new League({getItem:key=>db.get(key)??null,setItem:(key,v)=>db.set(key,v)},{today:()=>2801});
+  const a=l.begin('club','coda');
   l.settle(a.id,{complete:true,position:1,lapTimes:[44],racers:[{id:'p',isPlayer:true,finishTime:44},...[1,2,3].map(i=>({id:'r'+i,finishTime:44+i}))]});
   recordFinish(l.state,l.today());
   const before=structuredClone(l.state),html=renderDriverHome(l,{});

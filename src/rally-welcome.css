@@ -266,3 +266,54 @@ body #playground-hub:has(>.rally-welcome){
   .rally-welcome.rw-invite .rw-panel button{min-height:44px}
   .rally-welcome.rw-invite .rw-panel .rw-secondary img{height:29px}
 }
+
+/* The first garage uses the workshop camera and launch control, without shop controls. */
+#garage-overlay #garage-content.starter-tour{
+  --bay-font:italic 800 21px/1 'Barlow Condensed',sans-serif;
+  grid-template: auto minmax(165px,1fr) auto / minmax(0,1fr);
+  width:100%;height:100%;max-height:none;overflow:auto;max-width:none;
+  background:#0b0f1c;color:white;font:600 14px/1.3 'DM Sans',sans-serif;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)
+}
+#garage-content.starter-tour .tour-head,#garage-content.starter-tour .tour-head>*,
+#garage-content.starter-tour .tour-drag,#garage-content.starter-tour .tour-model h2,#garage-content.starter-tour .tour-next{
+  display:flex;align-items:center;gap:9px
+}
+#garage-content.starter-tour .tour-head{
+  padding:8px 4%;justify-content:space-between;border-bottom:2px solid #ef1741;
+  background:linear-gradient(104deg,#293349,#101421 72%)
+}
+#garage-content.starter-tour .tour-head strong{font:var(--bay-font);text-transform:uppercase;font-size:26px}
+#garage-content.starter-tour .tour-head button{
+  margin:0;padding:0 10px 0 15px;border-radius:8px;border:1px solid #78849977;
+  background:#1b2233;color:#fff;min-height:44px;font:700 14px 'DM Sans',sans-serif
+}
+#garage-content.starter-tour .tour-head button img{width:15px}
+#garage-content.starter-tour #garage-stage{inset:0}
+#garage-content.starter-tour .tour-stage{position:relative;overflow:hidden;background:#102134}
+#garage-content.starter-tour .tour-model,#garage-content.starter-tour .tour-drag{position:absolute;pointer-events:none;text-shadow:0 2px 6px #000b}
+#garage-content.starter-tour .tour-model{inset:0 0 auto;background:linear-gradient(#050815dc,transparent);padding:clamp(12px,3dvh,28px) 5% 34px}
+#garage-content.starter-tour .tour-model span,#garage-content.starter-tour .tour-next small{color:#8de3ff;text-transform:uppercase;font-size:10px;letter-spacing:.07em;font-weight:800}
+#garage-content.starter-tour .tour-model h2{color:#fff;font:var(--bay-font);font-size:clamp(32px,9vw,58px);text-transform:uppercase;margin:4px 0}
+#garage-content.starter-tour .tour-model b{font:var(--bay-font);font-size:17px;color:white;border-bottom:2px solid var(--band);background:#101820d6;border-radius:4px;padding:4px 8px}
+#garage-content.starter-tour .tour-drag{bottom:4%;justify-content:center;left:50%;transform:translateX(-50%);white-space:nowrap;background:#080e1dc9;padding:5px 12px;border-radius:20px;font-size:12px}
+#garage-content.starter-tour .bay-tray{padding:12px max(4%, (100% - 530px)/2) 16px;gap:12px}
+#garage-content.starter-tour .tour-next{border-bottom:1px solid #aebede3d;padding-bottom:8px}
+#garage-content.starter-tour .tour-next img{width:26%;height:clamp(50px,9dvh,84px);object-fit:contain}
+#garage-content.starter-tour .tour-next>div{flex:1;min-width:0}
+#garage-content.starter-tour .tour-next strong{display:block;font:var(--bay-font);text-transform:uppercase}
+#garage-content.starter-tour .tour-next progress{display:block;width:100%;height:5px;border:0;border-radius:4px;overflow:hidden;accent-color:#58d4ff;margin-top:6px}
+#garage-content.starter-tour .tour-next progress::-webkit-progress-bar{background:#3a465e}
+#garage-content.starter-tour .tour-next progress::-webkit-progress-value{background:#58d4ff}
+#garage-content.starter-tour .tour-next>span{font-size:12px;color:#c1d9f9}
+#garage-content.starter-tour .bay-tray p{margin:0;color:#dfeafa;font-size:14px;text-align:center}
+#garage-content.starter-tour .bay-actions{padding:0}
+@media(min-aspect-ratio:6/5) and (min-width:560px){
+  #garage-overlay #garage-content.starter-tour{grid-template:auto minmax(190px,1fr) / 58% 42%}
+  #garage-content.starter-tour .tour-head{grid-column:1/-1}
+  #garage-content.starter-tour .bay-tray{grid-area:2/2;align-content:center;padding:12px 6%}
+  #garage-content.starter-tour .tour-next{flex-wrap:wrap}
+  #garage-content.starter-tour .tour-next>span{width:100%;text-align:right}
+  #garage-content.starter-tour .tour-model{padding:8px 4% 12px}
+  #garage-content.starter-tour .tour-model h2{font-size:28px}
+}

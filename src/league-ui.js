@@ -465,6 +465,9 @@ function profile(league) {
       </button></h1>
 
     </div>
+    <section class="pilot-account" data-account-slot hidden aria-label="Mi cuenta">
+      <h2>Mi cuenta</h2>
+    </section>
     <form data-league-name id="driver-name-form" hidden>
       <label>Nombre de piloto<input name="driver" maxlength="20" value="${esc(s.name)}" autocomplete="nickname" enterkeyhint="done" required pattern=".*\\S.*" title="Escribe un nombre de piloto"></label>
       <button type="button" data-cancel-driver class="pit-btn">Cancelar</button>

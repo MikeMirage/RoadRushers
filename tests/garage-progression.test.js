@@ -70,7 +70,15 @@ test('calendar, trophies and full cup contracts pay cards without granting extra
   }
   for(let i=0;i<2;i++)settle(l,l.begin('duel-club','fairwind'));
   assert.deepEqual(l.state.opened,['club','forest']);
-  assert.equal(l.claimTrophy('club').cards[0].count,10);
+  // A nearly complete deck can split the trophy across vehicles.
+  l.transaction(s=>{s.cards.fairwind+=usefulCardsLeft(s,'fairwind')-1;});
+  const previous=l.random,before={...l.state.cards};
+  l.random=()=>0;
+  const trophy=l.claimTrophy('club');
+  l.random=previous;
+  assert.equal(trophy.cards[0].count,1);
+  assert.equal(trophy.cards.reduce((total,row)=>total+row.count,0),10);
+  for(const {id,count} of trophy.cards)assert.equal(l.state.cards[id]-before[id],count);
   assert.throws(()=>l.claimTrophy('club'));
   for(let i=0;i<3;i++)settle(l,l.begin('club','fairwind'));
   assert.ok(l.state.cards.apex>=20);
