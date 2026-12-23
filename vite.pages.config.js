@@ -1,5 +1,6 @@
 // Keep preview-only entries out of the verified racing and mobile builds.
 import web from './vite.config.js';
+import {readFileSync} from 'node:fs';
 import {compartirHTML} from './studio/qr/generar.mjs';
 import {VEHICLES} from './src/game-catalog.js';
 import {normalizePath} from 'vite';
@@ -35,9 +36,24 @@ export default {
     }
   },{
     name:'prl-compartir-qr',
+    transformIndexHtml(html,ctx){
+      if(ctx.path!=='/index.html')return html;
+      const image='https://mikemirage.github.io/RoadRushers/prl-share.jpg';
+      return [
+        ...Object.entries({
+          'og:type':'website','og:title':'Pocket Racing League',
+          'og:description':'Compite en duelos y copas, mejora tus coches y sube de rango.',
+          'og:image':image,'og:image:width':'1200','og:image:height':'630',
+          'og:image:alt':'Pocket Racing League · Badlands R y Evo Rally en pleno duelo'
+        }).map(([property,content])=>({tag:'meta',attrs:{property,content}})),
+        {tag:'meta',attrs:{name:'twitter:card',content:'summary_large_image'}}
+      ];
+    },
     generateBundle(){
+      this.emitFile({type:'asset',fileName:'prl-share.jpg',
+        source:readFileSync(new URL('./web/beta/prl-share.jpg',import.meta.url))});
       this.emitFile({type:'asset',fileName:'compartir/index.html',
-        source:compartirHTML().replace('<title>','<link rel="icon" href="../favicon.svg"><title>')});
+        source:compartirHTML().replace('<title>','<link rel="icon" href="../favicon.svg?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><title>')});
     }
   }],
   worker:{plugins:()=>[circuitos()]},
