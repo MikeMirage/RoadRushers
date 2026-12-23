@@ -230,13 +230,13 @@ export async function prepare(){
   }
   else if(s.screen==='thanks')panel.innerHTML=`<img class="dt-logo" src="${logo}" alt="PRL"><h1>¡Gracias por jugar!</h1><p>Hemos recibido tu valoración. Nos ayudará a mejorar Pocket Racing League.</p>${button('Nueva demo','restart')}`;
   else{
-    const stage=stages[n];
+    const stage=stages[n],resume=s.screen==='resume';
     root.style.setProperty('--poster',`url("${poster}")`);
     root.className='dt-cover';
     panel.innerHTML=`<img class="dt-logo" alt="Pocket Racing League" src="${logo}">
-      <small>DEMO · SILVER S15</small><h1>${n?stage.title:'Solo una<br> vuelta más.'}</h1>
-      ${rail(n)}<p>${n?stage.mode+' · '+stage.count+' coches':'6 carreras · 6 mejoras · 5 coches de premio'}</p>
-      ${button(s.screen==='intro'?'Jugar':'Continuar · '+number(n+1)+' / 06','play')}`;
+      <small>DEMO · SILVER S15</small><h1>${resume?stage.title:'Solo una<br> vuelta más.'}</h1>
+      ${rail(n)}<p>${resume?stage.mode+' · '+stage.count+' coches · Desde la salida':'6 carreras · 6 mejoras · 5 coches de premio'}</p>
+      ${button(resume?'Continuar · '+number(n+1)+' / 06':'Jugar','play')}`;
   }
   panel.onclick=e=>{const action=e.target.closest('[data-act]')?.dataset.act;if(action&&action!=='next')move(action);};
   return new Promise(()=>{});
