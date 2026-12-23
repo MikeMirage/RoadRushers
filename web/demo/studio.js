@@ -16,26 +16,50 @@ export function studio(host){
   room.dispose();pmrem.dispose();
   const key=new T.DirectionalLight(0xfff1df,2.1);
   key.position.set(-2,5,4);scene.add(key);
-  let car,release,angle;
+  let car,release,angle,signature,width=0,height=0;
+  function retire(old,unwrap){
+    if(!old)return;
+    unwrap?.();
+    const geometry=new Set(),materials=new Set();
+    old.root.traverse(o=>{
+      if(o.geometry)geometry.add(o.geometry);
+      if(o.material)for(const m of [o.material].flat())materials.add(m);
+    });
+    for(const g of geometry)g.dispose();
+    for(const m of materials)m.dispose();
+  }
   function paint(){
     if(!car||!host.clientHeight)return;
     const w=host.clientWidth,h=host.clientHeight;
-    renderer.setSize(w,h,false);
+    if(!w)return;
+    if(w!==width||h!==height){
+      width=w;height=h;
+      renderer.setSize(w,h,false);
+    }
     camera.aspect=w/h;
     const distance=Math.max(6,9.8/camera.aspect);
     camera.position.set(Math.sin(angle)*distance,distance*.36,Math.cos(angle)*distance);
     camera.lookAt(0,0,0);camera.updateProjectionMatrix();renderer.render(scene,camera);
   }
-  new ResizeObserver(paint).observe(host);
+  new ResizeObserver(()=>{
+    if(host.clientWidth!==width||host.clientHeight!==height)paint();
+  }).observe(host);
+  renderer.domElement.addEventListener('webglcontextrestored',paint);
   return (kit,index,model='s15')=>{
-    if(car){
-      release?.();scene.remove(car.root);
-      car.root.traverse(o=>{o.geometry?.dispose();});
-    }
     angle=[.85,.64,1.08,2.36,1.28,.72,1.05][index];
-    car=customCar(model,validateKit(model,kit,model==='s15'?'fairwind':model),{service:false});
+    const visual=validateKit(model,kit,model==='s15'?'fairwind':model);
+    const key=JSON.stringify([model,visual]);
+    // The first three installations change handling only. Move the camera
+    // around the existing Silver instead of rebuilding identical geometry.
+    if(key===signature){paint();return;}
+    const old=car,unwrap=release;
+    car=customCar(model,visual,{service:false});
     release=wrapCar(car,.5);
     car.root.position.sub(new T.Box3().setFromObject(car.root).getCenter(new T.Vector3()));
-    scene.add(car.root);paint();
+    if(old)scene.remove(old.root);
+    scene.add(car.root);
+    signature=key;
+    // Keep shared GPU programs alive until their replacements have rendered.
+    try{paint();}finally{retire(old,unwrap);}
   };
 }
