@@ -6,7 +6,7 @@ Diseño original inspirado en siluetas históricas, sin insignias ni logotipos. 
 
 | Tanda | Categoría | Modelos del juego → referencia de diseño |
 | --- | --- | --- |
-| 01 | Clásicos europeos | Bambino 59 → Fiat 500; Borough Cooper → Mini Mk I; Käfer 63 → Beetle; Parisienne 2 → 2CV; Bubble 57 → Isetta; Montane 110 → Alpine A110; Sovereign E → E-Type; Silber 300 → 300 SL; Speedwell 56 → 356 Speedster; Déesse 21 → DS |
+| 01 | Clásicos europeos | Bambino 59 → Fiat 500; Borough Cooper → Mini Mk I; Käfer 63 → Beetle; Parisienne 2 → 2CV; Bubble 57 → Nuova 500; Montane 110 → Alpine A110; Sovereign E → E-Type; Silber 300 → 300 SL; Speedwell 56 → 356 Speedster; Déesse 21 → DS |
 | 02 | Muscle & hot rods | Deuce 32 → Ford 1932; Belvedere 57 → Bel Air; Stingray 63 → Corvette C2; Stallion 67 → Mustang; Rocoso SS → Camaro; Outlaw 69 → Charger; Challenger RT → Challenger; Phoenix 77 → Firebird; Tempest 65 → GTO; Venom 92 → Viper |
 | 03 | Japón & rally | Hakone R34 → Skyline; Aichi A80 → Supra; Rotor FD → RX-7; Midori NA1 → NSX; Hachiro 86 → AE86; Fairwind Z → 240Z; Boxer 22 → Impreza 22B; Valle HF → Delta Integrale; Orbite HF → Stratos; Turbine 205 → 205 T16 |
 | 04 | Deportivos & supercoches | Neun Turbo → 911/930; Rosso 40 → F40; Cuneo 84 → Countach; Miura S → Miura; Testa 84 → Testarossa; Woking F1 → McLaren F1; Molsheim 16 → Veyron; Modena Z → Zonda; Enduro 40 → GT40; Volt N → Nevera |

@@ -196,7 +196,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       const l=clamp(1-(z<0?z-back:nose-z)/.78)
       // Round the plan taper back to zero derivative at the bumper.
       // On a narrow coupé this keeps the wing rail in front of the next row.
-      if((opt.street==='ev'||opt.street==='coupe'||opt.street==='suv')&&z>0){const k=clamp((z-front-arch+.036)/(nose-front-arch+.036));return z-opt.tip[1]*t*t*k*k*(3-2*k)}
+      if((opt.street==='ev'||opt.street==='coupe'||opt.street==='suv'||opt.id==='burbuja')&&z>0){const k=clamp((z-front-arch+.036)/(nose-front-arch+.036));return z-opt.tip[1]*t*t*k*k*(3-2*k)}
       return z+(z<0?1:-1)*opt.tip[z<0?0:1]*pow(abs(t),3.28)*l*l
     }
     const inset=opt.id==='miura'?.153:opt.square?.075:opt.round?.239:road?.193:truck?.107:.167
@@ -389,7 +389,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     surface('Guardabarros interior',ink,zs.length-1,1,(u,v)=>{
       const z=at(u),reach=wheelDist(z)<1.169*archAt(z)?lipDepth(z,0):0
       const [x,y,d]=sidePt(z,sill(z),s,reach)
-      return [mix(x,s*.604,v),y-(opt.street?.01:.022)*v,d]
+      return [mix(x,s*(opt.tubX??.604),v),y-(opt.street?.01:.022)*v,d]
     },[0,-1,0])
     if(rs||opt.poster){
       // The 992 has an inset inner tub. The tyre must never reveal the
@@ -398,7 +398,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         const arc=a===front?arch:opt.rearArch
         surface('Paso interior',ink,24,1,(u,v)=>{
           const z=a+arc*1.05*(2*u-1)
-          return [s*.59,mix(.126,sill(z)+.003,v),z]
+          return [s*(opt.tubX??.59),mix(.126,sill(z)+.003,v),z]
         },[s,0,0])
       }
     }

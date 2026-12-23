@@ -7,7 +7,7 @@ import {VEHICLES} from '../src/game-catalog.js';
 
 for(const [id,length,wb,height,handles,bank,lenses] of [
   ['paris-2',3830,2400,1600,4,'F2',2],
-  ['burbuja',2355,1500,1340,1,'I1',2],
+  ['burbuja',2970,1840,1325,2,'I2',2],
   ['montane-110',3850,2100,1130,2,'I4',4],
   ['d21',4874,3125,1470,4,'I4',4]
 ]){
@@ -21,8 +21,16 @@ for(const [id,length,wb,height,handles,bank,lenses] of [
     assert.deepEqual([o.nose-o.back,o.front-o.rear,o.h].map(k=>Math.round(k*1000)),[length,wb,height]);
     assert.equal(count('Tirador'),handles);
     assert.equal(count('Lupa de cruce'),lenses);
-    assert.equal(count('Tapacubos'),4);
-    assert.equal(count('Carenado trasero'),id==='montane-110'?0:2);
+    assert.equal(count('Tapacubos'),id==='burbuja'?8:4); // Dome and raised centre on each Bubble wheel.
+    assert.equal(count('Carenado trasero'),id==='paris-2'||id==='d21'?2:0);
+    if(id==='burbuja'){
+      assert.equal(count('Lona de techo'),1);
+      assert.equal(count('Marco de deflector'),2);
+      assert.equal(count('Rejilla de refrigeración'),18);
+      assert.equal(o.rearAxle??o.axle,o.axle);
+      assert.equal(Math.round((o.nose-o.front)*1000),495);
+      assert.equal(Math.round((o.rear-o.back)*1000),635);
+    }
     for(const {pivot,front} of wheels)assert.equal(Math.abs(pivot.position.x),front?o.axle:o.rearAxle??o.axle);
     installParts(car,{bodykit:2,wing:3,tires:2,rims:1});
     assert.equal(count('Tapacubos'),0);

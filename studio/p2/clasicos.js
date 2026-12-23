@@ -63,9 +63,13 @@ export function vintageWheel(o,turned,bar,spin,s,face,R,r,metal,white,rim){
    turned('Copa de buje',metal,[[.001,face*1.143],[R*.192,face*1.13],[R*.255,face*.989]],20)
    return
  }
- const a=o.id==='belle-57',sl=o.id==='silber-300',k=sl?.554:a?.604:.734
+ const a=o.id==='belle-57',sl=o.id==='silber-300',k=o.id==='burbuja'?.57:sl?.554:a?.604:.734
  turned('Plato de acero',rim,[[R*.212,face*.776],[R*.564,face*.986],[R*.722,face*.945],[R*.826,face*.827],[R*.931,face*.782]])
  turned('Tapacubos',metal,[[.001,face*1.244],[R*k*.438,face*1.23],[R*k*.839,face*1.135],[R*k,face*1.035],[R*k,face*.879]])
+ if(o.id==='burbuja'){
+   turned('Tapacubos',metal,[[R*.31,face*1.204],[R*.255,face*1.27],[R*.15,face*1.28],[R*.129,face*1.24]],24)
+   turned('Plato de acero',metal,[[R*.687,face*.943],[R*.721,face*.97],[R*.754,face*.913]],28)
+ }
  if(a)turned('Banda blanca',white,[[r*.674,face*1.012],[r*.795,face*1.039],[r*.872,face*1.008]],36)
 }
 

@@ -101,7 +101,7 @@ test('all workshop production models pass mesh QA and keep braking confined to r
       'stelva':2.14,'ursa-sv':2.34,'cayen':2.27,'ranger-sv':2.13,
       'silber-300':2.41,'sovereign-e':2.58,'speed56':2.29,'belle-57':2.54,
       'siete':2.43,'yang':2.32,'neyo':2.15,'cyber':2.22,
-      'paris-2':2.38,'burbuja':1.6,'montane-110':2.32,'d21':2.58,
+      'paris-2':2.38,'burbuja':1.97,'montane-110':2.32,'d21':2.58,
       'rocoso':2.26,'fenix77':2.42,'stinger63':2.34,'tempesta':2.44,
       'boreal22':2.2,'selene4':2.24,'ingol-s':2.04,'lago37':2.02,
       'kaze240':2.42,'sakura-na':2.06,'hako71':2.51,'sen-2':2.10,
@@ -113,7 +113,7 @@ test('all workshop production models pass mesh QA and keep braking confined to r
     assert.equal(model.materials.paint.clearcoat,1);
     for(const slot of model.wheelSlots)assert.ok(Math.abs(slot.steer.position.y-slot.radius)<1e-6);
     const lights=new Box3();model.group.traverse(o=>{if(o.isMesh&&model.brakeMaterials.includes(o.material))lights.union(new Box3().setFromObject(o));});
-    // The microcar's entire body is only 2.355 m long. Check both
+    // The microcar's entire body is only 2.970 m long. Check both
     // extremities against the actual trailing edge in vehicle space.
     if(v.id==='burbuja'){
       assert.ok(lights.max.z<-.45*v.bodyLength&&lights.min.z>-.554*v.bodyLength);

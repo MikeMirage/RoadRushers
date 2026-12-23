@@ -250,7 +250,7 @@ export const studyIds=catalog.map(car=>car.id)
 // Measured offsets in body millimetres. On steep windscreens move back first
 // so the boots and the seat rails stay above the underside of the car.
 const height={
-  titan:165,trailmaster:78,'ranger-sv':31,'paris-2':94,burbuja:102,
+  titan:165,trailmaster:78,'ranger-sv':31,'paris-2':94,burbuja:-12,
   cuneo:-32,rotor:-14,enduro:-36,volt:-30,miura:-11,vector:-26,woking:-17,
   stern:-16,jag:-32,tridente:-15,p1:-26,zen:-20,alsace16:-11,'zeta-c':-24,
   iska:-17,serpe:-26,'stern-a':-11,suzuka:-13,azur:-13,'ursa-sv':-17,
