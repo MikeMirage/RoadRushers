@@ -74,18 +74,30 @@ function survey(panel,s,move){
     }
   };
 }
-async function garage(panel,s,move){
+function garage(panel,s,move){
   panel.innerHTML=`<small>03 / 06 · GARAJE</small><h1>Silver S15</h1>
   <div class="dt-stage"></div><div class="dt-job"></div>`;
   const box=panel.querySelector('.dt-job');
   const stage=panel.querySelector('.dt-stage');
+  const preview=new Image();
+  preview.alt='Silver S15';
+  preview.src=new URL('../../src/workshop-thumbs/s15-0.webp',import.meta.url).href;
+  stage.append(preview);
+  stage.setAttribute('aria-busy','true');
   let draw;
-  try{draw=(await import('./studio.js')).studio(stage);}catch{}
-  if(!draw)stage.innerHTML=`<img alt="Silver S15" src="${new URL('../../src/workshop-thumbs/s15-0.webp',import.meta.url)}">`;
+  function refreshCar(){
+    if(!draw)return;
+    try{
+      draw(build(s.installed).kit,s.installed);
+      preview.remove();
+    }catch{
+      draw=null;
+      stage.replaceChildren(preview);
+    }
+  }
   function step(){
     const n=s.installed,job=jobs[n];
-    const spec=build(n);
-    draw?.(spec.kit,n);
+    refreshCar();
     box.innerHTML=`<small>${n<3?'Mecánica':n<6?'Estética':'Preparado'} · ${n}/6</small>
       <h2>${job?.[0]??'Listo para el Atlas'}</h2><p>${job?.[1]??'Tres tramos largos con tu nueva configuración.'}</p>
       <div class="dt-parts">${jobs.map(([name],i)=>`<span class="${i<n?'done':''}">${i<n?'✓ ':''}${name}</span>`).join('')}</div>
@@ -101,6 +113,13 @@ async function garage(panel,s,move){
     };
   }
   step();
+  // Installing is independent of the 3D download. Render the latest kit once,
+  // even when the player has already advanced several steps on a slow link.
+  import('./studio.js').then(({studio})=>{
+    if(!stage.isConnected||s.screen!=='garage')return;
+    draw=studio(stage);
+    refreshCar();
+  }).catch(()=>stage.replaceChildren(preview)).finally(()=>stage.removeAttribute('aria-busy'));
 }
 async function prizes(panel,s){
   const {owned,credits,gems}=collection(s);
@@ -205,13 +224,10 @@ export async function prepare(){
     return new Promise(()=>{});
   }
   if(s.screen==='survey')survey(panel,s,move);
-  else if(s.screen==='garage'||s.screen==='prizes'){
-    const workshop=s.screen==='garage';
-    const loaded=globalThis.prlLoading?.begin(workshop?'Abriendo garaje':'Preparando premios',root,0);
-    try{
-      if(workshop)await garage(panel,s,move);
-      else await prizes(panel,s);
-    }finally{loaded?.();}
+  else if(s.screen==='garage')garage(panel,s,move);
+  else if(s.screen==='prizes'){
+    const loaded=globalThis.prlLoading?.begin('Preparando premios',root,0);
+    try{await prizes(panel,s);}finally{loaded?.();}
   }
   else if(s.screen==='thanks')panel.innerHTML=`<img class="dt-logo" src="${logo}" alt="PRL"><h1>¡Gracias por jugar!</h1><p>Hemos recibido tu valoración. Nos ayudará a mejorar Pocket Racing League.</p>${button('Nueva demo','restart')}`;
   else{
