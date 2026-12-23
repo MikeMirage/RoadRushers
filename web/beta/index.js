@@ -8,7 +8,8 @@ import {VEHICLES} from '../../src/game-catalog.js';
 import './style.css';
 import film from './pursuit.mp4';
 import poster from './pursuit.jpg';
-import logo from '../../studio/identity/PRL-Azul.svg';
+import {rollingDemo} from './rolling-demo.js';
+import logo from '../../studio/identity/PRL-Oficial.svg';
 
 let sync,active,events,leaving=false,status='Invitado · Solo en este dispositivo';
 const update=text=>{
@@ -341,35 +342,18 @@ async function landing(loginEmail){
   hidden.forEach(el=>el.inert=true);
   const panel=element('section','');
   panel.className='beta-start';
-  panel.innerHTML=`<video class="beta-film" poster="${poster}" muted loop playsinline preload="none" aria-hidden="true"></video>
+  panel.innerHTML=`<div class="beta-film" aria-hidden="true"><img src="${poster}" alt="">
+      <video muted autoplay loop playsinline preload="none" disablepictureinpicture></video></div>
     <img class="beta-logo" src="${logo}" alt="Pocket Racing League">
     <div class="beta-controls"><h1>Solo una <span>vuelta más.</span></h1></div>`;
   const video=panel.querySelector('video');
-  video.muted=true;
-  const toggle=button(panel,'▶',()=>{
-    if(video.paused)play();else video.pause();
-  });
-  toggle.classList.add('beta-toggle');
-  function label(){
-    toggle.textContent=video.paused?'▶':'Ⅱ';
-    toggle.setAttribute('aria-label',video.paused?'Reproducir vídeo':'Pausar vídeo');
-  }
-  function play(){
-    if(!video.hasAttribute('src'))video.src=film;
-    video.play().catch(label);
-  }
-  label();
-  video.onplay=video.onpause=label;
-  video.onerror=()=>{toggle.hidden=true;};
   const controls=panel.querySelector('.beta-controls');
   document.body.append(panel);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData)play();
+  const stopDemo=rollingDemo(video,film);
   await new Promise(resolve=>{
     button(controls,localStorage.getItem(profileKey)?'Continuar':'Jugar',()=>{
       hidden.forEach(el=>el.inert=false);
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
+      stopDemo();
       panel.remove();
       resolve();
     }).classList.add('beta-play');
