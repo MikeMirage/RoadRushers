@@ -21,10 +21,11 @@ export function installOptics(car){
   const {opt,lights,materials:{Faros:lamp}}=car
   const split=opt.poster&&opt.popup&&!opt.covers
   if(split)car.beamModes={value:new T.Vector3(0,0,1)}
-  const round=opt.sculpted||opt.street||opt.homologation||opt.id==='miura'||opt.id==='velo'||opt.id==='stratos'
+  const round=opt.id==='enduro'||opt.id==='aichi'||opt.sculpted||opt.street||opt.homologation||opt.id==='miura'||opt.id==='velo'||opt.id==='stratos'
   for(const {o,s,amplitude} of lights){
     // The GT and the Spec-R keep the lens's continuous local UVs.
     if((opt.id==='c7-sport'||opt.id==='s15'||opt.id==='c992'||opt.id==='miura')&&amplitude===1)continue
+    if(o.userData.roundAperture)continue
     const g=o.geometry,{uv,position:p}=g.attributes
     // Parameterise the circular glass before merging. A world-space box
     // would move the bright spot up the glass on a steeply raked wing.

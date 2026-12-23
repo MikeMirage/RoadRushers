@@ -57,11 +57,11 @@ export function installChassis(car,back,nose,batch,roof){
   }
   const {base:b,radius:r,front:f,rear:z,axle}=o
   const y=b+(truck?.025:.042)
-  const bubble=o.id==='burbuja',compact=o.street==='europe'&&o.id!=='d21'
-  const rail=o.formula?.126:bubble?.291:compact?.359:truck?.484:.445
+  const beetle=o.id==='kafer',bubble=o.id==='burbuja',compact=beetle||o.street==='europe'&&o.id!=='d21'
+  const rail=o.formula?.126:beetle?.229:bubble?.291:compact?.359:truck?.484:.445
   const pod=o.id==='neyo'?.135:o.street==='paddock'&&!o.formula?.128:0
-  const wellX=a=>o.formula?.129:bubble?.314:.398+pod
-  const strutX=a=>o.formula?.167:compact?.436:.541+pod
+  const wellX=a=>o.formula?.129:beetle?.251:bubble?.314:.398+pod
+  const strutX=a=>o.formula?.167:beetle?.296:compact?.436:.541+pod
   const length=nose-back
   // Clear the lowest point over the entire part, including the curved
   // bonnet, the rear deck and the floors of the open cockpit and bed.
@@ -107,7 +107,7 @@ export function installChassis(car,back,nose,batch,roof){
     }
   }else{
   floorPanel('Suelo del habitáculo',carbon,y+.116,(z+f)/2,bubble?.922:compact?1.139:1.46,.19,f-z-o.arch*(compact?2.064:1.87),.032)
-  floorPanel('Túnel de transmisión',liner,y+.18,(back+nose)/2,o.id==='cyber'||o.street==='jdm'&&o.open?.684:.82,.207,length-(pod?.581:.43),.037)
+  floorPanel('Túnel de transmisión',liner,y+.18,(back+nose)/2,o.id==='cyber'||o.street==='jdm'&&o.open?.684:beetle?.492:.82,.207,length-(pod?.581:.43),.037)
   for(const s of sides){
     box('Larguero',steel,s*rail,y+.075,(back+nose)/2,.095,truck?.177:.104,length-.384,.015)
     for(const a of [f,z]){
@@ -130,8 +130,8 @@ export function installChassis(car,back,nose,batch,roof){
   for(const a of [f,z]){
     const sign=Math.sign(a)
     const guard=a+sign*.25,edge=(a>0?nose:back)-sign*.145
-    if(o.poster)floorPanel('Cierre del faldón',carbon,y+(o.id==='serpe'?.148:.158),(edge+guard)/2,bubble?.741:compact?.913:1.214,.174,Math.max(.092,Math.abs(edge-guard)-.05),.034)
-    else box('Cierre del faldón',carbon,0,y+.158,(edge+guard)/2,1.214,.174,Math.abs(edge-guard)-.05,.034)
+    if(o.poster||o.id==='enduro')floorPanel('Cierre del faldón',carbon,y+(o.id==='serpe'?.148:.158),(edge+guard)/2,bubble?.741:compact?.913:1.214,.174,Math.max(.092,Math.abs(edge-guard)-.05),.034)
+    else box('Cierre del faldón',carbon,0,y+.158,(edge+guard)/2,beetle?.463:1.214,.174,Math.abs(edge-guard)-.05,.034)
     box('Subchasis',steel,0,y+.048,a,compact?.707:.974,.076,.163,.014)
     if(!full){
       const halfTrack=a===z?o.rearAxle??axle:axle
@@ -178,7 +178,7 @@ export function installChassis(car,back,nose,batch,roof){
         const c7=o.id==='c7-sport'
         const splits=c7||o.street&&o.id!=='boxer-s'&&!car.kit?.exhaust||car.kit?.exhaust>1||(!car.kit?.exhaust&&mid)
         const join=s<0&&!splits
-        const spread=c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:o.homologation||o.sculpted||o.street?o.outletX:o.shell?.467:o.id==='c992'?(car.kit?.exhaust===3?.484:.467):mid?.478:.536
+        const spread=beetle||o.id==='enduro'?o.outletX:c7?(car.kit?.exhaust===1?.036:car.kit?.exhaust===2?.114:.16):truck?.692:o.homologation||o.sculpted||o.street?o.outletX:o.shell?.467:o.id==='c992'?(car.kit?.exhaust===3?.484:.467):mid?.478:.536
         const path=[[.165,run],[.27,run-.212],[.263,-1.18],[.31,-1.53]]
         if(join)path.push([.16,-1.648],[-.316,-1.68])
         else path.push([spread,back+.035])
@@ -219,7 +219,7 @@ export function installChassis(car,back,nose,batch,roof){
         for(const a of [-.81,.13,.76])box('Traviesa de escalera',steel,0,y-.05,a,1.04,.09,.082,.016)
       }
     }
-    if(!truck&&o.street!=='classic'&&o.street!=='europe'){
+    if(!truck&&!beetle&&o.id!=='aichi'&&o.street!=='classic'&&o.street!=='europe'){
       for(const side of sides)for(let i=0;i<3;i++)
         box('Aleta del difusor',carbon,side*(.102+i*.138),b+.013,back+.202,.025,.109,.356,.009)
     }

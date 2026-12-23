@@ -1,5 +1,7 @@
 // Detail pass over the continuous loft. All trim is fitted in panel space.
 // Hinge, mirror, wing and spot assemblies are separate for service and damage.
+import {enduroBody} from './enduro.js'
+import {aichiBody} from './aichi.js'
 import {hybridBody} from './hibridos.js'
 import {homologation} from './homologacion.js'
 const {PI,sin,cos,abs,sqrt,min,max}=Math
@@ -142,6 +144,8 @@ export function coachwork(c){
      if(h>.215&&arch===0)box('Deriva',m,s*w,h-.017,0,.034,.153,chord+.031,.012,p,.098)
    }
  }
+ if(id==='enduro')return enduroBody(c,{frontPt,hood,deckLip,slot,tailPair,rearPillars})
+ if(id==='aichi')return aichiBody(c,{frontPt,hood})
  if(o.sculpted||o.street)return hybridBody(c,{D,hood,frontPt,highStop,ductPanel,popEighties})
  if(o.homologation)return homologation(c,{D,hood,frontPt,disk,slot,highStop,ductPanel})
  // Lower shell, handles, panel gaps, body-colour mirrors and exhaust closures.
@@ -866,41 +870,6 @@ export function coachwork(c){
      stripe(s,A,.016,.082)
    })
    break
- case 'aichi':
-   const mouth=(u,v,d)=>frontPt((2*u-1)*(.461-.046*v),.192+.215*v-.012*(u-.5)**2,d)
-   cavity('Óvalo de radiador',mouth,fwd,ink)
-   horizontalFins(mouth,fwd,5,rotor)
-   slot(1,.469,-.262,.261,.031,frame,.024,.018)
-   slot(1,.459,-.312,.312,.171,ink,.019,.078,B)
-   wing(.371,.791,.233,paint,.101,.729,.239)
-   each(s=>{
-     const lens=(u,v,d)=>{
-       const x=.299+.514*u-.049*v
-       return hood(s*x,2.032-.238*u-.127*ell(2*u-1,.86)*(2*v-1)+.017*sin(u*PI),d)
-     }
-     const bezel=cavity('Lágrima de tres lupas',lens,up,ink,24)
-     for(let j=0;j<3;j++){
-       const x=.214+.263*j,y=.514+.023*j
-       jewel(lens,up,'Cazoleta',metal,x,y,.121,.354,.027,7)
-       jewel(lens,up,'Cristal tintado',visor,x,y,.103,.307,.032)
-       light(jewel(lens,up,'Proyector',lamp,x,y,.079,.242,.046),s,j===1?1:.47)
-     }
-     bezel('Borde de faro',metal,.121,.816,.814,.863,.031)
-     const pod=pocket(s,N,.493,.793,.334,.21,.018,-.007)
-     cavity('Entrada de freno',pod,fwd,ink)
-     horizontalFins(pod,fwd,2)
-     slot(s,.343,.549,.759,.144,ink,.021,-.038)
-     slot(s,.43,.617,.77,.042,amber,.016)
-     const back=sweep(s,B,[.16,.322,.704,.88],[.589,.548,.535,.692],[.699,.806,.83,.762])
-     cavity('Caja redondeada de pilotos',back,aft,ink,23)
-     hatch(s,.218,.56,.772)
-     slot(s,.32,.549,.732,.048,ruby,.023,.018,B)
-     for(let i=0;i<4;i++)tailPair(s,.287+i*.137,.674,.064,i<3?1:.36)
-     swoop(s,D);flank(s,A,[[.019,.747],[.283,.693],[.156,.669],[.947,.148],[.554,.301]],.02)
-     duct(s)
-     decal(A,[[start,s*.597],[1.414,s*.213],[1.765,s*.14],[1.236,s*.653],[1.244,s*.456]])
-   })
-   break
  case 'rotor':
    grille(.407,.301,.184,2,black,.082)
    wing(.114,.714,.179,paint,.067,.621,.19)
@@ -1252,35 +1221,6 @@ export function coachwork(c){
      slot(s,.397,.511,.647,.055,amber)
    })
    break
- case 'kafer':
-   band(A,-.242,.242)
-   for(let i=0;i<6;i++)strip(ink,-1.814+i*.031,-1.803+i*.031,-.474,.474)
-   disk('Pulsador',metal,0,.589,B-.025,.033,.018,-1)
-   slot(1,.56,-.275,.275,.037,metal,.025,0,B)
-   each(s=>{
-     band(D,s*.266,s*.305)
-     const eye=(u,v,d)=>{
-       const a=2*u-1,b=2*v-1
-       return hood(s*(.623+.139*a*ell(b,.559)),1.687+.159*b*ell(a,.589),d)
-     }
-     cavity('Cazoleta de aleta',eye,up,metal,14)
-     jewel(eye,up,'Cerco cromado',metal,.5,.499,.441,.456,.026,9)
-     light(jewel(eye,up,'Lente circular',lamp,.5,.504,.384,.381,.036,9),s)
-     const [x,y,z]=hood(s*.716,1.275)
-     box('Gálibo',metal,x,y+.027,z,.127,.061,.186,.022)
-     box('Ámbar de aleta',amber,x,y+.028,z+.077,.097,.041,.05,.012)
-     surface('Filete de capó',metal,28,1,(u,v)=>hood(s*(.389-.167*u+.009*v),.874+.979*u,.015),up)
-     flank(s,metal,[[.014,.755],[.993,.734],[.992,.769],[.013,.787]],.029,'Cintura de cromo')
-     for(const zz of [B,N])box('Tope de paragolpes',metal,s*.448,.324,zz+Math.sign(zz)*.076,.07,.212,.091,.021)
-     tailPair(s,.522,.481,.097)
-     disk('Piloto ámbar',amber,s*.522,.512,rearPt(.522,.481,.071)[2],.038,.012,-1)
-     for(let i=0;i<5;i++)for(let j=0;j<2;j++)if((i+j)%2===0){
-       const a=.04+i*.181,b=.159+j*.346
-       flank(s,D,[[a,b],[a+.18,b],[a+.18,b+.345],[a,b+.345]])
-     }
-     bar('Estribo',ink,[s*.834,.199,z0],[s*.834,.199,z1],.058)
-   })
-   bumper(N,.29);bumper(B,.311);break
  case 'classic':
    grille(.524,.633,.369,0,metal,.049)
    for(let i=0;i<4;i++)slot(1,.508+i*.081,-.487,.487,.044,metal,.034,.018,N,'Barra cromada')
@@ -1363,35 +1303,6 @@ export function coachwork(c){
    for(let j=0;j<5;j++)strip(frame,-2.018+j*.078,-1.972+j*.078,-.553,.553)
    for(let j=0;j<5;j++)surface('Rejilla de luneta',ink,14,1,(u,v)=>cabin.screen(0,.78*(2*u-1),.158+.112*j+.034*v,.024),aft)
    band(A,.153,.357);band(D,-.026,.132);break}
- case 'enduro':
-   band(A,-.168,.168);grille(.436,.233,.132,4)
-   for(let j=0;j<7;j++)strip(ink,-1.9+.093*j,-1.856+.093*j,-.538,.538)
-   slot(1,.565,-.788,.788,.25,ink,.013,.019,B)
-   slot(1,.341,-.308,.308,.18,frame,.019,.034,B)
-   for(let j=-4;j<=4;j++)slot(1,.589,j*.061-.01,j*.061+.01,.13,rotor,.021,.025,B)
-   deckLip('Alerón',paint,.947,B+.017,.084,.188,.061)
-   each(s=>{
-     const p=(u,v,d)=>{
-       const a=2*u-1,b=2*v-1
-       return hood(s*(.612+.153*a*ell(b,.585)+.021*b),1.717+.245*b*ell(a,.378),d)
-     }
-     const glass=cavity('Burbuja de resistencia',p,up,metal)
-     jewel(p,up,'Fondo de reflector',visor,.5,.47,.425,.411,.028)
-     jewel(p,up,'Bisel de proyector',metal,.495,.356,.344,.229,.032)
-     light(jewel(p,up,'Óptica de resistencia',lamp,.498,.347,.272,.168,.042),s)
-     light(jewel(p,up,'Largo alcance',lamp,.51,.716,.224,.117,.038),s,.52)
-     glass('Reflejo de mica',white,.146,.183,.152,.721,.042,3,6)
-     slot(s,.26,.534,.774,.102,black,.019)
-     slot(s,.269,.584,.718,.051,white,.027)
-     rearPillars(s,-1.788,.551,.816,.128,.819)
-     stripe(s,ink,.207,.265)
-     vents(s,.243,1.258,.293,.487,1)
-     flank(s,ink,[[.044,.857],[.271,.821],[.256,.744],[.066,.666]],.033,'Toma alta')
-     duct(s);stripe(s,A,.018,.179)
-     tailPair(s,.665,.561,.106);tailPair(s,.409,.567,.066,.8)
-     surface('Pintura de dorsal',white,13,11,(u,v)=>sidePt(.143+.249*(2*u-1)*ell(2*v-1,.67),.464+.204*(2*v-1)*ell(2*u-1,.67),s,.017),[s,0,0])
-   })
-   break
  case 'volt':
    grille(.478,.263,.158,0)
    slot(1,.589,-.778,.778,.185,ink,.014,.039,B)

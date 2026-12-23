@@ -270,13 +270,13 @@ function fitWing(car,level){
     return
   }
   const twin=level===3
-  const micro=opt.id==='burbuja'
-  const zSeat=micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
-  const small=opt.street==='europe'
+  const micro=opt.id==='burbuja'||opt.id==='kafer'
+  const zSeat=opt.id==='kafer'?fit.back+.21:micro?fit.back+.099:opt.bed?fit.back+.062:fit?fit.back+.16:truck?-1.907:road?-1.558:-1.749
+  const small=opt.street==='europe'||opt.id==='kafer'
   const mount=opt.formula?.159:small?Math.min(fit.width(zSeat)-.099,twin?.356:.39):opt.bed?.601:fit?(twin?.456:.499):truck?(opt.wideKit?1.032:.926):road?.509:twin?.425:.589
   const ray=new T.Raycaster(new V(mount,3,zSeat),new V(0,-1,0))
   const seat=ray.intersectObjects(deck,false)[0].point.y
-  const zCenter=micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
+  const zCenter=opt.id==='kafer'?fit.back+.162:micro?fit.back+.021:fit?fit.back+.111:back.z+(truck?.222:road?.145:.117)
   const height=seat+(fit?(twin?.37:.25):twin?.532:.32)+(truck?.064:0)
   const node=detachable(car,twin?'Doble plano':'Puente GT',0,height,zCenter)
   const span=opt.formula?(twin?.6:.558):small?Math.max(...opt.hull.map(r=>r[1]))*(twin?.996:.924):fit?(twin?.939:.861):(truck?1.131:road?.942:1.043)+(twin?.075:-.057)

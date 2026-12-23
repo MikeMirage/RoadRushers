@@ -409,6 +409,11 @@ export function installPower(car,kit={}){
           outlet(body,s*1.183,y,-.561,-s*.586,r)
         }
       }
+    }else if(opt.id==='enduro'){
+      // Keep each pair below the tail lamps, outside the licence plate.
+      const x=opt.outletX
+      const tips=exhaust===1?[x]:exhaust===2?[-x,x]:[-x-.082,-x+.082,x-.082,x+.082]
+      for(const x of tips)outlet(body,x,opt.outletY,rear-.088,0,exhaust===3?.058:.077)
     }else if(opt.id==='spyder'){
       for(const s of exhaust===1?[1]:sides)for(const dx of exhaust===3?[-.069,.069]:[0]){
         outlet(body,s*(.402+dx),1.042,-1.403,0,exhaust===3?.057:.097,1.111)
@@ -420,7 +425,7 @@ export function installPower(car,kit={}){
         exhaust===3?[offset-.061,offset+.095]:[offset]
       for(const s of exhaust===1?[1]:sides)for(const x of tips){
         const r=exhaust===3?.06:.077
-        const z=car.panels.rearPt(s*x,y,.071)[2]
+        const z=opt.id==='kafer'?rear-.102:car.panels.rearPt(s*x,y,.071)[2]
         outlet(body,s*x,y,z,-s*(opt.id==='c992'?.214:.095),r)
       }
     }else if(opt.id==='c7-sport'){

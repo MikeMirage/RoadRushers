@@ -15,6 +15,9 @@ export function registration(id,s){
 // Width, mounting height and the outer face measured on each rear panel.
 // The HF must clear both its louvres and the twin exhausts.
 const mounts={
+  enduro:[.508,.341,-2.105],
+  aichi:[.439,.402,-2.273],
+  kafer:[.384,.495,-1.963],
   apex:[.592,.507,-2.03],stratos:[.567,.383,-2.018],
   velo:[.522,.444,-1.921],raptor:[.634,.758,-2.344],'c7-sport':[.551,.499,-2.035],s15:[.534,.477,-2.036],c992:[.504,.275,-2.258]
 }
