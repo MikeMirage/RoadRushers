@@ -20,3 +20,13 @@ PRL-intro.mp4 presenta 03B en vertical. C2-intro.mp4 conserva la prueba de la ho
 En anteriores.html están la P de dos colores generada por Nano Banana, la integración con las letras de la captura y el símbolo P-emblema.svg redibujado. También están la primera ronda A, B y C, A2, y la combinación C2 con las letras del garaje. El enlace Boceto IA abre la reinterpretación de esas letras. El archivo de captura se guarda solo en la carpeta del estudio de trabajo.
 
 La identidad de la app se mantiene hasta elegir una dirección. Los originales de Nano Banana son propuestas en PNG sobre blanco.
+
+Uso en web
+PRL-Azul.svg se usa en la portada clara. PRL-Nocturno.svg es la firma de la
+vista previa de enlaces de Pages, combinada con public/assets/prl/duels/club.webp.
+PRL-Web.svg es la adaptación cuadrada de P-emblema.svg en los colores de
+Nocturno. Para la pantalla de inicio se exporta sin esquinas redondeadas,
+a 180, 192 y 512 px. La variante maskable reduce el símbolo al 76% sobre
+el mismo fondo opaco. La pestaña usa public/favicon.svg, simplificado para
+tamaños pequeños, y su exportación prl-32.png. El nombre corto es PRL.
+Los iconos de las aplicaciones nativas se gestionan por separado en mobile/branding.

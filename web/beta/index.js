@@ -8,7 +8,7 @@ import {VEHICLES} from '../../src/game-catalog.js';
 import './style.css';
 import film from './pursuit.mp4';
 import poster from './pursuit.jpg';
-import logo from '../../studio/identity/PRL-Pocket-Racing-League.svg';
+import logo from '../../studio/identity/PRL-Azul.svg';
 
 let sync,active,events,leaving=false,status='Invitado · Solo en este dispositivo';
 const update=text=>{
