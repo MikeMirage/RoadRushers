@@ -1,6 +1,29 @@
 # PRL · Correo de pilotos
 
-Material para configurar y probar. Ningún mensaje se envía al desplegar el juego. Las cuatro plantillas usan HTML independiente, texto legible sin imágenes externas, botones táctiles y estilos en línea. El asunto se configura por separado.
+## Identidad de la alfa
+
+Las plantillas principales están en [en](en). El fondo blanco conserva los colores originales del logo. La cabecera oficial Pocket Series (E1, vista lateral ortográfica) reúne el logo, PocketRacingLeague.com y los blísteres numerados del Badlands R y el Rosso 40. Las once plantillas comparten un único PNG de 1200 × 400 px. El asunto, el contenido, la acción y la ayuda funcionan incluso con imágenes bloqueadas. El azul del logo es #00A2E2, el rojo #E50812 y el azul oscuro #152B43. Para mantener el contraste, el botón lleva texto blanco sobre #005DC4. Usar frases breves, una sola acción y ninguna petición de contraseña por correo.
+
+| Mensaje | Uso |
+|---|---|
+| alpha | Primer registro durante la alfa, con The Founders Edition anunciado para más adelante |
+| registered | Bienvenida posterior a la alfa, sin oferta |
+| reset-password, password-changed | Supabase Auth, enlace de un uso y aviso de seguridad |
+| confirm-account | Reservado para cuando se active la verificación de correo |
+| change-email, email-changed | Confirmación y aviso de cambio de correo, reservados para ese flujo |
+| find-account | Respuesta de ayuda a petición del usuario. Nunca buscar ni revelar cuentas por alias |
+| confirm-subscription | Doble confirmación voluntaria del club en Brevo |
+| welcome, news | Solo suscriptores activos, tras completar el pie del remitente y comprobar la baja |
+
+Regenerar los HTML con `node docs/prl-mail/build.mjs` tras editar `messages.mjs`. Los perfiles originales están en `docs/prl-mail/cars`. La imagen final está en `public/assets/prl/mail/pocket-series.png`. Para regenerarla usar `node docs/prl-mail/banners.mjs` desde la raíz con Playwright y Chrome instalados. Publicarla y comprobar el PNG por HTTPS antes de cargar las plantillas. Para campañas, configurar PRL_SENDER_NAME y PRL_SENDER_ADDRESS con los datos públicos aprobados y ejecutar `node docs/prl-mail/brevo.mjs en/news` o `en/welcome`.
+
+## Bienvenida de registro
+
+El proceso de servidor se entrega apagado. Tras probar en un entorno aislado, aplicar la migración `20261223000500_alpha_welcome_queue.sql` y programar `node server/cloud-beta/welcome.mjs` en un servidor privado. Requiere SUPABASE_SERVICE_ROLE_KEY y BREVO_API_KEY en su gestor de secretos. Nunca usar claves de la aplicación cliente. Definir PRL_ALPHA_START y PRL_ALPHA_END como instantes UTC con zona explícita, con inicio en la apertura de altas autorizadas para esta tanda. Habilitar con PRL_WELCOME=enabled solo tras verificar límites de envío, protección contra registros automatizados e imágenes públicas.
+
+Cada ejecución procesa como máximo una cuenta nueva con primer guardado, fuera de la ruta de alta. No suscribe al club, no otorga premios y no envía al iniciar sesión. Con confirmación desactivada, Supabase puede marcar el correo como confirmado sin demostrar que el piloto controla el buzón. No incluir datos de partida. El estado accepted indica aceptación por Brevo. Revisar los estados review o claimed persistentes en el registro del proveedor antes de cualquier reintento. Suspender el proceso al cerrar la tanda. Para pasar a la bienvenida estándar hay que cambiar expresamente la plantilla y la ventana de elegibilidad.
+
+## Archivo de localización en español
 
 | Archivo | Asunto sugerido | Cuándo usarlo |
 | --- | --- | --- |
@@ -11,7 +34,7 @@ Material para configurar y probar. Ningún mensaje se envía al desplegar el jue
 
 ## Remitente y DNS
 
-1. Crear un buzón de soporte atendido. Proponemos `cuentas@pocketracingleague.com` para Auth y `club@news.pocketracingleague.com` para campañas. Verificar los remitentes en el proveedor elegido y definir la dirección de respuesta. Los nombres son propuestas.
+1. Usar `support@pocketracingleague.com` para soporte, `accounts@pocketracingleague.com` para Auth y `club@news.pocketracingleague.com` para campañas. Verificar los remitentes en el proveedor elegido y definir la dirección de respuesta. Los nombres son propuestas.
 2. En Porkbun copiar los registros exactos del proveedor. Configurar DKIM y SPF sin duplicar la política SPF de cada nombre. Conservar los MX y los registros web existentes. Configurar DMARC, revisar informes y verificar la alineación del remitente antes de endurecer la política. Si se habilita Apple, [registrar los emisores en su relay](https://developer.apple.com/help/account/capabilities/configure-private-email-relay-service/).
 3. Configurar [SMTP de Supabase](https://supabase.com/docs/guides/auth/auth-smtp) con credenciales exclusivas en el panel. En [Email Templates](https://supabase.com/docs/guides/auth/auth-email-templates) pegar las dos plantillas de Auth conservando `{{ .ConfirmationURL }}`. Desactivar reescritura y seguimiento de enlaces. Usar el dominio principal HTTPS y la lista exacta de retornos de [PRL Accounts](../PRL-ACCOUNTS.md). La beta permite altas sin verificar el buzón. No asumir que una cuenta registrada habilita el envío de novedades.
 

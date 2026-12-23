@@ -2,6 +2,12 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Contraseñas de la beta web
+
+El registro mantiene el correo sin verificar y pide repetir la contraseña de ocho caracteres como mínimo. Desde Iniciar sesión se solicita un enlace de recuperación. Mi cuenta permite cambiar la contraseña con la actual. La vuelta de Supabase a `https://pocketracingleague.com/` usa el fragmento de recuperación del flujo implícito. La entrada de Pages lo retira antes de abrir el marco de escritorio. Las sesiones temporales quedan en memoria y separadas del guardado del piloto.
+
+Antes de cerrar la prueba de entrega, verificar en el dominio publicado con una cuenta de prueba el cambio, el rechazo de la contraseña anterior, el enlace ya usado y la conservación de la partida. Evitar capturas de enlaces y credenciales. El correo de recuperación es independiente del consentimiento para novedades.
+
 ## Economía D+ v0.1 Alpha
 
 [Economy Lab](https://mikemirage.github.io/RoadRushers/economy.html) · [Informe](https://mikemirage.github.io/RoadRushers/economy.html#informe) · [Reglas y reproducción](economy/dplus-alpha.md). Sustituye costes antiguos, objetivos de coche y sobres fijos. El taller y las carreras consultan la misma tabla que el simulador. Los cambios en el laboratorio son locales y el pase adicional es hipotético.
@@ -114,3 +120,9 @@ Si se modifica código del paquete móvil, revisar las diferencias y actualizar 
 ## Portada web de la beta
 
 La entrada de Pages para visitantes usa el vídeo local pursuit.mp4 con carreras de cuatro coches conducidos por IA y cámaras de juego. Con ahorro de datos o movimiento reducido se muestra una imagen hasta pulsar reproducir. El alta, la sesión y el guardado siguen en web/beta. Las plantillas de correo en [prl-mail](prl-mail/README.md) quedan pendientes de proveedor y validación de dominio.
+
+## Bienvenida de la alfa
+
+Supabase Auth envía la recuperación y el aviso de cambio a través de Brevo. La bienvenida usa la función prl-welcome con los secretos BREVO_SMTP_USER y BREVO_SMTP_PASS por TLS en el puerto 465. El HTML de alpha.json debe coincidir con docs/prl-mail/en/alpha.html. El alta en el boletín es independiente.
+
+El trabajo prl-alpha-welcome queda pausado tras la instalación. Verificar el transporte sin enviar mediante select prl_private.dispatch_alpha(true) y comprobar el estado HTTP 204 en net._http_response para el request_id de prl_private.welcome_dispatch. Activar el trabajo desde Cron solo para la ventana aprobada y pausarlo al terminar la alfa. El envío filtra por fecha de alta desde started y exige perfil guardado. Un ticket de uso único autoriza la llamada interna. Los estados claimed y review requieren revisión antes de reintentar. No ejecutar el proceso Node en paralelo.
