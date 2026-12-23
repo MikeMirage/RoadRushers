@@ -401,17 +401,38 @@ function licenseView(league){
     ${bar('Progreso de licencia',progress,100)}${action}</div>`;
 }
 
-const deliveryButton=s=>s.welcome&&s.owned.includes(s.welcome.starter)?
-  btn('Revive la entrega','data-replay-starter aria-haspopup="dialog"',false,'camera'):'';
+function deliveryButton(s){
+  const starter=s.welcome?.starter;
+  if(!starter||!s.owned.includes(starter)||!VEHICLES.some(v=>v.id===starter))return '';
+  return `<button type="button" class="pilot-replay" data-replay-starter aria-haspopup="dialog">
+    <img alt="" src="${workshopThumb(starter,'meta')}">
+    <span><small>${esc(modelName(starter))}</small>Revive la entrega</span>
+    ${clubIcon('camera')}</button>`;
+}
 const resetButton=()=>btn('Reiniciar progreso','data-reset-progress aria-haspopup="dialog"',false,'arrow-clockwise');
 export function progressPrompt(s,confirm){
   const cars=s.owned.length,races=s.stats.races;
   const stats=`<div class="reset-totals"><span><b>${cars}</b>${cars===1?'coche':'coches'}</span>
     <span><b>${races}</b>${races===1?'carrera':'carreras'}</span><span><b>${cr(s.credits)}</b>CR</span></div>`;
-  if(!confirm)return `<span class="pilot-kicker">Perfil de piloto</span><h2 id="pilot-title">${esc(s.name)}</h2>
-    ${stats}<div class="reset-actions">${deliveryButton(s)}${resetButton()}</div>`;
-  return `<span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
-    <h2 id="pilot-title">¿Reiniciar progreso?</h2>${stats}
+  if(!confirm){
+    const {rank,next,progress}=driverRank(s.xp||0);
+    return `<header class="pilot-licence-strip">
+      <span class="pilot-kicker">Perfil de piloto</span>
+      <h2 id="pilot-title">${esc(s.name)}</h2>
+      <div class="pilot-grade">${rankIcon(rank)}<div>
+        <b>${rank.title}</b><span>${cr(s.xp)}${next?' / '+cr(next.xp):''} XP</span>
+        <progress value="${progress}" max="100" aria-label="Progreso de licencia"></progress>
+      </div></div>
+    </header>${stats}
+    <div class="reset-actions">
+      ${deliveryButton(s)}
+      ${resetButton()}
+    </div>`;
+  }
+  return `<header class="pilot-licence-strip is-reset">
+      <span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
+      <h2 id="pilot-title">¿Reiniciar progreso?</h2>
+    </header>${stats}
     <div id="reset-description">
       <p>Volverás a elegir coche en el primer duelo. Se borrarán de este dispositivo tus coches, mejoras, cartas, monedas, ligas, pase, marcas y fantasmas.</p>
       <p>Conservarás tu nombre, equipo, ajustes, circuitos creados y perfil en línea.</p>

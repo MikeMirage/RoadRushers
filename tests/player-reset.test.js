@@ -114,3 +114,17 @@ test('reset is a separate, explicit choice in the player menu and during onboard
   assert.match(progressPrompt(l.state,false),/data-reset-progress/);
   assert.doesNotMatch(progressPrompt(l.state,false),/data-confirm-reset/);
 });
+
+test('pilot licence separates owned delivery, rank progress and destructive confirmation',()=>{
+  const s={name:'<Mike>',xp:60,credits:0,stats:{races:2},owned:[],welcome:{starter:'delta'}};
+  assert.doesNotMatch(progressPrompt(s,false),/data-replay-starter/);
+  s.owned=['delta'];
+  const profile=progressPrompt(s,false);
+  assert.match(profile,/&lt;Mike&gt;/);
+  assert.match(profile,/60 \/ 100 XP/);
+  assert.match(profile,/data-replay-starter[\s\S]*Valle HF/);
+  assert.doesNotMatch(profile,/data-confirm-reset/);
+  const confirm=progressPrompt(s,true);
+  assert.match(confirm,/data-confirm-reset/);
+  assert.doesNotMatch(confirm,/data-replay-starter/);
+});
