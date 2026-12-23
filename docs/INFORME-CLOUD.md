@@ -120,3 +120,9 @@ Si se modifica código del paquete móvil, revisar las diferencias y actualizar 
 ## Portada web de la beta
 
 La entrada de Pages para visitantes usa el vídeo local pursuit.mp4 con carreras de cuatro coches conducidos por IA y cámaras de juego. Con ahorro de datos o movimiento reducido se muestra una imagen hasta pulsar reproducir. El alta, la sesión y el guardado siguen en web/beta. Las plantillas de correo en [prl-mail](prl-mail/README.md) quedan pendientes de proveedor y validación de dominio.
+
+## Bienvenida de la alfa
+
+Supabase Auth envía la recuperación y el aviso de cambio a través de Brevo. La bienvenida usa la función prl-welcome con los secretos BREVO_SMTP_USER y BREVO_SMTP_PASS por TLS en el puerto 465. El HTML de alpha.json debe coincidir con docs/prl-mail/en/alpha.html. El alta en el boletín es independiente.
+
+El trabajo prl-alpha-welcome queda pausado tras la instalación. Verificar el transporte sin enviar mediante select prl_private.dispatch_alpha(true) y comprobar el estado HTTP 204 en net._http_response para el request_id de prl_private.welcome_dispatch. Activar el trabajo desde Cron solo para la ventana aprobada y pausarlo al terminar la alfa. El envío filtra por fecha de alta desde started y exige perfil guardado. Un ticket de uso único autoriza la llamada interna. Los estados claimed y review requieren revisión antes de reintentar. No ejecutar el proceso Node en paralelo.
