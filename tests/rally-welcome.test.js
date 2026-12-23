@@ -400,8 +400,8 @@ for(const car of ['fairwind','borough'])test('the first '+car+' gets the standar
   assert.equal(after.state.welcome.step,'cup1');
   assert.equal(await presentWelcomeGift(after,play),false);
   assert.deepEqual(calls,[car]);
-  assert.match(progressPrompt(after.state,false),/data-replay-starter/);
-  assert.match(renderLeague({league:after,page:'profile'}),/data-replay-starter/);
+  assert.doesNotMatch(progressPrompt(after.state,false),/data-replay-starter/);
+  assert.doesNotMatch(renderLeague({league:after,page:'profile'}),/data-replay-starter/);
   after.transaction(s=>{s.ledger=[];});
   const before=db.getItem(LEAGUE_KEY);
   assert.ok(await presentWelcomeGift(after,async(v,receipt)=>v.id===car&&receipt.gift===car,true));

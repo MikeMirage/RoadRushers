@@ -188,13 +188,13 @@ body .pilot-dialog[data-kind=race] .pilot-opening [data-prize-art]:has(.winner-s
 #driver-name-form input{font-size:16px;box-sizing:border-box}
 #driver-name-form button{justify-content:center;text-align:center}
 /* Keep the reset action visible but reserve red for the explicit confirmation. */
-.pit-driver-profile button:is([data-reset-progress],[data-replay-starter]){
+.pit-driver-profile button[data-reset-progress]{
   display:flex;align-items:center;gap:9px;width:100%;min-height:46px;
   padding:9px 13px;font:700 15px/1.2 "DM Sans",sans-serif;text-align:left;
   color:#f7faff;background:#18263b;border:1px solid #41526b;border-radius:9px
 }
-button:is([data-reset-progress],[data-replay-starter]) .club-icon{width:20px;height:20px}
-button:is([data-reset-progress],[data-replay-starter]) .club-icon:last-child{margin-left:auto;width:16px}
+button[data-reset-progress] .club-icon{width:20px;height:20px}
+button[data-reset-progress] .club-icon:last-child{margin-left:auto;width:16px}
 /* The tutorial has no meta header. Keep the driver's licence and the replay
    in one sheet, with the original close button first in keyboard order. */
 body dialog.pilot-dialog.progress-dialog[open][aria-labelledby]{
@@ -233,15 +233,21 @@ body dialog.pilot-dialog.progress-dialog>.pilot-scroll{padding:0 15px 12px;overf
 .progress-dialog .reset-actions{display:grid;gap:9px;grid-template-columns:1fr 1.25fr;margin-top:16px}
 .progress-dialog .reset-actions:has([data-reset-progress]){grid-template-columns:1fr}
 dialog.progress-dialog .reset-actions button{width:100%;min-height:48px;margin:0;padding:8px;font-size:15px;justify-content:center;border-radius:8px}
-dialog.progress-dialog .reset-actions .pilot-replay,
-.pit-driver-profile button.pilot-replay[data-replay-starter]{
- display:grid;grid-template-columns:29% 1fr 24px;align-items:center;text-align:left;
- gap:8px;padding:8px 12px 8px 4px;background:linear-gradient(110deg,#0065c3,#123974 45%,#102445);
- border:1px solid #2f73b1;font:italic 800 clamp(17px,5.4vw,23px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase
-}
-dialog.progress-dialog .pilot-replay{grid-row:1}
-.pilot-replay>img:first-child{width:100%;height:68px;object-fit:contain}
-.pilot-replay small{display:block;margin-bottom:4px;color:#aeeaff;font:700 12px/1.2 'DM Sans',sans-serif;text-transform:none}
+.pilot-record{margin:18px 0;color:#fff;text-align:left;font:600 13px/1.35 'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
+.pilot-results{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:#bed1e9}
+.pilot-results span+span{border-left:1px solid #33445e}
+.pilot-results b{display:block;color:white;font:italic 800 clamp(28px,9vw,38px)/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+.pilot-results span:nth-child(2) b,.pilot-record dl div:last-child dd{color:#ffd05c}
+.pilot-win-rate{margin:18px 0 12px;color:#c1d5ee}
+.pilot-win-rate b{float:right;color:#ffd05c}
+.pilot-win-rate progress{display:block;width:100%;margin-top:7px;appearance:none;background:#273651;height:7px;border:0;border-radius:4px;overflow:hidden}
+.pilot-win-rate progress::-webkit-progress-bar{background:#273651}
+.pilot-win-rate progress::-webkit-progress-value{background:linear-gradient(90deg,#ff9423,#ffe468)}
+.pilot-win-rate progress::-moz-progress-bar{background:#ffd05c}
+.pilot-record dl{margin:0}
+.pilot-record dl div{display:flex;justify-content:space-between;align-items:center;padding:6px 0;color:#becfe3}
+.pilot-record dl div+div{border-top:1px solid #263449}
+.pilot-record dd{margin:0;color:white;font-size:15px;font-weight:800}
 dialog.progress-dialog .reset-actions button[data-reset-progress],
 .pit-driver-profile button[data-reset-progress]{
  display:flex;align-items:center;gap:8px;background:transparent;border:0;color:#bdcbe0;font-size:13px
@@ -257,7 +263,7 @@ dialog.progress-dialog .reset-actions:has([data-reset-progress]) [data-pilot-clo
 .progress-dialog #reset-description{font-size:14px;line-height:1.4;color:#e6edfc}
 .progress-dialog #reset-description strong{color:#ffaaa7}
 dialog.progress-dialog .reset-actions button[data-confirm-reset]{background:#b91b36;border-color:#ff6b7b;color:#fff}
-.progress-dialog button:focus-visible,.pit-driver-profile :is([data-reset-progress],[data-replay-starter]):focus-visible{outline:3px solid #9eeeff;outline-offset:3px}
+.progress-dialog button:focus-visible,.pit-driver-profile [data-reset-progress]:focus-visible{outline:3px solid #9eeeff;outline-offset:3px}
 .progress-dialog .pilot-error:empty{display:none}
 
 dialog.progress-dialog .reset-actions:has([data-reset-progress]) [data-pilot-close]::after{
@@ -265,5 +271,4 @@ dialog.progress-dialog .reset-actions:has([data-reset-progress]) [data-pilot-clo
  width:20%;color:white;font-size:33px;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);
  background:linear-gradient(140deg,#19d8ff,#0069df 65%,#063677)
 }
-.pilot-replay .club-icon{justify-self:end}
 .progress-dialog .pilot-hint{margin:0;padding:8px 0}
