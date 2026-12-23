@@ -106,6 +106,7 @@ async function prizes(panel,s){
   const {owned,credits,gems}=collection(s);
   const {VEHICLES}=await import('../../src/game-catalog.js');
   const {workshopLiveryThumb}=await import('../../src/workshop-thumbs.js');
+  globalThis.prlLoading?.warmGarage(()=>panel.isConnected,()=>import('./studio.js'));
   panel.innerHTML=`<small>PRL / DEMO · 06 DE 06</small><h1>¡Cinco coches nuevos!</h1>
     <div class="dt-fleet">${owned.slice(1).map((id,i)=>{
       const v=VEHICLES.find(c=>c.id===id);
@@ -120,11 +121,13 @@ async function prizes(panel,s){
   for(const prize of panel.querySelectorAll('.dt-prize'))prize.onclick=async()=>{
     dialog.querySelector('h2').textContent=prize.textContent;
     dialog.showModal();
+    const loaded=globalThis.prlLoading?.begin('Preparando coche',dialog);
     try{
       const {studio}=await import('./studio.js');
       draw??=studio(host);
       draw({},0,prize.dataset.model);
     }catch{host.replaceChildren(prize.querySelector('img').cloneNode());}
+    finally{loaded?.();}
   };
 }
 export async function prepare(){
@@ -189,8 +192,14 @@ export async function prepare(){
     return new Promise(()=>{});
   }
   if(s.screen==='survey')survey(panel,s,move);
-  else if(s.screen==='garage')await garage(panel,s,move);
-  else if(s.screen==='prizes')await prizes(panel,s);
+  else if(s.screen==='garage'||s.screen==='prizes'){
+    const workshop=s.screen==='garage';
+    const loaded=globalThis.prlLoading?.begin(workshop?'Abriendo garaje':'Preparando premios',root,0);
+    try{
+      if(workshop)await garage(panel,s,move);
+      else await prizes(panel,s);
+    }finally{loaded?.();}
+  }
   else if(s.screen==='thanks')panel.innerHTML=`<img class="dt-logo" src="${logo}" alt="PRL"><h1>¡Gracias por jugar!</h1><p>Hemos recibido tu valoración. Nos ayudará a mejorar Pocket Racing League.</p>${button('Nueva demo','restart')}`;
   else{
     const stage=stages[n];

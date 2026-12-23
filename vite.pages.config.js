@@ -38,8 +38,8 @@ export default {
       // Consume recovery fragments once in the top window, before desktop framing.
       const frame='if(framedGame(';
       if(!code.includes(frame))throw Error('Marco de PRL incompatible');
-      return "import {launchWeb} from '../web/launcher.js';import {takeRecovery} from '../web/beta/password.js';const demo=/\\/demo(?:\\/index\\.html|\\/)?$/.test(location.pathname);const recovery=!demo&&takeRecovery(location,history);\n"+
-        code.replace(frame,'if(!recovery&&framedGame(').replace(start,"launchWeb(demo,recovery).then(()=>import('./main.js'))");
+      return "import {launchWeb,failedLaunch} from '../web/launcher.js';import {takeRecovery} from '../web/beta/password.js';const demo=/\\/demo(?:\\/index\\.html|\\/)?$/.test(location.pathname);const recovery=!demo&&takeRecovery(location,history);\n"+
+        code.replace(frame,'if(!recovery&&framedGame(').replace(start,"launchWeb(demo,recovery).then(()=>import('./main.js')).catch(failedLaunch)");
     }
   },{
     name:'prl-compartir-qr',
@@ -47,6 +47,9 @@ export default {
       if(ctx.path!=='/index.html')return html;
       const image='https://mikemirage.github.io/RoadRushers/prl-share.jpg';
       return [
+        {tag:'style',children:readFileSync(new URL('./web/loading.css',import.meta.url),'utf8')},
+        {tag:'div',injectTo:'body-prepend',attrs:{id:'prl-boot',class:'prl-wait',role:'status'},
+          children:`<img alt="Pocket Racing League" width="270" height="128" src="data:image/svg+xml;base64,${readFileSync(new URL('./studio/identity/PRL-Nieve.svg',import.meta.url)).toString('base64')}"><i></i><span>Cargando</span><a href="">Recargar</a>`},
         ...Object.entries({
           'og:type':'website','og:title':'Pocket Racing League',
           'og:description':'Compite en duelos y copas, mejora tus coches y sube de rango.',

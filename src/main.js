@@ -701,6 +701,7 @@ async function presentDelivery(vehicle,receipt,prior){
       stage.oncancel=e=>e.preventDefault();
       document.body.append(stage);
       stage.showModal();
+      globalThis.prlLoading?.begin('Preparando tu coche',stage,0);
     }
     const [{presentCar},view]=await Promise.all([import('./car-reveal.js'),getGarage().catch(error=>{
       if(!receipt.gift)throw error;
@@ -1755,12 +1756,13 @@ async function openGarage(inspectId,context,upgrade=false) {
   if (fullGarage()||garageLoading) return;
   const award=context==='prize'?pilotDialog:null;
   garageLoading=true;
+  const loaded=globalThis.prlLoading?.begin('Abriendo garaje');
   try{await getGarage();}
   catch{
     toast('No se ha podido abrir el garaje.');
     if(context==='starter'&&state==='hub')refreshPlayground();
     return;
-  }finally{garageLoading=false;}
+  }finally{loaded?.();garageLoading=false;}
   if(award){
     if(pilotDialog!==award||!award.open||state!=='finished')return;
     dismissPilot();
@@ -1967,6 +1969,10 @@ function accountRaceStart(){
 function clearPointers(){rallyRescue?.clear();touchControls?.clear();mouseControls?.clear();pointers.clear();}
 function setState(next) {
   if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar el estado del coche.');
+  if(next==='hub'&&!globalThis.prlDemo)globalThis.prlLoading?.warmGarage(
+    ()=>state==='hub',
+    ()=>Promise.all([import('./car-reveal.js'),world?.flat?null:import('./garage.js')])
+  );
   if(next==='hub'||next==='ready')window.prlBeta?.races?.clear();
   if(next==='running'&&(state==='countdown'||state==='ready'))accountRaceStart();
   if(next==='paused'&&state==='countdown')pausedGrid=lesson?'lesson':'countdown';
@@ -3108,7 +3114,7 @@ async function init(){
     $('loading-status').textContent=innerWidth<=760?'Mitad inferior izquierda / derecha · Ambas: freno':'← → / A D girar · Ambas: frenar · R reintentar';
     refreshPlayground();
     if(!(linkedPractice||linkedRace)||initialPlayground.error)setState('hub');
-    brandUI.setReady();
+    brandUI.setReady();globalThis.prlLoading?.ready();
     if(tour&&state==='ready')start();
     lastFrame=performance.now();requestAnimationFrame(frame);
     const entry=portalEntry;
@@ -3124,6 +3130,6 @@ async function init(){
       if(world.flat)toast('El editor de circuitos necesita WebGL 2.');
       else await openKit();
     }
-  }catch(error){brandUI.dismiss();console.error(error);$('fatal-error').classList.remove('hidden');$('error-message').textContent=`No se ha podido preparar la carrera. ${error.message}`;}
+  }catch(error){globalThis.prlLoading?.ready();brandUI.dismiss();console.error(error);$('fatal-error').classList.remove('hidden');$('error-message').textContent=`No se ha podido preparar la carrera. ${error.message}`;}
 }
 requestAnimationFrame(init);
