@@ -47,7 +47,7 @@ test('saved cards unlock multiple cars immediately, keeping surplus and charging
   const {credits,validFinishes}=again.state;
   assert.equal(carGoal(again,'coda').actionable,true);
   assert.equal(nextDrive(again).kind,'unlock');
-  const page=renderLeague({league:again,selection:'car:coda'});
+  const page=renderLeague({league:again,page:'collection'});
   assert.match(page,/data-economy-unlock="coda"/);
   assert.doesNotMatch(page+renderDriverHome(again,{}),/Carreras con premio|29 carreras/);
   again.unlock('coda');

@@ -47,7 +47,7 @@ export function rankCard(s){
   const {rank,next,progress}=driverRank(s.xp);
   return `<section class="prl-rank-card" ${s.animations===false?"":"data-shine"} data-rank="${rank.level}" style="--metal:${rank.tint}" aria-label="Licencia de piloto">
     <button type="button" class="view-rank" data-view-rank aria-label="Ampliar ${rank.title}">${rankIcon(rank)}</button>
-    <div><small>Licencia de piloto</small><strong>${rank.title}</strong><span>Nivel ${rank.level} de ${RANKS.length}</span></div>
+    <button type="button" class="rank-link" data-league-page="license"><small>Licencia de piloto</small><strong>${rank.title}</strong><span>Ver ascensos ›</span></button>
     <footer>${next?`<span>${next.title}</span><b>Faltan ${next.xp-s.xp} XP</b>
       <progress aria-label="Progreso hacia ${next.title}" value="${progress}" max="100"></progress>`:'<span>Rango máximo</span><b>Alcanzado</b>'}</footer>
   </section>`;

@@ -117,9 +117,7 @@ function studioFacts(v,grid){
   const character=v.character;
   const strengths=['Velocidad en recta','Control en curva','Derrape'];
   const strength=strengths[v.stats.indexOf(Math.max(...v.stats))];
-  const cap=grid?.cap;
-  const limit=Number.isInteger(cap)&&cap>=1&&cap<5?' · N'+cap+' máx.':'';
-  const rating=grid?'Salida · '+scoreLabel(grid.score)+limit:studioClass(v);
+  const rating=grid?'Salida · '+scoreLabel(grid.score):studioClass(v);
   const stats=factoryStats.map((label,i)=>[label,formatValue(v.stats[i])+' / 10']);
   if(grid&&Number.isFinite(v.powertrain?.top)){
     stats[0]=['Velocidad',Math.round(v.powertrain.top)+' km/h'];

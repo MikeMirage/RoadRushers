@@ -189,7 +189,17 @@ export class RallyInteraction {
     }
     item.time=0;
     item.axis=new T.Vector3().crossVectors(up,new T.Vector3(ax,0,az));
-    if(p.kind==='flag'){
+    if(p.stageProp){
+      item.felled=true
+      item.fold=p.kind==='tent'||p.kind==='kiosk'
+      const sled=p.kind==='sled'
+      const yaw=(p.yaw||0)+(sled?Math.PI/2:0)
+      const x=Math.sin(yaw),z=Math.cos(yaw),sign=ax*x+az*z<0?-1:1
+      item.axis.set(z*sign,0,-x*sign)
+      item.shift=Math.min(.91,.03*speed)
+      item.rise=sled?.47:p.kind==='barrier'?.13:0
+      this.model?.onDamageSound?.({kind:sled?'metal':'plastic',strength:Math.min(.6,speed*.024),pan:side*.42})
+    }else if(p.kind==='flag'){
       // A spring-loaded base gives way but never impedes a rally excursion.
       item.angle=p.slalom?1.55:Math.min(1.36,.48+speed*.046);
     }else if(p.kind==='rock'){
@@ -213,6 +223,24 @@ export class RallyInteraction {
     const lift=rock?p.height*.4:0;
     item.time+=dt;
     pivot.scale.setScalar(1);
+    if(item.shift!=null){
+      const t=smoothstep(item.time,0,item.fold?.43:.34)
+      const after=Math.max(0,item.time-(item.fold?.43:.34))
+      const bounce=.12*Math.abs(Math.sin(after*14))*Math.exp(-after*6)
+      const angle=item.fold?.064*t:1.55*t-bounce
+      pivot.quaternion.setFromAxisAngle(item.axis,angle)
+      if(item.fold)pivot.scale.y=1-.903*t+bounce*.54
+      const slide=item.shift*t
+      const x=-item.axis.z*slide,z=item.axis.x*slide
+      const floor=p.local?0:(this.at?.(p.x+x,p.z+z)?.height??p.y)
+      pivot.position.set((p.local?0:p.x)+x,floor+item.rise*Math.sin(angle)+.018*t,(p.local?0:p.z)+z)
+      pivot.updateMatrix()
+      this.transform.copy(pivot.matrix)
+      if(!p.local)this.transform.multiply(this.matrix.makeTranslation(-p.x,-p.y,-p.z))
+      for(let i=0;i<p.pieces.length;i++)setPiece(p.pieces[i],this.matrix.multiplyMatrices(this.transform,item.rest[i]))
+      if(item.time>1.24)this.active.delete(item)
+      return
+    }
     if(rock){
       item.cooldown-=dt;
       // Substeps keep the first bounce stable if a mobile frame is long.
@@ -313,7 +341,7 @@ export class RallyInteraction {
       this.onDamage?.();
     }
     const {x,z,heading}=drive;
-    this.root.userData.watchCar?.(x,z,drive,dt);
+    this.root.userData.watchCar?.(x,z,drive,dt,session?.interaction==='contact'?session.rivals:null);
     const last=this.last,dist=last?Math.hypot(last.x-x,last.z-z):0;
     const contact=!drive.sink&&!drive.recovering&&drive.grounded!==false&&drive.roadSupported!==false;
     const continuous=contact&&last&&dist<Math.max(2,drive.speed*dt*1.65+.7);
@@ -331,7 +359,7 @@ export class RallyInteraction {
           if(item.felled||item.cooldown>0)continue;
           const p=item.prop;
           if(drive.sceneryPhysics&&isTrunk(p))continue;
-          if((drive.y??0)>item.y+p.height+.62)continue;
+          if((drive.y??0)>item.y+p.height+.62||p.stageProp&&item.y>(drive.y??item.y)+1.62)continue;
           const dx=item.x-x,dz=item.z-z;
           const k=continuous&&dist>.001?clamp(((last.x-x)*dx+(last.z-z)*dz)/(dist*dist),0,1):0;
           const rx=dx-k*(last?last.x-x:0),rz=dz-k*(last?last.z-z:0);

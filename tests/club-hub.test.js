@@ -46,11 +46,8 @@ test('garage shows only known models once in collapsible sections without filter
   assert.doesNotMatch(collection,/data-pit-filter|Filtrar coches|Por ganar/);
   assert.match(collection,/data-pit-fold="En descubrimiento"/);
   assert.doesNotMatch(collection,/Primera carrera gratis · \+6 cartas/);
-  const html=renderLeague({league,page,selection:'car:coda'});
-  assert.match(html,/data-league-inspect="coda"/);
-  assert.match(html,/data-league-quick/);
-  assert.doesNotMatch(html,/data-earn-cards=/);
-  assert.doesNotMatch(html,/Elegir como objetivo|data-economy-focus/);
+  assert.match(collection,/data-league-car="coda"/);
+  assert.doesNotMatch(collection,/data-league-inspect|data-league-buy|pit-car-view|data-economy-focus/);
   fundDeck(league);
   assert.ok(clubOverview(league).available.some(v=>v.id==='borough'));
   league.unlock('borough');
@@ -152,17 +149,14 @@ test('garage reveals earned cards without granting workshop ownership before unl
   assert.match(thumb('borough'),/class="pit-car-art" data-locked/);
   assert.match(thumb('borough'),/Bloqueado[\s\S]*class="card-progress">.*garage-icon-lock/);
   assert.doesNotMatch(thumb('coda'),/garage-icon-lock/);
-  assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
   fundDeck(league);
   assert.doesNotMatch(thumb('borough'),/data-locked/);
   assert.match(thumb('borough'),/<prl-car-foil /);
   assert.doesNotMatch(thumb('borough'),/garage-icon-lock/);
   assert.match(view(),/data-economy-unlock="borough"/);
   assert.equal(league.owns('borough'),false);
-  assert.match(view('car:borough'),/class="pit-car-view" data-locked/);
   league.unlock('borough');
   assert.doesNotMatch(thumb('borough'),/data-locked/);
-  assert.doesNotMatch(view('car:borough'),/class="pit-car-view" data-locked/);
 });
 
 test('collection exposes a separate upgrade action only for affordable eligible cars',()=>{

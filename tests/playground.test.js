@@ -82,9 +82,9 @@ test('the start screen exposes the complete test setup and no championship gates
 });
 test('the home screen enters ordered preparation and leaves the session mode to rules',()=>{
   const html=renderPlayground(DEFAULT_PLAYGROUND,playgroundTracks());
-  assert.ok(html.includes('home-studio'));assert.ok(html.includes('>Jugar '));
+  assert.doesNotMatch(html,/home-studio|data-club-nav/);assert.match(html,/data-setup-next/);
   assert.ok(!html.includes('data-play-mode='));assert.ok(html.includes('data-playground="mode"'));
-  assert.ok(html.includes('data-play-action="tracks"'));assert.ok(html.includes('data-play-action="garage"'));
+  assert.match(html,/data-setup-go="circuit"/);assert.match(html,/data-setup-go="car"/);
 });
 
 test('legacy visual themes fall back to basic while circuit theme choices remain available',()=>{

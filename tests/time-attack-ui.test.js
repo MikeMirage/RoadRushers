@@ -1,18 +1,22 @@
+import {League,EVENTS} from '../src/league.js';
+import {renderLeague} from '../src/league-ui.js';
+import {playerCourses} from '../src/course-roster.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TIME_ATTACK_EVENTS } from '../src/time-attack.js';
-import { renderTimeAttackHub, renderTimeAttackResult, timeAttackSplitLabel } from '../src/time-attack-ui.js';
+import { renderTimeAttackResult, timeAttackSplitLabel } from '../src/time-attack-ui.js';
 import { deriveTimeAttackJourney, journeyTransition } from '../src/time-attack-journey.js';
 import { TIME_ATTACK_GATES } from '../src/time-attack-splits.js';
 
 const event=TIME_ATTACK_EVENTS.find(item=>item.id==='ta-puerto-v1');
-test('all six official courses have an outline and numeric progress medals render by name',()=>{
-  const html=renderTimeAttackHub({events:TIME_ATTACK_EVENTS,selectedId:event.id,records:{[event.id]:{bestTime:39.25,medal:2}}});
-  assert.equal((html.match(/data-time-attack-select=/g)||[]).length,6);
-  assert.equal((html.match(/<polyline /g)||[]).length,7);
-  assert.match(html,/data-medal="silver">Plata/);
-  assert.match(html,/data-time-attack-launch="ta-puerto-v1"/);
-  assert.doesNotMatch(html,/undefined|NaN/);
+test('Cronos shows current courses, saved medal, best time and next objective',()=>{
+  const league=new League(null);
+  league.state.medals['crono-oasis']=2;
+  league.state.recordDetails.example={chrono:'crono-oasis',time:39.25};
+  const html=renderLeague({league,tracks:playerCourses(),page:'chrono'});
+  for(const e of EVENTS.filter(e=>e.chrono))assert.ok(html.includes('data-league-event="'+e.id+'"'));
+  assert.match(html,/Plata · Marca 39.25 s[\s\S]*Oro ·/);
+  assert.doesNotMatch(html,/undefined|NaN|data-time-attack-select/);
 });
 test('result explains actual medal, next objective, previous PB and persistence failure',()=>{
   const html=renderTimeAttackResult({event,time:39.25,receipt:{medal:2,newRecord:true,previousBest:40.1,bestTime:39.25,nextMedal:{medal:3,name:'Oro',target:31}},saved:false});

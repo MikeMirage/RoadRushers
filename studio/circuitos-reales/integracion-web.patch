@@ -222,7 +222,7 @@ index 6489410..2f43d63 100644
  function setState(next) {
    if(state==='running'&&next!=='running'&&!raceDust.flush())toast('No se pudo guardar el estado del coche.');
 @@ -1916,4 +1944,5 @@ function setState(next) {
-   if(next!=='hub'&&garageSurface==='home'){garage?.hide();garageSurface=null;}
+   if(next==='hub'||next==='ready'||next==='paused'&&!resultsSettling)audio.radio.stop();
    state=next;document.body.dataset.state=next;
 +  updatePit(drive,state==='running');
    if(perfPanel){

@@ -170,10 +170,6 @@ body dialog.pilot-dialog[open]{display:flex;flex-direction:column}
 }
 
 /* The next gate precedes unrelated license and account details on phones. */
-.pit-route-map{min-width:0}
-.pit-route-map>.pit-heading{margin-top:0}
-.pit-road-focus{padding-top:12px;border-top:1px solid #405974}
-.pit-road-focus strong{font:750 23px/1.1 "Barlow Condensed",sans-serif;display:block;margin:4px 0}
 .pit-driver-profile{scroll-margin-top:14px}
 .pit-driver-profile:focus{outline:none}
 .pilot-event>.prl-mark{float:right;margin:0 0 4px 6px}
@@ -186,30 +182,19 @@ body dialog.pilot-dialog[open]{display:flex;flex-direction:column}
 
 /* Fit the mission and first action between the iOS cutout and the bottom tabs.
    Keep secondary sections scrollable and all targets at least 44px high. */
-.pit-header .pit-detail{margin:0 auto 0 0}
-.pit-header .pit-detail .pit-btn{padding:0 12px 0 0;min-height:44px}
 .pit-header .pit-profile{min-width:44px;justify-content:center}
 .pilot-home .pilot-gift i{top:-2px;right:-2px}
 body dialog.pilot-dialog{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .pilot-dialog button[data-pilot-close],.journey-header .journey-settings,.pit-header .pit-settings{flex-shrink:0}
-.pit-route-map,.pit-road-title>div,.pit-road-focus,.pit-road,.pit-car-view+.pit-block,.pit-btn span{min-width:0;overflow-wrap:anywhere}
+.pit-btn span{min-width:0;overflow-wrap:anywhere}
 @media (orientation:portrait) and (max-width:760px){
   #playground-hub{
     --usable-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
     scroll-padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(72px + env(safe-area-inset-bottom,0px))
   }
-  .pit-hub .pit-road{scroll-margin-bottom:0}
   .pilot-home .pilot-scene{height:clamp(136px,calc(var(--usable-height) - 465px),min(32dvh,325px))}
   .pilot-home .pilot-mission[data-mission=school] .pilot-scene{height:clamp(140px,calc(var(--usable-height) - 426px),min(36dvh,350px))}
   .pilot-home .pilot-scene h1{overflow-wrap:anywhere;font-size:clamp(30px,10.4vw,49px)!important}
-  .pit-hub .pit-car-view{min-height:clamp(122px,calc(var(--usable-height) - 466px),min(30dvh,330px))}
-  .pit-hub .pit-car-view h1{font-size:clamp(25px,7.6vw,33px);overflow-wrap:anywhere}
-  .pit-car-view+.pit-block .pit-heading h2{font-size:clamp(20px,6.1vw,25px)}
-  .pit-route-map .pit-rail{scroll-padding-inline:10px}
-  .pit-hub .pit-road{gap:10px}
-  .pit-road-focus{padding-top:8px}
-  .pit-road-title .pit-crest{width:43px}
-  .pit-route-map .pit-heading .pit-tag{letter-spacing:.035em;text-align:right}
   .pilot-home .pilot-progress b{min-width:0}
   .pilot-home .pilot-progress span,.pit-criterion b{white-space:nowrap}
   .pilot-home .pilot-progress div{gap:10px}
@@ -218,24 +203,12 @@ body dialog.pilot-dialog{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inse
   .pilot-dialog .pilot-stamps li{font-variant-numeric:tabular-nums}
 }
 @media (orientation:portrait) and (max-height:755px){
-  .pit-hub .pit-route-map{display:flex;flex-direction:column}
-  .pit-route-map .pit-rail{order:1;margin:6px 0 0;padding-block:3px}
-  .pit-route-map .pit-rail .pit-crest{width:30px}
-  .pit-route-map .pit-heading{margin-bottom:7px}
-  .pit-hub .pit-road{padding:11px 13px;gap:7px}
-  .pit-hub .pit-road-focus{padding-top:7px}
-  .pit-hub .pit-road-focus strong{font-size:21px;margin-block:2px}
-  .pit-hub .pit-road-title .pit-crest{width:36px}
   .pit-hub .pit-criterion{font-size:13px}
-  .pit-hub .pit-car-view+.pit-block{gap:8px;padding:11px}
-  .pit-hub .pit-car-view+.pit-block .pit-btn{padding-inline:10px;font-size:20px}
   .pilot-home .pilot-brief{gap:9px;padding-block:10px 14px}
   .pilot-home .pilot-body,.pilot-home .pilot-follow{gap:10px}
   .pilot-home .pilot-next{min-height:75px;padding:9px 12px}
   .pilot-home .pilot-next .pilot-mini{height:60px}
   .pilot-home .pilot-next strong{font-size:20px}
-  .pit-hub .pit-car-view{padding:10px}
-  .pit-hub .pit-car-view [data-league-thumbnail]{height:75%;top:7%}
 }
 @media (orientation:portrait) and (max-height:640px){
   .pilot-home .pilot-next .pilot-mini{width:60px;height:54px}
@@ -258,9 +231,6 @@ body dialog.pilot-dialog{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inse
   .pilot-dialog .pilot-opening [data-prize-art]:not(.pilot-car-art){height:86px}
   .pilot-dialog .pit-award{padding:10px}
   .pilot-dialog .pilot-upnext{margin-top:9px}
-  .pit-hub .pit-car-view+.pit-block .pit-stakes{padding:4px 0}
-  .pit-hub .pit-car-view+.pit-block .pit-btn{font-size:19px;min-height:46px;padding:10px}
-  .pit-hub .pit-car-view+.pit-block{gap:6px}
   .pit-modes .pilot-options{margin-top:7px}
   .pit-modes .pilot-options summary{min-height:46px;padding:9px 0}
 }

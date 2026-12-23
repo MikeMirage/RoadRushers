@@ -36,12 +36,13 @@ export function islandSpectators(c,root){
       solids.push({x:p.x,z:p.z,radius:.38});
     }
     if(!seats.length)continue;
-    const v=[0,2,1,3,4,1][i%6];
+    const walking=id==='palma'&&i%3===0;
+    const v=walking?3:[0,2,1,3,4,1][i%6];
     if(!models.has(v))models.set(v,crowdModel(v));
     const mesh=new T.InstancedMesh(models.get(v),material,seats.length);
     mesh.name='mallorca-public';mesh.castShadow=mesh.receiveShadow=true;
     seats.forEach(({actor,yaw},j)=>{
-      mesh.setMatrixAt(j,actor.matrix);fans.add(actor,yaw,j,mesh);
+      mesh.setMatrixAt(j,actor.matrix);fans.add(actor,yaw,j,mesh,walking&&j===0);
     });
     fans.reserve(solids);
     mesh.computeBoundingSphere();mesh.boundingSphere.radius+=3.5;
