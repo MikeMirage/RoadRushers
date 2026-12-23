@@ -116,18 +116,28 @@ async function prizes(panel,s){
     ${button('Volver a jugar','replay')}
     <dialog class="dt-inspect"><h2></h2><div class="dt-stage"></div><button class="dt-action" type="button">Cerrar</button></dialog>`;
   const dialog=panel.querySelector('dialog'),host=dialog.querySelector('.dt-stage');
-  let draw;
+  let draw,selection=0;
   dialog.querySelector('button').onclick=()=>dialog.close();
   for(const prize of panel.querySelectorAll('.dt-prize'))prize.onclick=async()=>{
+    const ticket=++selection;
     dialog.querySelector('h2').textContent=prize.textContent;
+    // Reuse the already loaded card while the 3D module travels over the network.
+    host.querySelector('img')?.remove();
+    const preview=prize.querySelector('img').cloneNode();
+    host.append(preview);
+    host.setAttribute('aria-busy','true');
     dialog.showModal();
-    const loaded=globalThis.prlLoading?.begin('Preparando coche',dialog);
     try{
       const {studio}=await import('./studio.js');
+      if(!dialog.open||ticket!==selection)return;
       draw??=studio(host);
       draw({},0,prize.dataset.model);
-    }catch{host.replaceChildren(prize.querySelector('img').cloneNode());}
-    finally{loaded?.();}
+      preview.remove();
+    }catch{
+      // The card stays usable offline and on devices without WebGL.
+    }finally{
+      if(ticket===selection)host.removeAttribute('aria-busy');
+    }
   };
 }
 export async function prepare(){

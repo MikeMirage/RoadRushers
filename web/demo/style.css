@@ -63,3 +63,13 @@ body:has(#dt-screen)>[inert]{display:none!important}
   #dt-screen.dt-cover p{margin:4px 0}
   #dt-screen.dt-cover button{min-height:46px;margin:6px 0}
 }
+.dt-inspect .dt-stage{position:relative}
+.dt-inspect .dt-stage img{position:absolute;inset:0}
+.dt-inspect .dt-stage:has(img) canvas{visibility:hidden}
+.dt-inspect .dt-stage[aria-busy]::after{
+  content:"";position:absolute;bottom:2px;left:34%;width:32%;height:3px;
+  background:linear-gradient(100deg,#04caff 65%,white 65% 75%,#fe2144 75%);
+  animation:dt-preview 1s .18s ease-in-out infinite alternate both;
+}
+@keyframes dt-preview{from{transform:scaleX(.25);opacity:0}to{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dt-inspect .dt-stage[aria-busy]::after{animation:none}}
