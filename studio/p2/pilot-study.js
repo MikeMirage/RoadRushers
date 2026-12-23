@@ -143,7 +143,9 @@ export function prepareDriver(car,forFilm=false){
         const gasket=name==='Junta'
         const half=(front?.935:.879)*.5/(gasket?(front?.973:.917):1)
         const v=x=>gasket?(x-.082)/.893:x
-        const hole=rs?box(.016,.984,.04,front?.96:.966):box(.5-half,.5+half,v(.132),v(front?.957:.917))
+        const rounded=(l,r,b,t)=>[[l+.02,b],[r-.02,b],[r,b+.05],[r,t-.05],[r-.02,t],[l+.02,t],[l,t-.05],[l,b+.05]]
+        const hole=car.opt.id==='enduro'&&!front?(gasket?box(.027,.973,.052,.946):box(.182,.818,.115,.914)):car.opt.id==='kafer'?(gasket?rounded(.018,.982,.042,.958):
+          front?rounded(.061,.939,.133,.855):rounded(.146,.854,.314,.841)):rs?box(.016,.984,.04,front?.96:.966):box(.5-half,.5+half,v(.132),v(front?.957:.917))
         cut(o,[hole],name+front)
       }
     }
@@ -153,7 +155,7 @@ export function prepareDriver(car,forFilm=false){
       o.geometry.setAttribute('uv1',uv)
       for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/3,.5+p.getZ(i)/6)
       const w=layout?layout.windows.left[0]-.07:.68
-      const rear=layout?layout.windows.rear[2]+.16:-1.17
+      const rear=car.opt.id==='kafer'?-1.108:layout?layout.windows.rear[2]+.16:-1.17
       const front=layout?layout.windows.front[2]-.09:.62
       cut(o,[box(.5-w/3,.5+w/3,.5+rear/6,.5+front/6)])
     }
@@ -193,11 +195,12 @@ export function mountDriver(car,{panes,masks,paint,controls,glass},simple=false,
   }
   if(!controls&&layout.study){
     const {driverSeat:[,y,z],windows:{left,front,rear},scale:k}=layout
-    const w=left[0]-.05,base=y-.23*k,top=front[1]-.02
+    const w=left[0]-.05,base=y-.23*k,top=front[1]-(car.opt.id==='kafer'?.116:.02)
     const back=z-.43*k,nose=front[2]-.08
-    for(const s of [-1,1])panel(s*w,(base+top)/2,(rear[2]+nose)/2,.056,top-base,nose-rear[2])
+    const shelfEnd=car.opt.id==='kafer'?-1.108:rear[2]
+    for(const s of [-1,1])panel(s*w,(base+top)/2,(shelfEnd+nose)/2,.056,top-base,nose-shelfEnd)
     panel(0,(base+top)/2,back,2*w,top-base,.06)
-    panel(0,top,(back+rear[2])/2,2*w,.04,back-rear[2])
+    panel(0,top,(back+shelfEnd)/2,2*w,.04,back-shelfEnd)
     panel(0,(base+top)/2,nose,2*w,top-base,.05)
   }else if(!controls){
     for(const s of [-1,1])panel(s*.701,.674,-.26,.056,.525,1.79)
@@ -250,7 +253,7 @@ export const studyIds=catalog.map(car=>car.id)
 // Measured offsets in body millimetres. On steep windscreens move back first
 // so the boots and the seat rails stay above the underside of the car.
 const height={
-  titan:165,trailmaster:78,'ranger-sv':31,'paris-2':94,burbuja:-12,
+  kafer:-23,titan:165,trailmaster:78,'ranger-sv':31,'paris-2':94,burbuja:-12,
   cuneo:-32,rotor:-14,enduro:-36,volt:-30,miura:-11,vector:-26,woking:-17,
   stern:-16,jag:-32,tridente:-15,p1:-26,zen:-20,alsace16:-11,'zeta-c':-24,
   iska:-17,serpe:-26,'stern-a':-11,suzuka:-13,azur:-13,'ursa-sv':-17,

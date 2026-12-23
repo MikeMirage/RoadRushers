@@ -1,3 +1,5 @@
+import {cutEnduroLamps} from './enduro.js'
+import {kaffaWings,kaffaTrim,kaffaWindows} from './kaffa.js'
 import {specialStance} from './special-kits.js'
 import {closedCockpit,openCockpit} from './cockpit.js'
 import {frontPanel} from './frentes-p10.js'
@@ -57,6 +59,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   if(!studioCatalog[k])throw new RangeError('Unknown car '+id)
   const opt=studioCatalog[k].id==='s15'?silverStance(bodykit):specialStance(studioCatalog[k],bodykit)
   const {radius:r,arch,front,rear,base}=opt
+  const beetle=opt.id==='kafer',enduro=opt.id==='enduro'
   const roadSilver=opt.wideKit&&!service
   const evo=k===0,hf=k===1,road=k===2,truck=k===3,gt=opt.id==='c7-sport',sil=opt.id==='s15',rs=opt.id==='c992'
   const root=new T.Group();root.name=opt.name
@@ -141,6 +144,25 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   const width=opt.wideKit?z=>curve(rows,z,1)+bulge(z)*.43:rs?carreraWidth:opt.sculpted||opt.street?hybridRail(opt)[0]:z=>curve(rows,z,1)
   function top(z,t,unbroken=false){
     t=abs(t)
+    if(beetle){
+      const centre=curve(rows,z,2),edge=curve(rows,z,3)
+      return centre+(edge-centre)*(.61*t*t+.39*t**6)
+    }
+    if(opt.id==='aichi'){
+      const y=curve(rows,z,2),edge=curve(rows,z,3)
+      const q=clamp((t-.36)/.47)
+      return mix(y,edge,q*q*(3-2*q))-.022*t*t-.069*t**12
+    }
+    if(enduro){
+      const centre=curve(rows,z,2),peak=curve(rows,z,3)
+      const q=clamp((t-.302)/.481)
+      const height=mix(centre,peak,q*q*(3-2*q))-.018*t*t-.069*t**11
+      if(z<1.292)return height
+      // Convex fender crown follows the transparent shield.
+      const dz=z-1.715,dx=t*width(z)-.62+.13*dz
+      const k=clamp((abs(dx)-.093)/.195),l=clamp((abs(dz)-.182)/.174)
+      return mix(height,.625-.789*dz-.627*dz*dz-.61*dx*dx,(1-k*k*(3-2*k))*(1-l*l*(3-2*l)))
+    }
     if(rs)return carreraShoulder(z,t)
     if(opt.street){const [,a,b]=hybridRail(opt);return streetHeight(opt,z,t,a(z),b(z))}
     if(opt.sculpted)return hybridHeight(opt,z,t)
@@ -214,10 +236,14 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   }
   const shoulder=z=>top(z,1)
   function sidePt(z,y,s,d=0){
+    if(beetle){
+      const t=clamp((y-base)/(shoulder(z)-base))
+      return [s*(width(z)+d+.018*sin(pi*t)-.026*(1-t)**2),y,depth(z,1)]
+    }
     if(rs)return [s*(width(z)+carreraFlank(z,shoulder(z)-y)+d),y,depth(z,1)]
     const y0=sill(z),y1=shoulder(z),t=clamp((y-y0)/(y1-y0))
     const flare=clamp((archAt(z)+.17-wheelDist(z))/.22)
-    const fender=(truck?.117:opt.shell&&!opt.raid?.026:road?.05:.069)*flare*pow(1-t,1.6)
+    const fender=(enduro?.004:opt.id==='aichi'?.009:truck?.117:opt.shell&&!opt.raid?.026:road?.05:.069)*flare*pow(1-t,1.6)
     const fade=clamp(min(nose-z,z-back)/.263)
     if(opt.street){
       const k=clamp(1-min(z-back,nose-z)/.381)**2,low=1-t
@@ -237,6 +263,16 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         return [s*(edge+d-k*(.06*low**2-.016*sin(pi*low))),y,depth(z,1)-Math.sign(z)*k*.067*low**2]
       }
       return [s*(edge+d),y,depth(z,1)]
+    }
+    if(enduro){
+      const low=1-t,k=clamp(1-min(z-back,nose-z)/.41)**2
+      const channel=clamp((z+.846)/.344)*clamp((.88-z)/.39)
+      const recess=.053*channel*sin(pi*t)**2
+      return [s*(width(z)+d+fade*(.012*sin(pi*t)+fender)-recess-(.031+.041*k)*low**3),y,depth(z,1)-Math.sign(z)*k*(z<0?.038*low**3:.092*low**2+.081*low**4)]
+    }
+    if(opt.id==='aichi'){
+      const low=1-t,k=clamp(1-min(z-back,nose-z)/.543)**2
+      return [s*(width(z)+d+fade*(.016*sin(pi*t)+fender)-.026*low**2-.035*k*low**3),y,depth(z,1)-Math.sign(z)*k*.071*low**2]
     }
     const edge=width(z)+fade*((.038+.035*road)*sin(t*pi)-.021*(1-t)+fender)
     return [s*(edge+d),y,depth(z,1)]
@@ -259,14 +295,18 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     const v=clamp((y-sill(z))/max(.01,min(shoulder(z)-sill(z)-.01,lipHeight)))
     return sidePt(z,y,s,lift+lipDepth(z,v))
   }
-  const stations=roadSilver?53:98
+  const stations=enduro?68:opt.id==='aichi'?72:beetle?76:roadSilver?53:98
   const zs=Array.from({length:stations+1},(_,i)=>mix(back,nose,i/stations))
-  for(const a of [front,rear])for(const s of [-1,1])for(const t of [.8,.88,.93,.96,.98,.99,.995,1,1.023,1.047,1.07,1.15])zs.push(a+s*t*(a===rear?opt.rearArch??arch:arch))
+  if(!beetle)for(const a of [front,rear])for(const s of [-1,1])for(const t of [.8,.88,.93,.96,.98,.99,.995,1,1.023,1.047,1.07,1.15])zs.push(a+s*t*(a===rear?opt.rearArch??arch:arch))
   zs.sort((a,b)=>a-b)
   if(opt.shell)for(let i=zs.length-1;i>0;i--)if(zs[i]-zs[i-1]<.00001)zs.splice(i,1)
   const at=(t)=>zs[Math.round(t*(zs.length-1))]
   const deckPt=(z,t,offset=0)=>[width(z)*t,top(z,t)+offset,depth(z,t)]
   function capAt(z,t,y,d=0){
+    if(beetle){
+      const low=clamp((top(z,t)-y)/(top(z,t)-base))
+      return [(width(z)-.026*low**2+.018*sin(pi*low))*t,y,depth(z,t)+Math.sign(z)*(d-.027*low**2*(1-t*t))]
+    }
     if(rs)return carreraCap(z,t,y,top(z,t),d)
     if(opt.id==='julia'){
       const dz=z<0?-.014*sin(pi*clamp((y-.25)/.392))+.044*sin(pi*clamp((y-.566)/(top(z,t)-.566))):
@@ -277,6 +317,15 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     if(opt.id==='nord'&&z<0){
       const rebate=.064*sin(pi*clamp((y-.441)/.345))*(1-t**6)
       return [width(z)*t,y,depth(z,t)-d+rebate+.038*low**3*(1-t*t)]
+    }
+    if(enduro){
+      const inset=z<0?.038*low**3:(.092*low**2+.081*low**4)*(.27+.73*t**4)
+      return [(width(z)-.072*low**3*t**4)*t,y,depth(z,t)+Math.sign(z)*(d-inset)]
+    }
+    if(opt.id==='aichi'){
+      const roll=.026*low**2+.035*low**3
+      const inset=.071*low**2+.046*low**4*(1-t*t)-.022*sin(pi*low)**2*(1-t**4)
+      return [(width(z)-roll*t**4)*t,y,depth(z,t)+Math.sign(z)*(d-inset)]
     }
     if(opt.street){
       const round=opt.id==='b95',rear=z<0
@@ -328,12 +377,14 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       slice(z0,seam,t0,t1)
       return mesh(name,frontPanel(opt,service,deckPt,width,zs,seam,carreraNormals),paint)
     }
-    const cuts=[z0,...zs.filter(z=>z>z0+.0001&&z<z1-.0001),z1]
+    let cuts=[z0,...zs.filter(z=>z>z0+.0001&&z<z1-.0001),z1]
+    if(enduro)cuts=[...cuts.filter(z=>z<1.46),...Array.from({length:21},(_,i)=>1.465+.025*i),...cuts.filter(z=>z>1.977)]
     const start=typeof t0==='function'?t0:()=>t0,end=typeof t1==='function'?t1:()=>t1
     const panel=surface(name,duotone&&z1<=division?accent:paint,max(6,Math.ceil((rs?23:roadSilver?12:17)*(end(z0)-start(z0)))),cuts.length-1,(u,v)=>{
       const z=cuts[Math.round(v*(cuts.length-1))]
       return deckPt(z,mix(start(z),end(z),u))
     },[0,1,0])
+    if(enduro)cutEnduroLamps(panel,cuts,deckPt,width)
     return rs||opt.poster?carreraNormals(panel,v=>cuts[Math.round(v*(cuts.length-1))]):panel
   }
   // Open cockpit / bed cut directly into the deck.
@@ -364,7 +415,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     },[0,0,z<-.7?1:-1])
     box('Fondo',voidM,0,wellFloor,(a+b)/2,opt.formula?.539:opt.open?1.264:opt.bed?1.59:road?1.315:1.739,.05,b-a+.027,.01)
   }else slice(back,nose,-1,1)
-  for(const s of [-1,1]){
+  if(beetle)kaffaWings({deckPt,surface,paint,ink,frame,sidePt,shoulder,front,rear,base,service})
+  else for(const s of [-1,1]){
     // Split the enamel on a shared rail so the second colour follows even
     // the tight vertical cuts of the arch without a floating painted sheet.
     const pieces=duotone?[[zs.slice(0,zs.indexOf(division)+1),accent],[zs.slice(zs.indexOf(division)),paint]]:[[zs,paint]]
@@ -404,7 +456,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     }
     if(!road&&!rs){
       for(const a of [front,rear]){
-        surface('Labio de aleta',duotone&&a<0?accent:paint,roadSilver?24:56,roadSilver?1:3,(u,v)=>{
+        surface('Labio de aleta',duotone&&a<0?accent:paint,roadSilver?24:enduro?36:56,roadSilver?1:enduro?2:3,(u,v)=>{
           const ang=pi*u, z=a+(a===rear?opt.rearArch??arch:arch)*1.045*cos(ang),low=sill(z)
           return sidePt(z,mix(low,min(low+.032,shoulder(z)),v),s,.003+.006*(1-v))
         },[s,0,0])
@@ -415,7 +467,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
 
   // Sculpted bolt-on arches share an exact lower seam with the wheel tub.
   // More overhang on the pickup, a soft flare on the roadster.
-  if(!rs&&!opt.formula)for(const s of sides)for(const a of [front,rear]){
+  if(!beetle&&!enduro&&opt.id!=='aichi'&&!rs&&!opt.formula)for(const s of sides)for(const a of [front,rear]){
     const arc=zs.filter(z=>abs(z-a)<1.169*(a===rear?opt.rearArch??arch:arch))
     const band=(u,v)=>{
       const z=arc[Math.round(u*(arc.length-1))],bottom=sill(z)
@@ -581,9 +633,9 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
   // Rear window stop lamp is high enough to read over the wing from the
   // gameplay camera. Follow the glass instead of adding a floating box.
   function windowStop(){
-    const w=truck?.372:hf?.264:.355
+    const w=beetle?.197:truck?.372:hf?.264:.355
     const strip=(name,m,x0,x1,y0,y1,d)=>relief(name,m,10,2,
-      (u,v,lift)=>cabin.screen(0,mix(x0,x1,u),mix(y0,y1,v),lift),[0,1,-1],d,d<=.017?-.001:d-.007)
+      (u,v,lift)=>cabin.screen(0,mix(x0,x1,u),beetle?.852+.45*(mix(y0,y1,v)-.796):mix(y0,y1,v),lift),[0,1,-1],d,d<=.017?-.001:d-.007)
     stops.push(cabin.screen(0,0,.875,.03))
     strip('Carcasa de freno',ink,-w,w,.796,.963,.017)
     strip('Tercera luz',ruby,-w*.91,w*.91,.822,.935,.022)
@@ -800,10 +852,10 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     const spin=group(pivot,'Rodadura')
     wheels.push({pivot,spin,s,front:isFront,radius:r,width:w})
     const knobby=truck||opt.raid
-    const face=w*(rs&&!isFront?.472:.5),R=r*(opt.formula?.55:knobby?.546:opt.street==='classic'||opt.street==='europe'||opt.street==='american'?.628:opt.street==='ev'?.744:opt.street==='suv'?.728:road?.654:.692)
+    const face=w*(rs&&!isFront?.472:.5),R=r*(opt.formula?.55:knobby?.546:enduro?.603:beetle?.611:opt.street==='classic'||opt.street==='europe'||opt.street==='american'?.628:opt.street==='ev'?.744:opt.street==='suv'?.728:road?.654:.692)
     const profile=knobby?[[.46,-.445],[.74,-.49],[.88,-.46],[.942,-.35],[.942,.35],[.88,.46],[.75,.49],[.54,.467]]:
       [[.52,-.43],[.77,-.49],[.904,-.48],[.984,-.354],[1,-.24],[1,.24],[.984,.354],[.9,.484],[.795,rs?.5:.505],[R/r,rs&&!isFront?.46:.486]]
-    if(opt.street)wheels.at(-1).rimRadius=R
+    if(opt.street||enduro)wheels.at(-1).rimRadius=R
     function turned(label,m,points,n=32){
       const geo=new T.LatheGeometry(points.map(([rad,x])=>new T.Vector2(rad,x*s)),roadSilver?min(20,n):n)
       geo.rotateZ(-pi*.5)
@@ -831,6 +883,13 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       for(let i=0;i<count;i++){
         const t=2*pi*i/count+.12+(rs||opt.pairs?(i%2?-.096:.096):0)
         const p=group(spin,'Radio');p.rotation.x=t
+        if(enduro){
+          surface('Radio fundido',mat,3,5,(u,v)=>{
+            const a=2*u-1
+            return [s*face*(.841-.181*sin(pi*v)+.086*v-.047*a*a),R*(.213+.699*v),R*a*(.187-.093*sin(pi*v))]
+          },[s,0,0],p)
+          continue
+        }
         if(opt.street){streetSpoke(opt,surface,p,mat,s,face,R,i,ink);continue}
         if(opt.sculpted){hybridSpoke(opt,surface,p,mat,s,face,R,i);continue}
         if(opt.homologation){
@@ -911,7 +970,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
           continue
         }
         // Tapered spokes set back from the outside lip.
-        const reach=R*.945,wide=R*(opt.shell?(.81/count):hf?.181:rs?.09:evo?.109:gt?.116:sil?.157:.163)
+        const reach=R*.945,wide=R*(opt.id==='aichi'?.211:opt.shell?(.81/count):hf?.181:rs?.09:evo?.109:gt?.116:sil?.157:.163)
         surface('Radio fundido',mat,2,3,(u,v)=>{
           const x=sil||rs?face*(.794+.107*v*v):mix(face*.954,face*.8,v)+.009*(1-abs(u*2-1))
           return [s*x,mix(R*.154,reach,v),wide*(u*2-1)*mix(1.04,.74,v)]
@@ -922,14 +981,14 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         if(!evo)box('Nervio',mat,s*face*.713,R*.554,0,.032,R*.735,wide*1.36,0,p)
       }
     }
-    if(opt.street==='classic'||opt.street==='europe')vintageWheel(opt,turned,bar,spin,s,face,R,r,metal,white,rim)
+    if(beetle||opt.street==='classic'||opt.street==='europe')vintageWheel(opt,turned,bar,spin,s,face,R,r,metal,white,rim)
     shaft('Buje',road?metal:rim,face*.72,face*(road?1.13:1.028),R*(truck?.409:evo?.25:.288),16)
     if(rs||opt.shell){
       box('Pinza de serie',red,s*face*(opt.id==='burbuja'?.639:.537),.037,(isFront?-1:1)*R*.63,.022,.155,.059,.011,pivot,-.19*(isFront?-1:1))
       if(opt.id==='zeta-c'||opt.id==='suzuka')turned('Labio diamantado',red,[[R*.95,face*1.036],[R*1.014,face*1.036]])
       else if(opt.street)turned('Labio diamantado',metal,[[R*.955,face*1.043],[R*.979,face*1.043]])
       else turned('Labio diamantado',metal,[[R*.955,face*1.032],[R*.979,face*1.032]])
-      if(opt.id!=='burbuja'){
+      if(!beetle&&opt.id!=='burbuja'){
         shaft('Tapón',ink,face*1.01,face*1.043,R*.113,16)
         shaft('Centro de llanta',amber,face*1.04,face*1.055,R*.064,12)
       }
@@ -945,7 +1004,12 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       const t=i*2*pi/3-.19
       bar('Mariposa',metal,[s*face*1.04,0,0],[s*face*1.06,R*.588*cos(t),R*.588*sin(t)],R*.099,spin,6,R*.118)
     }
-    if(evo||hf||gt||sil||rs||opt.shell)for(let i=0;i<5;i++){
+    if(enduro){
+      for(let j=0;j<3;j++){
+        const a=j*2*pi/3
+        bar('Palomilla',metal,[s*face*1.056,0,0],[s*face*1.095,R*.392*cos(a),R*.392*sin(a)],.015,spin,7,.009)
+      }
+    }else if(evo||hf||gt||sil||rs||opt.shell)for(let i=0;i<5;i++){
       const t=i*2*pi/5,dy=R*.178*cos(t),dz=R*.178*sin(t)
       bar('Tuerca',gt||sil||rs?metal:evo?rotor:ink,[s*face,dy,dz],[s*face*1.052,dy,dz],R*(sil?.044:.036),spin,6)
     }
@@ -979,7 +1043,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       return [q[0]+t*t*rearBend[e],q[1]-t*t*frontBend[e]]
     }
     const roofY=(t,v)=>opt.h-roof*pow(abs(t),opt.round?3:5)-
-      (opt.homologation||opt.sculpted||opt.street?opt.arc*(2*v-1)**2:opt.id==='julia'?.064*(2*v-1)**2+.014*(1-v)**3:(opt.id==='miura'?.059:opt.round?.095:opt.square?.025:.044)*pow(2*v-1,opt.round?2:4))
+      (opt.homologation||opt.sculpted||opt.street?opt.arc*(2*v-1)**2:opt.id==='julia'?.064*(2*v-1)**2+.014*(1-v)**3:(opt.id==='miura'?.059:enduro?.046:opt.round?.095:opt.square?.025:.044)*pow(2*v-1,opt.round?2:4))
     const crown=(t,v,d=0)=>{
       const [a,b]=span(t,true)
       return [high[2]*t,roofY(t,v)+d,mix(a,b,v)]
@@ -1013,6 +1077,21 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         skin('Luneta',glass,rearWindow,-.93,.93,p1?.708:.749,.943,20,3,hint,.022)
         continue
       }
+      if(enduro&&!i){
+        skin('Junta',frame,fn,-.673,.673,.069,.962,24,9,hint,.007)
+        skin('Luneta',glass,fn,-.637,.637,.115,.914,24,9,hint,.014)
+        continue
+      }
+      if(beetle){
+        const inset=(u,v,d)=>{
+          const edge=abs(u)**10*(2*v-1)**6
+          return fn(u*(i?.911:.735)*(1-.041*edge),(i?.099+.789*v:.289+.577*v)-.054*(2*v-1)*edge,d)
+        }
+        skin('Junta',frame,inset,-1,1,0,1,26,10,hint,.007)
+        skin(i?'Parabrisas':'Luneta',glass,inset,-.965,.965,.042,i?.816:.958,26,10,hint,.014)
+        if(i)skin('Banda solar',visor,inset,-.965,.965,.816,.958,26,3,hint,.014)
+        continue
+      }
       const edge=i?(hf?.981:.973):.917
       skin('Junta',frame,fn,-edge,edge,.082,.975,26,10,hint,opt.id==='neyo'?.006:.004)
       const inset=edge-.038
@@ -1027,7 +1106,13 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
       function pane(m,shape,d){
         graphic('Ventanilla',m,shape,(u,v)=>flank(u,v,d),7,[s,0,0])
       }
-      if(opt.street)streetGlass(opt,pane,frame,glass,surface,flank,s,accent)
+      if(enduro){
+        pane(frame,[[.217,.139],[.275,.834],[.339,.946],[.786,.937],[.958,.254],[.961,.104],[.635,.086]],.009)
+        pane(glass,[[.245,.179],[.297,.796],[.346,.884],[.779,.876],[.924,.267],[.932,.155],[.614,.144]],.017)
+        for(const v of [.244,.678])surface('Marco de corredera',frame,12,1,(u,t)=>flank(.367+.324*u,v+.019*t,.021),[s,0,0])
+        for(const u of [.367,.678])surface('Cierre de corredera',frame,1,7,(t,v)=>flank(u+.012*t,.245+.45*v,.021),[s,0,0])
+      }else if(beetle)kaffaWindows({pane,surface,flank,frame,glass,metal,paint,s})
+      else if(opt.street)streetGlass(opt,pane,frame,glass,surface,flank,s,accent)
       else if(opt.id==='julia'){
         // The quarter-light sweeps up to meet the descending C pillar.
         pane(frame,[[.077,.268],[.117,.548],[.197,.796],[.299,.939],[.82,.944],[.925,.841],[.988,.097],[.344,.139],[.138,.209]],.008)
@@ -1043,9 +1128,9 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
         pane(glass,[[0.164,0.237],[0.168,0.522],[0.232,0.861],[0.396,0.868],[0.386,0.224]],.16e-1)
         pane(glass,[[0.417,0.22],[0.429,0.866],[0.872,0.867],[0.943,0.192]],.17e-1)
       }else if(opt.id==='aichi'){
-        pane(frame,[[0.081,0.263],[0.132,0.522],[0.258,0.916],[0.834,0.91],[0.954,0.153],[0.471,0.181]],.008)
-        pane(glass,[[0.136,0.338],[0.204,0.586],[0.28,0.809],[0.35,0.838],[0.32,0.286]],.16e-1)
-        pane(glass,[[0.361,0.26],[0.394,0.846],[0.798,0.836],[0.893,0.582],[0.921,0.213]],.17e-1)
+        pane(frame,[[.094,.254],[.139,.463],[.251,.805],[.332,.902],[.51,.946],[.806,.918],[.892,.735],[.963,.107],[.474,.136],[.126,.196]],.008)
+        pane(glass,[[.129,.264],[.174,.482],[.265,.742],[.323,.83],[.322,.208],[.153,.234]],.016)
+        pane(glass,[[.357,.204],[.361,.85],[.506,.889],[.789,.867],[.861,.729],[.927,.169],[.566,.185]],.017)
       }else if(opt.id==='rotor'){
         pane(frame,[[0.091,0.313],[0.226,0.775],[0.301,0.924],[0.846,0.924],[0.971,0.123],[0.314,0.16]],.008)
         pane(glass,[[0.181,0.371],[0.245,0.717],[0.282,0.785],[0.273,0.262]],.16e-1)
@@ -1436,7 +1521,8 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     }
   }
 
-  if(opt.shell)coachwork({opt,solar,service,body,cabin,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
+  if(beetle)kaffaTrim({body,cabin,paint,frame,ink,voidM,metal,white,glass,amber,tail,guide,ruby,lamp,box,bar,surface,detachable,light,stops,sidePt,deckPt,width,service})
+  else if(opt.shell)coachwork({opt,solar,service,body,cabin,finish,sides,paint,ink,coal,accent,frame,voidM,metal,white,amber,rotor,guide,ruby,lamp,tail,red,blue,glass,seat,visor,repeater,
     box,bar,pipe,graphic,surface,relief,roofPaint,mirror,detachable,light,roundLight,stops,group,flaps,
     nose,back,top,sill,depth,deckPt,sidePt,capAt,rearPt,mix,width,strip,face})
   else if(gt||sil||rs)(rs?buildCarrera:sil?buildSilvia:buildStingray)({
@@ -1445,7 +1531,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     nose,depth,deckPt,sidePt,capAt,rearPt,mix,repeater,width
   })
   else [evoRally,orbite,roadster,badlands][k]()
-  if(!road&&!rs&&!opt.open&&opt.id!=='titan'&&!opt.poster)windowStop()
+  if(!road&&!rs&&!opt.open&&opt.id!=='titan'&&opt.id!=='aichi'&&!enduro&&!opt.poster)windowStop()
   if(road)boot()
   else if(truck)tailgate()
   else if(!gt&&!sil&&!rs&&!opt.shell)aeroBumper()
@@ -1513,7 +1599,7 @@ export function buildCar(id,{batch=true,prepare,solar=false,service=true,bodykit
     if(hole&&z>=hole[0]-.015&&z<=hole[1]+.015&&abs(x)<=hole[2])return wellFloor-.025
     // An exposed hub has no fender above it. Only the safety cell bounds the inboard links.
     if(opt.formula&&abs(x)>width(z)+.04)return Infinity
-    const t=opt.formula?clamp(abs(x)/width(z)):x/width(z)
+    const t=beetle||opt.formula?clamp(abs(x)/width(z)):x/width(z)
     return top(z+z-depth(z,t),t)
   })
   root.updateMatrixWorld(true)

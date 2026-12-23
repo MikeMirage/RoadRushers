@@ -53,6 +53,12 @@ export function classicGlass(o,pane,frame,glass,surface,flank,s){
 // The centre dish and period whitewall are spun with the tyre. Wire spokes
 // alternate inside/outside at the hub instead of being printed on the rim.
 export function vintageWheel(o,turned,bar,spin,s,face,R,r,metal,white,rim){
+ if(o.id==='kafer'){
+   turned('Plato de acero',rim,[[.001,face*.8],[R*.67,face*.98],[R*.738,face*.92],[R*.825,face*.754],[R*.964,face*.92]])
+   turned('Plato de acero',metal,[[R*.903,face*.922],[R*.959,face*.99],[R*.989,face*.91]])
+   turned('Tapacubos',metal,[[.001,face*1.52],[R*.242,face*1.49],[R*.441,face*1.389],[R*.542,face*1.25],[R*.579,face*1.075],[R*.602,face*1.035],[R*.606,face*.967]])
+   return
+ }
  if(o.id==='sovereign-e'){
    for(let i=0;i<20;i++)for(const sign of [-1,1]){
      const a=i*PI/10,b=a+sign*.59

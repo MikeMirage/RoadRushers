@@ -93,8 +93,8 @@ test('all workshop production models pass mesh QA and keep braking confined to r
     const aspect=qa.dimensions[2]/qa.dimensions[0];
     const reference={bambino:2.09,sovereign:2.24,gullwing:2.08,deuce:2.06,fairwind:1.97,boxer:2.23,
       neun:2.23,molsheim:2.09,modena:2.25,willy:1.61,gelande:1.98,apex:1.92,coda:2.03,velo:1.76,stratos:1.89,'c7-sport':1.94,
-      borough:1.82,kafer:2,mustang:2.15,charger:2.18,viper:2.06,hakone:2.1,aichi:2.01,rotor:2.02,midori:1.97,
-      hachiro:1.94,delta:1.82,turbine:1.73,rosso:1.93,enduro:1.88,volt:2.06,trailmaster:1.95,dune:1.94,superbird:2.25,miura:2.05,cuneo:1.93,testa:2.05,woking:2.05,tridente:2.14,p1:2.12,spyder:2.21,zen:2.09,alsace16:2.16,'zeta-c':2.00,iska:2.20,serpe:2.29,
+      borough:1.82,kafer:2.50,mustang:2.15,charger:2.18,viper:2.06,hakone:2.1,aichi:2.33,rotor:2.02,midori:1.97,
+      hachiro:1.94,delta:1.82,turbine:1.73,rosso:1.93,enduro:2.22,volt:2.06,trailmaster:1.95,dune:1.94,superbird:2.25,miura:2.05,cuneo:1.93,testa:2.05,woking:2.05,tridente:2.14,p1:2.12,spyder:2.21,zen:2.09,alsace16:2.16,'zeta-c':2.00,iska:2.20,serpe:2.29,
       'stern-a':2.14,'gulf-gt':2.04,'b95':1.91,'suzuka':2.15,
       'ingol':2.05,'fuji':2.14,'azur':2.09,'vantor':2.18,
       'munich':2.31,'crown':2.37,'boxer-s':2.19,'fiera':2.27,
