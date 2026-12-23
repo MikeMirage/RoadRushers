@@ -2276,9 +2276,26 @@ function nextRaceAction(receipt){
   return receipt.qualifying&&!receipt.qualified?'Reintentar corte':
     league.state.run?.eventId===event&&event!=='quick'?'Siguiente fase':'Volver a competir';
 }
+async function continueTour(){
+  if(raceLaunching||state!=='finished')throw Error('Salida no disponible');
+  raceLaunching=true;
+  const ticket=foregroundLaunch.capture();
+  try{
+    const trial=tour.prepareRace(developerRace,VEHICLES,upgradedVehicle);
+    const {vehicle,raceRules}=trial.settings;
+    if(!world.flat){
+      const models=new Set(raceGridVehicles(vehicle,raceRules));
+      await Promise.all([...models].map(v=>preloadVehicles(v)));
+    }
+    developerRun=trial;
+    Object.assign(settings,trial.settings,{camera:settings.camera});
+    makeSession(true);
+    if(foregroundLaunch.mayStart(ticket))start();
+  }finally{raceLaunching=false;}
+}
 function paintResult(resetScroll=false){
   if(tour&&activeReport?.complete){
-    tour.result($('result-content'),{position:race.position,totalTime:race.player.finishTime??race.elapsed},()=>reset());
+    tour.result($('result-content'),{position:race.position,totalTime:race.player.finishTime??race.elapsed},()=>reset(),continueTour);
     return;
   }
   if(!activeReport)return;

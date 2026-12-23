@@ -131,7 +131,7 @@ export async function prepare(){
   history.replaceState(null,'',location.pathname);
   document.title='Demo · Pocket Racing League';
   document.body.dataset.tour='true';
-  const s=read(),n=s.results.length,stage=stages[n];
+  const s=read(),n=s.results.length;
   let moving=false;
   function move(event,data){
     if(moving)return;
@@ -141,19 +141,38 @@ export async function prepare(){
   if(s.screen==='drive'){
     const storage=memory();
     storage.setItem('prl.p2.garage.1.'+carId,JSON.stringify({...build(s.installed).kit,model:'s15'}));
-    window.prlDemo={storage,stage,
+    window.prlDemo={storage,
+      get stage(){return stages[s.results.length];},
       prepareRace(create,vehicles,upgrade){
+        const stage=this.stage;
         return configure(create(stage.track,carId,Math.max(3,stage.count-1),stage.qualifying),vehicles,upgrade,s);
       },
       exit:()=>move('exit'),
-      result(host,report,retry){
+      result(host,report,retry,continueRace){
+        const n=s.results.length,stage=this.stage;
         const place=report.position,seconds=report.totalTime;
         const next=n===2?'Abrir garaje':n===5?'Recoger premios':'Siguiente · '+stages[n+1].title;
         host.innerHTML=`<section class="dt-result"><small>${number(n+1)} / 06 · ${stage.mode}</small>
           <h2 tabindex="-1">${stage.title}</h2>${rail(n+1)}
           <strong>${place}º / ${stage.count} · ${Math.floor(seconds/60)}:${(seconds%60).toFixed(2).padStart(5,'0')}</strong>
           ${button(next)}<button class="dt-retry">Repetir carrera</button></section>`;
-        host.querySelector('.dt-action').onclick=()=>move('finish',{seconds,place});
+        host.querySelector('.dt-action').onclick=async e=>{
+          if(moving)return;
+          const upcoming=advance(s,'finish',{seconds,place});
+          if(upcoming.screen!=='drive')return move('finish',{seconds,place});
+          // Checkpoint before swapping scenes. A reload resumes the next grid.
+          save(upcoming);
+          moving=true;
+          Object.assign(s,upcoming);
+          e.currentTarget.textContent='Preparando '+this.stage.title+'…';
+          for(const b of host.querySelectorAll('button'))b.disabled=true;
+          try{
+            await continueRace();
+            moving=false;
+          }catch{
+            location.reload();
+          }
+        };
         host.querySelector('.dt-retry').onclick=retry;
       }};
     return;
@@ -174,6 +193,7 @@ export async function prepare(){
   else if(s.screen==='prizes')await prizes(panel,s);
   else if(s.screen==='thanks')panel.innerHTML=`<img class="dt-logo" src="${logo}" alt="PRL"><h1>¡Gracias por jugar!</h1><p>Hemos recibido tu valoración. Nos ayudará a mejorar Pocket Racing League.</p>${button('Nueva demo','restart')}`;
   else{
+    const stage=stages[n];
     root.style.setProperty('--poster',`url("${poster}")`);
     root.className='dt-cover';
     panel.innerHTML=`<img class="dt-logo" alt="Pocket Racing League" src="${logo}">
