@@ -8,12 +8,13 @@ export function smallClassics(model){
   [-1.799,.769,.635,-.871,.438,.552,.086,.099],
   {...common,description:'Bicolor mostaza y burdeos con capota de lona, faros sobre barra y aletas onduladas.',
    arc:.116,post:.49,plateY:.474,outletX:.273,outletY:.281,tip:[.083,.112],bank:[2,1],bend:[.076,.061,.151,.125]})
- model('burbuja','Bubble 57','Microcoche de puerta frontal','87cbd2 f5e6cb 9accd0 fbe1bd','BUB300',
-  [-1.1775,1.1775,1.34,.241,.14,.589,.163],[-.697,.803],
-  [[-1.1775,.44,.608,.582],[-1.061,.497,.683,.66],[-.798,.533,.753,.742],[-.592,.562,.77,.759],[-.292,.601,.765,.748],[.014,.638,.761,.751],[.388,.663,.758,.766],[.71,.69,.756,.777],[.901,.681,.733,.754],[1.072,.618,.68,.677],[1.1775,.547,.59,.589]],
-  [-1.071,.992,.57,-.531,.404,.487,.109,.098],
-  {...common,doors:1,spokes:6,description:'Azul pastel y crema, puerta delantera, faros exteriores y dos ruedas traseras muy juntas.',
-   arc:.116,post:.469,plateY:.394,outletX:.151,outletY:.206,rearAxle:.261,tip:[.061,.081],bank:[1,1],bend:[.182,.124,.166,.138]})
+ // Type 110, +Z forward. Axle stations from the period instruction book.
+ model('burbuja','Bubble 57','Bicilíndrico italiano','87cbd2 f5e6cb e5e2ce b32329','BUB300',
+  [-1.485,1.485,1.325,.264,.148,.566,.151],[-.85,.99],
+  [[-1.485,.491,.695,.693],[-1.408,.555,.79,.769],[-1.241,.606,.879,.829],[-1.053,.637,.902,.859],[-.851,.646,.903,.865],[-.483,.635,.895,.859],[.065,.624,.884,.851],[.549,.634,.873,.844],[.809,.643,.85,.835],[1.019,.65,.81,.834],[1.208,.643,.758,.815],[1.361,.611,.702,.777],[1.485,.549,.643,.721]],
+  [-1.185,.748,.591,-.719,.461,.519,.056,.064],
+  {...common,doors:2,spokes:6,description:'Azul cielo, techo de lona, faros redondos y motor trasero bajo una tapa de lamas.',
+   arc:.057,post:.393,tubX:.464,plateY:.449,outletX:.259,outletY:.215,tip:[.128,.104],bank:[2,1],bend:[.114,.09,.158,.104]})
  model('montane-110','Montane 110','Berlineta francesa de rally','2088e5 f8eedc c5c6c9 d0a532','MON160',
   [-1.925,1.925,1.13,.302,.219,.641,.139],[-.942,1.158],
   [[-1.925,.618,.658,.624],[-1.828,.681,.746,.743],[-1.62,.737,.783,.833],[-1.347,.752,.775,.864],[-.955,.76,.784,.89],[-.553,.72,.746,.798],[-.107,.703,.735,.746],[.443,.716,.71,.755],[.872,.742,.668,.816],[1.153,.76,.635,.859],[1.399,.748,.607,.82],[1.667,.72,.561,.731],[1.828,.681,.519,.62],[1.925,.603,.437,.537]],
@@ -34,7 +35,7 @@ const smooth=t=>{const k=min(1,max(0,t));return k*k*(3-2*k)}
 export function europeHeight(o,z,t,y,f){
  const bubble=o.id==='burbuja',rally=o.id==='montane-110',cv=o.id==='paris-2'
  const a=t*t,front=smooth((z-o.cabin.low[1]+.19)/.61)
- if(bubble)return y+(f-y)*a-.062*a**3
+ if(bubble)return y+(f-y)*smooth(t)-.049*a**4+front*.025*bump((t-.75)/.18)
  const k=cv?.041:rally?.032:.019
  const arc=y+(f-y)*smooth((t-(rally?.364:.311))/.522)-.019*a-.05*a**5
  const dip=cv?.082*bump((t-.519)/.117):rally?.019*bump((t-.467)/.177):.014*bump((t-.524)/.12)
@@ -42,12 +43,19 @@ export function europeHeight(o,z,t,y,f){
 }
 export function europeGlass(o,pane,frame,glass,surface,flank,s){
  const bubble=o.id==='burbuja',cv=o.id==='paris-2',rally=o.id==='montane-110'
- const z=o.post,q=bubble?.112:cv?.051:rally?.139:.059
- const h=bubble?.309:cv?.181:rally?.296:.151
+ if(bubble){
+   pane(frame,[[.071,.179],[.089,.521],[.153,.793],[.238,.912],[.851,.919],[.939,.781],[.963,.132],[.327,.109],[.116,.123]],.008)
+   pane(glass,[[.103,.196],[.124,.502],[.179,.759],[.247,.842],[.367,.853],[.368,.175],[.153,.177]],.016)
+   pane(glass,[[.412,.177],[.409,.85],[.845,.854],[.908,.751],[.927,.198]],.016)
+   surface('Marco de deflector',frame,1,7,(u,v)=>flank(.786+.012*u+.018*v,.174+.688*v,.022),[s,0,0])
+   return
+ }
+ const z=o.post,q=cv?.051:rally?.139:.059
+ const h=cv?.181:rally?.296:.151
  pane(frame,[[q,h],[q+.023,.63],[q+.133,.887],[z,.924],[.825,.926],[.919,.852],[.976,.127],[.648,.103],[q+.113,h-.033]],.009)
  pane(glass,[[q+.031,h+.061],[q+.064,.595],[q+.164,.827],[z-.038,.851],[z-.012,.17],[q+.114,h+.022]],.016)
  pane(glass,[[z+.024,.176],[z+.005,.865],[.814,.865],[.889,.803],[.94,.173]],.016)
- if(cv||bubble)surface('Bisagra de ventanilla',frame,14,1,(x,v)=>flank((bubble?q+.065:z+.004)+x*(bubble?.744:.425),.442+.021*v,.022),[s,0,0])
+ if(cv)surface('Bisagra de ventanilla',frame,14,1,(x,v)=>flank(z+.004+x*.425,.442+.021*v,.022),[s,0,0])
  if(cv)surface('Junquillo lateral',frame,1,5,(x,v)=>flank(.277+.017*x+.033*v,.187+.708*v,.023),[s,0,0])
 }
 export function europeTrim(c,a){
@@ -85,17 +93,15 @@ export function europeTrim(c,a){
    brightwork(rear,aft,.498,.322,.066,.062)
    bar('Barra de faros',metal,[-.508,.815,1.56],[.508,.815,1.56],.019)
  }else if(bubble){
-   const lid=(u,v,d)=>{
-     const t=2*u-1
-     return front(t*(.36+.104*v-.025*t*t),.305+.294*v+.027*(1-t*t),d)
-   }
-   relief('Puerta frontal',A,21,7,lid,fore,.013,-.018,metal)
-   for(let i=0;i<3;i++)insert('Lama de puerta',metal,lid,fore,.306,.692,.217+.094*i,.269+.094*i,.024,11,1,.011)
-   for(const y of [.416,.532])bar('Bisagra de puerta',metal,front(-.421,y,.011),front(-.425,y+.047,.023),.016)
-   bar('Tirador',metal,front(.309,.518,.024),front(.39,.528,.027),.017)
-   brightwork(front,fore,.51,.222,.067,.066)
-   brightwork(rear,aft,.405,.251,.048,.062)
-   patch('Techo plegable',frame,cabin.crown,up,-.744,.744,.088,.881,.008,17,14)
+   brightwork(front,fore,.556,.267,.068,.084)
+   brightwork(rear,aft,.513,.266,.069,.083)
+   patch('Burlete de capota',black,cabin.crown,up,-.795,.795,.041,.948,.006,19,21)
+   patch('Lona de techo',frame,cabin.crown,up,-.77,.77,.056,.93,.011,19,21)
+   for(const v of [.183,.47,.763])patch('Costura',ink,cabin.crown,up,-.751,.751,v,v+.009,.014,17,1)
+   oval('Insignia',metal,front,fore,0,.528,.067,.067,.024,8,.005,body,-.008)
+   oval('Medallón',ruby,front,fore,0,.528,.048,.048,.033,7,.009,body,.018)
+   insert('Manilla del motor',metal,rear,aft,-.128,.128,.537,.559,.034,10,1,-.002)
+   for(let j=0;j<4;j++)insert('Respiradero inferior',black,front,fore,-.193,.193,.181+j*.019,.191+j*.019,.005,11,1,-.006)
  }else if(rally){
    patch('Franja central',A,hood,up,-.082,.082,start-.015,N-.061,.006,5,29)
    patch('Franja de techo',A,cabin.crown,up,-.15,.15,.004,.991,.007,4,19)
@@ -133,11 +139,11 @@ for(const s of sides){
      insert('Travesaño de estribo',cv?A:metal,side,axis,o.rear+o.arch+.043,o.front-o.arch-.032,base-.089,base-.071,.019,17,1,-.012)
      seam('Junta de capó',frame,deck,up,[[0,start-.018],[cv?.264:.49,start-.018],[cv?.314:.535,start+.057],[cv?.31:rally?.373:.438,mix(start,N,.511)],[cv?.247:rally?.174:.28,N-.091],[0,N-.073]],.006,.006)
    }
-   if(ds||bubble||cv){
+   if(ds||cv){
      const r=o.rearArch,z=o.rear
      const cover=(u,v,d)=>{
        const t=u*2-1,y=(cv?.471:ds?.363:.19)+(cv?.243:ds?.422:.394)*v-.049*t*t
-       return side(z+t*(bubble?1.209-.083*v:1.14-.17*v)*r,y,d+.036*(1-t*t))
+       return side(z+t*(1.14-.17*v)*r,y,d+.036*(1-t*t))
      }
      relief('Carenado trasero',cv?A:paint,23,6,cover,axis,.026,-.085,cv?A:paint)
      if(ds)insert('Vivo de carenado',metal,cover,axis,.035,.966,.043,.114,.033,21,1,.011)
@@ -159,16 +165,27 @@ for(const s of sides){
        insert('Ranura de capó',frame,deck,up,.225,.302,z,z+.021,.009,4,1,-.009)
      }
    }else if(bubble){
-     const pod=(x,y,d)=>[s*(.568+x),.652+y,.998+d]
-     bar('Cuenco lateral',paint,pod(0,0,-.145),pod(0,0,.058),.045,body,22,.104)
-     head(pod,s,0,0,.089,.069)
-     oval('Luz ámbar',amber,side,axis,.854,.576,.058,.036,.019,6,.007,body,-.01)
-     const band=(x,v,d)=>{
-       const z=mix(-.945,.811,x),y=.446+.107*x+.054*sin(PI*x)
-       return side(z,y+v*.094,d)
+     const pod=(x,y,d)=>[s*(.433+x),.58+y,1.425-.184*x-.137*y+d]
+     surface('Aleta de faro',paint,32,5,(u,v)=>{
+       const a=u*2*Math.PI,r=.108+.029*v
+       return pod(r*Math.cos(a),r*Math.sin(a),.018-.118*v*v)
+     },fore)
+     head(pod,s,0,0,.096,.019)
+     ring('Aro de posición',metal,p,fore,.422,.409,.045,.045,.016,.23,22)
+     oval('Luz de posición',white,p,fore,.422,.409,.036,.036,.019,7,.017,body,-.004)
+     oval('Luz ámbar',amber,side,axis,1.318,.554,.044,.024,.021,7,.009,body,-.014)
+     for(const y of [.501,.543]){
+       const wing=(u,v,d)=>p(.056+.247*u,y+.019*u+.017*v*(1-.69*u),d)
+       relief('Bigote cromado',metal,13,1,wing,fore,.021,-.004,metal)
      }
-     relief('Filete de flanco',A,18,2,band,axis,.026,-.022)
-     for(let k=0;k<5;k++)insert('Lama de motor',frame,side,axis,-.936,-.618,.629+.017*k,.638+.017*k,.019,8,1,-.011)
+     seam('Junta de capó',frame,deck,up,[[0,start+.004],[.274,start+.008],[.352,.912],[.336,1.157],[.31,1.31],[.267,1.414],[.202,1.449],[0,1.458]],.006,.005)
+     seam('Junta de puerta',frame,side,axis,[[zone,belt(zone)],[zone-.014,.54],[zone+.016,.309],[zone+.081,.262],[.568,.262],[.631,.315],[.657,.558],[tip,belt(tip)]],.008,.006)
+     bar('Tirador',metal,side(.423,.697,.023),side(.546,.691,.024),.014,body,10)
+     insert('Vivo de estribo',metal,side,axis,-.508,.649,.214,.236,.014,16,1,-.012)
+     insert('Moldura',metal,side,axis,-1.198,1.268,.748,.764,.013,46,1,-.006)
+     seam('Tapa del motor',frame,q,aft,[[0,.346],[.259,.348],[.315,.396],[.329,.603],[.311,.642],[0,.663]],.009,.006)
+     for(let j=0;j<4;j++)insert('Lama de motor',ink,q,aft,.029,.273,.568+j*.019,.578+j*.019,.011,11,1,-.004)
+     for(let j=0;j<9;j++)patch('Rejilla de refrigeración',ink,deck,up,.023+.037*j,.044+.037*j,-1.369,-1.258,.009,1,8)
    }else if(rally){
      const lamp=(x,y,d)=>[s*(.536+x),.561+y,1.799-.156*x-.31*y+d]
      const seat=(x,v)=>{
@@ -201,14 +218,14 @@ for(const s of sides){
      bar('Funda de intermitente',metal,[cone[0],cone[1]-.012,cone[2]+.095],[cone[0],cone[1]-.018,cone[2]-.124],.018,body,12,.044)
      bar('Luz de techo',amber,[cone[0],cone[1]-.018,cone[2]-.124],[cone[0],cone[1]-.018,cone[2]-.167],.041,body,12,.031)
    }
-   const x=bubble?.343:cv?.392:rally?.442:.459,y=bubble?.412:cv?.524:rally?.497:.495
-   const rx=bubble?.047:cv?.069:rally?.123:.127,ry=bubble?.053:cv?.074:rally?.05:.068
+   const x=bubble?.408:cv?.392:rally?.442:.459,y=bubble?.506:cv?.524:rally?.497:.495
+   const rx=bubble?.059:cv?.069:rally?.123:.127,ry=bubble?.113:cv?.074:rally?.05:.068
    const rearLight=(u,v,d)=>q(x+rx*(u*2-1)*(1-.107*(v*2-1)**4),y+ry*(v*2-1)*(1-.113*(u*2-1)**4),d)
    if(bubble){
-     oval('Marco de piloto',metal,q,aft,x,y,rx*1.148,ry*1.148,.022,7,.002,body,-.01)
-     oval('Tulipa',ruby,q,aft,x,y,rx,ry,.029,7,.003,body,.017)
-     ring('Contorno de piloto',guide,q,aft,x,y,rx*.872,ry*.872,.033,.231,19)
-     oval('Freno',tail,q,aft,x,y,rx*.637,ry*.637,.038,6,.009,body,.023)
+     relief('Marco de piloto',metal,9,7,rearLight,aft,.024,-.009,metal)
+     insert('Tulipa',ruby,rearLight,aft,.083,.917,.056,.683,.032,7,5,.02)
+     insert('Freno',tail,rearLight,aft,.16,.84,.127,.569,.041,6,3,.025)
+     insert('Intermitente posterior',amber,rearLight,aft,.11,.89,.706,.94,.037,7,3,.019)
    }else{
      relief('Marco de piloto',metal,11,5,rearLight,aft,.022,-.011,frame)
      insert('Tulipa',ruby,rearLight,aft,.06,.94,.071,.933,.029,9,4,.014)
@@ -219,5 +236,5 @@ for(const s of sides){
    stops.push(q(x,y-.011,.044))
    if(!bubble||s>0)outlet(s*o.outletX,o.outletY,bubble?.026:.037)
  }
- highStop(bubble?.561:cv?.636:rally?.612:.607)
+ highStop(bubble?.674:cv?.636:rally?.612:.607)
 }

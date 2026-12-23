@@ -36,7 +36,7 @@ const entries=[
   ['neyo','CN','exotics','reunion','icon','p3',1.04,1.142,1.063],
   ['cyber','CN','drivers','pyrenees','special','p2',1.054,1.093,1.053],
   ['paris-2','FR','heritage','forest','series','p1',1.075,1.126,1.055],
-  ['burbuja','DE','heritage','forest','series','p1',.993,.954,.89],
+  ['burbuja','IT','heritage','forest','series','p1',.993,.954,.89],
   ['montane-110','FR','heritage','pyrenees','special','p1',1.082,1.141,1.071],
   ['d21','FR','heritage','winter','special','p1',.981,1.011,1.018],
   ['rocoso','US','americana','winter','special','p2',1.011,1.082,1.045],
