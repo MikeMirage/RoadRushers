@@ -1,3 +1,4 @@
+import {stageType} from './rally-stage.js';
 import * as T from 'three';
 import {makeFeatherFlags} from './feather-flags.js';
 import {crowdModel} from './rally-camp.js';
@@ -45,7 +46,7 @@ export function rallyFestival(world,circuit){
     function seat(x,y,z,yaw,n,loose=false,photo=false){
       const actor=new T.Object3D();
       actor.position.set(x,y,z);actor.rotation.y=yaw+.16*Math.cos(8*n);
-      actor.scale.setScalar((loose?.85:.72)+.094*Math.cos(n*2.1)**2);actor.updateMatrix();
+      actor.scale.setScalar((loose?.86:.81)+.092*Math.cos(n*2.1)**2);actor.updateMatrix();
       crowd[photo?5:(n*3+Math.round(z*15)+5000)%5].push({actor,loose,yaw,photo});
       if(loose)solids.push({x,z,radius:.35});
       if(photo){
@@ -95,11 +96,11 @@ export function rallyFestival(world,circuit){
     }
     if(sites.length)area.add(makeFeatherFlags(sites,clock));
     prints.finish();
-    const mat=supporterMaterial(clock),media=new T.MeshLambertMaterial({vertexColors:true});
+    const mat=supporterMaterial(clock);
     crowd.forEach((entries,i)=>{
       if(!entries.length)return;
-      if(!models.has(i))models.set(i,crowdModel(i));
-      const batch=new T.InstancedMesh(models.get(i),i===5?media:mat,entries.length);
+      if(!models.has(i))models.set(i,crowdModel(i,stageType(circuit.config)==='snow'||!!circuit.config.iceland));
+      const batch=new T.InstancedMesh(models.get(i),mat,entries.length);
       batch.name=i===5?'Fotógrafos':'Afición';
       entries.forEach(({actor,loose,yaw},j)=>{
         batch.setMatrixAt(j,actor.matrix);

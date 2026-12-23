@@ -1,3 +1,4 @@
+import {dressRoadside} from './rally-camp.js';
 import {mallorcaScene} from './mallorca-scene.js';
 import {icelandScene} from './iceland-scene.js';
 import {brasilScene} from './brasil-scene.js';
@@ -373,6 +374,10 @@ export function buildVenueBackdrop(circuit,place=rallyLocation(circuit.config)) 
   else if(circuit.config.japan)fujiScene(circuit,root,random);
   else if(circuit.config.sweden)swedishForestScene(circuit,root,random);
   else furnish(circuit,root,place,random);
+  if(root.userData.vergeGround){
+    dressRoadside(root,circuit,root.userData.vergeGround,stageType(circuit.config));
+    delete root.userData.vergeGround;
+  }
   if(stageType(circuit.config))exposeRallyProps(root);
   root.userData.forest?.finishVenue?.();
   return root;

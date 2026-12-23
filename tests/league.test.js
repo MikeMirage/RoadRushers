@@ -77,18 +77,18 @@ test('UI keeps five destinations with direct league access, closing controls and
  const html=renderLeague(args),navigation=html.match(/<nav class="journey-navigation"[\s\S]*?<\/nav>/)?.[0];
  assert.deepEqual([...navigation.matchAll(/<span>([^<]+)<\/span>/g)].map(m=>m[1]),['Perfil','Libre','Carrera','Garaje','Tienda']);
  assert.equal((navigation.match(/data-journey-nav=/g)||[]).length,5);
- for(const name of ['Duelos · Ligas IA','Copas · Suma puntos','Torneos · Clasificatorias y final','Cronos · Retos de tiempo','Perfil'])assert(html.includes(name));
- assert(html.includes('Créditos, cartas, licencias y mejoras pertenecen a las carreras IA.'));
+ for(const name of ['Duelos · Uno contra uno','Copas · Suma puntos','Torneos · Clasificatorias y final','Cronos · Retos de tiempo','Perfil'])assert(html.includes(name));
+ assert.doesNotMatch(html,/Cómo funciona el progreso/);
  assert(!html.includes('club-navigation league-nav'));
  const detail=renderLeague({...args,selection:'duel-club'});assert(detail.includes('Cerrar competición'));assert(detail.includes('100 CR'));assert(detail.includes('200 CR'));assert.equal(league.state.credits,600);
 });
 test('garage explains stock-car fairness and IA profile export scope',()=>{
  const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit'};
  const garage=renderLeague({...args,page:'collection'});
- assert(garage.includes('Badlands R prestado de serie. Las mejoras no cambian el contrarreloj.'));
+ assert.doesNotMatch(garage,/Cómo funciona el progreso/);
  assert.match(garage,/data-journey-nav="garage"[^>]*aria-current="page"/);
  const profile=renderLeague({...args,page:'profile'});
- assert(profile.includes('Exportar progreso de ligas IA'));assert(!profile.includes('Exportar progreso local'));
+ assert.match(profile,/Exportar mi progreso/);assert.match(profile,/Badlands R prestado de serie/);
 });
 test('late leagues have an explicit free recovery path within five last-place finishes',()=>{
  const l=new League(store());l.transaction(s=>{s.opened=LEAGUES.map(l=>l.id);s.credits=0;});
@@ -154,7 +154,7 @@ test('retirement is scoped to the exact saved entry and cannot clear a different
 });
 test('free cup completion XP is awarded once per cup, with full CR, cards and position XP on repeats',()=>{
  const db=store(),l=new League(db);
- const sheet=league=>renderLeague({league,page:'events',selection:'club'});
+ const sheet=league=>renderLeague({league,page:'cups',selection:'club'});
  assert.match(sheet(l),/\+100 XP/);
  const first=cup(l,'club','coda',4);
  assert.equal(first.xp,140);assert.equal(l.state.xp,220);
@@ -172,7 +172,7 @@ test('competition lists present a single category for each event, with finals pr
  const league=new League(store());
  assert.match(renderLeague({league,selection:'club-open'}),/Aficionado 2 · 100 XP/);
  league.transaction(s=>{s.xp=100;});
- const events=renderLeague({league,page:'events'}),timed=renderLeague({league,page:'chrono'});
+ const events=renderLeague({league,page:'cups'})+renderLeague({league,page:'tournaments'}),timed=renderLeague({league,page:'chrono'});
  for(const e of EVENTS.filter(e=>e.kind!=='duel')){
   const key='data-league-event="'+e.id+'"';
   assert.equal(events.includes(key),e.kind!=='challenge',e.id);
@@ -184,12 +184,12 @@ test('competition lists present a single category for each event, with finals pr
  assert.equal(league.state.credits,600);
 });
 test('car decision offers the next attainable action without granting resources',()=>{
- const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit',selection:'car:borough'};
+ const league=new League(store()),args={league,options:{vehicleId:'coda'},tracks:playgroundTracks(),ready:true,step:'circuit',page:'collection'};
  league.transaction(s=>{s.cards.borough=1;});
  const before=JSON.stringify(league.state),missing=renderLeague(args);
- assert(missing.includes('239 cartas pendientes'));assert(missing.includes('Consigue cartas en sobres'));assert(!missing.includes('data-economy-unlock='));assert.equal(JSON.stringify(league.state),before);
- fundDeck(league);const ready=renderLeague(args);assert(ready.includes('Adquirir · 240 cartas + 6000 CR'));assert(ready.includes('data-economy-unlock="borough"'));
- league.unlock('borough');league.transaction(s=>{s.cards.borough=partOffer(s,'borough',0,1).cards;s.credits=0;});const poor=renderLeague(args);assert(poor.includes('Faltan'));assert(poor.includes('Carrera gratis · ganar CR'));assert(!poor.includes('data-economy-upgrade='));
+ assert.match(missing,/1 \/ 240 cartas/);assert(!missing.includes('data-economy-unlock='));assert.equal(JSON.stringify(league.state),before);
+ fundDeck(league);const ready=renderLeague(args);assert.match(ready,/Adquirir · 240 cartas \+ 6000 CR/);assert(ready.includes('data-economy-unlock="borough"'));
+ league.unlock('borough');league.transaction(s=>{s.cards.borough=partOffer(s,'borough',0,1).cards;s.credits=0;});const poor=renderLeague(args);assert(poor.includes('Faltan'));assert.match(poor,/data-league-car="borough"/);assert(!poor.includes('data-economy-upgrade='));
 });
 
 test('economy levels preserve original top speed for every car and league cap',()=>{

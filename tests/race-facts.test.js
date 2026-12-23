@@ -16,8 +16,8 @@ test('Lagos shows the Silver S15 starting score, distinct from its stock and gar
   assert.equal(garageScore({levels:{fairwind:4}},v),293);
   assert.equal(score,290);
   const html=facts(v.id,Object.freeze({score,cap:3,borrowed:false}));
-  assert.match(html,/Salida · B 290 · N3 máx\./);
-  assert.doesNotMatch(html,/B 286|B 293|Préstamo/);
+  assert.match(html,/Salida · B 290</);
+  assert.doesNotMatch(html,/B 286|B 293|Préstamo|N3 máx/);
   assert.match(html,/Velocidad de serie<\/dt><dd>126 km\/h</);
   assert.match(html,/0–100 de serie<\/dt><dd>5,9 s</);
   assert.equal(html.match(/data-studio-close-panel/g)?.length,2);
@@ -27,11 +27,12 @@ test('Lagos shows the Silver S15 starting score, distinct from its stock and gar
   assert.doesNotMatch(evo,/3,7 \/ 10|Silver S15/);
 });
 
-test('stock loans are explicit and only active grade limits are shown',()=>{
+test('stock loans use the starting score without internal grade limits',()=>{
   for(const cap of [1,2,3,4]){
     const html=facts('sovereign',{score:371,cap,borrowed:true});
     assert.match(html,/Préstamo de serie/);
-    assert.ok(html.includes('Salida · A 371 · N'+cap+' máx.'));
+    assert.match(html,/Salida · A 371</);
+    assert.doesNotMatch(html,/N\d+ máx/);
   }
   for(const cap of [undefined,0,2.5,5,6,'3']){
     const html=facts('fairwind',{score:289,cap});

@@ -29,7 +29,7 @@ const OPTIMIZED_CONTRACT = {
   'src/vehicle-assets.js': '43a7a5275273504476797acc533bd31a421df5bd68f191660bb9f10476d5bc5a',
   'src/vehicles.js': 'a1c7d7e6ed0a606041f7417632d0f0aaff8439c70309a91d7665617ae373f60e',
   'src/vehicle-customization.js': '82fea776aacea83275aa1b45a00f42713763c8b951623508cfbf5fb8f19ee4b0',
-  'src/vehicle-collection-ui.js': '4e9d4cb783b245bc785ea639b4001c673f8e403ff2b5393a1b46f2de62aced2c',
+  'src/vehicle-collection-ui.js': '492db5f51befb6eb5266ecd7e6225c162f393c26e57dc243e4c136bb7994a9ec',
 };
 const ENVIRONMENT_PREFIX = 'assets/environment/';
 const ENVIRONMENT_REASON = 'entorno-sin-consumidor-bajo-contrato-movil-revisado';

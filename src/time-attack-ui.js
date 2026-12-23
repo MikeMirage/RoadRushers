@@ -1,4 +1,3 @@
-import { timeAttackTrack } from './time-attack-catalog.js';
 import { formatTime } from './physics.js';
 import { centiseconds, validTime } from './results.js';
 import { validSplitReference } from './time-attack-splits.js';
@@ -10,44 +9,10 @@ const medalNames = {gold:'Oro', silver:'Plata', bronze:'Bronce'};
 const medalId = value => typeof value === 'number' ? [null,'bronze','silver','gold'][value] : value;
 const signedTime = value => `${value > 0 ? '+' : value < 0 ? '−' : '±'}${Math.abs(value).toFixed(2)} s`;
 
-function trackOutline(id) {
-  const points = timeAttackTrack(id)?.points;
-  if (!points?.length) return '';
-  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
-  const minX = Math.min(...xs), minY = Math.min(...ys);
-  const size = Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY);
-  const path = [...points, points[0]].map(([x,y]) => `${12+(x-minX)/size*96},${12+(y-minY)/size*96}`).join(' ');
-  return `<svg viewBox="0 0 120 120" aria-hidden="true"><polyline points="${path}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-}
-
 export function timeAttackControlHelp(touchMode = 'buttons') {
   return touchMode === 'trackpad'
     ? 'En móvil, acelera solo. Toca la mitad inferior para girar: el centro va recto. Un segundo dedo frena.'
     : 'En móvil, acelera solo. Gira con toques cortos a izquierda o derecha. Toca ambas zonas para frenar.';
-}
-
-export function renderTimeAttackHub({events, selectedId, records = {}, ready = true, touchMode = 'buttons'}) {
-  const selected = events.find(event => event.id === selectedId) || events[0];
-  if (!selected) return '';
-  const record = records[selected.id], personalMedal = medalId(record?.medal);
-  return `<section id="playground-form" class="ta-home" aria-labelledby="ta-title">
-    <header class="ta-heading"><span class="eyebrow">POCKET RACING LEAGUE · CONTRARRELOJ LOCAL</span><h1 id="ta-title">Una curva más.<br><em>Una décima menos.</em></h1><p>Domina la trazada. Persigue tu fantasma.</p></header>
-    <div class="ta-layout"><section class="ta-selected" aria-label="Prueba elegida">
-      <div class="ta-track-art">${trackOutline(selected.trackId)}<span>01 LAP<br>STOCK CAR</span></div>
-      <span class="eyebrow">${esc(selected.focus || 'BUSCA TU MEJOR TRAZADA')}</span><h2>${esc(selected.name)}</h2>
-      <p class="ta-rules">Badlands R de serie prestado · Una vuelta desde parado</p>
-      <div class="ta-medals" aria-label="Objetivos de medalla">${['bronze','silver','gold'].map(medal => `<div data-medal="${medal}"><span>${medalNames[medal]}</span><strong>${formatTime(selected.medals[medal])}</strong></div>`).join('')}</div>
-      <div class="ta-personal"><span>Tu mejor intento</span><strong>${formatTime(record?.bestTime)}</strong>${personalMedal ? `<span class="ta-medal-label" data-medal="${personalMedal}">${medalNames[personalMedal]}</span>` : ''}</div>
-      <button type="button" class="primary-button ta-start" data-time-attack-launch="${esc(selected.id)}" ${ready ? '' : 'disabled'}>${ready ? 'Salir a pista' : 'Preparando pista…'} <span aria-hidden="true">↗</span></button>
-      <p class="ta-control-guide" data-time-attack-controls>${timeAttackControlHelp(touchMode)}</p>
-      <p class="ta-free">Intentos ilimitados · Sin entrada · Sin mejoras mecánicas</p>
-    </section><section class="ta-course-list" aria-labelledby="ta-courses"><h2 id="ta-courses">Elige tu próximo reto</h2>
-      ${events.map((event,index) => {const saved = records[event.id]; return `<button type="button" class="ta-course" data-time-attack-select="${esc(event.id)}" aria-pressed="${event.id === selected.id}"><span class="ta-course-number">${String(index+1).padStart(2,'0')}</span>${trackOutline(event.trackId)}<span class="ta-course-copy"><strong>${esc(event.name)}</strong><small>${esc(event.focus || 'Una vuelta. Tu trazada.')}</small><span>${saved?.bestTime ? formatTime(saved.bestTime) : 'Tu primera marca te espera'}${saved?.medal ? ` · ${medalNames[medalId(saved.medal)]}` : ''}</span></span><span aria-hidden="true">↗</span></button>`;}).join('')}
-      <aside class="ta-how"><h3>Dos pulgares. Toda la trazada.</h3><p>En teclado: ← → para girar y ↓ para frenar. Puedes preparar el giro durante la cuenta atrás.</p><p>R o Reiniciar te devuelve al instante a la salida. Tu primera vuelta válida crea el fantasma.</p></aside>
-      <p class="ta-local-note">Récords y fantasmas guardados en este dispositivo. Pruebas iniciales: objetivos de medalla en ajuste.</p>
-    </section></div>
-    <nav class="ta-secondary" aria-label="Otros modos"><button type="button" data-league-page="home">Colección y ligas IA <span aria-hidden="true">→</span></button><button type="button" data-league-page="collection">Mis coches</button></nav>
-  </section>`;
 }
 
 const referenceNames = { bronze: 'Guía de bronce', personal: 'Tu récord anterior', rival: 'Rival' };

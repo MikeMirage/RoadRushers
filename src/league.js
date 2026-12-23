@@ -1,3 +1,4 @@
+import {playerGridSpec} from './race-grid.js';
 import {acquire,awardCards,rollPack,raceDrops} from './dplus.js';
 import {carStatus} from './economy-config.js';
 import {migrateXP} from './driver-rank.js';
@@ -415,6 +416,7 @@ export class League {
     attempt.components=loadout(s,v.id).map(slot=>slot.grade);
     if(attempt.mode==='race')attempt.aura=aura(s,v.id);
    }
+   attempt.score=playerGridSpec(v,s,{...attempt,quick:id==='quick'},attempt.mode).score;
    if(mission){attempt.mission=mission;attempt.interaction=quick.interaction;}
    if(weekId){
     attempt.weekRace=weekId;
@@ -447,7 +449,7 @@ export class League {
    const missionCount=a.mission?finishMission(s,this.today(),a):undefined;
    const best=Math.min(...lapTimes),key=[contextSignature,a.trackId,a.vehicleId,a.level,'physics-v2',a.mode,a.category,a.difficulty,a.laps].join('|')+(e?.chrono?'|'+e.id:''),previous=s.recordDetails[key]?.time;
    const record=previous!=null&&best<previous?{time:best,previous,trackId:a.trackId,vehicleId:a.vehicleId,level:a.level}:null;
-   if(previous==null||best<previous)s.recordDetails[key]={time:best,trackId:a.trackId,vehicleId:a.vehicleId,level:a.level,...(e?.chrono?{chrono:e.id}:{})};
+   if(previous==null||best<previous)s.recordDetails[key]={score:a.score,time:best,trackId:a.trackId,vehicleId:a.vehicleId,level:a.level,...(e?.chrono?{chrono:e.id}:{})};
    s.records[a.trackId]=Math.min(s.records[a.trackId]||Infinity,best);s.stats.laps+=a.laps;
    if(a.qualifying){qualified=best<=e.targets[a.stage];if(qualified){run.stage++;if(run.stage===e.qualifiers.length){run.stage=0;run.qualifying=false;}}}
    else if(e?.kind==='challenge'){

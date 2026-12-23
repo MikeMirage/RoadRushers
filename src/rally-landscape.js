@@ -268,15 +268,11 @@ const canyonFloor=`
   dry=mix(dry,dry*vec3(.215,.106,.28),ao);
   float bankShadow=clamp(sunward*(.81*lipShade+.48*stepFace+.58*scarp),0.,.95);
   dry=mix(dry,vec3(.105,.027,.098)*(.86+.21*ridge+.17*waves),bankShadow);
-  // A continuous contour over the coarse bank triangles keeps the edge
-  // rounded. It meets the physical water surface just below the wave lip.
-  float inlet=length(vCove.xy)+.028*sin(5.8*vCove.y-3.1*vCove.x)+.016*waves;
-  float shore=inlet+.007*wind+.039*sandGrain+.013*sin(q.x*1.7+q.y*.83+waterTime*1.88);
-  float tintMask=smoothstep(.97,1.,vCove.z)*smoothstep(.41,1.47,vTrail.z);
-  float wetSand=tintMask*(1.-smoothstep(1.13,1.28,shore));
-  dry=mix(dry,dry*vec3(.74,.59,.63),wetSand*.46);
-  float tide=tintMask*(1.-smoothstep(1.08,1.106,shore));
-  float foam=(1.-smoothstep(.003,.026,abs(shore-1.069)))*(.46+.15*wind+.07*waves);
+  // The actual water mesh owns the shoreline. Only darken moist sand
+  // above the waterline, independent of the slope of each bank.
+  float shore=vBankLevel+.046*wind+.053*sandGrain+.019*sin(q.x*1.7+q.y*.83+waterTime*1.88);
+  float wetSand=(1.-smoothstep(.02,.53,shore))*smoothstep(.65,1.56,vTrail.z);
+  dry=mix(dry,dry*vec3(.49,.54,.51),wetSand);
   worn=dry;
   wear=1.;slope=0.;
 `;
@@ -286,9 +282,7 @@ const copperShade=`
   // strongly amber subsurface colour of the sun-facing slopes.
   float shade=1.-smoothstep(.14,.89,reflectedLight.directDiffuse.r/max(.001,diffuseColor.r));
   outgoingLight=mix(outgoingLight,outgoingLight*vec3(.61,.62,.94)+vec3(.013,.01,.048),shade);
-  vec3 edgeWater=mix(vec3(.01,.66,.72),vec3(.03,.79,.93),smoothstep(.98,1.1,shore));
-  vec3 shallow=edgeWater*(.95+.09*wind)+max(0.,foam)*vec3(.88,.97,.82);
-  outgoingLight=mix(outgoingLight,shallow*(1.-.33*shade),tide);
+  outgoingLight+=vec3(.052,.042,.023)*wetSand*(1.-shade)*(.56+.44*wind);
   #include <opaque_fragment>`;
 
 // A single tile packs two tangent normal channels, a soft canopy reflection
@@ -443,9 +437,9 @@ function paintTrail(material,type,relief,wet,clock,ice,spring){
     }
     if(sand&&relief){
       shader.uniforms.waterTime=clock;
-      shader.vertexShader='attribute vec3 cove; varying vec3 vCove; attribute vec2 ochre; varying vec2 vOchre;\n'+shader.vertexShader
-        .replace('#include <uv_vertex>','#include <uv_vertex>\n vCove=cove; vOchre=ochre;');
-      shader.fragmentShader='uniform float waterTime; varying vec3 vCove; varying vec2 vOchre;\n'+shader.fragmentShader;
+      shader.vertexShader='varying float vBankLevel; attribute vec2 ochre; varying vec2 vOchre;\n'+shader.vertexShader
+        .replace('#include <uv_vertex>','#include <uv_vertex>\n vBankLevel=position.y+1.02; vOchre=ochre;');
+      shader.fragmentShader='uniform float waterTime; varying float vBankLevel; varying vec2 vOchre;\n'+shader.fragmentShader;
     }
     if(wet){
       shader.uniforms.pools={value:pools};
@@ -848,7 +842,6 @@ function makeTerrain(circuit,root,place,random) {
   if(stage){
     g.setAttribute('aTrail',new THREE.BufferAttribute(trail,3));
     if(cove){
-      g.setAttribute('cove',new THREE.BufferAttribute(cove,3));
       g.setAttribute('ochre',new THREE.BufferAttribute(ochre,2));
     }
     if(thaw)g.setAttribute('aThaw',new THREE.BufferAttribute(thaw,3));
@@ -954,7 +947,7 @@ function makeTerrain(circuit,root,place,random) {
       return a*a+b*b<1.32;
     });
   }
-  return {at,shade,cx,cz,isWet,crossing,bridges,lake,viaduct};
+  return {at,shade,cx,cz,coves,isWet,crossing,bridges,lake,viaduct};
 }
 
 // Small models share the venue's primitives, including trim and window lights.
@@ -962,6 +955,7 @@ function makeTerrain(circuit,root,place,random) {
 export function furnishLandscape(circuit,root,place,random,add,stands) {
   const stage=stageType(circuit.config);
   const ground=makeTerrain(circuit,root,place,random);
+  if(stage==='sand'||stage==='snow'||stage==='mud')root.userData.vergeGround=ground;
   if(circuit.config.nord||ground.viaduct)return dressPass(circuit,root,ground,random);
   const {kind,accent,team,coastal,city,forest}=place;
   const desert=kind==='desert',snow=kind==='fjord',autumn=kind==='pass'||kind==='cape';

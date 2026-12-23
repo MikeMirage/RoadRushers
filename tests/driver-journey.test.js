@@ -153,14 +153,11 @@ test('the license screen leaves mission choices and rewards to Carrera',()=>{
  assert.equal(mission(league).ref,'duel-club');
 });
 
-test('portrait car sheet has one back action in the header and reflects only received cards',()=>{
+test('collection shows received cards on the workshop link',()=>{
  const league=fresh();
- const sheet=()=>renderLeague({league,page:'collection',selection:'car:borough'});
+ const sheet=()=>renderLeague({league,page:'collection'});
  league.transaction(s=>{s.cards.borough=1;});
- const before=sheet();
- assert.equal((before.match(/data-league-back/g)||[]).length,1);
- assert.match(before,/<header[^>]*>[\s\S]*data-league-back[\s\S]*<\/header>/);
- assert.match(before,/239 cartas pendientes/);
+ assert.match(sheet(),/data-league-car="borough"[^>]*1 \/ 240 cartas/);
  league.transaction(s=>{league.addCards(s,'borough',2,[]);});
- assert.match(sheet(),/237 cartas pendientes/);
+ assert.match(sheet(),/data-league-car="borough"[^>]*3 \/ 240 cartas/);
 });

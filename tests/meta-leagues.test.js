@@ -88,8 +88,8 @@ test('the Club invitation keeps rules folded and quotes the cost before vehicle 
 
 test('car and event details share the driver strip with the main tabs',()=>{
   const league=fresh();
-  for(const selection of ['car:coda','duel-club']){
-    const html=renderLeague({league,selection});
+  for(const selection of [null,'duel-club']){
+    const html=renderLeague({league,page:selection?'home':'collection',selection});
     assert.ok(html.includes(driverHeader(league)));
     assert.equal((html.match(/data-economy-wallet/g)||[]).length,1);
     assert.equal((html.match(/data-journey-navigation/g)||[]).length,1);
@@ -103,15 +103,15 @@ test('entry-capable UI lists two independent enrolments without spending on rend
   league.enroll=()=>assert.fail('rendering must not spend');
   assert.match(clubPass(league),/data-league-enroll="duel-club"[\s\S]*Inscribirme · 100 CR/);
   league.activeRuns=()=>[{eventId:'club',stage:1,paid:true,vehicleId:'coda'},{eventId:'duel-club',stage:0,paid:true,vehicleId:null}];
-  const html=renderLeague({league,page:'events'});
-  assert.match(html,/En curso[\s\S]*Carreras completadas · 1\/3[\s\S]*Dominio · 0\/40/);
+  const html=renderLeague({league,page:'cups'})+renderLeague({league,page:'home'});
+  assert.match(html,/En curso[\s\S]*Carreras completadas · 1\/3[\s\S]*Trofeo de Club · 0\/40/);
   for(const id of ['club','duel-club'])assert.equal(html.split('data-league-event="'+id+'"').length,2);
   assert.equal(league.state.credits,600);
 });
 
 test('each league and competition has a separate local enamel texture',async()=>{
   const {readFileSync}=await import('node:fs');
-  const league=fresh(),tiles=renderLeague({league,page:'events'})+renderLeague({league,page:'chrono'})+LEAGUES.map(l=>leagueCrest(l)).join('');
+  const league=fresh(),tiles=renderLeague({league,page:'cups'})+renderLeague({league,page:'tournaments'})+renderLeague({league,page:'chrono'})+LEAGUES.map(l=>leagueCrest(l)).join('');
   const keys=new Set([...tiles.matchAll(/data-design="([^"]+)" data-kind="([^"]+)"/g)].map(([,id,kind])=>kind+'-'+id));
   assert.equal(keys.size,17);
   for(const key of keys)assert.equal(readFileSync(new URL('../public/assets/prl/crests/'+key+'.webp',import.meta.url)).toString('ascii',8,12),'WEBP');

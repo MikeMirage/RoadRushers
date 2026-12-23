@@ -113,8 +113,7 @@ body #playground-hub #playground-form[data-journey-view=pass]{
 .pass-actions button b{display:grid;place-content:center;color:#3d1788;background:#fff;border-radius:50%;width:20px;height:20px;font-size:12px}
 .paddock .pass-actions button:disabled{background:#252236;color:#b9aecb;border-color:#514461;cursor:default}
 .paddock .pass-actions button+button{
- color:#361704;border-color:#ffeb95;background:linear-gradient(118deg,transparent 68%,#fff4 68% 71%,transparent 71% 75%,#fff4 75% 78%,transparent 78%),linear-gradient(168deg,#fff495,#ff9415);
- font-style:italic;box-shadow:inset 0 -3px #80350042
+ color:#d5dbea;border-color:#485570;background:#192030;box-shadow:none
 }
 .pass-actions .club-icon{width:16px;filter:brightness(.15)}
 .pass-preview{display:grid;gap:12px;justify-items:center;text-align:center;padding:20px 10px}
@@ -554,3 +553,4 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
 .pass-gift:has(.foil) strong{font-size:clamp(14px,4.2vw,20px)}
 @media(max-height:680px){.pass-label .foil{height:52px}}
 @media(max-height:510px){.pass-label .foil{display:none}}
+.paddock .pass-heading h1{font-size:clamp(18px,5.3vw,26px)}

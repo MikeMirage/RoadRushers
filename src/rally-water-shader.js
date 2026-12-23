@@ -118,7 +118,8 @@ const standard=`
     float caustic=1.-smoothstep(.005,.145,abs(swell.z+.27*swell.w));
     bed+=vec3(.081,.191,.123)*caustic*reef*(.61+.52*swell.x);
     horizonTint=vec3(1.,.637,.404);zenith=vec3(.046,.422,.692);
-    foam*=.68;
+    bed=mix(bed,vec3(.39,.362,.165),.71*(1.-smoothstep(.0,.45,depth)));
+    foam*=.16+.2*smoothstep(.35,.8,swell.w);
   #elif defined(FJORD)
     bed=mix(vec3(.012,.063,.152),vec3(.075,.396,.463),nearShore);
     horizonTint=vec3(.712,.832,.987);zenith=vec3(.231,.467,.728);

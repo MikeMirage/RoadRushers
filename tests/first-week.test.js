@@ -99,7 +99,7 @@ for(const starter of ['fairwind','borough']){
       assert.equal(l.state.credits,entry);
       assert.deepEqual(l.state.welcome.scores,scores);
       assert.match(renderDriverHome(l,{}),/Retomar Club Open/);
-      const events=renderLeague({league:l,page:'events'});
+      const events=renderLeague({league:l,page:'tournaments'});
       assert.match(events,/data-welcome="resume"/);
       assert.doesNotMatch(events,/data-league-event="club-open"/);
       assert.throws(()=>l.begin('club-open',starter),/ya está pagado/);

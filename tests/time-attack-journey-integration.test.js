@@ -40,23 +40,23 @@ function harness(){
   vm.runInContext(['isJourneyRoot','rememberSection','leaveSection','navigateJourney','continueTimeAttackJourney','openPreferences'].map(controller).join('\n'),context);
   return {context,calls};
 }
-test('return from a trial restores the modes page and the correct launch tab',()=>{
+test('return from a trial skips retired modes and restores the correct launch tab',()=>{
   for(const first of ['daily','career']){
     const {context:c}=harness();
     c.navigateJourney(first);c.navigateJourney('modes');c.navigateJourney('trials');
     assert.equal(c.leaguePage,'chrono');
-    c.leaveSection();assert.equal(c.journeyView,'modes');assert.equal(c.leaguePage,'time-attack');
-    c.leaveSection();assert.equal(c.journeyView,first);
+    c.leaveSection();assert.equal(c.sectionTrail.length,0);assert.equal(c.leaguePage,'time-attack');
+    assert.equal(c.journeyView,first);
     c.navigateJourney('trials');c.navigateJourney('garage');assert.equal(c.sectionTrail.length,0);
   }
 });
 test('closing Profile preserves the exact event detail without keeping the old wallet',()=>{
   const {context:c}=harness();
-  c.leaguePage='events';c.leagueSelection='club-open';c.leagueOrigin='events';
+  c.leaguePage='tournaments';c.leagueSelection='club-open';c.leagueOrigin='tournaments';
   c.rememberSection('profile');c.leaguePage='profile';c.leagueSelection=null;
   c.leaveSection();
-  assert.equal(c.leagueSelection,'club-open');assert.equal(c.leaguePage,'events');
-  assert.equal(c.leagueOrigin,'events');
+  assert.equal(c.leagueSelection,'club-open');assert.equal(c.leaguePage,'tournaments');
+  assert.equal(c.leagueOrigin,'tournaments');
 });
 test('pausing on the grid restores the lesson or starts the lights before releasing controls',()=>{
   for(const from of ['lesson','countdown',null]){
@@ -71,10 +71,10 @@ test('pausing on the grid restores the lesson or starts the lights before releas
 });
 test('Carrera is the sole root and both old trial links now open the rally calendar',()=>{
   const {context:c}=harness();assert.equal(c.isJourneyRoot(),true);
-  for(const destination of ['tracks','trials','garage','modes']){
+  for(const destination of ['tracks','trials','garage']){
     c.navigateJourney(destination);assert.equal(c.isJourneyRoot(),false);
-    assert.equal(c.leaguePage,destination==='garage'?'collection':destination==='modes'?'time-attack':'chrono');
-    if(destination==='modes')assert.equal(c.journeyView,destination);
+    assert.equal(c.leaguePage,destination==='garage'?'collection':'chrono');
+    c.navigateJourney('modes');assert.equal(c.leaguePage,destination==='garage'?'collection':'chrono');
   }
   c.navigateJourney('career');assert.equal(c.isJourneyRoot(),true);
   c.leaguePage='home';assert.equal(c.isJourneyRoot(),false);

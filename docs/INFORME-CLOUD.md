@@ -8,6 +8,12 @@ Tras recibir el primer coche se puede explorar el garaje y elegirlo para la copa
 
 El [calendario de los tres pases](economy/pocketpass-live.md) comienza el 25 de diciembre de 2026 a medianoche de Madrid y usa la fecha del dispositivo. Turbo es una vista previa. Las [estadísticas opcionales](alpha-events.md) empiezan desactivadas y requieren la migración alpha_events en Supabase. Las vistas de análisis son privadas. No se debe incorporar una clave de servicio a la aplicación web.
 
+## Interfaz de Carrera y Perfil
+
+El rango de piloto da acceso a la licencia desde Perfil. Marcas enlaza con Copas y mantiene Torneos separado. Cronos usa el calendario de rally. Entrenar abre Libre con el circuito seleccionado. Turbo Pass sigue en vista previa.
+
+La preparación muestra la puntuación del coche en parrilla. Las nuevas mejores marcas guardan esa puntuación para conservarla tras cambiar piezas. Las marcas antiguas sin puntuación conservan su tiempo y coche. Mantener las claves de guardado y la compatibilidad con inscripciones anteriores.
+
 ## Contraseñas de la beta web
 
 El registro mantiene el correo sin verificar y pide repetir la contraseña de ocho caracteres como mínimo. Desde Iniciar sesión se solicita un enlace de recuperación. Mi cuenta permite cambiar la contraseña con la actual. La vuelta de Supabase a `https://pocketracingleague.com/` usa el fragmento de recuperación del flujo implícito. La entrada de Pages lo retira antes de abrir el marco de escritorio. Las sesiones temporales quedan en memoria y separadas del guardado del piloto.
@@ -132,3 +138,11 @@ La entrada de Pages para visitantes usa el vídeo local pursuit.mp4 con carreras
 Supabase Auth envía la recuperación y el aviso de cambio a través de Brevo. La bienvenida usa la función prl-welcome con los secretos BREVO_SMTP_USER y BREVO_SMTP_PASS por TLS en el puerto 465. El HTML de alpha.json debe coincidir con docs/prl-mail/en/alpha.html. El alta en el boletín es independiente.
 
 El trabajo prl-alpha-welcome queda pausado tras la instalación. Verificar el transporte sin enviar mediante select prl_private.dispatch_alpha(true) y comprobar el estado HTTP 204 en net._http_response para el request_id de prl_private.welcome_dispatch. Activar el trabajo desde Cron solo para la ventana aprobada y pausarlo al terminar la alfa. El envío filtra por fecha de alta desde started y exige perfil guardado. Un ticket de uso único autoriza la llamada interna. Los estados claimed y review requieren revisión antes de reintentar. No ejecutar el proceso Node en paralelo.
+
+## Público y márgenes de rally · primera iteración
+
+El rig compartido de `src/rally-fans.js` anima aplausos, brazos y zancada en el shader. Las rutas cortas se comprueban al construir el escenario. La evasión tiene en cuenta al jugador y, en los campamentos de rally conectados a `watchCar`, a los rivales de contacto próximos. Palma añade paseantes en cuatro grupos. La grada permanece en su sitio.
+
+`src/roadside-kit.js` contiene los módulos de escena. `dressRoadside` en `src/rally-camp.js` selecciona emplazamientos y agrupa por sectores de 48 m. Sáhara tiene juncos, dromedarios decorativos y tiendas plegables. Noruega incorpora motos de nieve y público abrigado. Ambos y Reunión tienen puestos con marcas ficticias y vallas. Los golpes se resuelven en `RallyInteraction` como efectos visuales que duran hasta el reinicio. No alteran los tiempos ni la conducción. El agua del oasis se limita al plano físico y el terreno aporta la franja de arena húmeda.
+
+Prueba reproducible con `node --test tests/roadside-kit.test.js tests/rally-event.test.js tests/rally-interaction.test.js`. Revisar en dispositivo los FPS y las sombras de las extremidades. Los paseantes siguen trayectos cortos y los dromedarios son estáticos.

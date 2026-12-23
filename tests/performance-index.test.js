@@ -64,7 +64,7 @@ test('Lagos shows the effective Silver S15 rating from car choice to the actual 
   const options={mode:'race',count:2,trackId:e.tracks[0],carCategory:e.category,vehicleId:id,ownedVehicleIds:[id]};
   const rules={cap:e.cap,duel:true};
   assert.equal(garageScore(l.state,v),293);
-  assert.match(entryProgress(l,e),/N3 máx/);
+  assert.ok(entryProgress(l,e).includes(rangeLabel(e.category)));
   assert.doesNotMatch(entryProgress(l,l.event('duel-tokyo')),/máx/);
   const cards=renderEligibleCards(options,l.state,rules);
   assert.match(cards,/aria-label="Elegir Silver S15, B 290"/);

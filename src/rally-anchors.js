@@ -8,10 +8,10 @@ export function rallyAnchor(kind,x,y,z,radius,height){
   return {kind,x,y,z,radius,height,pieces:[]};
 }
 
-export function bindRallyPiece(mesh,index,anchor){
+export function bindRallyPiece(mesh,index,anchor,owner=mesh){
   if(!anchor)return;
   anchor.pieces.push({mesh,index});
-  (mesh[anchors]??=[]).push(anchor);
+  (owner[anchors]??=[]).push(anchor);
 }
 
 // Collect only after the destination's art pass has replaced the prototype
@@ -45,4 +45,9 @@ export function exposeRallyProps(root){
     }
     return cache=[...result];
   }});
+}
+
+// Placement runs before the biome art pass replaces the placeholder trees.
+export function placedAnchors(root){
+  return [...new Set(root.children.flatMap(m=>m[anchors]??[]))];
 }

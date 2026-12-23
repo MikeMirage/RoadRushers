@@ -56,10 +56,10 @@ body dialog.pilot-dialog[open]:not(.finish-beat){
  color:white;font:700 13px/1 'DM Sans',sans-serif;z-index:2}
 #playground-hub .pilot-scene .pilot-modes img{width:14px;height:14px;filter:brightness(0) invert(1)}
 #playground-hub .pilot-value{color:#ffdc87}
-#playground-hub :is(.pit-tabs,.pit-rail) button:is([aria-current=page],[aria-pressed=true]){
+#playground-hub :is(.pit-tabs) button:is([aria-current=page],[aria-pressed=true]){
  background:var(--prl-panel);color:var(--prl-type);box-shadow:inset 0 -3px var(--prl-sky);border-color:var(--prl-line)
 }
-#playground-hub :is(.pit-criterion.good,.pit-mastered,.pit-road-focus b),.pilot-dialog .route-steps .reached{color:var(--prl-sky)}
+#playground-hub :is(.pit-criterion.good,.pit-mastered),.pilot-dialog .route-steps .reached{color:var(--prl-sky)}
 .pilot-dialog .route-steps .reached::before{background:var(--prl-sky);border-color:var(--prl-sky)}
 #playground-hub :is(.pit-hub,.pilot-home) progress::-webkit-progress-value,
 .pilot-dialog progress::-webkit-progress-value{background:var(--prl-sky)}
@@ -88,13 +88,10 @@ body .pilot-dialog .club-terms p{margin-bottom:0}
 /* Destination art is local and decorative. Lettering stays live and accessible. */
 .league-art{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 
-.pit-road-title,.pilot-dialog .club-banner{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--prl-radius);background:var(--prl-base);box-shadow:none}
-.pit-hub .pit-road-title{padding:15px 12px;min-height:105px}
-.pit-road-title::before,.pilot-dialog .club-banner::before{
+.pilot-dialog .club-banner{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--prl-radius);background:var(--prl-base);box-shadow:none}
+.pilot-dialog .club-banner::before{
  content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081630fa 0%,#081630bf 45%,transparent 84%)
 }
-.pit-hub .pit-road-title h2{font-size:clamp(24px,6.6vw,32px)}
-.pit-hub .pit-road-title small{color:white}
 .pilot-dialog .club-banner{padding:16px 12px}
 .pilot-dialog .club-banner .pit-crest{float:left;width:49px;margin:0 9px 4px 0}
 .pilot-dialog .club-banner b{display:block;clear:both;color:white;text-shadow:0 1px 4px #041331}
@@ -102,7 +99,6 @@ body .pilot-dialog .club-terms p{margin-bottom:0}
 .league-prize{display:flex;align-items:center;justify-content:space-between;text-align:right;background:var(--prl-base);border-radius:8px;padding:10px;gap:10px}
 .league-prize span{text-align:left;font-size:12px}
 .league-prize b{color:#ffda79}
-.pit-rail .pit-crest[data-locked=true]{opacity:.83}
 @media(max-width:520px){:is(#playground-hub,.meta-frame) .driver-strip .pilot-gift{padding:0}}
 @media(max-width:375px){
  :is(#playground-hub,.meta-frame) .driver-strip{gap:4px;padding:4px}
@@ -116,13 +112,13 @@ body .pilot-dialog .club-terms p{margin-bottom:0}
 }
 @media(hover:hover){:is(#playground-hub,.pilot-dialog) button:enabled:hover{filter:brightness(1.14)}}
 @media(prefers-reduced-motion:no-preference){
- body:not([data-club-motion=off]) :is(.pit-road-title,.club-banner)>.league-art{animation:prl-pan .48s ease-out}
+ body:not([data-club-motion=off]) .club-banner>.league-art{animation:prl-pan .48s ease-out}
  @keyframes prl-pan{from{transform:scale(1.07) translateX(2%)}to{transform:none}}
 }
 @media(prefers-reduced-motion:reduce){body :is(#playground-hub,.pilot-dialog) button{transition:none!important;animation:none!important}}
 /* The dark keyline protects small text when a road crosses the lettering. */
 .pilot-dialog .club-banner b{display:inline-block;padding:4px 6px;background:#081630ed;border-radius:5px}
-.pilot-dialog .club-banner .pilot-kicker,.pit-hub .pit-road-title h2{text-shadow:0 1px 4px #041331,0 0 10px #041331}
+.pilot-dialog .club-banner .pilot-kicker{text-shadow:0 1px 4px #041331,0 0 10px #041331}
 .pilot-dialog .pilot-opening:not(.club-pass) h2{color:var(--prl-type)}
 .pilot-dialog .pilot-stamps .current{border-color:var(--prl-sky);color:var(--prl-sky);background:#152d47;box-shadow:0 0 0 1px var(--prl-sky)}
 #playground-hub .pit-modes .pit-ribbon,#playground-hub .journey-course-tag b{color:var(--prl-ink);background:var(--prl-paper)}
@@ -159,7 +155,7 @@ body .pilot-dialog>header>strong::before{content:'C';display:inline-grid;place-i
  color:#743500;width:19px;height:19px;vertical-align:2px;border-radius:50%;background:linear-gradient(#fff992,#ffae00);box-shadow:inset 0 0 0 1px #fff1a8,0 2px #b9730b}
 body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation{background:#0c0e17;border-top:2px solid #f31435}
 body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button[aria-current=page],
-body #playground-hub :is(.pit-tabs,.pit-rail) button:is([aria-current=page],[aria-pressed=true]){
+body #playground-hub :is(.pit-tabs) button:is([aria-current=page],[aria-pressed=true]){
  background:linear-gradient(172deg,#ff2942,#c1001e);box-shadow:inset 0 1px #ff8081;color:#fff;border-radius:4px
 }
 #playground-hub .pilot-tag,.pit-hub .pit-tag{background:#080911ed;color:#fff;border-left:4px solid #ff1233;border-radius:1px;font:italic 800 16px/1 'Barlow Condensed',sans-serif}
@@ -293,7 +289,7 @@ body :is(#playground-hub,dialog.pilot-dialog,#preferences-content,#pause-overlay
 }
 body #playground-hub .pilot-home button[data-pilot-go]:enabled{font-size:clamp(19px,5.6vw,27px)}
 #playground-hub .pilot-next strong{overflow-wrap:anywhere}
-#playground-hub .pit-hub :is(.pit-tabs,.pit-rail,.pit-block,.pit-line,.pit-tile,.pit-banner,.pit-car,.pit-info),
+#playground-hub .pit-hub :is(.pit-tabs,.pit-block,.pit-line,.pit-tile,.pit-banner,.pit-car,.pit-info),
 #playground-hub .journey-home :is(.journey-card,.journey-course,.journey-track,.journey-panel,.journey-mode){
  background-color:var(--prl-panel);border-color:var(--prl-line);border-radius:7px
 }
@@ -306,19 +302,18 @@ body #playground-hub .pilot-home button[data-pilot-go]:enabled{font-size:clamp(1
  --prl-shadow:drop-shadow(0 5px 5px #0a05165c);
  --prl-selected:linear-gradient(110deg,#cc0822,#fc2035);
 }
-#playground-hub :is(.pilot-scene,.pit-photo,.pit-car-view),
+#playground-hub :is(.pilot-scene,.pit-photo),
 body .pilot-dialog .pilot-car-art{background:var(--prl-stage);border:0;border-radius:7px;isolation:isolate}
-#playground-hub :is(.pilot-scene,.pit-photo,.pit-car-view)::after{
+#playground-hub :is(.pilot-scene,.pit-photo)::after{
  background:linear-gradient(transparent 61%,#15172440 72%,#191e2a 100%);pointer-events:none
 }
 #playground-hub .pilot-scene>.pilot-mini{inset:6% 0 auto;width:100%;height:81%;background:none}
 #playground-hub .pilot-scene>.pilot-mini img,
-#playground-hub .pit-car-view [data-league-thumbnail],#playground-hub .pit-photo .duel-car,
+#playground-hub .pit-photo .duel-car,
 body .pilot-dialog .pilot-car-art .pilot-mini img{
  filter:var(--prl-shadow) saturate(1.08);object-fit:contain;object-position:center
 }
 #playground-hub .pit-photo .duel-car{height:85%;width:96%;top:0;left:4%}
-#playground-hub .pit-car-view [data-league-thumbnail]{height:78%;top:11%}
 #playground-hub .pilot-mission[data-mission=school] .pilot-scene{height:clamp(164px,calc(100dvh - 447px),395px)}
 #playground-hub .pilot-mission .pilot-scene h1{position:relative;z-index:1}
 #playground-hub .pit-hub :is(.pit-tile-art,.pit-car-art,.pit-mini),
@@ -533,7 +528,6 @@ body #playground-hub .pit-goal .pilot-mini img{width:100%;height:100%;object-fit
 body #playground-hub .pit-goal .pit-goal-body{display:grid;flex:1;gap:4px;min-width:0}
 .pit-goal-body strong{font:italic 800 21px/1.1 'Barlow Condensed',sans-serif}
 .pit-goal-body progress{margin:2px 0}
-#playground-hub .pit-detail:empty{display:none}
 .club-rules:not([open])>:not(summary){display:none}
 body :is(#playground-hub,#club-setup,.meta-frame)>.journey-navigation>button{min-height:54px}
 @media(orientation:landscape) and (max-height:500px){
@@ -617,7 +611,6 @@ prl-crest.pit-crest:not(.enamelled)>img,prl-crest.pit-crest.polished>img{visibil
 #playground-hub .pit-event>.pit-crest{width:60px;margin:0 14px}
 #playground-hub .pit-block>.pit-crest,.pilot-opening>.pit-crest{width:clamp(84px,28vw,130px);margin:0 auto}
 #playground-hub .pit-photo .pit-crest,.pilot-dialog .club-banner .pit-crest{margin-inline:9px 13px}
-.pit-road-title prl-crest{margin-inline:9px}
 
 /* The original circuit spline stays in map orientation over a racing backdrop. */
 body #club-setup.has-collection.is-briefing .setup-circuit.hidden,
@@ -772,3 +765,31 @@ body #club-setup.meta-frame>.race-setup-screen{position:relative}
 body #club-setup.meta-frame .race-car-facts{
  position:absolute;inset:8px 12px;max-height:min(580px,100% - 16px);
 }
+
+/* Perfil y cronos usan las mismas fotos de circuito que Libre. */
+#playground-hub .prl-rank-card .rank-link{
+  display:grid;justify-items:start;gap:6px;min-width:0;padding:4px;
+  color:white;text-align:left;background:none;border:0;box-shadow:none
+}
+.rank-link span{color:#8ce5ff;font-size:13px;font-weight:800}
+.pit-driver-profile .history p{margin:0;padding:12px 0;border-top:1px solid #ffffff24;font-variant-numeric:tabular-nums}
+.pit-driver-profile details>summary,.duel-rewards summary{cursor:pointer;min-height:44px;padding-block:12px;font-weight:700}
+.duel-rewards{border-block:1px solid #42506a}
+.pit-hub .pit-block>.duel-shot{display:block;width:100%;height:auto;border-radius:8px}
+.pit-hub .record-cup,.pit-hub .record-ribbon{
+  display:flex;align-items:center;gap:10px;isolation:isolate;position:relative;
+  width:100%;min-height:94px;overflow:hidden;padding:12px 14px;text-align:left;
+  color:white;background:linear-gradient(112deg,#183766,#0a1429);border:1px solid #455876;border-radius:11px
+}
+.record-ribbon .record-scene,.record-ribbon::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--focus,50%);z-index:-2}
+.record-ribbon::before{content:"";z-index:-1;background:linear-gradient(98deg,#03091aef 8%,#081535c9 48%,#00417c33)}
+.pit-hub .record-ribbon .pit-shadow[hidden]{display:none}
+.pit-hub :is(.record-ribbon,.record-cup)>span:not(.pit-shadow){display:grid;min-width:0;gap:4px;flex:1}
+.pit-hub :is(.record-ribbon,.record-cup) strong,.record-cup>b{font:italic 800 clamp(21px,6.6vw,32px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.pit-hub .record-ribbon b,.pit-hub .record-cup>b{color:#d8ff46}
+.pit-hub .record-ribbon [data-league-thumbnail]{position:static;width:32%;height:auto;object-fit:contain}
+.pit-hub .record-cup prl-crest{width:20%;max-width:62px}
+.pit-hub .record-ribbon small,.pit-hub .record-cup small{color:#a5e8ff;font-size:13px;font-weight:700}
+.pit-records .pit-tabs button{font-size:clamp(12px,3.4vw,16px);min-height:44px}
+.pit-records select{min-width:0;max-width:100%}
+.pit-hub .entry-actions{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}
