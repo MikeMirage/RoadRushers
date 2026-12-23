@@ -3,8 +3,8 @@ import {playerCourses} from './course-roster.js';
 import {courseScene} from './circuit-preview.js';
 import {emblem} from './club-motion.js';
 import {clubIcon} from './club-ui.js';
-import {driverHeader} from './driver-home.js';
-import {seasonProgress,rewards,marketOffers,cardPacks,packQuote} from './season.js';
+import {driverHeader,leagueSeason,passDestination} from './driver-home.js';
+import {rewards as legacyRewards,marketOffers,cardPacks,packQuote} from './season.js';
 import {mechanicalArt} from './garage-card-art.js';
 import {modelName} from './driver-journey.js';
 import {workshopThumb} from './workshop-thumbs.js';
@@ -39,62 +39,78 @@ function dailyMissions(league,vehicleId){
   </div>`;
 }
 const passArt=key=>`<img src="${base}assets/prl/pass/${key}.webp" alt="">`;
-const totals=key=>rewards.reduce((sum,r)=>sum+(r[key]||0),0);
+const total=(rows,key)=>rows.reduce((sum,r)=>sum+(r[key]||0),0);
 const format=n=>n.toLocaleString('es');
 const lock='<svg aria-hidden="true" width="12" height="14" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V6a4 4 0 018 0v2M9 11v4"/></svg>';
-function pass(league){
-  const current=seasonProgress(league.state,league.today());
+const packAt=tier=>cardPacks.find(p=>p.tier===tier);
+const prizeCar=id=>`<img class="pass-car" src="${workshopThumb(id,'meta')}" alt="">`;
+function prizeArt(r,i){
+  if(r.gift)return prizeCar(r.gift);
+  if(r.pack!=null)return packArt(packAt(r.pack));
+  return passArt((r.cards?'cartas':r.gems?'combo':'cr')+(i%3+1));
+}
+export function renderSeasonPass(current){
+  if(current.closed||current.status==='ended')return `<div class="pass-preview">
+    <h1>Temporada finalizada</h1>
+    <button type="button" data-journey-nav="career">Volver a Carrera</button></div>`;
+  const rewards=current.rewards??legacyRewards;
+  const destination=passDestination[current.theme];
+  const final=rewards.at(-1),totals=key=>total(rewards,key);
   const {progress,max,due}=current,next=rewards.find(r=>r.races>progress);
   const remaining=next?next.races-progress:0;
   const marker=`<li class="pass-here" aria-current="step" aria-label="Estás aquí · ${progress} de ${max} carreras">
     ${passArt('s15-10')}<b>${progress}</b></li>`;
-  const rows=rewards.map(({races,cr,cards,turbo,gems},i)=>{
+  const rows=rewards.map((r,i)=>{
+    const {races,cr,cards,turbo,gems,pack,gift}=r;
     const done=current.claimed.includes(i),ready=progress>=races;
     const status=done?'Recogido':ready?'Recoger':'Bloqueado';
-    const art=(cards?'cartas':gems?'combo':'cr')+(i%3+1);
+    const extras=[pack!=null&&cr&&format(cr)+' CR',gems&&(cr||cards||gift||pack!=null)&&gems+' G'].filter(Boolean);
+    const title=gift?modelName(gift):pack!=null?'Sobre '+packAt(pack).name:cr?format(cr)+' CR':cards?cards+' cartas':gems+' gemas';
     return `<li class="pass-level${ready?' reached':''}${next?.races===races?' next':''}">
       <button type="button" class="pass-gift${done?' collected':''}" data-pass-claim="${i}" data-season="${current.id}" ${!ready||done?'disabled':''}>
-        ${passArt(art)}<strong>${cr?cr+' CR':cards+' cartas'}</strong>
+        ${prizeArt(r,i)}<strong>${title}</strong>
         ${cards?'<small>Selección aleatoria</small>':''}
-        ${gems?`<small><i class="lilac-gem"></i> +${gems} gemas</small>`:''}<b>${status}</b>
+        ${extras.length?`<small class="pass-extra">+${extras.join(' · ')}</small>`:''}<b>${status}</b>
       </button>
       <span aria-label="${races} carreras">${races}</span>
       <div class="pass-gift premium">${passArt('cr'+(3-i%3))}<strong>${format(turbo)} CR</strong><small>${lock} Turbo</small></div>
     </li>${next?.races===races?marker:''}`;
   }).reverse().join('');
-  return `<div class="pass-heading"><button data-journey-nav="career" aria-label="Volver a Carrera">${clubIcon('caret-right','icon-back')}</button>
-    <h1>Season Pass<small>Quedan ${current.days} ${current.days===1?'día':'días'}</small></h1>
+  return `<div class="pass-heading" data-theme="${current.theme||'legacy'}"><button data-journey-nav="career" aria-label="Volver a Carrera">${clubIcon('caret-right','icon-back')}</button>
+    <h1>${destination?`<small>Pase · T${current.number} / 3</small>${current.title}`:'Pase de temporada'}<small>Quedan ${current.days} ${current.days===1?'día':'días'}</small></h1>
     <button class="pass-top" data-pass-center aria-label="Volver a mi progreso · ${progress} de ${max} carreras">
       <strong>${progress} / ${max}</strong>
       <small>${next?remaining===1?'Falta 1 carrera':'Faltan '+remaining+' carreras':'Completado'}</small>
     </button></div>
-    <div class="pass-label"><div><strong>Gratis</strong>${passArt('neun')}<small>${totals('gems')} gemas · ${totals('cards')} cartas</small></div>
-    <div><strong>Turbo Pass</strong>${passArt('gold992')}<small>+${format(totals('turbo'))} CR · Próximamente</small></div></div>
+    <div class="pass-label"><div><strong>Gratis</strong>${destination?prizeArt(final,rewards.length-1):passArt('neun')}<small>${destination?(final.gift?modelName(final.gift):final.pack!=null?'Sobre '+packAt(final.pack).name:format(final.cr)+' CR')+' · '+current.max+' carreras':totals('gems')+' gemas · '+totals('cards')+' cartas'}</small></div>
+    <div><strong>Turbo Pass</strong>${passArt('gold992')}<small>+${format(total(rewards,'turbo'))} CR · Próximamente</small></div></div>
     <ol class="pass-road" aria-label="Ruta ascendente por carreras completadas">${next?'':marker}${rows}</ol>
     <div class="pass-actions">
       <button data-pass-all data-season="${current.id}" ${due.length?'':'disabled'}>Recoger todo${due.length?' <b>'+due.length+'</b>':''}</button>
       <button data-pass-preview aria-haspopup="dialog">Ver Turbo ${clubIcon('caret-right')}</button>
     </div>`;
 }
-export function turboPreview(){
+export function turboPreview(league){
+  const rewards=(league&&leagueSeason(league).rewards)||legacyRewards;
   return `<div class="pass-preview"><small>Próximamente</small>
     <h2 id="pilot-title">Turbo Pass</h2>${passArt('gold992')}
-    <strong>+${format(totals('turbo'))} CR</strong>
+    <strong>+${format(total(rewards,'turbo'))} CR</strong>
     <p>La ruta Turbo sumará créditos en los ${rewards.length} hitos del pase. La ruta gratuita sigue activa.</p>
     <button type="button" data-turbo-back>Volver al pase</button></div>`;
 }
 export function seasonReceipt(r){
-  const cards=r.cards.reduce((sum,c)=>sum+c.count,0);
+  const packs=r.packs||[];
+  const cards=(r.cards||[]).reduce((sum,c)=>sum+c.count,0);
   const details=new Map(),newCars=new Set();
-  for(const c of r.cards){
+  for(const c of r.cards||[]){
     const target=c.id?modelName(c.id):'Reserva';
     details.set(target,(details.get(target)||0)+c.count);
     if(c.discovered)newCars.add(target);
   }
   return `<div class="pass-receipt" role="status"><small>Pase de temporada</small>
     <h2 id="pilot-title">Premios recogidos</h2>
-    <div>${r.credits?passArt(r.gems?'combo1':'cr1'):''}${cards?passArt('cartas2'):''}</div>
-    <strong>${[r.credits&&'+'+format(r.credits)+' CR',r.gems&&'+'+r.gems+' gemas',cards&&'+'+cards+' cartas'].filter(Boolean).join(' · ')}</strong>
+    <div>${r.gift?prizeCar(r.gift):''}${packs.length?packArt(cardPacks.find(p=>p.name===packs.at(-1))):''}${!r.gift&&(r.credits||r.gems)?passArt(r.gems?'combo1':'cr1'):''}${cards&&!packs.length?passArt('cartas2'):''}</div>
+    <strong>${[r.gift&&modelName(r.gift),...packs.map(name=>'Sobre '+name),r.credits&&'+'+format(r.credits)+' CR',r.gems&&'+'+r.gems+' gemas',cards&&'+'+cards+' cartas'].filter(Boolean).join(' · ')}</strong>
     ${cards?`<p>${[...details].map(([label,n])=>(newCars.has(label)?'¡Descubierto! · ':'')+label+' ×'+n).join(' · ')}</p>`:''}</div>`;
 }
 export function positionPass(road,offset){
@@ -148,7 +164,7 @@ function store(league,vehicleId){
     <div>${emblem('bolt',48)}<strong>Turbo Pass</strong><small>Premios extra</small></div></div>`;
 }
 export function paddock(league,view,vehicleId=league.state.owned[0]){
-  const body=view==='pass'?pass(league):view==='store'?store(league,vehicleId):dailyMissions(league,vehicleId);
+  const body=view==='pass'?renderSeasonPass(leagueSeason(league)):view==='store'?store(league,vehicleId):dailyMissions(league,vehicleId);
   return `<section id="playground-form" class="journey-home" data-journey-content data-journey-view="${view}">
     ${driverHeader(league)}<div class="paddock">${body}</div></section>`;
 }

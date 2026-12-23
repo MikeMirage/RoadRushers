@@ -5,7 +5,7 @@ import {resolvePlayground} from './playground.js';
 import {loadout,carLevel} from './car-progression.js';
 import {deliverCar} from './club-calendar.js';
 import {noteWeekRace,againstDebut} from './first-week.js';
-import {recordFinish} from './season.js';
+import {recordFinish,seasonDay} from './season.js';
 import {collectionTarget,FINISH_CARDS} from './economy-config.js';
 
 // A closed rally loop is required for the side-by-side starts. Never fall
@@ -247,7 +247,7 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
           credits=welcomeHeat.credits;league.addCards(s,progress.starter,welcomeHeat.cards,cards);
         }else{
           league.addCards(s,otherCar(progress.starter),FINISH_CARDS,cards);
-          s.validFinishes++;recordFinish(s,league.today());
+          s.validFinishes++;recordFinish(s,seasonDay(league));
           xp=40+(position<=3?20:0);
           if(key==='open3'){credits=league.event('club-open').prizes[rank-1];xp+=100;}
         }

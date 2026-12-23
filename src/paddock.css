@@ -516,3 +516,41 @@ dialog.delivery-studio.tuned-car{--accent:#ffd851;background:radial-gradient(ell
 .pack-wins.many-drops .pack-loot b{font-size:clamp(15px,3.8dvh,28px)}
 .pack-wins.many-drops .pack-loot strong{font-size:clamp(11px,2.2dvh,15px)}
 .pack-wins.many-drops h2{margin-bottom:1dvh}
+
+/* Destination colours only mark the free lane. Turbo is a locked preview. */
+:is(.pass-heading,.career-season)[data-theme=norway]{--sky:#123b57;--glow:#68ffdf}
+:is(.pass-heading,.career-season)[data-theme=fuji]{--sky:#49184c;--glow:#ff9bd0}
+:is(.pass-heading,.career-season)[data-theme=brasil]{--sky:#074736;--glow:#ffe473}
+#playground-hub .career-season[data-theme]:not([data-theme=legacy]){
+  background:linear-gradient(112deg,var(--sky),#101729 76%);border-left:3px solid var(--glow)
+}
+.pass-heading[data-theme]:not([data-theme=legacy]){
+  padding:6px;gap:7px;isolation:isolate;position:relative;
+  background:linear-gradient(114deg,var(--sky),#0e1221 90%)
+}
+.pass-heading[data-theme]:not([data-theme=legacy]) h1{
+  font-size:clamp(20px,5.9vw,28px);margin:0;line-height:1.04;text-wrap:balance
+}
+.pass-heading[data-theme]:not([data-theme=legacy]) h1 small:first-child{
+  color:var(--glow);font-size:11px;letter-spacing:.08em;text-transform:uppercase
+}
+.pass-heading[data-theme]:not([data-theme=legacy]) .pass-top{padding-inline:1px}
+.paddock:has([data-theme=norway]){--lane-bg:#104557;--lane-light:#73f7ef}
+.paddock:has([data-theme=fuji]){--lane-bg:#5e205e;--lane-light:#ffacd3}
+.paddock:has([data-theme=brasil]){--lane-bg:#115449;--lane-light:#fff685}
+.paddock .pass-label>div:first-child{
+  background:radial-gradient(ellipse at 50% 54%,var(--lane-bg,#65429f),#161833 86%);
+  border-color:var(--lane-light,#ac8aff)
+}
+.pass-label>div:first-child strong{color:var(--lane-light,#c6a9ff)}
+.paddock .pass-label>div+div,.paddock .pass-gift.premium{filter:saturate(.36);background-color:#161622}
+.pass-label>div+div img{opacity:.68}
+.paddock button.pass-gift{background:radial-gradient(ellipse at 50% 32%,var(--lane-bg,#513080),#141428 86%)}
+.paddock button.pass-gift:enabled{border-color:var(--lane-light,#eee1ff)}
+.pass-label .foil{margin:auto;height:clamp(48px,10.5dvh,107px)}
+.pass-gift .foil{height:100%;min-height:0;max-width:90%;pointer-events:none}
+.pass-receipt .foil{height:100px}
+.pass-gift .pass-extra{color:#f6cbff;font-variant-numeric:tabular-nums}
+.pass-gift:has(.foil) strong{font-size:clamp(14px,4.2vw,20px)}
+@media(max-height:680px){.pass-label .foil{height:52px}}
+@media(max-height:510px){.pass-label .foil{display:none}}

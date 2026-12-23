@@ -1,3 +1,4 @@
+import {profileStorage} from '../../src/test-profile.js'
 import {playerIdentity} from '../../src/player-banner.js'
 import {paintTeam} from '../../src/team-art.js'
 // The badge is painted once per edit, then used by both the live overlay and
@@ -7,7 +8,7 @@ export const locations=['garaje','dia','noche','pollenca']
 export const badges=['Rayo','Alas','Cumbre','Bandera']
 const clean=(s,n)=>typeof s==='string'?Array.from(s.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,n).join(''):''
 function read(key){
-  try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
+  try{return JSON.parse(profileStorage().getItem(key))||{}}catch{return {}}
 }
 export function filmPrefs(requested){
   const saved=read(preference)
@@ -26,7 +27,7 @@ export function filmPrefs(requested){
 export function saveFilmPrefs({location,pilot,profile,team,badge,visible,blur,monitor,music,identity,signature}){
   try{
     if(identity?.team.name)team=clean(read(preference).team,24)
-    localStorage.setItem(preference,JSON.stringify({location,alias:profile?'':pilot,team,badge,visible,blur,monitor,music,signature}))
+    profileStorage().setItem(preference,JSON.stringify({location,alias:profile?'':pilot,team,badge,visible,blur,monitor,music,signature}))
     return true
   }catch{return false}
 }

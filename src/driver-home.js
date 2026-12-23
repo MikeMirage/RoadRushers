@@ -1,7 +1,7 @@
 import {missions} from './club-calendar.js';
 import {courseScene,racePosterInfo} from './circuit-preview.js';
 import {requiredRank} from './pilot-license.js';
-import {seasonProgress} from './season.js';
+import * as seasonApi from './season.js';
 import {weekRace} from './first-week.js';
 import {driverRank,rankIcon} from './driver-rank.js';
 import {teamMark} from './team-liveries.js';
@@ -22,6 +22,9 @@ import {playerCourses} from './course-roster.js';
 import {DUEL_MASTERY} from './economy-config.js';
 
 const base=import.meta.env?.BASE_URL??'/';
+// Older builds only expose the rolling local calendar.
+export const {leagueSeason=league=>seasonApi.seasonProgress(league.state,league.today())}=seasonApi;
+export const passDestination={norway:'norway',fuji:'japan',brasil:'brasil'};
 const art=file=>base+'assets/prl/'+file;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const car=id=>`<span class="pilot-mini"><img data-league-thumbnail="${esc(id)}" src="${esc(workshopThumb(id,'meta'))}" alt=""><span hidden>${emblem('garage',42)}</span></span>`;
@@ -159,7 +162,7 @@ function careerCover(title,track,id,dots){
 
 function careerFeed(league){
   const {canClaim,reward,index}=league.calendar(),daily=missions(league.state,league.today());
-  const pass=seasonProgress(league.state,league.today());
+  const pass=leagueSeason(league),destination=passDestination[pass.theme];
   const tile=(label,cover,route,note,progress='')=>`<button type="button" class="career-mode" ${route}>
     <img alt="" src="${art('crests/'+cover+'.webp')}"><strong>${label}</strong>
     <small>${note}</small>${progress||clubIcon('arrow-right')}</button>`;
@@ -175,10 +178,10 @@ function careerFeed(league){
     ${emblem(canClaim?'gift':'check',36)}<span><b>Bono diario</b>
     <span class="career-stamps" aria-label="Día ${index+1} de 7">${Array.from({length:7},(_,i)=>`<i class="${i<index||!canClaim&&i===index?'done':i===index?'today':''}"></i>`).join('')}</span></span>
     <strong>${canClaim?esc(awardName(reward)):'Recogido'}</strong>${clubIcon('caret-right')}</button>`;
-  const passCard=`<button type="button" class="career-season" data-journey-nav="pass">
-    <img alt="" src="${art('pass/neun.webp')}"><span><b>Pase de temporada</b>
+  const passCard=pass.status==='ended'?'':`<button type="button" class="career-season" data-journey-nav="pass" data-theme="${pass.theme||'legacy'}">
+    <img alt="" src="${art(destination?'locations/'+destination+'.svg':'pass/neun.webp')}"><span><b>${destination?'T'+pass.number+' · '+pass.title:'Pase de temporada'}</b>
     <small>${pass.progress} / ${pass.max} carreras</small>${line('Progreso del pase',pass.progress,pass.max)}</span>
-    <strong>${pass.due.length?'Recoger · '+pass.due.length:'Turbo'}</strong>${clubIcon('caret-right')}</button>`;
+    <strong>${pass.due.length?'Recoger · '+pass.due.length:'Ver pase'}</strong>${clubIcon('caret-right')}</button>`;
   return `<nav class="career-choices" aria-label="Pruebas de Carrera">
     ${tile('Diarias','challenge-tokyo','data-journey-nav="daily"',daily.finished?'3/3 tandas':daily.ready?'Abrir sobre':daily.count+'/5 · Tanda '+(daily.batch+1),daily.finished?clubIcon('check'):'')}
     ${series('Copas','cup-club','cup','cups')}

@@ -7,7 +7,7 @@ import {beginNewDriver,validateWelcome,beginWelcome,settleWelcome,openInProgress
 import {readFirstWeek,noteWeekRace,weekRace} from './first-week.js';
 import {migrateCollection} from './catalog-slot.js';
 import {keyFor} from '../studio/p2/fitment.js';
-import {recordFinish} from './season.js';
+import {recordFinish,seasonDay} from './season.js';
 import {starterMotor,loadout,parts,partOffer,aura,performanceParts} from './car-progression.js';
 /** Local economic authority. UI animation never grants currency. */
 import {missions,missionGrid,finishMission,localDay,readCalendar,calendarFor,trophyPrize,prizeCar,deliverCar} from './club-calendar.js';
@@ -186,6 +186,9 @@ export class League {
   if(this.storage?.testMode&&s.testBalance!=null)s.credits=1000000;
   if(this.readOnly){this.saved=false;this.state=s;return s;}
   try{if(!this.storage)throw Error('Sin almacenamiento');this.storage.setItem(LEAGUE_KEY,JSON.stringify(s));this.saved=true;}catch{this.saved=false;}
+  if(this.saved&&this.storage?.profileChanged){
+    try{this.storage.profileChanged(this.state,s);}catch{/* Optional metrics never affect purchases. */}
+  }
   this.state=s;return s;
  }
  transaction(fn,{purchase=false}={}){
@@ -456,7 +459,7 @@ export class League {
     if(a.eligible){
      const drops=raceDrops(s,position,a.count,this.random);
      ({xp,bonusCR,bonusGems,pack}=drops);
-     awards.push(...drops.cards);recordFinish(s,this.today());
+     awards.push(...drops.cards);recordFinish(s,seasonDay(this));
     }
     if(e?.kind==='duel'){
      const player=racers.find(r=>r.isPlayer),rival=racers.find(r=>!r.isPlayer);const tie=Number.isFinite(player?.finishTime)&&player.finishTime===rival?.finishTime;

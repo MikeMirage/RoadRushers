@@ -2,6 +2,12 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Bienvenida y cuenta de la alfa
+
+Tras recibir el primer coche se puede explorar el garaje y elegirlo para la copa. El invitado puede copiar su progreso al registrarse. En Perfil → Mi cuenta se puede revisar la sincronización, gestionar la contraseña y cerrar sesión. Para probar el retorno, abre la misma cuenta en otro navegador y verifica coche, saldo y copa. Comprueba también el reintento sin caché y el aviso al salir con cambios pendientes. La recuperación por correo sigue pendiente de validación SMTP.
+
+El [calendario de los tres pases](economy/pocketpass-live.md) comienza el 25 de diciembre de 2026 a medianoche de Madrid y usa la fecha del dispositivo. Turbo es una vista previa. Las [estadísticas opcionales](alpha-events.md) empiezan desactivadas y requieren la migración alpha_events en Supabase. Las vistas de análisis son privadas. No se debe incorporar una clave de servicio a la aplicación web.
+
 ## Contraseñas de la beta web
 
 El registro mantiene el correo sin verificar y pide repetir la contraseña de ocho caracteres como mínimo. Desde Iniciar sesión se solicita un enlace de recuperación. Mi cuenta permite cambiar la contraseña con la actual. La vuelta de Supabase a `https://pocketracingleague.com/` usa el fragmento de recuperación del flujo implícito. La entrada de Pages lo retira antes de abrir el marco de escritorio. Las sesiones temporales quedan en memoria y separadas del guardado del piloto.
