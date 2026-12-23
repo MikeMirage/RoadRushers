@@ -95,16 +95,28 @@ function passwordDialog(title,action){
   };
   return {d,form,notice};
 }
+function emailHelp(){
+  const d=modal('Encontrar mi correo');
+  d.append(element('p','Si sigues conectado en otro dispositivo, abre Perfil y pulsa «Mi cuenta» para ver tu correo.'),
+    element('p','También puedes buscar «Pocket Racing League» en tus buzones. Si jugaste como invitado, la partida solo está en ese dispositivo.'));
+  button(d,'Volver',()=>d.close());
+  const link=element('a','Contactar con soporte');
+  link.href='mailto:support@pocketracingleague.com';
+  link.className='beta-help';
+  d.append(link,element('p','Nunca compartas contraseñas ni enlaces de recuperación.'));
+}
 function forgot(email=''){
   const {d,form}=passwordDialog('Recuperar contraseña',async({email},form,notice)=>{
     const {error}=await auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+location.pathname});
     if(error&&error.code!=='user_not_found')throw error;
     form.remove();
+    d.querySelector('.beta-help')?.remove();
     notice.textContent='Si existe una cuenta con ese correo, recibirás un enlace de un solo uso. Revisa también el spam.';
     button(d,'Volver al inicio de sesión',()=>{d.close();account();});
   });
   form.innerHTML='<label>Correo<input type="email" name="email" autocomplete="email" required></label><button class="beta-action" type="submit">Enviar enlace</button>';
   form.elements.email.value=email;
+  button(d,'No recuerdo mi correo',emailHelp).classList.add('beta-help');
   form.elements.email.focus();
   return d;
 }
@@ -193,7 +205,10 @@ function account(register=false,copyGuest=false,email=''){
       ${register?'<label>Alias público<input name="pilot" autocomplete="nickname" minlength="2" maxlength="20" required></label>':''}
       <label>Correo<input type="email" name="email" autocomplete="username" required></label>
       ${register?'':'<label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>'}`;
-    if(register)secretFields(form);
+    if(register){
+      form.prepend(element('p','Únete a la alfa y recibirás The Founders Edition, un pack exclusivo para los primeros pilotos.'));
+      secretFields(form);
+    }
     form.insertAdjacentHTML('beforeend',`
       ${register&&localStorage.getItem(profileKey)?`<label class="beta-import"><input type="checkbox" name="copy" ${copyGuest?'checked':''}> Copiar mi partida de invitado</label>`:''}
       <p>Tu progreso es privado. En Libre se comparten tu alias, coche y mejor tiempo. Durante la beta el correo no se verifica.</p>
@@ -235,6 +250,7 @@ function account(register=false,copyGuest=false,email=''){
       });
     };
     if(!register)button(d,'¿Olvidaste la contraseña?',()=>{d.close();forgot(form.elements.email.value);});
+    if(!register)button(d,'No recuerdo mi correo',emailHelp).classList.add('beta-help');
     button(d,register?'Ya tengo cuenta':'Crear cuenta',()=>{d.close();account(!register,copyGuest);});
   }
   d.append(alert);

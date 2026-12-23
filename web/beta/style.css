@@ -49,3 +49,4 @@ body:has(.beta-start)>[inert]{display:none!important}
 body.beta-recovery{margin:0;overflow:hidden;background:#090e19}
 body.beta-recovery>:not(.beta-sheet){display:none!important}
 .beta-sheet{box-sizing:border-box;overflow-wrap:anywhere}
+.beta-sheet .beta-help{display:block;box-sizing:border-box;width:100%;margin:8px 0 0;padding:12px;background:#0b233d;border:1px solid #456b8c;border-radius:6px;color:#a6eaff;font:700 14px/20px system-ui;text-decoration:none;text-align:center}
