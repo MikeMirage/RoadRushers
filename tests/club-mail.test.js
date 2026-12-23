@@ -59,3 +59,11 @@ test('alpha greeting defaults off, claims only one pilot and records Brevo ackno
     assert.equal(calls.length,mode==='empty'?1:3);
   }
 });
+
+test('SMTP alpha dispatch matches the approved Pocket Series banner and account link',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const html=JSON.parse(await readFile(new URL('../supabase/functions/prl-welcome/alpha.json',import.meta.url),'utf8'));
+  assert.equal(html,await readFile(new URL('../docs/prl-mail/en/alpha.html',import.meta.url),'utf8'));
+  assert.ok(html.includes('https://pocketracingleague.com/assets/prl/mail/pocket-series.png'));
+  assert.ok(html.includes('href="https://pocketracingleague.com/"'));
+});
