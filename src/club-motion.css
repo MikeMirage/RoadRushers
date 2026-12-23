@@ -48,12 +48,12 @@ svg.prl-mark{
    opening or an OS preference change cancels the effects in club-motion.js. */
 @media (prefers-reduced-motion:no-preference){
   body:not([data-club-motion=off]) :is(.pilot-home .pilot-body,.pit-hub>.pit-split,.pit-hub>.pit-garage,.pit-modes){
-    animation:prl-section-in .2s cubic-bezier(.19,.84,.22,1)
+    animation:prl-section-in .16s cubic-bezier(.19,.84,.22,1)
   }
   body:not([data-club-motion=off]) .pilot-dialog[open]{animation:prl-fade-in .14s ease-out}
   body:not([data-club-motion=off]) .pilot-dialog[open]::backdrop{animation:prl-fade-in .14s ease-out}
   body:not([data-club-motion=off]) .pilot-dialog[open] :is(.pilot-daily,.pilot-event,.pilot-opening){
-    animation:prl-section-in .2s ease-out
+    animation:prl-section-in .16s ease-out
   }
   body:not([data-club-motion=off]) .pilot-stamps .current .prl-mark{
     animation:prl-mark-in .36s .1s cubic-bezier(.17,.8,.21,1) backwards
@@ -67,14 +67,23 @@ svg.prl-mark{
   body:not([data-club-motion=off]) .pilot-gift:has(i) .prl-mark{
     animation:prl-nudge .46s .44s ease-out
   }
+  body:not([data-club-motion=off]) .prl-fx-live .prl-fx-object:after{
+    content:"";position:absolute;width:82px;height:82px;pointer-events:none;border:2px solid #fff4b7;
+    border-radius:50%;animation:prl-prize-land .38s .19s ease-out both
+  }
   .prl-fx-live .prl-lid{animation:prl-unbox .72s .06s ease-in-out}
   .prl-fx-live .prl-letter{animation:prl-letter .65s .07s ease-in-out}
   .prl-fx-live .prl-fx-beams{animation:prl-rays .82s ease-out}
   .prl-fx-live::before,.prl-fx-live::after{animation:prl-glint .52s .19s ease-in-out backwards}
   .prl-fx-live::after{animation-delay:.4s}
 }
-@keyframes prl-section-in{from{opacity:.18;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@keyframes prl-fade-in{from{opacity:.1}to{opacity:1}}
+@keyframes prl-prize-land{
+  from{opacity:0;transform:scale(.62)}
+  20%{opacity:.9}
+  to{opacity:0;transform:scale(1.65)}
+}
+@keyframes prl-section-in{from{opacity:.62;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes prl-fade-in{from{opacity:.45}to{opacity:1}}
 @keyframes prl-mark-in{from{transform:scale(.68);opacity:.3}70%{transform:scale(1.11)}to{transform:scale(1);opacity:1}}
 @keyframes prl-nudge{30%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}82%{transform:rotate(-2deg)}}
 @keyframes prl-unbox{25%{transform:translateY(1px)}52%{transform:translateY(-7px) rotate(-11deg)}84%{transform:translateY(1px)}}
