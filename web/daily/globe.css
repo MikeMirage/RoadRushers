@@ -1,0 +1,23 @@
+svg.prl-daily-globe,svg.prl-zone-flag{display:inline-block;vertical-align:middle;pointer-events:none;flex:none}
+svg.prl-daily-globe{width:135px;height:auto;max-width:100%;aspect-ratio:135/100}
+svg.prl-zone-flag{width:24px;height:24px}
+.prl-globe-emoji{font:18px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;fill:white;letter-spacing:0}
+.prl-orbiter{offset-path:path("M11 52a56 21 0 1 1 112 0a56 21 0 1 1-112 0");offset-anchor:0 0;offset-distance:var(--start)}
+.prl-orbiter-0{--start:69%;animation-delay:-6.9s}
+.prl-orbiter-1{--start:90%;animation-delay:-9s}
+.prl-orbiter-2{--start:44%;animation-delay:-4.4s}
+.prl-far .prl-orbiter:not(.prl-orbiter-2),.prl-near .prl-orbiter-2{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .prl-orbiter{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear}
+  .prl-near .prl-orbiter{animation-name:prl-lap,prl-front}
+  .prl-far .prl-orbiter{animation-name:prl-lap,prl-back}
+  @keyframes prl-lap{from{offset-distance:0%}to{offset-distance:100%}}
+  @keyframes prl-front{0%,49.999%{opacity:0}50%,100%{opacity:1}}
+  @keyframes prl-back{0%,49.999%{opacity:1}50%,100%{opacity:0}}
+}
+@supports not (offset-path:path("M0 0L1 1")){
+  .prl-orbiter{animation:none}
+  .prl-orbiter-0{transform:translate(78px,72px) rotate(175deg)}
+  .prl-orbiter-1{transform:translate(27px,66px) rotate(201deg)}
+  .prl-orbiter-2{transform:translate(113px,40px) rotate(28deg)}
+}

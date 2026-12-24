@@ -6,6 +6,7 @@ import {snapshot} from './save.js';
 import {syncPilot,profileKey} from './sync.js';
 import {VEHICLES} from '../../src/game-catalog.js';
 import './style.css';
+import {createDaily} from '../daily/index.js';
 import film from './pursuit.mp4';
 import poster from './pursuit.jpg';
 import {rollingDemo} from './rolling-demo.js';
@@ -49,9 +50,9 @@ function modal(title){
   d.showModal();
   return d;
 }
-function home(){
+function home(returnToWorld=false){
   const url=new URL(location.href);
-  url.search='';
+  url.search=returnToWorld?'?abrir=mundial':'';
   if(window.top!==window||new URLSearchParams(location.search).get('vista')==='libre')url.searchParams.set('vista','libre');
   if(location.href===url.href)location.reload();
   else location.replace(url.href);
@@ -294,7 +295,7 @@ function account(register=false,copyGuest=false,email=''){
           pilot.store.markDirty();
           await pilot.flush();
         }
-        home();
+        home(new URLSearchParams(location.search).get("abrir")==="mundial");
       });
     };
     if(!register)button(d,'¿Olvidaste la contraseña?',()=>{d.close();forgot(form.elements.email.value);});
@@ -364,6 +365,7 @@ async function landing(loginEmail){
   });
 }
 function mount(hub,track){
+  window.prlBeta?.daily?.mount(hub);
   const title=hub.querySelector('.pit-driver-profile .prl-name');
   if(title){
     const card=element('div','');
@@ -418,7 +420,7 @@ export async function prepare(recovery){
       document.addEventListener('visibilitychange',()=>sync.flush());
       setInterval(()=>{if(sync.store.read()?.dirty||status.includes('Reintentar'))sync.flush();},30000);
     }
-    const beta=window.prlBeta={mount,welcome,events,store:sync?.store,races:raceEvents(events)};
+    const beta=window.prlBeta={mount,welcome,events,daily:createDaily(active?database(active.id):null,()=>account(false,true)),store:sync?.store,races:raceEvents(events)};
     if(sync)sync.store.profileChanged=(before,after)=>profileChanged(events,before,after,beta.readPass);
     if(!active)await landing(loginEmail);
   }catch{
