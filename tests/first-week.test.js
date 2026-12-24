@@ -99,7 +99,7 @@ for(const starter of ['fairwind','borough']){
       assert.equal(l.state.welcome.parked,true);
       assert.equal(l.state.credits,entry);
       assert.deepEqual(l.state.welcome.scores,scores);
-      assert.match(renderDriverHome(l,{}),/Retomar Club Open/);
+      assert.doesNotMatch(renderDriverHome(l,{}),/Retomar Club Open|week-route|pilot-next|license-link|Más pruebas/);
       const events=renderLeague({league:l,page:'tournaments'});
       assert.match(events,/data-welcome="resume"/);
       assert.doesNotMatch(events,/data-league-event="club-open"/);
@@ -176,7 +176,8 @@ for(const starter of ['fairwind','borough']){
     const again=load();
     assert.equal(again.state.firstWeek.debut,31);
     assert.equal(driverPlan(again).ref,'sprint');
-    assert.match(renderDriverHome(again,{}),/data-welcome="resume"/);
+    assert.doesNotMatch(renderDriverHome(again,{}),/data-welcome="resume"/);
+    assert.match(renderLeague({league:again,page:'profile'}),/data-welcome="resume"/);
     finish(again,beginWeek(again,'sprint'));
     assert.equal(again.state.credits,1080);
     assert.equal(again.state.welcome.paid,false);
@@ -218,7 +219,7 @@ for(const starter of ['fairwind','borough']){
     assert.equal(routeStage(again.state).completed,7);
     assert.equal(again.state.stats.wins,0);
     assert.equal(again.state.firstWeek.best,26.309);
-    assert.match(renderDriverHome(again,{}),/Plata/);
+    assert.match(renderLeague({league:again,page:'profile'}),/Plata/);
     assert.match(renderLeague({league:again,page:'profile'}),/data-week-action="final"/);
     assert.equal(finish(again,beginWeek(again,'final'),1,26).final.gold,true);
     assert.equal(finish(again,beginWeek(again,'final'),2,30).final.best,26);
@@ -263,8 +264,11 @@ test('a shorter race can be launched beside the main rally without hiding league
   assert.equal(plan.week.short.track,track.name);
   assert.equal(track.trackId,'world-norway');
   const html=renderDriverHome(l,{});
+  assert.doesNotMatch(html,/week-route|pilot-next|license-link|Más pruebas/);
+  const profileView=renderLeague({league:l,page:'profile'});
+  assert.match(profileView,/Progreso y pruebas/);
   for(const id of ['short','today','league'])
-    assert.equal(html.split('data-week-action="'+id+'"').length,2,id);
+    assert.equal((id==='short'?html:profileView).split('data-week-action="'+id+'"').length,2,id);
   assert.match(renderDriverHome(l,{},{ready:false}),/<button[^>]*data-week-action="short"[^>]*disabled/);
   const before=l.state.credits;
   const a=beginWeek(l,plan.week.short.id);
@@ -276,7 +280,7 @@ test('a shorter race can be launched beside the main rally without hiding league
   const again=load(),m=driverPlan(again);
   assert.equal(m.ref,'today');
   assert.ok(m.week.options.some(o=>o.id==='league'));
-  assert.match(renderDriverHome(again,{}),/data-week-action="league"/);
+  assert.match(renderLeague({league:again,page:'profile'}),/data-week-action="league"/);
 });
 
 test('a paid race survives reload before a new recommendation or a free detour',()=>{

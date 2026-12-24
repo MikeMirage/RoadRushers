@@ -9,7 +9,7 @@ import {scoreLabel,performanceBands,carBand,aura,parts,starterMotor,partOffer} f
 import {competitionCrest,duelShot,trophyDesign,crestStyle,leagueCrest as crest,leagueLabel} from './league-art.js';
 import {rankCard,promotion,rankIcon,driverRank,RANKS} from './driver-rank.js';
 import {teamPicker,teamMark} from './team-liveries.js';
-import {driverHeader,separateEntry,entryFor,activeEntries} from './driver-home.js';
+import {profileProgress,driverHeader,separateEntry,entryFor,activeEntries} from './driver-home.js';
 import { trophyDue,awardName,modelName,suggestedLeague } from './driver-journey.js';
 import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
@@ -474,6 +474,7 @@ function profile(league) {
     ${rankCard(s)}
     ${teamPicker()}
     ${pilotSummary(s)}
+    ${profileProgress(league)}
     ${s.firstWeek?.best?`<div class="pit-stakes">${pair('NOVA.7 · '+(s.firstWeek.gold?'Oro':'Plata'),lapLabel(s.firstWeek.best))}${s.run?'':btn('Revancha','data-week-action="final"',false,'flag-checkered')}</div>`:''}
     <details class="pit-settings-sheet"><summary>Preferencias y datos</summary>
     ${league.storage?.testMode?'<p>Sal del perfil de prueba para reiniciar tu partida.</p>':league.saved&&!league.readOnly?resetButton():''}

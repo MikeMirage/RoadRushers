@@ -318,10 +318,11 @@ test('challenge is a one-off free loan and the timed lap improves only the first
     finish(l,first);assert.equal(l.beginWelcome('play').startPosition,4);
   }
 });
-test('Open is optional, can be resumed from home, and requires sufficient CR before entry',()=>{
+test('Open is optional, can be resumed from profile, and requires sufficient CR before entry',()=>{
   const db=store(),l=fresh(db);invite(l);welcomeAction(l,'home');
   const next=fresh(db);
-  assert.ok(!inWelcome(next.state));assert.match(renderDriverHome(next,{}),/data-welcome="resume"/);
+  assert.ok(!inWelcome(next.state));assert.doesNotMatch(renderDriverHome(next,{}),/data-welcome="resume"/);
+  assert.match(renderLeague({league:next,page:'profile'}),/data-welcome="resume"/);
   assert.throws(()=>next.beginWelcome('enter'));welcomeAction(next,'resume');
   assert.ok(inWelcome(next.state));
   next.transaction(s=>{s.credits=299;});
