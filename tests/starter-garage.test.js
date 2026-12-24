@@ -1,3 +1,4 @@
+import {legacyWelcome} from '../docs/economy/legacy-welcome.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
@@ -7,7 +8,7 @@ import {renderStarterGarage} from '../src/rally-welcome-ui.js';
 for(const car of welcomeCars)test('First garage shows the delivered '+car+' and leaves the cup ready after a reload', async()=>{
   const db=new Map();
   const storage={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
-  const l=new League(storage,{welcome:true});
+  const l=legacyWelcome(storage,{welcome:true});
   welcomeAction(l,car);
   for(const key of ['duel','grid']){
     const a=l.beginWelcome('play');
@@ -26,7 +27,7 @@ for(const car of welcomeCars)test('First garage shows the delivered '+car+' and 
   assert.doesNotMatch(html,/data-(shop|league-buy|journey-nav|welcome)=/);
   assert.doesNotMatch(renderStarterGarage({...vm,rivalOwned:true},true),/Arrastra|tour-next|<progress/);
   assert.equal(saved,db.get(LEAGUE_KEY));
-  const next=new League(storage,{welcome:true});
+  const next=legacyWelcome(storage,{welcome:true});
   assert.equal(await presentWelcomeGift(next,()=>assert.fail('no second delivery')),false);
   assert.deepEqual(next.state.owned,[car]);
   const attempt=next.beginWelcome('play');

@@ -241,12 +241,12 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
   stage.className='delivery-studio '+(unlock?'new-car':'tuned-car')+(reduced?' still':'');
   stage.setAttribute('aria-label',unlock?'Nuevo coche':'Mejora de nivel');
   stage.innerHTML=`<canvas class="garage-sky"></canvas><div class="delivery-world"></div>
-    <header><small>${unlock?'Nuevo coche':'Mejora instalada'}</small>
-      <h2>${name}</h2><p>${details}</p></header>
+    <header><small>${receipt.foundersRace?'Founders Edition':unlock?'Nuevo coche':'Mejora instalada'}</small>
+      <h2>${name}</h2><p>${receipt.foundersRace?'Founders Pack · +10.000 CR · +50 G':details}</p></header>
     <div class="delivery-level">${unlock?'':`<b>${scoreLabel(priorScore)} → ${scoreLabel(receipt.score)}</b>
       <span>${part.name} · ${part.stat} +${(gain(receipt.level-2,1)/10).toLocaleString('es-ES')} %</span>`}</div>
     <footer><div class="delivery-specs">${specs}</div>
-      <button class="delivery-accept${receipt.welcome==='grid'?' to-cup':''}" hidden>${receipt.welcome==='grid'?'Ver mi garaje':'Aceptar'} <span>»</span></button></footer>
+      <button class="delivery-accept${receipt.welcome==='grid'?' to-cup':''}" hidden>${receipt.foundersRace?'Entrar al juego':receipt.welcome==='grid'?'Ver mi garaje':'Aceptar'} <span>»</span></button></footer>
     <button class="delivery-skip" hidden>Omitir »</button>`;
   const find=s=>stage.querySelector(s),host=find('.delivery-world');
   const accept=find('.delivery-accept'),skip=find('.delivery-skip');

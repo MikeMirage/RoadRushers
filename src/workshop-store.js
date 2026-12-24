@@ -5,6 +5,7 @@ import {cosmetics,auraFamily,performanceParts,tyreCompounds,equipmentPrice} from
 // One selection per order. Factory exhausts support the flame effect too.
 import {silverArtEnabled,installation,keyFor,palette,validateKit} from '../studio/p2/fitment.js';
 import {catalogSlot} from './catalog-slot.js';
+import {foundersSkin} from '../studio/p2/liveries.js';
 import {resolveWorkshopKit,purchaseWorkshopKit} from './workshop-vehicle.js';
 import {CUSTOMIZATION_KEY} from './vehicle-customization.js';
 import {LEAGUE_KEY} from './league.js';
@@ -20,6 +21,8 @@ const same=(a,b)=>Object.keys(a).every(k=>a[k]===b[k]);
 export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint){
   if(!Object.hasOwn(prices,key)&&!Object.hasOwn(performanceParts,key)&&key!=='tires')throw Error('Pieza desconocida');
   const {model}=catalogSlot(id);
+  const founders=key==='skin'&&value===foundersSkin.id;
+  if(founders&&(id!==foundersSkin.car||!league.state.claims?.founders))throw Error('Vinilo exclusivo del Founders Pack.');
   if(key==='art'&&model!=='s15')throw Error('Edición exclusiva del Silver.');
   if(key==='caliperColor'&&(!base.brakes||!(value==='auto'||/^#[0-9a-f]{6}$/i.test(value))))throw Error('Elige unos frenos mejorados y un color válido.');
   const paint=paintKeys.includes(key);
@@ -39,7 +42,7 @@ export function quotePart(league,id,base,tint,key,value,aeroPrint=base.aeroPrint
   const unlocked=league.state.finishes?.[id]||[];
   const token=key+'='+value;
   // Cosmetic variants include any required supporting piece in the displayed price.
-  const fresh=paint?!unlocked.includes(token):!!installation(id,model,base,kit,key).piece;
+  const fresh=founders?false:paint?!unlocked.includes(token):!!installation(id,model,base,kit,key).piece;
   // A paid Semislick or Slick grade from the old card track also owns Slick.
   const inherited=key==='tires'&&value===2&&league.state.components?.[id]?.tires?.owned>=2;
   const included=!applied&&fresh&&!inherited&&league.state.packItems?.[key]===true;

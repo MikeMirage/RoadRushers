@@ -8,7 +8,7 @@ import {allowsPart} from '../studio/p2/power.js';
 import {loadout,parts,partOffer,carLevel,carTone,scoreLabel,scoreMax,aura,cosmetics,auraFamily,performanceParts,tyreCompounds} from './car-progression.js';
 import {specials} from '../studio/p2/special-kits.js';
 import {silverArtEnabled,options,findSkin,palette} from '../studio/p2/fitment.js';
-import {skins} from '../studio/p2/liveries.js';
+import {skins,foundersSkin} from '../studio/p2/liveries.js';
 import {plateInput} from '../studio/p2/plate.js';
 import {inscription} from '../studio/p2/sidewall.js';
 import {catalogSlot} from './catalog-slot.js';
@@ -592,6 +592,8 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const current=paintKeys.includes(key)?tint[key]:base[key];
     if(key==='skin'){
       choices=skins[model].map((skin,i)=>({value:skin.id,name:skin.name,skin,src:workshopLiveryThumb(model,i+1,'meta')}));
+      if(id===foundersSkin.car&&league.state.claims?.founders)
+        choices.unshift({value:foundersSkin.id,name:foundersSkin.name,skin:foundersSkin});
       choices.sort((a,b)=>Number(b.skin?.collection==='racing')-Number(a.skin?.collection==='racing'));
       choices.unshift({value:'',name:'De serie',src:workshopLiveryThumb(model,0,'meta')});
     }else if(key==='caliperColor'){

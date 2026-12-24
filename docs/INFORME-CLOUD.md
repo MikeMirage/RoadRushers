@@ -4,7 +4,7 @@ Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesion
 
 ## Bienvenida y cuenta de la alfa
 
-Tras recibir el primer coche se puede explorar el garaje y elegirlo para la copa. El invitado puede copiar su progreso al registrarse. En Perfil → Mi cuenta se puede revisar la sincronización, gestionar la contraseña y cerrar sesión. Para probar el retorno, abre la misma cuenta en otro navegador y verifica coche, saldo y copa. Comprueba también el reintento sin caché y el aviso al salir con cambios pendientes. La recuperación por correo sigue pendiente de validación SMTP.
+En perfiles nuevos la bienvenida v3 arranca con un duelo y dos carreras de ocho pilotos con coches prestados. Terminar las tres en cualquier posición entrega una sola vez el Evo Rally con vinilo Founders Edition, 10.000 CR y 50 gemas. La entrega se puede retomar si se interrumpe. Las partidas v2 conservan su itinerario anterior. El invitado puede copiar su progreso al registrarse. En Perfil → Mi cuenta se puede revisar la sincronización, gestionar la contraseña y cerrar sesión. Para probar el retorno, abre la misma cuenta en otro navegador y verifica coche, saldo y copa. Comprueba también el reintento sin caché y el aviso al salir con cambios pendientes. La recuperación por correo sigue pendiente de validación SMTP.
 
 El [calendario de los tres pases](economy/pocketpass-live.md) comienza el 25 de diciembre de 2026 a medianoche de Madrid y usa la fecha del dispositivo. Turbo es una vista previa. Las [estadísticas opcionales](alpha-events.md) empiezan desactivadas y requieren la migración alpha_events en Supabase. Las vistas de análisis son privadas. No se debe incorporar una clave de servicio a la aplicación web.
 

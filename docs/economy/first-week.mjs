@@ -16,6 +16,8 @@ import {createDrive,LapTracker,scoringProgress} from '../../src/rally-drive.js';
 import {FIXED_STEP as dt} from '../../src/timing.js';
 import {playerCourses} from '../../src/course-roster.js';
 import {resolvePlayground} from '../../src/playground.js';
+// This historical comparison explicitly tests both pre-Founders starters.
+import {legacyWelcome} from './legacy-welcome.mjs';
 import {League} from '../../src/league.js';
 import {VEHICLES} from '../../src/game-catalog.js';
 import {carLevel} from '../../src/car-progression.js';
@@ -100,7 +102,7 @@ export function playProfile(index,{distanceOnly=false,hardStop=false,chooseShort
   const starter=index%2?'borough':'fairwind';
   const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
   let day=0;
-  const load=()=>new League(storage,{today:()=>24000+day,welcome:true});
+  const load=()=>legacyWelcome(storage,{today:()=>24000+day,welcome:true});
   let league=load();
   welcomeAction(league,starter);
   const sessions=[];

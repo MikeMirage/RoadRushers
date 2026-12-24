@@ -3,6 +3,8 @@
  * the real campaign and wallet. No save files, network, purchases or ads.
  */
 import {pathToFileURL} from 'node:url';
+// This historical comparison explicitly tests both pre-Founders starters.
+import {legacyWelcome} from './legacy-welcome.mjs';
 import {League,LEAGUES} from '../../src/league.js';
 import {VEHICLES} from '../../src/game-catalog.js';
 import {eligibleScore} from '../../src/vehicle-regulations.js';
@@ -46,7 +48,7 @@ export async function simulateJourney({schedule=schedules[1],starter='fairwind',
   if(!/^[LW]+$/.test(duels)||![openPlace,recoveryPlace].every(p=>[1,2,3,4].includes(p)))throw RangeError('Invalid finish order');
   let day=1;
   const memory=new Map();
-  const league=new League({getItem:key=>memory.get(key),setItem:(key,v)=>memory.set(key,v)},
+  const league=legacyWelcome({getItem:key=>memory.get(key),setItem:(key,v)=>memory.set(key,v)},
     {today:()=>24000+day,welcome:true});
   welcomeAction(league,starter);
   const report={schedule:schedule.name,starter,daily,duels,openPlace,recoveryPlace,

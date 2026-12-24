@@ -1,4 +1,4 @@
-import {welcomeHeat} from './rally-welcome.js';
+import {welcomeHeat,foundersPack} from './rally-welcome.js';
 import {catalogSlot} from './catalog-slot.js';
 import {workshopLiveryThumb} from './workshop-thumbs.js';
 import {trophyDesign} from './league-art.js';
@@ -60,7 +60,42 @@ function rivalProgress(vm){
 }
 
 // The factory render depends only on the welcome car, never on the player's garage save.
+export function foundersProgress(completed){
+  return `<div class="founders-progress" role="status"><div><b>Carrera ${completed} de 3</b><strong>${completed===3?'¡Founders Pack conseguido!':'Founders Pack'}</strong></div>
+    <div class="founders-track" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=completed?'earned':''}"></i>`).join('')}</div></div>`;
+}
+function foundersIntro(vm){
+  const done=vm.step==='gift',first=vm.number===1;
+  const title=done?'Founders Edition':first?'Tu primer duelo':vm.number===2?'En parrilla':'La gran final';
+  const location=vm.trackId==='sahara-palmeral'?'sahara-palmeral.jpg':vm.trackId+'.webp';
+  return `<section id="playground-form" class="rally-welcome founders-intro" aria-labelledby="rw-title">
+    <div class="rw-stage">
+      <img class="rw-scenery" alt="" src="${assets}courses/${location}">
+      <header><div class="rw-tag">${done?'Premio conseguido':'Carrera '+vm.number+' de 3'}</div>
+        <h1 id="rw-title">${title}</h1>
+        <div class="rw-track">${done?'Tu primer coche':escape(vm.trackName)+' · '+(first?'1 contra 1':'8 coches')}</div>
+      </header>
+      <div class="rw-podium">
+        <img class="rw-car" alt="" fetchpriority="high" src="${done?foundersImage:renderCar(vm.carId)}">
+        <div class="rw-model">${escape(vm.carName)} <small>${scoreLabel(vm.rating)}</small></div>
+        ${vm.showProfile?'<button type="button" class="rw-profile" data-open-driver>Perfil</button>':''}
+      </div>
+    </div>
+    <div class="rw-panel">
+      <div class="founders-prize">
+        <img src="${foundersImage}" alt="">
+        <div><b>Founders Pack</b><span>Evo Rally · Founders Edition</span><strong>+10.000 CR <em>+${foundersPack.gems} G</em></strong></div>
+      </div>
+      <div class="founders-track" aria-hidden="true">${[1,2,3].map(n=>`<i class="${done||n<vm.number?'earned':n===vm.number?'current':''}"></i>`).join('')}</div>
+      <p>${done?'El coche y las monedas ya son tuyos.':first?'Termina las tres carreras en cualquier posición.':vm.number===2?'Una completada. Termina dos más para conseguir el pack.':'Cruza la meta en cualquier posición y el pack es tuyo.'}</p>
+      ${vm.message?`<p role="status">${escape(vm.message)}</p>`:''}
+      <button type="button" data-welcome="${done?'reveal':'play'}" class="primary-button rw-go"${vm.ready?'':' disabled'}>${done?'Ver mi coche':first?'Empezar tutorial':'Correr'}</button>
+      ${done?'<button type="button" data-welcome="play" class="rw-secondary"'+(vm.ready?'':' disabled')+'>Entrar al juego</button>':''}
+    </div></section>`;
+}
+const foundersImage=new URL('./founders-meta.webp',import.meta.url).href;
 export function renderRallyWelcome(vm){
+  if(vm.founders)return foundersIntro(vm);
   const {step,trackId,ready,canLeave,paid,qualified,challengeDone}=vm;
   const credits=count(vm.credits),cards=count(vm.cards),place=count(vm.place),entry=count(vm.entry??300);
   const challenge=()=>action('challenge',`<img src="${renderCar('woking')}" alt="">Duelo · Woking F1 prestado`);

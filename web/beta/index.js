@@ -250,7 +250,7 @@ function account(register=false,copyGuest=false,email=''){
       <label>Correo<input type="email" name="email" autocomplete="username" required></label>
       ${register?'':'<label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>'}`;
     if(register){
-      form.prepend(element('p','Por unirte a la alfa recibirás The Founders Edition cuando esté disponible.'));
+      form.prepend(element('p','Completa las tres carreras de bienvenida para recibir el Founders Pack.'));
       secretFields(form);
     }
     form.insertAdjacentHTML('beforeend',`
@@ -330,7 +330,7 @@ function welcome(hub,step){
   localStorage.setItem('prl.beta.invited','1');
   const d=modal('Pilotos fundadores');
   d.classList.add('beta-founders');
-  d.append(element('p','Guarda tu primer coche y sigue jugando en cualquier dispositivo. Por unirte a la alfa recibirás The Founders Edition cuando esté disponible.'));
+  d.append(element('p','Guarda tu primer coche y sigue jugando en cualquier dispositivo.'));
   button(d,'Crear cuenta y guardar',()=>{d.close();account(true,true);});
   button(d,'Seguir como invitado',()=>d.close());
 }
@@ -353,6 +353,7 @@ async function landing(loginEmail){
   await new Promise(resolve=>{
     button(controls,localStorage.getItem(profileKey)?'Continuar':'Jugar',()=>{
       hidden.forEach(el=>el.inert=false);
+      if(window.prlBeta)window.prlBeta.startTutorial=true;
       stopDemo();
       panel.remove();
       resolve();

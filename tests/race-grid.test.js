@@ -1,3 +1,4 @@
+import {legacyWelcome} from '../docs/economy/legacy-welcome.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,duelTrack,raceSeed} from '../src/league.js';
@@ -41,7 +42,7 @@ test('a paid duel keeps its actual rival, slot, colour and car from the free pre
 
 test('both loan choices and both qualifying results show the same field before and after accepting',()=>{
   for(const [car,place] of [['fairwind',1],['borough',2]]){
-    const l=new League(store(),{welcome:true});
+    const l=legacyWelcome(store(),{welcome:true});
     welcomeAction(l,car);
     const before=structuredClone(l.state);
     const round=welcomeField(l,'duel');
@@ -78,7 +79,7 @@ test('the regulation, loan, fitted parts and stock rematch determine points on t
 });
 
 test('a pilot brings their league to the grid independently of XP and the event',()=>{
-  const l=new League(store(),{welcome:true});
+  const l=legacyWelcome(store(),{welcome:true});
   welcomeAction(l,'fairwind');
   const round=welcomeField(l,'duel'),prepared=prepareWelcome(round);
   const grid=patch=>gridPilots(prepared,{...l.state,...patch},round);
