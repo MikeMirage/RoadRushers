@@ -108,3 +108,7 @@ dialog.dw{width:min(94vw,440px);max-width:100%;max-height:92dvh;background:#0b15
 .dw-garage strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .dw-garage small{color:#7ee4ff;font-size:10px}
 .dw-garage:active{transform:scale(.98)}
+.dw .dw-stats[hidden]{display:none}
+.dw-ranked .dw-hero p,.dw .dw-hero p{display:block;font-size:13px;line-height:1.2}
+.dw-rules{margin-top:8px;font-size:14px}
+.dw-rules summary{cursor:pointer;padding:12px 0;color:var(--ice);font-weight:700}
