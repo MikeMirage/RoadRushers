@@ -26,6 +26,7 @@ export async function launchWeb(demo,recovery){
     window.prlDemo.canStart=canStart;
     return installLoading();
   }
+  if(!recovery&&new URLSearchParams(location.search).get("abrir")==="developer")return installLoading();
   const alpha=await import('./beta/index.js');
   await alpha.prepare(recovery);
   installLoading();

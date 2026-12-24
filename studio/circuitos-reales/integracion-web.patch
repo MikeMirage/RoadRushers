@@ -148,20 +148,13 @@ index 6489410..2f43d63 100644
 +import {raceCircuit} from './pro-circuit.js';
  import {brasilPracticeSection,brasilWeather} from './brasil-stage.js';
  import {fujiPracticeSection} from './fuji-stage.js';
-@@ -7,5 +8,5 @@ import {clubEntryStep,inviteTeam} from './team-debut.js';
- import './driver-showcase.js';
- import './crest-3d.js';
--import {scoreLabel} from './car-progression.js';
-+import {scoreLabel,loadout} from './car-progression.js';
- import {gridPilots,rivalLevel} from './race-grid.js';
- import {gridBanners} from './grid-banners.js';
 @@ -72,4 +73,6 @@ import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
  import { winterPracticeSection } from './winter-pass.js';
  import {prepareRivalDetail} from './rival-detail.js';
 +import {bindPitButton} from './pro-hud.js';
 +import {requestPit} from './pro-course.js';
  import {forestStudies,playerCourses} from './course-roster.js';
- import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop} from './developer.js';
+ import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle,developerGrid} from './developer.js';
 @@ -727,6 +730,11 @@ const demoLap=linkedPractice&&linkedGhost&&linkedTrack==='world-sahara'&&launchP
  if(demoLap)playgroundOptions.vehicleId='coda';
  const linkedQualifying=launchParams.get('play')==='qualifying';
@@ -195,16 +188,6 @@ index 6489410..2f43d63 100644
 +}
  if(!directPractice&&!linkedRace&&!playerCourses().some(t=>t.id===playgroundOptions.trackId)){
    Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
-@@ -1672,4 +1689,9 @@ async function launchPlayground(startNow=true,trial=null){
-       world.vehicleDirty=true;
-       Object.assign(settings,trial.settings);
-+      if(!trial.freePractice&&settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
-+        const id=settings.vehicle.id,profile=devWorkshop.state;
-+        const parts=loadout(profile,id).map(part=>part.grade);
-+        settings.vehicle=upgradedVehicle(settings.vehicle,profile.levels[id]??1,5,parts,resolveWorkshopKit(id));
-+      }
-       makeSession(true,trial.sector);
-       if(foregroundLaunch.mayStart(launchTicket))start();
 @@ -1882,4 +1904,9 @@ function updateOptions() {
        'Marca un tiempo en la primera vuelta. Desde la segunda correrás contra tu fantasma.';
    }

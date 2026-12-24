@@ -511,7 +511,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     if(!restore){menuScroll=0;returnCard=null;}
     const {model}=catalogSlot(id),kit=resolveWorkshopKit(id);
     const build=loadout(league.state,id);
-    const cards=area===0&&!developer?parts.map(({key,name,tone,names},i)=>
+    const cards=area===0?parts.map(({key,name,tone,names},i)=>
       `<button type="button" data-component="${key}" style="--tone:${tone}">
         <span class="bay-art">${mechanicalArt(key,3)}</span><span>${name}</span>
         <small>${build[i].grade?names[build[i].grade]:i===goal.n-1&&goal.actionable?partState('upgrade')+names[1]:'Serie'}</small>
