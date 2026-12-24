@@ -401,17 +401,50 @@ function licenseView(league){
     ${bar('Progreso de licencia',progress,100)}${action}</div>`;
 }
 
-const deliveryButton=s=>s.welcome&&s.owned.includes(s.welcome.starter)?
-  btn('Revive la entrega','data-replay-starter aria-haspopup="dialog"',false,'camera'):'';
+function pilotSummary(s){
+  const {races=0,wins=0,podiums=0,laps=0}=s.stats;
+  const rate=races?Math.round(wins*100/races):0;
+  const tracks=Object.values(s.records||{}).filter(time=>time>0).length;
+  return `<section class="pilot-record" aria-label="Resumen deportivo">
+    <div class="pilot-results">
+      <span><b>${cr(races)}</b>Carreras</span>
+      <span><b>${cr(wins)}</b>Victorias</span>
+      <span><b>${cr(podiums)}</b>Podios</span>
+    </div>
+    <div class="pilot-win-rate">Porcentaje de victorias <b>${races?rate+' %':'—'}</b>
+      <progress aria-label="Porcentaje de victorias" value="${rate}" max="100"></progress>
+    </div>
+    <dl>
+      <div><dt>Vueltas</dt><dd>${cr(laps)}</dd></div>
+      <div><dt>Circuitos con marca</dt><dd>${tracks}</dd></div>
+      <div><dt>Coches</dt><dd>${s.owned.length}</dd></div>
+      <div><dt>Saldo</dt><dd>${cr(s.credits)} CR</dd></div>
+    </dl>
+  </section>`;
+}
 const resetButton=()=>btn('Reiniciar progreso','data-reset-progress aria-haspopup="dialog"',false,'arrow-clockwise');
 export function progressPrompt(s,confirm){
   const cars=s.owned.length,races=s.stats.races;
   const stats=`<div class="reset-totals"><span><b>${cars}</b>${cars===1?'coche':'coches'}</span>
     <span><b>${races}</b>${races===1?'carrera':'carreras'}</span><span><b>${cr(s.credits)}</b>CR</span></div>`;
-  if(!confirm)return `<span class="pilot-kicker">Perfil de piloto</span><h2 id="pilot-title">${esc(s.name)}</h2>
-    ${stats}<div class="reset-actions">${deliveryButton(s)}${resetButton()}</div>`;
-  return `<span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
-    <h2 id="pilot-title">¿Reiniciar progreso?</h2>${stats}
+  if(!confirm){
+    const {rank,next,progress}=driverRank(s.xp||0);
+    return `<header class="pilot-licence-strip">
+      <span class="pilot-kicker">Perfil de piloto</span>
+      <h2 id="pilot-title">${esc(s.name)}</h2>
+      <div class="pilot-grade">${rankIcon(rank)}<div>
+        <b>${rank.title}</b><span>${cr(s.xp)}${next?' / '+cr(next.xp):''} XP</span>
+        <progress value="${progress}" max="100" aria-label="Progreso de licencia"></progress>
+      </div></div>
+    </header>${pilotSummary(s)}
+    <div class="reset-actions">
+      ${resetButton()}
+    </div>`;
+  }
+  return `<header class="pilot-licence-strip is-reset">
+      <span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
+      <h2 id="pilot-title">¿Reiniciar progreso?</h2>
+    </header>${stats}
     <div id="reset-description">
       <p>Volverás a elegir coche en el primer duelo. Se borrarán de este dispositivo tus coches, mejoras, cartas, monedas, ligas, pase, marcas y fantasmas.</p>
       <p>Conservarás tu nombre, equipo, ajustes, circuitos creados y perfil en línea.</p>
@@ -440,9 +473,8 @@ function profile(league) {
     </form>
     ${rankCard(s)}
     ${teamPicker()}
-    <div class="pit-stakes">${pair('Carreras',s.stats.races)}${pair('Victorias',s.stats.wins)}${pair('Experiencia',s.xp+' XP')}</div>
+    ${pilotSummary(s)}
     ${s.firstWeek?.best?`<div class="pit-stakes">${pair('NOVA.7 · '+(s.firstWeek.gold?'Oro':'Plata'),lapLabel(s.firstWeek.best))}${s.run?'':btn('Revancha','data-week-action="final"',false,'flag-checkered')}</div>`:''}
-    ${deliveryButton(s)}
     <details class="pit-settings-sheet"><summary>Preferencias y datos</summary>
     ${league.storage?.testMode?'<p>Sal del perfil de prueba para reiniciar tu partida.</p>':league.saved&&!league.readOnly?resetButton():''}
 
