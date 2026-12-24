@@ -25,9 +25,12 @@ test('fresh home contains one mission, reset-free day stamps and no long option 
  const home=renderDriverHome(l,{});
  assert.equal((home.match(/data-pilot-go/g)||[]).length,1);
  assert.doesNotMatch(home,/data-league-launch|<details|data-pit-filter/);
- assert.ok(home.includes('Tu primera vuelta')&&home.includes('Amplía tu garaje'));
+ assert.match(home,/Tu primera vuelta/);
+ assert.doesNotMatch(home,/Amplía tu garaje|pilot-next|license-link|pad-links|week-route/);
+ const progress=renderLeague({league:l,page:'profile'});
+ assert.match(progress,/Amplía tu garaje/);
  assert.match(home,/data-featured-car="coda"[^>]*workshop-thumbs\/raptor-0\.webp/);
- assert.match(home,/data-league-thumbnail="borough"[^>]*borough-0-meta\.webp/);
+ assert.match(progress,/data-league-thumbnail="borough"[^>]*borough-0-meta\.webp/);
  assert.match(dailyContents(l),/Recoger 60 CR/);
  assert.equal(before,JSON.stringify(l.state));
 });
@@ -144,7 +147,7 @@ test('the license screen leaves mission choices and rewards to Carrera',()=>{
  const league=fresh();
  const route=()=>renderLeague({league,page:'license'});
  assert.match(route(),/Estás aquí[\s\S]*Aficionado 1/);
- assert.match(renderDriverHome(league,{}),/data-league-page="license"/);
+ assert.match(renderLeague({league,page:'profile'}),/data-league-page="license"/);
  for(let i=0;i<3;i++)finish(league,quick(league),4);
  assert.match(route(),/Estás aquí[\s\S]*Aficionado 2/);
  fundDeck(league);assert.equal(mission(league).kind,'unlock');

@@ -242,15 +242,22 @@ export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',
     </section>
     <aside class="pilot-follow">
       ${careerFeed(league)}
-      ${renderWeekRoute(m.week)}
-      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">'+(s.welcome.paid?'Retomar Club Open · '+esc(s.welcome.step.at(-1))+'/3 · Pagado':'Volver al Club Open de rally')+'</button></nav>':''}
-      ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
-      <button type="button" class="license-link" data-league-page="license">Licencia de piloto ${clubIcon('caret-right')}</button>
-      <nav class="pad-links" aria-label="Más pruebas"><button data-league-page="home">Duelos</button><button data-league-page="chrono">Cronos</button><button data-league-quick>Carrera gratis</button></nav>
       ${['duel','quick'].includes(m.kind)&&starterMotor(league)?`<details class="pilot-options motor-options"><summary>Mejorar motor</summary>${motorCard(league)}</details>`:''}
       ${flat?'<small class="pilot-hint">Vista 2D</small>':''}
     </aside></div>
   </section>`;
+}
+
+export function profileProgress(league){
+  const m=driverPlan(league,{}),s=league.state;
+  return `<details class="pit-settings-sheet"><summary>Progreso y pruebas</summary>
+    <div class="pilot-follow">
+      ${renderWeekRoute(m.week)}
+      ${s.welcome?.parked&&!s.run?'<nav class="pad-links" aria-label="Invitación de rally"><button type="button" data-welcome="resume">'+(s.welcome.paid?'Retomar Club Open · '+esc(s.welcome.step.at(-1))+'/3 · Pagado':'Volver al Club Open de rally')+'</button></nav>':''}
+      ${m.week?.step===2&&m.target&&m.kind!=='unlock'?'':milestone(league,m)}
+      <nav class="pad-links" aria-label="Más pruebas"><button data-league-page="home">Duelos</button><button data-league-page="chrono">Cronos</button><button data-league-quick>Carrera gratis</button></nav>
+    </div>
+  </details>`;
 }
 
 export function dailyContents(league){
