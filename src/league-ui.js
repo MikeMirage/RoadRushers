@@ -317,10 +317,13 @@ const shelfLivery=`<svg class="pit-livery" aria-hidden="true" viewBox="0 0 400 6
 </svg>`;
 
 function garageGroup({name,cars},league,favorites,folds,points){
-  // Favorites still count toward their original category totals.
   const groupId=name.replaceAll(' ','-');
-  const members=garageClasses.includes(name)?VEHICLES.filter(v=>garageClass(v)===name):null;
-  const total=members?`${cars.length} <i>/ ${members.length}</i>`:cars.length;
+  const owned=name==='Mis coches';
+  const categories=owned?garageClasses.filter(type=>cars.some(v=>garageClass(v)===type)):[];
+  const filters=categories.length>1?`<div class="pit-types" role="group" aria-label="Tipo de coche">
+    ${['',...categories].map(type=>`<button type="button" data-pit-type="${type}" aria-pressed="${!type}">${garageClassLabel(type)||'Todos'}</button>`).join('')}
+  </div>`:'';
+  const total=cars.length;
   const closed=folds.has(name);
   return `<section class="pit-group" data-pit-group="${name}">
     <h2 class="pit-group-title"><button type="button" class="pit-fold" data-pit-fold="${name}" aria-expanded="${!closed}" aria-controls="garage-${groupId}">
@@ -328,7 +331,7 @@ function garageGroup({name,cars},league,favorites,folds,points){
       <span class="pit-total">${total}</span>
       ${clubIcon('caret-right')}
     </button></h2>
-    <div class="pit-grid" id="garage-${groupId}"${closed?' hidden':''}>${cars.map((v,i)=>`<div class="pit-entry">
+    <div class="pit-grid" id="garage-${groupId}"${closed?' hidden':''}>${filters}${cars.map((v,i)=>`<div class="pit-entry"${owned?' data-body-type="'+garageClass(v)+'"':''}>
       ${vehicleCard(v,league,i,points.get(v))}
       <button type="button" class="pit-star" aria-label="Favorito · ${esc(v.name)}" aria-pressed="${favorites.has(v.id)}" data-pit-favorite="${v.id}">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.06 6.52 7.17.97-5.25 5.05L18.3 22 12 18.44 5.7 22l1.32-7.46L1.77 9.5l7.17-.97Z"/></svg>
@@ -340,13 +343,13 @@ function garage(league,favorites,folds) {
   const points=new Map(VEHICLES.map(v=>[v,garageScore(league.state,v)]));
   const s=league.state;
   const visible=VEHICLES.filter(v=>league.owns(v.id)||s.cards[v.id]>0);
-  const groups=garageSections(visible.filter(v=>league.owns(v.id)),league,new Set(),{score:v=>points.get(v)});
+  const groups=garageSections(visible.filter(v=>league.owns(v.id)),league,new Set(),{ownedFirst:true,score:v=>points.get(v)});
   const progress=v=>s.cards[v.id]/acquisition(v.id).cards;
   const sections=[
     {name:'Favoritos',cars:visible.filter(v=>favorites.has(v.id))},
+    ...groups,
     {name:'Listos para adquirir',cars:visible.filter(v=>carStatus(s,v.id)==='ready').sort((a,b)=>acquisition(a.id).cr-acquisition(b.id).cr)},
-    {name:'En descubrimiento',cars:visible.filter(v=>carStatus(s,v.id)==='discovered').sort((a,b)=>progress(b)-progress(a))},
-    ...groups
+    {name:'En descubrimiento',cars:visible.filter(v=>carStatus(s,v.id)==='discovered').sort((a,b)=>progress(b)-progress(a))}
   ].filter(group=>group.cars.length);
   const extras=Object.keys(packExtras).filter(k=>s.packItems?.[k]===true);
   return `<div class="pit-heading"><h1>Garaje</h1>

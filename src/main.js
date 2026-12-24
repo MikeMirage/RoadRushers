@@ -176,6 +176,12 @@ try {
 if(testingWithAI){storage=testSessionStorage(storage);const badge=document.createElement('div');badge.id='test-pilot-status';badge.textContent='PRUEBA IA · SIN GUARDAR';badge.setAttribute('role','status');document.body.append(badge);}
 import {garageClass,garageFavorites,garageFolds} from './garage-order.js';
 const garageView=garageFolds(storage);
+function filterOwned(grid,type){
+  for(const button of grid.querySelectorAll('[data-pit-type]'))
+    button.setAttribute('aria-pressed',String(button.dataset.pitType===type));
+  for(const entry of grid.querySelectorAll('[data-body-type]'))
+    entry.hidden=!!type&&entry.dataset.bodyType!==type;
+}
 const favorites=garageFavorites(storage);
 const playgroundOptions=loadPlayground(storage);
 let paintId=loadPaint(storage),paintSaved=true,restorePaint=null,updateDrivingLine=null,comparison=null;
@@ -2944,6 +2950,11 @@ function setupInput(){
     if(journeyDestination){navigateJourney(journeyDestination==='tracks'&&e.target.closest('[data-journey-navigation]')?'trials':journeyDestination,e.target.closest('[data-journey-nav]'));return;}
     const timeAttackLaunch=e.target.closest('[data-time-attack-launch]')?.dataset.timeAttackLaunch;
     if(timeAttackLaunch){if(state==='hub'&&leaguePage==='time-attack')void launchTimeAttack(timeAttackLaunch);return;}
+    const typeButton=e.target.closest('[data-pit-type]');
+    if(typeButton){
+      filterOwned(typeButton.closest('.pit-grid'),typeButton.dataset.pitType);
+      return;
+    }
     const fold=e.target.closest('[data-pit-fold]');
     if(fold){
       const closed=fold.getAttribute('aria-expanded')==='true';
@@ -2956,10 +2967,12 @@ function setupInput(){
     if(star){
       const id=star.dataset.pitFavorite,hub=$('playground-hub');
       const grid=star.closest('.pit-grid').id;
+      const active=hub.querySelector('[data-pit-type][aria-pressed=true]')?.dataset.pitType;
       const top=star.getBoundingClientRect().top,pos=hub.scrollTop;
       const persisted=favorites.toggle(id);
       if(favorites.saved.has(id))garageView.set('Favoritos',false);
       refreshPlayground();
+      if(active)filterOwned($('garage-Mis-coches'),active);
       // Updating a star is not a new page entrance.
       hub.querySelector('.pit-garage').style.animation='none';
       const selector='[data-pit-favorite="'+id+'"]';
