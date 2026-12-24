@@ -88,8 +88,8 @@ test('GP practice, qualifying and the mixed contact grids keep the selected car 
 
 test('Étoile Express rejoin stays out of the way of cars passing at racing speed',()=>{
   const {settings:s}=developerRace('gp-pocket-etoile','bambino',7);
-  // From P2 we meet a rival skipping the first stop at the merge.
-  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,{...s.raceRules,startPosition:2});
+  // From P1 we meet a rival skipping the first stop at the merge.
+  const c=raceCircuit(s.track),race=new RaceSession(c,s.vehicle,{...s.raceRules,startPosition:1});
   const car=race.player.drive,driver=new TestPilot(c);
   assert.equal(car.proEngine.powertrain.top,307);
   assert.equal(car.vehicle.model,'julia');

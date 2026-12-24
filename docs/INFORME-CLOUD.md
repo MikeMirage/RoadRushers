@@ -155,3 +155,9 @@ La ruta guiada, los límites del progreso temporal y el acceso del equipo a la e
 ## Reto mundial · rama local de la alfa
 
 [Diseño, fuentes y límites](competitivo/README.md). Acceso en Carrera o con `?abrir=mundial`. Depende de la migración `20261223225721_daily_world.sql` y de los perfiles de la beta. Mientras no haya servidor operativo, la práctica permanece separada. No activar premios ni presentar los tiempos como homologados. La geolocalización fina es un piloto interno y requiere revisión antes de abrirla al público.
+
+### Garaje y rendimiento en la web
+
+En Garaje, los favoritos son accesos directos. Mis coches reúne todos los vehículos propios y muestra filtros cuando hay varias categorías. Siguen Listos para adquirir y En descubrimiento.
+
+En la edición web de Pages, las carreras con ficha de motor usan el mismo cálculo de fuerza y resistencia en tramos, circuitos compactos y Pro. La referencia de velocidad depende del modelo y la preparación. El ritmo ya no reduce la punta. Se mantienen los efectos de adherencia, frenada, pendiente, salida de pista, daños y la seguridad del carril de boxes. No se modifican las pruebas históricas de contrarreloj sin ficha. Para reproducir la configuración web en local usar vite.pages.config.js o el cargador pruebas-web.mjs. El banco compacto de referencia usa su calibración anterior.
