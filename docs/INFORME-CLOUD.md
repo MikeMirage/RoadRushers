@@ -146,3 +146,7 @@ El rig compartido de `src/rally-fans.js` anima aplausos, brazos y zancada en el 
 `src/roadside-kit.js` contiene los módulos de escena. `dressRoadside` en `src/rally-camp.js` selecciona emplazamientos y agrupa por sectores de 48 m. Sáhara tiene juncos, dromedarios decorativos y tiendas plegables. Noruega incorpora motos de nieve y público abrigado. Ambos y Reunión tienen puestos con marcas ficticias y vallas. Los golpes se resuelven en `RallyInteraction` como efectos visuales que duran hasta el reinicio. No alteran los tiempos ni la conducción. El agua del oasis se limita al plano físico y el terreno aporta la franja de arena húmeda.
 
 Prueba reproducible con `node --test tests/roadside-kit.test.js tests/rally-event.test.js tests/rally-interaction.test.js`. Revisar en dispositivo los FPS y las sombras de las extremidades. Los paseantes siguen trayectos cortos y los dromedarios son estáticos.
+
+## Demo web del Silver
+
+La ruta guiada, los límites del progreso temporal y el acceso del equipo a la encuesta se describen en [Demo Silver](DEMO-SILVER.md).

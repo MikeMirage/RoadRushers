@@ -231,6 +231,8 @@ function studio(view,vehicle,host,unlock){
 }
 
 export async function presentCar({stage,vehicle,receipt,view,audio,reduced,priorScore}){
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  reduced ||= motion.matches||document.body.dataset.clubMotion==='off';
   const unlock=Boolean(receipt.gift),name=modelName(vehicle.id);
   const part=parts[receipt.level-2];
   const specs=vehicle.stats.map((stat,i)=>`<div><b>${stat.toFixed(1).replace('.',',')}</b>${['Velocidad','Control','Derrape'][i]}</div>`).join('');
@@ -258,7 +260,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
   const effects=cue(packSound,audio);
   const sound=name=>cue(effects,name);
   const celebration=reduced?null:cue(prepareCelebration,audio,unlock);
-  let world,frame,stopEngine,final=false,accepted=false;
+  let world,frame,onMotion,stopEngine,final=false,accepted=false;
   try{
     if(!stage.open)stage.showModal();
     if(view?.renderer){
@@ -294,7 +296,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
           if(!reduced&&world)sound('skip');
           stage.classList.add('settled');
           fireworksFrame(4);
-          world?.draw(13);
+          try{world?.draw(13);}catch(error){console.warn('Plano final',error);}
           ready();
         }
       }
@@ -308,7 +310,7 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
           if(t>=wide){
             finish(false);
             fireworksFrame(t-wide);
-            if(t>=wide+.85&&accept.hidden)ready();
+            if(t>=wide+.50&&accept.hidden)ready();
           }else if(unlock&&beats[cut]&&t>=beats[cut][0]){
             sound(beats[cut++][1]);
           }
@@ -320,7 +322,16 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
           finish(true);
         }
       }
-      skip.onclick=()=>finish(true);
+      onMotion=()=>{
+        if(motion.matches&&!stage.classList.contains('settled')){
+          reduced=true;
+          stage.classList.add('still');
+          finish(true);
+        }
+      };
+      motion.addEventListener('change',onMotion);
+      stage.onclose=resolve;
+      skip.onclick=()=>{if(!skip.hidden)finish(true);};
       accept.onclick=()=>{accepted=true;resolve();};
       stage.oncancel=e=>{e.preventDefault();if(final)resolve();else finish(true);};
       stage.classList.add('rolling');
@@ -334,6 +345,9 @@ export async function presentCar({stage,vehicle,receipt,view,audio,reduced,prior
       frame=requestAnimationFrame(tick);
     });
   }finally{
+    if(onMotion)motion.removeEventListener('change',onMotion);
+    stage.onclose=stage.oncancel=null;
+    skip.onclick=accept.onclick=null;
     cancelAnimationFrame(frame);cue(stopEngine);sound(accepted?'close':'skip');
     if(!accepted)cue(celebration?.cancel);
     world?.dispose();stage.close();stage.remove();
