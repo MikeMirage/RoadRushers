@@ -72,7 +72,7 @@ import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import { winterPracticeSection } from './winter-pass.js';
 import {prepareRivalDetail} from './rival-detail.js';
 import {forestStudies,playerCourses} from './course-roster.js';
-import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle} from './developer.js';
+import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle,developerGrid} from './developer.js';
 import './developer.css';
 import {RallyFilm} from './rally-film.js';
 import './rally-film.css';
@@ -1361,6 +1361,7 @@ function openDriverProfile(editTeam=false){
   profile.focus({preventScroll:true});
   if(editTeam)profile.querySelector('prl-teams details').open=true;
 }
+let developerDifficulty='expert';
 let devWorkshop=developerProfile,devScroll=0;
 function openDeveloperCollection(){
   const menu=$('playground-hub').querySelector('.dev-menu');
@@ -1409,7 +1410,7 @@ function refreshPlayground(){
     const passOffset=hub.querySelector('.pass-road')?.scrollTop;
     const dev=journeyView==='developer',pad=dev||['free','daily','pass','store'].includes(journeyView);
     hub.innerHTML=dev?`<section id="playground-form" class="journey-home" data-journey-content data-journey-view="developer">
-      ${driverHeader(league)}${import.meta.env.DEV||import.meta.env.PRL_LAB?'<button type="button" class="pit-free" data-lab>Economy Lab · D+ v0.1 Alpha ↗</button>':''}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry,devStudies)}</section>`
+      ${driverHeader(league)}${import.meta.env.DEV||import.meta.env.PRL_LAB?'<button type="button" class="pit-free" data-lab>Economy Lab · D+ v0.1 Alpha ↗</button>':''}${developerMenu(league,favorites.saved,developerCar||playgroundOptions.vehicleId,!!testSession&&!testingWithAI,developerBack,developerField,telemetry,devStudies,developerDifficulty)}</section>`
       :journeyView==='free'?renderPractice(league,freeMenu,ready,practiceTimes)
       :pad?paddock(league,journeyView,workshopCar())
       :renderDriverHome(league,journey,{ready,touchMode:preferences.touchMode,flat:world?.flat});
@@ -2867,6 +2868,8 @@ function setupInput(){
         developerPractice(id,route.dataset.sector,developerCar,{...options,ghostMode:route.hasAttribute('data-dev-ghost')});
       if(!trial){toast('No se ha podido preparar el tramo.');return;}
       trial.settings.vehicle=developerVehicle(devWorkshop,trial.settings.vehicle);
+      developerDifficulty=$('dev-level').value;
+      developerGrid(trial.settings,developerDifficulty);
       const menu=route.closest('.dev-menu');
       menu.setAttribute('aria-busy','true');
       menu.querySelector('[role=status]').textContent='Preparando pista…';
@@ -3072,6 +3075,8 @@ function setupInput(){
     if(e.target===$('club-setup'))closeSetup();
   });
   $('playground-hub').addEventListener('change',async e=>{
+    if(e.target.id==='dev-level'){developerDifficulty=e.target.value;return;}
+    if(e.target.id==='dev-field'){developerField=Number(e.target.value);return;}
     if(e.target.hasAttribute('data-grid-tyres')){
       const picker=e.target,id=picker.dataset.gridTyres,setup=$('club-setup'),event=eventPreparation;
       if(!setupOpen||raceLaunching||economyBusy||id!==playgroundOptions.vehicleId||!setup.contains(picker))return;

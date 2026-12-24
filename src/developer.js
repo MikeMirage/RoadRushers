@@ -116,6 +116,13 @@ export function developerVehicle(league,vehicle){
   return upgradedVehicle(vehicle,league.state.levels[id],5,grades,resolveWorkshopKit(id));
 }
 
+// The Pro field competes with the player's exact build, including fitted grades.
+export function developerGrid(settings,difficulty){
+  if(settings.mode!=='race'||!['novice','club','expert'].includes(difficulty))return;
+  Object.assign(settings.raceRules,{difficulty,fieldLevels:'uniform'});
+  if(difficulty==='expert')settings.raceRules.vehiclePool=[settings.vehicle];
+}
+
 export function developerCarBar(id){
   const car=VEHICLES.find(v=>v.id===id)??VEHICLES[0];
   return `<div class="dev-car-bar">
@@ -149,7 +156,7 @@ export function developerCollection(league,favorites,selected){
   </section>`;
 }
 
-export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={}){
+export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,telemetry=false,studies={},difficulty='expert'){
   const raceButton=r=>`<div class="dev-grid"><button type="button" data-dev-race="${r.id}">${clubIcon('flag-checkered')} Carrera · ${r.track.pointToPoint?'Tramo completo':r.track.singleLap?'1 vuelta':'3 vueltas'} ${clubIcon('arrow-right')}</button>
     <button type="button" data-dev-race="${r.id}" data-qualify>${clubIcon('timer')} Clasificatoria · Cada ${START_INTERVAL} s</button>
     ${r.track.pointToPoint||r.track.singleLap?'':`<button type="button" data-dev-ghost="${r.id}">${clubIcon('timer')} VS Fantasma · ${GHOST_LAPS} vueltas</button>`}</div>`;
@@ -162,6 +169,9 @@ export function developerMenu(league,favorites,vehicleId,cheats,back,rivals=15,t
     </div>
     ${developerCarBar(vehicleId)}
     <div class="dev-choice"><label for="dev-field">Parrilla</label><select id="dev-field">${trialFields.map(n=>`<option value="${n}" ${n===rivals?'selected':''}>${n} IA · ${n+1} coches</option>`).join('')}</select></div>
+    <div class="dev-choice"><label for="dev-level">Pilotos IA</label><select id="dev-level">
+      ${[['expert','Pro · Mismo coche'],['club','Club'],['novice','Novato'],['mixed','Mixtos']].map(([id,label])=>`<option value="${id}" ${id===difficulty?'selected':''}>${label}</option>`).join('')}
+    </select></div>
     <button type="button" class="dev-profiler" role="switch" aria-checked="${telemetry}" id="dev-profiler">
       <svg width="32" height="23" viewBox="0 0 32 23" fill="none" aria-hidden="true"><path d="M1 14h6l4-11 5 17 5-12 4 6h6" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
       <span>Telemetría<small>FPS, carga de CPU y GPU en pista</small></span><i aria-hidden="true"></i>

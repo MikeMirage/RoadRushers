@@ -75,3 +75,21 @@ test('Developer is isolated even with a corrupt save and carries fitted grades t
   assert.ok(developerVehicle(sandbox,car).acceleration<max.acceleration);
   assert.equal(developerVehicle(developerWorkshop(),car).acceleration,max.acceleration);
 });
+
+test('Developer defaults to an all-Pro grid with identical equipment, preserving other presets',async()=>{
+  const {developerGrid}=await import('../src/developer.js');
+  const {gridLevels}=await import('../src/race-driver.js');
+  const {raceGridVehicles}=await import('../src/race.js');
+  const menu=developerMenu(developerWorkshop(),new Set(),'fairwind',true,'home');
+  assert.match(menu,/id="dev-level">\s*<option value="expert" selected>Pro/);
+  for(const qualifying of [false,true]){
+    const {settings}=developerRace('world-sahara','fairwind',15,qualifying);
+    const rules=settings.raceRules;
+    const before=JSON.stringify(rules);
+    developerGrid(settings,'mixed');
+    assert.equal(JSON.stringify(rules),before);
+    developerGrid(settings,'expert');
+    assert.deepEqual(gridLevels(15,rules.difficulty,rules.fieldLevels,()=>.5),Array(15).fill('expert'));
+    assert.ok(raceGridVehicles(settings.vehicle,rules).every(v=>v===settings.vehicle));
+  }
+});

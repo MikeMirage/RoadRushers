@@ -154,7 +154,7 @@ index 6489410..2f43d63 100644
 +import {bindPitButton} from './pro-hud.js';
 +import {requestPit} from './pro-course.js';
  import {forestStudies,playerCourses} from './course-roster.js';
- import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle} from './developer.js';
+ import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle,developerGrid} from './developer.js';
 @@ -727,6 +730,11 @@ const demoLap=linkedPractice&&linkedGhost&&linkedTrack==='world-sahara'&&launchP
  if(demoLap)playgroundOptions.vehicleId='coda';
  const linkedQualifying=launchParams.get('play')==='qualifying';
