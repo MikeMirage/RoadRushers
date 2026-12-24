@@ -51,3 +51,27 @@ test('Developer keeps rally races separate from practice, with one finish or thr
     assert.ok(menu.includes(`data-dev-race="${id}" data-qualify`));
   }
 });
+
+test('Developer is isolated even with a corrupt save and carries fitted grades to the grid',async t=>{
+  const {developerVehicle}=await import('../src/developer.js');
+  const {loadout}=await import('../src/car-progression.js');
+  const {useWorkshopStorage}=await import('../src/test-profile.js');
+  const sandbox=developerWorkshop({getItem(){throw Error('real profile');}});
+  useWorkshopStorage(sandbox.storage);
+  t.after(()=>useWorkshopStorage(null));
+  assert.equal(sandbox.storage.testMode,true);
+  assert.ok(sandbox.state.testAccess&&sandbox.state.claims.founders);
+  assert.ok(sandbox.state.testBalance!=null);
+  for(const car of VEHICLES){
+    assert.ok(sandbox.owns(car.id));
+    assert.deepEqual(loadout(sandbox.state,car.id).map(slot=>slot.grade),[3,3,3,3]);
+    const tuned=developerVehicle(sandbox,car);
+    assert.equal(tuned.economyLevel,5);
+    assert.ok(tuned.acceleration>car.acceleration);
+  }
+  const car=VEHICLES.find(v=>v.id==='fairwind');
+  const max=developerVehicle(sandbox,car);
+  await sandbox.fitComponent(car.id,0,0);
+  assert.ok(developerVehicle(sandbox,car).acceleration<max.acceleration);
+  assert.equal(developerVehicle(developerWorkshop(),car).acceleration,max.acceleration);
+});

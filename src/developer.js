@@ -13,7 +13,9 @@ import {workshopThumb} from './workshop-thumbs.js';
 import {League} from './league.js';
 import {testStorage} from './test-profile.js';
 import {applyCheat} from './cheats.js';
-import {carLevel,carTone,scoreLabel} from './car-progression.js';
+import {upgradedVehicle} from './economy-config.js';
+import {resolveWorkshopKit} from './workshop-vehicle.js';
+import {loadout,carLevel,carTone,scoreLabel} from './car-progression.js';
 
 import {VEHICLES} from './game-catalog.js';
 import {trialFields} from './race.js';
@@ -90,19 +92,28 @@ export function developerLink(){
 }
 
 // Copy on write, held only for this page. No cheat flag or real wallet writes.
-export function developerWorkshop(source){
+export function developerWorkshop(){
   const changes=new Map();
-  const storage=testStorage(source,{
+  const storage=testStorage(null,{
     getItem:key=>changes.get(key)??null,
     setItem:(key,value)=>changes.set(key,value)
   });
   const sandbox=new League(storage);
   sandbox.transaction(s=>{
-    applyCheat(s,'cars');
-    s.testAccess=true;
+    applyCheat(s,'all');
+    applyCheat(s,'funds');
+    applyCheat(s,'cards');
+    s.gems=10000;
+    s.claims.founders=true;
     s.packItems={};
   });
   return sandbox;
+}
+
+export function developerVehicle(league,vehicle){
+  const {id}=vehicle;
+  const grades=loadout(league.state,id).map(slot=>slot.grade);
+  return upgradedVehicle(vehicle,league.state.levels[id],5,grades,resolveWorkshopKit(id));
 }
 
 export function developerCarBar(id){
@@ -125,7 +136,7 @@ export function developerCollection(league,favorites,selected){
     ${sections.map(({name,cars})=>`<details open>
       <summary>${name}<small>${cars.length}</small>${clubIcon('caret-down')}</summary>
       <div class="pit-grid">${cars.map(v=>{
-        const level=carLevel({},v);
+        const level=carLevel(league.state,v,resolveWorkshopKit(v.id));
         return `<div class="dev-card" style="--car-tone:${carTone(level)}">
           <button type="button" data-dev-pick="${v.id}" aria-pressed="${v.id===selected}" aria-label="Elegir ${v.name}">
             <b class="car-rating" style="--band:${carTone(level)}">${scoreLabel(level)}</b>

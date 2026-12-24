@@ -72,7 +72,7 @@ import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
 import { winterPracticeSection } from './winter-pass.js';
 import {prepareRivalDetail} from './rival-detail.js';
 import {forestStudies,playerCourses} from './course-roster.js';
-import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop} from './developer.js';
+import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle} from './developer.js';
 import './developer.css';
 import {RallyFilm} from './rally-film.js';
 import './rally-film.css';
@@ -164,12 +164,15 @@ import './rally-welcome.css';
 import './grid-banners.css';
 import './career-menu.css';
 const tour=window.prlDemo;
+const launchParams=new URLSearchParams(location.search);
+const portalEntry=launchParams.get('abrir');
+const developerProfile=!tour&&!testingWithAI&&portalEntry==='developer'?developerWorkshop():null;
 let storage,testSession;
-try { storage=tour?.storage??localStorage; } catch { storage=null; }
+try { storage=developerProfile?.storage??tour?.storage??localStorage; } catch { storage=null; }
 try {
   if(!testingWithAI){
-    testSession=tour?.storage??sessionStorage;
-    storage=selectProfile(window.prlBeta?.store??storage,testSession);
+    testSession=developerProfile?.storage??tour?.storage??sessionStorage;
+    storage=selectProfile(developerProfile?.storage??window.prlBeta?.store??storage,testSession);
     if(storage?.testMode)document.body.dataset.testProfile='true';
   }
 }catch{testSession=null;}
@@ -189,10 +192,8 @@ let cameraChosen=false;
 try { cameraChosen=Boolean(JSON.parse(storage?.getItem(PLAYGROUND_KEY)||'null')?.options?.camera); } catch { /* Optional local preference. */ }
 if(!cameraChosen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)playgroundOptions.camera='chase-high';
 const tapSteering=new TapSteering();
-const launchParams=new URLSearchParams(location.search);
-const portalEntry=launchParams.get('abrir');
 const welcomeEntry=!tour&&!testingWithAI&&!storage?.testMode&&!launchParams.has('track')&&(!portalEntry||portalEntry==='inicio');
-const league=new League(storage,{legacyVehicle:playgroundOptions.vehicleId,welcome:welcomeEntry});
+const league=developerProfile??new League(storage,{legacyVehicle:playgroundOptions.vehicleId,welcome:welcomeEntry});
 if(window.prlBeta?.events)window.prlBeta.readPass=state=>seasonProgress(state,seasonDay(league));
 const showingWelcome=()=>welcomeEntry&&inWelcome(league.state);
 let welcomeMessage='';
@@ -1360,7 +1361,7 @@ function openDriverProfile(editTeam=false){
   profile.focus({preventScroll:true});
   if(editTeam)profile.querySelector('prl-teams details').open=true;
 }
-let devWorkshop,devScroll=0;
+let devWorkshop=developerProfile,devScroll=0;
 function openDeveloperCollection(){
   const menu=$('playground-hub').querySelector('.dev-menu');
   if(!menu||menu.hidden)return;
@@ -1388,7 +1389,7 @@ function closeDeveloperCollection(id){
 function refreshPlayground(){
   if(tour)return;
   const inDeveloper=leaguePage==='time-attack'&&journeyView==='developer';
-  if(inDeveloper)devWorkshop??=developerWorkshop(storage);
+  if(inDeveloper)devWorkshop??=developerWorkshop();
   useWorkshopStorage(inDeveloper?devWorkshop.storage:null);
   document.body.dataset.clubMotion=league.state.animations?'on':'off';
   competitionHubBinding?.();competitionHubBinding=null;
@@ -2775,6 +2776,7 @@ function setupInput(){
     if(button.dataset.cheat&&testAccess()&&state==='hub'&&testSession&&!testingWithAI){
       const action=button.dataset.cheat;
       try{
+        if(action==='leave'&&developerProfile){location.replace(location.pathname);return;}
         if(action==='leave'){endTest(testSession);location.reload();return;}
         if(!storage?.testMode){
           const copy=JSON.parse(JSON.stringify(league.state));
@@ -2864,6 +2866,7 @@ function setupInput(){
       const trial=route.dataset.devRace?developerRace(id,developerCar,developerField,route.hasAttribute('data-qualify'),options):
         developerPractice(id,route.dataset.sector,developerCar,{...options,ghostMode:route.hasAttribute('data-dev-ghost')});
       if(!trial){toast('No se ha podido preparar el tramo.');return;}
+      trial.settings.vehicle=developerVehicle(devWorkshop,trial.settings.vehicle);
       const menu=route.closest('.dev-menu');
       menu.setAttribute('aria-busy','true');
       menu.querySelector('[role=status]').textContent='Preparando pista…';
