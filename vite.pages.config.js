@@ -6,6 +6,9 @@ import {compartirHTML} from './studio/qr/generar.mjs';
 import {VEHICLES} from './src/game-catalog.js';
 import {normalizePath} from 'vite';
 import {fuentesWeb} from './studio/circuitos-reales/fuentes-web.mjs';
+const shareFile='prl-circuit-24dec-v1.jpg';
+const shareImage='https://pocketracingleague.com/'+shareFile;
+const shareAlt='Pocket Racing League · Dos coches en miniatura recorren la pista roja y azul de PRL';
 const rollup = web.build.rollupOptions;
 const pro=new Map(Array.from(fuentesWeb(),([name,code])=>[normalizePath(name),code]));
 // Send just the live list of names to the GP picker, leaving Three.js for the race.
@@ -50,7 +53,6 @@ export default {
     name:'prl-compartir-qr',
     transformIndexHtml(html,ctx){
       if(ctx.path!=='/index.html')return html;
-      const image='https://mikemirage.github.io/RoadRushers/prl-share.jpg';
       return [
         {tag:'style',children:readFileSync(new URL('./web/loading.css',import.meta.url),'utf8')},
         {tag:'div',injectTo:'body-prepend',attrs:{id:'prl-boot',class:'prl-wait',role:'status'},
@@ -58,17 +60,19 @@ export default {
         ...Object.entries({
           'og:type':'website','og:title':'Pocket Racing League',
           'og:description':'Compite en duelos y copas, mejora tus coches y sube de rango.',
-          'og:image':image,'og:image:width':'1200','og:image:height':'630',
-          'og:image:alt':'Pocket Racing League · Badlands R y Evo Rally en pleno duelo'
+          'og:image':shareImage,'og:image:type':'image/jpeg','og:image:width':'1200','og:image:height':'630',
+          'og:image:alt':shareAlt
         }).map(([property,content])=>({tag:'meta',attrs:{property,content}})),
+        {tag:'meta',attrs:{name:'twitter:image',content:shareImage}},
+        {tag:'meta',attrs:{name:'twitter:image:alt',content:shareAlt}},
         {tag:'meta',attrs:{name:'twitter:card',content:'summary_large_image'}}
       ];
     },
     generateBundle(){
-      this.emitFile({type:'asset',fileName:'prl-share.jpg',
+      for(const fileName of [shareFile,'prl-share.jpg'])this.emitFile({type:'asset',fileName,
         source:readFileSync(new URL('./web/beta/prl-share.jpg',import.meta.url))});
       this.emitFile({type:'asset',fileName:'compartir/index.html',
-        source:compartirHTML().replace('<title>','<link rel="icon" href="../favicon.svg?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><title>')});
+        source:compartirHTML().replace('<title>','<meta property="og:image" content="'+shareImage+'"><meta property="og:image:alt" content="'+shareAlt+'"><title>').replace('<title>','<link rel="icon" href="../favicon.svg?v=2"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><title>')});
     }
   }],
   worker:{plugins:()=>[circuitos()]},
