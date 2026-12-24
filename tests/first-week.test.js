@@ -1,3 +1,4 @@
+import {legacyWelcome} from '../docs/economy/legacy-welcome.mjs';
 import {fundDeck} from './economy-fixtures.js';
 import {partOffer} from '../src/car-progression.js';
 import test from 'node:test';
@@ -26,7 +27,7 @@ function profile(starter='fairwind',open=true){
   // Keep the guided route deterministic. A random completed deck can take
   // precedence over the daily race and is exercised separately in rally-journey.
   const load=()=>{
-    const l=new League(store,{welcome:true,today:()=>day});
+    const l=legacyWelcome(store,{welcome:true,today:()=>day});
     l.random=()=>.5;
     return l;
   };

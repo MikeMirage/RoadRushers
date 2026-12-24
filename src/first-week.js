@@ -54,7 +54,7 @@ export function noteWeekRace(s,today,attempt,result){
   }
   // The extra distance belongs exclusively to the route. Never add these
   // finishes to card gates, passes, licences, the wallet or statistics.
-  if(s.cups.welcome?.completions&&w.days){
+  if((s.claims?.founders||s.cups.welcome?.completions)&&w.days){
     w.headStart=Math.max(w.headStart,stages[w.days-1][1]-collectionFinishes(s));
   }
   if(!attempt.loan&&w.testCar===attempt.vehicleId&&attempt.mode==='race')w.testCar=null;

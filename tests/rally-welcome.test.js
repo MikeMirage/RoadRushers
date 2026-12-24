@@ -1,3 +1,4 @@
+import {legacyWelcome} from '../docs/economy/legacy-welcome.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
@@ -20,7 +21,7 @@ function store(){
   const records=new Map();
   return {getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v)};
 }
-const fresh=(db=store())=>new League(db,{welcome:true});
+const fresh=(db=store())=>legacyWelcome(db,{welcome:true});
 function report(a,position=1,time=31){
   const racers=Array.from({length:a.count-1},(_,i)=>({id:'rival-'+i,isPlayer:false}));
   racers.splice(position-1,0,{id:'player',isPlayer:true});

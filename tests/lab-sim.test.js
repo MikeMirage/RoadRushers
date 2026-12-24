@@ -5,8 +5,7 @@ import {tuneOnce,tuneProgress} from '../src/lab-workshop.js';
 import {prices,dplusPrice} from '../src/dplus-catalog.js';
 import {VEHICLES} from '../src/game-catalog.js';
 import {League} from '../src/league.js';
-import {partOffer} from '../src/car-progression.js';
-import {welcomeCars,welcomeHeat} from '../src/rally-welcome.js';
+import {foundersPack} from '../src/rally-welcome.js';
 import {useWorkshopStorage} from '../src/test-profile.js';
 
 test('Lab reconciles the real welcome, wallet and garage for the same driver with and without PocketPass',t=>{
@@ -24,15 +23,13 @@ test('Lab reconciles the real welcome, wallet and garage for the same driver wit
   const opts={days:30,seed:421,pass};
   history.length=0;
   const run=simulate(0,opts);
-  assert.deepEqual(history.map(r=>r.step),['duel','grid','cup1','cup2','open1','open2','open3']);
-  const [duel,grid,,cup,open]=history;
+  assert.deepEqual(history.map(r=>r.step),['duel','grid','finale']);
+  const [duel,grid,finale]=history;
   assert.equal(duel.owned.length,0);
-  assert.equal(grid.owned.length,1);
-  const starter=grid.owned[0];
-  assert.ok(welcomeCars.includes(starter));
-  assert.equal(cup.credits-grid.credits,2*welcomeHeat.credits);
-  assert.equal(open.level,cup.level+1);
-  assert.equal(open.owned.length,1);
+  assert.equal(grid.owned.length,0);
+  assert.deepEqual(finale.owned,[foundersPack.car]);
+  assert.equal(finale.credits-grid.credits,foundersPack.credits);
+  assert.equal(finale.level,1);
   assert.deepEqual(simulate(0,opts),run);
   assert.equal(run.final.day,opts.days);
   assert.equal(run.final.passes>0,pass);
@@ -54,8 +51,7 @@ test('Lab reconciles the real welcome, wallet and garage for the same driver wit
    assert.equal(v.max,v.progress===1);
    return total+Math.round(v.progress*dplusPrice(v.id).up);
   },0);
-  const gift=partOffer({levels:{}},starter,0,1).cost;
-  assert.equal(value,run.final.tune+gift);
+  assert.equal(value,run.final.tune);
  }
 });
 

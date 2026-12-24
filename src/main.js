@@ -158,7 +158,7 @@ import {selectProfile,beginTest,endTest,useWorkshopStorage} from './test-profile
 import {applyCheat,renderCheats} from './cheats.js';
 import {LEAGUE_KEY as driverSaveKey} from './league.js';
 import {qualifyingTargets,inWelcome,welcomeAction,welcomeView,welcomeField,welcomeCars,welcomeRounds,prepareWelcome,presentWelcomeGift} from './rally-welcome.js';
-import {renderRallyWelcome,renderStarterGarage} from './rally-welcome-ui.js';
+import {renderRallyWelcome,renderStarterGarage,foundersProgress} from './rally-welcome-ui.js';
 import './rally-welcome.css';
 import './grid-banners.css';
 import './career-menu.css';
@@ -747,7 +747,7 @@ const defaultDriverCar=()=>league.state.owned[0]||league.state.welcome?.starter|
 if(!league.owns(playgroundOptions.vehicleId))playgroundOptions.vehicleId=defaultDriverCar();
 if(showingWelcome()){
   const round=welcomeRounds[league.state.welcome.step]||welcomeRounds.duel;
-  Object.assign(playgroundOptions,{trackId:round.trackId,vehicleId:league.state.welcome.starter,mode:'practice',carCategory:'same-model',width:'original'});
+  Object.assign(playgroundOptions,{trackId:round.trackId,vehicleId:welcomeView(league,true).carId,mode:'practice',carCategory:'same-model',width:'original'});
 }
 playgroundOptions.ownedVehicleIds=league.state.owned;
 const linkedTrack=tour?.stage.track??launchParams.get('track');
@@ -1219,6 +1219,11 @@ async function showStarterDelivery(replay=false){
     tour=shown&&!replay&&league.state.welcome?.step==='cup1';
   }catch(error){toast(error.message);}
   finally{economyBusy=false;}
+  if(state==='hub'&&!replay&&league.state.welcome?.version===3&&!showingWelcome()){
+    playgroundOptions.vehicleId=league.state.welcome.starter;
+    navigateJourney('career');
+    return;
+  }
   if(state!=='hub'||!showingWelcome())return;
   // Closing the tour is allowed while a slow device is loading the model.
   if(tour){
@@ -1245,7 +1250,7 @@ async function handleWelcome(action){
       await launchPlayground();
     }else{
       await league.execute(()=>welcomeAction(league,action));
-      if(welcomeCars.includes(action)||action==='home'||step==='done')playgroundOptions.vehicleId=league.state.welcome.starter;
+      if(welcomeCars.includes(action)||action==='home'||step==='done'||step==='gift')playgroundOptions.vehicleId=league.state.welcome.starter;
     }
   }catch(error){welcomeMessage=error.message;toast(error.message);}
   finally{
@@ -2092,7 +2097,7 @@ function toast(message,announce=true){if(announce)audio.ui('notify');$('toast').
 let lesson=null, lessonSeen=false,pausedGrid=null;
 const coach=document.createElement('section');
 coach.className='grid-coach';coach.hidden=true;
-coach.innerHTML=`<div role="status"><b></b><p></p></div>
+coach.innerHTML=`<div role="status"><b></b><p></p><small hidden></small></div>
   <button type="button">Omitir guía</button>`;
 document.body.append(coach);
 const skipLesson=coach.querySelector('button');
@@ -2130,7 +2135,11 @@ function teach(step){
   const brake=pad?'Frena con L2 o LT.':keyboard?'Pulsa ↓ o S para frenar.':analog?'Apoya dos dedos en la zona inferior para frenar.':'Toca los dos lados a la vez para frenar.';
   const [title,hint]=step==='turn'?['1 / 2 · El coche acelera solo',turn]:
     step==='brake'?['2 / 2 · ¡Buen giro!',brake]:['¡Freno dominado!','Suelta los controles para salir.'];
-  coach.querySelector('b').textContent=title;
+  const founders=league.state.welcome?.version===3&&leagueAttempt?.welcome==='duel';
+  const intro=coach.querySelector('small');
+  intro.hidden=!founders||step!=='turn';
+  if(!intro.hidden)intro.textContent='Carrera 1 de 3 · Completa las tres y recibe el Founders Pack';
+  coach.querySelector('b').textContent=founders?title.split(' · ').pop():title;
   coach.querySelector('p').textContent=hint;
 }
 function checkLesson(){
@@ -2268,6 +2277,7 @@ function showResultPanel(control){
 function nextRaceAction(receipt){
   if(leagueAttempt?.welcome){
     if(!receipt)return 'Volver a la salida';
+    if(receipt.foundersRace)return receipt.gift?'Abrir Founders Pack':'Siguiente carrera';
     const labels={grid:'Ver mi coche',cup2:'Ir al taller',qualify:'Ver parrilla',open3:'Ver premio'};
     return labels[receipt.welcome]||'Continuar';
   }
@@ -2313,6 +2323,8 @@ function paintResult(resetScroll=false){
   const retry=nextRaceAction(activeReport.leagueReceipt);
   if(compact){
     $('result-content').innerHTML=rallySummary(activeReport,retry,!film.reduced,!!film.paused);
+    const completed=activeReport.leagueReceipt?.foundersRace;
+    if(completed)$('result-content').querySelector('.finish-mark').insertAdjacentHTML('beforeend',foundersProgress(completed));
     return;
   }
   const scroll=$('result-content').scrollTop;
@@ -2323,7 +2335,8 @@ function paintResult(resetScroll=false){
     const r=activeReport.leagueReceipt,content=$('result-content');
     content.querySelector('[data-result=retry]').textContent=retry;
     if(r?.startPosition)content.querySelector('h2').textContent='Sales en P'+r.startPosition;
-    if(r&&(r.credits||r.xp||r.cards.length))content.querySelector('.report-summary').insertAdjacentHTML('beforebegin',renderReward(r));
+    if(r?.foundersRace)content.querySelector('.report-summary').insertAdjacentHTML('beforebegin',foundersProgress(r.foundersRace));
+    else if(r&&(r.credits||r.xp||r.cards.length))content.querySelector('.report-summary').insertAdjacentHTML('beforebegin',renderReward(r));
   }else if(activeReport.leagueReceipt){$('result-content').querySelector('.report-summary').insertAdjacentHTML('beforebegin',renderReward(activeReport.leagueReceipt));$('result-content').querySelector('[data-result=retry]').textContent=retry;
     if(activeReport.leagueReceipt.qualifying){$('result-content').querySelector('h2').textContent=activeReport.leagueReceipt.qualified?'Clasificatoria superada':'Objetivo no alcanzado';$('result-content').querySelector('.report-header .eyebrow').textContent='CLASIFICATORIA · '+settings.track.name;}
     else if(eventById(leagueAttempt?.eventId)?.kind==='challenge'){$('result-content').querySelector('h2').textContent=activeReport.leagueReceipt.medal?'Reto completado':'Objetivo no alcanzado';$('result-content').querySelector('.report-header .eyebrow').textContent='RETO · '+settings.track.name;}$('result-content').querySelector('[data-result=hub]').setAttribute('aria-label',league.state.run?'Salir a ligas':'Salir al menú');
@@ -3118,6 +3131,11 @@ async function init(){
     brandUI.setReady();globalThis.prlLoading?.ready();
     if(tour&&tour.canStart()&&state==='ready')start();
     lastFrame=performance.now();requestAnimationFrame(frame);
+    if(!tour&&window.prlBeta?.startTutorial&&showingWelcome()&&league.state.welcome.version===3&&league.state.welcome.step==='duel'){
+      window.prlBeta.startTutorial=false;
+      brandUI.dismiss();
+      await handleWelcome('play');
+    }
     const entry=portalEntry;
     const destinations={perfil:'profile',libre:'free',carrera:'career',garaje:'garage',pass:'pass',inicio:'career',diarias:'daily',tienda:'store',developer:'developer'};
     if(storage?.testMode&&testSession.getItem('prl.cheats.v1/open')){
