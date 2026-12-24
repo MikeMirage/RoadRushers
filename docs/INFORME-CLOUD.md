@@ -150,3 +150,8 @@ Prueba reproducible con `node --test tests/roadside-kit.test.js tests/rally-even
 ## Demo web del Silver
 
 La ruta guiada, los límites del progreso temporal y el acceso del equipo a la encuesta se describen en [Demo Silver](DEMO-SILVER.md).
+
+
+## Reto mundial · rama local de la alfa
+
+[Diseño, fuentes y límites](competitivo/README.md). Acceso en Carrera o con `?abrir=mundial`. Depende de la migración `20261223225721_daily_world.sql` y de los perfiles de la beta. Mientras no haya servidor operativo, la práctica permanece separada. No activar premios ni presentar los tiempos como homologados. La geolocalización fina es un piloto interno y requiere revisión antes de abrirla al público.

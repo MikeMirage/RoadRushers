@@ -126,7 +126,14 @@ export function shopShell(){
 
 import {showroomBadge,showroomMake} from './showroom-marques.js';
 import {garageSections} from './garage-order.js';
-export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false,guided=false}){
+// The loan is the catalogue car, with no reference to another saved build.
+export function dailyVehicle(league,vehicle){
+  if(!league.owns(vehicle.id))return vehicle;
+  const grades=loadout(league.state,vehicle.id).map(slot=>slot.grade);
+  return upgradedVehicle(vehicle,league.level(vehicle.id),5,grades,resolveWorkshopKit(vehicle.id));
+}
+
+export function createShop(host,garage,league,{done,progress,earn,saved,notify,audio,favorites,developer=false,guided=false,dailyPick=null}){
   const abort=new AbortController();
   const find=s=>host.querySelector(s),tray=find('.bay-tray');
   let id,vehicle,goal,mode='',category,base,tint,choices,order,step,busy=false;
@@ -229,7 +236,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     washComplete();
   }
   // Match the collection order and keep the camera framing when the tray resizes.
-  const roster=garageSections(garage.pageVehicles.filter(v=>developer||league.owns(v.id)||league.state.cards[v.id]>0),league,favorites,{ownedFirst:true}).flatMap(s=>s.cars);
+  const roster=garageSections(garage.pageVehicles.filter(v=>dailyPick||developer||league.owns(v.id)||league.state.cards[v.id]>0),league,favorites,{ownedFirst:true}).flatMap(s=>s.cars);
   const initialZoom=garage.camera?.zoom;
   const stage=find('#garage-stage');
   let cameraPart;
@@ -352,10 +359,10 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const meter=(name,label,value,max,from)=>`<span class="bay-gauge ${name}" ${from!=null&&value!==from?'data-changed':''}>
       ${label}${carMeter(name==='rating'?'Rendimiento':'Aura',value,max,from??0)}</span>`;
     const badge=developer?'Taller de pruebas':goal.owned?meter('rating',scoreLabel(level),level,scoreMax,prior?.level)+
-      meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):'Sin desbloquear';
+      meter('aura','Aura +'+bonus+' %',bonus,5,prior?.bonus):dailyPick?'Préstamo de serie':'Sin desbloquear';
     displayed={id,level,bonus};
     const spec=vehicle.powertrain;
-    const fitted=upgradedVehicle(vehicle,goal.n,5,loadout(league.state,id).map(slot=>slot.grade),kit);
+    const fitted=dailyPick&&!goal.owned?vehicle:upgradedVehicle(vehicle,goal.n,5,loadout(league.state,id).map(slot=>slot.grade),kit);
     const top=spec.top*(fitted.speed/vehicle.speed);
     // Same dry, straight-line launch curve used by the catalogue powertrain.
     const launch=spec.zeroTo100*vehicle.acceleration/fitted.acceleration*
@@ -382,10 +389,10 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const cards=roster.map(v=>{
       const g=carGoal(league,v.id);
       const level=garageScore(league.state,v);
-      return `<button type="button" style="--car-tone:${carTone(level)}" data-bay-car="${v.id}"${g.owned?'':' data-locked'} aria-pressed="${v.id===id}">
+      return `<button type="button" style="--car-tone:${carTone(level)}" data-bay-car="${v.id}"${g.owned||dailyPick?'':' data-locked'} aria-pressed="${v.id===id}">
         <img src="${g.owned?workshopThumb(v.id,'meta'):workshopLiveryThumb(v.model,0,'meta')}" alt="" loading="lazy">
-        <span>${g.owned?'':garageIcon('lock',12)+'<i class="sr-only">Bloqueado · </i>'}${esc(modelName(v.id))}</span>
-        <small>${scoreLabel(level)+(developer?'':' · '+garageIcon('card',14)+g.cards+(g.need&&g.missing?' / '+g.need:'')+'<i class="sr-only"> cartas</i>')}</small>
+        <span>${g.owned||dailyPick?'':garageIcon('lock',12)+'<i class="sr-only">Bloqueado · </i>'}${esc(modelName(v.id))}</span>
+        <small>${scoreLabel(level)+(dailyPick&&!g.owned?' · Prestado':developer?'':' · '+garageIcon('card',14)+g.cards+(g.need&&g.missing?' / '+g.need:'')+'<i class="sr-only"> cartas</i>')}</small>
       </button>`;
     });
     const unlock=goal.actionable?button('unlock','Adquirir '+partPrice(goal.need,goal.price,16),'bay-go')
@@ -394,7 +401,12 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const progress=`<div class="bay-unlock"><span>${garageIcon('card',16)} ${goal.cards} / ${goal.need}<span class="sr-only"> cartas</span></span>
       ${carMeter('Desbloqueo',goal.cards,goal.need)}<span>${gap>0?'Faltan '+gap+' CR':amount('coin',goal.price,16)}</span></div>`;
     const actions=goal.owned?button('upgrade','Mejoras'):unlock;
-    tray.innerHTML=strip(cards.join(''))+(goal.owned?'':progress)+`<div class="bay-actions">
+    if(dailyPick){
+      tray.innerHTML=strip(cards.join(''))+`<div class="bay-actions">
+        <button type="button" class="bay-back" data-shop="exit" aria-label="Cancelar y volver al reto">×</button>
+        ${goal.owned?actions:''}${button('daily',goal.owned?'Elegir coche':'Usar prestado','bay-go')}
+      </div>`;
+    }else tray.innerHTML=strip(cards.join(''))+(goal.owned?'':progress)+`<div class="bay-actions">
       ${actions}${button('done',developer?'Elegir coche':'Listo',!goal.owned&&goal.actionable?'':'bay-go')}
     </div>`;
     scrollToActive(find('.bay-strip'));
@@ -472,7 +484,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     tray.innerHTML=header(part.name,direct?'exit':'families',direct?'Volver sin instalar':'Volver a Mecánica',cardBalance())+grid(cards)+
       `<div class="bay-confirm" aria-live="polite"><div class="bay-note">${comparison}${summary}</div>`+
       footer(q.installed?'Instalado':q.cost?'Instalar':'Equipar gratis',q.installed||!!q.required||missing||short>0||goal.blocked,q.cards,q.cost)+
-      (missing?earnCards():'')+'</div>';
+      (missing&&!dailyPick?earnCards():'')+'</div>';
     if(direct)find('[data-shop=back]').setAttribute('aria-label','Volver sin instalar');
     focusCurrent();
   }
@@ -652,7 +664,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     const detail=note?esc(note):cards?cardChange(goal.cards,cards,price-balance):'';
     const summary=detail||info?`<div class="bay-note">${detail}${info?'<strong>'+info+'</strong>':''}</div>`:'';
     find('.bay-confirm').innerHTML=effects+summary+footer(label,!selected||!goal.owned||price>balance||blocked||missing,cards,price,currency)+
-      (missing&&!blocked?earnCards():'');
+      (missing&&!blocked&&!dailyPick?earnCards():'');
   }
   function preview(value,print){
     if(!owned()||mode!=='custom')return;
@@ -777,6 +789,7 @@ export function createShop(host,garage,league,{done,progress,earn,saved,notify,a
     }
     if(d.grade!=null&&mode==='component')return components(step,Number(d.grade));
     switch(d.shop){
+      case 'daily':if(!mode)dailyPick?.(id);return;
       case 'exit':return done();
       case 'back':case 'done':return backToCars();
       case 'families':return openCategories(area,true);
