@@ -99,23 +99,29 @@ export function createDaily(rpc,login){
     dialog.classList.toggle('dw-ranked',publicRun);
     dialog.innerHTML=header()+`
       <section class="dw-hero"><div class="dw-orbit">${globe(board,profile.zones)}</div><small>${course.region} · 3 vueltas</small>
-      <h2>${course.name}</h2><p>Cuenta tu mejor vuelta</p></section>
-      <div class="dw-meta"><span>${course.day.split('-').reverse().join('/')}</span><b>Termina en <time class="dw-clock" role="timer"></time></b></div>
+      <h2>${course.name}</h2><p>De tu barrio al mundo.<br>¿Bates hoy el récord mundial?</p></section>
+      <div class="dw-meta"><span>Solo hoy</span><b>Termina en <time class="dw-clock" role="timer"></time></b></div>
       <section class="dw-body">
         ${publicRun?`<div class="dw-pole"></div><div class="dw-options"><div class="dw-flag">${flag(board,profile.zones)}</div><select class="dw-scope" aria-label="Clasificación">${available.map(key=>'<option value="'+key+'" '+(board===key?'selected':'')+'>'+levels[key]+'</option>').join('')}</select><select aria-label="Categoría" class="dw-category">${['all',...garageClasses].map(id=>'<option value="'+id+'">'+categoryName(id)+'</option>').join('')}</select><button class="dw-refresh" aria-label="Actualizar">↻</button></div>
         <p class="dw-alert" hidden></p><div class="dw-table" aria-live="polite"></div><nav class="dw-pages" aria-label="Puestos"></nav><p class="dw-gap"></p>`:
-        '<p>Completa tres vueltas. Cada salida cuesta 100 CR, aunque abandones.</p>'}
-        ${publicRun?'<div class="dw-purse"><strong>★ Nº 1 mundial</strong> 25.000 CR + 100 gemas<small>Por clase · 10.000 CR + 40 gemas · Un premio al cierre</small></div>':''}
+        ''}
         ${winnings.map(w=>'<div class="dw-crown">★ Campeón mundial · '+categoryName(w.category)+'<br>+'+w.credits+' CR · +'+w.gems+' gemas</div>').join('')}
         ${prizeError?'<p>Premios sin confirmar. Vuelve a abrir el reto para consultarlos.</p>':''}
         <p role="status" class="dw-status"></p>
 
         ${publicRun&&pending?'<button class="dw-resend">Reenviar marca · '+clock(pending.millis)+'</button>':''}
-        <div class="dw-stats"><div><small>Último intento</small><strong>${last&&!last.valid?'No válido':clock(last?.ms)}</strong></div>
+        <div class="dw-stats" ${last?'':'hidden'}><div><small>Último intento</small><strong>${last&&!last.valid?'No válido':clock(last?.ms)}</strong></div>
         <div><small>Sesión</small><strong>${clock(best||null)}</strong></div><div><small>Posición</small><strong class="dw-place">—</strong></div></div>
         ${last?.laps?'<div class="dw-laps">'+last.laps.map((ms,i)=>'<span class="'+(ms&&ms===last.ms?'dw-fast':'')+'">V'+(i+1)+' · '+clock(ms)+'</span>').join('')+'</div>':''}
         <button class="dw-settings"></button>
-        <p class="dw-help">${publicRun?'Alfa · Marcas provisionales. Hasta dos fantasmas por delante y dos por detrás. Tu mejor vuelta por clase también compite en la general. Abandonar consume la entrada.':online?'Al entrar al mundial se publican tu alias, coche y tiempo. Tus vecinos de clasificación pueden correr contra tu fantasma. GPS opcional.':'Práctica privada · Inicia sesión o crea una cuenta para competir.'}</p>
+        ${online&&!publicRun?'<p class="dw-help">Compartes alias, coche, tiempo y fantasma. GPS opcional.</p>':''}
+        <details class="dw-rules">
+          <summary>Reglas y premios</summary>
+          <p>Cuenta tu mejor vuelta de tres. Cada salida cuesta 100 CR, incluso si abandonas.</p>
+          <p>Tu marca compite en la general y en tu clase. Los dos pilotos de arriba y los dos de abajo pueden correr contra tu fantasma.</p>
+          <div class="dw-purse"><strong>Ganador mundial</strong> 25.000 CR + 100 gemas<small>Por clase · 10.000 CR + 40 gemas</small></div>
+          <p class="dw-help">Un premio por piloto al cierre. Marcas provisionales de alfa. Entrenar es privado.</p>
+        </details>
       </section>
       <footer>
         <div class="dw-choice">
@@ -178,7 +184,7 @@ export function createDaily(rpc,login){
       table.replaceChildren();
       if(me)el('.dw-place').textContent='#'+me.place;
       if(!data.length){
-        table.textContent=localScope(board)?'Se necesitan cinco pilotos con marca en esta zona.':'Aún no hay marcas. Abre la clasificación.';
+        table.textContent=localScope(board)?'Se necesitan cinco pilotos con marca en esta zona.':'¡Marca el primer tiempo!';
         return;
       }
       const first=data[0];
@@ -270,9 +276,9 @@ export function createDaily(rpc,login){
     version++;
     dialog.innerHTML=header()+`<section class="dw-body">
       <h2>Tu clasificación</h2>
-      <p>El mundial muestra alias, coche y tiempo. Si compartes el país, también se verá tu bandera. Pasar a privado oculta tus marcas y elimina la zona. Al volver a competir se mostrará tu marca publicada de hoy.</p>
-      <p>Al competir compartes tu mejor vuelta con los pilotos cercanos en la tabla. Pueden reproducir tu trazada del juego y conocer tu tiempo, incluso en las zonas con seudónimo. La práctica privada desactiva este intercambio.</p>
-      <button data-level="world">Participar y compartir fantasma · Mundo</button>
+      <p>Se ven tu alias, coche y tiempo. Si eliges país, también tu bandera.</p>
+      <p>Tus rivales cercanos pueden ver tu vuelta y tu tiempo. El modo privado oculta tus marcas y borra tu zona. Si vuelves, reaparece tu récord de hoy.</p>
+      <button data-level="world">Mundo · Sin GPS</button>
       <button class="dw-locate">Elegir zona con GPS</button>
       <p class="dw-help">Una lectura en este dispositivo. Solo guardamos códigos de zona si confirmas. Pueden identificar la calle. Puedes elegir zona una vez al día. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
       <div class="dw-zones"></div>
@@ -325,7 +331,7 @@ export function createDaily(rpc,login){
       profile={scope,zones,share_replay};board=scope;
       names=Object.fromEntries(Object.keys(zones).map(key=>[key,labels[key]]));
       if(scope==='private'){queue.clear();alerts=[];checkAt=0;updateAlerts();}
-      render(scope==='private'?'Modo privado activado.':'Competirás a partir del próximo intento.');
+      render(scope==='private'?'Modo privado activado.':'');
     }catch(error){notice(error?.message==='daily_zone_locked'?'Solo puedes elegir una zona al día.':'No se confirmó el cambio. Comprueba tu conexión.');}
     finally{lock(false);}
   }
