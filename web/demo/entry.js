@@ -1,7 +1,7 @@
 import {advance,build,carId,configure,fresh,jobs,collection,stages,topics,valid} from './tour.js';
 import {sendFeedback} from './feedback.js';
 import {url,key} from '../public-api.js';
-import logo from '../../studio/identity/PRL-Azul.svg';
+import logo from '../../studio/identity/PRL-Oficial.svg';
 import poster from '../beta/pursuit.jpg';
 import './style.css';
 

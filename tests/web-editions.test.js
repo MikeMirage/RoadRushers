@@ -17,3 +17,11 @@ for(const root of ['/','/RoadRushers/'])for(const edition of ['demo','alpha']){
     assert.equal(original.short_name,'PRL');
   });
 }
+
+test('Compartir una edición identifica la experiencia antes de ejecutar el juego',()=>{
+  const og='<meta property="og:title" content="Pocket Racing League"><meta property="og:description" content="PRL">';
+  const demo=editionPage(og+html,original,'demo').page;
+  assert.match(demo,/Pocket Racing League · Demo/);
+  assert.match(demo,/Seis carreras/);
+  assert.match(editionPage(og+html,original,'alpha').page,/Pocket Racing League · Alpha/);
+});
