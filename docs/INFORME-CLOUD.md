@@ -2,6 +2,10 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Dirección táctil
+
+Los perfiles sin preferencia guardada empiezan con Joystick flotante. En Opciones → Controles se conservan Dos zonas y Trackpad. El giro depende del desplazamiento lateral desde el primer contacto. Un segundo dedo frena. Si se levanta el primero, el que queda toma el control en posición neutra. Comprobar con `node --test tests/touch-controls.test.js tests/preferences.test.js`.
+
 ## Bienvenida y cuenta de la alfa
 
 En perfiles nuevos la bienvenida v3 arranca con un duelo y dos carreras de ocho pilotos con coches prestados. Terminar las tres en cualquier posición entrega una sola vez el Evo Rally con vinilo Founders Edition, 10.000 CR y 50 gemas. La entrega se puede retomar si se interrumpe. Las partidas v2 conservan su itinerario anterior. El invitado puede copiar su progreso al registrarse. En Perfil → Mi cuenta se puede revisar la sincronización, gestionar la contraseña y cerrar sesión. Para probar el retorno, abre la misma cuenta en otro navegador y verifica coche, saldo y copa. Comprueba también el reintento sin caché y el aviso al salir con cambios pendientes. La recuperación por correo sigue pendiente de validación SMTP.

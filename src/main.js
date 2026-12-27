@@ -962,6 +962,11 @@ function updatePreferencesReadout(){
 function updateTouchGuide(){
   for(const node of document.querySelectorAll('[data-time-attack-controls]'))node.textContent=timeAttackControlHelp(preferences.touchMode);
   document.body.dataset.touchMode=preferences.touchMode;
+  if(preferences.touchMode==='joystick'){
+    $('touch-guide').innerHTML='<span>← DESLIZA →</span><span>SUELTA PARA IR RECTO</span><small>Segundo dedo para frenar</small>';
+    $('touch-steering').setAttribute('aria-label',timeAttackControlHelp('joystick'));
+    return;
+  }
   $('touch-guide').innerHTML=preferences.touchMode==='trackpad'?'<span>← TOCA PARA GIRAR →</span><span>CENTRO = RECTO</span><small>Segundo dedo para frenar</small>':'<span>Izquierda</span><span>Derecha</span><small>Gira con toques cortos · Pulsa ambos lados para frenar</small>';
   $('touch-steering').setAttribute('aria-label',preferences.touchMode==='trackpad'?'Trackpad analógico de ancho completo en la mitad inferior; la posición marca el giro y el segundo dedo frena':'Dirección táctil: lado izquierdo y derecho');
 }
@@ -2269,8 +2274,8 @@ skipLesson.addEventListener('click',()=>{if(lesson)beginCountdown();});
 function teach(step){
   lesson=step;document.body.dataset.lesson=step;coach.hidden=false;
   const pad=inputDevice==='gamepad',keyboard=!matchMedia('(pointer:coarse)').matches&&inputDevice!=='touch';
-  const analog=preferences.touchMode==='trackpad';
-  const turn=pad?'Mueve el stick para girar.':keyboard?'Gira con ← o →.':analog?'Desliza abajo para girar.':'Toca abajo a la izquierda o a la derecha para girar.';
+  const analog=preferences.touchMode!=='buttons';
+  const turn=pad?'Mueve el stick para girar.':keyboard?'Gira con ← o →.':preferences.touchMode==='joystick'?'Apoya el pulgar abajo y desliza a los lados.':analog?'Desliza abajo para girar.':'Toca abajo a la izquierda o a la derecha para girar.';
   const brake=pad?'Frena con L2 o LT.':keyboard?'Pulsa ↓ o S para frenar.':analog?'Apoya dos dedos en la zona inferior para frenar.':'Toca los dos lados a la vez para frenar.';
   const [title,hint]=step==='turn'?['1 / 2 · El coche acelera solo',turn]:
     step==='brake'?['2 / 2 · ¡Buen giro!',brake]:['¡Freno dominado!','Suelta los controles para salir.'];

@@ -191,7 +191,8 @@ function careerFeed(league){
 
 export function renderDriverHome(league,journey,{ready=true,touchMode='buttons',flat=false}={}){
   const s=league.state, m=driverPlan(league,journey);
-  const why=m.kind==='school'&&touchMode==='trackpad'?'El coche acelera solo. Desliza para girar y vuelve al centro para ir recto.':m.why;
+  const why=m.kind==='school'&&touchMode==='joystick'?'El coche acelera solo. Toca abajo y desliza a los lados para girar. Suelta para ir recto.':
+    m.kind==='school'&&touchMode==='trackpad'?'El coche acelera solo. Desliza para girar y vuelve al centro para ir recto.':m.why;
   const club=m.kind==='duel'&&m.ref==='duel-club';
   const note=m.kind==='school'?'':m.reward;
   const invite=club&&!m.points&&!s.welcome;

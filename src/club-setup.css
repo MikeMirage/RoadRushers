@@ -368,6 +368,7 @@
   gap: 8px;
   margin-bottom: 14px;
 }
+#preferences-content .touch-mode-options [data-touch-mode=joystick] { grid-column: 1 / -1; }
 #preferences-content .touch-mode-options button { padding: 12px; }
 #preferences-content .touch-mode-options strong { font: 600 22px/1.1 "Barlow Condensed",sans-serif; }
 #preferences-content .touch-mode-options span { font-size: 13px; line-height: 1.4; }
