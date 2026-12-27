@@ -55,7 +55,7 @@ test('legacy tree fallback meshes stay hidden and old rock masses gain smooth de
 });
 test('settings disclose adaptive resolution and both ways of braking',()=>{
  assert.ok(renderPreferences(DEFAULT_PREFERENCES).includes('Nativa · Máxima nitidez'));assert.ok(renderPreferences(DEFAULT_PREFERENCES).includes('Las resoluciones fijas se mantienen'));
- assert.ok(renderPreferences({...DEFAULT_PREFERENCES,touchMode:'trackpad'},'controls').includes('Segundo dedo: freno progresivo'));assert.ok(renderPreferences(DEFAULT_PREFERENCES,'controls').includes('Ambas para frenar'));
+ assert.ok(renderPreferences({...DEFAULT_PREFERENCES,touchMode:'trackpad'},'controls').includes('Segundo dedo: freno progresivo'));assert.ok(renderPreferences({...DEFAULT_PREFERENCES,touchMode:'buttons'},'controls').includes('Ambas para frenar'));
 });
 
 test('legacy scenery preferences migrate to the balanced profile without losing touch controls',()=>{
@@ -125,4 +125,16 @@ test('direct starts keep a stable 60 Hz window but still respond to overload',()
   assert.equal(quality.ratio,quality.maximum);
   for(let i=0;i<300;i++)quality.sample(1/42);
   assert.ok(quality.ratio<quality.maximum);
+});
+
+test('fresh profiles select the floating joystick and saved steering modes stay selected',()=>{
+  const storage=memory();
+  assert.equal(loadPreferences(storage).touchMode,'joystick');
+  for(const touchMode of ['buttons','trackpad','joystick']){
+    savePreferences(storage,{...DEFAULT_PREFERENCES,touchMode,sensitivity:1.4});
+    const options=loadPreferences(storage),html=renderPreferences(options,'controls');
+    assert.equal(options.touchMode,touchMode);
+    assert.ok(html.includes('data-touch-mode="'+touchMode+'" aria-pressed="true"'));
+    assert.equal(html.includes('data-preference="sensitivity"'),touchMode!=='buttons');
+  }
 });
