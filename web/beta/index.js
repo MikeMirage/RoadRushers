@@ -6,9 +6,11 @@ import {snapshot} from './save.js';
 import {syncPilot,profileKey} from './sync.js';
 import {VEHICLES} from '../../src/game-catalog.js';
 import './style.css';
+import {createDaily} from '../daily/index.js';
 import film from './pursuit.mp4';
 import poster from './pursuit.jpg';
-import logo from '../../studio/identity/PRL-Azul.svg';
+import {rollingDemo} from './rolling-demo.js';
+import logo from '../../studio/identity/PRL-Oficial.svg';
 
 let sync,active,events,leaving=false,status='Invitado · Solo en este dispositivo';
 const update=text=>{
@@ -48,9 +50,9 @@ function modal(title){
   d.showModal();
   return d;
 }
-function home(){
+function home(returnToWorld=false){
   const url=new URL(location.href);
-  url.search='';
+  url.search=returnToWorld?'?abrir=mundial':'';
   if(window.top!==window||new URLSearchParams(location.search).get('vista')==='libre')url.searchParams.set('vista','libre');
   if(location.href===url.href)location.reload();
   else location.replace(url.href);
@@ -249,7 +251,7 @@ function account(register=false,copyGuest=false,email=''){
       <label>Correo<input type="email" name="email" autocomplete="username" required></label>
       ${register?'':'<label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>'}`;
     if(register){
-      form.prepend(element('p','Por unirte a la alfa recibirás The Founders Edition cuando esté disponible.'));
+      form.prepend(element('p','Completa las tres carreras de bienvenida para recibir el Founders Pack.'));
       secretFields(form);
     }
     form.insertAdjacentHTML('beforeend',`
@@ -293,7 +295,7 @@ function account(register=false,copyGuest=false,email=''){
           pilot.store.markDirty();
           await pilot.flush();
         }
-        home();
+        home(new URLSearchParams(location.search).get("abrir")==="mundial");
       });
     };
     if(!register)button(d,'¿Olvidaste la contraseña?',()=>{d.close();forgot(form.elements.email.value);});
@@ -329,7 +331,7 @@ function welcome(hub,step){
   localStorage.setItem('prl.beta.invited','1');
   const d=modal('Pilotos fundadores');
   d.classList.add('beta-founders');
-  d.append(element('p','Guarda tu primer coche y sigue jugando en cualquier dispositivo. Por unirte a la alfa recibirás The Founders Edition cuando esté disponible.'));
+  d.append(element('p','Guarda tu primer coche y sigue jugando en cualquier dispositivo.'));
   button(d,'Crear cuenta y guardar',()=>{d.close();account(true,true);});
   button(d,'Seguir como invitado',()=>d.close());
 }
@@ -341,35 +343,19 @@ async function landing(loginEmail){
   hidden.forEach(el=>el.inert=true);
   const panel=element('section','');
   panel.className='beta-start';
-  panel.innerHTML=`<video class="beta-film" poster="${poster}" muted loop playsinline preload="none" aria-hidden="true"></video>
+  panel.innerHTML=`<div class="beta-film" aria-hidden="true"><img src="${poster}" alt="">
+      <video muted autoplay loop playsinline preload="none" disablepictureinpicture></video></div>
     <img class="beta-logo" src="${logo}" alt="Pocket Racing League">
     <div class="beta-controls"><h1>Solo una <span>vuelta más.</span></h1></div>`;
   const video=panel.querySelector('video');
-  video.muted=true;
-  const toggle=button(panel,'▶',()=>{
-    if(video.paused)play();else video.pause();
-  });
-  toggle.classList.add('beta-toggle');
-  function label(){
-    toggle.textContent=video.paused?'▶':'Ⅱ';
-    toggle.setAttribute('aria-label',video.paused?'Reproducir vídeo':'Pausar vídeo');
-  }
-  function play(){
-    if(!video.hasAttribute('src'))video.src=film;
-    video.play().catch(label);
-  }
-  label();
-  video.onplay=video.onpause=label;
-  video.onerror=()=>{toggle.hidden=true;};
   const controls=panel.querySelector('.beta-controls');
   document.body.append(panel);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData)play();
+  const stopDemo=rollingDemo(video,film);
   await new Promise(resolve=>{
     button(controls,localStorage.getItem(profileKey)?'Continuar':'Jugar',()=>{
       hidden.forEach(el=>el.inert=false);
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
+      if(window.prlBeta)window.prlBeta.startTutorial=true;
+      stopDemo();
       panel.remove();
       resolve();
     }).classList.add('beta-play');
@@ -379,6 +365,7 @@ async function landing(loginEmail){
   });
 }
 function mount(hub,track){
+  window.prlBeta?.daily?.mount(hub);
   const title=hub.querySelector('.pit-driver-profile .prl-name');
   if(title){
     const card=element('div','');
@@ -433,7 +420,7 @@ export async function prepare(recovery){
       document.addEventListener('visibilitychange',()=>sync.flush());
       setInterval(()=>{if(sync.store.read()?.dirty||status.includes('Reintentar'))sync.flush();},30000);
     }
-    const beta=window.prlBeta={mount,welcome,events,store:sync?.store,races:raceEvents(events)};
+    const beta=window.prlBeta={mount,welcome,events,daily:createDaily(active?database(active.id):null,()=>account(false,true)),store:sync?.store,races:raceEvents(events)};
     if(sync)sync.store.profileChanged=(before,after)=>profileChanged(events,before,after,beta.readPass);
     if(!active)await landing(loginEmail);
   }catch{

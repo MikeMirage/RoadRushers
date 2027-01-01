@@ -2,9 +2,13 @@
 
 Continuidad sobre el taller integrado en #51. Consulta el [reparto de las sesiones](COORDINACION.md). Este informe describe el código en este árbol. Comprueba el flujo de Pages del commit de main para saber qué revisión está desplegada.
 
+## Dirección táctil
+
+Los perfiles sin preferencia guardada empiezan con Joystick flotante. En Opciones → Controles se conservan Dos zonas y Trackpad. El giro depende del desplazamiento lateral desde el primer contacto. Un segundo dedo frena. Si se levanta el primero, el que queda toma el control en posición neutra. Comprobar con `node --test tests/touch-controls.test.js tests/preferences.test.js`.
+
 ## Bienvenida y cuenta de la alfa
 
-Tras recibir el primer coche se puede explorar el garaje y elegirlo para la copa. El invitado puede copiar su progreso al registrarse. En Perfil → Mi cuenta se puede revisar la sincronización, gestionar la contraseña y cerrar sesión. Para probar el retorno, abre la misma cuenta en otro navegador y verifica coche, saldo y copa. Comprueba también el reintento sin caché y el aviso al salir con cambios pendientes. La recuperación por correo sigue pendiente de validación SMTP.
+En perfiles nuevos la bienvenida v3 arranca con un duelo y dos carreras de ocho pilotos con coches prestados. Terminar las tres en cualquier posición entrega una sola vez el Evo Rally con vinilo Founders Edition, 10.000 CR y 50 gemas. La entrega se puede retomar si se interrumpe. Las partidas v2 conservan su itinerario anterior. El invitado puede copiar su progreso al registrarse. En Perfil → Mi cuenta se puede revisar la sincronización, gestionar la contraseña y cerrar sesión. Para probar el retorno, abre la misma cuenta en otro navegador y verifica coche, saldo y copa. Comprueba también el reintento sin caché y el aviso al salir con cambios pendientes. La recuperación por correo sigue pendiente de validación SMTP.
 
 El [calendario de los tres pases](economy/pocketpass-live.md) comienza el 25 de diciembre de 2026 a medianoche de Madrid y usa la fecha del dispositivo. Turbo es una vista previa. Las [estadísticas opcionales](alpha-events.md) empiezan desactivadas y requieren la migración alpha_events en Supabase. Las vistas de análisis son privadas. No se debe incorporar una clave de servicio a la aplicación web.
 
@@ -146,3 +150,18 @@ El rig compartido de `src/rally-fans.js` anima aplausos, brazos y zancada en el 
 `src/roadside-kit.js` contiene los módulos de escena. `dressRoadside` en `src/rally-camp.js` selecciona emplazamientos y agrupa por sectores de 48 m. Sáhara tiene juncos, dromedarios decorativos y tiendas plegables. Noruega incorpora motos de nieve y público abrigado. Ambos y Reunión tienen puestos con marcas ficticias y vallas. Los golpes se resuelven en `RallyInteraction` como efectos visuales que duran hasta el reinicio. No alteran los tiempos ni la conducción. El agua del oasis se limita al plano físico y el terreno aporta la franja de arena húmeda.
 
 Prueba reproducible con `node --test tests/roadside-kit.test.js tests/rally-event.test.js tests/rally-interaction.test.js`. Revisar en dispositivo los FPS y las sombras de las extremidades. Los paseantes siguen trayectos cortos y los dromedarios son estáticos.
+
+## Demo web del Silver
+
+La ruta guiada, los límites del progreso temporal y el acceso del equipo a la encuesta se describen en [Demo Silver](DEMO-SILVER.md).
+
+
+## Reto mundial · rama local de la alfa
+
+[Diseño, fuentes y límites](competitivo/README.md). Acceso en Carrera o con `?abrir=mundial`. Depende de la migración `20261223225721_daily_world.sql` y de los perfiles de la beta. Mientras no haya servidor operativo, la práctica permanece separada. No activar premios ni presentar los tiempos como homologados. La geolocalización fina es un piloto interno y requiere revisión antes de abrirla al público.
+
+### Garaje y rendimiento en la web
+
+En Garaje, los favoritos son accesos directos. Mis coches reúne todos los vehículos propios y muestra filtros cuando hay varias categorías. Siguen Listos para adquirir y En descubrimiento.
+
+En la edición web de Pages, las carreras con ficha de motor usan el mismo cálculo de fuerza y resistencia en tramos, circuitos compactos y Pro. La referencia de velocidad depende del modelo y la preparación. El ritmo ya no reduce la punta. Se mantienen los efectos de adherencia, frenada, pendiente, salida de pista, daños y la seguridad del carril de boxes. No se modifican las pruebas históricas de contrarreloj sin ficha. Para reproducir la configuración web en local usar vite.pages.config.js o el cargador pruebas-web.mjs. El banco compacto de referencia usa su calibración anterior.

@@ -148,30 +148,23 @@ index 6489410..2f43d63 100644
 +import {raceCircuit} from './pro-circuit.js';
  import {brasilPracticeSection,brasilWeather} from './brasil-stage.js';
  import {fujiPracticeSection} from './fuji-stage.js';
-@@ -7,5 +8,5 @@ import {clubEntryStep,inviteTeam} from './team-debut.js';
- import './driver-showcase.js';
- import './crest-3d.js';
--import {scoreLabel} from './car-progression.js';
-+import {scoreLabel,loadout} from './car-progression.js';
- import {gridPilots,rivalLevel} from './race-grid.js';
- import {gridBanners} from './grid-banners.js';
 @@ -72,4 +73,6 @@ import { atlasPracticeSection, startAtlasSection } from './sahara-stages.js';
  import { winterPracticeSection } from './winter-pass.js';
  import {prepareRivalDetail} from './rival-detail.js';
 +import {bindPitButton} from './pro-hud.js';
 +import {requestPit} from './pro-course.js';
  import {forestStudies,playerCourses} from './course-roster.js';
- import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop} from './developer.js';
+ import {developerMenu,developerPractice,developerRace,developerCarBar,developerCollection,developerWorkshop,developerVehicle,developerGrid} from './developer.js';
 @@ -727,6 +730,11 @@ const demoLap=linkedPractice&&linkedGhost&&linkedTrack==='world-sahara'&&launchP
  if(demoLap)playgroundOptions.vehicleId='coda';
  const linkedQualifying=launchParams.get('play')==='qualifying';
--const linkedRace=linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
+-const linkedRace=tour?tour.prepareRace(developerRace,VEHICLES,upgradedVehicle):linkedCourse&&(linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
 -  developerRace(linkedCourse.id,playgroundOptions.vehicleId,Math.min(15,Number(launchParams.get('ia')??15)),linkedQualifying,linkedStudy):null;
 +// The optional body name belongs exclusively to the Developer session.
 +// The normal car picker and the player's garage keep their own selection.
 +const trialCar=(linkedCourse?.pro?VEHICLES.find(v=>v.model===launchParams.get('coche'))?.id:null)??playgroundOptions.vehicleId;
 +const proSprint=linkedCourse?.pro&&launchParams.get('play')==='quick';
-+const linkedRace=linkedCourse&&(proSprint||linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
++const linkedRace=tour?tour.prepareRace(developerRace,VEHICLES,upgradedVehicle):linkedCourse&&(proSprint||linkedQualifying||launchParams.get('play')==='race')&&!testingWithAI?
 +  developerRace(linkedCourse.id,trialCar,Math.min(15,Number(launchParams.get('ia')??(proSprint?3:15))),linkedQualifying,linkedStudy):null;
 +if(proSprint&&linkedRace)linkedRace.settings.raceRules.laps=1;
  if(linkedPractice)Object.assign(playgroundOptions,{mode:'practice',carCategory:'any',
@@ -195,16 +188,6 @@ index 6489410..2f43d63 100644
 +}
  if(!directPractice&&!linkedRace&&!playerCourses().some(t=>t.id===playgroundOptions.trackId)){
    Object.assign(playgroundOptions,{trackId:'world-sahara',width:'original',surface:'track',weather:'track'});
-@@ -1672,4 +1689,9 @@ async function launchPlayground(startNow=true,trial=null){
-       world.vehicleDirty=true;
-       Object.assign(settings,trial.settings);
-+      if(!trial.freePractice&&settings.track.pro&&devWorkshop&&!settings.raceRules.qualifying){
-+        const id=settings.vehicle.id,profile=devWorkshop.state;
-+        const parts=loadout(profile,id).map(part=>part.grade);
-+        settings.vehicle=upgradedVehicle(settings.vehicle,profile.levels[id]??1,5,parts,resolveWorkshopKit(id));
-+      }
-       makeSession(true,trial.sector);
-       if(foregroundLaunch.mayStart(launchTicket))start();
 @@ -1882,4 +1904,9 @@ function updateOptions() {
        'Marca un tiempo en la primera vuelta. Desde la segunda correrás contra tu fantasma.';
    }
@@ -326,7 +309,7 @@ diff --git a/src/physics.js b/src/physics.js
 index af71d9f..c3a4efd 100644
 --- a/src/physics.js
 +++ b/src/physics.js
-@@ -142,8 +142,10 @@ export class DriveModel {
+@@ -142,8 +142,13 @@ export class DriveModel {
      let forward=this.vx*fx+this.vz*fz,lateral=this.vx*fz-this.vz*fx;
      const oldForward=forward,oldVx=this.vx,oldVz=this.vz;
 -    const top=surface.speed*PACES[paceId].speed*v.speed;
@@ -334,13 +317,16 @@ index af71d9f..c3a4efd 100644
      if(this.grounded){
 -      if(throttle>0){
 -        const traction=Math.min(1,(h.drive==='AWD'?1.25:this.rearLoad*1.9)*roadGrip);
-+      const traction=Math.min(1,(h.drive==='AWD'?1.25:this.rearLoad*1.9)*roadGrip);
++      // Dry launch data includes static axle bias. Preserve transient unloading.
++      const driveGrip=h.drive==='AWD'?1.25:h.drive==='FWD'?1:this.rearLoad/(1-h.frontWeight);
++      const traction=this.proEngine?Math.min(1,driveGrip*roadGrip):
++        Math.min(1,(h.drive==='AWD'?1.25:this.rearLoad*1.9)*roadGrip);
 +      if(this.proEngine){
 +        forward=this.proEngine.advance(dt,forward,throttle,traction,v);
 +      }else if(throttle>0){
          const rate=h.engineForce/h.mass/Math.max(1,top)*(1+Math.min(1,Math.max(0,forward)/top))*traction;
          forward=damp(forward,top*throttle,rate,dt);
-@@ -167,5 +169,8 @@ export class DriveModel {
+@@ -167,5 +172,8 @@ export class DriveModel {
        this.vx*=retained;this.vz*=retained;
      }
 -    const scale=Math.min(1,top*1.08/Math.max(.001,Math.hypot(this.vx,this.vz)));this.vx*=scale;this.vz*=scale;
@@ -821,3 +807,44 @@ index f56bea4..120effc 100644
 +    }
      // At full impact shift by ~0.65% of frame height (1.24% for trunks). Keep the
      // same screen-space response at portrait zoom and in the chase cameras.
+diff --git a/src/garage-shop.js b/src/garage-shop.js
+--- a/src/garage-shop.js
++++ b/src/garage-shop.js
+@@ -1,2 +1,3 @@
++import {roadPerformance} from './pro-speed.js';
+ import {driverUniform,uniformOptions,uniformMode,setUniformMode} from './team-liveries.js';
+ import {visorModes,visorSettings,visorEnabled,visorText,visorExtras,paintVisor} from '../studio/p2/windscreen.js';
+@@ -364,8 +365,5 @@
+     const spec=vehicle.powertrain;
+     const fitted=dailyPick&&!goal.owned?vehicle:upgradedVehicle(vehicle,goal.n,5,loadout(league.state,id).map(slot=>slot.grade),kit);
+-    const top=spec.top*(fitted.speed/vehicle.speed);
+-    // Same dry, straight-line launch curve used by the catalogue powertrain.
+-    const launch=spec.zeroTo100*vehicle.acceleration/fitted.acceleration*
+-      (top*Math.atanh(100/top))/(spec.top*Math.atanh(100/spec.top));
++    const {top,zeroTo100:launch}=roadPerformance(fitted);
+     const control=vehicle.stats[1]*(fitted.response/vehicle.response)*(fitted.grip/vehicle.grip);
+     const box=spec.gears===1?'Directa':spec.gears+' vel.';
+@@ -375,5 +373,5 @@
+     find('.bay-stats').innerHTML=[
+       ['0–100',decimal(launch)+' s',100*Math.sqrt(2.1/launch)],
+-      ['km/h',Math.round(top),Math.min(100,100*top/162)],
++      ['km/h',Math.round(top),Math.min(100,100*top/405)],
+       ['Control',decimal(control),Math.min(100,control*10)]
+     ].map(([label,value,fill])=>
+diff --git a/src/vehicle-collection-ui.js b/src/vehicle-collection-ui.js
+--- a/src/vehicle-collection-ui.js
++++ b/src/vehicle-collection-ui.js
+@@ -1,2 +1,3 @@
++import {roadPerformance} from './pro-speed.js';
+ import { VEHICLES, collectionPage } from './game-catalog.js';
+ import { VEHICLE_BATCHES, vehiclesOnPage } from './vehicle-catalog.js';
+@@ -121,6 +122,7 @@
+   const stats=factoryStats.map((label,i)=>[label,formatValue(v.stats[i])+' / 10']);
+   if(grid&&Number.isFinite(v.powertrain?.top)){
+-    stats[0]=['Velocidad',Math.round(v.powertrain.top)+' km/h'];
+-    if(Number.isFinite(v.powertrain.zeroTo100))stats.splice(1,0,['0–100',formatValue(v.powertrain.zeroTo100)+' s']);
++    const spec=roadPerformance(v);
++    stats[0]=['Velocidad',Math.round(spec.top)+' km/h'];
++    if(Number.isFinite(spec.zeroTo100))stats.splice(1,0,['0–100',formatValue(spec.zeroTo100)+' s']);
+   }
+   return `<div class="studio-sheet">

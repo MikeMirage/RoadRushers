@@ -34,11 +34,11 @@ const hit=(car,normalSpeed=17)=>car.applyImpact({x:car.x+1,z:car.z,normalSpeed,s
 const {proEngine}=await import('../src/pro-speed.js');
 const julia=VEHICLES.find(v=>v.model==='julia');
 
-test('all Pro cars use full power independently of track length or width, compact tuning stays separate',()=>{
+test('all Pro cars use full power independently of track length or width, including compact tracks',()=>{
   const compact=raceCircuit(playgroundTracks().find(t=>t.id==='gp-monza-compact-v1'));
-  assert.equal(createDrive(compact,julia).proEngine,null);
+  assert.equal(createDrive(compact,julia).proEngine.powertrain.top,307);
   assert.equal(julia.powertrain.top,136);
-  const short={config:circuit.config,length:300,widthAt:()=>5};
+  const short={config:{},length:300,widthAt:()=>5};
   for(const car of VEHICLES){
     const engine=createDrive(circuit,car).proEngine;
     assert.ok(engine?.powertrain.top>car.powertrain.top,car.model);
@@ -489,3 +489,21 @@ for(const id of ['pro','masters-open']){
     assert.equal(new League(old.storage).begin(id,'woking').trackId,next);
   });
 }
+
+test('all 100 cars on a non-Pro straight reach the rated sprint, speed and last gear regardless of pace',()=>{
+  const road=straight();
+  road.config={};
+  road.surfaceAt=()=>'asphalt';
+  road.widthAt=()=>50;
+  for(const [i,v] of VEHICLES.entries()){
+    const car=createDrive(road,v),spec=car.proEngine.powertrain,pace=['calm','normal','fast'][i%3];
+    let sprint=0;
+    for(let tick=1;tick<=180/dt;tick++){
+      car.step(dt,0,'track','clear',pace,false,1);
+      if(!sprint&&car.speed*3.6>=100)sprint=tick*dt;
+    }
+    assert.ok(Math.abs(sprint-spec.zeroTo100)<.06,v.model+' sprint '+sprint);
+    assert.ok(Math.abs(car.speed*3.6-spec.top)<.5,v.model+' top');
+    assert.equal(car.transmission.gear,v.powertrain.gears,v.model);
+  }
+});

@@ -17,6 +17,7 @@ import { loadCustomization, prepareVehicleWrap, wrapTexture } from './vehicle-cu
 // liveries belong to its chassis. In particular the starter pickup is "coda".
 export function resolveWorkshopKit(id) {
   const slot=catalogSlot(id);
+  if(slot.id==='apex')return validateKit(slot.model,workshopSave(slot.id)||{},slot.id);
   if(slot.model===slot.id||slot.id==='coda')return readKit(slot.model);
   const saved=workshopSave(slot.id);
   return validateKit(slot.model,{...saved,skin:resolveWorkshopSkin(slot,saved)},slot.id);

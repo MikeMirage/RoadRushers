@@ -14,11 +14,13 @@ import {drivingMix,blendLoopEdges} from './driving-audio-mix.js';
 const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
 const approach=(p,v,t,s=.07)=>p.setTargetAtTime(v,t,s);
 const ROOT='./audio/magnific-v2/';
+// The player can live under /demo/ or /alpha/ while both share the build's audio.
+const audioUrl=path=>(import.meta.env?.BASE_URL??'./')+path.slice(2);
 // Cinema has an isolated bus, so game music and taps cannot enter a take.
 let screening=false;
 export function screenFilm(active){screening=active;}
 export function filmSamples(){
-  const base=import.meta.env.BASE_URL+ROOT.slice(2);
+  const base=audioUrl(ROOT);
   return [base+'v8-steady.mp3',base+'tire-scrub-r4.mp3',base+'road-foley.wav'];
 }
 export const UI_SAMPLES={navigate:'ui-navigate',confirm:'ui-confirm-r3',back:'ui-back-r3'};
@@ -66,7 +68,7 @@ export class EngineAudio {
     return true;
   }
   toggle(){this.setOptions({soundEnabled:!this.enabled});if(this.enabled)this.unlock();return this.enabled;}
-  async load(name){try{const response=await fetch(`${ROOT}${name}.${SIGNALS.has(name)?'wav':'mp3'}`);if(!response.ok)return;const buffer=await this.context.decodeAudioData(await response.arrayBuffer());this.buffers.set(name,DRIVING_LOOPS.has(name)?blendLoopEdges(buffer,this.context):buffer);}catch{/* Keep remaining layers available if one asset fails. */}}
+  async load(name){try{const response=await fetch(`${audioUrl(ROOT)}${name}.${SIGNALS.has(name)?'wav':'mp3'}`);if(!response.ok)return;const buffer=await this.context.decodeAudioData(await response.arrayBuffer());this.buffers.set(name,DRIVING_LOOPS.has(name)?blendLoopEdges(buffer,this.context):buffer);}catch{/* Keep remaining layers available if one asset fails. */}}
   makeAtmosphere(){
     const c=this.context,b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let last=0;
     for(let i=0;i<d.length;i++){last=last*.8+(Math.random()*2-1)*.2;d[i]=last;}
@@ -155,7 +157,7 @@ export class EngineAudio {
     const current=this.music.get(target);
     if(current&&!current.retired&&this.enabled&&!this.hidden&&this.options.musicVolume>0&&this.options.masterVolume>0&&this.musicDirector.plan?.tracks.length>1&&((Number.isFinite(current.element.duration)&&current.element.duration-current.element.currentTime<1.8)||current.element.ended))target=this.musicDirector.advance();
     if(target&&!this.music.has(target)){
-      const element=new Audio(MUSIC_TRACKS[target].file);element.preload='auto';element.hidden=true;element.dataset.gameMusic=target;document.body.append(element);
+      const element=new Audio(audioUrl(MUSIC_TRACKS[target].file));element.preload='auto';element.hidden=true;element.dataset.gameMusic=target;document.body.append(element);
       const source=c.createMediaElementSource(element),gain=c.createGain();gain.gain.value=0;source.connect(gain);gain.connect(this.musicBus);
       this.music.set(target,{element,gain,blocked:false,pending:false,retired:false});
     }

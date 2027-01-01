@@ -317,3 +317,29 @@ body #playground-hub:has(>.rally-welcome){
   #garage-content.starter-tour .tour-model{padding:8px 4% 12px}
   #garage-content.starter-tour .tour-model h2{font-size:28px}
 }
+
+/* Founders Pack · one segment per completed finish. */
+.founders-prize{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:8px;padding:12px 8px 12px 0;
+ border-block:1px solid #6592d369;background:linear-gradient(112deg,#014fad60,#151d37 57%,#352334)}
+.founders-prize img{width:100%;height:78px;object-fit:contain}
+.founders-prize b,.founders-progress b{font:italic 800 clamp(21px,6.6vw,31px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.founders-prize span{display:block;color:#c5dafa;font-size:clamp(12px,3.55vw,16px);margin:4px 0}
+.founders-prize strong{font:italic 800 21px/1 'Barlow Condensed',sans-serif;color:#ffd565}
+.founders-prize em{margin-left:10px;color:#dc9bff}
+.founders-progress{margin:8px var(--pad-x,16px) 14px;color:#fff}
+.founders-progress>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.founders-progress strong{color:#d7ff43;font-size:14px}
+.founders-track{display:flex;gap:5px;margin:6px 2px;transform:skewX(-14deg)}
+.founders-track i{height:9px;flex:1;background:#33475f;overflow:hidden}
+.founders-track i.current{background:#0874d4}
+.founders-track i.earned{background:linear-gradient(100deg,#a1ef0c,#e1ff51)}
+@media(prefers-reduced-motion:no-preference){
+ .founders-progress .earned:not(:has(+.earned)){animation:founders-fill .52s ease-out both;transform-origin:left}
+}
+@keyframes founders-fill{from{transform:scaleX(0)}}
+.finish-mark .founders-progress{margin:12px 0 0;text-shadow:0 2px 6px #000}
+.finish-mark .founders-progress b{font-size:20px}
+.founders-intro .rw-scenery{mask-image:linear-gradient(black 32%,transparent 55%)}
+.founders-intro .rw-podium .rw-car{height:calc(100% - 44px);bottom:42px}
+
+.grid-coach small:not([hidden]){display:block;color:#ffda78;font-size:13px;line-height:1.25;margin-top:6px;text-wrap:balance}

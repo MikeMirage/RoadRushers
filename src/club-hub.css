@@ -380,3 +380,8 @@ body dialog.economy-celebration{background:radial-gradient(ellipse at 50% 0,#1e4
 .pit-award progress::-webkit-progress-value{background:linear-gradient(90deg,#8deafe,#cefa54);border-radius:10px}
 #result-content.session-result-modal:has(.league-reward) .report-actions{background:#0a192f;border-color:#324762}
 
+
+.pit-types{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+#playground-hub .pit-types button{flex:none;min-height:44px;padding:0 12px;border:1px solid #506885;border-radius:6px;background:#17243a;color:#c2d6ef;font:700 13px var(--font-body,sans-serif)}
+#playground-hub .pit-types button[aria-pressed=true]{background:linear-gradient(#ff2545,#ba0022);border-color:#ff6572;color:white}
+.pit-entry[data-body-type][hidden]{display:none}

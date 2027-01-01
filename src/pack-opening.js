@@ -102,7 +102,7 @@ function spotlight(drops,offer,title){
 async function revealHand(stage,tier,fx,sound,wait,skipped){
   const show=stage.querySelector('.pack-parade'),stack=show.querySelector('.pack-stack');
   const cards=[...stack.children];
-  const wind=340+tier*58;
+  const wind=275+tier*48;
   const fan=(index)=>'translate3d('+Math.min(index,3)*3+'%,'+(-Math.min(index,3)*2.4)+'%,'+(-index*7)+'px) rotateZ('+Math.min(index,3)*4+'deg)';
   show.classList.add('playing');
   fx.form(stack,wind+100,tier);
@@ -137,7 +137,8 @@ async function revealHand(stage,tier,fx,sound,wait,skipped){
     if(skipped())return;
     if(i===cards.length-1)break;
     el.animate([{transform:'none',opacity:1},
-      {transform:'translateX('+side*45+'%) rotateZ('+side*13+'deg) scale(.84)',opacity:0}],
+      {transform:'translateX('+side*39+'%) rotateZ('+side*9+'deg) scale(.95)',opacity:1,offset:.55},
+      {transform:'translateX('+side*95+'%) rotateZ('+side*16+'deg) scale(.85)',opacity:0}],
       {duration:165,easing:'ease-in',fill:'forwards'}).onfinish=()=>{el.hidden=true;};
     for(let j=i+1;j<cards.length;j++)cards[j].style.transform=fan(j-i-1);
     await wait(95);
@@ -165,10 +166,13 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
         <span>${d.art}</span><strong>${d.discovered?'<em>Nuevo</em> ':''}${d.label}</strong><b>+${d.count}</b></div>`).join('')}</div>
     </section></div>
     <button type="button" class="pack-skip">Omitir »</button>`;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let skip=false,interrupt;
+  const impacts=[];
+  const onMotion=()=>{if(motion.matches)stop();};
   const stop=()=>{skip=true;interrupt?.();};
   const wait=ms=>skip?Promise.resolve():new Promise(resolve=>{
-    const timer=setTimeout(resolve,ms);
+    const timer=setTimeout(()=>{interrupt=null;resolve();},ms);
     interrupt=()=>{clearTimeout(timer);resolve();};
   });
   stage.querySelector('button').onclick=stop;
@@ -180,9 +184,16 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
   document.body.append(stage);
   try{
     stage.showModal();
+    motion.addEventListener('change',onMotion);
+    stage.onclose=stop;
     if(!reduced)fx=packEffects(stage);
     sound('buy');
-    await wait(reduced?1450:980);
+    // Keep the 360 ms tear in sync with the foil shader.
+    if(!reduced){
+      const hold=480+70*tier;
+      hero.style.setProperty('--windup',(hold+360)+'ms');
+      await wait(hold);
+    }
     if(!skip&&!reduced){
       sound('tear');
       hero.querySelector('prl-foil').tearAt=performance.now();
@@ -198,6 +209,7 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
     hero.remove();
     stage.querySelector('.pack-thanks').remove();
     if(!skip&&!reduced)await revealHand(stage,tier,fx,sound,wait,()=>skip);
+    if(!reduced)cards.forEach((card,i)=>card.style.setProperty('--deal-delay',Math.min(i,7)*37+'ms'));
     wins.hidden=false;
     if(!skip)sound('reveal');
     await wait(reduced?2100:900+50*drops.length);
@@ -211,7 +223,7 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
     // each flight, and never scroll while a bolt is still in the air.
     const targets=pending.map(({el,finish},i)=>({el,finish,i,box:el?.getBoundingClientRect()}))
       .filter(d=>d.box).sort((a,b)=>a.box.top-b.box.top||a.box.left-b.box.left);
-    const flight=targets.length>1?190:280;
+    const flight=targets.length>3?145:targets.length>1?175:260;
     for(const [j,{el,finish,i}] of targets.entries()){
       if(skip)break;
       if(!el.isConnected)continue;
@@ -234,11 +246,14 @@ export async function playOpening(receipt,id,league,{hub,audio,holdFoilRenderer,
       wave?.impact(el,color);
       el.classList.add('pack-struck');
       el.style.setProperty('--impact',color);
-      const halo='0 0 0 3px '+color+',0 0 32px '+color;
-      el.animate([{transform:'scale(.94)',boxShadow:halo},{transform:'scale(1.035)',boxShadow:halo,offset:.25},{transform:'scale(1)'}],{duration:610,easing:'ease-out'});
+      // The foil impact shader supplies light. Keep the physical kick composited.
+      impacts.push(el.animate([{transform:'scale(.96)'},{transform:'scale(1.025)',offset:.28},{transform:'scale(1)'}],{duration:380,easing:'ease-out'}));
     }
     await wait(540);
   }finally{
+    motion.removeEventListener('change',onMotion);
+    stage.onclose=null;
+    for(const animation of impacts)animation.cancel();
     sound(skip?'skip':'close');
     fx?.stop();
     wave?.release();

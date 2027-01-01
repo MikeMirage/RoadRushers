@@ -9,7 +9,7 @@ import {scoreLabel,performanceBands,carBand,aura,parts,starterMotor,partOffer} f
 import {competitionCrest,duelShot,trophyDesign,crestStyle,leagueCrest as crest,leagueLabel} from './league-art.js';
 import {rankCard,promotion,rankIcon,driverRank,RANKS} from './driver-rank.js';
 import {teamPicker,teamMark} from './team-liveries.js';
-import {driverHeader,separateEntry,entryFor,activeEntries} from './driver-home.js';
+import {profileProgress,driverHeader,separateEntry,entryFor,activeEntries} from './driver-home.js';
 import { trophyDue,awardName,modelName,suggestedLeague } from './driver-journey.js';
 import { trophyPrize } from './club-calendar.js';
 import { VEHICLES } from './game-catalog.js';
@@ -317,10 +317,13 @@ const shelfLivery=`<svg class="pit-livery" aria-hidden="true" viewBox="0 0 400 6
 </svg>`;
 
 function garageGroup({name,cars},league,favorites,folds,points){
-  // Favorites still count toward their original category totals.
   const groupId=name.replaceAll(' ','-');
-  const members=garageClasses.includes(name)?VEHICLES.filter(v=>garageClass(v)===name):null;
-  const total=members?`${cars.length} <i>/ ${members.length}</i>`:cars.length;
+  const owned=name==='Mis coches';
+  const categories=owned?garageClasses.filter(type=>cars.some(v=>garageClass(v)===type)):[];
+  const filters=categories.length>1?`<div class="pit-types" role="group" aria-label="Tipo de coche">
+    ${['',...categories].map(type=>`<button type="button" data-pit-type="${type}" aria-pressed="${!type}">${garageClassLabel(type)||'Todos'}</button>`).join('')}
+  </div>`:'';
+  const total=cars.length;
   const closed=folds.has(name);
   return `<section class="pit-group" data-pit-group="${name}">
     <h2 class="pit-group-title"><button type="button" class="pit-fold" data-pit-fold="${name}" aria-expanded="${!closed}" aria-controls="garage-${groupId}">
@@ -328,7 +331,7 @@ function garageGroup({name,cars},league,favorites,folds,points){
       <span class="pit-total">${total}</span>
       ${clubIcon('caret-right')}
     </button></h2>
-    <div class="pit-grid" id="garage-${groupId}"${closed?' hidden':''}>${cars.map((v,i)=>`<div class="pit-entry">
+    <div class="pit-grid" id="garage-${groupId}"${closed?' hidden':''}>${filters}${cars.map((v,i)=>`<div class="pit-entry"${owned?' data-body-type="'+garageClass(v)+'"':''}>
       ${vehicleCard(v,league,i,points.get(v))}
       <button type="button" class="pit-star" aria-label="Favorito · ${esc(v.name)}" aria-pressed="${favorites.has(v.id)}" data-pit-favorite="${v.id}">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.06 6.52 7.17.97-5.25 5.05L18.3 22 12 18.44 5.7 22l1.32-7.46L1.77 9.5l7.17-.97Z"/></svg>
@@ -340,13 +343,13 @@ function garage(league,favorites,folds) {
   const points=new Map(VEHICLES.map(v=>[v,garageScore(league.state,v)]));
   const s=league.state;
   const visible=VEHICLES.filter(v=>league.owns(v.id)||s.cards[v.id]>0);
-  const groups=garageSections(visible.filter(v=>league.owns(v.id)),league,new Set(),{score:v=>points.get(v)});
+  const groups=garageSections(visible.filter(v=>league.owns(v.id)),league,new Set(),{ownedFirst:true,score:v=>points.get(v)});
   const progress=v=>s.cards[v.id]/acquisition(v.id).cards;
   const sections=[
     {name:'Favoritos',cars:visible.filter(v=>favorites.has(v.id))},
+    ...groups,
     {name:'Listos para adquirir',cars:visible.filter(v=>carStatus(s,v.id)==='ready').sort((a,b)=>acquisition(a.id).cr-acquisition(b.id).cr)},
-    {name:'En descubrimiento',cars:visible.filter(v=>carStatus(s,v.id)==='discovered').sort((a,b)=>progress(b)-progress(a))},
-    ...groups
+    {name:'En descubrimiento',cars:visible.filter(v=>carStatus(s,v.id)==='discovered').sort((a,b)=>progress(b)-progress(a))}
   ].filter(group=>group.cars.length);
   const extras=Object.keys(packExtras).filter(k=>s.packItems?.[k]===true);
   return `<div class="pit-heading"><h1>Garaje</h1>
@@ -401,17 +404,50 @@ function licenseView(league){
     ${bar('Progreso de licencia',progress,100)}${action}</div>`;
 }
 
-const deliveryButton=s=>s.welcome&&s.owned.includes(s.welcome.starter)?
-  btn('Revive la entrega','data-replay-starter aria-haspopup="dialog"',false,'camera'):'';
+function pilotSummary(s){
+  const {races=0,wins=0,podiums=0,laps=0}=s.stats;
+  const rate=races?Math.round(wins*100/races):0;
+  const tracks=Object.values(s.records||{}).filter(time=>time>0).length;
+  return `<section class="pilot-record" aria-label="Resumen deportivo">
+    <div class="pilot-results">
+      <span><b>${cr(races)}</b>Carreras</span>
+      <span><b>${cr(wins)}</b>Victorias</span>
+      <span><b>${cr(podiums)}</b>Podios</span>
+    </div>
+    <div class="pilot-win-rate">Porcentaje de victorias <b>${races?rate+' %':'—'}</b>
+      <progress aria-label="Porcentaje de victorias" value="${rate}" max="100"></progress>
+    </div>
+    <dl>
+      <div><dt>Vueltas</dt><dd>${cr(laps)}</dd></div>
+      <div><dt>Circuitos con marca</dt><dd>${tracks}</dd></div>
+      <div><dt>Coches</dt><dd>${s.owned.length}</dd></div>
+      <div><dt>Saldo</dt><dd>${cr(s.credits)} CR</dd></div>
+    </dl>
+  </section>`;
+}
 const resetButton=()=>btn('Reiniciar progreso','data-reset-progress aria-haspopup="dialog"',false,'arrow-clockwise');
 export function progressPrompt(s,confirm){
   const cars=s.owned.length,races=s.stats.races;
   const stats=`<div class="reset-totals"><span><b>${cars}</b>${cars===1?'coche':'coches'}</span>
     <span><b>${races}</b>${races===1?'carrera':'carreras'}</span><span><b>${cr(s.credits)}</b>CR</span></div>`;
-  if(!confirm)return `<span class="pilot-kicker">Perfil de piloto</span><h2 id="pilot-title">${esc(s.name)}</h2>
-    ${stats}<div class="reset-actions">${deliveryButton(s)}${resetButton()}</div>`;
-  return `<span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
-    <h2 id="pilot-title">¿Reiniciar progreso?</h2>${stats}
+  if(!confirm){
+    const {rank,next,progress}=driverRank(s.xp||0);
+    return `<header class="pilot-licence-strip">
+      <span class="pilot-kicker">Perfil de piloto</span>
+      <h2 id="pilot-title">${esc(s.name)}</h2>
+      <div class="pilot-grade">${rankIcon(rank)}<div>
+        <b>${rank.title}</b><span>${cr(s.xp)}${next?' / '+cr(next.xp):''} XP</span>
+        <progress value="${progress}" max="100" aria-label="Progreso de licencia"></progress>
+      </div></div>
+    </header>${pilotSummary(s)}
+    <div class="reset-actions">
+      ${resetButton()}
+    </div>`;
+  }
+  return `<header class="pilot-licence-strip is-reset">
+      <span class="pilot-kicker">Partida local de ${esc(s.name)}</span>
+      <h2 id="pilot-title">¿Reiniciar progreso?</h2>
+    </header>${stats}
     <div id="reset-description">
       <p>Volverás a elegir coche en el primer duelo. Se borrarán de este dispositivo tus coches, mejoras, cartas, monedas, ligas, pase, marcas y fantasmas.</p>
       <p>Conservarás tu nombre, equipo, ajustes, circuitos creados y perfil en línea.</p>
@@ -440,9 +476,9 @@ function profile(league) {
     </form>
     ${rankCard(s)}
     ${teamPicker()}
-    <div class="pit-stakes">${pair('Carreras',s.stats.races)}${pair('Victorias',s.stats.wins)}${pair('Experiencia',s.xp+' XP')}</div>
+    ${pilotSummary(s)}
+    ${profileProgress(league)}
     ${s.firstWeek?.best?`<div class="pit-stakes">${pair('NOVA.7 · '+(s.firstWeek.gold?'Oro':'Plata'),lapLabel(s.firstWeek.best))}${s.run?'':btn('Revancha','data-week-action="final"',false,'flag-checkered')}</div>`:''}
-    ${deliveryButton(s)}
     <details class="pit-settings-sheet"><summary>Preferencias y datos</summary>
     ${league.storage?.testMode?'<p>Sal del perfil de prueba para reiniciar tu partida.</p>':league.saved&&!league.readOnly?resetButton():''}
 

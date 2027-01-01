@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 650" width="1300" height="1300" role="img" aria-label="P de horquilla">
+<title>P · PRL</title>
+<defs>
+<linearGradient id="prl" gradientUnits="userSpaceOnUse" x1="-25.749088735359976" y1="30.686569006392347" x2="675.7490887353599" y2="619.3134309936077">
+<stop offset=".21" stop-color="#ff2735"/>
+<stop offset=".39" stop-color="#df002c"/>
+<stop offset=".51" stop-color="#532aa0"/>
+<stop offset=".63" stop-color="#005dd8"/>
+<stop offset=".8" stop-color="#009deb"/>
+</linearGradient>
+<mask id="shape" maskUnits="userSpaceOnUse" x="0" y="0" width="650" height="650">
+<g fill="#fff">
+ <path d="M184 98H220L202 150H165Z M202 150H220L201 202H183Z"/>
+ <path d="M238 98H436C512 98 573 157 573 232C573 319 493 358 401 358C474 351 529 302 529 232C529 185 489 147 437 147H221Z"/>
+ <path d="M128 551L241 231H349L321 310H409C470 310 519 268 519 230C519 293 469 348 405 348H274Q241 348 230 380L177 531Z"/>
+</g>
+<g fill="#fff">
+ <path d="M95 98H140L122 150H77ZM122 150H166L148 202H103Z"/>
+ <path d="M217 157H438C486 157 519 190 519 230C519 268 470 310 409 310C439 310 464 288 464 257C464 226 440 202 410 202H201Z"/>
+ <path d="M189 527L240 385Q249 358 279 358H401C486 358 551 324 569 269C549 348 479 408 383 408H286L252 502Z"/>
+</g></mask>
+</defs>
+<rect width="650" height="650" fill="url(#prl)" mask="url(#shape)"/>
+</svg>

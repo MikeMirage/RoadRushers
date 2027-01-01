@@ -19,7 +19,7 @@ const fade=x=>{const t=sat(x);return t*t*(3-2*t)}
 export class AutoBox {
   constructor(spec){
     // Keep the pre-scored cinema track and stock trials on their own ratios.
-    this.points=spec?ratios[spec.gears].map(k=>k*spec.top/3.6):standard
+    this.points=spec?(spec.shiftPoints??ratios[spec.gears]).map(k=>k*spec.top/3.6):standard
     this.limit=spec?.limit??7460
     this.electric=spec?.engine==='EV'
     this.idle=this.electric?0:this.limit<4000?600:920

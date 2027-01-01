@@ -1,4 +1,4 @@
-/** Keyboard, two touch zones and a full-width absolute trackpad share one input. */
+/** Keyboard, touch zones, floating joystick and absolute trackpad share one input. */
 export function readDrivingInput(keys,pointers){
   let left=keys.has('ArrowLeft')||keys.has('KeyA'),right=keys.has('ArrowRight')||keys.has('KeyD'),analog=0,brake=keys.has('ArrowDown')||keys.has('KeyS');
   for(const value of pointers.values()){
@@ -44,7 +44,29 @@ export function trackpadSteer(x,bounds,sensitivity=1){
 }
 export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({touchMode:'buttons',sensitivity:1})){
   const active=new Map(),left=container.querySelector('#steer-left'),right=container.querySelector('#steer-right'),feedback=container.querySelector('#trackpad-feedback');
+  const stick=container.querySelector('#joystick-feedback');
   let primary=null;
+  // Capture the neutral point on first contact and again on finger handoff.
+  // Ignore vertical drift for steering, even when the thumb leaves the lower half.
+  const joystick=(bounds,sensitivity)=>{
+    if(primary==null)primary=active.keys().next().value??null;
+    const p=active.get(primary);
+    if(!p)return;
+    p.origin??={x:p.x,y:p.y};
+    const radius=Math.min(60,Math.max(42,(bounds.right-bounds.left)*.14));
+    const dx=p.x-p.origin.x,dy=p.y-p.origin.y;
+    const steer=trackpadSteer(dx,{left:-radius,right:radius},sensitivity);
+    const brake=active.size>1;
+    pointers.set(primary,{steer,brake});
+    if(!stick)return;
+    const scale=radius/Math.max(radius,Math.hypot(dx,dy));
+    stick.style.left=(p.origin.x-bounds.left)+'px';
+    stick.style.top=(p.origin.y-bounds.top)+'px';
+    stick.style.width=2*radius+'px';
+    stick.style.setProperty('--dx',dx*scale+'px');
+    stick.style.setProperty('--dy',dy*scale+'px');
+    stick.classList.toggle('braking',brake);
+  };
   const paint=()=>{
     left.classList.toggle('pressed',[...pointers.values()].includes(-1));right.classList.toggle('pressed',[...pointers.values()].includes(1));
     // Keep the steering decision immediate. Only the light over the grid eases.
@@ -59,6 +81,7 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
       button.style.setProperty('--finger-y',p.y+'px');
     };
     aim(left,l);aim(right,r);
+    if(stick)stick.hidden=!(getOptions().touchMode==='joystick'&&pointers.has(primary));
     if(!feedback)return;
     const p=active.get(primary),input=pointers.get(primary),show=getOptions().touchMode==='trackpad'&&p&&input;
     feedback.hidden=!show;
@@ -68,7 +91,9 @@ export function bindTouchSteering(container,pointers,isRunning,getOptions=()=>({
     pointers.clear();
     if(!isRunning()){paint();return;}
     const bounds=container.getBoundingClientRect(),options=getOptions();
-    if(options.touchMode!=='trackpad'){
+    if(options.touchMode==='joystick'){
+      joystick(bounds,options.sensitivity);
+    }else if(options.touchMode!=='trackpad'){
       for(const [id,p]of active){const direction=touchDirection(p.x,p.y,bounds);if(direction)pointers.set(id,direction);}
     }else{
       const inside=[...active].filter(([,p])=>p.x>=bounds.left&&p.x<=bounds.right&&p.y>=bounds.top&&p.y<bounds.bottom);

@@ -72,7 +72,7 @@ export function simulate(index,{days=365,seed=421,pass=false}={}){
  let day=1,races=0,loans=0,boxes=0,free=0,first=0,passes=0,lastTier=-1,seasonPoints=0;
  const l=new Trial({getItem:()=>null,setItem(){}},{today:()=>day,welcome:true});
  const s=l.state;l.random=random(base+721);
- if(index%2)welcomeAction(l,'borough');
+
  const snap=()=>{
   const garage=s.owned.map(id=>({id,progress:tuneProgress(s,id),max:isMaxed(s,id)}));
   const max=garage.filter(v=>v.max).length,mid=garage.filter(v=>!v.max&&v.progress>=.5).length;

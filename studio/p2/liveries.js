@@ -924,6 +924,42 @@ function body(ctx,s,face,engine){
   }
 }
 
+// Separate from the numbered shop set so saved livery indices stay stable.
+export const foundersSkin=Object.freeze({id:'apex-founders',car:'apex',name:'Founders Edition',
+  number:'01',paint:'#fcfaf4',accent:'#da0029',rim:'#e7ba62',foil:'#005ce4'})
+function founderPrint(ctx,face){
+  const red='#ed0030',blue='#005fe9',navy='#071936',gold='#ecb74a'
+  function stripe(color,path){ctx.fillStyle=color;ctx.fill(new Path2D(path))}
+  function mark(x,y,width){
+    ctx.save();ctx.translate(x,y);ctx.scale(width/1320,width/1320);ctx.transform(1,0,-.375,1,210,0)
+    // Official PRL signature, without the small baseline on the paintwork.
+    stripe('#fff','M-2 0H43V51H-2ZM43 51H62V102H42Z M61 0H282Q343 0 373 29L341 68Q325 47 277 47H61Z M373 360V184L429 128V360Z M630.5 207.5L667 193L694 194L747 240Q765 253 765 232V0H827V245C827 306 747 326 687 267Z M757 360L876 309H1105L1080 360Z M-104 0H-53V51H-104ZM-53 51H-2V102H-53Z M61 58H276Q357 58 357 121Q357 166 234 156C259 156 264 150 264 128Q264 102 238 102H61Z M74 338V245Q74 217 105 217H253Q392 216 430 117C427 225 365 264 269 264H140V317Z M441 360V137Q441 117 463 117H506V360Z M340 67Q362 0 440 0H633Q738 0 738 108C738 188 716 217 655.5 233.5L630.5 207.5Q622 199 635 196Q683 184 683 114Q683 47 616 47H439Q379 47 364 99Q355 78 340 67Z M572 228Q537 188 632 184Q598 198 620 217L674 273C740 344 839 322 839 246V0H901V257H1130L1109 298H891Q854 360 758 360C680 360 651 321 572 228Z')
+    ctx.restore()
+  }
+  function text(label,x,y,size,color='#fff'){
+    ctx.fillStyle=color;ctx.textAlign='center';ctx.font='italic 1000 '+size+'px Arial,sans-serif';ctx.fillText(label,x,y)
+  }
+  if(face==='side'){
+    stripe(blue,'M0 10L230 100H0ZM247 100L339 0H400V100Z')
+    stripe(navy,'M0 47L304 0L216 100H0Z')
+    stripe(red,'M0 37L315 -12L304 0L0 47ZM236 100L326 0H351L262 100Z')
+    stripe(gold,'M0 51L293 5L289 9L0 55ZM274 100L362 0H367L280 100Z')
+    mark(154,31,96);text('FOUNDERS EDITION',199,72,8,gold)
+    stripe('#fff','M115 38H148L143 71H110Z');text('01',129,64,24,navy)
+  }else{
+    stripe(navy,'M0 0H100V200H0Z')
+    stripe(red,'M0 0H58L0 29ZM100 47V80L0 125V95Z')
+    stripe(blue,'M0 56L100 12V24L0 68ZM100 87V200H0V135Z')
+    stripe(gold,'M0 33L73 0H78L0 35ZM0 128L100 82V84L0 130Z')
+    if(face==='top'){
+      ctx.translate(0,200);ctx.scale(1,-1)
+      mark(12,151,76);text('FOUNDERS EDITION',50,180,5,gold)
+      stripe('#fff','M28 71H76L69 114H21Z')
+      text('01',49,105,37,navy);text('FOUNDERS',47,122,6)
+      mark(19,23,63)
+    }else{mark(7,29,86);text('FOUNDERS',50,69,11)}
+  }
+}
 export function drawLivery(ctx,skin,face,engine=0){
   ctx.save()
   try {
@@ -933,7 +969,8 @@ export function drawLivery(ctx,skin,face,engine=0){
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
     ctx.fillStyle=skin.paint;ctx.fillRect(0,0,w,h)
     ctx.lineJoin='round';ctx.lineCap='round'
-    if(skin.collection==='racing')drawRacing(ctx,skin,face,engine)
+    if(skin.id===foundersSkin.id)founderPrint(ctx,face)
+    else if(skin.collection==='racing')drawRacing(ctx,skin,face,engine)
     else body(ctx,skin,face,engine)
   } finally {ctx.restore()}
 }

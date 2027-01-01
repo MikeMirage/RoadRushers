@@ -34,14 +34,14 @@ test('duel rotation is one race, and a paid return never quotes another entry',(
   assert.doesNotMatch(renderLeague({league,selection:'sport'}),/data-league-launch=/);
   assert.equal(JSON.stringify(league.state),before);
 });
-test('garage shows only known models once in collapsible sections without filter tabs',()=>{
+test('garage shows only known models once in collapsible sections with category filters for owned cars',()=>{
   const league=fresh(), page='collection';
   assert.doesNotMatch(renderLeague({league,page}),/data-league-car="borough"/);
   league.transaction(s=>{s.cards.borough=1;});
   const collection=renderLeague({league,page});
   const ids=Array.from(collection.matchAll(/data-league-car="([^"]+)"/g),m=>m[1]);
-  assert.equal(ids[0],'borough');
-  assert.match(collection,/data-pit-fold="Offroad"/);
+  assert.equal(ids.at(-1),'borough');
+  assert.match(collection,/data-pit-fold="Mis coches"/);
   assert.deepEqual(ids.sort(),[...league.state.owned,'borough'].sort());
   assert.doesNotMatch(collection,/data-pit-filter|Filtrar coches|Por ganar/);
   assert.match(collection,/data-pit-fold="En descubrimiento"/);

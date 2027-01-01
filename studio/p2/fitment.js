@@ -3,7 +3,7 @@ import {mountArt,compactArt,sharkSheet} from './silver-art.js'
 import {workshopStorage} from '../../src/test-profile.js';
 import * as T from 'three'
 import {buildCar,studioCatalog as catalog} from './cars.js'
-import {skins,drawLivery,fittedSkin,priorBody} from './liveries.js'
+import {foundersSkin,skins,drawLivery,fittedSkin,priorBody} from './liveries.js'
 import {partLabels,installParts} from './parts.js'
 import {powerLabels,installPower,allowsPart} from './power.js'
 
@@ -17,6 +17,7 @@ export const options={...partLabels,plateStyle:plateStyles,lettering:flanks,...p
 export const keyFor=id=>'prl.p2.garage.1.'+id
 export function findSkin(id,kit){
   const key=fittedSkin(id,kit.skin)
+  if(id===foundersSkin.car&&key===foundersSkin.id)return foundersSkin
   return skins[id]?.find(row=>row.id===key)
 }
 export function validateKit(id,values,slot=id){

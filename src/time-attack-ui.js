@@ -10,6 +10,7 @@ const medalId = value => typeof value === 'number' ? [null,'bronze','silver','go
 const signedTime = value => `${value > 0 ? '+' : value < 0 ? '−' : '±'}${Math.abs(value).toFixed(2)} s`;
 
 export function timeAttackControlHelp(touchMode = 'buttons') {
+  if(touchMode==='joystick')return 'Acelera solo. Toca abajo y desliza a los lados para girar. Suelta para ir recto. Frena con un segundo dedo.';
   return touchMode === 'trackpad'
     ? 'En móvil, acelera solo. Toca la mitad inferior para girar: el centro va recto. Un segundo dedo frena.'
     : 'En móvil, acelera solo. Gira con toques cortos a izquierda o derecha. Toca ambas zonas para frenar.';

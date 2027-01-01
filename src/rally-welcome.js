@@ -13,7 +13,14 @@ import {collectionTarget,FINISH_CARDS} from './economy-config.js';
 // Two heats cover the first paid transmission and Club Open entry for
 // either starter, including a last-place finish. Sport remains a gift.
 export const welcomeHeat=Object.freeze({credits:500,cards:12});
+export const foundersPack=Object.freeze({car:'apex',credits:10000,gems:50});
+export const foundersRounds=Object.freeze({
+  duel:{car:'borough',category:'p1',next:'grid',number:1},
+  grid:{car:'apex',category:'p2',next:'finale',number:2},
+  finale:{car:'dune',category:'p3',next:'gift',number:3}
+});
 export const welcomeRounds={
+  finale:   {trackId:'world-norway',count:8,loan:true,next:'gift'},
   duel:     {trackId:'world-sahara',   count:2,loan:true,next:'grid'},
   grid:     {trackId:'sahara-palmeral',count:8,loan:true,next:'gift'},
   cup1:     {trackId:'world-norway',   count:4,cup:'welcome',next:'cup2'},
@@ -36,12 +43,19 @@ export const openInProgress=w=>!!w?.paid&&['open1','open2','open3'].includes(w.s
 const canPark=w=>w.step==='invite'||openInProgress(w);
 export function beginNewDriver(s){
   s.owned=[];s.credits=0;s.levels={};s.earnedTrophyCars={};
-  s.welcome={version:2,starter:welcomeCars[0],step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
+  s.welcome={version:3,starter:foundersPack.car,step:'duel',grid:6,pole:4,paid:false,qualified:false,challengeDone:false,scores:{},parked:false};
   // The welcome championship replaces the older instant Borough bonus.
   s.claims.firstContract=true;
 }
 export function validateWelcome(s){
   const w=s.welcome,loan=['duel','grid'].includes(w.step);
+  if(w.version===3){
+    const awarded=w.step==='gift'||w.step==='complete';
+    if(!(Object.hasOwn(foundersRounds,w.step)||awarded)||w.parked||w.starter!==foundersPack.car||
+       awarded!==!!s.claims?.founders||awarded&&!s.owned.includes(w.starter))
+      throw Error('Progreso Founders incompatible');
+    return;
+  }
   // Before the gift, v1 drivers may still start with the new pair. A car that
   // was actually awarded stays with its driver, along with its cards and level.
   if(w.version===1){
@@ -68,6 +82,14 @@ export function welcomeGrid(w,key){
 }
 export function welcomeView(league,ready,message=''){
   const s=league.state,w=s.welcome,step=w.step,key=previews[step]||step;
+  if(w.version===3){
+    const round=foundersRounds[step],carId=round?.car||w.starter;
+    const trackId=welcomeRounds[round?step:'finale'].trackId;
+    return {step,founders:true,number:round?.number??3,pack:foundersPack,carId,carName:carName(carId),
+      rating:carLevel({},VEHICLES.find(v=>v.id===carId)),trackId,trackName:welcomeCourse(trackId).name,
+      ready,showProfile:!!round&&step!=='duel'&&league.saved&&!league.readOnly&&!league.storage?.testMode,
+      message:message||(!league.saved?'Solo se guardará el progreso de esta sesión.':'')};
+  }
   const {trackId}=welcomeRounds[key],course=welcomeCourse(trackId);
   const open=league.event('club-open'),car=w.starter,rival=otherCar(car);
   const hint={
@@ -99,7 +121,8 @@ export async function presentWelcomeGift(league,present,replay=false){
   // Even after the original receipt ages out of the ledger, the profile
   // can replay the cinematic from the owned starter without a new award.
   if(replay)return present(vehicle,{gift:w.starter},s);
-  const receipt=s.ledger.findLast(r=>r.welcome==='grid'&&r.gift===w.starter)??{welcome:'grid',gift:w.starter};
+  const welcome=w.version===3?'finale':'grid';
+  const receipt=s.ledger.findLast(r=>r.welcome===welcome&&r.gift===w.starter)??{welcome,gift:w.starter};
   const played=await present(vehicle,receipt,s);
   if(!played)return false;
   await league.execute(()=>{
@@ -115,7 +138,11 @@ export function welcomeAction(league,action){
   if(!w||w.parked&&action!=='resume')throw Error('Invitación no disponible');
   return league.transaction(draft=>{
     const next=draft.welcome;
-    if(w.step==='duel'&&welcomeCars.includes(action)){
+    if(w.version===3){
+      if(w.step!=='gift'||action!=='play'||!s.claims.founders)throw Error('Este paso ya no está disponible.');
+      next.step='complete';
+      next.deliverySeen=true;
+    }else if(w.step==='duel'&&welcomeCars.includes(action)){
       next.starter=action;
       draft.focus=otherCar(action);
     }else if(w.step==='gift'&&action==='play')next.step='cup1';
@@ -134,10 +161,12 @@ export function welcomeAction(league,action){
 export function welcomeField(league,key){
   const s=league.state,w=s.welcome,round=welcomeRounds[key];
   if(!round)return null;
-  const car=key==='challenge'?'woking':w.starter;
+  const intro=w.version===3?foundersRounds[key]:null;
+  if(w.version===3&&(!intro||key!==w.step))return null;
+  const car=intro?.car||(key==='challenge'?'woking':w.starter);
   return {welcome:key,eventId:round.cup||'welcome-'+key,vehicleId:car,
     trackId:round.trackId,count:round.count,laps:1,mode:key==='qualify'?'practice':'race',
-    category:key==='duel'?'p1':'same-model',rivalId:key==='duel'?otherCar(car):undefined,
+    category:intro?.category||(key==='duel'?'p1':'same-model'),rivalId:key==='duel'?otherCar(car):undefined,
     loan:!!round.loan,difficulty:round.cup==='club-open'?'club':'novice',seed:38171,level:round.loan?1:league.level(car),cap:2,
     components:round.loan?undefined:loadout(s,car).map(part=>part.grade),
     startPosition:welcomeGrid(w,key)};
@@ -153,7 +182,7 @@ export function beginWelcome(league,action,uid){
     if(action==='enter'&&!w.paid)key='open1';
   }else if(action==='play'&&welcomeRounds[w.step])key=w.step;
   const round=welcomeRounds[key];
-  if(!round)throw Error('La prueba ya no está disponible.');
+  if(!round||w.version!==3&&key==='finale')throw Error('La prueba ya no está disponible.');
   welcomeCourse(round.trackId);
   const field=welcomeField(league,key);
   const open=round.cup==='club-open',car=field.vehicleId;
@@ -217,6 +246,9 @@ function scoreHeat(w,racers){
 export function settleWelcome(league,a,{position,lapTimes,racers}){
   const key=a.welcome,round=welcomeRounds[key],w=league.state.welcome;
   if(!inWelcome(league.state)||!round||w.step!==a.welcomeStep)return null;
+  const intro=w.version===3?foundersRounds[key]:null;
+  if(w.version===3&&(!intro||w.step!==key||a.vehicleId!==intro.car||a.trackId!==round.trackId||
+    a.count!==round.count||a.mode!=='race'||league.state.claims.founders))return null;
   if(a.mode==='race'){
     const field=new Set(['player',...Array.from({length:a.count-1},(_,i)=>'rival-'+i)]);
     if(racers.length!==a.count||racers[position-1]?.id!=='player'||
@@ -233,7 +265,16 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
       s.stats.races++;s.stats.wins+=Number(position===1);s.stats.podiums+=Number(position<=3);
       if(key!=='challenge')progress.place=position;
       if(key==='duel')progress.grid=position===1?3:6;
-      if(key==='grid'){
+      if(intro?.next==='gift'){
+        gift=foundersPack.car;
+        deliverCar(s,gift);
+        s.claims.founders=true;
+        s.focus='fairwind';
+        credits=foundersPack.credits;
+        s.gems+=foundersPack.gems;
+        // Move past the intro in the week route without inventing a cup or a paid finish.
+        if(s.firstWeek)s.firstWeek.headStart=Math.max(4,s.firstWeek.headStart);
+      }else if(!intro&&key==='grid'){
         gift=progress.starter;
         deliverCar(s,gift);
         s.focus=otherCar(gift);
@@ -259,9 +300,10 @@ export function settleWelcome(league,a,{position,lapTimes,racers}){
         }
       }
     }
-    s.credits+=credits;s.xp+=xp;progress.step=key==='challenge'?a.welcomeStep:round.next;
+    s.credits+=credits;s.xp+=xp;progress.step=intro?.next||(key==='challenge'?a.welcomeStep:round.next);
     noteWeekRace(s,league.today(),a,{time:lapTimes[0],position});
     return league.receipt(s,{type:'welcome_finish',id:a.id,welcome:key,eventId:a.eventId,
+      ...(intro?{foundersRace:intro.number,gems:gift?foundersPack.gems:0,gemsAfter:s.gems}:{}),
       position:a.mode==='race'?position:null,rank,credits,xp,gift,cards,balanceAfter:s.credits,
       startPosition:key==='qualify'?progress.pole:undefined});
   });

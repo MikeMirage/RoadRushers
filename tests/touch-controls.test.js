@@ -137,3 +137,44 @@ test('holding the HUD during a run cancels text selection and callouts, leaving 
   controls.dispose();
   assert.equal(listeners.size,0);
 });
+
+test('floating stick starts neutral under either thumb, ignores vertical drift and clamps steering',()=>{
+  const zone=surface(),pointers=new Map(),keys=new Set();
+  const stick={style:{setProperty(k,v){this[k]=v;}},classList:{toggle(k,v){this[k]=v;}}};
+  const query=zone.querySelector;
+  zone.querySelector=id=>id==='#joystick-feedback'?stick:query(id);
+  let sensitivity=1;
+  const controls=bindTouchSteering(zone,pointers,()=>true,()=>({touchMode:'joystick',sensitivity}));
+  const steer=()=>readDrivingInput(keys,pointers).steer;
+  for(const x of [100,880]){
+    zone.send('pointerdown',1,x,450);
+    assert.equal(steer(),0);assert.equal(stick.hidden,false);
+    assert.equal(stick.style.left,x+'px');assert.equal(stick.style.top,'50px');
+    zone.send('pointermove',1,x+2,375);assert.equal(steer(),0);
+    zone.send('pointermove',1,x+30,375);const partial=steer();
+    assert.ok(partial>0&&partial<1);
+    sensitivity=1.4;zone.send('pointermove',1,x+30);assert.ok(steer()>partial);
+    sensitivity=1;zone.send('pointermove',1,x-30);assert.equal(steer(),-partial);
+    zone.send('pointermove',1,x-90);assert.equal(steer(),-1);
+    zone.send('pointermove',1,x+90);assert.equal(steer(),1);
+    zone.send('pointerup',1);assert.equal(steer(),0);assert.equal(stick.hidden,true);
+  }
+  controls.dispose();
+});
+
+test('joystick brakes independently, reanchors on handoff and resets on interruption',()=>{
+  const zone=surface(),pointers=new Map(),keys=new Set();
+  const controls=bindTouchSteering(zone,pointers,()=>true,()=>({touchMode:'joystick'}));
+  const read=()=>readDrivingInput(keys,pointers);
+  zone.send('pointerdown',1,200);zone.send('pointermove',1,130);
+  zone.send('pointerdown',2,800);zone.send('pointermove',2,700);
+  assert.deepEqual(read(),{steer:-1,brake:true});
+  zone.send('pointerup',2);assert.deepEqual(read(),{steer:-1,brake:false});
+  zone.send('pointerdown',3,820);zone.send('pointermove',3,720);
+  zone.send('pointerup',1);assert.deepEqual(read(),{steer:0,brake:false});
+  zone.send('pointermove',3,790);assert.equal(read().steer,1);
+  zone.send('lostpointercapture',3);assert.equal(pointers.size,0);
+  zone.send('pointerdown',4);zone.send('pointercancel',4);assert.equal(pointers.size,0);
+  zone.send('pointerdown',5);controls.clear();zone.send('pointermove',5,320);
+  assert.equal(pointers.size,0);
+});

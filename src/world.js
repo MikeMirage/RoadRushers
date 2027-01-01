@@ -1,10 +1,10 @@
-import {SceneryPackets,supportsPackets} from './scenery-packets.js';
 import { RallyInteraction } from './rally-interaction.js';
 import { stageType } from './rally-stage.js';
 import { createRallyDamage } from './rally-car-damage.js';
 import { rallyRoadMaterial,updateRoadLight } from './rally-road.js';
 import { rallyLocation,setRallyLight } from './rally-landscape.js';
 import { activeCircuitDressing } from './circuit-dressing.js';
+import {SceneryPackets,supportsPackets} from './scenery-packets.js';
 import { buildCircuitDressing,circuitAsphaltMaterial } from './circuit-dressing-view.js';
 import { placeWreck } from './rally-roll.js';
 import { waterPose } from './rally-water.js';
@@ -191,10 +191,10 @@ export class World {
   }
 
   build(circuit, surfaceId, weatherId) {
-    this.sceneryPackets?.dispose();this.sceneryPackets=null;
     this.rally?.dispose();this.rally=null;
     this.pitLane?.dispose();this.pitLane=null;this.pitLaneReady=null;
     this.playerShadow?.clear();this.venueGround=null;this.venueDeck=null;
+    this.sceneryPackets?.dispose();this.sceneryPackets=null;
     this.occlusion?.clear();
     disposeSceneGroup(this.environment);
     this.waveTime=null;

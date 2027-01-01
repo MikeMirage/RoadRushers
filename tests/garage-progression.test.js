@@ -1,3 +1,4 @@
+import {legacyWelcome} from '../docs/economy/legacy-welcome.mjs';
 import {fundDeck} from './economy-fixtures.js';
 import {acquisition,usefulCardsLeft} from '../src/economy-config.js';
 import test from 'node:test';
@@ -13,7 +14,7 @@ import {welcomeAction} from '../src/rally-welcome.js';
 function fixture(){
   const rows=new Map(),db={getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,v)};
   let day=24000;
-  const load=()=>new League(db,{welcome:true,today:()=>day});
+  const load=()=>legacyWelcome(db,{welcome:true,today:()=>day});
   const l=load();
   for(const action of ['play','play','gift','play','play','motor','enter','play','play','end']){
     if(action==='gift'||action==='end')welcomeAction(l,'play');

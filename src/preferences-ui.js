@@ -56,16 +56,19 @@ export function renderPreferences(p,tab='graphics',{soundEnabled=p.soundEnabled,
       <div><strong>Sonido y música</strong><span>Ajusta los volúmenes en Sonido.</span></div>
       <button type="button" data-sound-toggle aria-label="Sonido y música" aria-pressed="${soundEnabled}">${soundEnabled?'Activado':'Desactivado'}</button>
     </div>`;
-  const analog = p.touchMode==='trackpad';
+  const joystick=p.touchMode==='joystick',trackpad=p.touchMode==='trackpad',analog=joystick||trackpad;
   const controls = `
     <p class="preferences-section-label">Dirección táctil</p>
     <div class="touch-mode-options" role="group" aria-label="Control táctil">
+      <button type="button" data-touch-mode="joystick" aria-pressed="${joystick}"><strong>Joystick flotante</strong><span>Apoya el pulgar y desliza a los lados.</span></button>
       <button type="button" data-touch-mode="buttons" aria-pressed="${!analog}"><strong>Dos zonas</strong><span>Gira con toques cortos.</span></button>
-      <button type="button" data-touch-mode="trackpad" aria-pressed="${analog}"><strong>Analógico</strong><span>Desliza para ajustar el giro.</span></button>
+      <button type="button" data-touch-mode="trackpad" aria-pressed="${trackpad}"><strong>Trackpad</strong><span>El centro de la pantalla marca el giro neutro.</span></button>
     </div>
-    <div class="steering-guide" data-steering-mode="${analog?'trackpad':'buttons'}">
+    <div class="steering-guide" data-steering-mode="${p.touchMode}">
       <div aria-hidden="true"><span>← Izquierda</span>${analog?'<span>Recto</span>':''}<span>Derecha →</span></div>
-      ${analog
+      ${joystick
+        ? '<p>Toca la mitad inferior para colocar el joystick. Cuanto más deslices a un lado, más giras. Suelta para ir recto.</p><strong>Frena con un segundo dedo.</strong>'
+        : trackpad
         ? '<p>Toca la mitad inferior de la pantalla. El coche va recto en el centro y gira más cerca de los bordes.</p><strong>Segundo dedo: freno progresivo.</strong>'
         : '<p>Toca a un lado u otro de la mitad inferior. Mantén el dedo para cerrar la curva.</p><strong>Ambas para frenar. Suelta para acelerar.</strong>'}
     </div>

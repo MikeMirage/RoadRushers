@@ -31,12 +31,19 @@ const referenceKmh={
   prisma74:254,'onix-h':325
 };
 
+// Leave enough room to engage the final gear under power, including 7–9 speeds.
+const shiftPoints={
+  7:[.26,.43,.59,.735,.86,.96,1.09],
+  8:[.225,.38,.52,.65,.77,.875,.965,1.08],
+  9:[.20,.34,.47,.59,.70,.80,.89,.965,1.075]
+};
+
 // The flat-road reference sets gearbox ratios and the drag coefficient.
 // The solver integrates wheel force minus drag. No track length, speed clamp
 // or target-velocity interpolation participates in a Pro acceleration tick.
-export function proEngine(circuit,vehicle){
+export function proEngine(_circuit,vehicle){
   const p=vehicle.powertrain;
-  if(!circuit.config.pro||!p||!vehicle.handling)return null;
+  if(!p||!vehicle.handling)return null;
   const stock=VEHICLES.find(v=>v.model===vehicle.model)??vehicle;
   const top=referenceKmh[vehicle.model]??p.top;
   const julia=vehicle.model==='julia',zeroTo100=julia?3.9:p.zeroTo100;
@@ -52,7 +59,7 @@ export function proEngine(circuit,vehicle){
   const power=stockPower*(ratio-(vehicle.launchBoost??0));
   const drag=stockPower/(top/3.6*vehicle.speed/stock.speed)**3;
   return {
-    powertrain:{...p,top,zeroTo100},
+    powertrain:{...p,shiftPoints:shiftPoints[p.gears],top:vehicle===stock?top:3.6*Math.cbrt(power/drag),zeroTo100},
     advance(dt,forward,throttle,traction,current){
       const speed=Math.abs(forward);
       const condition=current.handling.engineForce/vehicle.handling.engineForce;
@@ -62,4 +69,18 @@ export function proEngine(circuit,vehicle){
       return forward+dt*(thrust-resistance)/current.handling.mass;
     }
   };
+}
+
+// Estimate the dry sprint with the installed engine, gearing and mass.
+// Integrate the same force curve used in the race, only on workshop updates.
+export function roadPerformance(vehicle){
+  const engine=proEngine(null,vehicle);
+  if(!engine)return vehicle.powertrain;
+  const dt=1/120;
+  let v=0,t=0;
+  while(v<100/3.6&&t<60){
+    v=engine.advance(dt,v,1,1,vehicle);
+    t+=dt;
+  }
+  return {...engine.powertrain,zeroTo100:t};
 }

@@ -1,6 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
-const url='https://jaqltekqxrffsjiknxkc.supabase.co';
-const key='sb_publishable_zv7PbTeJn1OSJUc5scv2DA_GioffM06';
+import {url,key} from '../public-api.js';
 export const {auth}=createClient(url,key,{auth:{detectSessionInUrl:false,storageKey:'prl.beta.auth'}});
 // Bind requests to one pilot even if a different tab switches accounts.
 export function database(id){

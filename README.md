@@ -2,7 +2,7 @@
 
 [Trabajar en equipo](CONTRIBUTING.md) · [Versiones](CHANGELOG.md) · [Panel y vídeos diarios](reporting/README.md)
 
-Esta línea de desarrollo parte del hito **C16**. Conduce en vertical con aceleración automática. Toca un lado para girar, suelta para enderezar y pulsa ambos lados para frenar.
+Esta línea de desarrollo parte del hito **C16**. Conduce en vertical con aceleración automática. El joystick flotante aparece al tocar la mitad inferior. Desliza a los lados para girar, suelta para enderezar y apoya otro dedo para frenar. En Opciones → Controles puedes ajustar la sensibilidad o elegir Dos zonas o Trackpad.
 
 **[Jugar en el navegador](https://mikemirage.github.io/RoadRushers/)** · [Cómo funciona la progresión](docs/production-week/CANDIDATE_16.md) · [Proyectos iOS y Android](mobile/README.md)
 

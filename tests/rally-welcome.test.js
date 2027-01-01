@@ -1,3 +1,4 @@
+import {legacyWelcome} from '../docs/economy/legacy-welcome.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {League,LEAGUE_KEY} from '../src/league.js';
@@ -20,7 +21,7 @@ function store(){
   const records=new Map();
   return {getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v)};
 }
-const fresh=(db=store())=>new League(db,{welcome:true});
+const fresh=(db=store())=>legacyWelcome(db,{welcome:true});
 function report(a,position=1,time=31){
   const racers=Array.from({length:a.count-1},(_,i)=>({id:'rival-'+i,isPlayer:false}));
   racers.splice(position-1,0,{id:'player',isPlayer:true});
@@ -317,10 +318,11 @@ test('challenge is a one-off free loan and the timed lap improves only the first
     finish(l,first);assert.equal(l.beginWelcome('play').startPosition,4);
   }
 });
-test('Open is optional, can be resumed from home, and requires sufficient CR before entry',()=>{
+test('Open is optional, can be resumed from profile, and requires sufficient CR before entry',()=>{
   const db=store(),l=fresh(db);invite(l);welcomeAction(l,'home');
   const next=fresh(db);
-  assert.ok(!inWelcome(next.state));assert.match(renderDriverHome(next,{}),/data-welcome="resume"/);
+  assert.ok(!inWelcome(next.state));assert.doesNotMatch(renderDriverHome(next,{}),/data-welcome="resume"/);
+  assert.match(renderLeague({league:next,page:'profile'}),/data-welcome="resume"/);
   assert.throws(()=>next.beginWelcome('enter'));welcomeAction(next,'resume');
   assert.ok(inWelcome(next.state));
   next.transaction(s=>{s.credits=299;});
@@ -400,8 +402,8 @@ for(const car of ['fairwind','borough'])test('the first '+car+' gets the standar
   assert.equal(after.state.welcome.step,'cup1');
   assert.equal(await presentWelcomeGift(after,play),false);
   assert.deepEqual(calls,[car]);
-  assert.match(progressPrompt(after.state,false),/data-replay-starter/);
-  assert.match(renderLeague({league:after,page:'profile'}),/data-replay-starter/);
+  assert.doesNotMatch(progressPrompt(after.state,false),/data-replay-starter/);
+  assert.doesNotMatch(renderLeague({league:after,page:'profile'}),/data-replay-starter/);
   after.transaction(s=>{s.ledger=[];});
   const before=db.getItem(LEAGUE_KEY);
   assert.ok(await presentWelcomeGift(after,async(v,receipt)=>v.id===car&&receipt.gift===car,true));

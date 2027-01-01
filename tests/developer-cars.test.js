@@ -51,3 +51,45 @@ test('Developer keeps rally races separate from practice, with one finish or thr
     assert.ok(menu.includes(`data-dev-race="${id}" data-qualify`));
   }
 });
+
+test('Developer is isolated even with a corrupt save and carries fitted grades to the grid',async t=>{
+  const {developerVehicle}=await import('../src/developer.js');
+  const {loadout}=await import('../src/car-progression.js');
+  const {useWorkshopStorage}=await import('../src/test-profile.js');
+  const sandbox=developerWorkshop({getItem(){throw Error('real profile');}});
+  useWorkshopStorage(sandbox.storage);
+  t.after(()=>useWorkshopStorage(null));
+  assert.equal(sandbox.storage.testMode,true);
+  assert.ok(sandbox.state.testAccess&&sandbox.state.claims.founders);
+  assert.ok(sandbox.state.testBalance!=null);
+  for(const car of VEHICLES){
+    assert.ok(sandbox.owns(car.id));
+    assert.deepEqual(loadout(sandbox.state,car.id).map(slot=>slot.grade),[3,3,3,3]);
+    const tuned=developerVehicle(sandbox,car);
+    assert.equal(tuned.economyLevel,5);
+    assert.ok(tuned.acceleration>car.acceleration);
+  }
+  const car=VEHICLES.find(v=>v.id==='fairwind');
+  const max=developerVehicle(sandbox,car);
+  await sandbox.fitComponent(car.id,0,0);
+  assert.ok(developerVehicle(sandbox,car).acceleration<max.acceleration);
+  assert.equal(developerVehicle(developerWorkshop(),car).acceleration,max.acceleration);
+});
+
+test('Developer defaults to an all-Pro grid with identical equipment, preserving other presets',async()=>{
+  const {developerGrid}=await import('../src/developer.js');
+  const {gridLevels}=await import('../src/race-driver.js');
+  const {raceGridVehicles}=await import('../src/race.js');
+  const menu=developerMenu(developerWorkshop(),new Set(),'fairwind',true,'home');
+  assert.match(menu,/id="dev-level">\s*<option value="expert" selected>Pro/);
+  for(const qualifying of [false,true]){
+    const {settings}=developerRace('world-sahara','fairwind',15,qualifying);
+    const rules=settings.raceRules;
+    const before=JSON.stringify(rules);
+    developerGrid(settings,'mixed');
+    assert.equal(JSON.stringify(rules),before);
+    developerGrid(settings,'expert');
+    assert.deepEqual(gridLevels(15,rules.difficulty,rules.fieldLevels,()=>.5),Array(15).fill('expert'));
+    assert.ok(raceGridVehicles(settings.vehicle,rules).every(v=>v===settings.vehicle));
+  }
+});
